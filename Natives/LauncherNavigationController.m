@@ -33,6 +33,8 @@ static void *ProgressObserverContext = &ProgressObserverContext;
 @property(nonatomic) NSArray* globalToolbarItems;
 @property(nonatomic) PLPickerView* versionPickerView;
 @property(nonatomic) PickTextField* versionTextField;
+// Transparent button over the profile field that shows a native drop-down menu
+@property(nonatomic) UIButton* profileMenuButton;
 @property(nonatomic) UIButton* buttonInstall;
 @property(nonatomic) UIBarButtonItem* buttonInstallItem;
 @property(nonatomic) int profileSelectedAt;
@@ -67,6 +69,13 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     self.versionTextField.leftViewMode = UITextFieldViewModeAlways;
     self.versionTextField.rightViewMode = UITextFieldViewModeAlways;
     self.versionTextField.textAlignment = NSTextAlignmentCenter;
+
+    // Tapping the profile field opens a native menu instead of the picker wheel
+    self.profileMenuButton = [UIButton buttonWithType:UIButtonTypeCustom];
+    self.profileMenuButton.frame = self.versionTextField.bounds;
+    self.profileMenuButton.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    self.profileMenuButton.showsMenuAsPrimaryAction = YES;
+    [self.versionTextField addSubview:self.profileMenuButton];
 
     self.versionPickerView = [[PLPickerView alloc] init];
     self.versionPickerView.delegate = self;
@@ -212,6 +221,7 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     self.profileSelectedAt = [PLProfiles.current.profiles.allKeys indexOfObject:PLProfiles.current.selectedProfileName];
     if (self.profileSelectedAt == -1) {
         // This instance has no profiles?
+        [self updateProfileMenu];
         return;
     }
     [self.versionPickerView selectRow:self.profileSelectedAt inComponent:0 animated:NO];
@@ -261,6 +271,7 @@ static void *ProgressObserverContext = &ProgressObserverContext;
 - (void)setInteractionEnabled:(BOOL)enabled forDownloading:(BOOL)downloading {
     self.versionTextField.alpha = enabled ? 1 : 0.2;
     self.versionTextField.enabled = enabled;
+    self.profileMenuButton.enabled = enabled;
     self.progressViewMain.hidden = enabled;
     self.progressText.text = nil;
     if (downloading) {
@@ -487,6 +498,40 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     ((UIImageView *)self.versionTextField.leftView).image = [pickerView imageAtRow:row column:component];
     self.versionTextField.text = [self pickerView:pickerView titleForRow:row forComponent:component];
     PLProfiles.current.selectedProfileName = self.versionTextField.text;
+    [self updateProfileMenu];
+}
+
+#pragma mark - Profile menu
+
+- (UIImage *)menuImageForProfile:(NSDictionary *)profile {
+    UIImage *image = nil;
+    NSString *icon = profile[@"icon"];
+    // Profile icons are usually inline "data:" URLs; remote icons fall back to the default
+    if ([icon isKindOfClass:NSString.class] && [icon hasPrefix:@"data:"]) {
+        NSData *data = [NSData dataWithContentsOfURL:[NSURL URLWithString:icon]];
+        if (data) image = [UIImage imageWithData:data];
+    }
+    if (!image) image = [UIImage imageNamed:@"DefaultProfile"];
+    return [[image _imageWithSize:CGSizeMake(28, 28)] imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal];
+}
+
+- (void)updateProfileMenu {
+    if (!self.profileMenuButton) return;
+    NSArray *profiles = PLProfiles.current.profiles.allValues;
+    NSMutableArray<UIMenuElement *> *actions = [NSMutableArray new];
+    for (NSInteger row = 0; row < profiles.count; row++) {
+        __weak LauncherNavigationController *weakSelf = self;
+        UIAction *action = [UIAction actionWithTitle:profiles[row][@"name"] ?: @""
+                                               image:[self menuImageForProfile:profiles[row]]
+                                          identifier:nil
+                                             handler:^(__kindof UIAction *a) {
+            [weakSelf.versionPickerView selectRow:row inComponent:0 animated:NO];
+            [weakSelf pickerView:weakSelf.versionPickerView didSelectRow:row inComponent:0];
+        }];
+        action.state = (row == self.profileSelectedAt) ? UIMenuElementStateOn : UIMenuElementStateOff;
+        [actions addObject:action];
+    }
+    self.profileMenuButton.menu = [UIMenu menuWithTitle:localize(@"Profiles", nil) children:actions];
 }
 
 - (NSInteger)numberOfComponentsInPickerView:(UIPickerView *)pickerView {
@@ -525,11 +570,27 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         if (!self.viewControllers.firstObject.toolbarItems) {
             self.viewControllers.firstObject.toolbarItems = self.globalToolbarItems;
         }
-        // resize textFieldContainer to fit, need dispatch queue or it freezes for some reason...
-        dispatch_async(dispatch_get_main_queue(), ^{
-            self.versionTextField.superview.frame = CGRectMake(0, 0, MIN(self.view.frame.size.width,self.view.frame.size.height)*0.8 - 40, 36);
-        });
+        // Size the profile field to the *visible* width: on iOS 26 this view extends
+        // underneath the sidebar, so use the safe area instead of the full frame.
+        UIEdgeInsets safe = self.view.safeAreaInsets;
+        CGFloat visibleWidth = self.view.bounds.size.width - safe.left - safe.right;
+        CGFloat width = floor(MAX(160, MIN(460, visibleWidth - 160)));
+        UIView *container = self.versionTextField.superview;
+        if (fabs(container.frame.size.width - width) > 0.5) {
+            // resize textFieldContainer to fit, need dispatch queue or it freezes for some reason...
+            dispatch_async(dispatch_get_main_queue(), ^{
+                container.frame = CGRectMake(0, 0, width, 36);
+                [self.toolbar setNeedsLayout];
+            });
+        }
     }
+}
+
+- (void)viewSafeAreaInsetsDidChange {
+    [super viewSafeAreaInsetsDidChange];
+    // The sidebar was shown or hidden: re-center the bottom bar in the visible area
+    [self.view setNeedsLayout];
+    [self.toolbar setNeedsLayout];
 }
 
 @end

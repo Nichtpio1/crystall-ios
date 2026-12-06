@@ -9,7 +9,6 @@
 
 @implementation LauncherNewsViewController
 WKWebView *webView;
-UIEdgeInsets insets;
 
 - (id)init {
     self = [super init];
@@ -25,26 +24,30 @@ UIEdgeInsets insets;
 {
     [super viewDidLoad];
     
-    CGSize size = CGSizeMake(self.view.frame.size.width, self.view.frame.size.height);
-    insets = UIApplication.sharedApplication.windows.firstObject.safeAreaInsets;
-    
-    // Built-in Crystall news page (works offline)
+    // Built-in Crystall news page (works offline). Localized copies live in *.lproj.
     NSURL *newsURL = [NSBundle.mainBundle URLForResource:@"news" withExtension:@"html"];
 
     WKWebViewConfiguration *webConfig = [[WKWebViewConfiguration alloc] init];
-    webView = [[WKWebView alloc] initWithFrame:self.view.frame configuration:webConfig];
-    webView.autoresizingMask = UIViewAutoresizingFlexibleHeight | UIViewAutoresizingFlexibleWidth;
+    webView = [[WKWebView alloc] initWithFrame:self.view.bounds configuration:webConfig];
     webView.translatesAutoresizingMaskIntoConstraints = NO;
     webView.navigationDelegate = self;
     webView.opaque = NO;
-    [self adjustWebViewForSize:size];
-    webView.scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
+    webView.backgroundColor = UIColor.clearColor;
+    // Let UIKit inset the content for the navigation bar and the bottom toolbar
+    webView.scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentAutomatic;
     NSString *javascript = @"var meta = document.createElement('meta');meta.setAttribute('name', 'viewport');meta.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');document.getElementsByTagName('head')[0].appendChild(meta);";
     WKUserScript *nozoom = [[WKUserScript alloc] initWithSource:javascript injectionTime:WKUserScriptInjectionTimeAtDocumentEnd forMainFrameOnly:YES];
     [webView.configuration.userContentController addUserScript:nozoom];
     [webView.scrollView setShowsHorizontalScrollIndicator:NO];
-    [webView loadFileURL:newsURL allowingReadAccessToURL:newsURL.URLByDeletingLastPathComponent];
+    [webView loadFileURL:newsURL allowingReadAccessToURL:NSBundle.mainBundle.bundleURL];
     [self.view addSubview:webView];
+    // Keep the page out from under the sidebar (iOS 26 extends content beneath it)
+    [NSLayoutConstraint activateConstraints:@[
+        [webView.leadingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.leadingAnchor],
+        [webView.trailingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.trailingAnchor],
+        [webView.topAnchor constraintEqualToAnchor:self.view.topAnchor],
+        [webView.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
+    ]];
 
     if(!isJailbroken && getPrefBool(@"warnings.limited_ram_warn") && (roundf(NSProcessInfo.processInfo.physicalMemory / 0x1000000) < 3900)) {
         // "This device has a limited amount of memory available."
@@ -88,20 +91,6 @@ UIEdgeInsets insets;
         scrollView.contentOffset = CGPointMake(0, scrollView.contentOffset.y);
 }
 
-- (void)viewWillTransitionToSize:(CGSize)size withTransitionCoordinator:(id<UIViewControllerTransitionCoordinator>)coordinator
-{
-    [super viewWillTransitionToSize:size withTransitionCoordinator:coordinator];
-    [self adjustWebViewForSize:size];
-}
-
-- (void)adjustWebViewForSize:(CGSize)size {
-    BOOL isPortrait = size.height > size.width;
-    if (isPortrait) {
-        webView.scrollView.contentInset = UIEdgeInsetsMake(self.navigationController.navigationBar.frame.size.height + insets.top, 0, self.navigationController.navigationBar.frame.size.height + insets.bottom, 0);
-    } else {
-        webView.scrollView.contentInset = UIEdgeInsetsMake(self.navigationController.navigationBar.frame.size.height, 0, self.navigationController.navigationBar.frame.size.height, 0);
-    }
-}
 
 - (void)webView:(WKWebView *)webView 
 decidePolicyForNavigationAction:(WKNavigationAction *)navigationAction 

@@ -304,6 +304,9 @@
         setenv("GAME_DIR", [NSString stringWithFormat:@"%s/.demo", getenv("AME_HOME")].UTF8String, 1);
     } else if (selected[@"xboxGamertag"] == nil) {
         subtitle = localize(@"login.option.local", nil);
+    } else if ([selected[@"xboxGamertag"] caseInsensitiveCompare:title.string] == NSOrderedSame) {
+        // Gamertag is the same as the Minecraft name; don't show the name twice
+        subtitle = localize(@"login.option.microsoft", nil);
     } else {
         // Display the Xbox gamertag for online accounts
         subtitle = selected[@"xboxGamertag"];

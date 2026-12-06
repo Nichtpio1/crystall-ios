@@ -3,6 +3,7 @@
 #import "LauncherProfilesViewController.h"
 #import "LauncherNavigationController.h"
 #import "LauncherPreferences.h"
+#import "UIKit+hook.h"
 #import "utils.h"
 
 extern NSMutableDictionary *prefDict;
@@ -32,7 +33,23 @@ extern NSMutableDictionary *prefDict;
     self.maximumPrimaryColumnWidth = self.view.bounds.size.width * 0.95;
 }
 
+// On iOS 26 the sidebar has its own toggle, and the split view's display mode button
+// shows up as an empty circle while the sidebar is beside the content: hide it then.
+- (void)updateDisplayModeButtonForMode:(UISplitViewControllerDisplayMode)displayMode {
+    BOOL hasLiquidGlass = _UISolariumEnabled && _UISolariumEnabled();
+    if (!hasLiquidGlass) return;
+    if (@available(iOS 16.0, *)) {
+        self.displayModeButtonItem.hidden = (displayMode == UISplitViewControllerDisplayModeOneBesideSecondary);
+    }
+}
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    [self updateDisplayModeButtonForMode:self.displayMode];
+}
+
 - (void)splitViewController:(UISplitViewController *)svc willChangeToDisplayMode:(UISplitViewControllerDisplayMode)displayMode {
+    [self updateDisplayModeButtonForMode:displayMode];
     if (self.preferredDisplayMode != displayMode && self.displayMode != UISplitViewControllerDisplayModeSecondaryOnly) {
         dispatch_async(dispatch_get_main_queue(), ^{
             self.preferredDisplayMode = UISplitViewControllerDisplayModeSecondaryOnly;
