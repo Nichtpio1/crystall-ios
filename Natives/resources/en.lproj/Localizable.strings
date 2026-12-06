@@ -333,3 +333,22 @@
 "controller_configurator.section.footer.menu_mappings" = "Bindings when the mouse is not locked, such as on the title screen or in the pause menu.";
 "controller_configurator.section.controller_style" = "Controller type";
 "controller_configurator.section.footer.controller_style" = "Show different controller button names in this configurator.";
+
+/* Crystall's file window, shown when a mod opens a folder */
+"files.import" = "Import";
+"files.empty" = "No files here yet";
+"files.empty.hint" = "Tap Import to add files.";
+"files.item" = "1 item";
+"files.items" = "%ld items";
+"files.new_folder" = "New Folder";
+"files.open_in_files" = "Open in Files";
+"files.preview" = "Preview";
+"files.share" = "Share";
+"files.rename" = "Rename";
+"files.delete" = "Delete";
+"files.delete.title" = "Delete “%@”?";
+"files.delete.message" = "This can't be undone.";
+"files.cancel" = "Cancel";
+"files.name" = "Name";
+"files.error" = "That didn't work";
+"files.error.import" = "Couldn't import";

@@ -143,6 +143,7 @@ add_executable(Crystall
   CustomControlsViewController+UndoManager.m
   DownloadProgressViewController.m
   FileListViewController.m
+  FolderBrowserViewController.m
   GameSurfaceView.m
   JavaGUIViewController.m
   LauncherMenuViewController.m
@@ -199,6 +200,7 @@ target_link_libraries(Crystall
   "-framework GameController"
   "-framework IOKit"
   "-framework QuartzCore"
+  "-framework QuickLook"
   "-framework UIKit"
   "-framework UniformTypeIdentifiers"
   "-framework UnzipKit"

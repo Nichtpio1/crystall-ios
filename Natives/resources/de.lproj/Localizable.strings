@@ -342,3 +342,22 @@ der Minecraft-Version zu wählen. Verringerte Auflösung reduziert die Arbeitsla
 "profile.title.separate_preference" = "Eigene Einstellungen";
 "profile.detail.separate_preference" = "Wenn aktiv, gelten Änderungen an den Einstellungen nur für diese Instanz. Zurücksetzen stellt dann die globalen Einstellungen statt der Standardwerte wieder her.";
 "profile.title.install_fabric_quilt" = "Fabric/Quilt installieren";
+
+/* Crystalls Dateifenster, wenn eine Mod einen Ordner öffnet */
+"files.import" = "Importieren";
+"files.empty" = "Hier sind noch keine Dateien";
+"files.empty.hint" = "Tippe auf „Importieren“, um Dateien hinzuzufügen.";
+"files.item" = "1 Objekt";
+"files.items" = "%ld Objekte";
+"files.new_folder" = "Neuer Ordner";
+"files.open_in_files" = "In Dateien öffnen";
+"files.preview" = "Vorschau";
+"files.share" = "Teilen";
+"files.rename" = "Umbenennen";
+"files.delete" = "Löschen";
+"files.delete.title" = "„%@“ löschen?";
+"files.delete.message" = "Das kann nicht rückgängig gemacht werden.";
+"files.cancel" = "Abbrechen";
+"files.name" = "Name";
+"files.error" = "Das hat nicht geklappt";
+"files.error.import" = "Import fehlgeschlagen";

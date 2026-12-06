@@ -24,6 +24,7 @@
 #include "utils.h"
 
 #include "JavaLauncher.h"
+#import "FolderBrowserViewController.h"
 
 jint (*orig_ProcessImpl_forkAndExec)(JNIEnv *env, jobject process, jint mode, jbyteArray helperpath, jbyteArray prog, jbyteArray argBlock, jint argc, jbyteArray envBlock, jint envc, jbyteArray dir, jintArray std_fds, jboolean redirectErrorStream);
 jlong (*orig_ProcessHandleImpl_isAlive0)(JNIEnv *env, jclass clazz, jlong jpid);
@@ -57,6 +58,12 @@ void openURLGlobal(NSString *path) {
     dispatch_async(dispatch_get_main_queue(), ^{
         if ([path hasPrefix:@"http"]) {
             openLink(UIWindow.mainWindow.rootViewController, [NSURL URLWithString:path]);
+            dispatch_group_leave(group);
+            return;
+        }
+        // Folders (and files) on this device open in Crystall's own file window
+        // instead of switching to the Files app
+        if ([FolderBrowserViewController presentForPath:path]) {
             dispatch_group_leave(group);
             return;
         }
