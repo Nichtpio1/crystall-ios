@@ -54,6 +54,9 @@ void init_loadDefaultEnv() {
 }
 
 void init_loadCustomEnv() {
+    // Sodium stops the game when it sees this variable (its PojavLauncher check, which the
+    // "Podium" mod used to switch off). Crystall never needs it, so make sure it is not set.
+    unsetenv("POJAV_RENDERER");
     NSString *envvars = getPrefObject(@"java.env_variables");
     if (envvars == nil) return;
     NSLog(@"[JavaLauncher] Reading custom environment variables");
@@ -65,6 +68,10 @@ void init_loadCustomEnv() {
         NSRange range = [line rangeOfString:@"="];
         NSString *key = [line substringToIndex:range.location];
         NSString *value = [line substringFromIndex:range.location+range.length];
+        if ([key isEqualToString:@"POJAV_RENDERER"]) {
+            NSLog(@"[JavaLauncher] Skipped custom env variable %@: Sodium refuses to run with it", key);
+            continue;
+        }
         setenv(key.UTF8String, value.UTF8String, 1);
         NSLog(@"[JavaLauncher] Added custom env variable: %@", line);
     }
@@ -281,6 +288,10 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     margv[++margc] = "-Dorg.lwjgl.system.allocator=system";
     //margv[++margc] = "-Dorg.lwjgl.util.NoChecks=true";
     margv[++margc] = "-Dlog4j2.formatMsgNoLookups=true";
+    // Sodium checks that LWJGL is exactly the version it was built against and stops the game
+    // otherwise. Crystall runs its own LWJGL 3.3.3 build for iOS, so switch that check off;
+    // together with the POJAV_RENDERER cleanup above, Sodium no longer needs the Podium mod.
+    margv[++margc] = "-Dsodium.checks.issue2561=false";
 
     // Preset OpenGL libname
     const char *glLibName = getenv("RENDERER");
