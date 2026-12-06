@@ -7,6 +7,7 @@
 #import "JavaGUIViewController.h"
 #import "LauncherMenuViewController.h"
 #import "LauncherNavigationController.h"
+#import "LauncherNewsViewController.h"
 #import "LauncherPreferences.h"
 #import "MinecraftResourceDownloadTask.h"
 #import "MinecraftResourceUtils.h"
@@ -96,7 +97,7 @@ static void *ProgressObserverContext = &ProgressObserverContext;
                                                                  action:@selector(performInstallOrShowDetails:)];
         self.buttonInstallItem.enabled = NO;
         dispatch_async(dispatch_get_main_queue(), ^{
-            self.buttonInstallItem.buttonGlassView.backgroundColor = [UIColor colorWithRed:121/255.0 green:56/255.0 blue:162/255.0 alpha:0.5];
+            self.buttonInstallItem.buttonGlassView.backgroundColor = [UIColor colorWithRed:125/255.0 green:53/255.0 blue:189/255.0 alpha:0.7];
         });
         [textFieldContainer addSubview:self.versionTextField];
         UIBarButtonItem *textFieldItem = [[UIBarButtonItem alloc] initWithCustomView:textFieldContainer];
@@ -109,8 +110,9 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         setButtonPointerInteraction(self.buttonInstall);
         [self.buttonInstall setTitle:localize(@"Play", nil) forState:UIControlStateNormal];
         self.buttonInstall.autoresizingMask = AUTORESIZE_MASKS;
-        self.buttonInstall.backgroundColor = [UIColor colorWithRed:121/255.0 green:56/255.0 blue:162/255.0 alpha:1.0];
-        self.buttonInstall.layer.cornerRadius = 5;
+        self.buttonInstall.backgroundColor = [UIColor colorWithRed:125/255.0 green:53/255.0 blue:189/255.0 alpha:1.0];
+        self.buttonInstall.layer.cornerRadius = 10;
+        self.buttonInstall.titleLabel.font = [UIFont systemFontOfSize:17 weight:UIFontWeightSemibold];
         self.buttonInstall.frame = CGRectMake(self.toolbar.frame.size.width * 0.8, 4, self.toolbar.frame.size.width * 0.2, self.toolbar.frame.size.height - 8);
         self.buttonInstall.tintColor = UIColor.whiteColor;
         self.buttonInstall.enabled = NO;
@@ -304,6 +306,7 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     }
 
     [self setInteractionEnabled:NO forDownloading:YES];
+    [[[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleMedium] impactOccurred];
 
     NSString *versionId = PLProfiles.current.profiles[self.versionTextField.text][@"lastVersionId"];
     NSDictionary *object = [remoteVersionList filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"(id == %@)", versionId]].firstObject;
@@ -394,6 +397,7 @@ static void *ProgressObserverContext = &ProgressObserverContext;
 
         self.progressViewMain.observedProgress = nil;
         if (self.task.metadata) {
+            [self rememberLastPlayed];
             __block NSDictionary *metadata = self.task.metadata;
             [self invokeAfterJITEnabled:^{
                 UIKit_launchMinecraftSurfaceVC(self.view.window, metadata);
@@ -532,6 +536,30 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         [actions addObject:action];
     }
     self.profileMenuButton.menu = [UIMenu menuWithTitle:localize(@"Profiles", nil) children:actions];
+    [NSNotificationCenter.defaultCenter postNotificationName:CrystallHomeNeedsRefreshNotification object:nil];
+}
+
+#pragma mark - Home page
+
+- (void)playFromHome {
+    id playButton = self.buttonInstall ?: (id)self.buttonInstallItem;
+    if (![playButton isEnabled]) return;
+    [self performInstallOrShowDetails:playButton];
+}
+
+- (void)selectProfileNamed:(NSString *)name {
+    NSUInteger row = [PLProfiles.current.profiles.allKeys indexOfObject:name];
+    if (row == NSNotFound || !self.versionTextField.enabled) return;
+    [self.versionPickerView selectRow:row inComponent:0 animated:NO];
+    [self pickerView:self.versionPickerView didSelectRow:row inComponent:0];
+}
+
+- (void)rememberLastPlayed {
+    NSString *name = PLProfiles.current.selectedProfileName;
+    if (name.length == 0) return;
+    NSMutableDictionary *played = [[NSUserDefaults.standardUserDefaults dictionaryForKey:@"crystall.lastPlayed"] mutableCopy] ?: [NSMutableDictionary new];
+    played[name] = @(NSDate.date.timeIntervalSince1970);
+    [NSUserDefaults.standardUserDefaults setObject:played forKey:@"crystall.lastPlayed"];
 }
 
 - (NSInteger)numberOfComponentsInPickerView:(UIPickerView *)pickerView {

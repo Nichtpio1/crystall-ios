@@ -2,6 +2,7 @@
 #import "LauncherMenuViewController.h"
 #import "LauncherProfilesViewController.h"
 #import "LauncherNavigationController.h"
+#import "LauncherNewsViewController.h"
 #import "LauncherPreferences.h"
 #import "UIKit+hook.h"
 #import "utils.h"
@@ -24,7 +25,8 @@ extern NSMutableDictionary *prefDict;
     self.delegate = self;
 
     UINavigationController *masterVc = [[UINavigationController alloc] initWithRootViewController:[[LauncherMenuViewController alloc] init]];
-    LauncherNavigationController *detailVc = [[LauncherNavigationController alloc] initWithRootViewController:[[LauncherProfilesViewController alloc] init]];
+    // Start on the Home page
+    LauncherNavigationController *detailVc = [[LauncherNavigationController alloc] initWithRootViewController:[[LauncherNewsViewController alloc] init]];
     detailVc.toolbarHidden = NO;
 
     self.viewControllers = @[masterVc, detailVc];

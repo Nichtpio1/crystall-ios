@@ -15,6 +15,12 @@ extern UIWindow *mainWindow;
     UIWindowScene *windowScene = (UIWindowScene *)scene;
     self.window = [[UIWindow alloc] initWithWindowScene:windowScene];
     self.window.frame = windowScene.coordinateSpace.bounds;
+    // Crystall's accent colour (same as the Home page): darker in light mode, lighter in dark mode
+    self.window.tintColor = [UIColor colorWithDynamicProvider:^UIColor *(UITraitCollection *traits) {
+        return traits.userInterfaceStyle == UIUserInterfaceStyleDark
+            ? [UIColor colorWithRed:201/255.0 green:154/255.0 blue:242/255.0 alpha:1]
+            : [UIColor colorWithRed:125/255.0 green:53/255.0 blue:189/255.0 alpha:1];
+    }];
     mainWindow = self.window;
     launchInitialViewController(self.window);
     [self.window makeKeyAndVisible];

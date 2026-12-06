@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="color-scheme" content="light dark">
+<title>Crystall</title>
+<style>
+  /* Colours follow iOS: grouped background, white/dark cards, one accent. */
+  :root {
+    --bg: #f2f2f7; --card: #fff; --fill: rgba(118, 118, 128, .12);
+    --label: #000; --label2: rgba(60, 60, 67, .62); --label3: rgba(60, 60, 67, .3);
+    --sep: rgba(60, 60, 67, .2);
+    --accent: #7d35bd; --accent-fill: #7d35bd;
+    --green: #248a3d; --orange: #b25000;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) {
+      --bg: #000; --card: #1c1c1e; --fill: rgba(118, 118, 128, .24);
+      --label: #fff; --label2: rgba(235, 235, 245, .62); --label3: rgba(235, 235, 245, .3);
+      --sep: rgba(84, 84, 88, .6);
+      --accent: #c99af2; --accent-fill: #8b46c8;
+      --green: #30d158; --orange: #ff9f0a;
+    }
+  }
+  :root.dark {
+    --bg: #000; --card: #1c1c1e; --fill: rgba(118, 118, 128, .24);
+    --label: #fff; --label2: rgba(235, 235, 245, .62); --label3: rgba(235, 235, 245, .3);
+    --sep: rgba(84, 84, 88, .6);
+    --accent: #c99af2; --accent-fill: #8b46c8;
+    --green: #30d158; --orange: #ff9f0a;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: var(--bg); }
+  body {
+    margin: 0; padding: 12px 20px 28px; color: var(--label); background: var(--bg);
+    font: 17px/1.35 -apple-system, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+    -webkit-text-size-adjust: 100%; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  }
+  main { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+  h2 { font-size: 15px; font-weight: 600; color: var(--label2); margin: 0 0 7px 16px; }
+  .card { background: var(--card); border-radius: 14px; overflow: hidden; }
+  button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+  button:active, .tap:active { opacity: .55; }
+
+  /* ---------- banner: pixel-art End scene + selected profile ---------- */
+  .scene { position: relative; height: 176px; background: #0d0a14; overflow: hidden; }
+  .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  .crystal { position: absolute; width: 52px; height: 52px; perspective: 420px; }
+  .float { position: absolute; inset: 0; transform-style: preserve-3d; animation: float 3.2s ease-in-out infinite; }
+  .cube { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
+  .cube i { position: absolute; left: 0; top: 0; background-size: 100% 100%; image-rendering: pixelated; }
+  .frame { width: 52px; height: 52px; margin: -26px; animation: spin 11s linear infinite; animation-delay: -2s; }
+  .frame i { width: 52px; height: 52px; }
+  .core { width: 28px; height: 28px; margin: -14px; animation: spin2 7s linear infinite; animation-delay: -3s; }
+  .core i { width: 28px; height: 28px; }
+  .frame i:nth-child(1) { transform: translateZ(26px); }
+  .frame i:nth-child(2) { transform: rotateY(180deg) translateZ(26px); }
+  .frame i:nth-child(3) { transform: rotateY(90deg) translateZ(26px); }
+  .frame i:nth-child(4) { transform: rotateY(-90deg) translateZ(26px); }
+  .frame i:nth-child(5) { transform: rotateX(90deg) translateZ(26px); }
+  .frame i:nth-child(6) { transform: rotateX(-90deg) translateZ(26px); }
+  .core i:nth-child(1) { transform: translateZ(14px); }
+  .core i:nth-child(2) { transform: rotateY(180deg) translateZ(14px); }
+  .core i:nth-child(3) { transform: rotateY(90deg) translateZ(14px); }
+  .core i:nth-child(4) { transform: rotateY(-90deg) translateZ(14px); }
+  .core i:nth-child(5) { transform: rotateX(90deg) translateZ(14px); }
+  .core i:nth-child(6) { transform: rotateX(-90deg) translateZ(14px); }
+  @keyframes spin { from { transform: rotateX(-22deg) rotateY(0deg); } to { transform: rotateX(-22deg) rotateY(360deg); } }
+  @keyframes spin2 { from { transform: rotateX(35deg) rotateZ(45deg) rotateY(360deg); } to { transform: rotateX(35deg) rotateZ(45deg) rotateY(0deg); } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @media (prefers-reduced-motion: reduce) { .frame, .core, .float { animation: none; } }
+
+  .profile { display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 12px; }
+  .picon { width: 44px; height: 44px; border-radius: 9px; flex: none; image-rendering: pixelated; background: var(--fill); object-fit: cover; }
+  .ptext { flex: 1; min-width: 0; }
+  .pname { font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pmeta { font-size: 13px; color: var(--label2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .btn { height: 36px; padding: 0 16px; border-radius: 18px; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; flex: none; }
+  .btn.gray { background: var(--fill); color: var(--accent); }
+  .btn.play { background: var(--accent-fill); color: #fff; padding: 0 20px 0 16px; }
+  .btn.play svg { width: 13px; height: 13px; }
+
+  /* ---------- grouped lists ---------- */
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 16px; position: relative; }
+  .row + .row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--sep); transform: scaleY(.5); transform-origin: top; }
+  .row .k { flex: 1; min-width: 0; }
+  .row .v { color: var(--label2); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62%; }
+  .row .chev { width: 8px; height: 13px; flex: none; color: var(--label3); }
+  .ok { color: var(--green) !important; }
+  .warn { color: var(--orange) !important; }
+
+  /* ---------- shortcuts ---------- */
+  .shortcuts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .sc { background: var(--card); border-radius: 14px; padding: 14px 8px 12px; display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; text-align: center; }
+  .sc svg { width: 26px; height: 26px; color: var(--accent); }
+
+  /* ---------- tip ---------- */
+  .tip { padding: 13px 16px 15px; }
+  .tip-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .tip-head b { font-size: 15px; }
+  .tip-head span { font-size: 13px; color: var(--label2); }
+  .tip-head button { margin-left: auto; color: var(--accent); font-size: 15px; }
+  .tip p { margin: 0; font-size: 15px; color: var(--label); }
+
+  /* ---------- what's new ---------- */
+  .news .row { align-items: flex-start; }
+  .news .row b { font-weight: 600; }
+  .news .row span { display: block; color: var(--label2); font-size: 15px; }
+  .tag { font-size: 11px; font-weight: 700; letter-spacing: .3px; color: var(--accent); border: 1px solid currentColor; border-radius: 5px; padding: 0 4px; margin-left: 6px; vertical-align: 2px; }
+
+  footer { text-align: center; font-size: 13px; color: var(--label2); line-height: 1.5; padding: 0 12px; }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  @media (max-width: 640px) {
+    body { padding: 8px 16px 24px; }
+    .cols { grid-template-columns: 1fr; }
+    .shortcuts { grid-template-columns: repeat(2, 1fr); }
+    .profile { flex-wrap: wrap; }
+    .profile .ptext { flex-basis: calc(100% - 56px); }
+    .profile .btn { flex: 1; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section class="card">
+    <div class="scene" id="scene">
+      <canvas id="sky"></canvas>
+      <div class="crystal" id="crystal">
+        <div class="float">
+          <div class="cube frame"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="cube core"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="profile">
+      <img class="picon" id="pIcon" alt="">
+      <div class="ptext">
+        <div class="pname" id="pName">–</div>
+        <div class="pmeta" id="pMeta">&nbsp;</div>
+      </div>
+      <button class="btn gray" data-action="switchProfile" data-t="change"></button>
+      <button class="btn play" data-action="play"><svg viewBox="0 0 12 14" fill="currentColor"><path d="M0 1.2v11.6c0 .9 1 1.5 1.8 1L11.4 8c.8-.5.8-1.6 0-2.1L1.8.2C1 -.3 0 .3 0 1.2z"/></svg><span data-t="play"></span></button>
+    </div>
+  </section>
+
+  <div class="cols">
+    <section>
+      <h2 data-t="thisProfile"></h2>
+      <div class="card">
+        <div class="row"><span class="k" data-t="version"></span><span class="v" id="vVersion">–</span></div>
+        <div class="row"><span class="k" data-t="loader"></span><span class="v" id="vLoader">–</span></div>
+        <div class="row tap" data-action="settings"><span class="k" data-t="renderer"></span><span class="v" id="vRenderer">–</span><svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="row"><span class="k" data-t="lastPlayed"></span><span class="v" id="vLast">–</span></div>
+      </div>
+    </section>
+    <section>
+      <h2 id="deviceHead"></h2>
+      <div class="card">
+        <div class="row tap" data-action="settings"><span class="k" data-t="memory"></span><span class="v" id="vMemory">–</span><svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="row"><span class="k">JIT</span><span class="v" id="vJit">–</span></div>
+        <div class="row tap" data-action="profiles"><span class="k" data-t="installed"></span><span class="v" id="vVersions">–</span><svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="row tap" data-action="profiles"><span class="k" data-t="profiles"></span><span class="v" id="vProfiles">–</span><svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </div>
+    </section>
+  </div>
+
+  <section>
+    <h2 data-t="shortcuts"></h2>
+    <div class="shortcuts">
+      <button class="sc" data-action="newProfile"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="20" height="20" rx="5"/><path d="M13 8.5v9M8.5 13h9"/></svg><span data-t="newProfile"></span></button>
+      <button class="sc" data-action="installMod"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 3 22 8v10l-9 5-9-5V8z"/><path d="M4 8l9 5 9-5M13 13v10"/></svg><span data-t="installMod"></span></button>
+      <button class="sc" data-action="controls"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h10a6 6 0 0 1 5.8 7.4l-.9 3.8a2.6 2.6 0 0 1-4.4 1.2L16 17h-6l-2.5 2.4a2.6 2.6 0 0 1-4.4-1.2l-.9-3.8A6 6 0 0 1 8 7z"/><path d="M8.5 10.5v4M6.5 12.5h4"/><circle cx="17.5" cy="11.5" r=".6" fill="currentColor"/><circle cx="19" cy="14" r=".6" fill="currentColor"/></svg><span data-t="controls"></span></button>
+      <button class="sc" data-action="settings"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="13" r="3.2"/><path d="M13 3v2.5M13 20.5V23M3 13h2.5M20.5 13H23M5.9 5.9l1.8 1.8M18.3 18.3l1.8 1.8M5.9 20.1l1.8-1.8M18.3 7.7l1.8-1.8"/></svg><span data-t="settings"></span></button>
+    </div>
+  </section>
+
+  <section class="card tip">
+    <div class="tip-head"><b data-t="tip"></b><span id="tipCount"></span><button data-action="nextTip" data-t="next"></button></div>
+    <p id="tipText"></p>
+  </section>
+
+  <section>
+    <h2 data-t="whatsNew"></h2>
+    <div class="card news" id="news"></div>
+  </section>
+
+  <footer>
+    <span id="build">Crystall</span><br>
+    <span data-t="license"></span>
+    <a href="https://github.com/kaufmanpino223-afk/crystall-ios">GitHub</a>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------------- text ----------------
+  var T = {
+    en: {
+      change: "Change", play: "Play", thisProfile: "This profile", version: "Version", loader: "Mod loader",
+      renderer: "Renderer", lastPlayed: "Last played", memory: "Memory for Minecraft", installed: "Installed versions",
+      profiles: "Profiles", shortcuts: "Shortcuts", newProfile: "New profile", installMod: "Install a mod",
+      controls: "Touch controls", settings: "Settings", tip: "Tip", next: "Next", whatsNew: "What's new",
+      license: "Free software under the GNU GPL v3, based on the work of the PojavLauncher and AngelAuraMC teams.",
+      thisDevice: "This {d}", never: "Not yet", today: "Today, {t}", yesterday: "Yesterday, {t}",
+      of: "{a} of {b}", jitOn: "On", jitLater: "Turns on at launch", none: "None (vanilla)",
+      latest: "Latest release", latestSnap: "Latest snapshot", auto: "Auto", minecraft: "Minecraft {v}",
+      tips: [
+        "Minecraft needs JIT to run at a usable speed. If the game is very slow, check that JIT is really on.",
+        "The Auto renderer picks the right one for each Minecraft version, so you rarely need to change it.",
+        "If the game closes by itself while loading, give it a little less memory in the settings. {D} stops apps that use too much.",
+        "A render distance of 6 to 8 chunks keeps the game smooth on most devices.",
+        "“Send logs” in the sidebar shares the log of your last game. Add it when you report a crash.",
+        "“Run a .jar” starts mod installers such as Forge or OptiFine right on your {d}.",
+        "A Bluetooth mouse, keyboard or game controller works in the game.",
+        "Each profile can have its own game folder, so mods for different versions don't get mixed up.",
+        "In “Custom controls” you can move, resize and add your own touch buttons."
+      ],
+      news: [
+        ["Minecraft 26.3", "The new SDL3 window system of Minecraft is translated for iOS.", "beta"],
+        ["Sodium without Podium", "Crystall turns off Sodium's launcher checks, so you no longer need the Podium mod."],
+        ["Smarter Auto renderer", "Minecraft 1.21.6 and newer now start with MobileGlues automatically."],
+        ["Faster game start", "Files that were already checked are remembered, so Play starts sooner."],
+        ["Fixed a crash", "Hiding the touch controls no longer crashes on new iPadOS versions."],
+        ["New Home page", "Your profile, settings and shortcuts in one place."]
+      ]
+    },
+    de: {
+      change: "Wechseln", play: "Spielen", thisProfile: "Dieses Profil", version: "Version", loader: "Mod-Loader",
+      renderer: "Renderer", lastPlayed: "Zuletzt gespielt", memory: "Speicher für Minecraft", installed: "Installierte Versionen",
+      profiles: "Profile", shortcuts: "Schnellzugriff", newProfile: "Neues Profil", installMod: "Mod installieren",
+      controls: "Touch-Steuerung", settings: "Einstellungen", tip: "Tipp", next: "Weiter", whatsNew: "Neu in Crystall",
+      license: "Freie Software unter der GNU GPL v3, basierend auf der Arbeit der Teams von PojavLauncher und AngelAuraMC.",
+      thisDevice: "Dieses {d}", never: "Noch nie", today: "Heute, {t}", yesterday: "Gestern, {t}",
+      of: "{a} von {b}", jitOn: "An", jitLater: "Beim Spielstart", none: "Keiner (Vanilla)",
+      latest: "Neueste Version", latestSnap: "Neuester Snapshot", auto: "Automatisch", minecraft: "Minecraft {v}",
+      tips: [
+        "Minecraft braucht JIT, um flüssig zu laufen. Wenn das Spiel sehr langsam ist, prüfe, ob JIT wirklich an ist.",
+        "Der automatische Renderer wählt für jede Minecraft-Version den passenden. Du musst ihn selten ändern.",
+        "Schließt sich das Spiel beim Laden von selbst, gib ihm in den Einstellungen etwas weniger Speicher. {D} beendet Apps, die zu viel brauchen.",
+        "Mit einer Sichtweite von 6 bis 8 Chunks läuft das Spiel auf den meisten Geräten flüssig.",
+        "„Logs senden“ in der Seitenleiste teilt das Log deines letzten Spiels. Häng es an, wenn du einen Absturz meldest.",
+        "„.jar ausführen“ startet Mod-Installer wie Forge oder OptiFine direkt auf deinem {d}.",
+        "Bluetooth-Maus, Tastatur und Controller funktionieren im Spiel.",
+        "Jedes Profil kann einen eigenen Spielordner haben. So kommen Mods für verschiedene Versionen nicht durcheinander.",
+        "In der „Steuerung“ kannst du Touch-Tasten verschieben, vergrößern und eigene hinzufügen."
+      ],
+      news: [
+        ["Minecraft 26.3", "Das neue SDL3-Fenstersystem von Minecraft wird für iOS übersetzt.", "Beta"],
+        ["Sodium ohne Podium", "Crystall schaltet die Launcher-Prüfungen von Sodium ab, die Mod Podium brauchst du nicht mehr."],
+        ["Klügerer Auto-Renderer", "Minecraft 1.21.6 und neuer startet jetzt automatisch mit MobileGlues."],
+        ["Schnellerer Spielstart", "Schon geprüfte Dateien werden gemerkt, dadurch startet das Spiel schneller."],
+        ["Absturz behoben", "Das Ausblenden der Touch-Steuerung stürzt auf neuen iPadOS-Versionen nicht mehr ab."],
+        ["Neue Startseite", "Dein Profil, deine Einstellungen und Abkürzungen an einem Ort."]
+      ]
+    }
+  };
+
+  var params = new URLSearchParams(location.search);
+  if (params.get("theme") === "dark") document.documentElement.classList.add("dark");
+  if (params.get("theme") === "light") document.documentElement.classList.add("light");
+
+  var state = {
+    lang: (params.get("lang") || navigator.language || "en").slice(0, 2).toLowerCase(),
+    device: /iPhone/.test(navigator.userAgent) ? "iPhone" : "iPad",
+    tip: 0
+  };
+  function t(key) { var L = T[state.lang] || T.en; return L[key] != null ? L[key] : T.en[key]; }
+  function fill(s, map) { return String(s).replace(/\{(\w)\}/g, function (_, k) { return map[k] != null ? map[k] : ""; }); }
+  function $(id) { return document.getElementById(id); }
+
+  function send(action, extra) {
+    var msg = { action: action };
+    if (extra) for (var k in extra) msg[k] = extra[k];
+    try { window.webkit.messageHandlers.crystall.postMessage(msg); } catch (e) { /* preview in a browser */ }
+  }
+
+  // ---------------- static text ----------------
+  function applyText() {
+    document.documentElement.lang = state.lang;
+    var nodes = document.querySelectorAll("[data-t]");
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute("data-t"));
+    $("deviceHead").textContent = fill(t("thisDevice"), { d: state.device });
+    var news = t("news"), html = "";
+    for (var j = 0; j < news.length; j++) {
+      html += '<div class="row"><div class="k"><b></b>' + (news[j][2] ? '<span class="tag"></span>' : "") + "<span></span></div></div>";
+    }
+    $("news").innerHTML = html;
+    var rows = $("news").children;
+    for (var n = 0; n < rows.length; n++) {
+      rows[n].querySelector("b").textContent = news[n][0];
+      rows[n].querySelector("span:last-child").textContent = news[n][1];
+      var tag = rows[n].querySelector(".tag");
+      if (tag) tag.textContent = news[n][2];
+    }
+    showTip();
+  }
+
+  function showTip() {
+    var tips = t("tips");
+    state.tip = ((state.tip % tips.length) + tips.length) % tips.length;
+    $("tipText").textContent = fill(tips[state.tip], { d: state.device, D: state.device === "iPad" ? "iPadOS" : "iOS" });
+    $("tipCount").textContent = (state.tip + 1) + " / " + tips.length;
+  }
+
+  // ---------------- live data from the app ----------------
+  function parseVersion(id, latest) {
+    // Returns { mc, loader } from a version id such as "fabric-loader-0.17.2-1.21.11".
+    if (!id) return { mc: "", loader: "" };
+    if (id === "latest-release") return { mc: (latest && latest.release) || t("latest"), loader: "", alias: t("latest") };
+    if (id === "latest-snapshot") return { mc: (latest && latest.snapshot) || t("latestSnap"), loader: "", alias: t("latestSnap") };
+    var m;
+    if ((m = /^fabric-loader-([^-]+)-(.+)$/.exec(id))) return { mc: m[2], loader: "Fabric " + m[1] };
+    if ((m = /^quilt-loader-([^-]+)-(.+)$/.exec(id))) return { mc: m[2], loader: "Quilt " + m[1] };
+    if ((m = /^neoforge-((\d+)\.(\d+)\..+)$/.exec(id))) {
+      // NeoForge 21.1.x is for Minecraft 1.21.1, 20.4.x for 1.20.4, 26.1.x for 26.1
+      var major = +m[2], minor = m[3];
+      var mc = major < 25 ? "1." + major + (minor !== "0" ? "." + minor : "") : major + "." + minor;
+      return { mc: mc, loader: "NeoForge " + m[1] };
+    }
+    if ((m = /^neoforge-(.+)$/.exec(id))) return { mc: "", loader: "NeoForge " + m[1] };
+    if ((m = /^(.+?)-forge-?(.+)$/i.exec(id))) return { mc: m[1], loader: "Forge " + m[2] };
+    if ((m = /^(.+?)-OptiFine_(.+)$/i.exec(id))) return { mc: m[1], loader: "OptiFine " + m[2].replace(/_/g, " ") };
+    return { mc: id, loader: "" };
+  }
+
+  function rendererName(r) {
+    if (!r || r === "auto") return t("auto");
+    if (/mobileglues/i.test(r)) return "MobileGlues";
+    if (/angle/i.test(r)) return "Metal (ANGLE)";
+    if (/gl4es/i.test(r)) return "gl4es";
+    if (/OSMesa/i.test(r)) return "Zink";
+    return r.replace(/^lib|\.dylib$/g, "");
+  }
+
+  function lastPlayedText(ms) {
+    if (!ms) return t("never");
+    var d = new Date(ms), now = new Date();
+    var time = d.toLocaleTimeString(state.lang, { hour: "2-digit", minute: "2-digit" });
+    var day = 864e5, start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    if (ms >= start) return fill(t("today"), { t: time });
+    if (ms >= start - day) return fill(t("yesterday"), { t: time });
+    return d.toLocaleDateString(state.lang, { day: "numeric", month: "short", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" });
+  }
+
+  function mb(v) {
+    if (v < 1024) return v + " MB";
+    var gb = Math.round(v / 102.4) / 10;
+    return gb.toLocaleString(state.lang, { maximumFractionDigits: 1 }) + " GB";
+  }
+
+  var defaultIcon = texture(8, function (g, n) {
+    var r = rng(3), top = ["#5f9e35", "#6fb23e", "#548c2f", "#79bf45"], dirt = ["#8a5a33", "#7a4e2c", "#966640", "#6b4426"];
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+      var grass = y < 2 || (y === 2 && r() < 0.5);
+      g.fillStyle = (grass ? top : dirt)[Math.floor(r() * 4)];
+      g.fillRect(x, y, 1, 1);
+    }
+  });
+
+  function update(data) {
+    if (!data) return;
+    var relang = data.lang && data.lang.slice(0, 2) !== state.lang;
+    if (data.lang) state.lang = data.lang.slice(0, 2).toLowerCase();
+    if (data.device) state.device = data.device;
+    if (relang || data.device) applyText();
+
+    var p = data.profile || {};
+    var v = parseVersion(p.version, data.latest);
+    $("pName").textContent = p.name || "–";
+    var meta = [];
+    if (v.mc) meta.push(fill(t("minecraft"), { v: v.mc }));
+    if (v.loader) meta.push(v.loader.split(" ")[0]);
+    $("pMeta").textContent = meta.join(" · ") || " ";
+    $("pIcon").src = p.icon || defaultIcon;
+    $("vVersion").textContent = v.alias ? v.alias + (v.mc !== v.alias ? " (" + v.mc + ")" : "") : (v.mc || "–");
+    $("vLoader").textContent = v.loader || t("none");
+    $("vRenderer").textContent = rendererName(data.renderer);
+    $("vLast").textContent = lastPlayedText(p.lastPlayed);
+
+    if (data.memory) $("vMemory").textContent = fill(t("of"), { a: mb(data.memory.allocated), b: mb(data.memory.total) });
+    var jit = $("vJit");
+    jit.textContent = data.jit ? t("jitOn") : t("jitLater");
+    jit.className = "v" + (data.jit ? " ok" : "");
+    if (data.counts) {
+      $("vVersions").textContent = data.counts.versions;
+      $("vProfiles").textContent = data.counts.profiles;
+    }
+    if (data.build) $("build").textContent = "Crystall " + data.build;
+  }
+
+  // ---------------- input ----------------
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-action]");
+    if (!el) return;
+    var action = el.getAttribute("data-action");
+    if (action === "nextTip") { state.tip++; showTip(); return; }
+    var r = el.getBoundingClientRect();
+    // Document coordinates; the app subtracts its scroll offset.
+    send(action, { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height });
+  });
+
+  // ---------------- pixel-art End scene ----------------
+  var PX = 4; // one art pixel = 4 CSS pixels
+  function rng(seed) { return function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+
+  function texture(size, painter) {
+    var c = document.createElement("canvas");
+    c.width = c.height = size;
+    var g = c.getContext("2d");
+    painter(g, size);
+    return c.toDataURL();
+  }
+
+  function paintCrystal() {
+    var frame = texture(13, function (g, n) {
+      var r = rng(7);
+      for (var i = 0; i < n; i++) {
+        var edge = ["#efe6fa", "#cdb8e8", "#efe6fa", "#b59bd9"];
+        g.fillStyle = edge[i % 4]; g.fillRect(i, 0, 1, 1);
+        g.fillStyle = edge[(i + 2) % 4]; g.fillRect(i, n - 1, 1, 1);
+        g.fillStyle = edge[(i + 1) % 4]; g.fillRect(0, i, 1, 1);
+        g.fillStyle = edge[(i + 3) % 4]; g.fillRect(n - 1, i, 1, 1);
+      }
+      for (var k = 0; k < 9; k++) {
+        g.fillStyle = "rgba(230, 215, 255, " + (0.1 + r() * 0.15) + ")";
+        g.fillRect(1 + Math.floor(r() * (n - 2)), 1 + Math.floor(r() * (n - 2)), 1, 1);
+      }
+    });
+    var core = texture(7, function (g, n) {
+      var r = rng(19), cols = ["#d14fe0", "#a92ccc", "#e77cf0", "#7c1fa6", "#c23fd8"];
+      for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+        g.fillStyle = cols[Math.floor(r() * cols.length)];
+        g.fillRect(x, y, 1, 1);
+      }
+      g.fillStyle = "#f3b6f7"; g.fillRect(1, 1, 1, 1); g.fillRect(2, 1, 1, 1); g.fillRect(1, 2, 1, 1);
+    });
+    var f = document.querySelectorAll(".frame i"), c = document.querySelectorAll(".core i");
+    for (var i = 0; i < f.length; i++) f[i].style.backgroundImage = "url(" + frame + ")";
+    for (var j = 0; j < c.length; j++) c[j].style.backgroundImage = "url(" + core + ")";
+  }
+
+  function paintScene() {
+    var box = $("scene"), cv = $("sky");
+    var W = Math.ceil(box.clientWidth / PX), H = Math.ceil(box.clientHeight / PX);
+    if (W < 10 || H < 10) return;
+    cv.width = W; cv.height = H;
+    var g = cv.getContext("2d"), r = rng(1234);
+    g.fillStyle = "#0d0a14"; g.fillRect(0, 0, W, H);
+
+    // stars
+    var starCols = ["#3c3354", "#5a4e7a", "#8b7fb0", "#3c3354", "#cfc6ea"];
+    for (var s = 0; s < W * H / 70; s++) {
+      g.fillStyle = starCols[Math.floor(r() * starCols.length)];
+      g.fillRect(Math.floor(r() * W), Math.floor(r() * (H - 10)), 1, 1);
+    }
+
+    // a few far-away islands
+    function island(cx, cy, w, depth, shade) {
+      for (var x = -w; x <= w; x++) {
+        var k = 1 - Math.abs(x) / (w + 1);
+        var down = Math.max(1, Math.round(depth * Math.sqrt(k) + (r() - 0.5)));
+        var bump = (Math.abs(x) < w * 0.5 && r() < 0.35) ? 1 : 0;
+        g.fillStyle = shade[0]; g.fillRect(cx + x, cy - bump, 1, 1 + bump);
+        g.fillStyle = shade[1]; g.fillRect(cx + x, cy + 1, 1, down);
+      }
+    }
+    island(Math.round(W * 0.14), Math.round(H * 0.42), 6, 3, ["#5e5a40", "#2f2c20"]);
+    island(Math.round(W * 0.43), Math.round(H * 0.24), 3, 2, ["#46432f", "#25231a"]);
+    island(Math.round(W * 0.6), Math.round(H * 0.5), 8, 4, ["#6b6748", "#36331f"]);
+
+    // ground: end stone with an uneven top
+    var groundCols = ["#dcd8a1", "#d2cd94", "#e4e0ad", "#c9c48a", "#bdb87e"];
+    var heights = [], h = Math.round(H * 0.2);
+    for (var x = 0; x < W; x++) {
+      if (r() < 0.22) h += r() < 0.5 ? -1 : 1;
+      h = Math.max(Math.round(H * 0.13), Math.min(Math.round(H * 0.3), h));
+      heights.push(h);
+    }
+    for (var gx = 0; gx < W; gx++) {
+      var top = H - heights[gx];
+      for (var gy = top; gy < H; gy++) {
+        var c = groundCols[Math.floor(r() * groundCols.length)];
+        if (r() < 0.06) c = "#a8a370";
+        g.fillStyle = gy === top ? "#ece9bf" : c;
+        g.fillRect(gx, gy, 1, 1);
+      }
+    }
+
+    // obsidian pillar with a bedrock block on top
+    var pw = 8, px = Math.round(W * 0.8) - pw / 2;
+    if (W < 90) px = W - pw - 6;
+    var ground = H - Math.max.apply(null, heights.slice(px, px + pw));
+    var ptop = Math.round(H * 0.56);
+    var obs = ["#140f1d", "#1b1428", "#120d19", "#24193a", "#140f1d"];
+    for (var oy = ptop; oy < ground + 2; oy++) for (var ox = 0; ox < pw; ox++) {
+      var oc = obs[Math.floor(r() * obs.length)];
+      if (r() < 0.05) oc = "#3a2758";
+      if (ox === pw - 1) oc = "#0c0911";
+      g.fillStyle = oc; g.fillRect(px + ox, oy, 1, 1);
+    }
+    var bed = ["#5b5b5b", "#3f3f3f", "#727272", "#4c4c4c", "#2e2e2e"];
+    for (var by = ptop - 4; by < ptop; by++) for (var bx = 0; bx < pw; bx++) {
+      g.fillStyle = bed[Math.floor(r() * bed.length)]; g.fillRect(px + bx, by, 1, 1);
+    }
+    // a small flame of purple light on top of the bedrock
+    g.fillStyle = "#3b2458"; g.fillRect(px + 2, ptop - 5, 4, 1);
+
+    // place the spinning crystal above the pillar
+    var cr = $("crystal");
+    cr.style.left = ((px + pw / 2) * PX - 26) + "px";
+    cr.style.top = Math.max(6, (ptop - 4) * PX - 52 - 16) + "px";
+  }
+
+  var resizeTimer = 0;
+  window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(paintScene, 60); });
+
+  // ---------------- start ----------------
+  window.Crystall = { update: update };
+  applyText();
+  paintCrystal();
+  paintScene();
+
+  if (params.has("demo")) {
+    update({
+      device: "iPad",
+      profile: { name: "Fabric 1.21.11", version: "fabric-loader-0.17.2-1.21.11", lastPlayed: Date.now() - 3 * 3600e3, icon: "" },
+      renderer: "auto", memory: { allocated: 2048, total: 8192 }, jit: true,
+      counts: { versions: 4, profiles: 3 }, build: "1.0 · 271802d"
+    });
+  }
+  send("ready");
+})();
+</script>
+</body>
+</html>

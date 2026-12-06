@@ -9,6 +9,12 @@ NSMutableArray<NSDictionary *> *localVersionList, *remoteVersionList;
 
 - (void)enterModInstallerWithPath:(NSString *)path hitEnterAfterWindowShown:(BOOL)hitEnter;
 - (void)fetchLocalVersionList;
+- (void)reloadProfileList;
 - (void)setInteractionEnabled:(BOOL)enable forDownloading:(BOOL)downloading;
+- (void)enterCustomControls;
+- (void)enterModInstaller;
+// Used by the Home page
+- (void)playFromHome;
+- (void)selectProfileNamed:(NSString *)name;
 
 @end
