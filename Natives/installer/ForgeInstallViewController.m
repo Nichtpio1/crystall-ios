@@ -219,7 +219,7 @@
     self.dataLock = [[NSLock alloc] init];
     
     self.displayNameCache = [NSMutableDictionary new];
-    self.searchQueue = dispatch_queue_create("com.amethyst.forge.search", DISPATCH_QUEUE_SERIAL);
+    self.searchQueue = dispatch_queue_create("com.crystall.forge.search", DISPATCH_QUEUE_SERIAL);
     
     [self loadMetadataFromVendor:@"Forge"];
 }

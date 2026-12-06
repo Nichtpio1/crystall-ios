@@ -28,7 +28,8 @@ UIEdgeInsets insets;
     CGSize size = CGSizeMake(self.view.frame.size.width, self.view.frame.size.height);
     insets = UIApplication.sharedApplication.windows.firstObject.safeAreaInsets;
     
-    NSURLRequest *request = [NSURLRequest requestWithURL:[NSURL URLWithString:@"https://wiki.angelauramc.dev/patchnotes/changelogs/IOS.html"]];
+    // Built-in Crystall news page (works offline)
+    NSURL *newsURL = [NSBundle.mainBundle URLForResource:@"news" withExtension:@"html"];
 
     WKWebViewConfiguration *webConfig = [[WKWebViewConfiguration alloc] init];
     webView = [[WKWebView alloc] initWithFrame:self.view.frame configuration:webConfig];
@@ -42,7 +43,7 @@ UIEdgeInsets insets;
     WKUserScript *nozoom = [[WKUserScript alloc] initWithSource:javascript injectionTime:WKUserScriptInjectionTimeAtDocumentEnd forMainFrameOnly:YES];
     [webView.configuration.userContentController addUserScript:nozoom];
     [webView.scrollView setShowsHorizontalScrollIndicator:NO];
-    [webView loadRequest:request];
+    [webView loadFileURL:newsURL allowingReadAccessToURL:newsURL.URLByDeletingLastPathComponent];
     [self.view addSubview:webView];
 
     if(!isJailbroken && getPrefBool(@"warnings.limited_ram_warn") && (roundf(NSProcessInfo.processInfo.physicalMemory / 0x1000000) < 3900)) {

@@ -1,19 +1,15 @@
-name: Fork build (GitHub-hosted)
+name: Build Crystall
 
 # Builds an unsigned .ipa on GitHub's free macOS runners, for sideloading
 # with AltStore / SideStore (they re-sign it with your Apple ID).
-# The upstream project's own workflow needs their private runner, so forks use this one.
 
 on:
   push:
-    branches-ignore:
-      - 'l10n_main'
   workflow_dispatch:
 
 jobs:
   build:
     name: Build iOS ipa
-    if: github.repository != 'AngelAuraMC/Amethyst-iOS'
     runs-on: macos-latest
     timeout-minutes: 90
     steps:
@@ -50,13 +46,13 @@ jobs:
       - name: Upload ipa
         uses: actions/upload-artifact@v4
         with:
-          name: amethyst-ios-ipa
-          path: artifacts/org.angelauramc.amethyst-*-ios.ipa
+          name: crystall-ios-ipa
+          path: artifacts/Crystall-*-ios.ipa
           if-no-files-found: error
 
       - name: Upload slimmed ipa
         uses: actions/upload-artifact@v4
         with:
-          name: amethyst-ios-slimmed-ipa
-          path: artifacts/org.angelauramc.amethyst.slimmed-*-ios.ipa
+          name: crystall-ios-slimmed-ipa
+          path: artifacts/Crystall.slimmed-*-ios.ipa
           if-no-files-found: warn
