@@ -235,7 +235,8 @@
     self.frame = frame;
 
     for (ControlButton *button in self.superview.subviews) {
-        //Step 1: Filter unwanted buttons
+        //Step 1: Filter unwanted buttons (and views UIKit adds itself)
+        if (![button isKindOfClass:ControlButton.class]) continue;
         if (![self canSnap:button]) continue;
         
         //Step 2: Get Coordinates

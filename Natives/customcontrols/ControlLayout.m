@@ -35,7 +35,10 @@
 }
 
 - (void)removeAllButtons {
-    [self.subviews makeObjectsPerformSelector:@selector(removeFromSuperview)];
+    // Only remove our buttons; UIKit may have views of its own in here
+    for (UIView *view in self.subviews.copy) {
+        if ([view isKindOfClass:ControlButton.class]) [view removeFromSuperview];
+    }
     [self.layoutDictionary removeAllObjects];
 }
 

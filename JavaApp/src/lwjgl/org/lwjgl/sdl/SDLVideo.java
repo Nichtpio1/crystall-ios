@@ -41,7 +41,7 @@ public final class SDLVideo {
     }
 
     private static boolean isWindow(long window) {
-        return window != 0 && window == SDLShim.window;
+        return SDLShim.isWindow(window);
     }
 
     // ---- video driver / displays ----
@@ -119,7 +119,12 @@ public final class SDLVideo {
     }
 
     public static long SDL_GetWindowFlags(long window) {
-        long flags = SDLShim.WINDOW_OPENGL | SDLShim.WINDOW_INPUT_FOCUS | SDLShim.WINDOW_MOUSE_FOCUS;
+        long flags = SDLShim.WINDOW_OPENGL;
+        if (SDLShim.isHidden(window)) {
+            flags |= SDLShim.WINDOW_HIDDEN;
+        } else {
+            flags |= SDLShim.WINDOW_INPUT_FOCUS | SDLShim.WINDOW_MOUSE_FOCUS;
+        }
         if (SDLShim.fullscreen) flags |= SDLShim.WINDOW_FULLSCREEN;
         if (SDLShim.relativeMouse) flags |= SDLShim.WINDOW_MOUSE_RELATIVE_MODE;
         return flags;
@@ -169,11 +174,8 @@ public final class SDLVideo {
     }
 
     public static boolean SDL_SetWindowTitle(long window, CharSequence title) {
-        if (isWindow(window)) {
-            try {
-                GLFW.glfwSetWindowTitle(window, title);
-            } catch (Throwable ignored) {
-            }
+        if (isWindow(window) && !SDLShim.isHidden(window)) {
+            SDLShim.setTitle(title);
         }
         return true;
     }
@@ -191,10 +193,12 @@ public final class SDLVideo {
     }
 
     public static boolean SDL_ShowWindow(long window) {
+        SDLShim.setHidden(window, false);
         return true;
     }
 
     public static boolean SDL_HideWindow(long window) {
+        SDLShim.setHidden(window, true);
         return true;
     }
 
@@ -278,18 +282,31 @@ public final class SDLVideo {
             SDLShim.fail("Invalid window");
             return 0L;
         }
-        // The GLFW bridge created the EGL context together with the window.
-        GLFW.glfwMakeContextCurrent(window);
-        return window;
+        // The GLFW bridge created the one EGL context together with the real window;
+        // every SDL window shares it.
+        GLFW.glfwMakeContextCurrent(SDLShim.glfwWindow);
+        SDLShim.currentWindow = window;
+        return SDLShim.glfwWindow;
     }
 
     public static boolean SDL_GL_MakeCurrent(long window, long context) {
-        GLFW.glfwMakeContextCurrent(context == 0L ? 0L : SDLShim.window);
+        if (context == 0L) {
+            GLFW.glfwMakeContextCurrent(0L);
+            SDLShim.currentWindow = 0L;
+            return true;
+        }
+        if (SDLShim.glfwWindow == 0L) {
+            return SDLShim.fail("No OpenGL context");
+        }
+        if (GLFW.glfwGetCurrentContext() != SDLShim.glfwWindow) {
+            GLFW.glfwMakeContextCurrent(SDLShim.glfwWindow);
+        }
+        SDLShim.currentWindow = window;
         return true;
     }
 
     public static long SDL_GL_GetCurrentWindow() {
-        return SDLShim.window;
+        return SDLShim.currentWindow != 0L ? SDLShim.currentWindow : SDLShim.window;
     }
 
     public static long SDL_GL_GetCurrentContext() {
@@ -311,7 +328,8 @@ public final class SDLVideo {
     }
 
     public static boolean SDL_GL_SwapWindow(long window) {
-        GLFW.glfwSwapBuffers(window);
+        if (SDLShim.glfwWindow == 0L) return SDLShim.fail("No window");
+        GLFW.glfwSwapBuffers(SDLShim.glfwWindow);
         return true;
     }
 }

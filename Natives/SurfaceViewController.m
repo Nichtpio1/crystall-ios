@@ -392,6 +392,8 @@ static GameSurfaceView* pojavWindow;
 
 - (void)updateControlHiddenState:(BOOL)hide {
     for (UIView *view in self.ctrlView.subviews) {
+        // iOS 26+ puts its own views (e.g. _UIReparentingView for menus) in here too
+        if (![view isKindOfClass:ControlButton.class]) continue;
         ControlButton *button = (ControlButton *)view;
         if (!button.canBeHidden) continue;
         BOOL hidden = hide || !(
@@ -448,6 +450,7 @@ static GameSurfaceView* pojavWindow;
 
     ControlButton *menuButton;
     for (ControlButton *button in self.ctrlView.subviews) {
+        if (![button isKindOfClass:ControlButton.class]) continue;
         BOOL isSwipeable = [button.properties[@"isSwipeable"] boolValue];
 
         button.canBeHidden = YES;
@@ -501,7 +504,9 @@ static GameSurfaceView* pojavWindow;
 
         // Update custom controls button position
         self.ctrlView.frame = getSafeArea(self.view.frame);
-        [self.ctrlView.subviews makeObjectsPerformSelector:@selector(update)];
+        for (UIView *view in self.ctrlView.subviews) {
+            if ([view isKindOfClass:ControlButton.class]) [(ControlButton *)view update];
+        }
 
         // Update game resolution
         [self updateSavedResolution];

@@ -354,6 +354,7 @@ dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
 
     // Implement a subset of custom controls functionalites enough for few buttons
     for (ControlButton *button in self.ctrlView.subviews) {
+        if (![button isKindOfClass:ControlButton.class]) continue;
         [button addTarget:self action:@selector(executebtn_down:) forControlEvents:UIControlEventTouchDown];
         [button addTarget:self action:@selector(executebtn_up:) forControlEvents:UIControlEventTouchUpInside | UIControlEventTouchUpOutside];
     }
@@ -512,7 +513,9 @@ dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
 {
     [coordinator animateAlongsideTransition:^(id<UIViewControllerTransitionCoordinatorContext>  _Nonnull context) {
         self.ctrlView.frame = UIEdgeInsetsInsetRect(self.view.frame, self.view.safeAreaInsets);
-        [self.ctrlView.subviews makeObjectsPerformSelector:@selector(update)];
+        for (UIView *view in self.ctrlView.subviews) {
+            if ([view isKindOfClass:ControlButton.class]) [(ControlButton *)view update];
+        }
     } completion:^(id<UIViewControllerTransitionCoordinatorContext>  _Nonnull context) {
         self.surfaceScrollView.virtualMouseFrame = self.surfaceScrollView.mousePointerView.frame;
     }];

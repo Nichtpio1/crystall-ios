@@ -5,6 +5,7 @@ import java.nio.DoubleBuffer;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.lwjgl.glfw.GLFW;
@@ -49,6 +50,7 @@ final class SDLShim {
 
     static final long WINDOW_FULLSCREEN = 0x1L;
     static final long WINDOW_OPENGL = 0x2L;
+    static final long WINDOW_HIDDEN = 0x8L;
     static final long WINDOW_INPUT_FOCUS = 0x200L;
     static final long WINDOW_MOUSE_FOCUS = 0x400L;
     static final long WINDOW_MOUSE_RELATIVE_MODE = 0x8000L;
@@ -62,7 +64,22 @@ final class SDLShim {
     static final long START_NANOS = System.nanoTime();
 
     static String error = "";
+    /**
+     * The one real GLFW window. On iOS it is the EGL surface of the game view, and only one
+     * surface can exist per view, so it is created once and never destroyed.
+     */
+    static long glfwWindow;
+    /** The SDL window the game treats as its main window (events are reported for it). */
     static long window;
+    /** The SDL window that was last made current with SDL_GL_MakeCurrent. */
+    static long currentWindow;
+    /**
+     * Every SDL window the game created, with its flags. Minecraft 26.3 creates a hidden
+     * utility window, a hidden test window (destroyed right away) and then the real window;
+     * all of them share {@link #glfwWindow}.
+     */
+    private static final Map<Long, Long> windows = new LinkedHashMap<Long, Long>();
+    private static long nextHandle = 0x4352590000L;
     static boolean fullscreen;
     static boolean relativeMouse;
     static boolean textInput;
@@ -147,7 +164,7 @@ final class SDLShim {
     }
 
     static void pump() {
-        if (window != 0) {
+        if (glfwWindow != 0) {
             try {
                 GLFW.glfwPollEvents();
             } catch (Throwable t) {
@@ -175,32 +192,88 @@ final class SDLShim {
             fail("Vulkan windows are not supported on Crystall, use OpenGL");
             return 0L;
         }
-        if (window != 0) {
-            // Only one window exists on iOS; hand out the same one again.
-            return window;
+        if (glfwWindow == 0) {
+            GLFW.glfwInit();
+            long real = GLFW.glfwCreateWindow(w, h, title == null ? "Minecraft" : title, 0L, 0L);
+            if (real == 0L) {
+                fail("Could not create the OpenGL surface");
+                return 0L;
+            }
+            glfwWindow = real;
+            installCallbacks(real);
+            GLFW.glfwShowWindow(real);
         }
-        GLFW.glfwInit();
-        long handle = GLFW.glfwCreateWindow(w, h, title == null ? "Minecraft" : title, 0L, 0L);
-        if (handle == 0L) {
-            fail("Could not create the OpenGL surface");
-            return 0L;
+
+        boolean hidden = (flags & WINDOW_HIDDEN) != 0;
+        long handle;
+        synchronized (LOCK) {
+            nextHandle += 0x100;
+            handle = nextHandle;
+            windows.put(handle, flags);
         }
-        window = handle;
-        installCallbacks(handle);
-        GLFW.glfwShowWindow(handle);
-        pushSimple(EVENT_WINDOW_SHOWN, 0, 0);
-        pushSimple(EVENT_WINDOW_FOCUS_GAINED, 0, 0);
+        if (!hidden || window == 0 || isHidden(window)) {
+            window = handle;
+        }
+        if (!hidden) {
+            if (title != null) setTitle(title);
+            pushSimple(EVENT_WINDOW_SHOWN, 0, 0);
+            pushSimple(EVENT_WINDOW_FOCUS_GAINED, 0, 0);
+        }
         return handle;
     }
 
     static void destroyWindow(long handle) {
-        if (handle == 0 || handle != window) return;
-        try {
-            GLFW.glfwDestroyWindow(handle);
-        } catch (Throwable t) {
-            t.printStackTrace();
+        synchronized (LOCK) {
+            if (windows.remove(handle) == null) return;
+            if (currentWindow == handle) currentWindow = 0;
+            if (window == handle) {
+                // Fall back to the newest remaining window, preferring a visible one.
+                long fallback = 0;
+                for (Map.Entry<Long, Long> e : windows.entrySet()) {
+                    if (fallback == 0 || (e.getValue() & WINDOW_HIDDEN) == 0) fallback = e.getKey();
+                }
+                window = fallback;
+            }
         }
-        window = 0;
+        // glfwWindow stays alive: destroying it would leave the EGL surface bound to the
+        // game view, and the next window could not create a new one (EGL_BAD_ALLOC).
+    }
+
+    static boolean isWindow(long handle) {
+        if (handle == 0) return false;
+        synchronized (LOCK) {
+            return windows.containsKey(handle);
+        }
+    }
+
+    static boolean isHidden(long handle) {
+        synchronized (LOCK) {
+            Long flags = windows.get(handle);
+            return flags != null && (flags & WINDOW_HIDDEN) != 0;
+        }
+    }
+
+    static void setHidden(long handle, boolean hidden) {
+        boolean becameVisible;
+        synchronized (LOCK) {
+            Long flags = windows.get(handle);
+            if (flags == null) return;
+            becameVisible = !hidden && (flags & WINDOW_HIDDEN) != 0;
+            windows.put(handle, hidden ? (flags | WINDOW_HIDDEN) : (flags & ~WINDOW_HIDDEN));
+            if (becameVisible && (window == 0 || isHidden(window))) window = handle;
+        }
+        if (becameVisible) {
+            pushSimple(EVENT_WINDOW_SHOWN, 0, 0);
+            pushSimple(EVENT_WINDOW_FOCUS_GAINED, 0, 0);
+        }
+    }
+
+    static void setTitle(CharSequence title) {
+        if (glfwWindow == 0 || title == null) return;
+        try {
+            GLFW.glfwSetWindowTitle(glfwWindow, title);
+        } catch (Throwable ignored) {
+        }
     }
 
     private static void installCallbacks(long handle) {
@@ -302,15 +375,15 @@ final class SDLShim {
         relativeMouse = enabled;
         // The next motion event after a grab change must not count as movement.
         mouseKnown = false;
-        if (handle != 0 && handle == window) {
-            GLFW.glfwSetInputMode(handle, GLFW.GLFW_CURSOR, enabled ? GLFW.GLFW_CURSOR_DISABLED : GLFW.GLFW_CURSOR_NORMAL);
+        if (glfwWindow != 0 && isWindow(handle)) {
+            GLFW.glfwSetInputMode(glfwWindow, GLFW.GLFW_CURSOR, enabled ? GLFW.GLFW_CURSOR_DISABLED : GLFW.GLFW_CURSOR_NORMAL);
         }
     }
 
     static void warpMouse(long handle, float x, float y) {
-        if (handle != 0 && handle == window) {
+        if (glfwWindow != 0 && isWindow(handle)) {
             try {
-                GLFW.glfwSetCursorPos(handle, x, y);
+                GLFW.glfwSetCursorPos(glfwWindow, x, y);
             } catch (Throwable t) {
                 // older native bridges may not implement it
             }
@@ -321,12 +394,12 @@ final class SDLShim {
     }
 
     static void refreshMousePosition() {
-        if (window == 0) return;
+        if (glfwWindow == 0) return;
         try {
             DoubleBuffer x = memAllocDouble(1);
             DoubleBuffer y = memAllocDouble(1);
             try {
-                GLFW.glfwGetCursorPos(window, x, y);
+                GLFW.glfwGetCursorPos(glfwWindow, x, y);
                 mouseX = (float) x.get(0);
                 mouseY = (float) y.get(0);
             } finally {
