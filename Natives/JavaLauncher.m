@@ -99,6 +99,29 @@ void init_loadCustomJvmFlags(int* argc, const char** argv) {
     }
 }
 
+// Minecraft 1.21.6 rewrote cloud rendering to read a buffer texture in its core shaders
+// (checked: 1.21.1 does not, 1.21.8 and newer do). Use the vanilla release date to detect it,
+// since modded versions (Fabric etc.) carry the loader's date instead.
+static BOOL versionUsesBufferTextures(id launchTarget) {
+    if (![launchTarget isKindOfClass:NSDictionary.class]) return NO;
+    NSDictionary *metadata = launchTarget;
+    NSString *vanillaId = metadata[@"inheritsFrom"] ?: metadata[@"id"];
+    NSString *releaseTime = nil;
+    if (vanillaId.length > 0) {
+        NSString *path = [NSString stringWithFormat:@"%1$s/versions/%2$@/%2$@.json", getenv("GAME_DIR"), vanillaId];
+        NSDictionary *vanilla = parseJSONFromFile(path);
+        if ([vanilla isKindOfClass:NSDictionary.class] && !vanilla[@"NSErrorObject"]) {
+            releaseTime = vanilla[@"releaseTime"];
+        }
+    }
+    if (!releaseTime && !metadata[@"inheritsFrom"]) {
+        releaseTime = metadata[@"releaseTime"];
+    }
+    if (![releaseTime isKindOfClass:NSString.class] || releaseTime.length < 10) return NO;
+    // After 1.21.5 (2025-03-25); "YYYY-MM-DD" compares correctly as a string
+    return [[releaseTime substringToIndex:10] compare:@"2025-03-26"] != NSOrderedAscending;
+}
+
 int launchJVM(NSString *username, id launchTarget, int width, int height, int minVersion) {
     NSLog(@"[JavaLauncher] Beginning JVM launch");
 
@@ -171,6 +194,13 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
 
         // Setup RENDERER
         NSString *renderer = [PLProfiles resolveKeyForCurrentProfile:@"renderer"];
+        if ([renderer isEqualToString:@ RENDERER_NAME_MTL_ANGLE] && versionUsesBufferTextures(launchTarget)) {
+            // Minecraft 1.21.9+ draws clouds with a buffer texture (isamplerBuffer + texelFetch).
+            // ANGLE's Metal backend fails to compile that ("undeclared identifier ANGLE_texelFetch")
+            // and the game crashes on start. MobileGlues emulates buffer textures, so use it instead.
+            NSLog(@"[JavaLauncher] Metal ANGLE cannot run the shaders of this version, switching to MobileGlues");
+            renderer = @ RENDERER_NAME_MOBILEGLUES;
+        }
         NSLog(@"[JavaLauncher] RENDERER is set to %@\n", renderer);
         setenv("RENDERER", renderer.UTF8String, 1);
         // Setup gameDir
