@@ -292,6 +292,9 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     // otherwise. Crystall runs its own LWJGL 3.3.3 build for iOS, so switch that check off;
     // together with the POJAV_RENDERER cleanup above, Sodium no longer needs the Podium mod.
     margv[++margc] = "-Dsodium.checks.issue2561=false";
+    // The iOS JDK has no Java Sound device. Crystall brings one (crystall_audio.m);
+    // make it the default so mods that play music through Java Sound get sound.
+    margv[++margc] = "-Djavax.sound.sampled.SourceDataLine=org.crystall.sound.CrystallMixerProvider";
 
     // Preset OpenGL libname
     const char *glLibName = getenv("RENDERER");

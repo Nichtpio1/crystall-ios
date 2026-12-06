@@ -138,6 +138,7 @@ add_executable(Crystall
 
   AccountListViewController.m
   AppDelegate.m
+  crystall_audio.m
   CustomControlsViewController.m
   CustomControlsViewController+UndoManager.m
   DownloadProgressViewController.m
@@ -187,6 +188,7 @@ target_link_libraries(Crystall
   "-F'${CMAKE_CURRENT_LIST_DIR}/build'"
   "-F'${CMAKE_CURRENT_LIST_DIR}/resources/Frameworks'"
   "-framework AltKit"
+  "-framework AudioToolbox"
   "-framework AuthenticationServices"
   "-framework AVFoundation"
   "-framework CAltKit"
