@@ -194,11 +194,15 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
 
         // Setup RENDERER
         NSString *renderer = [PLProfiles resolveKeyForCurrentProfile:@"renderer"];
-        if ([renderer isEqualToString:@ RENDERER_NAME_MTL_ANGLE] && versionUsesBufferTextures(launchTarget)) {
-            // Minecraft 1.21.9+ draws clouds with a buffer texture (isamplerBuffer + texelFetch).
+        BOOL isAngle = [renderer isEqualToString:@ RENDERER_NAME_MTL_ANGLE];
+        BOOL isAuto = [renderer isEqualToString:@"auto"];
+        if ((isAngle || isAuto) && versionUsesBufferTextures(launchTarget)) {
+            // Minecraft 1.21.6+ draws clouds with a buffer texture (isamplerBuffer + texelFetch).
             // ANGLE's Metal backend fails to compile that ("undeclared identifier ANGLE_texelFetch")
             // and the game crashes on start. MobileGlues emulates buffer textures, so use it instead.
-            NSLog(@"[JavaLauncher] Metal ANGLE cannot run the shaders of this version, switching to MobileGlues");
+            // "auto" is resolved here as well: Minecraft 26.3+ (SDL3) loads the GL library before
+            // it sends any context hint, so the later GLFW-hint based switch would come too late.
+            NSLog(@"[JavaLauncher] %@ cannot run the shaders of this version, using MobileGlues", isAuto ? @"auto" : @"Metal ANGLE");
             renderer = @ RENDERER_NAME_MOBILEGLUES;
         }
         NSLog(@"[JavaLauncher] RENDERER is set to %@\n", renderer);
