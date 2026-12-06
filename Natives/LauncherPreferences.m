@@ -99,14 +99,30 @@ UIEdgeInsets getDefaultSafeArea() {
 #pragma mark Java runtime
 
 NSString* getSelectedJavaHome(NSString* defaultJRETag, int minVersion) {
-    NSDictionary *pref = getPrefObject(@"java.java_homes");
+    NSMutableDictionary *pref = [getPrefObject(@"java.java_homes") mutableCopy] ?: [NSMutableDictionary new];
+
+    // Runtimes bundled with the app count as installed even when the saved preferences
+    // predate them (e.g. Java 25 was added to the app after the defaults only listed 8/17/21).
+    NSString *bundledDir = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"java_runtimes"];
+    for (NSString *name in [NSFileManager.defaultManager contentsOfDirectoryAtPath:bundledDir error:nil]) {
+        if ([name hasPrefix:@"java-"] && [name hasSuffix:@"-openjdk"] && name.length > 13) {
+            NSString *ver = [name substringWithRange:NSMakeRange(5, name.length - 13)];
+            if (ver.intValue > 0 && pref[ver] == nil) {
+                pref[ver] = @"internal";
+            }
+        }
+    }
+
     NSDictionary<NSString *, NSString *> *selected = pref[@"0"];
     NSString *selectedVer = selected[defaultJRETag];
     if (minVersion > selectedVer.intValue) {
+        // The preferred runtime is too old: pick the oldest installed one that is new enough.
+        // (Reset first, otherwise a too-old runtime was silently kept when none matched.)
+        selectedVer = nil;
         NSArray *sortedVersions = [pref.allKeys valueForKeyPath:@"self.integerValue"];
         sortedVersions = [sortedVersions sortedArrayUsingSelector:@selector(compare:)];
         for (NSNumber *version in sortedVersions) {
-            if (version.intValue >= minVersion) {
+            if (version.intValue > 0 && version.intValue >= minVersion) {
                 selectedVer = version.stringValue;
                 break;
             }
