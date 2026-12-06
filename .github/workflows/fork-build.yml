@@ -1,0 +1,62 @@
+name: Fork build (GitHub-hosted)
+
+# Builds an unsigned .ipa on GitHub's free macOS runners, for sideloading
+# with AltStore / SideStore (they re-sign it with your Apple ID).
+# The upstream project's own workflow needs their private runner, so forks use this one.
+
+on:
+  push:
+    branches-ignore:
+      - 'l10n_main'
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build iOS ipa
+    if: github.repository != 'AngelAuraMC/Amethyst-iOS'
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Select newest Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          echo "Using $XCODE"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '8'
+
+      - name: Install build tools
+        run: |
+          brew install ldid make coreutils cmake || true
+          ldid 2>&1 | head -1 || true
+          gmake --version | head -1
+
+      - name: Build
+        run: |
+          export PATH="$(brew --prefix)/bin:$PATH"
+          gmake -j$(sysctl -n hw.ncpu) dsym package PLATFORM=2 SLIMMED=1 BOOTJDK="$JAVA_HOME/bin"
+
+      - name: Upload ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: amethyst-ios-ipa
+          path: artifacts/org.angelauramc.amethyst-*-ios.ipa
+          if-no-files-found: error
+
+      - name: Upload slimmed ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: amethyst-ios-slimmed-ipa
+          path: artifacts/org.angelauramc.amethyst.slimmed-*-ios.ipa
+          if-no-files-found: warn

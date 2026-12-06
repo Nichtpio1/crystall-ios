@@ -13,6 +13,8 @@ on:
 jobs:
   build:
     name: Development build
+    # Uses the upstream project's private runner; forks build with fork-build.yml instead
+    if: github.repository == 'AngelAuraMC/Amethyst-iOS'
     strategy:
       matrix:
         include:

@@ -1,4 +1,5 @@
 #include <CommonCrypto/CommonDigest.h>
+#include <sys/stat.h>
 
 #import "authenticator/BaseAuthenticator.h"
 #import "installer/modpack/ModpackAPI.h"
@@ -12,6 +13,11 @@
 
 @interface MinecraftResourceDownloadTask ()
 @property AFURLSessionManager* manager;
+// Files that already passed SHA1 verification, keyed by path relative to GAME_DIR,
+// valued by "sha|size|mtime". Lets us skip re-hashing unchanged files on every launch.
+@property NSMutableDictionary<NSString *, NSString *> *verifiedCache;
+@property NSString *verifiedCachePath;
+@property BOOL verifiedCacheDirty;
 @end
 
 @implementation MinecraftResourceDownloadTask
@@ -21,6 +27,8 @@
     // TODO: implement background download
     NSURLSessionConfiguration *configuration = [NSURLSessionConfiguration defaultSessionConfiguration];
     configuration.timeoutIntervalForRequest = 86400;
+    // Assets are thousands of small files from one host; the default (6) leaves bandwidth unused
+    configuration.HTTPMaximumConnectionsPerHost = 12;
     //backgroundSessionConfigurationWithIdentifier:@"net.kdt.pojavlauncher.downloadtask"];
     self.manager = [[AFURLSessionManager alloc] initWithSessionConfiguration:configuration];
     self.fileList = [NSMutableArray new];
@@ -28,11 +36,18 @@
     return self;
 }
 
+- (void)dealloc {
+    [self saveVerifiedCache];
+}
+
 // Add file to the queue
 - (NSURLSessionDownloadTask *)createDownloadTask:(NSString *)url size:(NSUInteger)size sha:(NSString *)sha altName:(NSString *)altName toPath:(NSString *)path success:(void (^)())success {
-    BOOL fileExists = [NSFileManager.defaultManager fileExistsAtPath:path];
-    // logSuccess?
-    if (fileExists && [self checkSHA:sha forFile:path altName:altName]) {
+    return [self createDownloadTask:url size:size sha:sha altName:altName toPath:path alreadyValid:[self checkSHA:sha forFile:path altName:altName] success:success];
+}
+
+// Same as above, for callers that already verified the file (e.g. the parallel pre-pass)
+- (NSURLSessionDownloadTask *)createDownloadTask:(NSString *)url size:(NSUInteger)size sha:(NSString *)sha altName:(NSString *)altName toPath:(NSString *)path alreadyValid:(BOOL)valid success:(void (^)())success {
+    if (valid) {
         if (success) success();
         return nil;
     } else if (![self checkAccessWithDialog:YES]) {
@@ -165,8 +180,47 @@
     [task resume];
 }
 
-- (NSArray *)downloadClientLibraries {
+// Verifies every entry in parallel, then queues downloads (serially) for the ones that failed.
+// Entry keys: url, size, sha, name, path
+- (NSArray *)createTasksForEntries:(NSArray<NSDictionary *> *)entries {
+    NSUInteger count = entries.count;
+    BOOL checkSHA = getPrefBool(@"general.check_sha");
+    BOOL *valid = calloc(MAX(count, 1), sizeof(BOOL));
+    dispatch_apply(count, dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^(size_t i) {
+        @autoreleasepool {
+            NSDictionary *entry = entries[i];
+            valid[i] = [self verifyFile:entry[@"path"] sha:entry[@"sha"] altName:entry[@"name"] checkSHA:checkSHA];
+        }
+    });
+    [self saveVerifiedCache];
+
     NSMutableArray *tasks = [NSMutableArray new];
+    for (NSUInteger i = 0; i < count; i++) {
+        NSDictionary *entry = entries[i];
+        NSURLSessionDownloadTask *task = [self createDownloadTask:entry[@"url"] size:[entry[@"size"] unsignedLongLongValue] sha:entry[@"sha"] altName:entry[@"name"] toPath:entry[@"path"] alreadyValid:valid[i] success:nil];
+        if (task) {
+            [tasks addObject:task];
+        } else if (self.progress.cancelled) {
+            free(valid);
+            return nil;
+        }
+    }
+    free(valid);
+    return tasks;
+}
+
+static NSDictionary *downloadEntry(NSString *url, NSUInteger size, NSString *sha, NSString *name, NSString *path) {
+    NSMutableDictionary *entry = [NSMutableDictionary dictionaryWithCapacity:5];
+    entry[@"url"] = url;
+    entry[@"size"] = @(size);
+    entry[@"sha"] = sha;
+    entry[@"name"] = name;
+    entry[@"path"] = path;
+    return entry;
+}
+
+- (NSArray *)downloadClientLibraries {
+    NSMutableArray *entries = [NSMutableArray new];
     for (NSDictionary *library in self.metadata[@"libraries"]) {
         NSString *name = library[@"name"];
 
@@ -190,18 +244,13 @@
             continue;
         }
 
-        NSURLSessionDownloadTask *task = [self createDownloadTask:url size:size sha:sha altName:name toPath:path success:nil];
-        if (task) {
-            [tasks addObject:task];
-        } else if (self.progress.cancelled) {
-            return nil;
-        }
+        [entries addObject:downloadEntry(url, size, sha, name, path)];
     }
-    return tasks;
+    return [self createTasksForEntries:entries];
 }
 
 - (NSArray *)downloadClientAssets {
-    NSMutableArray *tasks = [NSMutableArray new];
+    NSMutableArray *entries = [NSMutableArray new];
     NSDictionary *assets = self.metadata[@"assetIndexObj"];
     if (!assets) {
         return @[];
@@ -229,22 +278,22 @@
         }
 
         NSString *url = [NSString stringWithFormat:@"https://resources.download.minecraft.net/%@", pathname];
-        NSURLSessionDownloadTask *task = [self createDownloadTask:url size:size sha:hash altName:name toPath:path success:nil];
-        if (task) {
-            [tasks addObject:task];
-        } else if (self.progress.cancelled) {
-            return nil;
-        }
+        [entries addObject:downloadEntry(url, size, hash, name, path)];
     }
-    return tasks;
+    return [self createTasksForEntries:entries];
 }
 
 - (void)downloadVersion:(NSDictionary *)version {
     [self prepareForDownload];
     [self downloadVersionMetadata:version success:^{
         [self downloadAssetMetadataWithSuccess:^{
+          // This block may run on the main queue (when the index had to be downloaded);
+          // move file verification off it so the UI stays responsive.
+          dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
             NSArray *libTasks = [self downloadClientLibraries];
+            if (!libTasks) return; // cancelled
             NSArray *assetTasks = [self downloadClientAssets];
+            if (!assetTasks) return; // cancelled
             // Drop the 1 byte we set initially
             self.progress.totalUnitCount--;
             self.textProgress.totalUnitCount--;
@@ -259,6 +308,7 @@
             [libTasks makeObjectsPerformSelector:@selector(resume)];
             [assetTasks makeObjectsPerformSelector:@selector(resume)];
             [self.metadata removeObjectForKey:@"assetIndexObj"];
+          });
         }];
     }];
 }
@@ -297,6 +347,7 @@
     self.progress.totalUnitCount = 1;
     [self.fileList removeAllObjects];
     [self.progressList removeAllObjects];
+    [self loadVerifiedCache];
 }
 
 - (void)finishDownloadWithErrorString:(NSString *)error {
@@ -325,50 +376,89 @@
     return accessible;
 }
 
-// Check SHA of the file
-- (BOOL)checkSHAIgnorePref:(NSString *)sha forFile:(NSString *)path altName:(NSString *)altName logSuccess:(BOOL)logSuccess {
+#pragma mark - File verification
+
+static NSString *sha1OfFile(NSString *path) {
+    // Memory-map instead of copying the whole file into RAM
+    NSData *data = [NSData dataWithContentsOfFile:path options:NSDataReadingMappedIfSafe error:nil];
+    if (data == nil) return nil;
+    unsigned char digest[CC_SHA1_DIGEST_LENGTH];
+    CC_SHA1(data.bytes, (CC_LONG)data.length, digest);
+    char hex[CC_SHA1_DIGEST_LENGTH * 2 + 1];
+    for (int i = 0; i < CC_SHA1_DIGEST_LENGTH; i++) {
+        snprintf(hex + i * 2, 3, "%02x", digest[i]);
+    }
+    return @(hex);
+}
+
+// Cache key: path relative to GAME_DIR, so it survives the app container moving on updates
+- (NSString *)verifiedCacheKeyForPath:(NSString *)path {
+    NSString *gameDir = [@(getenv("GAME_DIR")) stringByAppendingString:@"/"];
+    return [path hasPrefix:gameDir] ? [path substringFromIndex:gameDir.length] : path;
+}
+
+- (void)loadVerifiedCache {
+    @synchronized (self) {
+        self.verifiedCachePath = [NSString stringWithFormat:@"%s/.verified_files.plist", getenv("GAME_DIR")];
+        NSDictionary *saved = [NSDictionary dictionaryWithContentsOfFile:self.verifiedCachePath];
+        self.verifiedCache = [saved isKindOfClass:NSDictionary.class] ? saved.mutableCopy : [NSMutableDictionary new];
+        self.verifiedCacheDirty = NO;
+    }
+}
+
+- (void)saveVerifiedCache {
+    @synchronized (self) {
+        if (!self.verifiedCacheDirty || !self.verifiedCachePath) return;
+        [self.verifiedCache writeToFile:self.verifiedCachePath atomically:YES];
+        self.verifiedCacheDirty = NO;
+    }
+}
+
+// Thread-safe (used from the parallel pre-pass): does not touch preferences.
+- (BOOL)verifyFile:(NSString *)path sha:(NSString *)sha altName:(NSString *)altName checkSHA:(BOOL)checkSHA {
+    struct stat st;
+    if (path == nil || stat(path.fileSystemRepresentation, &st) != 0) {
+        return NO;
+    }
+    if (!checkSHA) {
+        return YES;
+    }
     if (sha.length == 0) {
         // When sha = skip, only check for file existence
-        BOOL existence = [NSFileManager.defaultManager fileExistsAtPath:path];
-        if (existence) {
-            NSLog(@"[MCDL] Warning: couldn't find SHA for %@, have to assume it's good.", path);
-        }
-        return existence;
+        NSLog(@"[MCDL] Warning: couldn't find SHA for %@, have to assume it's good.", path);
+        return YES;
     }
 
-    NSData *data = [NSData dataWithContentsOfFile:path];
-    if (data == nil) {
+    // If the file is unchanged since it last passed verification, don't hash it again
+    NSString *key = [self verifiedCacheKeyForPath:path];
+    NSString *fingerprint = [NSString stringWithFormat:@"%@|%lld|%ld.%09ld", sha,
+        (long long)st.st_size, (long)st.st_mtimespec.tv_sec, (long)st.st_mtimespec.tv_nsec];
+    @synchronized (self) {
+        if ([self.verifiedCache[key] isEqualToString:fingerprint]) {
+            return YES;
+        }
+    }
+
+    NSString *localSHA = sha1OfFile(path);
+    if (localSHA == nil) {
         NSLog(@"[MCDL] SHA1 checker: file doesn't exist: %@", altName ? altName : path.lastPathComponent);
         return NO;
     }
-
-    unsigned char digest[CC_SHA1_DIGEST_LENGTH];
-    CC_SHA1(data.bytes, (CC_LONG)data.length, digest);
-    NSMutableString *localSHA = [NSMutableString stringWithCapacity:CC_SHA1_DIGEST_LENGTH * 2];
-    for(int i = 0; i < CC_SHA1_DIGEST_LENGTH; i++) {
-        [localSHA appendFormat:@"%02x", digest[i]];
-    }
-
-    BOOL check = [sha isEqualToString:localSHA];
-    if (!check || (getPrefBool(@"general.debug_logging") && logSuccess)) {
-        NSLog(@"[MCDL] SHA1 %@ for %@%@",
-          (check ? @"passed" : @"failed"), 
-          (altName ? altName : path.lastPathComponent),
-          (check ? @"" : [NSString stringWithFormat:@" (expected: %@, got: %@)", sha, localSHA]));
+    BOOL check = [sha.lowercaseString isEqualToString:localSHA];
+    if (check) {
+        @synchronized (self) {
+            self.verifiedCache[key] = fingerprint;
+            self.verifiedCacheDirty = YES;
+        }
+    } else {
+        NSLog(@"[MCDL] SHA1 failed for %@ (expected: %@, got: %@)",
+            altName ? altName : path.lastPathComponent, sha, localSHA);
     }
     return check;
 }
 
-- (BOOL)checkSHA:(NSString *)sha forFile:(NSString *)path altName:(NSString *)altName logSuccess:(BOOL)logSuccess {
-    if (getPrefBool(@"general.check_sha")) {
-        return [self checkSHAIgnorePref:sha forFile:path altName:altName logSuccess:logSuccess];
-    } else {
-        return [NSFileManager.defaultManager fileExistsAtPath:path];
-    }
-}
-
 - (BOOL)checkSHA:(NSString *)sha forFile:(NSString *)path altName:(NSString *)altName {
-    return [self checkSHA:sha forFile:path altName:altName logSuccess:altName==nil];
+    return [self verifyFile:path sha:sha altName:altName checkSHA:getPrefBool(@"general.check_sha")];
 }
 
 @end
