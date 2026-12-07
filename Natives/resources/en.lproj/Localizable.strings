@@ -352,3 +352,11 @@
 "files.name" = "Name";
 "files.error" = "That didn't work";
 "files.error.import" = "Couldn't import";
+"browse.title" = "Mods & more";
+"browse.error.profile" = "This profile no longer exists.";
+"browse.error.address" = "Crystall cannot install this file.";
+"browse.error.download" = "Download failed: %@";
+"browse.error.checksum" = "The download is damaged (checksum does not match). Please try again.";
+"browse.error.world" = "This world no longer exists.";
+"browse.error.world_zip" = "This file does not contain a Minecraft world.";
+"browse.error.save" = "The file could not be saved.";

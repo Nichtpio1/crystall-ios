@@ -2,6 +2,7 @@
 #import "AccountListViewController.h"
 #import "AFNetworking.h"
 #import "ALTServerConnection.h"
+#import "ContentBrowserViewController.h"
 #import "LauncherNavigationController.h"
 #import "LauncherMenuViewController.h"
 #import "LauncherNewsViewController.h"
@@ -61,6 +62,7 @@
     
     self.options = @[
         [LauncherMenuCustomItem vcClass:LauncherNewsViewController.class],
+        [LauncherMenuCustomItem vcClass:ContentBrowserViewController.class],
         [LauncherMenuCustomItem vcClass:LauncherProfilesViewController.class],
         [LauncherMenuCustomItem vcClass:LauncherPreferencesViewController.class],
     ].mutableCopy;

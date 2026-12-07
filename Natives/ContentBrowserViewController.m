@@ -1,0 +1,778 @@
+#include <CommonCrypto/CommonDigest.h>
+#import <WebKit/WebKit.h>
+#import "installer/modpack/ModrinthAPI.h"
+#import "ContentBrowserViewController.h"
+#import "FolderBrowserViewController.h"
+#import "LauncherPreferences.h"
+#import "PLProfiles.h"
+#import "UIKit+hook.h"
+#import "UnzipKit.h"
+#import "utils.h"
+
+// The CurseForge API only answers with a personal key. The user makes one on
+// console.curseforge.com and pastes it into the page; it stays on the device.
+static NSString *const CBCurseForgeKeyDefault = @"crystall.curseforgeKey";
+// What the browser installed into a profile, so it can show "Installed" and offer updates
+static NSString *const CBIndexFileName = @".crystall-content.json";
+
+typedef void (^CBReply)(id result, NSString *error);
+
+static NSString *CBString(id value) {
+    return [value isKindOfClass:NSString.class] ? value : nil;
+}
+
+static NSDictionary *CBDict(id value) {
+    return [value isKindOfClass:NSDictionary.class] ? value : nil;
+}
+
+static id CBScalar(id value) {
+    return ([value isKindOfClass:NSString.class] || [value isKindOfClass:NSNumber.class]) ? value : @"";
+}
+
+// A single file or folder name that cannot leave its folder
+static BOOL CBIsSafeName(NSString *name) {
+    if (![name isKindOfClass:NSString.class] || name.length == 0 || name.length > 255) return NO;
+    if ([name hasPrefix:@"."]) return NO;
+    if ([name rangeOfCharacterFromSet:[NSCharacterSet characterSetWithCharactersInString:@"/\\:"]].location != NSNotFound) return NO;
+    if ([name rangeOfCharacterFromSet:NSCharacterSet.controlCharacterSet].location != NSNotFound) return NO;
+    return YES;
+}
+
+static BOOL CBHostIsUnder(NSURL *url, NSArray<NSString *> *domains) {
+    if (![url.scheme.lowercaseString isEqualToString:@"https"]) return NO;
+    NSString *host = url.host.lowercaseString;
+    if (host.length == 0) return NO;
+    for (NSString *domain in domains) {
+        if ([host isEqualToString:domain] || [host hasSuffix:[@"." stringByAppendingString:domain]]) return YES;
+    }
+    return NO;
+}
+
+static BOOL CBIsAllowedDownload(NSURL *url) {
+    return CBHostIsUnder(url, @[@"modrinth.com", @"forgecdn.net", @"curseforge.com"]);
+}
+
+static NSString *CBSHA1OfFile(NSString *path) {
+    NSFileHandle *handle = [NSFileHandle fileHandleForReadingAtPath:path];
+    if (!handle) return nil;
+    CC_SHA1_CTX context;
+    CC_SHA1_Init(&context);
+    BOOL done = NO;
+    while (!done) {
+        @autoreleasepool {
+            NSData *chunk = [handle readDataOfLength:1 << 20];
+            if (chunk.length == 0) {
+                done = YES;
+            } else {
+                CC_SHA1_Update(&context, chunk.bytes, (CC_LONG)chunk.length);
+            }
+        }
+    }
+    [handle closeFile];
+    unsigned char digest[CC_SHA1_DIGEST_LENGTH];
+    CC_SHA1_Final(digest, &context);
+    NSMutableString *hex = [NSMutableString stringWithCapacity:CC_SHA1_DIGEST_LENGTH * 2];
+    for (int i = 0; i < CC_SHA1_DIGEST_LENGTH; i++) {
+        [hex appendFormat:@"%02x", digest[i]];
+    }
+    return hex;
+}
+
+// Turn a world name from a zip into a folder name Minecraft accepts
+static NSString *CBFolderName(NSString *name) {
+    NSCharacterSet *bad = [NSCharacterSet characterSetWithCharactersInString:@"/\\:*?\"<>|"];
+    NSMutableString *out = [NSMutableString new];
+    for (NSUInteger i = 0; i < name.length; i++) {
+        unichar c = [name characterAtIndex:i];
+        BOOL replace = [bad characterIsMember:c] || [NSCharacterSet.controlCharacterSet characterIsMember:c];
+        [out appendString:replace ? @"_" : [NSString stringWithCharacters:&c length:1]];
+    }
+    NSString *trimmed = [out stringByTrimmingCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@" ."]];
+    if (trimmed.length > 80) trimmed = [trimmed substringToIndex:80];
+    return trimmed.length > 0 ? trimmed : @"World";
+}
+
+// WKUserContentController keeps its handlers alive; go through a weak link to avoid a cycle.
+@interface CrystallBrowseReplyProxy : NSObject<WKScriptMessageHandlerWithReply>
+@property(nonatomic, weak) id<WKScriptMessageHandlerWithReply> target;
+@end
+
+@implementation CrystallBrowseReplyProxy
+- (void)userContentController:(WKUserContentController *)controller
+      didReceiveScriptMessage:(WKScriptMessage *)message
+                 replyHandler:(void (^)(id, NSString *))replyHandler {
+    id<WKScriptMessageHandlerWithReply> target = self.target;
+    if (target) {
+        [target userContentController:controller didReceiveScriptMessage:message replyHandler:replyHandler];
+    } else {
+        replyHandler(nil, @"closed");
+    }
+}
+@end
+
+@interface ContentBrowserViewController()<WKNavigationDelegate, WKScriptMessageHandlerWithReply>
+@property(nonatomic) WKWebView *webView;
+@property(nonatomic) NSURLSession *session;
+@property(nonatomic) BOOL pageLoaded;
+@end
+
+@implementation ContentBrowserViewController
+
+- (id)init {
+    self = [super init];
+    self.title = localize(@"browse.title", nil);
+    return self;
+}
+
+- (NSString *)imageName {
+    return @"square.grid.2x2";
+}
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    // Same grey as the page, so nothing flashes around it
+    self.view.backgroundColor = UIColor.systemGroupedBackgroundColor;
+
+    NSURLSessionConfiguration *config = NSURLSessionConfiguration.defaultSessionConfiguration;
+    config.timeoutIntervalForRequest = 60;
+    NSString *version = NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] ?: @"1";
+    config.HTTPAdditionalHeaders = @{@"User-Agent": [NSString stringWithFormat:@"Crystall-iOS-Launcher/%@", version]};
+    self.session = [NSURLSession sessionWithConfiguration:config];
+
+    WKWebViewConfiguration *webConfig = [WKWebViewConfiguration new];
+    CrystallBrowseReplyProxy *proxy = [CrystallBrowseReplyProxy new];
+    proxy.target = self;
+    [webConfig.userContentController addScriptMessageHandlerWithReply:proxy contentWorld:WKContentWorld.pageWorld name:@"crystall"];
+
+    self.webView = [[WKWebView alloc] initWithFrame:self.view.bounds configuration:webConfig];
+    self.webView.translatesAutoresizingMaskIntoConstraints = NO;
+    self.webView.navigationDelegate = self;
+    self.webView.opaque = NO;
+    self.webView.backgroundColor = UIColor.clearColor;
+    self.webView.scrollView.backgroundColor = UIColor.clearColor;
+    // The page has a sticky search bar; keep it below the navigation bar instead of insetting the content
+    self.webView.scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
+    self.webView.scrollView.showsHorizontalScrollIndicator = NO;
+    self.webView.scrollView.alwaysBounceHorizontal = NO;
+    [self.view addSubview:self.webView];
+    UILayoutGuide *safe = self.view.safeAreaLayoutGuide;
+    [NSLayoutConstraint activateConstraints:@[
+        [self.webView.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor],
+        [self.webView.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor],
+        [self.webView.topAnchor constraintEqualToAnchor:safe.topAnchor],
+        [self.webView.bottomAnchor constraintEqualToAnchor:safe.bottomAnchor],
+    ]];
+
+    NSURL *pageURL = [NSBundle.mainBundle URLForResource:@"browse" withExtension:@"html"];
+    if (pageURL) {
+        [self.webView loadFileURL:pageURL allowingReadAccessToURL:pageURL.URLByDeletingLastPathComponent];
+    }
+
+    self.navigationItem.leftBarButtonItem = self.splitViewController.displayModeButtonItem;
+    self.navigationItem.leftItemsSupplementBackButton = true;
+}
+
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
+    // Profiles may have changed while the page was hidden
+    if (self.pageLoaded) {
+        [self.webView evaluateJavaScript:@"window.CrystallBrowse && window.CrystallBrowse.refresh();" completionHandler:nil];
+    }
+}
+
+- (void)dealloc {
+    [self.session finishTasksAndInvalidate];
+}
+
+#pragma mark - Messages from the page
+
+- (void)userContentController:(WKUserContentController *)controller
+      didReceiveScriptMessage:(WKScriptMessage *)message
+                 replyHandler:(void (^)(id, NSString *))replyHandler {
+    CBReply reply = ^(id result, NSString *error) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (error) {
+                replyHandler(nil, error);
+            } else {
+                replyHandler(result ?: NSNull.null, nil);
+            }
+        });
+    };
+    // Only the bundled page may use the bridge
+    if (!message.frameInfo.isMainFrame || !self.webView.URL.isFileURL) {
+        reply(nil, @"not allowed");
+        return;
+    }
+    NSDictionary *body = CBDict(message.body);
+    NSString *action = CBString(body[@"action"]);
+
+    if ([action isEqualToString:@"init"]) {
+        reply([self pageData], nil);
+    } else if ([action isEqualToString:@"request"]) {
+        [self request:body reply:reply];
+    } else if ([action isEqualToString:@"setKey"]) {
+        NSString *key = [CBString(body[@"key"]) stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        if (key.length > 0 && key.length < 256) {
+            [NSUserDefaults.standardUserDefaults setObject:key forKey:CBCurseForgeKeyDefault];
+        } else {
+            [NSUserDefaults.standardUserDefaults removeObjectForKey:CBCurseForgeKeyDefault];
+        }
+        reply(@{@"ok": @YES}, nil);
+    } else if ([action isEqualToString:@"installed"]) {
+        reply([self installedForProfile:CBString(body[@"profile"])], nil);
+    } else if ([action isEqualToString:@"install"]) {
+        [self install:body reply:reply];
+    } else if ([action isEqualToString:@"remove"]) {
+        [self remove:body reply:reply];
+    } else if ([action isEqualToString:@"worlds"]) {
+        reply([self worldsForProfile:CBString(body[@"profile"])], nil);
+    } else if ([action isEqualToString:@"openFolder"]) {
+        [self openFolder:body];
+        reply(@{@"ok": @YES}, nil);
+    } else if ([action isEqualToString:@"openURL"]) {
+        NSURL *url = [NSURL URLWithString:CBString(body[@"url"]) ?: @""];
+        NSString *scheme = url.scheme.lowercaseString;
+        if ([scheme isEqualToString:@"https"] || [scheme isEqualToString:@"http"]) {
+            openLink(self, url);
+        }
+        reply(@{@"ok": @YES}, nil);
+    } else if ([action isEqualToString:@"installModpack"]) {
+        [self installModpack:body reply:reply];
+    } else {
+        reply(nil, @"unknown action");
+    }
+}
+
+#pragma mark - Profiles
+
+- (NSString *)defaultProfileIcon {
+    static NSString *icon;
+    if (!icon) {
+        UIImage *image = [[UIImage imageNamed:@"DefaultProfile"] _imageWithSize:CGSizeMake(88, 88)];
+        NSData *png = image ? UIImagePNGRepresentation(image) : nil;
+        icon = png ? [@"data:image/png;base64," stringByAppendingString:[png base64EncodedStringWithOptions:0]] : @"";
+    }
+    return icon;
+}
+
+// inheritsFrom and the mod loader, read from the installed version file
+- (NSDictionary *)versionInfo:(NSString *)versionId {
+    if (!CBIsSafeName(versionId)) return @{};
+    NSString *path = [NSString stringWithFormat:@"%s/versions/%@/%@.json", getenv("GAME_DIR"), versionId, versionId];
+    NSData *data = [NSData dataWithContentsOfFile:path];
+    if (!data) return @{};
+    NSMutableDictionary *info = [NSMutableDictionary new];
+    NSDictionary *json = CBDict([NSJSONSerialization JSONObjectWithData:data options:0 error:nil]);
+    NSString *inherits = CBString(json[@"inheritsFrom"]);
+    if (inherits.length > 0) info[@"inherits"] = inherits;
+    NSString *text = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] ?: @"";
+    if ([text containsString:@"org.quiltmc:quilt-loader"]) {
+        info[@"loader"] = @"quilt";
+    } else if ([text containsString:@"net.fabricmc:fabric-loader"]) {
+        info[@"loader"] = @"fabric";
+    } else if ([text containsString:@"net.neoforged"]) {
+        info[@"loader"] = @"neoforge";
+    } else if ([text containsString:@"net.minecraftforge"]) {
+        info[@"loader"] = @"forge";
+    }
+    return info;
+}
+
+- (NSDictionary *)pageData {
+    NSMutableDictionary *data = [NSMutableDictionary new];
+    data[@"lang"] = NSBundle.mainBundle.preferredLocalizations.firstObject ?: @"en";
+    id latest = getPrefObject(@"internal.latest_version");
+    if ([latest isKindOfClass:NSDictionary.class] && [NSJSONSerialization isValidJSONObject:latest]) {
+        data[@"latest"] = latest;
+    }
+    data[@"cfKey"] = @([NSUserDefaults.standardUserDefaults stringForKey:CBCurseForgeKeyDefault].length > 0);
+
+    NSDictionary *all = PLProfiles.current.profiles;
+    NSMutableArray *profiles = [NSMutableArray new];
+    for (NSString *key in all) {
+        NSDictionary *profile = CBDict(all[key]);
+        if (!profile) continue;
+        NSString *name = CBString(profile[@"name"]);
+        NSString *version = CBString(profile[@"lastVersionId"]) ?: @"";
+        NSString *icon = CBString(profile[@"icon"]);
+        NSMutableDictionary *entry = @{
+            @"key": key,
+            @"name": name.length > 0 ? name : key,
+            @"version": version,
+            @"icon": [icon hasPrefix:@"data:image"] ? icon : [self defaultProfileIcon]
+        }.mutableCopy;
+        [entry addEntriesFromDictionary:[self versionInfo:version]];
+        [profiles addObject:entry];
+    }
+    [profiles sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) {
+        return [a[@"name"] localizedStandardCompare:b[@"name"]];
+    }];
+    data[@"profiles"] = profiles;
+    data[@"selected"] = PLProfiles.current.selectedProfileName ?: @"";
+    return data;
+}
+
+// Same folder the game runs in (see launchJVM)
+- (NSString *)gameDirForProfile:(NSString *)key {
+    if (!key) return nil;
+    NSMutableDictionary *profile = PLProfiles.current.profiles[key];
+    if (![profile isKindOfClass:NSDictionary.class]) return nil;
+    return [NSString stringWithFormat:@"%s/instances/%@/%@",
+        getenv("AME_HOME"), getPrefObject(@"general.game_directory"),
+        [PLProfiles profile:profile resolveKey:@"gameDir"]].stringByStandardizingPath;
+}
+
+- (NSString *)folderForType:(NSString *)type world:(NSString *)world gameDir:(NSString *)gameDir {
+    if ([type isEqualToString:@"datapack"]) {
+        if (!CBIsSafeName(world)) return nil;
+        return [NSString pathWithComponents:@[gameDir, @"saves", world, @"datapacks"]];
+    }
+    NSString *sub = @{
+        @"mod": @"mods",
+        @"resourcepack": @"resourcepacks",
+        @"shader": @"shaderpacks",
+        @"world": @"saves"
+    }[type ?: @""];
+    return sub ? [gameDir stringByAppendingPathComponent:sub] : nil;
+}
+
+- (NSString *)pathForEntry:(NSDictionary *)entry gameDir:(NSString *)gameDir {
+    NSString *file = CBString(entry[@"file"]);
+    if (!CBIsSafeName(file)) return nil;
+    NSString *folder = [self folderForType:CBString(entry[@"type"]) world:CBString(entry[@"world"]) gameDir:gameDir];
+    return folder ? [folder stringByAppendingPathComponent:file] : nil;
+}
+
+#pragma mark - Index of installed content
+
+- (NSMutableDictionary *)loadIndex:(NSString *)gameDir {
+    NSData *data = [NSData dataWithContentsOfFile:[gameDir stringByAppendingPathComponent:CBIndexFileName]];
+    id json = data ? [NSJSONSerialization JSONObjectWithData:data options:NSJSONReadingMutableContainers error:nil] : nil;
+    return [json isKindOfClass:NSMutableDictionary.class] ? json : [NSMutableDictionary new];
+}
+
+- (void)saveIndex:(NSDictionary *)index gameDir:(NSString *)gameDir {
+    NSData *data = [NSJSONSerialization dataWithJSONObject:index options:NSJSONWritingPrettyPrinted error:nil];
+    if (!data) return;
+    [NSFileManager.defaultManager createDirectoryAtPath:gameDir withIntermediateDirectories:YES attributes:nil error:nil];
+    [data writeToFile:[gameDir stringByAppendingPathComponent:CBIndexFileName] atomically:YES];
+}
+
+- (NSDictionary *)installedForProfile:(NSString *)profileKey {
+    NSString *gameDir = [self gameDirForProfile:profileKey];
+    if (!gameDir) return @{@"index": @{}, @"files": @{}};
+    NSFileManager *fm = NSFileManager.defaultManager;
+
+    // Forget what was deleted or renamed outside the browser
+    NSMutableDictionary *index = [self loadIndex:gameDir];
+    NSMutableDictionary *alive = [NSMutableDictionary new];
+    for (NSString *key in index) {
+        NSDictionary *entry = CBDict(index[key]);
+        NSString *path = entry ? [self pathForEntry:entry gameDir:gameDir] : nil;
+        if (path && [fm fileExistsAtPath:path]) alive[key] = entry;
+    }
+    if (alive.count != index.count) {
+        [self saveIndex:alive gameDir:gameDir];
+    }
+
+    // File names already there, so dependencies added by hand are not downloaded twice
+    NSMutableDictionary *files = [NSMutableDictionary new];
+    for (NSString *sub in @[@"mods", @"resourcepacks", @"shaderpacks"]) {
+        NSMutableArray *names = [NSMutableArray new];
+        for (NSString *name in [fm contentsOfDirectoryAtPath:[gameDir stringByAppendingPathComponent:sub] error:nil]) {
+            if (![name hasPrefix:@"."]) [names addObject:name];
+        }
+        files[sub] = names;
+    }
+    NSDictionary *result = @{@"index": alive, @"files": files};
+    return [NSJSONSerialization isValidJSONObject:result] ? result : @{@"index": @{}, @"files": files};
+}
+
+- (NSArray *)worldsForProfile:(NSString *)profileKey {
+    NSString *gameDir = [self gameDirForProfile:profileKey];
+    if (!gameDir) return @[];
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *saves = [gameDir stringByAppendingPathComponent:@"saves"];
+    NSMutableArray *worlds = [NSMutableArray new];
+    for (NSString *name in [fm contentsOfDirectoryAtPath:saves error:nil]) {
+        NSString *levelPath = [NSString pathWithComponents:@[saves, name, @"level.dat"]];
+        if (!CBIsSafeName(name) || ![fm fileExistsAtPath:levelPath]) continue;
+        NSDate *played = [fm attributesOfItemAtPath:levelPath error:nil].fileModificationDate;
+        [worlds addObject:@{
+            @"folder": name,
+            @"name": name,
+            @"played": @(played.timeIntervalSince1970 * 1000.0)
+        }];
+    }
+    [worlds sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) {
+        return [b[@"played"] compare:a[@"played"]];
+    }];
+    return worlds;
+}
+
+- (void)openFolder:(NSDictionary *)body {
+    NSString *gameDir = [self gameDirForProfile:CBString(body[@"profile"])];
+    if (!gameDir) return;
+    NSString *type = CBString(body[@"type"]);
+    if ([type isEqualToString:@"datapack"] || [type isEqualToString:@"modpack"]) type = @"world";
+    NSString *folder = [self folderForType:type world:nil gameDir:gameDir] ?: gameDir;
+    [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
+    [FolderBrowserViewController presentForPath:folder];
+}
+
+#pragma mark - Network
+
+- (void)request:(NSDictionary *)body reply:(CBReply)reply {
+    NSURL *url = [NSURL URLWithString:CBString(body[@"url"]) ?: @""];
+    NSString *source = CBString(body[@"source"]);
+    NSString *host = url.host.lowercaseString;
+    BOOL https = [url.scheme.lowercaseString isEqualToString:@"https"];
+    BOOL modrinth = [source isEqualToString:@"modrinth"] && [host isEqualToString:@"api.modrinth.com"];
+    BOOL curseforge = [source isEqualToString:@"curseforge"] && [host isEqualToString:@"api.curseforge.com"];
+    if (!https || !(modrinth || curseforge)) {
+        reply(nil, @"blocked address");
+        return;
+    }
+
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
+    NSString *method = CBString(body[@"method"]).uppercaseString;
+    request.HTTPMethod = [method isEqualToString:@"POST"] ? @"POST" : @"GET";
+    [request setValue:@"application/json" forHTTPHeaderField:@"Accept"];
+    NSString *payload = CBString(body[@"body"]);
+    if ([request.HTTPMethod isEqualToString:@"POST"] && payload.length > 0) {
+        request.HTTPBody = [payload dataUsingEncoding:NSUTF8StringEncoding];
+        [request setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
+    }
+    if (curseforge) {
+        NSString *key = CBString(body[@"testKey"]);
+        if (key.length == 0) key = [NSUserDefaults.standardUserDefaults stringForKey:CBCurseForgeKeyDefault];
+        if (key.length == 0) {
+            reply(@{@"status": @401, @"body": @""}, nil);
+            return;
+        }
+        [request setValue:key forHTTPHeaderField:@"x-api-key"];
+    }
+
+    [[self.session dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        if (error) {
+            reply(nil, error.localizedDescription);
+            return;
+        }
+        NSInteger status = [response isKindOfClass:NSHTTPURLResponse.class] ? ((NSHTTPURLResponse *)response).statusCode : 0;
+        NSString *text = data ? [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] : nil;
+        reply(@{@"status": @(status), @"body": text ?: @""}, nil);
+    }] resume];
+}
+
+- (void)sendProgress:(NSString *)job received:(int64_t)received expected:(int64_t)expected {
+    NSData *json = [NSJSONSerialization dataWithJSONObject:@[job, @(received), @(expected)] options:0 error:nil];
+    if (!json) return;
+    NSString *script = [NSString stringWithFormat:@"window.CrystallBrowse && window.CrystallBrowse.progress.apply(null, %@);",
+        [[NSString alloc] initWithData:json encoding:NSUTF8StringEncoding]];
+    [self.webView evaluateJavaScript:script completionHandler:nil];
+}
+
+// Downloads url to a temporary file, reporting progress to the page; done runs off the main thread.
+- (void)download:(NSURL *)url job:(NSString *)job size:(int64_t)size done:(void (^)(NSString *path, NSString *error))done {
+    __block NSTimer *timer = nil;
+    NSURLSessionDownloadTask *task = [self.session downloadTaskWithURL:url
+        completionHandler:^(NSURL *location, NSURLResponse *response, NSError *error) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [timer invalidate];
+            timer = nil;
+        });
+        NSInteger status = [response isKindOfClass:NSHTTPURLResponse.class] ? ((NSHTTPURLResponse *)response).statusCode : 0;
+        if (error || !location || status < 200 || status >= 300) {
+            NSString *reason = error.localizedDescription ?: [NSString stringWithFormat:@"HTTP %ld", (long)status];
+            done(nil, [NSString stringWithFormat:localize(@"browse.error.download", nil), reason]);
+            return;
+        }
+        // The file at location is deleted when this block returns
+        NSString *path = [NSTemporaryDirectory() stringByAppendingPathComponent:
+            [@"crystall-download-" stringByAppendingString:NSUUID.UUID.UUIDString]];
+        NSError *moveError;
+        if (![NSFileManager.defaultManager moveItemAtURL:location toURL:[NSURL fileURLWithPath:path] error:&moveError]) {
+            done(nil, [NSString stringWithFormat:localize(@"browse.error.download", nil), moveError.localizedDescription]);
+            return;
+        }
+        done(path, nil);
+    }];
+    [task resume];
+
+    __weak ContentBrowserViewController *weakSelf = self;
+    timer = [NSTimer timerWithTimeInterval:0.25 repeats:YES block:^(NSTimer *t) {
+        ContentBrowserViewController *strongSelf = weakSelf;
+        if (!strongSelf || task.state == NSURLSessionTaskStateCompleted || task.state == NSURLSessionTaskStateCanceling) {
+            [t invalidate];
+            return;
+        }
+        int64_t expected = task.countOfBytesExpectedToReceive > 0 ? task.countOfBytesExpectedToReceive : size;
+        [strongSelf sendProgress:job received:task.countOfBytesReceived expected:expected];
+    }];
+    // Keep reporting while the list is being scrolled
+    [NSRunLoop.mainRunLoop addTimer:timer forMode:NSRunLoopCommonModes];
+}
+
+#pragma mark - Installing
+
+- (void)install:(NSDictionary *)body reply:(CBReply)reply {
+    NSString *profileKey = CBString(body[@"profile"]);
+    NSString *type = CBString(body[@"type"]);
+    NSString *world = CBString(body[@"world"]);
+    NSString *job = CBString(body[@"job"]) ?: @"";
+    NSDictionary *file = CBDict(body[@"file"]);
+    NSDictionary *meta = CBDict(body[@"meta"]);
+    NSString *key = CBString(meta[@"key"]);
+    NSString *filename = CBString(file[@"filename"]);
+    NSString *sha1 = CBString(file[@"sha1"]).lowercaseString;
+    NSURL *url = [NSURL URLWithString:CBString(file[@"url"]) ?: @""];
+    BOOL isWorld = [type isEqualToString:@"world"];
+    BOOL isDatapack = [type isEqualToString:@"datapack"];
+
+    NSString *gameDir = [self gameDirForProfile:profileKey];
+    if (!gameDir) {
+        reply(nil, localize(@"browse.error.profile", nil));
+        return;
+    }
+    NSString *folder = [self folderForType:type world:world gameDir:gameDir];
+    if (!folder || key.length == 0 || !CBIsSafeName(filename) || !CBIsAllowedDownload(url)) {
+        reply(nil, localize(@"browse.error.address", nil));
+        return;
+    }
+    if (isDatapack && ![NSFileManager.defaultManager fileExistsAtPath:
+            [NSString pathWithComponents:@[gameDir, @"saves", world, @"level.dat"]]]) {
+        reply(nil, localize(@"browse.error.world", nil));
+        return;
+    }
+    if (isWorld && ![filename.pathExtension.lowercaseString isEqualToString:@"zip"]) {
+        reply(nil, localize(@"browse.error.world_zip", nil));
+        return;
+    }
+    NSString *indexKey = isDatapack ? [NSString stringWithFormat:@"%@@%@", key, world] : key;
+    int64_t size = [file[@"size"] isKindOfClass:NSNumber.class] ? [file[@"size"] longLongValue] : 0;
+
+    [self download:url job:job size:size done:^(NSString *path, NSString *error) {
+        if (!path) {
+            reply(nil, error);
+            return;
+        }
+        NSFileManager *fm = NSFileManager.defaultManager;
+        if (sha1.length > 0 && ![CBSHA1OfFile(path) isEqualToString:sha1]) {
+            [fm removeItemAtPath:path error:nil];
+            reply(nil, localize(@"browse.error.checksum", nil));
+            return;
+        }
+        NSString *placeError = nil;
+        NSString *placed = isWorld
+            ? [self extractWorld:path name:filename.stringByDeletingPathExtension into:folder error:&placeError]
+            : [self moveFile:path named:filename into:folder error:&placeError];
+        [fm removeItemAtPath:path error:nil];
+        if (!placed) {
+            reply(nil, placeError ?: localize(@"browse.error.save", nil));
+            return;
+        }
+
+        dispatch_async(dispatch_get_main_queue(), ^{
+            NSMutableDictionary *index = [self loadIndex:gameDir];
+            NSDictionary *old = CBDict(index[indexKey]);
+            // An update replaces the old file; a world is never deleted to make room
+            if (old && !isWorld && ![CBString(old[@"file"]) isEqualToString:placed]) {
+                NSString *oldPath = [self pathForEntry:old gameDir:gameDir];
+                if (oldPath) [fm removeItemAtPath:oldPath error:nil];
+            }
+            NSMutableDictionary *entry = @{
+                @"source": CBScalar(meta[@"source"]),
+                @"id": CBScalar(meta[@"id"]),
+                @"title": CBScalar(meta[@"title"]),
+                @"type": type,
+                @"file": placed,
+                @"version": CBScalar(meta[@"version"]),
+                @"versionName": CBScalar(meta[@"versionName"]),
+                @"icon": CBScalar(meta[@"icon"]),
+                @"date": @(NSDate.date.timeIntervalSince1970 * 1000.0)
+            }.mutableCopy;
+            if (isDatapack) entry[@"world"] = world;
+            index[indexKey] = entry;
+            [self saveIndex:index gameDir:gameDir];
+            reply(@{@"ok": @YES, @"file": placed}, nil);
+        });
+    }];
+}
+
+- (NSString *)moveFile:(NSString *)path named:(NSString *)filename into:(NSString *)folder error:(NSString **)errorOut {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSError *error;
+    if (![fm createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:&error]) {
+        *errorOut = error.localizedDescription;
+        return nil;
+    }
+    NSString *dest = [folder stringByAppendingPathComponent:filename];
+    [fm removeItemAtPath:dest error:nil];
+    if (![fm moveItemAtPath:path toPath:dest error:&error]) {
+        *errorOut = error.localizedDescription;
+        return nil;
+    }
+    return filename;
+}
+
+// Unpacks a world zip into saves/, wherever level.dat sits inside it. Returns the new folder name.
+- (NSString *)extractWorld:(NSString *)zipPath name:(NSString *)fallbackName into:(NSString *)saves error:(NSString **)errorOut {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSError *error;
+    UZKArchive *archive = [[UZKArchive alloc] initWithPath:zipPath error:&error];
+    NSArray<UZKFileInfo *> *infos = archive ? [archive listFileInfo:&error] : nil;
+    if (!infos) {
+        *errorOut = localize(@"browse.error.world_zip", nil);
+        return nil;
+    }
+
+    NSString *root = nil;
+    NSUInteger depth = NSUIntegerMax;
+    for (UZKFileInfo *info in infos) {
+        NSString *name = [info.filename stringByReplacingOccurrencesOfString:@"\\" withString:@"/"];
+        if (info.isDirectory || [name hasPrefix:@"__MACOSX/"]) continue;
+        NSArray *parts = [name componentsSeparatedByString:@"/"];
+        if (![parts.lastObject isEqualToString:@"level.dat"]) continue;
+        if (parts.count < depth) {
+            depth = parts.count;
+            root = [[parts subarrayWithRange:NSMakeRange(0, parts.count - 1)] componentsJoinedByString:@"/"];
+        }
+    }
+    if (!root) {
+        *errorOut = localize(@"browse.error.world_zip", nil);
+        return nil;
+    }
+
+    NSString *folderName = CBFolderName(root.length > 0 ? root.lastPathComponent : fallbackName);
+    NSString *dest = [saves stringByAppendingPathComponent:folderName];
+    for (int n = 2; [fm fileExistsAtPath:dest]; n++) {
+        dest = [saves stringByAppendingPathComponent:[NSString stringWithFormat:@"%@ (%d)", folderName, n]];
+    }
+    if (![fm createDirectoryAtPath:dest withIntermediateDirectories:YES attributes:nil error:&error]) {
+        *errorOut = error.localizedDescription;
+        return nil;
+    }
+
+    NSString *prefix = root.length > 0 ? [root stringByAppendingString:@"/"] : @"";
+    for (UZKFileInfo *info in infos) {
+        NSString *name = [info.filename stringByReplacingOccurrencesOfString:@"\\" withString:@"/"];
+        if (info.isDirectory || ![name hasPrefix:prefix]) continue;
+        NSString *relative = [name substringFromIndex:prefix.length];
+        NSArray *parts = [relative componentsSeparatedByString:@"/"];
+        // Nothing may land outside the new world folder
+        if (relative.length == 0 || [relative hasPrefix:@"/"] || [parts containsObject:@".."] || [parts containsObject:@"__MACOSX"]) continue;
+        NSString *outPath = [dest stringByAppendingPathComponent:relative];
+        [fm createDirectoryAtPath:outPath.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+        if (![fm createFileAtPath:outPath contents:nil attributes:nil]) continue;
+        NSFileHandle *handle = [NSFileHandle fileHandleForWritingAtPath:outPath];
+        BOOL ok = [archive extractBufferedDataFromFile:info.filename error:&error action:^(NSData *chunk, CGFloat percent) {
+            [handle writeData:chunk];
+        }];
+        [handle closeFile];
+        if (!ok) {
+            [fm removeItemAtPath:dest error:nil];
+            *errorOut = error.localizedDescription ?: localize(@"browse.error.world_zip", nil);
+            return nil;
+        }
+    }
+    return dest.lastPathComponent;
+}
+
+- (void)remove:(NSDictionary *)body reply:(CBReply)reply {
+    NSString *gameDir = [self gameDirForProfile:CBString(body[@"profile"])];
+    NSString *key = CBString(body[@"key"]);
+    if (!gameDir || !key) {
+        reply(nil, localize(@"browse.error.profile", nil));
+        return;
+    }
+    NSMutableDictionary *index = [self loadIndex:gameDir];
+    NSDictionary *entry = CBDict(index[key]);
+    NSString *path = entry ? [self pathForEntry:entry gameDir:gameDir] : nil;
+    if (path) {
+        [NSFileManager.defaultManager removeItemAtPath:path error:nil];
+    }
+    [index removeObjectForKey:key];
+    [self saveIndex:index gameDir:gameDir];
+    reply(@{@"ok": @YES}, nil);
+}
+
+// Modrinth modpacks go through the existing modpack installer, which makes a new profile
+- (void)installModpack:(NSDictionary *)body reply:(CBReply)reply {
+    NSDictionary *file = CBDict(body[@"file"]);
+    NSString *urlString = CBString(file[@"url"]);
+    NSURL *url = [NSURL URLWithString:urlString ?: @""];
+    NSString *sha1 = CBString(file[@"sha1"]);
+    NSNumber *size = [file[@"size"] isKindOfClass:NSNumber.class] ? file[@"size"] : @0;
+    if (!CBHostIsUnder(url, @[@"modrinth.com"]) || sha1.length == 0) {
+        reply(nil, localize(@"browse.error.address", nil));
+        return;
+    }
+    // The installer turns the title into a folder name
+    NSString *title = [CBString(body[@"title"]) stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    title = CBFolderName(title.length > 0 ? title : @"Modpack");
+    NSString *versionName = CBString(body[@"name"]) ?: @"";
+    NSDictionary *detail = @{
+        @"title": title,
+        @"versionNames": @[versionName],
+        @"versionUrls": @[urlString],
+        @"versionHashes": @[sha1],
+        @"versionSizes": @[size]
+    };
+
+    // The installer takes the profile picture from a temporary icon.png
+    NSString *iconPath = [NSTemporaryDirectory() stringByAppendingPathComponent:@"icon.png"];
+    [NSFileManager.defaultManager removeItemAtPath:iconPath error:nil];
+    void (^start)(void) = ^{
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [[ModrinthAPI new] installModpackFromDetail:detail atIndex:0];
+            reply(@{@"ok": @YES}, nil);
+        });
+    };
+    NSURL *iconURL = [NSURL URLWithString:CBString(body[@"icon"]) ?: @""];
+    if (!CBHostIsUnder(iconURL, @[@"modrinth.com"])) {
+        start();
+        return;
+    }
+    [[self.session dataTaskWithURL:iconURL completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        UIImage *image = data ? [UIImage imageWithData:data] : nil;
+        if (image) {
+            UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat preferredFormat];
+            format.scale = 1;
+            UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(128, 128) format:format];
+            NSData *png = [renderer PNGDataWithActions:^(UIGraphicsImageRendererContext *context) {
+                [image drawInRect:CGRectMake(0, 0, 128, 128)];
+            }];
+            [png writeToFile:iconPath atomically:YES];
+        }
+        start();
+    }] resume];
+}
+
+#pragma mark - WKNavigationDelegate
+
+- (void)webView:(WKWebView *)webView didFinishNavigation:(WKNavigation *)navigation {
+    self.pageLoaded = YES;
+}
+
+- (void)webViewWebContentProcessDidTerminate:(WKWebView *)webView {
+    self.pageLoaded = NO;
+    [webView reload];
+}
+
+- (void)webView:(WKWebView *)webView
+decidePolicyForNavigationAction:(WKNavigationAction *)navigationAction
+decisionHandler:(void (^)(WKNavigationActionPolicy))decisionHandler {
+    NSURL *url = navigationAction.request.URL;
+    if (url.isFileURL && navigationAction.navigationType != WKNavigationTypeLinkActivated) {
+        decisionHandler(WKNavigationActionPolicyAllow);
+        return;
+    }
+    decisionHandler(WKNavigationActionPolicyCancel);
+    NSString *scheme = url.scheme.lowercaseString;
+    if (navigationAction.navigationType == WKNavigationTypeLinkActivated &&
+        ([scheme isEqualToString:@"https"] || [scheme isEqualToString:@"http"])) {
+        openLink(self, url);
+    }
+}
+
+@end

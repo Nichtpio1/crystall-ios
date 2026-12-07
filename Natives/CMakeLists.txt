@@ -139,6 +139,7 @@ add_executable(Crystall
   AccountListViewController.m
   AppDelegate.m
   crystall_audio.m
+  ContentBrowserViewController.m
   CustomControlsViewController.m
   CustomControlsViewController+UndoManager.m
   DownloadProgressViewController.m

@@ -12,6 +12,13 @@
 #import "UIKit+hook.h"
 #import "utils.h"
 
+// Rows of the sidebar, in the order LauncherMenuViewController adds them
+enum {
+    CrystallSidebarRowBrowse = 1,
+    CrystallSidebarRowProfiles = 2,
+    CrystallSidebarRowSettings = 3
+};
+
 // WKUserContentController keeps its handlers alive; go through a weak link to avoid a cycle.
 @interface CrystallWeakScriptHandler : NSObject<WKScriptMessageHandler>
 @property(nonatomic, weak) id<WKScriptMessageHandler> target;
@@ -213,13 +220,13 @@
     } else if ([action isEqualToString:@"newProfile"]) {
         [self showNewProfileMenuFromRect:[self rectFromMessage:body]];
     } else if ([action isEqualToString:@"installMod"]) {
-        [nav enterModInstaller];
+        [self openSidebarRow:CrystallSidebarRowBrowse];
     } else if ([action isEqualToString:@"controls"]) {
         [nav enterCustomControls];
     } else if ([action isEqualToString:@"profiles"]) {
-        [self openSidebarRow:1];
+        [self openSidebarRow:CrystallSidebarRowProfiles];
     } else if ([action isEqualToString:@"settings"]) {
-        [self openSidebarRow:2];
+        [self openSidebarRow:CrystallSidebarRowSettings];
     }
 }
 
@@ -251,7 +258,7 @@
 - (void)showProfilePickerFromRect:(CGRect)rect {
     NSDictionary *profiles = PLProfiles.current.profiles;
     if (profiles.count == 0) {
-        [self openSidebarRow:1];
+        [self openSidebarRow:CrystallSidebarRowProfiles];
         return;
     }
     UIAlertController *sheet = [UIAlertController alertControllerWithTitle:localize(@"Profiles", nil)

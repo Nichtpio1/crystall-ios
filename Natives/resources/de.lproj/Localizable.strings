@@ -361,3 +361,11 @@ der Minecraft-Version zu wählen. Verringerte Auflösung reduziert die Arbeitsla
 "files.name" = "Name";
 "files.error" = "Das hat nicht geklappt";
 "files.error.import" = "Import fehlgeschlagen";
+"browse.title" = "Mods & mehr";
+"browse.error.profile" = "Dieses Profil gibt es nicht mehr.";
+"browse.error.address" = "Crystall kann diese Datei nicht installieren.";
+"browse.error.download" = "Download fehlgeschlagen: %@";
+"browse.error.checksum" = "Der Download ist beschädigt (Prüfsumme stimmt nicht). Bitte erneut versuchen.";
+"browse.error.world" = "Diese Welt gibt es nicht mehr.";
+"browse.error.world_zip" = "In dieser Datei ist keine Minecraft-Welt.";
+"browse.error.save" = "Die Datei konnte nicht gespeichert werden.";
