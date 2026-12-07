@@ -305,7 +305,7 @@ static NSString *CBFolderName(NSString *name) {
         [profiles addObject:entry];
     }
     [profiles sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) {
-        return [a[@"name"] localizedStandardCompare:b[@"name"]];
+        return [(NSString *)a[@"name"] localizedStandardCompare:(NSString *)b[@"name"]];
     }];
     data[@"profiles"] = profiles;
     data[@"selected"] = PLProfiles.current.selectedProfileName ?: @"";
@@ -405,7 +405,7 @@ static NSString *CBFolderName(NSString *name) {
         }];
     }
     [worlds sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) {
-        return [b[@"played"] compare:a[@"played"]];
+        return [(NSNumber *)b[@"played"] compare:(NSNumber *)a[@"played"]];
     }];
     return worlds;
 }
