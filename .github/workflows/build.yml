@@ -10,7 +10,10 @@ on:
 jobs:
   build:
     name: Build iOS ipa
-    runs-on: macos-latest
+    # Intel runner: the arm64 macOS runners (macos-latest) were often unavailable
+    # ("job was not acquired by Runner"). The build only cross-compiles for iOS
+    # arm64, so the host architecture does not matter.
+    runs-on: macos-15-intel
     timeout-minutes: 90
     steps:
       - name: Checkout repository
