@@ -18,3 +18,7 @@ typedef jint JLI_Launch_func(int argc, const char ** argv, /* main argc, argc */
 JLI_Launch_func *pJLI_Launch;
 
 int launchJVM(NSString *username, id launchTarget, int width, int height, int minVersion);
+
+// The renderer library a game version is started with: the profile's choice, unless that
+// renderer cannot run the version's shaders (then MobileGlues).
+NSString *rendererForLaunch(id launchTarget);

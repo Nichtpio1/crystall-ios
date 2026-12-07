@@ -129,6 +129,54 @@ static BOOL versionUsesBufferTextures(id launchTarget) {
     return [[releaseTime substringToIndex:10] compare:@"2025-03-26"] != NSOrderedAscending;
 }
 
+static BOOL librariesContain(NSDictionary *metadata, NSString *prefix) {
+    if (![metadata isKindOfClass:NSDictionary.class] || ![metadata[@"libraries"] isKindOfClass:NSArray.class]) return NO;
+    for (NSDictionary *library in metadata[@"libraries"]) {
+        if ([library isKindOfClass:NSDictionary.class] && [library[@"name"] isKindOfClass:NSString.class] &&
+            [library[@"name"] hasPrefix:prefix]) {
+            return YES;
+        }
+    }
+    return NO;
+}
+
+// Minecraft 26.3 compiles its shaders to SPIR-V and turns them back into GLSL 330 with
+// SPIRV-Cross for OpenGL (it needs lwjgl-spvc; 26.2 and older do not). Every one of those
+// shaders declares uniform blocks.
+static BOOL versionRecompilesShadersWithSPIRVCross(id launchTarget) {
+    if (![launchTarget isKindOfClass:NSDictionary.class]) return NO;
+    NSDictionary *metadata = launchTarget;
+    NSString *prefix = @"org.lwjgl:lwjgl-spvc:";
+    if (librariesContain(metadata, prefix)) return YES;
+    NSString *vanillaId = metadata[@"inheritsFrom"];
+    if (vanillaId.length == 0) return NO;
+    NSString *path = [NSString stringWithFormat:@"%1$s/versions/%2$@/%2$@.json", getenv("GAME_DIR"), vanillaId];
+    NSDictionary *vanilla = parseJSONFromFile(path);
+    return [vanilla isKindOfClass:NSDictionary.class] && !vanilla[@"NSErrorObject"] && librariesContain(vanilla, prefix);
+}
+
+NSString *rendererForLaunch(id launchTarget) {
+    NSString *renderer = [PLProfiles resolveKeyForCurrentProfile:@"renderer"];
+    BOOL isAngle = [renderer isEqualToString:@ RENDERER_NAME_MTL_ANGLE];
+    BOOL isAuto = [renderer isEqualToString:@"auto"];
+    if ((isAngle || isAuto) && versionUsesBufferTextures(launchTarget)) {
+        // Minecraft 1.21.6+ draws clouds with a buffer texture (isamplerBuffer + texelFetch).
+        // ANGLE's Metal backend fails to compile that ("undeclared identifier ANGLE_texelFetch")
+        // and the game crashes on start. MobileGlues emulates buffer textures, so use it instead.
+        // "auto" is resolved here as well: Minecraft 26.3+ (SDL3) loads the GL library before
+        // it sends any context hint, so the later GLFW-hint based switch would come too late.
+        return @ RENDERER_NAME_MOBILEGLUES;
+    }
+    if ([renderer hasPrefix:@"libOSMesa"] && versionRecompilesShadersWithSPIRVCross(launchTarget)) {
+        // The bundled Mesa 21 Zink runs on MoltenVK, which has no transform feedback, so Mesa
+        // reports 0 transform feedback buffers and then rejects every uniform block with
+        // "invalid xfb_buffer specified 0 is larger than MAX_TRANSFORM_FEEDBACK_BUFFERS - 1 (-1)".
+        // Minecraft 26.3 cannot load a single shader that way, so use MobileGlues instead.
+        return @ RENDERER_NAME_MOBILEGLUES;
+    }
+    return renderer;
+}
+
 int launchJVM(NSString *username, id launchTarget, int width, int height, int minVersion) {
     NSLog(@"[JavaLauncher] Beginning JVM launch");
 
@@ -200,17 +248,10 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
         }
 
         // Setup RENDERER
-        NSString *renderer = [PLProfiles resolveKeyForCurrentProfile:@"renderer"];
-        BOOL isAngle = [renderer isEqualToString:@ RENDERER_NAME_MTL_ANGLE];
-        BOOL isAuto = [renderer isEqualToString:@"auto"];
-        if ((isAngle || isAuto) && versionUsesBufferTextures(launchTarget)) {
-            // Minecraft 1.21.6+ draws clouds with a buffer texture (isamplerBuffer + texelFetch).
-            // ANGLE's Metal backend fails to compile that ("undeclared identifier ANGLE_texelFetch")
-            // and the game crashes on start. MobileGlues emulates buffer textures, so use it instead.
-            // "auto" is resolved here as well: Minecraft 26.3+ (SDL3) loads the GL library before
-            // it sends any context hint, so the later GLFW-hint based switch would come too late.
-            NSLog(@"[JavaLauncher] %@ cannot run the shaders of this version, using MobileGlues", isAuto ? @"auto" : @"Metal ANGLE");
-            renderer = @ RENDERER_NAME_MOBILEGLUES;
+        NSString *profileRenderer = [PLProfiles resolveKeyForCurrentProfile:@"renderer"];
+        NSString *renderer = rendererForLaunch(launchTarget);
+        if (profileRenderer && ![renderer isEqualToString:profileRenderer]) {
+            NSLog(@"[JavaLauncher] %@ cannot run the shaders of this version, using MobileGlues", profileRenderer);
         }
         NSLog(@"[JavaLauncher] RENDERER is set to %@\n", renderer);
         setenv("RENDERER", renderer.UTF8String, 1);

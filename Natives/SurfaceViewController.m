@@ -115,6 +115,12 @@ static GameSurfaceView* pojavWindow;
 
     [self performSelector:@selector(initCategory_Navigation)];
     
+    // The game view's layer type depends on the renderer (Zink draws into a plain layer, the
+    // others into a Metal layer), so settle it now, before the view exists; launchJVM sets the same.
+    NSString *renderer = rendererForLaunch(self.metadata);
+    if (renderer.length > 0) {
+        setenv("RENDERER", renderer.UTF8String, 1);
+    }
     self.surfaceView = [[GameSurfaceView alloc] initWithFrame:self.view.frame];
     self.surfaceView.layer.contentsScale = screenScale * resolutionScale;
     self.surfaceView.layer.magnificationFilter = self.surfaceView.layer.minificationFilter = kCAFilterNearest;
