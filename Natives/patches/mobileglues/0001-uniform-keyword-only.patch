@@ -1,0 +1,28 @@
+diff --git a/src/main/cpp/gl/glsl/glsl_for_es.cpp b/src/main/cpp/gl/glsl/glsl_for_es.cpp
+index 7645eca..fd82cc8 100644
+--- a/src/main/cpp/gl/glsl/glsl_for_es.cpp
++++ b/src/main/cpp/gl/glsl/glsl_for_es.cpp
+@@ -226,7 +226,13 @@ std::string process_uniform_declarations(const std::string& glslCode) {
+     result.reserve(glslCode.length());
+ 
+     while (scan_pos < length) {
+-        if (glslCode.compare(scan_pos, 7, "uniform") == 0) {
++        // Crystall: only the keyword itself. Minecraft 26.x names its uniform blocks
++        // "_uniform_00_NN" / "_uniform_instance_00_NN"; matching inside those names
++        // turned e.g. "if (_uniform_instance_00_01.UseRgss == 1) { x = ...; }" into
++        // "if (_uniform _instance_00_01 ;" and broke the terrain shaders.
++        if (glslCode.compare(scan_pos, 7, "uniform") == 0 &&
++            (scan_pos == 0 || !(std::isalnum((unsigned char)glslCode[scan_pos - 1]) || glslCode[scan_pos - 1] == '_')) &&
++            scan_pos + 7 < length && std::isspace((unsigned char)glslCode[scan_pos + 7])) {
+             if (scan_pos > chunk_start) {
+                 result.append(glslCode, chunk_start, scan_pos - chunk_start);
+             }
+@@ -340,6 +346,8 @@ bool checkIfAtomicCounterBufferEmulated(const std::string& glslCode) {
+ std::string GLSLtoGLSLES(const char* glsl_code, GLenum glsl_type, uint essl_version, uint glsl_version, int& return_code) {
+     std::string sha256_string(glsl_code);
+     sha256_string += "\n//" + std::to_string(MAJOR) + "." + std::to_string(MINOR) + "." + std::to_string(REVISION) + "|" + std::to_string(essl_version);
++    // Crystall: shaders converted before the fix above are cached on disk; use new keys.
++    sha256_string += "|crystall-uniform-keyword";
+     const char* cachedESSL = Cache::get_instance().get(sha256_string.c_str());
+     if (cachedESSL) {
+         LOG_D("GLSL Hit Cache:\n%s\n-->\n%s", glsl_code, cachedESSL)

@@ -305,8 +305,18 @@ jre: native
 	cp $(WORKINGDIR)/libawt_xawt.dylib $(OUTPUTDIR)/java_runtimes/java-25-openjdk/lib
 	echo '[Crystall v$(VERSION)] jre - end'
 
+# Crystall's fixes to the pinned MobileGlues submodule (Natives/patches/mobileglues),
+# applied before building; a patch that is already applied is skipped.
 dep_mg:
 	echo '[Crystall v$(VERSION)] dep_mg - start'
+	for p in $(SOURCEDIR)/Natives/patches/mobileglues/*.patch; do \
+		if git -C $(SOURCEDIR)/Natives/external/MobileGlues apply --reverse --check "$$p" 2>/dev/null; then \
+			echo "MobileGlues: $$(basename "$$p") already applied"; \
+		else \
+			git -C $(SOURCEDIR)/Natives/external/MobileGlues apply "$$p" || exit 1; \
+			echo "MobileGlues: applied $$(basename "$$p")"; \
+		fi; \
+	done
 	mkdir -p $(WORKINGDIR)/mobileglues
 	cd $(WORKINGDIR)/mobileglues && cmake \
 		-DMACOS="1" \
