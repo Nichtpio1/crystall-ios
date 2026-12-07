@@ -26,8 +26,66 @@ public class PatchJNAAgent implements ClassFileTransformer {
             }
         } else if (className.equals("com/mojang/blaze3d/platform/MacosUtil")) {
             return patchMacosUtil(classfileBuffer);
+        } else if (loader == null && className.equals("java/lang/ProcessHandleImpl$Info")) {
+            return patchProcessInfo(classfileBuffer);
         }
         return transformeredByteCode;
+    }
+
+    // Finds the one place where pattern (-1 = any byte) occurs; -1 if it is missing or not unique.
+    static int findUnique(byte[] in, int[] pattern) {
+        int found = -1;
+        for (int i = 0; i + pattern.length <= in.length; i++) {
+            boolean match = true;
+            for (int j = 0; j < pattern.length; j++) {
+                if (pattern[j] != -1 && (in[i + j] & 0xFF) != pattern[j]) {
+                    match = false;
+                    break;
+                }
+            }
+            if (match) {
+                if (found != -1) {
+                    return -1;
+                }
+                found = i;
+            }
+        }
+        return found;
+    }
+
+    // ProcessHandle.current().info() asks the kernel for the process's command
+    // line. The iOS sandbox refuses (EPERM), and the JDK's native info0 then
+    // throws "RuntimeException: Operation not permitted" instead of returning an
+    // empty Info as desktop Java does when it cannot tell. Mods that read e.g.
+    // the game's start time for Discord presence crash on that while loading.
+    //
+    // ProcessHandleImpl.Info.info(long pid, long startTime) is
+    //   aload 4; lload_0; invokevirtual info0(J)V; lload_2; aload 4; getfield startTime; lcmp ...
+    // and the patch replaces the invokevirtual with pop2; pop; nop, so the Info
+    // stays empty (every field unknown) and nothing asks the kernel any more.
+    private static final int[] PROCESS_INFO_CALL = {
+        0x19, 0x04,         // aload 4
+        0x1E,               // lload_0
+        0xB6, -1, -1,       // invokevirtual info0  <- becomes pop2; pop; nop
+        0x20,               // lload_2
+        0x19, 0x04,         // aload 4
+        0xB4, -1, -1,       // getfield startTime
+        0x94                // lcmp
+    };
+    private static final int PROCESS_INFO_CALL_OFFSET = 3;
+
+    static byte[] patchProcessInfo(byte[] in) {
+        int found = findUnique(in, PROCESS_INFO_CALL);
+        if (found == -1) {
+            System.out.println("PatchJNAAgent: ProcessHandle.Info looks different, left unchanged");
+            return null;
+        }
+        byte[] out = in.clone();
+        out[found + PROCESS_INFO_CALL_OFFSET] = 0x58;     // pop2 (the pid)
+        out[found + PROCESS_INFO_CALL_OFFSET + 1] = 0x57; // pop  (the Info)
+        out[found + PROCESS_INFO_CALL_OFFSET + 2] = 0x00; // nop
+        System.out.println("PatchJNAAgent: ProcessHandle.info() returns empty info (blocked by the iOS sandbox)");
+        return out;
     }
 
     // Minecraft 26.x reports "Mac OS X" on iOS, so MacosUtil.IS_MACOS is true and
@@ -53,23 +111,7 @@ public class PatchJNAAgent implements ClassFileTransformer {
     private static final int MACOS_TRUE_OFFSET = 9;
 
     static byte[] patchMacosUtil(byte[] in) {
-        int found = -1;
-        for (int i = 0; i + MACOS_CLINIT.length <= in.length; i++) {
-            boolean match = true;
-            for (int j = 0; j < MACOS_CLINIT.length; j++) {
-                if (MACOS_CLINIT[j] != -1 && (in[i + j] & 0xFF) != MACOS_CLINIT[j]) {
-                    match = false;
-                    break;
-                }
-            }
-            if (match) {
-                if (found != -1) {
-                    System.out.println("PatchJNAAgent: MacosUtil looks different, left unchanged");
-                    return null;
-                }
-                found = i;
-            }
-        }
+        int found = findUnique(in, MACOS_CLINIT);
         if (found == -1) {
             System.out.println("PatchJNAAgent: MacosUtil looks different, left unchanged");
             return null;
