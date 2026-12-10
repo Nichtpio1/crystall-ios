@@ -1,6 +1,7 @@
 #import <AuthenticationServices/AuthenticationServices.h>
 
 #import "authenticator/BaseAuthenticator.h"
+#import "AccountAvatar.h"
 #import "AccountListViewController.h"
 #import "AFNetworking.h"
 #import "LauncherPreferences.h"
@@ -56,8 +57,10 @@
     }
 
     if (indexPath.row == self.accountList.count) {
+        cell.imageView.accessibilityIdentifier = nil;
         cell.imageView.image = [UIImage imageNamed:@"IconAdd"];
         cell.textLabel.text = localize(@"login.option.add", nil);
+        cell.detailTextLabel.text = nil;
         return cell;
     }
 
@@ -76,7 +79,18 @@
     }
 
     cell.imageView.contentMode = UIViewContentModeCenter;
-    [cell.imageView setImageWithURL:[NSURL URLWithString:[selected[@"profilePicURL"] stringByReplacingOccurrencesOfString:@"\\/" withString:@"/"]] placeholderImage:[UIImage imageNamed:@"DefaultAccount"]];
+    UIImage *placeholder = [UIImage imageNamed:@"DefaultAccount"];
+    cell.imageView.image = placeholder;
+    // Cells are reused while scrolling: only show the skin if the cell still shows this account
+    NSString *accountName = selected[@"username"];
+    cell.imageView.accessibilityIdentifier = accountName;
+    __weak UITableViewCell *weakCell = cell;
+    loadAccountAvatar(selected, placeholder.size.width, ^(UIImage *image) {
+        UITableViewCell *shownCell = weakCell;
+        if (!image || ![shownCell.imageView.accessibilityIdentifier isEqual:accountName]) return;
+        shownCell.imageView.image = image;
+        [shownCell setNeedsLayout];
+    });
 
     return cell;
 }

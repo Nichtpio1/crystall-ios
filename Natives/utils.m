@@ -8,6 +8,7 @@
 #include <dirent.h>
 
 #include "utils.h"
+#import "LauncherPreferences.h"
 
 CFTypeRef SecTaskCopyValueForEntitlement(void* task, NSString* entitlement, CFErrorRef  _Nullable *error);
 void* SecTaskCreateFromSelf(CFAllocatorRef allocator);
@@ -103,14 +104,43 @@ NSError* saveJSONToFile(NSDictionary *dict, NSString *path) {
     return nil;
 }
 
-NSString* localize(NSString* key, NSString* comment) {
-    NSString *value = NSLocalizedString(key, nil);
-    if (![NSLocale.preferredLanguages[0] isEqualToString:@"en"] && [value isEqualToString:key]) {
-        NSString* path = [NSBundle.mainBundle pathForResource:@"en" ofType:@"lproj"];
-        NSBundle* languageBundle = [NSBundle bundleWithPath:path];
-        value = [languageBundle localizedStringForKey:key value:nil table:nil];
+// The language picked in Settings > General, or nil when Crystall follows the iPad's language.
+static NSString* chosenLanguage(void) {
+    id chosen = getPrefObject(@"general.language");
+    if ([chosen isKindOfClass:NSString.class] && ![chosen isEqualToString:@"system"]) {
+        return chosen;
+    }
+    return nil;
+}
 
-        if ([value isEqualToString:key]) {
+NSString* currentLanguageCode(void) {
+    return chosenLanguage() ?: NSBundle.mainBundle.preferredLocalizations.firstObject ?: @"en";
+}
+
+static NSBundle* languageBundle(NSString *code) {
+    static NSMutableDictionary<NSString *, id> *bundles;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        bundles = [NSMutableDictionary new];
+    });
+    @synchronized (bundles) {
+        id bundle = bundles[code];
+        if (!bundle) {
+            NSString *path = [NSBundle.mainBundle pathForResource:code ofType:@"lproj"];
+            bundle = (path ? [NSBundle bundleWithPath:path] : nil) ?: (id)NSNull.null;
+            bundles[code] = bundle;
+        }
+        return bundle == NSNull.null ? nil : bundle;
+    }
+}
+
+NSString* localize(NSString* key, NSString* comment) {
+    NSString *code = currentLanguageCode();
+    NSString *value = [languageBundle(code) localizedStringForKey:key value:nil table:nil] ?: key;
+    if ([value isEqualToString:key] && ![code isEqualToString:@"en"]) {
+        value = [languageBundle(@"en") localizedStringForKey:key value:nil table:nil] ?: key;
+        // UIKit's strings follow the iPad's language, so only use them when Crystall does too
+        if ([value isEqualToString:key] && !chosenLanguage()) {
             value = [[NSBundle bundleWithIdentifier:@"com.apple.UIKit"] localizedStringForKey:key value:nil table:nil];
         }
     }

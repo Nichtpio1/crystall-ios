@@ -1,4 +1,5 @@
 #import "authenticator/BaseAuthenticator.h"
+#import "AccountAvatar.h"
 #import "AccountListViewController.h"
 #import "AFNetworking.h"
 #import "ALTServerConnection.h"
@@ -325,11 +326,16 @@
         [self.accountButton setAttributedTitle:(NSAttributedString *)@"" forState:UIControlStateNormal];
     }
     
-    // TODO: Add caching mechanism for profile pictures
-    NSURL *url = [NSURL URLWithString:[selected[@"profilePicURL"] stringByReplacingOccurrencesOfString:@"\\/" withString:@"/"]];
     UIImage *placeholder = [UIImage imageNamed:@"DefaultAccount"];
-    [self.accountButton setImageForState:UIControlStateNormal withURL:url placeholderImage:placeholder];
-    [self.accountButton.imageView setImageWithURL:url placeholderImage:placeholder];
+    [self.accountButton setImage:placeholder forState:UIControlStateNormal];
+    NSString *accountName = selected[@"username"];
+    __weak LauncherMenuViewController *weakSelf = self;
+    loadAccountAvatar(selected, placeholder.size.width, ^(UIImage *image) {
+        // Skip a skin that arrives after the user switched to another account
+        if (!image || ![BaseAuthenticator.current.authData[@"username"] isEqual:accountName]) return;
+        [weakSelf.accountButton setImage:image forState:UIControlStateNormal];
+        [weakSelf.accountButton sizeToFit];
+    });
     [self.accountButton sizeToFit];
 
     // Update profiles and local version list if needed

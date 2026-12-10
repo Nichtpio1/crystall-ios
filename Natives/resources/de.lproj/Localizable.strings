@@ -148,6 +148,10 @@ der Minecraft-Version zu wählen. Verringerte Auflösung reduziert die Arbeitsla
 "preference.title.appicon-default" = "Bekanntes Crystall-Icon (Hell)";
 "preference.title.appicon-dark" = "Bekanntes Crystall-Icon (Dunkel)";
 "preference.title.appicon-development" = "Gelenkte Entwicklung";
+"preference.title.language" = "Sprache";
+"preference.detail.language" = "Wähle die Sprache von Crystall. Die Sprache von Minecraft selbst stellst du im Spiel ein.";
+"preference.title.language-system" = "Wie iPad";
+"preference.language.restart" = "Manche Bildschirme wechseln erst zur neuen Sprache, wenn du Crystall neu startest.";
 "preference.title.hidden_sidebar" = "Hauptmenü-Sidebar standardmäßig ausblenden";
 "preference.detail.hidden_sidebar" = "Ermöglicht es dir, die Sidebar im Hauptmenü standardmäßig und beim Drehen auf iOS 14+ auszublenden.";
 

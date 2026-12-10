@@ -144,7 +144,7 @@ enum {
 
 - (NSDictionary *)homeData {
     NSMutableDictionary *data = [NSMutableDictionary new];
-    data[@"lang"] = NSBundle.mainBundle.preferredLocalizations.firstObject ?: @"en";
+    data[@"lang"] = currentLanguageCode();
     NSString *model = UIDevice.currentDevice.model;
     data[@"device"] = [model hasPrefix:@"iPad"] ? @"iPad" : ([model hasPrefix:@"iPhone"] ? @"iPhone" : model);
 

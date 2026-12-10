@@ -101,6 +101,21 @@
                   localize(@"preference.title.appicon-default", nil)
               ]
             },
+            @{@"key": @"language",
+              @"hasDetail": @YES,
+              @"icon": @"globe",
+              @"type": self.typePickField,
+              @"pickKeys": @[@"system", @"en", @"de"],
+              @"pickList": @[
+                  localize(@"preference.title.language-system", nil),
+                  @"English",
+                  @"Deutsch"
+              ],
+              @"action": ^void(NSString *language) {
+                  // Screens opened from now on use the new language; restarting updates the rest
+                  showDialog(localize(@"preference.title.language", nil), localize(@"preference.language.restart", nil));
+              }
+            },
             @{@"key": @"hidden_sidebar",
               @"hasDetail": @YES,
               @"icon": @"sidebar.leading",
@@ -437,7 +452,11 @@
             UIDevice.currentDevice.completeOSVersion, [HostManager GetModelName], getenv("AME_DETECTEDINST"), getpid()];
     }
 
-    NSString *footer = NSLocalizedStringWithDefaultValue(([NSString stringWithFormat:@"preference.section.footer.%@", self.prefSections[section]]), @"Localizable", NSBundle.mainBundle, @" ", nil);
+    NSString *footerKey = [NSString stringWithFormat:@"preference.section.footer.%@", self.prefSections[section]];
+    NSString *footer = localize(footerKey, nil);
+    if (footer.length == 0 || [footer isEqualToString:footerKey]) {
+        footer = @" ";
+    }
     if ([footer isEqualToString:@" "]) {
         return nil;
     }

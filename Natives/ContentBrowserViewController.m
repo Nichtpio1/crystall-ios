@@ -280,7 +280,7 @@ static NSString *CBFolderName(NSString *name) {
 
 - (NSDictionary *)pageData {
     NSMutableDictionary *data = [NSMutableDictionary new];
-    data[@"lang"] = NSBundle.mainBundle.preferredLocalizations.firstObject ?: @"en";
+    data[@"lang"] = currentLanguageCode();
     id latest = getPrefObject(@"internal.latest_version");
     if ([latest isKindOfClass:NSDictionary.class] && [NSJSONSerialization isValidJSONObject:latest]) {
         data[@"latest"] = latest;

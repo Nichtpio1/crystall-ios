@@ -136,6 +136,7 @@ add_executable(Crystall
   input/GyroInput.m
   input/KeyboardInput.m
 
+  AccountAvatar.m
   AccountListViewController.m
   AppDelegate.m
   crystall_audio.m
