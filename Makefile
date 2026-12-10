@@ -318,7 +318,11 @@ dep_mg:
 		fi; \
 	done
 	mkdir -p $(WORKINGDIR)/mobileglues
+	# MobileGlues' CMakeLists sets no -O level for C++, and "cmake --build --config" is
+	# ignored by the Makefile generator, so without a build type every GL call of
+	# Minecraft 1.21.6+ went through unoptimized (-O0) code. Release builds it with -O3.
 	cd $(WORKINGDIR)/mobileglues && cmake \
+		-DCMAKE_BUILD_TYPE=Release \
 		-DMACOS="1" \
 		-DCMAKE_CROSSCOMPILING=true \
 		-DCMAKE_SYSTEM_NAME=Darwin \

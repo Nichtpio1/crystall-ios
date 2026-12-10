@@ -362,6 +362,23 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
         margv[++margc] = "-XX:+MirrorMappedCodeCache";
     }
 
+    // Garbage collector settings of Mojang's own launcher: G1 with short pauses and large
+    // regions, so the game stutters less while it allocates (big texture and chunk arrays
+    // stay out of G1's slow "humongous" path). Skipped when the profile's custom JVM flags
+    // pick a collector themselves, since a second collector would stop the JVM from starting.
+    NSString *customJvmArgs = [PLProfiles resolveKeyForCurrentProfile:@"javaArgs"];
+    if (![customJvmArgs isKindOfClass:NSString.class] ||
+        [customJvmArgs rangeOfString:@"-XX:\\+Use[A-Za-z0-9]*GC\\b" options:NSRegularExpressionSearch].location == NSNotFound) {
+        margv[++margc] = "-XX:+UseG1GC";
+        margv[++margc] = "-XX:G1NewSizePercent=20";
+        margv[++margc] = "-XX:G1ReservePercent=20";
+        margv[++margc] = "-XX:MaxGCPauseMillis=50";
+        margv[++margc] = "-XX:G1HeapRegionSize=32M";
+    }
+    // No hsperfdata file: only tools like jstat read it, which do not exist on iOS, and
+    // the JVM would otherwise keep a file-backed mapping in tmp that it writes to all the time.
+    margv[++margc] = "-XX:-UsePerfData";
+
     // Disable Forge 1.16.x early progress window
     margv[++margc] = "-Dfml.earlyprogresswindow=false";
 
