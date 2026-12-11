@@ -7,6 +7,11 @@ on:
   push:
   workflow_dispatch:
 
+# A newer push replaces a build that is still running
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build iOS ipa
@@ -41,7 +46,20 @@ jobs:
           ldid 2>&1 | head -1 || true
           gmake --version | head -1
 
+      # The Java runtimes come from assets.angelauramc.dev, which is sometimes very slow and
+      # made builds hang in make: keep them between builds instead of downloading every time
+      - name: Cache Java runtimes
+        uses: actions/cache@v4
+        with:
+          path: |
+            depends/java-8-openjdk
+            depends/java-17-openjdk
+            depends/java-21-openjdk
+            depends/java-25-openjdk
+          key: ios-jre-8-17-21-25-v1
+
       - name: Build
+        timeout-minutes: 60
         run: |
           export PATH="$(brew --prefix)/bin:$PATH"
           set -o pipefail
