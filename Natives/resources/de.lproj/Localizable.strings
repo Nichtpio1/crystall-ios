@@ -330,7 +330,7 @@ der Minecraft-Version zu wählen. Verringerte Auflösung reduziert die Arbeitsla
 "preference.detail.env_variables" = "Eigene Umgebungsvariablen beim Start von Minecraft setzen. Vorsicht: Falsche Werte können das Spiel abstürzen lassen.";
 "preference.placeholder.env_variables" = "Variablen angeben...";
 "preference.title.debug_always_attached_jit" = "Mit StikDebug verbunden bleiben";
-"preference.detail.debug_always_attached_jit" = "Aktivieren, wenn deine Mods zur Laufzeit .dylib-Dateien laden. Solange das an ist, darf das Bild-in-Bild-Fenster von StikDebug beim Spielen nicht geschlossen werden.";
+"preference.detail.debug_always_attached_jit" = "Erlaubt Mods, zur Laufzeit .dylib-Dateien zu laden. Schaltet sich bei Instanzen mit Mods von selbst ein; hier an, damit es bei jedem Start gilt. Solange verbunden, darf das Bild-in-Bild-Fenster von StikDebug beim Spielen nicht geschlossen werden.";
 "preference.profile.title.name" = "Name";
 "preference.profile.title.loader_type" = "Loader-Typ";
 "preference.profile.title.loader_vendor" = "Loader-Anbieter";

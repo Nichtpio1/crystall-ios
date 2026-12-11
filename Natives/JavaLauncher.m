@@ -177,6 +177,20 @@ NSString *rendererForLaunch(id launchTarget) {
     return renderer;
 }
 
+// Whether the instance about to start has mods. Mods may load their own native libraries
+// (imgui, FFmpeg for videos, ...), and on devices with TXM those only load while StikDebug stays attached.
+static BOOL instanceHasMods(id launchTarget) {
+    if (![launchTarget isKindOfClass:NSDictionary.class]) return NO;
+    NSString *gameDir = [NSString stringWithFormat:@"%s/instances/%@/%@",
+        getenv("AME_HOME"), getPrefObject(@"general.game_directory"),
+        [PLProfiles resolveKeyForCurrentProfile:@"gameDir"]].stringByStandardizingPath;
+    NSArray *files = [NSFileManager.defaultManager contentsOfDirectoryAtPath:[gameDir stringByAppendingPathComponent:@"mods"] error:nil];
+    for (NSString *file in files) {
+        if ([file.pathExtension.lowercaseString isEqualToString:@"jar"]) return YES;
+    }
+    return NO;
+}
+
 int launchJVM(NSString *username, id launchTarget, int width, int height, int minVersion) {
     NSLog(@"[JavaLauncher] Beginning JVM launch");
 
@@ -186,6 +200,10 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     DeviceGetJITFlags(YES); // refresh JIT flags right after loading env
     BOOL requiresTXMWorkaround = DeviceHasJITFlags(JIT_FLAG_FORCE_MIRRORED | JIT_FLAG_HAS_TXM);
     BOOL jit26AlwaysAttached = getPrefBool(@"debug.debug_always_attached_jit");
+    if (requiresTXMWorkaround && !jit26AlwaysAttached && instanceHasMods(launchTarget)) {
+        NSLog(@"[JavaLauncher] This instance has mods: staying attached to StikDebug so that their native libraries can load. Keep StikDebug's picture-in-picture window open while playing.");
+        jit26AlwaysAttached = YES;
+    }
     if (requiresTXMWorkaround) {
         static void *result;
         if(!result) result = JIT26CreateRegionLegacy(getpagesize());
@@ -223,7 +241,7 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
         // Activate Library Validation bypass for external runtime and dylibs (JNA, etc)
         init_bypassDyldLibValidation();
     } else {
-        NSLog(@"[DyldLVBypass] Hook disabled! Loading unsigned dylib will cause code signature error.");
+        NSLog(@"[DyldLVBypass] Hook disabled! Loading unsigned dylib will cause code signature error. Turn on \"Keep attached to StikDebug\" in the debug settings if a mod needs one.");
     }
 
     BOOL launchJar = NO;
