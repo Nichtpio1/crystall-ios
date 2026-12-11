@@ -34,6 +34,32 @@ public class PojavLauncher {
             //Tools.showError(th);
         }
 
+        // When something ends the game with System.exit, log who called it: mods such as Anubis
+        // can quit without a crash report, and the log otherwise only says "exit(1) called"
+        Runtime.getRuntime().addShutdownHook(new Thread("Crystall exit logger") {
+            public void run() {
+                // Minecraft sends System.out through its logger, which may already be shut down here
+                java.io.PrintStream out = new java.io.PrintStream(new java.io.FileOutputStream(java.io.FileDescriptor.out), true);
+                for (java.util.Map.Entry<Thread, StackTraceElement[]> entry : Thread.getAllStackTraces().entrySet()) {
+                    StackTraceElement[] trace = entry.getValue();
+                    boolean exiting = false;
+                    for (StackTraceElement frame : trace) {
+                        if (frame.getClassName().equals("java.lang.Shutdown")
+                                || (frame.getClassName().equals("java.lang.Runtime") && (frame.getMethodName().equals("exit") || frame.getMethodName().equals("halt")))) {
+                            exiting = true;
+                            break;
+                        }
+                    }
+                    if (!exiting) continue;
+                    out.println("[Exit] System.exit was called from thread \"" + entry.getKey().getName() + "\":");
+                    for (StackTraceElement frame : trace) {
+                        out.println("[Exit]     at " + frame);
+                    }
+                }
+                out.flush();
+            }
+        });
+
         Thread.currentThread().setUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
 
             public void uncaughtException(Thread t, Throwable th) {
@@ -86,6 +112,11 @@ public class PojavLauncher {
                 configPath = Tools.DIR_BUNDLE + "/log4j-rce-patch-1.7.xml";
             } else {
                 configPath = Tools.DIR_GAME_NEW + "/" + version.logging.client.file.id;
+                // Crystall does not download newer log configs (client-1.21.2.xml and so on). Without
+                // one, log4j printed only errors: stack traces and mod messages never reached the log
+                if (!new java.io.File(configPath).isFile()) {
+                    configPath = Tools.DIR_BUNDLE + "/log4j-rce-patch-1.12.xml";
+                }
             }
             System.setProperty("log4j.configurationFile", configPath);
         }

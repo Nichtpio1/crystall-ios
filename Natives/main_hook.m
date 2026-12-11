@@ -6,6 +6,7 @@
 #import "mach_excServer.h"
 
 #include <dlfcn.h>
+#include <execinfo.h>
 #include <libgen.h>
 #include <pthread.h>
 #include "external/fishhook/fishhook.h"
@@ -54,6 +55,19 @@ void hooked___assert_rtn(const char* func, const char* file, int line, const cha
 
 void hooked_exit(int code) {
     NSLog(@"exit(%d) called", code);
+    if (code != 0) {
+        // Log who called exit: native code (a mod's library, the renderer) can quit without any message
+        char threadName[64] = {0};
+        pthread_getname_np(pthread_self(), threadName, sizeof(threadName));
+        void *frames[48];
+        int count = backtrace(frames, 48);
+        char **symbols = backtrace_symbols(frames, count);
+        NSLog(@"[Exit] Called on thread \"%s\", native call stack:", threadName);
+        for (int i = 1; symbols && i < count; i++) {
+            NSLog(@"[Exit]   %s", symbols[i]);
+        }
+        free(symbols);
+    }
     if (code == 0) {
         dispatch_async(dispatch_get_main_queue(), ^{
             [UIApplication.sharedApplication performSelector:@selector(suspend)];
