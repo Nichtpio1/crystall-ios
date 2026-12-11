@@ -40,8 +40,9 @@ jobs:
           distribution: zulu
           java-version: '8'
 
-      # Homebrew updating itself (and reinstalling tools the runner already has) sometimes took
-      # longer than the whole build: install only what is missing, without an update
+      # ldid from Homebrew pulled in openssl and friends and built them from source, which took
+      # most of an hour on the Intel runner: use Procursus' prebuilt ldid instead. GNU make is a
+      # small bottle without dependencies; cmake ships with the runner image.
       - name: Install build tools
         timeout-minutes: 10
         env:
@@ -50,15 +51,16 @@ jobs:
           HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
           HOMEBREW_NO_ANALYTICS: 1
         run: |
-          missing=""
-          # package:command it provides (the runner image already ships some of them outside Homebrew)
-          for pair in ldid:ldid make:gmake coreutils:grealpath cmake:cmake; do
-            command -v "${pair#*:}" >/dev/null 2>&1 || missing="$missing ${pair%%:*}"
-          done
-          echo "Missing tools:${missing:- none}"
-          if [ -n "$missing" ]; then brew install $missing || true; fi
-          ldid 2>&1 | head -1 || true
+          mkdir -p "$HOME/tools"
+          curl -fsSL --retry 5 --connect-timeout 30 -o "$HOME/tools/ldid" \
+            "https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_macosx_$(uname -m)"
+          chmod +x "$HOME/tools/ldid"
+          echo "$HOME/tools" >> "$GITHUB_PATH"
+          command -v gmake >/dev/null 2>&1 || brew install make
+          command -v cmake >/dev/null 2>&1 || brew install cmake
+          "$HOME/tools/ldid" 2>&1 | head -1 || true
           gmake --version | head -1
+          cmake --version | head -1
 
       # The Java runtimes come from assets.angelauramc.dev, which is sometimes very slow and
       # made builds hang in make: keep them between builds instead of downloading every time
