@@ -162,6 +162,11 @@
 "preference.title.language" = "Language";
 "preference.detail.language" = "Choose the language of Crystall. Minecraft's own language is set in the game.";
 "preference.title.language-system" = "Same as iPad";
+"preference.title.loading_style" = "Loading screen";
+"preference.detail.loading_style" = "The colour of the crystal that builds itself while the game starts.";
+"preference.title.loading_style-white" = "White";
+"preference.title.loading_style-ice" = "Ice";
+"preference.title.loading_style-pink" = "Pink";
 "preference.language.restart" = "Some screens switch to the new language only after you restart Crystall.";
 "preference.title.hidden_sidebar" = "Hide main menu sidebar by default";
 "preference.detail.hidden_sidebar" = "Allows you to hide the sidebar on the main menu by default and when rotating.";
@@ -376,7 +381,6 @@
 "loading.stage.graphics" = "Preparing graphics";
 "loading.stage.done" = "Ready";
 "loading.elapsed" = "%d s";
-"loading.stikdebug" = "Keep StikDebug's picture-in-picture window open while you play.";
 "loading.tip.1" = "The first start of a new version takes longest: Java compiles the game's code while it runs.";
 "loading.tip.2" = "A render distance of 6 to 8 chunks keeps the game smooth on most devices.";
 "loading.tip.3" = "Swipe in from the right edge during the game to open Crystall's menu with the log and controls.";

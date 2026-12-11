@@ -198,7 +198,11 @@
     self.typePickField = ^void(UITableViewCell *cell, NSString *section, NSString *key, NSDictionary *item) {
         cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
         cell.selectionStyle = UITableViewCellSelectionStyleGray;
-        cell.detailTextLabel.text = weakSelf.getPreference(section, key);
+        // Show the name of the chosen entry, not its internal key
+        id value = weakSelf.getPreference(section, key);
+        NSArray *pickKeys = item[@"pickKeys"], *pickList = item[@"pickList"];
+        NSUInteger index = value ? [pickKeys indexOfObject:value] : NSNotFound;
+        cell.detailTextLabel.text = index != NSNotFound && index < pickList.count ? pickList[index] : [value description];
     };
 
     self.typeSlider = ^void(UITableViewCell *cell, NSString *section, NSString *key, NSDictionary *item) {
@@ -360,20 +364,21 @@
 
     NSArray *pickKeys = item[@"pickKeys"];
     NSArray *pickList = item[@"pickList"];
+    id current = self.getPreference(self.prefSections[indexPath.section], item[@"key"]);
     NSMutableArray<UIAction *> *menuItems = [[NSMutableArray alloc] init];
     for (int i = 0; i < pickList.count; i++) {
         [menuItems addObject:[UIAction
             actionWithTitle:pickList[i]
             image:nil identifier:nil
             handler:^(UIAction *action) {
-                cell.detailTextLabel.text = pickKeys[i];
+                cell.detailTextLabel.text = pickList[i];
                 self.setPreference(self.prefSections[indexPath.section], item[@"key"], pickKeys[i]);
                 void(^invokeAction)(NSString *) = item[@"action"];
                 if (invokeAction) {
                     invokeAction(pickKeys[i]);
                 }
             }]];
-        if ([cell.detailTextLabel.text isEqualToString:pickKeys[i]]) {
+        if ([current isEqual:pickKeys[i]]) {
             menuItems.lastObject.state = UIMenuElementStateOn;
         }
     }

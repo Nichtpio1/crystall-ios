@@ -150,6 +150,11 @@
 "preference.title.language" = "Sprache";
 "preference.detail.language" = "Wähle die Sprache von Crystall. Die Sprache von Minecraft selbst stellst du im Spiel ein.";
 "preference.title.language-system" = "Wie iPad";
+"preference.title.loading_style" = "Ladebildschirm";
+"preference.detail.loading_style" = "Die Farbe des Kristalls, der sich beim Spielstart aufbaut.";
+"preference.title.loading_style-white" = "Weiß";
+"preference.title.loading_style-ice" = "Eis";
+"preference.title.loading_style-pink" = "Pink";
 "preference.language.restart" = "Manche Bildschirme wechseln erst zur neuen Sprache, wenn du Crystall neu startest.";
 "preference.title.hidden_sidebar" = "Hauptmenü-Sidebar standardmäßig ausblenden";
 "preference.detail.hidden_sidebar" = "Ermöglicht es dir, die Sidebar im Hauptmenü standardmäßig und beim Drehen auf iOS 14+ auszublenden.";
@@ -384,7 +389,6 @@
 "loading.stage.graphics" = "Grafik wird vorbereitet";
 "loading.stage.done" = "Fertig";
 "loading.elapsed" = "%d s";
-"loading.stikdebug" = "Lass das Bild-in-Bild-Fenster von StikDebug offen, während du spielst.";
 "loading.tip.1" = "Der erste Start einer neuen Version dauert am längsten: Java übersetzt den Code des Spiels, während es läuft.";
 "loading.tip.2" = "Mit einer Sichtweite von 6 bis 8 Chunks läuft das Spiel auf den meisten Geräten flüssig.";
 "loading.tip.3" = "Wische im Spiel vom rechten Rand herein, um Crystalls Menü mit Log und Steuerung zu öffnen.";

@@ -273,11 +273,11 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     BOOL requiresTXMWorkaround = DeviceHasJITFlags(JIT_FLAG_FORCE_MIRRORED | JIT_FLAG_HAS_TXM);
     BOOL jit26AlwaysAttached = getPrefBool(@"debug.debug_always_attached_jit");
     if (requiresTXMWorkaround && !jit26AlwaysAttached && instanceHasMods(launchTarget)) {
-        NSLog(@"[JavaLauncher] This instance has mods: staying attached to StikDebug so that their native libraries can load. Keep StikDebug's picture-in-picture window open while playing.");
+        NSLog(@"[JavaLauncher] This instance has mods: staying attached to StikDebug so that their native libraries can load.");
         jit26AlwaysAttached = YES;
     }
     if (requiresTXMWorkaround && !jit26AlwaysAttached && versionNeedsNewerJNA(launchTarget)) {
-        NSLog(@"[JavaLauncher] This Minecraft version needs a newer JNA than Crystall's iOS build: staying attached to StikDebug so that its native library can load. Keep StikDebug's picture-in-picture window open while playing.");
+        NSLog(@"[JavaLauncher] This Minecraft version needs a newer JNA than Crystall's iOS build: staying attached to StikDebug so that its native library can load.");
         jit26AlwaysAttached = YES;
     }
     if (requiresTXMWorkaround) {

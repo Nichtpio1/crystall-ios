@@ -116,6 +116,17 @@
                   showDialog(localize(@"preference.title.language", nil), localize(@"preference.language.restart", nil));
               }
             },
+            @{@"key": @"loading_style",
+              @"hasDetail": @YES,
+              @"icon": @"cube.transparent",
+              @"type": self.typePickField,
+              @"pickKeys": @[@"white", @"ice", @"pink"],
+              @"pickList": @[
+                  localize(@"preference.title.loading_style-white", nil),
+                  localize(@"preference.title.loading_style-ice", nil),
+                  localize(@"preference.title.loading_style-pink", nil)
+              ]
+            },
             @{@"key": @"hidden_sidebar",
               @"hasDetail": @YES,
               @"icon": @"sidebar.leading",

@@ -76,7 +76,8 @@
             @"game_directory": @"default",
             @"hidden_sidebar": @(realUIIdiom == UIUserInterfaceIdiomPhone),
             @"appicon": @"AppIcon-Light",
-            @"language": @"system"
+            @"language": @"system",
+            @"loading_style": @"white"
         };
         [defaults[@"general"] addEntriesFromDictionary:general];
 
