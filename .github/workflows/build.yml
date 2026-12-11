@@ -40,9 +40,23 @@ jobs:
           distribution: zulu
           java-version: '8'
 
+      # Homebrew updating itself (and reinstalling tools the runner already has) sometimes took
+      # longer than the whole build: install only what is missing, without an update
       - name: Install build tools
+        timeout-minutes: 10
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALL_CLEANUP: 1
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
+          HOMEBREW_NO_ANALYTICS: 1
         run: |
-          brew install ldid make coreutils cmake || true
+          missing=""
+          # package:command it provides (the runner image already ships some of them outside Homebrew)
+          for pair in ldid:ldid make:gmake coreutils:grealpath cmake:cmake; do
+            command -v "${pair#*:}" >/dev/null 2>&1 || missing="$missing ${pair%%:*}"
+          done
+          echo "Missing tools:${missing:- none}"
+          if [ -n "$missing" ]; then brew install $missing || true; fi
           ldid 2>&1 | head -1 || true
           gmake --version | head -1
 
