@@ -1088,7 +1088,10 @@ public class GLFW
     public static void glfwPostEmptyEvent() {}
 
     public static int glfwGetInputMode(@NativeType("GLFWwindow *") long window, int mode) {
-        return internalGetWindow(window).inputModes.get(mode);
+        // Modes nobody set yet have their GLFW defaults (mods such as imgui ask before Minecraft sets them)
+        Integer value = internalGetWindow(window).inputModes.get(mode);
+        if (value != null) return value;
+        return mode == GLFW_CURSOR ? GLFW_CURSOR_NORMAL : GLFW_FALSE;
     }
 
     public static void glfwSetInputMode(@NativeType("GLFWwindow *") long window, int mode, int value) {
@@ -1146,6 +1149,13 @@ public class GLFW
     }
     public static void glfwDestroyCursor(@NativeType("GLFWcursor *") long cursor) {}
     public static void glfwSetCursor(@NativeType("GLFWwindow *") long window, @NativeType("GLFWcursor *") long cursor) {}
+
+    // Used by imgui's GLFW backend (Anubis and other mods); there is only one window on iOS
+    public static void glfwFocusWindow(@NativeType("GLFWwindow *") long window) {}
+    public static void glfwSetWindowOpacity(@NativeType("GLFWwindow *") long window, float opacity) {}
+    public static float glfwGetWindowOpacity(@NativeType("GLFWwindow *") long window) {
+        return 1.0f;
+    }
 
     public static boolean glfwRawMouseMotionSupported() {
         // Should be not supported?
