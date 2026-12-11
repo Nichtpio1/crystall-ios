@@ -44,7 +44,14 @@ jobs:
       - name: Build
         run: |
           export PATH="$(brew --prefix)/bin:$PATH"
-          gmake -j$(sysctl -n hw.ncpu) dsym package PLATFORM=2 SLIMMED=1 BOOTJDK="$JAVA_HOME/bin"
+          set -o pipefail
+          if ! gmake -j$(sysctl -n hw.ncpu) dsym package PLATFORM=2 SLIMMED=1 BOOTJDK="$JAVA_HOME/bin" 2>&1 | tee build.log; then
+            # Job logs need a sign-in to read, annotations do not: publish the compiler errors as annotations
+            grep -E "error:|Error [0-9]+|\*\*\* " build.log | head -40 | while IFS= read -r line; do
+              echo "::error::${line//%/%25}"
+            done
+            exit 1
+          fi
 
       - name: Upload ipa
         uses: actions/upload-artifact@v4
