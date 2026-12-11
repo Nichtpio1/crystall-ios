@@ -1279,17 +1279,6 @@ public class GLFW
 */
 
     /** Array version of: {@link #glfwGetMonitorContentScale GetMonitorContentScale} */
-/*
-    public static void glfwGetMonitorContentScale(@NativeType("GLFWmonitor *") long monitor, @Nullable @NativeType("float *") float[] xscale, @Nullable @NativeType("float *") float[] yscale) {
-        long __functionAddress = Functions.GetMonitorContentScale;
-        if (CHECKS) {
-            // check(monitor);
-            checkSafe(xscale, 1);
-            checkSafe(yscale, 1);
-        }
-        invokePPPV(monitor, xscale, yscale, __functionAddress);
-    }
-*/
 
     /** Array version of: {@link #glfwGetWindowPos GetWindowPos} */
     public static void glfwGetWindowPos(@NativeType("GLFWwindow *") long window, @Nullable @NativeType("int *") int[] xpos, @Nullable @NativeType("int *") int[] ypos) {
@@ -1339,17 +1328,28 @@ public class GLFW
     }
 
     /** Array version of: {@link #glfwGetWindowContentScale GetWindowContentScale} */
-/*
-    public static void glfwGetWindowContentScale(@NativeType("GLFWwindow *") long window, @Nullable @NativeType("float *") float[] xscale, @Nullable @NativeType("float *") float[] yscale) {
-        long __functionAddress = Functions.GetWindowContentScale;
-        if (CHECKS) {
-            // check(window);
-            checkSafe(xscale, 1);
-            checkSafe(yscale, 1);
-        }
-        invokePPPV(window, xscale, yscale, __functionAddress);
+
+    // iOS draws Minecraft at the framebuffer size, so the window and the screen have a scale of 1
+    // (imgui's GLFW backend asks for these; Anubis crashed without them)
+    public static void glfwGetMonitorContentScale(@NativeType("GLFWmonitor *") long monitor, @Nullable @NativeType("float *") float[] xscale, @Nullable @NativeType("float *") float[] yscale) {
+        if (xscale != null) xscale[0] = 1.0f;
+        if (yscale != null) yscale[0] = 1.0f;
     }
-*/
+
+    public static void glfwGetMonitorContentScale(@NativeType("GLFWmonitor *") long monitor, @Nullable @NativeType("float *") FloatBuffer xscale, @Nullable @NativeType("float *") FloatBuffer yscale) {
+        if (xscale != null) xscale.put(xscale.position(), 1.0f);
+        if (yscale != null) yscale.put(yscale.position(), 1.0f);
+    }
+
+    public static void glfwGetWindowContentScale(@NativeType("GLFWwindow *") long window, @Nullable @NativeType("float *") float[] xscale, @Nullable @NativeType("float *") float[] yscale) {
+        if (xscale != null) xscale[0] = 1.0f;
+        if (yscale != null) yscale[0] = 1.0f;
+    }
+
+    public static void glfwGetWindowContentScale(@NativeType("GLFWwindow *") long window, @Nullable @NativeType("float *") FloatBuffer xscale, @Nullable @NativeType("float *") FloatBuffer yscale) {
+        if (xscale != null) xscale.put(xscale.position(), 1.0f);
+        if (yscale != null) yscale.put(yscale.position(), 1.0f);
+    }
 
     /** Array version of: {@link #glfwGetCursorPos GetCursorPos} */
     public static void glfwGetCursorPos(@NativeType("GLFWwindow *") long window, @Nullable @NativeType("double *") double[] xpos, @Nullable @NativeType("double *") double[] ypos) {
