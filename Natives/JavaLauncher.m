@@ -1,5 +1,6 @@
 #include <dirent.h>
 #include <dlfcn.h>
+#include <os/proc.h>
 #include <errno.h>
 #include <libgen.h>
 #include <spawn.h>
@@ -191,6 +192,28 @@ static BOOL instanceHasMods(id launchTarget) {
     return NO;
 }
 
+// Crystall ships an iOS build of JNA's native library, version 5.13.0 (see tweakVersionJson). Newer
+// Minecraft versions (26.x) need a newer JNA, whose jar unpacks its macOS library at run time: that
+// unsigned library only loads while the dyld bypass is active, mods or not.
+static BOOL versionNeedsNewerJNA(id launchTarget) {
+    if (![launchTarget isKindOfClass:NSDictionary.class]) return NO;
+    NSArray *libraries = launchTarget[@"libraries"];
+    if (![libraries isKindOfClass:NSArray.class]) return NO;
+    for (NSDictionary *library in libraries) {
+        if (![library isKindOfClass:NSDictionary.class]) continue;
+        NSString *name = library[@"name"];
+        if (![name isKindOfClass:NSString.class] || ![name hasPrefix:@"net.java.dev.jna:jna:"]) continue;
+        NSArray<NSString *> *parts = [[name componentsSeparatedByString:@":"][2] componentsSeparatedByString:@"."];
+        int major = parts.count > 0 ? parts[0].intValue : 0;
+        int minor = parts.count > 1 ? parts[1].intValue : 0;
+        int patch = parts.count > 2 ? parts[2].intValue : 0;
+        if (major > 5 || (major == 5 && (minor > 13 || (minor == 13 && patch > 0)))) {
+            return YES;
+        }
+    }
+    return NO;
+}
+
 // MCEF Modern runs Chromium, which cannot work on iOS. Crystall ships a stand-in with the same mod id
 // and API that draws pages with iOS web views (mods/crystall-mcef). On Fabric 1.21.11, real MCEF jars
 // are moved to mods/crystall-disabled/ and the stand-in takes their place.
@@ -251,6 +274,10 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     BOOL jit26AlwaysAttached = getPrefBool(@"debug.debug_always_attached_jit");
     if (requiresTXMWorkaround && !jit26AlwaysAttached && instanceHasMods(launchTarget)) {
         NSLog(@"[JavaLauncher] This instance has mods: staying attached to StikDebug so that their native libraries can load. Keep StikDebug's picture-in-picture window open while playing.");
+        jit26AlwaysAttached = YES;
+    }
+    if (requiresTXMWorkaround && !jit26AlwaysAttached && versionNeedsNewerJNA(launchTarget)) {
+        NSLog(@"[JavaLauncher] This Minecraft version needs a newer JNA than Crystall's iOS build: staying attached to StikDebug so that its native library can load. Keep StikDebug's picture-in-picture window open while playing.");
         jit26AlwaysAttached = YES;
     }
     if (requiresTXMWorkaround) {
@@ -365,6 +392,22 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
         allocmem = getPrefInt(@"java.allocated_memory");
     }
     NSLog(@"[JavaLauncher] Max RAM allocation is set to %d MB", allocmem);
+    // iPadOS closes an app that goes over its memory limit, without any error. Besides the Java heap,
+    // the game needs memory for the renderer, textures and Java itself: keep about 1 GB free for
+    // that, so a memory setting that is too high does not end the game in the middle of playing.
+    size_t availableBytes = os_proc_available_memory();
+    if (availableBytes > 0) {
+        int availableMB = (int)(availableBytes >> 20);
+        int heapLimit = availableMB - 1024;
+        NSLog(@"[JavaLauncher] iPadOS allows Crystall %d MB more memory", availableMB);
+        if (allocmem > heapLimit) {
+            int lowered = MAX(heapLimit, MIN(allocmem, 1024));
+            if (lowered < allocmem) {
+                NSLog(@"[JavaLauncher] Lowered the RAM allocation from %d MB to %d MB, so that iPadOS does not close the game for using too much memory", allocmem, lowered);
+                allocmem = lowered;
+            }
+        }
+    }
     if (!validateVirtualMemorySpace(allocmem)) {
         UIKit_returnToSplitView();
         if (getEntitlementValue(@"com.apple.developer.kernel.increased-memory-limit")) {
@@ -386,7 +429,10 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     if (!launchJar) {
         margv[++margc] = "-Djava.system.class.loader=net.kdt.pojavlaunch.PojavClassLoader";
     }
-    margv[++margc] = "-Xms128M";
+    // Start with a quarter of the heap (128 to 512 MB): with 128 MB, Java spent the first seconds of
+    // the game start collecting garbage and growing the heap step by step
+    int initialHeap = MAX(128, MIN(512, allocmem / 4));
+    margv[++margc] = [NSString stringWithFormat:@"-Xms%dM", initialHeap].UTF8String;
     margv[++margc] = [NSString stringWithFormat:@"-Xmx%dM", allocmem].UTF8String;
     margv[++margc] = [NSString stringWithFormat:@"-Djava.library.path=%@/Frameworks", NSBundle.mainBundle.bundlePath].UTF8String;
     margv[++margc] = [NSString stringWithFormat:@"-Duser.dir=%@", gameDir].UTF8String;

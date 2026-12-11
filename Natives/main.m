@@ -4,6 +4,7 @@
 #import <UIKit/UIKit.h>
 
 #import "AppDelegate.h"
+#import "CrystallLoadingView.h"
 #import "customcontrols/CustomControlsUtils.h"
 #import "HostManagerBridge.h"
 #import "JavaLauncher.h"
@@ -180,6 +181,7 @@ void init_redirectStdio() {
                     filteredSessionID = true;
                 }
             }
+            CrystallLoadingNoteLog(buf);
             if (canAppendToLog) {
                 [PLLogOutputView appendToLog:@(buf)];
             }

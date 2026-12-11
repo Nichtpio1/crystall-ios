@@ -1,4 +1,5 @@
 #import "PLLogOutputView.h"
+#import "CrystallLoadingView.h"
 #import "SurfaceViewController.h"
 #import "utils.h"
 
@@ -170,6 +171,7 @@ static PLLogOutputView* current;
 }
 
 + (BOOL)handleExitCode:(int)code {
+    CrystallLoadingGameEnded();
     if (!current) return NO;
     dispatch_async(dispatch_get_main_queue(), ^(void){
         if (current.navController.view.hidden) {

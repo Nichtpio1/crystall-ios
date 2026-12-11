@@ -364,3 +364,23 @@
 "browse.error.world" = "This world no longer exists.";
 "browse.error.world_zip" = "This file does not contain a Minecraft world.";
 "browse.error.save" = "The file could not be saved.";
+
+"loading.minecraft" = "Minecraft %@";
+"loading.stage.preparing" = "Getting ready";
+"loading.stage.java_prepare" = "Preparing Java";
+"loading.stage.java_start" = "Starting Java";
+"loading.stage.minecraft" = "Starting Minecraft";
+"loading.stage.loader" = "Starting the mod loader";
+"loading.stage.mods" = "Loading %d mods";
+"loading.stage.mixin" = "Applying mod changes";
+"loading.stage.graphics" = "Preparing graphics";
+"loading.stage.done" = "Ready";
+"loading.elapsed" = "%d s";
+"loading.stikdebug" = "Keep StikDebug's picture-in-picture window open while you play.";
+"loading.tip.1" = "The first start of a new version takes longest: Java compiles the game's code while it runs.";
+"loading.tip.2" = "A render distance of 6 to 8 chunks keeps the game smooth on most devices.";
+"loading.tip.3" = "Swipe in from the right edge during the game to open Crystall's menu with the log and controls.";
+"loading.tip.4" = "A Bluetooth mouse, keyboard or game controller works in the game.";
+"loading.tip.5" = "If the game closes by itself, give it a little less memory in the settings.";
+"loading.tip.6" = "Each profile can have its own game folder, so mods for different versions don't get mixed up.";
+"loading.tip.7" = "“Mods & more” installs mods together with the mods they need.";

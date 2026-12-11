@@ -17,6 +17,7 @@
 #import "MinecraftResourceUtils.h"
 #import "PLProfiles.h"
 #import "SurfaceViewController.h"
+#import "CrystallLoadingView.h"
 #import "TrackedTextField.h"
 #import "UIKit+hook.h"
 #import "ios_uikit_bridge.h"
@@ -134,6 +135,11 @@ static GameSurfaceView* pojavWindow;
 
     [self.rootView addSubview:self.touchView];
     [self.rootView addSubview:self.ctrlView];
+
+    // Loading screen until Minecraft draws its first frame: above the game and the touch controls,
+    // below the log view and the menu, which are added later
+    CrystallLoadingView *loadingView = [[CrystallLoadingView alloc] initWithFrame:self.view.bounds metadata:self.metadata];
+    [self.rootView insertSubview:loadingView aboveSubview:self.ctrlView];
 
     [self performSelector:@selector(setupCategory_Navigation)];
 

@@ -1200,7 +1200,17 @@ public class GLFW
         }else return null;
     }
     public static ByteBuffer glfwGetjoystickHats(int jid) {
-        return null;
+        return glfwGetJoystickHats(jid);
+    }
+    private static ByteBuffer mJoystickHats;
+    public static ByteBuffer glfwGetJoystickHats(int jid) {
+        // Joystick 0 is the game controller, which reports its D-pad as buttons: one centred hat
+        if (jid != 0) return null;
+        if (mJoystickHats == null) {
+            mJoystickHats = ByteBuffer.allocateDirect(1);
+            mJoystickHats.put(0, (byte) GLFW_HAT_CENTERED);
+        }
+        return mJoystickHats;
     }
     public static boolean glfwJoystickIsGamepad(int jid) {
         if(jid == 0) return true;
@@ -1322,9 +1332,11 @@ public class GLFW
             checkSafe(right, 1);
             checkSafe(bottom, 1);
         }
-        left[0] = top[0] = 0;
-        right[0] = internalGetWindow(window).width;
-        bottom[0] = internalGetWindow(window).height;
+        // The thickness of the window borders: there are none on iOS
+        if (left != null) left[0] = 0;
+        if (top != null) top[0] = 0;
+        if (right != null) right[0] = 0;
+        if (bottom != null) bottom[0] = 0;
     }
 
     /** Array version of: {@link #glfwGetWindowContentScale GetWindowContentScale} */
@@ -1359,6 +1371,107 @@ public class GLFW
             checkSafe(ypos, 1);
         }
         nglfwGetCursorPosA(window, xpos, ypos);
+    }
+
+    // ---- Functions of LWJGL 3.3 that Crystall lacked; mods calling them crashed with NoSuchMethodError.
+    // iOS has a single full-screen window, so window management calls do nothing.
+
+    public static long glfwCreateWindow(int width, int height, @NativeType("char const *") ByteBuffer title, @NativeType("GLFWmonitor *") long monitor, @NativeType("GLFWwindow *") long share) {
+        return glfwCreateWindow(width, height, title == null ? "" : memUTF8(memAddress(title)), monitor, share);
+    }
+
+    public static boolean glfwExtensionSupported(@NativeType("char const *") ByteBuffer ext) {
+        return ext != null && glfwExtensionSupported(memASCII(memAddress(ext)));
+    }
+
+    public static long glfwGetProcAddress(@NativeType("char const *") CharSequence procname) {
+        try {
+            FunctionProvider provider = org.lwjgl.opengl.GL.getFunctionProvider();
+            return provider == null ? NULL : provider.getFunctionAddress(procname);
+        } catch (Throwable e) {
+            return NULL;
+        }
+    }
+
+    public static long glfwGetProcAddress(@NativeType("char const *") ByteBuffer procname) {
+        try {
+            FunctionProvider provider = org.lwjgl.opengl.GL.getFunctionProvider();
+            return provider == null ? NULL : provider.getFunctionAddress(procname);
+        } catch (Throwable e) {
+            return NULL;
+        }
+    }
+
+    public static String glfwGetMonitorName(@NativeType("GLFWmonitor *") long monitor) {
+        return "Built-in Display";
+    }
+
+    // The size of the screen in millimetres, from its points (163 points per inch on iOS)
+    private static int screenMillimetres(int pixels) {
+        return Math.max(1, Math.round(pixels / 2f / 163f * 25.4f));
+    }
+
+    public static void glfwGetMonitorPhysicalSize(@NativeType("GLFWmonitor *") long monitor, @Nullable @NativeType("int *") IntBuffer widthMM, @Nullable @NativeType("int *") IntBuffer heightMM) {
+        if (widthMM != null) widthMM.put(widthMM.position(), screenMillimetres(mGLFWWindowWidth));
+        if (heightMM != null) heightMM.put(heightMM.position(), screenMillimetres(mGLFWWindowHeight));
+    }
+
+    public static void glfwGetMonitorPhysicalSize(@NativeType("GLFWmonitor *") long monitor, @Nullable @NativeType("int *") int[] widthMM, @Nullable @NativeType("int *") int[] heightMM) {
+        if (widthMM != null) widthMM[0] = screenMillimetres(mGLFWWindowWidth);
+        if (heightMM != null) heightMM[0] = screenMillimetres(mGLFWWindowHeight);
+    }
+
+    private static long mGLFWMonitorUserPointer;
+    private static final Map<Long, Long> mGLFWWindowUserPointers = new HashMap<>();
+
+    public static long glfwGetMonitorUserPointer(@NativeType("GLFWmonitor *") long monitor) {
+        return mGLFWMonitorUserPointer;
+    }
+
+    public static void glfwSetMonitorUserPointer(@NativeType("GLFWmonitor *") long monitor, @NativeType("void *") long pointer) {
+        mGLFWMonitorUserPointer = pointer;
+    }
+
+    public static long glfwGetWindowUserPointer(@NativeType("GLFWwindow *") long window) {
+        synchronized (mGLFWWindowUserPointers) {
+            Long pointer = mGLFWWindowUserPointers.get(window);
+            return pointer == null ? NULL : pointer;
+        }
+    }
+
+    public static void glfwSetWindowUserPointer(@NativeType("GLFWwindow *") long window, @NativeType("void *") long pointer) {
+        synchronized (mGLFWWindowUserPointers) {
+            mGLFWWindowUserPointers.put(window, pointer);
+        }
+    }
+
+    public static void glfwGetWindowPos(@NativeType("GLFWwindow *") long window, @Nullable @NativeType("int *") IntBuffer xpos, @Nullable @NativeType("int *") IntBuffer ypos) {
+        if (xpos != null) xpos.put(xpos.position(), 0);
+        if (ypos != null) ypos.put(ypos.position(), 0);
+    }
+
+    public static void glfwGetWindowFrameSize(@NativeType("GLFWwindow *") long window, @Nullable @NativeType("int *") IntBuffer left, @Nullable @NativeType("int *") IntBuffer top, @Nullable @NativeType("int *") IntBuffer right, @Nullable @NativeType("int *") IntBuffer bottom) {
+        if (left != null) left.put(left.position(), 0);
+        if (top != null) top.put(top.position(), 0);
+        if (right != null) right.put(right.position(), 0);
+        if (bottom != null) bottom.put(bottom.position(), 0);
+    }
+
+    public static String glfwGetWindowTitle(@NativeType("GLFWwindow *") long window) {
+        CharSequence title = internalGetWindow(window).title;
+        return title == null ? "" : title.toString();
+    }
+
+    public static void glfwHideWindow(@NativeType("GLFWwindow *") long window) {}
+    public static void glfwIconifyWindow(@NativeType("GLFWwindow *") long window) {}
+    public static void glfwMaximizeWindow(@NativeType("GLFWwindow *") long window) {}
+    public static void glfwRestoreWindow(@NativeType("GLFWwindow *") long window) {}
+    public static void glfwSetWindowAspectRatio(@NativeType("GLFWwindow *") long window, int numer, int denom) {}
+    public static void glfwSetGamma(@NativeType("GLFWmonitor *") long monitor, float gamma) {}
+    public static void glfwInitAllocator(@Nullable @NativeType("GLFWallocator const *") GLFWAllocator allocator) {}
+
+    public static boolean glfwPlatformSupported(int platform) {
+        return platform == glfwGetPlatform();
     }
 
     @NativeType("int")

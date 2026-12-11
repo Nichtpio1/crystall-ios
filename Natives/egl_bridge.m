@@ -18,6 +18,8 @@
 #include "ctxbridges/bridge_tbl.h"
 #include "ctxbridges/osmesa_internal.h"
 #include "utils.h"
+#include <pthread/qos.h>
+#import "CrystallLoadingView.h"
 
 int clientAPI;
 
@@ -95,15 +97,26 @@ void pojavSetWindowHint(int hint, int value) {
 
 void pojavSwapBuffers() {
     br_swap_buffers();
+    CrystallLoadingFirstFrame();
 }
 
 void pojavMakeCurrent(basic_render_window_t* window) {
+    if (window) {
+        // The thread that renders: give it the priority of UI work, so iOS runs it on the
+        // performance cores instead of leaving it on the efficiency cores at the default priority
+        static __thread BOOL raisedPriority;
+        if (!raisedPriority) {
+            raisedPriority = YES;
+            pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
+        }
+    }
     br_make_current(window);
 }
 
 void* pojavCreateContext(basic_render_window_t* contextSrc) {
     if (clientAPI == GLFW_NO_API) {
         // Game has selected Vulkan API to render
+        CrystallLoadingUsesVulkan();
         return (__bridge void *)SurfaceViewController.surface.layer;
     }
 

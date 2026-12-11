@@ -118,8 +118,7 @@
 
 "preference.section.general" = "Allgemeine Einstellungen";
 "preference.section.video" = "Grafik-Einstellungen";
-"preference.section.footer.video" = "Der automatische Renderer erlaubt Crystall die besten Optionen basierend auf  
-der Minecraft-Version zu wählen. Verringerte Auflösung reduziert die Arbeitslast der GPU für eine bessere Leistung.";
+"preference.section.footer.video" = "Der automatische Renderer erlaubt Crystall die besten Optionen basierend auf der Minecraft-Version zu wählen. Verringerte Auflösung reduziert die Arbeitslast der GPU für eine bessere Leistung.";
 "preference.section.control" = "Steuerung anpassen";
 "preference.section.debug" = "UI-Debugging-Einstellungen";
 "preference.section.footer.debug" = "Neben dem Debuggen können diese Einstellungen für benutzerdefinierte Steuerelemente nützlich sein. Möglicherweise muss der Launcher neu startet werden, damit die Änderungen wirksam werden.";
@@ -373,3 +372,23 @@ der Minecraft-Version zu wählen. Verringerte Auflösung reduziert die Arbeitsla
 "browse.error.world" = "Diese Welt gibt es nicht mehr.";
 "browse.error.world_zip" = "In dieser Datei ist keine Minecraft-Welt.";
 "browse.error.save" = "Die Datei konnte nicht gespeichert werden.";
+
+"loading.minecraft" = "Minecraft %@";
+"loading.stage.preparing" = "Wird vorbereitet";
+"loading.stage.java_prepare" = "Java wird vorbereitet";
+"loading.stage.java_start" = "Java startet";
+"loading.stage.minecraft" = "Minecraft startet";
+"loading.stage.loader" = "Mod-Loader startet";
+"loading.stage.mods" = "%d Mods werden geladen";
+"loading.stage.mixin" = "Mod-Änderungen werden angewendet";
+"loading.stage.graphics" = "Grafik wird vorbereitet";
+"loading.stage.done" = "Fertig";
+"loading.elapsed" = "%d s";
+"loading.stikdebug" = "Lass das Bild-in-Bild-Fenster von StikDebug offen, während du spielst.";
+"loading.tip.1" = "Der erste Start einer neuen Version dauert am längsten: Java übersetzt den Code des Spiels, während es läuft.";
+"loading.tip.2" = "Mit einer Sichtweite von 6 bis 8 Chunks läuft das Spiel auf den meisten Geräten flüssig.";
+"loading.tip.3" = "Wische im Spiel vom rechten Rand herein, um Crystalls Menü mit Log und Steuerung zu öffnen.";
+"loading.tip.4" = "Bluetooth-Maus, Tastatur und Controller funktionieren im Spiel.";
+"loading.tip.5" = "Schließt sich das Spiel von selbst, gib ihm in den Einstellungen etwas weniger Speicher.";
+"loading.tip.6" = "Jedes Profil kann einen eigenen Spielordner haben. So kommen Mods für verschiedene Versionen nicht durcheinander.";
+"loading.tip.7" = "„Mods & mehr“ installiert Mods gleich zusammen mit den Mods, die sie brauchen.";
