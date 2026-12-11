@@ -196,7 +196,6 @@ static BOOL instanceHasMods(id launchTarget) {
 // are moved to mods/crystall-disabled/ and the stand-in takes their place.
 static void replaceMCEFForIOS(NSString *gameDir, NSDictionary *launchTarget) {
     static NSString *const standInName = @"mcef-modern-crystall-ios.jar";
-    NSFileManager *fm = NSFileManager.defaultManager;
     NSString *modsDir = [gameDir stringByAppendingPathComponent:@"mods"];
     NSString *installed = [modsDir stringByAppendingPathComponent:standInName];
     NSString *version = launchTarget[@"inheritsFrom"] ?: launchTarget[@"id"];
