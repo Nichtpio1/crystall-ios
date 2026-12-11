@@ -1,4 +1,5 @@
 #import <WebKit/WebKit.h>
+#import "authenticator/BaseAuthenticator.h"
 #import "config.h"
 #import "installer/FabricInstallViewController.h"
 #import "installer/ForgeInstallViewController.h"
@@ -163,6 +164,55 @@ enum {
         data[@"profile"] = p;
     }
 
+    // All profiles for the quick switch row, most recently played first
+    NSMutableArray *list = [NSMutableArray new];
+    NSDictionary *playedAll = [NSUserDefaults.standardUserDefaults dictionaryForKey:@"crystall.lastPlayed"];
+    NSDictionary *allProfiles = PLProfiles.current.profiles;
+    for (NSString *key in allProfiles) {
+        NSDictionary *item = allProfiles[key];
+        if (![key isKindOfClass:NSString.class] || ![item isKindOfClass:NSDictionary.class]) continue;
+        NSString *name = item[@"name"], *version = item[@"lastVersionId"], *icon = item[@"icon"];
+        NSNumber *played = playedAll[key];
+        [list addObject:@{
+            @"key": key,
+            @"name": ([name isKindOfClass:NSString.class] && name.length) ? name : key,
+            @"version": [version isKindOfClass:NSString.class] ? version : @"",
+            @"icon": ([icon isKindOfClass:NSString.class] && [icon hasPrefix:@"data:image"]) ? icon : [self defaultProfileIcon],
+            @"selected": @([key isEqualToString:profileName]),
+            @"played": [played isKindOfClass:NSNumber.class] ? played : @0
+        }];
+    }
+    [list sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) {
+        NSComparisonResult order = [b[@"played"] compare:a[@"played"]];
+        return order != NSOrderedSame ? order : [a[@"name"] localizedCaseInsensitiveCompare:b[@"name"]];
+    }];
+    data[@"profiles"] = list;
+
+    // Mods in the selected profile's game folder
+    NSString *gameDir = [NSString stringWithFormat:@"%s/instances/%@/%@", getenv("AME_HOME"),
+        getPrefObject(@"general.game_directory"), [PLProfiles resolveKeyForCurrentProfile:@"gameDir"]].stringByStandardizingPath;
+    NSInteger mods = 0;
+    for (NSString *file in [NSFileManager.defaultManager contentsOfDirectoryAtPath:[gameDir stringByAppendingPathComponent:@"mods"] error:nil]) {
+        if ([file.pathExtension.lowercaseString isEqualToString:@"jar"]) mods++;
+    }
+    data[@"mods"] = @(mods);
+
+    // The signed-in account
+    NSDictionary *auth = BaseAuthenticator.current.authData;
+    NSString *user = auth[@"username"];
+    if ([user isKindOfClass:NSString.class] && user.length) {
+        BOOL demo = [user hasPrefix:@"Demo."];
+        NSString *shown = demo ? [user substringFromIndex:5] : user;
+        NSString *gamertag = auth[@"xboxGamertag"];
+        NSMutableDictionary *account = [NSMutableDictionary new];
+        account[@"name"] = shown;
+        account[@"kind"] = demo ? @"demo" : ([gamertag isKindOfClass:NSString.class] ? @"microsoft" : @"local");
+        if ([gamertag isKindOfClass:NSString.class] && [gamertag caseInsensitiveCompare:shown] != NSOrderedSame) {
+            account[@"gamertag"] = gamertag;
+        }
+        data[@"account"] = account;
+    }
+
     data[@"renderer"] = [PLProfiles resolveKeyForCurrentProfile:@"renderer"] ?: @"auto";
     data[@"memory"] = @{
         @"allocated": @(getPrefInt(@"java.allocated_memory")),
@@ -227,6 +277,24 @@ enum {
         [self openSidebarRow:CrystallSidebarRowProfiles];
     } else if ([action isEqualToString:@"settings"]) {
         [self openSidebarRow:CrystallSidebarRowSettings];
+    } else if ([action isEqualToString:@"selectProfile"]) {
+        NSString *key = body[@"key"];
+        if ([key isKindOfClass:NSString.class] && PLProfiles.current.profiles[key]) {
+            [nav selectProfileNamed:key];
+        }
+    } else if ([action isEqualToString:@"account"]) {
+        LauncherMenuViewController *menu = sidebarViewController;
+        if (menu.accountButton) {
+            [menu selectAccount:menu.accountButton];
+        }
+    } else if ([action isEqualToString:@"runJar"]) {
+        [nav enterModInstaller];
+    } else if ([action isEqualToString:@"sendLogs"]) {
+        NSURL *log = [NSURL fileURLWithPath:[NSString stringWithFormat:@"%s/latestlog.old.txt", getenv("AME_HOME")]];
+        UIActivityViewController *share = [[UIActivityViewController alloc] initWithActivityItems:@[log] applicationActivities:nil];
+        share.popoverPresentationController.sourceView = self.webView;
+        share.popoverPresentationController.sourceRect = [self rectFromMessage:body];
+        [self presentViewController:share animated:YES completion:nil];
     }
 }
 

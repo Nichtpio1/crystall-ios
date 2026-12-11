@@ -8,7 +8,7 @@
 <style>
   /* Colours follow iOS: grouped background, white/dark cards, one accent. */
   :root {
-    --bg: #f2f2f7; --card: #fff; --fill: rgba(118, 118, 128, .12);
+    --bg: #f2f2f7; --card: #fff; --fill: rgba(118, 118, 128, .12); --line: rgba(0, 0, 0, .04);
     --label: #000; --label2: rgba(60, 60, 67, .62); --label3: rgba(60, 60, 67, .3);
     --sep: rgba(60, 60, 67, .2);
     --accent: #7d35bd; --accent-fill: #7d35bd;
@@ -16,7 +16,7 @@
   }
   @media (prefers-color-scheme: dark) {
     :root:not(.light) {
-      --bg: #000; --card: #1c1c1e; --fill: rgba(118, 118, 128, .24);
+      --bg: #000; --card: #1c1c1e; --fill: rgba(118, 118, 128, .24); --line: rgba(255, 255, 255, .05);
       --label: #fff; --label2: rgba(235, 235, 245, .62); --label3: rgba(235, 235, 245, .3);
       --sep: rgba(84, 84, 88, .6);
       --accent: #c99af2; --accent-fill: #8b46c8;
@@ -24,7 +24,7 @@
     }
   }
   :root.dark {
-    --bg: #000; --card: #1c1c1e; --fill: rgba(118, 118, 128, .24);
+    --bg: #000; --card: #1c1c1e; --fill: rgba(118, 118, 128, .24); --line: rgba(255, 255, 255, .05);
     --label: #fff; --label2: rgba(235, 235, 245, .62); --label3: rgba(235, 235, 245, .3);
     --sep: rgba(84, 84, 88, .6);
     --accent: #c99af2; --accent-fill: #8b46c8;
@@ -38,15 +38,26 @@
     font: 17px/1.35 -apple-system, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
     -webkit-text-size-adjust: 100%; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   }
-  main { max-width: 920px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
-  h2 { font-size: 15px; font-weight: 600; color: var(--label2); margin: 0 0 7px 16px; }
-  .card { background: var(--card); border-radius: 14px; overflow: hidden; }
-  button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+  main { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+  h2 { font-size: 15px; font-weight: 600; color: var(--label2); margin: 0; }
+  .head { display: flex; align-items: baseline; gap: 8px; margin: 0 4px 8px 16px; }
+  .head .sub { font-size: 13px; color: var(--label3); }
+  .head .more { margin-left: auto; color: var(--accent); font-size: 15px; padding: 2px 6px; border-radius: 8px; }
+  .card { background: var(--card); border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+  button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; text-align: inherit; }
   button:active, .tap:active { opacity: .55; }
+  [data-action] { scroll-margin: 90px 0 40px; }
 
-  /* ---------- banner: pixel-art End scene + selected profile ---------- */
-  .scene { position: relative; height: 176px; background: #0d0a14; overflow: hidden; }
+  /* ---------- controller focus ---------- */
+  .focus { box-shadow: 0 0 0 3px var(--accent) !important; }
+  .row.focus, .sc.focus, .stat.focus { box-shadow: inset 0 0 0 3px var(--accent) !important; }
+  .hero .btn.focus { box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--accent) !important; }
+
+  /* ---------- hero: pixel-art End scene with the selected profile ---------- */
+  .hero { position: relative; }
+  .scene { position: relative; height: 236px; background: #0d0a14; overflow: hidden; }
   .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+  .scrim { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; background: linear-gradient(rgba(9, 7, 14, 0), rgba(9, 7, 14, .6) 40%, rgba(9, 7, 14, .94)); }
   .crystal { position: absolute; width: 52px; height: 52px; perspective: 420px; }
   .float { position: absolute; inset: 0; transform-style: preserve-3d; animation: float 3.2s ease-in-out infinite; }
   .cube { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
@@ -72,29 +83,60 @@
   @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
   @media (prefers-reduced-motion: reduce) { .frame, .core, .float { animation: none; } }
 
-  .profile { display: flex; align-items: center; gap: 12px; padding: 12px 14px 12px 12px; }
-  .picon { width: 44px; height: 44px; border-radius: 9px; flex: none; image-rendering: pixelated; background: var(--fill); object-fit: cover; }
+  .hero-info { position: absolute; left: 20px; right: 300px; bottom: 18px; display: flex; align-items: center; gap: 14px; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
+  .picon { width: 58px; height: 58px; border-radius: 12px; flex: none; image-rendering: pixelated; object-fit: cover; background: rgba(255, 255, 255, .12); box-shadow: 0 0 0 2px rgba(255, 255, 255, .18); }
   .ptext { flex: 1; min-width: 0; }
-  .pname { font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pmeta { font-size: 13px; color: var(--label2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
-  .btn { height: 36px; padding: 0 16px; border-radius: 18px; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; flex: none; }
-  .btn.gray { background: var(--fill); color: var(--accent); }
-  .btn.play { background: var(--accent-fill); color: #fff; padding: 0 20px 0 16px; }
-  .btn.play svg { width: 13px; height: 13px; }
+  .pname { font-size: 24px; font-weight: 700; letter-spacing: -.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pmeta { font-size: 14px; color: rgba(255, 255, 255, .72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .hero-actions { position: absolute; right: 20px; bottom: 22px; display: flex; gap: 10px; }
+  .btn { height: 44px; padding: 0 18px; border-radius: 22px; font-size: 16px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex: none; }
+  .btn.glass { background: rgba(255, 255, 255, .16); color: #fff; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .btn.play { background: var(--accent-fill); color: #fff; min-width: 132px; padding: 0 24px 0 20px; font-size: 17px; }
+  .btn.play svg { width: 14px; height: 14px; }
 
-  /* ---------- grouped lists ---------- */
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-  .row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 16px; position: relative; }
+  /* ---------- controller bar ---------- */
+  .padbar { display: none; flex-wrap: wrap; gap: 6px 18px; justify-content: center; font-size: 13px; color: var(--label2); margin-top: -10px; }
+  body.pad .padbar { display: flex; }
+  .padbar span { display: inline-flex; align-items: center; gap: 6px; }
+  .padbar i { font-style: normal; font-size: 11px; font-weight: 700; color: var(--label); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--fill); display: inline-flex; align-items: center; justify-content: center; }
+
+  /* ---------- profile strip ---------- */
+  .strip { display: flex; gap: 12px; overflow-x: auto; padding: 4px; margin: -4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .strip::-webkit-scrollbar { display: none; }
+  .ptile { flex: none; width: 148px; background: var(--card); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; position: relative; box-shadow: inset 0 0 0 1px var(--line); }
+  .ptile img { width: 48px; height: 48px; border-radius: 10px; image-rendering: pixelated; object-fit: cover; background: var(--fill); }
+  .ptile b { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ptile small { display: block; font-size: 13px; color: var(--label2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ptile.on { box-shadow: inset 0 0 0 2px var(--accent-fill); }
+  .ptile.on::after { content: ""; position: absolute; top: 12px; right: 12px; width: 20px; height: 20px; border-radius: 10px; background: var(--accent-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat; }
+  .ptile.add { align-items: center; justify-content: center; color: var(--accent); background: transparent; box-shadow: inset 0 0 0 1.5px var(--sep); font-size: 15px; font-weight: 600; min-height: 128px; }
+  .ptile.add svg { width: 28px; height: 28px; }
+
+  /* ---------- stat tiles ---------- */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .stat { background: var(--card); border-radius: 16px; padding: 13px 16px 14px; display: flex; flex-direction: column; min-width: 0; position: relative; box-shadow: inset 0 0 0 1px var(--line); }
+  .sl { font-size: 13px; font-weight: 600; color: var(--label2); display: flex; align-items: center; gap: 6px; }
+  .sl svg { width: 15px; height: 15px; color: var(--accent); flex: none; }
+  .sv { font-size: 24px; font-weight: 700; letter-spacing: -.3px; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 8px; }
+  .ss { font-size: 13px; color: var(--label2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .bar { height: 5px; border-radius: 3px; background: var(--fill); margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--accent-fill); transition: width .4s ease; }
+  .dot { width: 9px; height: 9px; border-radius: 5px; background: var(--label3); flex: none; }
+  .dot.ok { background: var(--green); }
+  .avatar { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 7px; image-rendering: pixelated; background: var(--fill); }
+  .stat.acct .sl { padding-right: 34px; }
+
+  /* ---------- lists and shortcuts ---------- */
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .row { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 10px 16px; position: relative; width: 100%; }
   .row + .row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--sep); transform: scaleY(.5); transform-origin: top; }
   .row .k { flex: 1; min-width: 0; }
   .row .v { color: var(--label2); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62%; }
   .row .chev { width: 8px; height: 13px; flex: none; color: var(--label3); }
   .ok { color: var(--green) !important; }
-  .warn { color: var(--orange) !important; }
 
-  /* ---------- shortcuts ---------- */
-  .shortcuts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-  .sc { background: var(--card); border-radius: 14px; padding: 14px 8px 12px; display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; text-align: center; }
+  .shortcuts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .sc { background: var(--card); border-radius: 16px; padding: 14px 6px 12px; display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; text-align: center; box-shadow: inset 0 0 0 1px var(--line); }
   .sc svg { width: 26px; height: 26px; color: var(--accent); }
 
   /* ---------- tip ---------- */
@@ -102,31 +144,41 @@
   .tip-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
   .tip-head b { font-size: 15px; }
   .tip-head span { font-size: 13px; color: var(--label2); }
-  .tip-head button { margin-left: auto; color: var(--accent); font-size: 15px; }
+  .tip-head button { margin-left: auto; color: var(--accent); font-size: 15px; padding: 2px 6px; border-radius: 8px; }
   .tip p { margin: 0; font-size: 15px; color: var(--label); }
 
   /* ---------- what's new ---------- */
   .news .row { align-items: flex-start; }
-  .news .row b { font-weight: 600; }
-  .news .row span { display: block; color: var(--label2); font-size: 15px; }
-  .tag { font-size: 11px; font-weight: 700; letter-spacing: .3px; color: var(--accent); border: 1px solid currentColor; border-radius: 5px; padding: 0 4px; margin-left: 6px; vertical-align: 2px; }
+  .news b { font-weight: 600; }
+  .news .d { display: block; color: var(--label2); font-size: 15px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .3px; color: var(--accent); border: 1px solid currentColor; border-radius: 5px; padding: 0 5px; margin-left: 7px; vertical-align: 2px; line-height: 16px; }
 
   footer { text-align: center; font-size: 13px; color: var(--label2); line-height: 1.5; padding: 0 12px; }
   footer a { color: var(--accent); text-decoration: none; }
 
-  @media (max-width: 640px) {
-    body { padding: 8px 16px 24px; }
+  @media (max-width: 760px) {
+    .stats { grid-template-columns: 1fr 1fr; }
     .cols { grid-template-columns: 1fr; }
-    .shortcuts { grid-template-columns: repeat(2, 1fr); }
-    .profile { flex-wrap: wrap; }
-    .profile .ptext { flex-basis: calc(100% - 56px); }
-    .profile .btn { flex: 1; justify-content: center; }
+  }
+  @media (max-width: 600px) {
+    body { padding: 8px 16px 24px; }
+    main { gap: 22px; }
+    .scene { height: 184px; }
+    .hero-info { left: 16px; right: 16px; bottom: 14px; }
+    .picon { width: 48px; height: 48px; border-radius: 10px; }
+    .pname { font-size: 20px; }
+    .ago { display: none; }
+    .hero-actions { position: static; padding: 12px; }
+    .hero-actions .btn { flex: 1; }
+    .btn.glass { background: var(--fill); color: var(--accent); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .ptile { width: 132px; }
+    .sv { font-size: 21px; }
   }
 </style>
 </head>
 <body>
 <main>
-  <section class="card">
+  <section class="card hero">
     <div class="scene" id="scene">
       <canvas id="sky"></canvas>
       <div class="crystal" id="crystal">
@@ -135,48 +187,78 @@
           <div class="cube core"><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
       </div>
-    </div>
-    <div class="profile">
-      <img class="picon" id="pIcon" alt="">
-      <div class="ptext">
-        <div class="pname" id="pName">–</div>
-        <div class="pmeta" id="pMeta">&nbsp;</div>
+      <div class="scrim"></div>
+      <div class="hero-info">
+        <img class="picon" id="pIcon" alt="">
+        <div class="ptext">
+          <div class="pname" id="pName">–</div>
+          <div class="pmeta" id="pMeta">&nbsp;</div>
+        </div>
       </div>
-      <button class="btn gray" data-action="switchProfile" data-t="change"></button>
-      <button class="btn play" data-action="play"><svg viewBox="0 0 12 14" fill="currentColor"><path d="M0 1.2v11.6c0 .9 1 1.5 1.8 1L11.4 8c.8-.5.8-1.6 0-2.1L1.8.2C1 -.3 0 .3 0 1.2z"/></svg><span data-t="play"></span></button>
+    </div>
+    <div class="hero-actions">
+      <button class="btn glass" data-action="switchProfile" id="bChange"><span data-t="change"></span></button>
+      <button class="btn play" data-action="play" id="bPlay"><svg viewBox="0 0 12 14" fill="currentColor"><path d="M0 1.2v11.6c0 .9 1 1.5 1.8 1L11.4 8c.8-.5.8-1.6 0-2.1L1.8.2C1 -.3 0 .3 0 1.2z"/></svg><span data-t="play"></span></button>
     </div>
   </section>
+
+  <div class="padbar">
+    <span><i>A</i><b data-t="padSelect"></b></span>
+    <span><i>X</i><b data-t="change"></b></span>
+    <span><i>Y</i><b data-t="settings"></b></span>
+    <span><i>☰</i><b data-t="play"></b></span>
+    <span><i>LB</i><i>RB</i><b data-t="padPages"></b></span>
+  </div>
+
+  <section id="profilesSec">
+    <div class="head"><h2 data-t="profiles"></h2><span class="sub" id="profilesSub"></span><button class="more" data-action="profiles" data-t="seeAll"></button></div>
+    <div class="strip" id="strip"></div>
+  </section>
+
+  <div class="stats">
+    <button class="stat" data-action="settings">
+      <span class="sl"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="4" width="12" height="8" rx="1.5"/><path d="M5 4v8M8 4v8M11 4v8"/></svg><span data-t="memoryShort"></span></span>
+      <span class="sv" id="sMem">–</span><span class="ss" id="sMemOf">&nbsp;</span>
+      <span class="bar"><i id="sMemBar"></i></span>
+    </button>
+    <div class="stat">
+      <span class="sl"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z"/></svg>JIT</span>
+      <span class="sv"><span class="dot" id="sJitDot"></span><span id="sJit">–</span></span><span class="ss" id="sJitSub">&nbsp;</span>
+    </div>
+    <button class="stat" data-action="installMod">
+      <span class="sl"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M8 1.5 14 5v6l-6 3.5L2 11V5z"/><path d="M2 5l6 3.5L14 5M8 8.5v6"/></svg><span data-t="mods"></span></span>
+      <span class="sv" id="sMods">–</span><span class="ss" id="sModsSub">&nbsp;</span>
+    </button>
+    <button class="stat acct" data-action="account">
+      <span class="sl"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="5.5" r="3"/><path d="M2.5 14.5c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/></svg><span data-t="account"></span></span>
+      <img class="avatar" id="sAvatar" alt="">
+      <span class="sv" id="sAcct">–</span><span class="ss" id="sAcctSub">&nbsp;</span>
+    </button>
+  </div>
 
   <div class="cols">
     <section>
-      <h2 data-t="thisProfile"></h2>
+      <div class="head"><h2 data-t="thisProfile"></h2></div>
       <div class="card">
         <div class="row"><span class="k" data-t="version"></span><span class="v" id="vVersion">–</span></div>
         <div class="row"><span class="k" data-t="loader"></span><span class="v" id="vLoader">–</span></div>
-        <div class="row tap" data-action="settings"><span class="k" data-t="renderer"></span><span class="v" id="vRenderer">–</span><svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <button class="row tap" data-action="settings"><span class="k" data-t="renderer"></span><span class="v" id="vRenderer">–</span><svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="row"><span class="k" data-t="lastPlayed"></span><span class="v" id="vLast">–</span></div>
+        <button class="row tap" data-action="profiles"><span class="k" data-t="installed"></span><span class="v" id="vVersions">–</span><svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
     </section>
     <section>
-      <h2 id="deviceHead"></h2>
-      <div class="card">
-        <div class="row tap" data-action="settings"><span class="k" data-t="memory"></span><span class="v" id="vMemory">–</span><svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div class="row"><span class="k">JIT</span><span class="v" id="vJit">–</span></div>
-        <div class="row tap" data-action="profiles"><span class="k" data-t="installed"></span><span class="v" id="vVersions">–</span><svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div class="row tap" data-action="profiles"><span class="k" data-t="profiles"></span><span class="v" id="vProfiles">–</span><svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="head"><h2 data-t="shortcuts"></h2></div>
+      <div class="shortcuts">
+        <button class="sc" data-action="newProfile"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="20" height="20" rx="5"/><path d="M13 8.5v9M8.5 13h9"/></svg><span data-t="newProfile"></span></button>
+        <button class="sc" data-action="installMod"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 3 22 8v10l-9 5-9-5V8z"/><path d="M4 8l9 5 9-5M13 13v10"/></svg><span data-t="installMod"></span></button>
+        <button class="sc" data-action="controls"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h10a6 6 0 0 1 5.8 7.4l-.9 3.8a2.6 2.6 0 0 1-4.4 1.2L16 17h-6l-2.5 2.4a2.6 2.6 0 0 1-4.4-1.2l-.9-3.8A6 6 0 0 1 8 7z"/><path d="M8.5 10.5v4M6.5 12.5h4"/><circle cx="17.5" cy="11.5" r=".6" fill="currentColor"/><circle cx="19" cy="14" r=".6" fill="currentColor"/></svg><span data-t="controls"></span></button>
+        <button class="sc" data-action="settings"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="13" r="3.2"/><path d="M13 3v2.5M13 20.5V23M3 13h2.5M20.5 13H23M5.9 5.9l1.8 1.8M18.3 18.3l1.8 1.8M5.9 20.1l1.8-1.8M18.3 7.7l1.8-1.8"/></svg><span data-t="settings"></span></button>
+        <button class="sc" data-action="runJar"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h8l5 5v13H7z"/><path d="M15 4v5h5"/><path d="M11.5 13.5 15 16l-3.5 2.5z" fill="currentColor"/></svg><span data-t="runJar"></span></button>
+        <button class="sc" data-action="sendLogs"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3.5v12M8.5 8 13 3.5 17.5 8"/><path d="M8 11.5H6.5v11h13v-11H18"/></svg><span data-t="sendLogs"></span></button>
       </div>
     </section>
   </div>
-
-  <section>
-    <h2 data-t="shortcuts"></h2>
-    <div class="shortcuts">
-      <button class="sc" data-action="newProfile"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="20" height="20" rx="5"/><path d="M13 8.5v9M8.5 13h9"/></svg><span data-t="newProfile"></span></button>
-      <button class="sc" data-action="installMod"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M13 3 22 8v10l-9 5-9-5V8z"/><path d="M4 8l9 5 9-5M13 13v10"/></svg><span data-t="installMod"></span></button>
-      <button class="sc" data-action="controls"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h10a6 6 0 0 1 5.8 7.4l-.9 3.8a2.6 2.6 0 0 1-4.4 1.2L16 17h-6l-2.5 2.4a2.6 2.6 0 0 1-4.4-1.2l-.9-3.8A6 6 0 0 1 8 7z"/><path d="M8.5 10.5v4M6.5 12.5h4"/><circle cx="17.5" cy="11.5" r=".6" fill="currentColor"/><circle cx="19" cy="14" r=".6" fill="currentColor"/></svg><span data-t="controls"></span></button>
-      <button class="sc" data-action="settings"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="13" r="3.2"/><path d="M13 3v2.5M13 20.5V23M3 13h2.5M20.5 13H23M5.9 5.9l1.8 1.8M18.3 18.3l1.8 1.8M5.9 20.1l1.8-1.8M18.3 7.7l1.8-1.8"/></svg><span data-t="settings"></span></button>
-    </div>
-  </section>
 
   <section class="card tip">
     <div class="tip-head"><b data-t="tip"></b><span id="tipCount"></span><button data-action="nextTip" data-t="next"></button></div>
@@ -184,7 +266,7 @@
   </section>
 
   <section>
-    <h2 data-t="whatsNew"></h2>
+    <div class="head"><h2 data-t="whatsNew"></h2></div>
     <div class="card news" id="news"></div>
   </section>
 
@@ -203,62 +285,76 @@
   var T = {
     en: {
       change: "Change", play: "Play", thisProfile: "This profile", version: "Version", loader: "Mod loader",
-      renderer: "Renderer", lastPlayed: "Last played", memory: "Memory for Minecraft", installed: "Installed versions",
-      profiles: "Profiles", shortcuts: "Shortcuts", newProfile: "New profile", installMod: "Mods & more",
-      controls: "Touch controls", settings: "Settings", tip: "Tip", next: "Next", whatsNew: "What's new",
+      renderer: "Renderer", lastPlayed: "Last played", installed: "Installed versions",
+      profiles: "Profiles", seeAll: "See all", shortcuts: "Shortcuts", newProfile: "New profile", installMod: "Mods & more",
+      controls: "Touch controls", settings: "Settings", runJar: "Run a .jar", sendLogs: "Send logs",
+      tip: "Tip", next: "Next", whatsNew: "What's new",
+      memoryShort: "Memory", mods: "Mods", account: "Account",
       license: "Free software under the GNU GPL v3, based on the work of the PojavLauncher and AngelAuraMC teams.",
-      thisDevice: "This {d}", never: "Not yet", today: "Today, {t}", yesterday: "Yesterday, {t}",
-      of: "{a} of {b}", jitOn: "On", jitLater: "Turns on at launch", none: "None (vanilla)",
-      latest: "Latest release", latestSnap: "Latest snapshot", auto: "Auto", minecraft: "Minecraft {v}",
+      never: "Not yet", today: "Today, {t}", yesterday: "Yesterday, {t}",
+      ofTotal: "of {b} on this {d}", jitOn: "On", jitOnSub: "Full speed", jitOff: "Not yet", jitLater: "Turns on at launch",
+      none: "None (vanilla)", latest: "Latest release", latestSnap: "Latest snapshot", auto: "Auto", minecraft: "Minecraft {v}",
+      modsIn: "in this profile", modsNone: "Tap to add some", modsVanilla: "Vanilla profile",
+      signIn: "Sign in", accMicrosoft: "Microsoft account", accLocal: "Local account", accDemo: "Demo account",
+      profileCount: "{n} profiles", profileOne: "1 profile", playedAgo: "played {x}",
+      padSelect: "Select", padPages: "Pages", newTile: "New profile",
       tips: [
         "Minecraft needs JIT to run at a usable speed. If the game is very slow, check that JIT is really on.",
         "The Auto renderer picks the right one for each Minecraft version, so you rarely need to change it.",
         "If the game closes by itself while loading, give it a little less memory in the settings. {D} stops apps that use too much.",
         "A render distance of 6 to 8 chunks keeps the game smooth on most devices.",
-        "“Send logs” in the sidebar shares the log of your last game. Add it when you report a crash.",
+        "“Send logs” shares the log of your last game. Add it when you report a crash.",
         "“Run a .jar” starts mod installers such as Forge or OptiFine right on your {d}.",
         "“Mods & more” finds mods, shaders, resource packs and worlds on Modrinth and CurseForge and installs what they need with them.",
         "A Bluetooth mouse, keyboard or game controller works in the game.",
         "Each profile can have its own game folder, so mods for different versions don't get mixed up.",
-        "In “Custom controls” you can move, resize and add your own touch buttons."
+        "In “Touch controls” you can move, resize and add your own touch buttons.",
+        "Settings › General › Loading screen picks the colour of the crystal you see while the game starts."
       ],
       news: [
+        ["New loading screen", "A crystal builds itself while the game starts. Choose White, Ice or Pink in Settings › General."],
+        ["Redesigned Home", "Switch profiles with one tap and see memory, JIT, mods and your account at a glance."],
         ["Minecraft 26.3", "The new SDL3 window system of Minecraft is translated for iOS.", "beta"],
         ["Sodium without Podium", "Crystall turns off Sodium's launcher checks, so you no longer need the Podium mod."],
         ["Smarter Auto renderer", "Minecraft 1.21.6 and newer now start with MobileGlues automatically."],
-        ["Faster game start", "Files that were already checked are remembered, so Play starts sooner."],
-        ["Fixed a crash", "Hiding the touch controls no longer crashes on new iPadOS versions."],
-        ["New Home page", "Your profile, settings and shortcuts in one place."]
+        ["Faster game start", "Files that were already checked are remembered, so Play starts sooner."]
       ]
     },
     de: {
       change: "Wechseln", play: "Spielen", thisProfile: "Dieses Profil", version: "Version", loader: "Mod-Loader",
-      renderer: "Renderer", lastPlayed: "Zuletzt gespielt", memory: "Speicher für Minecraft", installed: "Installierte Versionen",
-      profiles: "Profile", shortcuts: "Schnellzugriff", newProfile: "Neues Profil", installMod: "Mods & mehr",
-      controls: "Touch-Steuerung", settings: "Einstellungen", tip: "Tipp", next: "Weiter", whatsNew: "Neu in Crystall",
+      renderer: "Renderer", lastPlayed: "Zuletzt gespielt", installed: "Installierte Versionen",
+      profiles: "Profile", seeAll: "Alle", shortcuts: "Schnellzugriff", newProfile: "Neues Profil", installMod: "Mods & mehr",
+      controls: "Touch-Steuerung", settings: "Einstellungen", runJar: ".jar ausführen", sendLogs: "Logs senden",
+      tip: "Tipp", next: "Weiter", whatsNew: "Neu in Crystall",
+      memoryShort: "Speicher", mods: "Mods", account: "Konto",
       license: "Freie Software unter der GNU GPL v3, basierend auf der Arbeit der Teams von PojavLauncher und AngelAuraMC.",
-      thisDevice: "Dieses {d}", never: "Noch nie", today: "Heute, {t}", yesterday: "Gestern, {t}",
-      of: "{a} von {b}", jitOn: "An", jitLater: "Beim Spielstart", none: "Keiner (Vanilla)",
-      latest: "Neueste Version", latestSnap: "Neuester Snapshot", auto: "Automatisch", minecraft: "Minecraft {v}",
+      never: "Noch nie", today: "Heute, {t}", yesterday: "Gestern, {t}",
+      ofTotal: "von {b} auf diesem {d}", jitOn: "An", jitOnSub: "Volle Geschwindigkeit", jitOff: "Noch aus", jitLater: "Geht beim Spielstart an",
+      none: "Keiner (Vanilla)", latest: "Neueste Version", latestSnap: "Neuester Snapshot", auto: "Automatisch", minecraft: "Minecraft {v}",
+      modsIn: "in diesem Profil", modsNone: "Tippen zum Hinzufügen", modsVanilla: "Vanilla-Profil",
+      signIn: "Anmelden", accMicrosoft: "Microsoft-Konto", accLocal: "Lokales Konto", accDemo: "Demo-Konto",
+      profileCount: "{n} Profile", profileOne: "1 Profil", playedAgo: "gespielt {x}",
+      padSelect: "Auswählen", padPages: "Seiten", newTile: "Neues Profil",
       tips: [
         "Minecraft braucht JIT, um flüssig zu laufen. Wenn das Spiel sehr langsam ist, prüfe, ob JIT wirklich an ist.",
         "Der automatische Renderer wählt für jede Minecraft-Version den passenden. Du musst ihn selten ändern.",
         "Schließt sich das Spiel beim Laden von selbst, gib ihm in den Einstellungen etwas weniger Speicher. {D} beendet Apps, die zu viel brauchen.",
         "Mit einer Sichtweite von 6 bis 8 Chunks läuft das Spiel auf den meisten Geräten flüssig.",
-        "„Logs senden“ in der Seitenleiste teilt das Log deines letzten Spiels. Häng es an, wenn du einen Absturz meldest.",
+        "„Logs senden“ teilt das Log deines letzten Spiels. Häng es an, wenn du einen Absturz meldest.",
         "„.jar ausführen“ startet Mod-Installer wie Forge oder OptiFine direkt auf deinem {d}.",
         "„Mods & mehr“ findet Mods, Shader, Ressourcenpakete und Welten auf Modrinth und CurseForge und installiert gleich mit, was sie brauchen.",
         "Bluetooth-Maus, Tastatur und Controller funktionieren im Spiel.",
         "Jedes Profil kann einen eigenen Spielordner haben. So kommen Mods für verschiedene Versionen nicht durcheinander.",
-        "In der „Steuerung“ kannst du Touch-Tasten verschieben, vergrößern und eigene hinzufügen."
+        "In der „Touch-Steuerung“ kannst du Tasten verschieben, vergrößern und eigene hinzufügen.",
+        "Einstellungen › Allgemein › Ladebildschirm wählt die Farbe des Kristalls beim Spielstart."
       ],
       news: [
+        ["Neuer Ladebildschirm", "Beim Spielstart baut sich ein Kristall auf. Weiß, Eis oder Pink wählst du in Einstellungen › Allgemein."],
+        ["Neue Startseite", "Profile mit einem Tipp wechseln, Speicher, JIT, Mods und dein Konto auf einen Blick."],
         ["Minecraft 26.3", "Das neue SDL3-Fenstersystem von Minecraft wird für iOS übersetzt.", "Beta"],
         ["Sodium ohne Podium", "Crystall schaltet die Launcher-Prüfungen von Sodium ab, die Mod Podium brauchst du nicht mehr."],
         ["Klügerer Auto-Renderer", "Minecraft 1.21.6 und neuer startet jetzt automatisch mit MobileGlues."],
-        ["Schnellerer Spielstart", "Schon geprüfte Dateien werden gemerkt, dadurch startet das Spiel schneller."],
-        ["Absturz behoben", "Das Ausblenden der Touch-Steuerung stürzt auf neuen iPadOS-Versionen nicht mehr ab."],
-        ["Neue Startseite", "Dein Profil, deine Einstellungen und Abkürzungen an einem Ort."]
+        ["Schnellerer Spielstart", "Schon geprüfte Dateien werden gemerkt, dadurch startet das Spiel schneller."]
       ]
     }
   };
@@ -270,11 +366,13 @@
   var state = {
     lang: (params.get("lang") || navigator.language || "en").slice(0, 2).toLowerCase(),
     device: /iPhone/.test(navigator.userAgent) ? "iPhone" : "iPad",
-    tip: 0
+    tip: 0,
+    data: {}
   };
   function t(key) { var L = T[state.lang] || T.en; return L[key] != null ? L[key] : T.en[key]; }
   function fill(s, map) { return String(s).replace(/\{(\w)\}/g, function (_, k) { return map[k] != null ? map[k] : ""; }); }
   function $(id) { return document.getElementById(id); }
+  function text(id, s) { $(id).textContent = s == null || s === "" ? " " : s; }
 
   function send(action, extra) {
     var msg = { action: action };
@@ -282,23 +380,50 @@
     try { window.webkit.messageHandlers.crystall.postMessage(msg); } catch (e) { /* preview in a browser */ }
   }
 
+  // ---------------- pixel art helpers ----------------
+  var PX = 4; // one art pixel = 4 CSS pixels
+  function rng(seed) { return function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
+  function texture(size, painter) {
+    var c = document.createElement("canvas");
+    c.width = c.height = size;
+    painter(c.getContext("2d"), size);
+    return c.toDataURL();
+  }
+
+  var defaultIcon = texture(8, function (g, n) {
+    var r = rng(3), top = ["#5f9e35", "#6fb23e", "#548c2f", "#79bf45"], dirt = ["#8a5a33", "#7a4e2c", "#966640", "#6b4426"];
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+      var grass = y < 2 || (y === 2 && r() < 0.5);
+      g.fillStyle = (grass ? top : dirt)[Math.floor(r() * 4)];
+      g.fillRect(x, y, 1, 1);
+    }
+  });
+  // A plain pixel face until the account's skin has loaded
+  var defaultAvatar = texture(8, function (g, n) {
+    var r = rng(11), skin = ["#c99a74", "#bf8f69", "#d1a37d"], hair = ["#4a3324", "#3f2a1d", "#553a29"];
+    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+      g.fillStyle = (y < 2 || (y === 2 && (x === 0 || x === 7)) ? hair : skin)[Math.floor(r() * 3)];
+      g.fillRect(x, y, 1, 1);
+    }
+    g.fillStyle = "#fff"; g.fillRect(1, 4, 2, 1); g.fillRect(5, 4, 2, 1);
+    g.fillStyle = "#3b3b6b"; g.fillRect(2, 4, 1, 1); g.fillRect(5, 4, 1, 1);
+    g.fillStyle = "#8a5a44"; g.fillRect(3, 6, 2, 1);
+  });
+
   // ---------------- static text ----------------
   function applyText() {
     document.documentElement.lang = state.lang;
     var nodes = document.querySelectorAll("[data-t]");
     for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute("data-t"));
-    $("deviceHead").textContent = fill(t("thisDevice"), { d: state.device });
-    var news = t("news"), html = "";
+    var news = t("news"), box = $("news");
+    box.textContent = "";
     for (var j = 0; j < news.length; j++) {
-      html += '<div class="row"><div class="k"><b></b>' + (news[j][2] ? '<span class="tag"></span>' : "") + "<span></span></div></div>";
-    }
-    $("news").innerHTML = html;
-    var rows = $("news").children;
-    for (var n = 0; n < rows.length; n++) {
-      rows[n].querySelector("b").textContent = news[n][0];
-      rows[n].querySelector("span:last-child").textContent = news[n][1];
-      var tag = rows[n].querySelector(".tag");
-      if (tag) tag.textContent = news[n][2];
+      var row = document.createElement("div"), k = document.createElement("div"), b = document.createElement("b"), d = document.createElement("span");
+      row.className = "row"; k.className = "k"; d.className = "d";
+      b.textContent = news[j][0]; d.textContent = news[j][1];
+      k.appendChild(b);
+      if (news[j][2]) { var tag = document.createElement("span"); tag.className = "tag"; tag.textContent = news[j][2]; k.appendChild(tag); }
+      k.appendChild(d); row.appendChild(k); box.appendChild(row);
     }
     showTip();
   }
@@ -330,6 +455,12 @@
     if ((m = /^(.+?)-OptiFine_(.+)$/i.exec(id))) return { mc: m[1], loader: "OptiFine " + m[2].replace(/_/g, " ") };
     return { mc: id, loader: "" };
   }
+  function shortVersion(id, latest) {
+    var v = parseVersion(id, latest), parts = [];
+    if (v.mc) parts.push(v.mc);
+    if (v.loader) parts.push(v.loader.split(" ")[0]);
+    return parts.join(" · ");
+  }
 
   function rendererName(r) {
     if (!r || r === "auto") return t("auto");
@@ -349,6 +480,16 @@
     if (ms >= start - day) return fill(t("yesterday"), { t: time });
     return d.toLocaleDateString(state.lang, { day: "numeric", month: "short", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" });
   }
+  function agoText(ms) {
+    if (!ms || !window.Intl || !Intl.RelativeTimeFormat) return "";
+    var s = (ms - Date.now()) / 1000, rtf = new Intl.RelativeTimeFormat(state.lang, { numeric: "auto" });
+    var steps = [[60, "second"], [60, "minute"], [24, "hour"], [7, "day"], [4.35, "week"], [12, "month"], [Infinity, "year"]];
+    for (var i = 0; i < steps.length; i++) {
+      if (Math.abs(s) < steps[i][0]) return rtf.format(Math.round(s), steps[i][1]);
+      s /= steps[i][0];
+    }
+    return "";
+  }
 
   function mb(v) {
     if (v < 1024) return v + " MB";
@@ -356,69 +497,172 @@
     return gb.toLocaleString(state.lang, { maximumFractionDigits: 1 }) + " GB";
   }
 
-  var defaultIcon = texture(8, function (g, n) {
-    var r = rng(3), top = ["#5f9e35", "#6fb23e", "#548c2f", "#79bf45"], dirt = ["#8a5a33", "#7a4e2c", "#966640", "#6b4426"];
-    for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
-      var grass = y < 2 || (y === 2 && r() < 0.5);
-      g.fillStyle = (grass ? top : dirt)[Math.floor(r() * 4)];
-      g.fillRect(x, y, 1, 1);
-    }
-  });
+  function renderProfiles(list) {
+    var sec = $("profilesSec"), strip = $("strip");
+    if (!list || !list.length) { sec.style.display = "none"; return; }
+    sec.style.display = "";
+    var keep = strip.scrollLeft;
+    strip.textContent = "";
+    list.forEach(function (p) {
+      var b = document.createElement("button"), img = document.createElement("img"), d = document.createElement("div");
+      var name = document.createElement("b"), small = document.createElement("small");
+      b.className = "ptile" + (p.selected ? " on" : "");
+      b.setAttribute("data-action", "selectProfile");
+      b.setAttribute("data-key", p.key);
+      img.src = p.icon || defaultIcon; img.alt = "";
+      name.textContent = p.name || p.key;
+      small.textContent = shortVersion(p.version, state.data.latest) || " ";
+      d.appendChild(name); d.appendChild(small);
+      b.appendChild(img); b.appendChild(d);
+      strip.appendChild(b);
+    });
+    var add = document.createElement("button");
+    add.className = "ptile add";
+    add.setAttribute("data-action", "newProfile");
+    add.innerHTML = '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 6v16M6 14h16"/></svg><span></span>';
+    add.querySelector("span").textContent = t("newTile");
+    strip.appendChild(add);
+    strip.scrollLeft = keep;
+    var n = list.length;
+    $("profilesSub").textContent = n === 1 ? t("profileOne") : fill(t("profileCount"), { n: n });
+  }
 
   function update(data) {
     if (!data) return;
-    var relang = data.lang && data.lang.slice(0, 2) !== state.lang;
+    for (var key in data) state.data[key] = data[key];
+    data = state.data;
+    var relang = data.lang && data.lang.slice(0, 2).toLowerCase() !== state.lang;
     if (data.lang) state.lang = data.lang.slice(0, 2).toLowerCase();
+    var redevice = data.device && data.device !== state.device;
     if (data.device) state.device = data.device;
-    if (relang || data.device) applyText();
+    if (relang || redevice) applyText();
+    document.body.classList.toggle("pad", !!data.pad);
 
     var p = data.profile || {};
     var v = parseVersion(p.version, data.latest);
     $("pName").textContent = p.name || "–";
     var meta = [];
     if (v.mc) meta.push(fill(t("minecraft"), { v: v.mc }));
-    if (v.loader) meta.push(v.loader.split(" ")[0]);
-    $("pMeta").textContent = meta.join(" · ") || " ";
+    if (v.loader) meta.push(v.loader);
+    text("pMeta", meta.join(" · "));
+    var ago = agoText(p.lastPlayed);
+    if (ago) {
+      var span = document.createElement("span");
+      span.className = "ago";
+      span.textContent = " · " + fill(t("playedAgo"), { x: ago });
+      $("pMeta").appendChild(span);
+    }
     $("pIcon").src = p.icon || defaultIcon;
     $("vVersion").textContent = v.alias ? v.alias + (v.mc !== v.alias ? " (" + v.mc + ")" : "") : (v.mc || "–");
     $("vLoader").textContent = v.loader || t("none");
     $("vRenderer").textContent = rendererName(data.renderer);
     $("vLast").textContent = lastPlayedText(p.lastPlayed);
 
-    if (data.memory) $("vMemory").textContent = fill(t("of"), { a: mb(data.memory.allocated), b: mb(data.memory.total) });
-    var jit = $("vJit");
-    jit.textContent = data.jit ? t("jitOn") : t("jitLater");
-    jit.className = "v" + (data.jit ? " ok" : "");
-    if (data.counts) {
-      $("vVersions").textContent = data.counts.versions;
-      $("vProfiles").textContent = data.counts.profiles;
+    if (data.memory) {
+      text("sMem", mb(data.memory.allocated));
+      text("sMemOf", fill(t("ofTotal"), { b: mb(data.memory.total), d: state.device }));
+      $("sMemBar").style.width = Math.max(2, Math.min(100, data.memory.allocated / data.memory.total * 100)) + "%";
     }
+    text("sJit", data.jit ? t("jitOn") : t("jitOff"));
+    text("sJitSub", data.jit ? t("jitOnSub") : t("jitLater"));
+    $("sJitDot").className = "dot" + (data.jit ? " ok" : "");
+
+    if (!v.loader && p.version) { text("sMods", "–"); text("sModsSub", t("modsVanilla")); }
+    else if (typeof data.mods === "number") { text("sMods", data.mods); text("sModsSub", data.mods ? t("modsIn") : t("modsNone")); }
+
+    var a = data.account;
+    if (a && a.name) {
+      text("sAcct", a.name);
+      text("sAcctSub", a.kind === "microsoft" ? (a.gamertag || t("accMicrosoft")) : a.kind === "demo" ? t("accDemo") : t("accLocal"));
+      $("sAvatar").src = a.avatar || defaultAvatar;
+    } else {
+      text("sAcct", t("signIn")); text("sAcctSub", ""); $("sAvatar").src = defaultAvatar;
+    }
+
+    if (data.counts) $("vVersions").textContent = data.counts.versions;
+    renderProfiles(data.profiles);
     if (data.build) $("build").textContent = "Crystall " + data.build;
   }
 
   // ---------------- input ----------------
-  document.addEventListener("click", function (e) {
-    var el = e.target.closest("[data-action]");
-    if (!el) return;
-    var action = el.getAttribute("data-action");
-    if (action === "nextTip") { state.tip++; showTip(); return; }
+  function rectOf(el) {
     var r = el.getBoundingClientRect();
     // Document coordinates; the app subtracts its scroll offset.
-    send(action, { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height });
+    return { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height };
+  }
+  function activate(el) {
+    var action = el.getAttribute("data-action");
+    if (action === "nextTip") { state.tip++; showTip(); return; }
+    var extra = rectOf(el);
+    if (el.hasAttribute("data-key")) extra.key = el.getAttribute("data-key");
+    send(action, extra);
+  }
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-action]");
+    if (el) activate(el);
   });
 
-  // ---------------- pixel-art End scene ----------------
-  var PX = 4; // one art pixel = 4 CSS pixels
-  function rng(seed) { return function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }; }
-
-  function texture(size, painter) {
-    var c = document.createElement("canvas");
-    c.width = c.height = size;
-    var g = c.getContext("2d");
-    painter(g, size);
-    return c.toDataURL();
+  // ---------------- controller and keyboard ----------------
+  // The app forwards game controller buttons here; arrows and Return work too.
+  var focused = null;
+  function focusables() {
+    var all = document.querySelectorAll("[data-action]"), out = [];
+    for (var i = 0; i < all.length; i++) {
+      var r = all[i].getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) out.push(all[i]);
+    }
+    return out;
   }
+  function setFocus(el) {
+    if (focused) focused.classList.remove("focus");
+    focused = el;
+    if (!el) return;
+    el.classList.add("focus");
+    var smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: smooth ? "smooth" : "auto" });
+  }
+  function move(dir) {
+    var items = focusables();
+    if (!focused || items.indexOf(focused) < 0) { setFocus($("bPlay")); return true; }
+    var a = focused.getBoundingClientRect(), best = null, bestScore = Infinity;
+    items.forEach(function (el) {
+      if (el === focused) return;
+      var b = el.getBoundingClientRect(), main, side;
+      if (dir === "right") { if (b.left < a.right - 2) return; main = b.left - a.right; side = Math.max(0, b.top - a.bottom, a.top - b.bottom); }
+      else if (dir === "left") { if (b.right > a.left + 2) return; main = a.left - b.right; side = Math.max(0, b.top - a.bottom, a.top - b.bottom); }
+      else if (dir === "down") { if (b.top < a.bottom - 2) return; main = b.top - a.bottom; side = Math.max(0, b.left - a.right, a.left - b.right); }
+      else { if (b.bottom > a.top + 2) return; main = a.top - b.bottom; side = Math.max(0, b.left - a.right, a.left - b.right); }
+      // Stay in the same column or row when there is something there
+      var score = main + side * 3 + (side > 0 ? 400 : 0);
+      if (score < bestScore) { bestScore = score; best = el; }
+    });
+    if (best) setFocus(best);
+    return true;
+  }
+  function pad(button) {
+    switch (button) {
+      case "up": case "down": case "left": case "right": return move(button);
+      case "a":
+        if (!focused) { setFocus($("bPlay")); return true; }
+        activate(focused); return true;
+      case "x": activate($("bChange")); return true;
+      case "y": send("settings"); return true;
+      case "menu": send("play"); return true;
+      case "b":
+        if (focused) { setFocus(null); return true; }
+        return false;
+    }
+    return false;
+  }
+  var keys = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", Enter: "a", " ": "a", Escape: "b" };
+  document.addEventListener("keydown", function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey || !keys[e.key]) return;
+    if (pad(keys[e.key])) e.preventDefault();
+  });
+  // Touch hides the focus ring again
+  document.addEventListener("touchstart", function () { setFocus(null); }, { passive: true });
 
+  // ---------------- pixel-art End scene ----------------
   function paintCrystal() {
     var frame = texture(13, function (g, n) {
       var r = rng(7);
@@ -472,16 +716,16 @@
         g.fillStyle = shade[1]; g.fillRect(cx + x, cy + 1, 1, down);
       }
     }
-    island(Math.round(W * 0.14), Math.round(H * 0.42), 6, 3, ["#5e5a40", "#2f2c20"]);
-    island(Math.round(W * 0.43), Math.round(H * 0.24), 3, 2, ["#46432f", "#25231a"]);
-    island(Math.round(W * 0.6), Math.round(H * 0.5), 8, 4, ["#6b6748", "#36331f"]);
+    island(Math.round(W * 0.12), Math.round(H * 0.3), 6, 3, ["#5e5a40", "#2f2c20"]);
+    island(Math.round(W * 0.4), Math.round(H * 0.16), 3, 2, ["#46432f", "#25231a"]);
+    island(Math.round(W * 0.88), Math.round(H * 0.22), 5, 3, ["#55513a", "#2b291d"]);
 
     // ground: end stone with an uneven top
     var groundCols = ["#dcd8a1", "#d2cd94", "#e4e0ad", "#c9c48a", "#bdb87e"];
-    var heights = [], h = Math.round(H * 0.2);
+    var heights = [], h = Math.round(H * 0.16);
     for (var x = 0; x < W; x++) {
       if (r() < 0.22) h += r() < 0.5 ? -1 : 1;
-      h = Math.max(Math.round(H * 0.13), Math.min(Math.round(H * 0.3), h));
+      h = Math.max(Math.round(H * 0.1), Math.min(Math.round(H * 0.24), h));
       heights.push(h);
     }
     for (var gx = 0; gx < W; gx++) {
@@ -494,11 +738,11 @@
       }
     }
 
-    // obsidian pillar with a bedrock block on top
-    var pw = 8, px = Math.round(W * 0.8) - pw / 2;
-    if (W < 90) px = W - pw - 6;
+    // obsidian pillar with a bedrock block on top, left of the Play button
+    var pw = 8, px = Math.round(W * 0.6) - pw / 2;
+    if (W < 150) px = W - pw - 6;
     var ground = H - Math.max.apply(null, heights.slice(px, px + pw));
-    var ptop = Math.round(H * 0.56);
+    var ptop = Math.round(H * 0.42);
     var obs = ["#140f1d", "#1b1428", "#120d19", "#24193a", "#140f1d"];
     for (var oy = ptop; oy < ground + 2; oy++) for (var ox = 0; ox < pw; ox++) {
       var oc = obs[Math.floor(r() * obs.length)];
@@ -510,20 +754,21 @@
     for (var by = ptop - 4; by < ptop; by++) for (var bx = 0; bx < pw; bx++) {
       g.fillStyle = bed[Math.floor(r() * bed.length)]; g.fillRect(px + bx, by, 1, 1);
     }
-    // a small flame of purple light on top of the bedrock
     g.fillStyle = "#3b2458"; g.fillRect(px + 2, ptop - 5, 4, 1);
 
-    // place the spinning crystal above the pillar
+    // the spinning crystal above the pillar, with room for its float and tilt
     var cr = $("crystal");
     cr.style.left = ((px + pw / 2) * PX - 26) + "px";
-    cr.style.top = Math.max(6, (ptop - 4) * PX - 52 - 16) + "px";
+    cr.style.top = Math.max(22, (ptop - 4) * PX - 52 - 18) + "px";
   }
 
   var resizeTimer = 0;
   window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(paintScene, 60); });
 
   // ---------------- start ----------------
-  window.Crystall = { update: update };
+  window.Crystall = { update: update, pad: pad };
+  $("pIcon").src = defaultIcon;
+  $("sAvatar").src = defaultAvatar;
   applyText();
   paintCrystal();
   paintScene();
@@ -532,7 +777,13 @@
     update({
       device: "iPad",
       profile: { name: "Fabric 1.21.11", version: "fabric-loader-0.17.2-1.21.11", lastPlayed: Date.now() - 3 * 3600e3, icon: "" },
-      renderer: "auto", memory: { allocated: 2048, total: 8192 }, jit: true,
+      profiles: [
+        { key: "a", name: "Fabric 1.21.11", version: "fabric-loader-0.17.2-1.21.11", selected: true },
+        { key: "b", name: "Survival", version: "1.21.4" },
+        { key: "c", name: "NeoForge pack", version: "neoforge-21.1.77" }
+      ],
+      renderer: "auto", memory: { allocated: 2048, total: 8192 }, jit: true, mods: 23,
+      account: { name: "Player", kind: "local" },
       counts: { versions: 4, profiles: 3 }, build: "1.0 · 271802d"
     });
   }

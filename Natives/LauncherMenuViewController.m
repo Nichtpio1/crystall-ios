@@ -276,6 +276,8 @@
 }
 
 - (void)updateAccountInfo {
+    // The Home page shows the account too
+    [NSNotificationCenter.defaultCenter postNotificationName:@"CrystallHomeNeedsRefresh" object:nil];
     NSDictionary *selected = BaseAuthenticator.current.authData;
     CGSize size = CGSizeMake(contentNavigationController.view.frame.size.width, contentNavigationController.view.frame.size.height);
     
