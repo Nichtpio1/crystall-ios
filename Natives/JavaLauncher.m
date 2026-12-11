@@ -191,6 +191,56 @@ static BOOL instanceHasMods(id launchTarget) {
     return NO;
 }
 
+// MCEF Modern runs Chromium, which cannot work on iOS. Crystall ships a stand-in with the same mod id
+// and API that draws pages with iOS web views (mods/crystall-mcef). On Fabric 1.21.11, real MCEF jars
+// are moved to mods/crystall-disabled/ and the stand-in takes their place.
+static void replaceMCEFForIOS(NSString *gameDir, NSDictionary *launchTarget) {
+    static NSString *const standInName = @"mcef-modern-crystall-ios.jar";
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *modsDir = [gameDir stringByAppendingPathComponent:@"mods"];
+    NSString *installed = [modsDir stringByAppendingPathComponent:standInName];
+    NSString *version = launchTarget[@"inheritsFrom"] ?: launchTarget[@"id"];
+    NSString *mainClass = launchTarget[@"mainClass"];
+    BOOL fabric121_11 = [version isKindOfClass:NSString.class] && [version isEqualToString:@"1.21.11"]
+        && [mainClass isKindOfClass:NSString.class] && [mainClass containsString:@"fabricmc"];
+    if (!fabric121_11) {
+        // The stand-in only works on Fabric 1.21.11 and would stop other versions from starting
+        if ([fm fileExistsAtPath:installed]) {
+            NSLog(@"[JavaLauncher] Removing the MCEF stand-in: this launch is not Fabric 1.21.11");
+            [fm removeItemAtPath:installed error:nil];
+        }
+        return;
+    }
+
+    BOOL usesMCEF = [fm fileExistsAtPath:installed];
+    NSString *disabledDir = [modsDir stringByAppendingPathComponent:@"crystall-disabled"];
+    for (NSString *file in [fm contentsOfDirectoryAtPath:modsDir error:nil]) {
+        NSString *lower = file.lowercaseString;
+        if (![lower containsString:@"mcef"] || ![lower hasSuffix:@".jar"] || [file isEqualToString:standInName]) continue;
+        usesMCEF = YES;
+        [fm createDirectoryAtPath:disabledDir withIntermediateDirectories:YES attributes:nil error:nil];
+        NSString *target = [disabledDir stringByAppendingPathComponent:file];
+        [fm removeItemAtPath:target error:nil];
+        NSError *error;
+        if ([fm moveItemAtPath:[modsDir stringByAppendingPathComponent:file] toPath:target error:&error]) {
+            NSLog(@"[JavaLauncher] Moved %@ to mods/crystall-disabled: Chromium cannot run on iOS, Crystall's stand-in is used instead", file);
+        } else {
+            NSLog(@"[JavaLauncher] Could not move %@ away: %@", file, error.localizedDescription);
+        }
+    }
+    if (!usesMCEF) return;
+
+    NSString *bundled = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:[@"mcef" stringByAppendingPathComponent:standInName]];
+    if (![fm fileExistsAtPath:bundled] || [fm contentsEqualAtPath:bundled andPath:installed]) return;
+    [fm removeItemAtPath:installed error:nil];
+    NSError *error;
+    if ([fm copyItemAtPath:bundled toPath:installed error:&error]) {
+        NSLog(@"[JavaLauncher] Installed Crystall's MCEF stand-in (web pages through iOS web views)");
+    } else {
+        NSLog(@"[JavaLauncher] Could not install the MCEF stand-in: %@", error.localizedDescription);
+    }
+}
+
 int launchJVM(NSString *username, id launchTarget, int width, int height, int minVersion) {
     NSLog(@"[JavaLauncher] Beginning JVM launch");
 
@@ -278,6 +328,7 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
             getenv("AME_HOME"), getPrefObject(@"general.game_directory"),
             [PLProfiles resolveKeyForCurrentProfile:@"gameDir"]]
             .stringByStandardizingPath;
+        replaceMCEFForIOS(gameDir, launchTarget);
     } else {
         defaultJRETag = @"execute_jar";
         gameDir = @(getenv("GAME_DIR"));

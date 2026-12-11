@@ -92,6 +92,18 @@ add_library(CrystallAccountJNI SHARED
 )
 target_link_libraries(CrystallAccountJNI)
 
+# Web views for the stand-in MCEF mod (mods/crystall-mcef)
+add_library(CrystallWebView SHARED
+  web/CrystallWebView.m
+)
+target_link_libraries(CrystallWebView
+  "-framework Foundation"
+  "-framework CoreGraphics"
+  "-framework QuartzCore"
+  "-framework UIKit"
+  "-framework WebKit"
+)
+
 # Crystall
 add_executable(Crystall
   dyld_bypass_validation.m

@@ -673,12 +673,14 @@ static GameSurfaceView* pojavWindow;
     };
 
     mouse.mouseInput.leftButton.pressedChangedHandler = ^(GCControllerButtonInput * _Nonnull button, float value, BOOL pressed) {
+        NSDebugLog(@"[Input] Mouse device %@: left button %d", mouse.vendorName, pressed);
         CallbackBridge_nativeSendMouseButton(GLFW_MOUSE_BUTTON_LEFT, pressed, 0);
     };
     mouse.mouseInput.middleButton.pressedChangedHandler = ^(GCControllerButtonInput * _Nonnull button, float value, BOOL pressed) {
         CallbackBridge_nativeSendMouseButton(GLFW_MOUSE_BUTTON_MIDDLE, pressed, 0);
     };
     mouse.mouseInput.rightButton.pressedChangedHandler = ^(GCControllerButtonInput * _Nonnull button, float value, BOOL pressed) {
+        NSDebugLog(@"[Input] Mouse device %@: right button %d", mouse.vendorName, pressed);
         CallbackBridge_nativeSendMouseButton(GLFW_MOUSE_BUTTON_RIGHT, pressed, 0);
     };
     // GLFW can handle up to 8 mouse buttons, the first 3 buttons are reserved for left,middle,right
@@ -714,6 +716,7 @@ static GameSurfaceView* pojavWindow;
     if (sender.state == UIGestureRecognizerStateRecognized) {
         if (currentHotbarSlot == -1) {
             if (!self.enableMouseGestures) return;
+            NSDebugLog(@"[Input] Tap -> %@ click (grabbed=%d)", isGrabbing ? @"right" : @"left", isGrabbing);
             CallbackBridge_nativeSendMouseButton(isGrabbing == JNI_TRUE ?
                 GLFW_MOUSE_BUTTON_RIGHT : GLFW_MOUSE_BUTTON_LEFT, 1, 0);
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 33 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
@@ -860,6 +863,7 @@ static GameSurfaceView* pojavWindow;
                     break;
 
                 case SPECIALBTN_MOUSESEC:
+                    NSDebugLog(@"[Input] On-screen button %@ -> right click %d", sender.properties[@"name"], held);
                     CallbackBridge_nativeSendMouseButton(GLFW_MOUSE_BUTTON_RIGHT, held, 0);
                     break;
 

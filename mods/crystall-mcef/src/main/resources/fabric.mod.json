@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "mcef-modern",
+  "version": "${version}",
+  "name": "MCEF Modern (Crystall iOS)",
+  "description": "Stand-in for MCEF Modern on Crystall: the same browser API for mods, drawn by iOS web views instead of Chromium (which cannot run on iOS).",
+  "authors": [
+    "Nichtpino1"
+  ],
+  "contributors": [
+    "DimasKama (MCEF Modern API)"
+  ],
+  "contact": {
+    "sources": "https://github.com/Nichtpio1/crystall-ios"
+  },
+  "license": "LGPL-2.1",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "net.crystall.mcef.CrystallMCEFMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "fabric-lifecycle-events-v1": "*"
+  }
+}
