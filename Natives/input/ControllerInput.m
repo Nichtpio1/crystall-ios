@@ -251,7 +251,7 @@ static BOOL keyboardShownByPad;
             if (!grabbing && key == SPECIALBTN_MOUSEPRI && i == PB_A && keyboardFocus) {
                 key = GLFW_KEY_ENTER;
             }
-            if (!grabbing && (key == GLFW_KEY_UP || key == GLFW_KEY_DOWN || key == GLFW_KEY_LEFT || key == GLFW_KEY_RIGHT || key == GLFW_KEY_TAB)) {
+            if (!grabbing && (key == GLFW_KEY_DPAD_UP || key == GLFW_KEY_DPAD_DOWN || key == GLFW_KEY_DPAD_LEFT || key == GLFW_KEY_DPAD_RIGHT || key == GLFW_KEY_TAB)) {
                 keyboardFocus = YES;
             }
             if (!grabbing && i == PB_B && keyboardShownByPad && vc.controllerKeyboardShown) {
