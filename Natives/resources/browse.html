@@ -29,6 +29,15 @@
     }
   }
 
+  /* Over the launcher wallpaper (the app adds .seethrough): see-through and glassy, like Home */
+  html.seethrough {
+    --bg: transparent; --card: rgba(28, 28, 30, .66); --fill: rgba(118, 118, 128, .3); --fill2: rgba(118, 118, 128, .4);
+    --label: #fff; --label2: rgba(235, 235, 245, .72); --label3: rgba(235, 235, 245, .4);
+    --sep: rgba(84, 84, 88, .6); --bar: rgba(20, 18, 26, .62); --accent: #d3adf5; --accent-fill: #8b46c8;
+    --tint: rgba(201, 154, 242, .18); --green: #30d158; --orange: #ff9f0a; --red: #ff453a; --shadow: none; --seg-on: #636366;
+    background: transparent;
+  }
+  html.seethrough body { background: transparent; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { background: var(--bg); }
   body {

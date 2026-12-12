@@ -241,6 +241,15 @@ static CrystallControllerNav *sharedNav;
     return [first isKindOfClass:UINavigationController.class] ? first : nil;
 }
 
+// Whether the sidebar can be seen right now (it is usually tucked away off screen)
+- (BOOL)sidebarVisibleIn:(LauncherSplitViewController *)split {
+    UINavigationController *sidebar = [self sidebarNavIn:split];
+    UIView *view = sidebar.topViewController.view;
+    if (!sidebar || !CNIsShown(view) || split.displayMode == UISplitViewControllerDisplayModeSecondaryOnly) return NO;
+    CGRect onScreen = CGRectIntersection([view convertRect:view.bounds toView:nil], view.window.bounds);
+    return !CGRectIsNull(onScreen) && onScreen.size.width > 60;
+}
+
 - (UIViewController *)screenFor:(UIViewController *)top split:(LauncherSplitViewController *)split {
     if (top == split) {
         UINavigationController *nav = self.sidebarFocused ? [self sidebarNavIn:split] : nil;
@@ -432,7 +441,13 @@ static CrystallControllerNav *sharedNav;
     Class customControls = NSClassFromString(@"CustomControlsViewController");
     if (customControls && ([top isKindOfClass:customControls] ||
         ([top isKindOfClass:UINavigationController.class] && [((UINavigationController *)top).topViewController isKindOfClass:customControls]))) {
-        return;   // the control layout editor is made for touch
+        // The control layout editor is made for touch; B leaves it (it asks whether to save)
+        if (button == CNB) {
+            UIViewController *editor = [top isKindOfClass:customControls] ? top : ((UINavigationController *)top).topViewController;
+            SEL exitSel = NSSelectorFromString(@"actionMenuExit");
+            if ([editor respondsToSelector:exitSel]) ((void (*)(id, SEL))objc_msgSend)(editor, exitSel);
+        }
+        return;
     }
 
     // Buttons that work everywhere in the launcher
@@ -453,7 +468,8 @@ static CrystallControllerNav *sharedNav;
     }
 
     UIViewController *screen = [self screenFor:top split:split];
-    if (self.sidebarFocused && top == split && ![self sidebarNavIn:split]) self.sidebarFocused = NO;
+    // Never drive a sidebar that cannot be seen (that pressed "Send logs" or "Custom controls" by accident)
+    if (self.sidebarFocused && (top != split || ![self sidebarVisibleIn:split])) [self focusContent];
 
     WKWebView *web = (WKWebView *)CNFindView(screen.view, ^BOOL(UIView *v) { return [v isKindOfClass:WKWebView.class]; });
     if (web && !(self.sidebarFocused && top == split)) {
@@ -536,7 +552,7 @@ static CrystallControllerNav *sharedNav;
         case CNLeft: case CNRight: {
             if (pref && [pref crystallControllerAdjustRowAtIndexPath:path by:button == CNRight ? 1 : -1]) break;
             if (top != split) break;
-            if (button == CNLeft && !self.sidebarFocused && [self sidebarNavIn:split]) {
+            if (button == CNLeft && !self.sidebarFocused && [self sidebarVisibleIn:split]) {
                 [self focusSidebarIn:split];
             } else if (button == CNRight && self.sidebarFocused) {
                 [self focusContent];
@@ -657,10 +673,8 @@ static CrystallControllerNav *sharedNav;
 
 - (void)focusSidebarIn:(LauncherSplitViewController *)split {
     UINavigationController *sidebar = [self sidebarNavIn:split];
-    if (!sidebar) return;
-    if (split.displayMode == UISplitViewControllerDisplayModeSecondaryOnly) {
-        [split showColumn:UISplitViewControllerColumnPrimary];
-    }
+    // Only a sidebar that is already on screen; LB and RB switch pages without it
+    if (!sidebar || ![self sidebarVisibleIn:split]) return;
     self.sidebarFocused = YES;
     UITableView *table = ((UITableViewController *)sidebar.topViewController).tableView;
     if ([table isKindOfClass:UITableView.class]) {
@@ -712,7 +726,7 @@ static CrystallControllerNav *sharedNav;
         if ([result respondsToSelector:@selector(boolValue)] && [result boolValue]) return;
         CrystallControllerNav *nav = weakSelf;
         if (!nav || !weakTop || !weakSplit) return;
-        if (button == CNLeft && weakTop == weakSplit && [nav sidebarNavIn:weakSplit]) {
+        if (button == CNLeft && weakTop == weakSplit && [nav sidebarVisibleIn:weakSplit]) {
             [nav focusSidebarIn:weakSplit];
         } else if (button == CNB) {
             [nav goBackFrom:weakTop split:weakSplit];
@@ -795,7 +809,7 @@ static CrystallControllerNav *sharedNav;
             }
             if (best) {
                 self.control = best;
-            } else if (button == CNLeft && top == split && [self sidebarNavIn:split]) {
+            } else if (button == CNLeft && top == split && [self sidebarVisibleIn:split]) {
                 [self focusSidebarIn:split];
             }
             break;

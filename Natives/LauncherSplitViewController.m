@@ -1,6 +1,7 @@
 #import "LauncherSplitViewController.h"
 #import "CrystallControllerNav.h"
 #import "CrystallDeviceExtras.h"
+#import "CrystallBackdrop.h"
 #import "LauncherMenuViewController.h"
 #import "LauncherProfilesViewController.h"
 #import "LauncherNavigationController.h"
@@ -48,6 +49,8 @@ extern NSMutableDictionary *prefDict;
 - (void)viewDidAppear:(BOOL)animated {
     [super viewDidAppear:animated];
     [CrystallDeviceExtras installDropTargetOn:self];
+    // The Home background behind every screen of the launcher
+    [CrystallBackdrop installIn:self];
     [self becomeFirstResponder];
 }
 

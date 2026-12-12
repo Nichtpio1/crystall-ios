@@ -7,6 +7,7 @@
 #import "CrystallLoadingView.h"
 #import "CrystallQuickInstall.h"
 #import "CrystallFocusStyle.h"
+#import "CrystallBackdrop.h"
 #import "authenticator/BaseAuthenticator.h"
 #import "config.h"
 #import "installer/FabricInstallViewController.h"
@@ -630,6 +631,7 @@ static NSString *const CrystallBackgroundKey = @"crystall.homeBackground";
             [NSFileManager.defaultManager removeItemAtPath:[self.backgroundFolder stringByAppendingPathComponent:name] error:nil];
         }
     }
+    [NSNotificationCenter.defaultCenter postNotificationName:CrystallBackdropChangedNotification object:nil];
     [self setNeedsHomeRefresh];
 }
 
