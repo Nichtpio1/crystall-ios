@@ -261,9 +261,14 @@ static GameSurfaceView* pojavWindow;
             self.ctrlView.hidden = NO;
         }
     }];
-    if (GCController.controllers.count == 1) {
+    if (GCController.controllers.count > 0) {
+        // A controller connected before the game started
         [ControllerInput initKeycodeTable];
         [ControllerInput registerControllerCallbacks:GCController.controllers.firstObject];
+        virtualMouseEnabled = YES;
+        if (getPrefBool(@"control.hardware_hide")) {
+            self.ctrlView.hidden = YES;
+        }
     }
 
     [self.rootView addSubview:self.inputTextField];
@@ -559,6 +564,35 @@ static GameSurfaceView* pojavWindow;
         lastVirtualMousePoint = location;
     }
     CallbackBridge_nativeSendCursorPos(event, location.x * screenScale, location.y * screenScale);
+}
+
+#pragma mark - Game controller
+
+- (BOOL)controllerKeyboardShown {
+    return self.inputTextField.isFirstResponder;
+}
+
+- (void)controllerSetKeyboardShown:(BOOL)shown {
+    if (shown == self.inputTextField.isFirstResponder) return;
+    if (shown) {
+        [self.inputTextField becomeFirstResponder];
+        // Insert an undeletable space, as the keyboard gesture does
+        self.inputTextField.text = @" ";
+    } else {
+        [self.inputTextField resignFirstResponder];
+        self.inputTextField.alpha = 1.0f;
+    }
+}
+
+// Moves the menu pointer by points on screen, not scaled by the touch mouse speed
+- (void)controllerMoveCursorBy:(CGPoint)delta {
+    virtualMouseEnabled = YES;
+    self.mousePointerView.hidden = NO;
+    virtualMouseFrame.origin.x = clamp(virtualMouseFrame.origin.x + delta.x, 0, self.surfaceView.frame.size.width);
+    virtualMouseFrame.origin.y = clamp(virtualMouseFrame.origin.y + delta.y, 0, self.surfaceView.frame.size.height);
+    self.mousePointerView.frame = virtualMouseFrame;
+    CGFloat screenScale = self.screenScale * resolutionScale;
+    CallbackBridge_nativeSendCursorPos(ACTION_MOVE, virtualMouseFrame.origin.x * screenScale, virtualMouseFrame.origin.y * screenScale);
 }
 
 #pragma mark - Input: on-surface functions

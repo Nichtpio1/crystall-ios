@@ -207,6 +207,7 @@ void init_setupCustomControls() {
     NSString *gamepadControlPath = [controlPath stringByAppendingPathComponent:@"gamepads"];
     [fm createDirectoryAtPath:gamepadControlPath withIntermediateDirectories:NO attributes:nil error:nil];
     generateAndSaveDefaultControlForGamepad();
+    generateAndSaveCrystallControlForGamepad();
 }
 
 void init_setupMultiDir() {

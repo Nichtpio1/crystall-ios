@@ -26,6 +26,11 @@ CGPoint lastVirtualMousePoint;
 - (void)updateSavedResolution;
 - (void)updateGrabState;
 
+// Game controller
+@property(nonatomic, readonly) BOOL controllerKeyboardShown;
+- (void)controllerSetKeyboardShown:(BOOL)shown;
+- (void)controllerMoveCursorBy:(CGPoint)delta;
+
 + (GameSurfaceView *)surface;
 + (BOOL)isRunning;
 

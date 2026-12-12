@@ -492,6 +492,82 @@ void loadControlObject(UIView* targetView, NSMutableDictionary* controlDictionar
     }
 }
 
+
+// Crystall's controller layout, close to what console players know:
+// RT attack, LT use, A jump, Y inventory, LB/RB hotbar, L3 sprint, R3 sneak (toggle)
+void generateAndSaveCrystallControlForGamepad() {
+    NSString *dir = [NSString stringWithFormat:@"%s/controlmap/gamepads", getenv("AME_HOME")];
+    NSString *path = [dir stringByAppendingPathComponent:@"crystall.json"];
+
+    NSMutableDictionary *dict = [[NSMutableDictionary alloc] init];
+    dict[@"version"] = @(1);
+    NSMutableArray *game = [[NSMutableArray alloc] init];
+    [game addObject:createGamepadButton(@"bumper_left", GLFW_GAMEPAD_BUTTON_LEFT_BUMPER, SPECIALBTN_SCROLLUP)];
+    [game addObject:createGamepadButton(@"bumper_right", GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER, SPECIALBTN_SCROLLDOWN)];
+    [game addObject:createGamepadButton(@"trigger_left", GLFW_GAMEPAD_BUTTON_LEFT_TRIGGER, SPECIALBTN_MOUSESEC)];
+    [game addObject:createGamepadButton(@"trigger_right", GLFW_GAMEPAD_BUTTON_RIGHT_TRIGGER, SPECIALBTN_MOUSEPRI)];
+    [game addObject:createGamepadButton(@"named_back", GLFW_GAMEPAD_BUTTON_BACK, GLFW_KEY_T)];
+    [game addObject:createGamepadButton(@"named_start", GLFW_GAMEPAD_BUTTON_START, GLFW_KEY_ESCAPE)];
+    [game addObject:createGamepadButton(@"named_a", GLFW_GAMEPAD_BUTTON_A, GLFW_KEY_SPACE)];
+    [game addObject:createGamepadButton(@"named_b", GLFW_GAMEPAD_BUTTON_B, GLFW_KEY_Q)];
+    [game addObject:createGamepadButton(@"named_x", GLFW_GAMEPAD_BUTTON_X, GLFW_KEY_F)];
+    [game addObject:createGamepadButton(@"named_y", GLFW_GAMEPAD_BUTTON_Y, GLFW_KEY_E)];
+    [game addObject:createGamepadButton(@"dpad_up", GLFW_GAMEPAD_BUTTON_DPAD_UP, GLFW_KEY_F5)];
+    [game addObject:createGamepadButton(@"dpad_down", GLFW_GAMEPAD_BUTTON_DPAD_DOWN, GLFW_KEY_TAB)];
+    [game addObject:createGamepadButton(@"dpad_left", GLFW_GAMEPAD_BUTTON_DPAD_LEFT, SPECIALBTN_MOUSEMID)];
+    [game addObject:createGamepadButton(@"dpad_right", GLFW_GAMEPAD_BUTTON_DPAD_RIGHT, GLFW_KEY_F3)];
+    [game addObject:createGamepadButton(@"thumb_left", GLFW_GAMEPAD_BUTTON_LEFT_THUMB, GLFW_KEY_LEFT_CONTROL)];
+    [game addObject:createGamepadButton(@"thumb_right", GLFW_GAMEPAD_BUTTON_RIGHT_THUMB, -GLFW_KEY_LEFT_SHIFT)];
+    dict[@"mGameMappingList"] = game;
+
+    NSMutableArray *menu = [[NSMutableArray alloc] init];
+    [menu addObject:createGamepadButton(@"bumper_left", GLFW_GAMEPAD_BUTTON_LEFT_BUMPER, SPECIALBTN_SCROLLUP)];
+    [menu addObject:createGamepadButton(@"bumper_right", GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER, SPECIALBTN_SCROLLDOWN)];
+    [menu addObject:createGamepadButton(@"trigger_left", GLFW_GAMEPAD_BUTTON_LEFT_TRIGGER, SPECIALBTN_MOUSESEC)];
+    [menu addObject:createGamepadButton(@"trigger_right", GLFW_GAMEPAD_BUTTON_RIGHT_TRIGGER, SPECIALBTN_MOUSEPRI)];
+    [menu addObject:createGamepadButton(@"named_back", GLFW_GAMEPAD_BUTTON_BACK, SPECIALBTN_KEYBOARD)];
+    [menu addObject:createGamepadButton(@"named_start", GLFW_GAMEPAD_BUTTON_START, GLFW_KEY_ESCAPE)];
+    [menu addObject:createGamepadButton(@"named_a", GLFW_GAMEPAD_BUTTON_A, SPECIALBTN_MOUSEPRI)];
+    [menu addObject:createGamepadButton(@"named_b", GLFW_GAMEPAD_BUTTON_B, GLFW_KEY_ESCAPE)];
+    [menu addObject:createGamepadButton(@"named_x", GLFW_GAMEPAD_BUTTON_X, SPECIALBTN_MOUSESEC)];
+    [menu addObject:createGamepadButton(@"named_y", GLFW_GAMEPAD_BUTTON_Y, GLFW_KEY_LEFT_SHIFT)];
+    [menu addObject:createGamepadButton(@"dpad_up", GLFW_GAMEPAD_BUTTON_DPAD_UP, GLFW_KEY_UP)];
+    [menu addObject:createGamepadButton(@"dpad_down", GLFW_GAMEPAD_BUTTON_DPAD_DOWN, GLFW_KEY_DOWN)];
+    [menu addObject:createGamepadButton(@"dpad_left", GLFW_GAMEPAD_BUTTON_DPAD_LEFT, GLFW_KEY_LEFT)];
+    [menu addObject:createGamepadButton(@"dpad_right", GLFW_GAMEPAD_BUTTON_DPAD_RIGHT, GLFW_KEY_RIGHT)];
+    [menu addObject:createGamepadButton(@"thumb_left", GLFW_GAMEPAD_BUTTON_LEFT_THUMB, SPECIALBTN_KEYBOARD)];
+    [menu addObject:createGamepadButton(@"thumb_right", GLFW_GAMEPAD_BUTTON_RIGHT_THUMB, GLFW_KEY_UNKNOWN)];
+    dict[@"mMenuMappingList"] = menu;
+
+    if (![NSFileManager.defaultManager fileExistsAtPath:path]) {
+        NSOutputStream *os = [[NSOutputStream alloc] initToFileAtPath:path append:NO];
+        [os open];
+        [NSJSONSerialization writeJSONObject:dict toStream:os options:NSJSONWritingPrettyPrinted error:nil];
+        [os close];
+    }
+
+    // Move people who still use the old, untouched default layout over to this one, once
+    NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+    if ([defaults boolForKey:@"crystall.gamepadLayoutMigrated"]) return;
+    [defaults setBool:YES forKey:@"crystall.gamepadLayoutMigrated"];
+    if (![getPrefObject(@"control.default_gamepad_ctrl") isEqualToString:@"default.json"]) return;
+    NSDictionary *old = parseJSONFromFile([dir stringByAppendingPathComponent:@"default.json"]);
+    NSArray *oldGame = old[@"mGameMappingList"];
+    if (old && ![oldGame isKindOfClass:NSArray.class]) return;
+    // The old default layout: A jump, B drop, X inventory, Y swap, d-pad up shift, down O, left J, right K
+    NSDictionary *untouched = @{
+        @(GLFW_GAMEPAD_BUTTON_A): @(GLFW_KEY_SPACE), @(GLFW_GAMEPAD_BUTTON_X): @(GLFW_KEY_E),
+        @(GLFW_GAMEPAD_BUTTON_DPAD_DOWN): @(GLFW_KEY_O), @(GLFW_GAMEPAD_BUTTON_DPAD_LEFT): @(GLFW_KEY_J),
+        @(GLFW_GAMEPAD_BUTTON_DPAD_RIGHT): @(GLFW_KEY_K)
+    };
+    for (NSDictionary *entry in oldGame) {
+        if (![entry isKindOfClass:NSDictionary.class]) continue;
+        NSNumber *expected = untouched[@([entry[@"gamepad_button"] intValue])];
+        if (expected && [entry[@"keycode"] intValue] != expected.intValue) return;   // changed by the user
+    }
+    setPrefObject(@"control.default_gamepad_ctrl", @"crystall.json");
+}
+
 void initKeycodeTable(NSMutableArray* keyCodeMap, NSMutableArray* keyValueMap) {
 #define GLFW_KEY_NONE 0
 #define addkey(key) \

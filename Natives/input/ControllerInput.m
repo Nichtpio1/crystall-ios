@@ -6,62 +6,116 @@
 
 #include "../glfw_keycodes.h"
 
-// Left thumbstick directions
-#define DIRECTION_EAST 0
-#define DIRECTION_NORTH_EAST 1
-//#define DIRECTION_NORTH 2
-#define DIRECTION_NORTH_WEST 3
-//#define DIRECTION_WEST 4
-#define DIRECTION_SOUTH_WEST 5
-//#define DIRECTION_SOUTH 6
-#define DIRECTION_SOUTH_EAST 7
-#define MOUSE_MAX_ACCELERATION 2
+// The game's controller input. It reads the controller once per frame instead of
+// installing handlers, so that:
+// - a button is let go with the same key it pressed, even if a menu opened or closed
+//   in between (attack or walking no longer gets stuck after opening the inventory)
+// - a controller that was already connected before the game started works too
+// - movement and looking are smooth and do not depend on how often iOS sends updates
 
-CFAbsoluteTime lastFrameTime;
-CGFloat lastXValue; // lastHorizontalValue
-CGFloat lastYValue; // lastVerticalValue
+typedef struct {
+    int code;          // GLFW_GAMEPAD_BUTTON_* (the codes the button layout files use)
+    BOOL down;
+    int heldKey;       // what the press sent, so the release sends the same
+    BOOL heldInGame;
+    CFTimeInterval repeatAt;
+} PadButton;
+
+enum {
+    PB_A, PB_B, PB_X, PB_Y, PB_LB, PB_RB, PB_LT, PB_RT,
+    PB_BACK, PB_START, PB_L3, PB_R3,
+    PB_UP, PB_RIGHT, PB_DOWN, PB_LEFT,
+    PB_COUNT
+};
+
+static PadButton buttons[PB_COUNT] = {
+    {GLFW_GAMEPAD_BUTTON_A}, {GLFW_GAMEPAD_BUTTON_B}, {GLFW_GAMEPAD_BUTTON_X}, {GLFW_GAMEPAD_BUTTON_Y},
+    {GLFW_GAMEPAD_BUTTON_LEFT_BUMPER}, {GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER},
+    {GLFW_GAMEPAD_BUTTON_LEFT_TRIGGER}, {GLFW_GAMEPAD_BUTTON_RIGHT_TRIGGER},
+    {GLFW_GAMEPAD_BUTTON_BACK}, {GLFW_GAMEPAD_BUTTON_START},
+    {GLFW_GAMEPAD_BUTTON_LEFT_THUMB}, {GLFW_GAMEPAD_BUTTON_RIGHT_THUMB},
+    {GLFW_GAMEPAD_BUTTON_DPAD_UP}, {GLFW_GAMEPAD_BUTTON_DPAD_RIGHT},
+    {GLFW_GAMEPAD_BUTTON_DPAD_DOWN}, {GLFW_GAMEPAD_BUTTON_DPAD_LEFT}
+};
+
+static NSArray *gameMap, *menuMap;
+static BOOL leftShiftToggled;
+static BOOL wasGrabbing, haveState;
+static BOOL walkW, walkA, walkS, walkD;
+static CFTimeInterval lastTick, fullTurnSince, lastScroll, keyboardWanted, hintShownAt;
+static CGFloat scrollCarry;
+// Menus: true after the d-pad moved the keyboard focus, until the pointer moves again.
+// Then A presses Enter on the focused button instead of clicking where the pointer is.
+static BOOL keyboardFocus;
+static BOOL keyboardShownByPad;
 
 @implementation ControllerInput
-
-NSMutableDictionary *gameMap, *menuMap;
-BOOL leftShiftHeld;
 
 + (void)initKeycodeTable {
     if (gameMap && menuMap) {
         return;
     }
-    
+
     NSString *controlFile = [PLProfiles resolveKeyForCurrentProfile:@"defaultGamepadCtrl"];
     NSString *gamepadPath = [NSString stringWithFormat:@"%s/controlmap/gamepads/%@", getenv("AME_HOME"), controlFile];
-    NSMutableDictionary *gamepadJSON = parseJSONFromFile(gamepadPath);
-    
-    gameMap = gamepadJSON[@"mGameMappingList"];
-    menuMap = gamepadJSON[@"mMenuMappingList"];
+    NSDictionary *gamepadJSON = parseJSONFromFile(gamepadPath);
+    if (![gamepadJSON[@"mGameMappingList"] isKindOfClass:NSArray.class]) {
+        // The chosen layout is missing or broken: use the built in one
+        gamepadPath = [NSString stringWithFormat:@"%s/controlmap/gamepads/crystall.json", getenv("AME_HOME")];
+        gamepadJSON = parseJSONFromFile(gamepadPath);
+    }
+
+    gameMap = [gamepadJSON[@"mGameMappingList"] isKindOfClass:NSArray.class] ? gamepadJSON[@"mGameMappingList"] : @[];
+    menuMap = [gamepadJSON[@"mMenuMappingList"] isKindOfClass:NSArray.class] ? gamepadJSON[@"mMenuMappingList"] : @[];
 }
 
-+ (void)sendKeyEvent:(int)controllerKeycode pressed:(BOOL)pressed {
-    int keycode;
-    __block NSMutableDictionary *mapping;
-    if (isGrabbing) {
-        mapping = gameMap;
-    } else {
-        mapping = menuMap;
+// Kept for SurfaceViewController: reading happens in tick, nothing to install
++ (void)registerControllerCallbacks:(GCController *)controller {
+    [self initKeycodeTable];
+}
+
++ (void)unregisterControllerCallbacks:(GCController *)controller {
+    if (![self gamepad]) {
+        [self releaseEverything];
     }
-    
-    for (NSMutableDictionary *buttonDict in mapping) {
-        if(controllerKeycode == [buttonDict[@"gamepad_button"] intValue]) {
-            keycode = [buttonDict[@"keycode"] intValue];
+}
+
++ (GCExtendedGamepad *)gamepad {
+    GCController *current = nil;
+    if (@available(iOS 14.0, *)) current = GCController.current;
+    if (current.extendedGamepad) return current.extendedGamepad;
+    for (GCController *controller in GCController.controllers) {
+        if (controller.extendedGamepad) return controller.extendedGamepad;
+    }
+    return nil;
+}
+
++ (int)keycodeFor:(int)button inGame:(BOOL)inGame {
+    for (NSDictionary *entry in (inGame ? gameMap : menuMap)) {
+        if (![entry isKindOfClass:NSDictionary.class]) continue;
+        if ([entry[@"gamepad_button"] intValue] == button) {
+            return [entry[@"keycode"] intValue];
         }
     }
+    return GLFW_KEY_UNKNOWN;
+}
 
++ (SurfaceViewController *)surface {
+    id root = UIWindow.mainWindow.rootViewController;
+    return [root isKindOfClass:SurfaceViewController.class] ? root : nil;
+}
+
+#pragma mark - Sending
+
++ (void)send:(int)keycode pressed:(BOOL)pressed {
     switch (keycode) {
         case GLFW_KEY_UNKNOWN:
-            // Do nothing
             break;
         case -GLFW_KEY_LEFT_SHIFT:
-            if (!pressed) {
-                leftShiftHeld = !leftShiftHeld;
-                CallbackBridge_nativeSendKey(GLFW_KEY_LEFT_SHIFT, 0, leftShiftHeld, 0);
+            // Toggle sneaking
+            if (pressed) {
+                leftShiftToggled = !leftShiftToggled;
+                CallbackBridge_nativeSendKey(GLFW_KEY_LEFT_SHIFT, 0, leftShiftToggled, 0);
             }
             break;
         case SPECIALBTN_MOUSEPRI:
@@ -74,170 +128,262 @@ BOOL leftShiftHeld;
             CallbackBridge_nativeSendMouseButton(GLFW_MOUSE_BUTTON_RIGHT, pressed, 0);
             break;
         case SPECIALBTN_SCROLLUP:
-            CallbackBridge_nativeSendScroll(0, pressed ? 1 : 0);
+            if (pressed) CallbackBridge_nativeSendScroll(0, 1);
             break;
         case SPECIALBTN_SCROLLDOWN:
-            CallbackBridge_nativeSendScroll(0, pressed ? -1 : 0);
+            if (pressed) CallbackBridge_nativeSendScroll(0, -1);
+            break;
+        case SPECIALBTN_KEYBOARD:
+            if (pressed) {
+                SurfaceViewController *vc = [self surface];
+                BOOL show = !vc.controllerKeyboardShown;
+                [vc controllerSetKeyboardShown:show];
+                keyboardShownByPad = show;
+            }
+            break;
+        case SPECIALBTN_VIRTUALMOUSE:
+        case SPECIALBTN_TOGGLECTRL:
+        case SPECIALBTN_MENU:
             break;
         default:
+            if (keycode < 0) break;
             if (keycode == GLFW_KEY_LEFT_SHIFT) {
-                leftShiftHeld = pressed;
+                leftShiftToggled = NO;
             }
             CallbackBridge_nativeSendKey(keycode, 0, pressed, 0);
             break;
     }
 }
 
-+ (void)registerControllerCallbacks:(GCController *)controller {
-    GCExtendedGamepad *gamepad = controller.extendedGamepad;
++ (void)setWalkW:(BOOL)w a:(BOOL)a s:(BOOL)s d:(BOOL)d {
+    if (w != walkW) CallbackBridge_nativeSendKey(GLFW_KEY_W, 0, w, 0);
+    if (a != walkA) CallbackBridge_nativeSendKey(GLFW_KEY_A, 0, a, 0);
+    if (s != walkS) CallbackBridge_nativeSendKey(GLFW_KEY_S, 0, s, 0);
+    if (d != walkD) CallbackBridge_nativeSendKey(GLFW_KEY_D, 0, d, 0);
+    walkW = w; walkA = a; walkS = s; walkD = d;
+}
 
-    gamepad.leftShoulder.pressedChangedHandler = ^(GCControllerButtonInput *button, float value, BOOL pressed) {
-        [self sendKeyEvent:GLFW_GAMEPAD_BUTTON_LEFT_BUMPER pressed:pressed];
-    };
-    gamepad.rightShoulder.pressedChangedHandler = ^(GCControllerButtonInput *button, float value, BOOL pressed) {
-        [self sendKeyEvent:GLFW_GAMEPAD_BUTTON_RIGHT_BUMPER pressed:pressed];
-    };
-
-    gamepad.leftTrigger.pressedChangedHandler = ^(GCControllerButtonInput *button, float value, BOOL pressed) {
-        [self sendKeyEvent:GLFW_GAMEPAD_BUTTON_LEFT_TRIGGER pressed:pressed];
-    };
-    gamepad.rightTrigger.pressedChangedHandler = ^(GCControllerButtonInput *button, float value, BOOL pressed) {
-        [self sendKeyEvent:GLFW_GAMEPAD_BUTTON_RIGHT_TRIGGER pressed:pressed];
-    };
-    gamepad.buttonOptions.pressedChangedHandler = ^(GCControllerButtonInput *button, float value, BOOL pressed) {
-        [self sendKeyEvent:GLFW_GAMEPAD_BUTTON_BACK pressed:pressed];
-    };
-    gamepad.buttonMenu.pressedChangedHandler = ^(GCControllerButtonInput *button, float value, BOOL pressed) {
-        [self sendKeyEvent:GLFW_GAMEPAD_BUTTON_START pressed:pressed];
-    };
-    gamepad.buttonHome.pressedChangedHandler = ^(GCControllerButtonInput *button, float value, BOOL pressed) {
-        [self sendKeyEvent:GLFW_GAMEPAD_BUTTON_GUIDE pressed:pressed];
-    };
-
-    gamepad.buttonA.pressedChangedHandler = ^(GCControllerButtonInput *button, float value, BOOL pressed) {
-        [self sendKeyEvent:GLFW_GAMEPAD_BUTTON_A pressed:pressed];
-    };
-    gamepad.buttonB.pressedChangedHandler = ^(GCControllerButtonInput *button, float value, BOOL pressed) {
-        [self sendKeyEvent:GLFW_GAMEPAD_BUTTON_B pressed:pressed];
-    };
-    gamepad.buttonX.pressedChangedHandler = ^(GCControllerButtonInput *button, float value, BOOL pressed) {
-        [self sendKeyEvent:GLFW_GAMEPAD_BUTTON_X pressed:pressed];
-    };
-    gamepad.buttonY.pressedChangedHandler = ^(GCControllerButtonInput *button, float value, BOOL pressed) {
-        [self sendKeyEvent:GLFW_GAMEPAD_BUTTON_Y pressed:pressed];
-    };
-
-    gamepad.dpad.up.pressedChangedHandler = ^(GCControllerButtonInput * _Nonnull button, float value, BOOL pressed) {
-        [self sendKeyEvent:GLFW_GAMEPAD_BUTTON_DPAD_UP pressed:pressed];
-    };
-    gamepad.dpad.down.pressedChangedHandler = ^(GCControllerButtonInput * _Nonnull button, float value, BOOL pressed) {
-        [self sendKeyEvent:GLFW_GAMEPAD_BUTTON_DPAD_DOWN pressed:pressed];
-    };
-    gamepad.dpad.left.pressedChangedHandler = ^(GCControllerButtonInput * _Nonnull button, float value, BOOL pressed) {
-        [self sendKeyEvent:GLFW_GAMEPAD_BUTTON_DPAD_LEFT pressed:pressed];
-    };
-    gamepad.dpad.right.pressedChangedHandler = ^(GCControllerButtonInput * _Nonnull button, float value, BOOL pressed) {
-        [self sendKeyEvent:GLFW_GAMEPAD_BUTTON_DPAD_RIGHT pressed:pressed];
-    };
-
-    gamepad.leftThumbstick.valueChangedHandler = ^(GCControllerDirectionPad * _Nonnull dpad, float xValue, float yValue) {
-        if (!isGrabbing) {
-            // Update virtual mouse position
-            lastXValue = xValue;
-            lastYValue = yValue;
-            return;
-        }
-
-        static char lastLThumbDirection = -2;
-        char direction = -1;
-        if (xValue != 0 && yValue != 0) {
-            CGFloat degree = atan2f(yValue, xValue) * (180.0 / M_PI);
-            if (degree < 0) {
-                degree += 360;
++ (void)releaseEverything {
+    for (int i = 0; i < PB_COUNT; i++) {
+        if (buttons[i].down) {
+            buttons[i].down = NO;
+            if (buttons[i].heldKey != -GLFW_KEY_LEFT_SHIFT) {
+                [self send:buttons[i].heldKey pressed:NO];
             }
-            direction = (int)((degree+22.5)/45.0) % 8;
         }
-        if (lastLThumbDirection == direction) {
-            return;
-        }
-
-        // Update WASD states
-        CallbackBridge_nativeSendKey(GLFW_KEY_W, 0,
-            direction >= DIRECTION_NORTH_EAST &&
-            direction <= DIRECTION_NORTH_WEST, 0);
-        CallbackBridge_nativeSendKey(GLFW_KEY_A, 0,
-            direction >= DIRECTION_NORTH_WEST &&
-            direction <= DIRECTION_SOUTH_WEST, 0);
-        CallbackBridge_nativeSendKey(GLFW_KEY_S, 0,
-            direction >= DIRECTION_SOUTH_WEST &&
-            direction <= DIRECTION_SOUTH_EAST, 0);
-        CallbackBridge_nativeSendKey(GLFW_KEY_D, 0,
-            direction == DIRECTION_SOUTH_EAST ||
-            direction == DIRECTION_EAST ||
-            direction == DIRECTION_NORTH_EAST, 0);
-
-        lastLThumbDirection = direction;
-    };
-    gamepad.rightThumbstick.valueChangedHandler = ^(GCControllerDirectionPad * _Nonnull dpad, float xValue, float yValue) {
-        if (isGrabbing) {
-            lastXValue = xValue;
-            lastYValue = yValue;
-        }
-    };
-    gamepad.leftThumbstickButton.pressedChangedHandler = ^(GCControllerButtonInput * _Nonnull button, float value, BOOL pressed) {
-        [self sendKeyEvent:GLFW_GAMEPAD_BUTTON_LEFT_THUMB pressed:pressed];
-    };
-    gamepad.rightThumbstickButton.pressedChangedHandler = ^(GCControllerButtonInput * _Nonnull button, float value, BOOL pressed) {
-        [self sendKeyEvent:GLFW_GAMEPAD_BUTTON_RIGHT_THUMB pressed:pressed];
-    };
-}
-
-/**
- * Send the new mouse position, computing the delta
- */
-+ (void)tick {
-    // There isn't a convenient way to get ns, use ms at this point
-    CGFloat frameTime = CACurrentMediaTime();
-    // GameController automatically performs deadzone calculations
-    // so we just take the raw input
-    if (lastFrameTime != 0 && (lastXValue != 0 || lastYValue != 0)) {
-        CGFloat acceleration = pow(MathUtils_dist(0, 0, lastXValue, lastYValue), MOUSE_MAX_ACCELERATION); // magnitude
-        if (acceleration > 1) acceleration = 1;
-
-        // Compute delta since last tick time
-        CGFloat deltaX = lastXValue * acceleration * 18;
-        CGFloat deltaY = -lastYValue * acceleration * 18;
-        CGFloat deltaTimeScale = (frameTime - lastFrameTime) / (1.0/60.0); // Scale of 1 = 60Hz
-        deltaX *= deltaTimeScale;
-        deltaY *= deltaTimeScale;
-
-        SurfaceViewController *vc = (id)UIWindow.mainWindow.rootViewController;
-        [vc sendTouchPoint:CGPointMake(deltaX, deltaY) withEvent:ACTION_MOVE_MOTION];
     }
-    lastFrameTime = frameTime;
+    [self setWalkW:NO a:NO s:NO d:NO];
+    haveState = NO;
 }
 
-+ (void)unregisterControllerCallbacks:(GCController *)controller {
-    GCExtendedGamepad *gamepad = controller.extendedGamepad;
-    gamepad.leftShoulder.pressedChangedHandler = nil;
-    gamepad.rightShoulder.pressedChangedHandler = nil;
-    gamepad.leftTrigger.pressedChangedHandler = nil;
-    gamepad.rightTrigger.pressedChangedHandler = nil;
-    gamepad.buttonOptions.pressedChangedHandler = nil;
-    gamepad.buttonMenu.pressedChangedHandler = nil;
-    gamepad.buttonHome.pressedChangedHandler = nil;
-    gamepad.buttonA.pressedChangedHandler = nil;
-    gamepad.buttonB.pressedChangedHandler = nil;
-    gamepad.buttonX.pressedChangedHandler = nil;
-    gamepad.buttonY.pressedChangedHandler = nil;
-    gamepad.dpad.up.pressedChangedHandler = nil;
-    gamepad.dpad.down.pressedChangedHandler = nil;
-    gamepad.dpad.left.pressedChangedHandler = nil;
-    gamepad.dpad.right.pressedChangedHandler = nil;
-    gamepad.leftThumbstick.valueChangedHandler = nil;
-    gamepad.rightThumbstick.valueChangedHandler = nil;
-    gamepad.leftThumbstickButton.pressedChangedHandler = nil;
-    gamepad.rightThumbstickButton.pressedChangedHandler = nil;
+#pragma mark - Every frame
+
++ (void)tick {
+    GCExtendedGamepad *pad = [self gamepad];
+    CFTimeInterval now = CACurrentMediaTime();
+    CFTimeInterval dt = lastTick > 0 ? MIN(0.05, now - lastTick) : 1.0 / 60;
+    lastTick = now;
+    if (!pad) {
+        if (haveState) [self releaseEverything];
+        return;
+    }
+    SurfaceViewController *vc = [self surface];
+    if (!vc) return;
+    [self initKeycodeTable];
+
+    BOOL grabbing = isGrabbing == JNI_TRUE;
+    BOOL pressed[PB_COUNT] = {
+        pad.buttonA.isPressed, pad.buttonB.isPressed, pad.buttonX.isPressed, pad.buttonY.isPressed,
+        pad.leftShoulder.isPressed, pad.rightShoulder.isPressed,
+        pad.leftTrigger.value > (buttons[PB_LT].down ? 0.2 : 0.35),
+        pad.rightTrigger.value > (buttons[PB_RT].down ? 0.2 : 0.35),
+        pad.buttonOptions.isPressed, pad.buttonMenu.isPressed,
+        pad.leftThumbstickButton.isPressed, pad.rightThumbstickButton.isPressed,
+        pad.dpad.up.isPressed, pad.dpad.right.isPressed, pad.dpad.down.isPressed, pad.dpad.left.isPressed
+    };
+
+    if (!haveState) {
+        // First frame with this controller: buttons already held do nothing until let go
+        haveState = YES;
+        wasGrabbing = grabbing;
+        for (int i = 0; i < PB_COUNT; i++) {
+            buttons[i].down = pressed[i];
+            buttons[i].heldKey = GLFW_KEY_UNKNOWN;
+        }
+        virtualMouseEnabled = YES;
+        vc.mousePointerView.hidden = grabbing;
+        return;
+    }
+
+    if (grabbing != wasGrabbing) {
+        wasGrabbing = grabbing;
+        keyboardFocus = NO;
+        scrollCarry = 0;
+        if (grabbing && keyboardShownByPad) {
+            // Back in the world (chat or a sign closed): put the keyboard away
+            [vc controllerSetKeyboardShown:NO];
+            keyboardShownByPad = NO;
+        }
+    }
+
+    // Chat was opened with the controller: bring up the keyboard to type
+    if (keyboardWanted > 0) {
+        if (!grabbing) {
+            keyboardWanted = 0;
+            if (!vc.controllerKeyboardShown) {
+                [vc controllerSetKeyboardShown:YES];
+                keyboardShownByPad = YES;
+            }
+        } else if (now > keyboardWanted) {
+            keyboardWanted = 0;
+        }
+    }
+
+    BOOL anyInput = NO;
+    for (int i = 0; i < PB_COUNT; i++) {
+        PadButton *b = &buttons[i];
+        BOOL isArrow = i >= PB_UP;
+        if (pressed[i] && !b->down) {
+            b->down = YES;
+            b->heldInGame = grabbing;
+            b->repeatAt = now + 0.4;
+            int key = [self keycodeFor:b->code inGame:grabbing];
+            if (!grabbing && key == SPECIALBTN_MOUSEPRI && i == PB_A && keyboardFocus) {
+                key = GLFW_KEY_ENTER;
+            }
+            if (!grabbing && (key == GLFW_KEY_UP || key == GLFW_KEY_DOWN || key == GLFW_KEY_LEFT || key == GLFW_KEY_RIGHT || key == GLFW_KEY_TAB)) {
+                keyboardFocus = YES;
+            }
+            if (!grabbing && i == PB_B && keyboardShownByPad && vc.controllerKeyboardShown) {
+                // B first puts the keyboard away, then closes the screen
+                [vc controllerSetKeyboardShown:NO];
+                keyboardShownByPad = NO;
+                b->heldKey = GLFW_KEY_UNKNOWN;
+                anyInput = YES;
+                continue;
+            }
+            if (grabbing && (key == GLFW_KEY_T || key == GLFW_KEY_SLASH)) {
+                keyboardWanted = now + 1.0;
+            }
+            b->heldKey = key;
+            [self send:key pressed:YES];
+            anyInput = YES;
+        } else if (pressed[i] && b->down && isArrow && !grabbing && now >= b->repeatAt) {
+            // Holding the d-pad in a menu keeps moving, like holding an arrow key
+            b->repeatAt = now + 0.08;
+            int key = b->heldKey;
+            if (key >= 0 && key != GLFW_KEY_UNKNOWN) {
+                CallbackBridge_nativeSendKey(key, 0, 2 /* GLFW_REPEAT */, 0);
+            }
+        } else if (!pressed[i] && b->down) {
+            b->down = NO;
+            [self send:b->heldKey pressed:NO];
+            b->heldKey = GLFW_KEY_UNKNOWN;
+        }
+    }
+
+    float lx = pad.leftThumbstick.xAxis.value, ly = pad.leftThumbstick.yAxis.value;
+    float rx = pad.rightThumbstick.xAxis.value, ry = pad.rightThumbstick.yAxis.value;
+    float leftMag = sqrtf(lx * lx + ly * ly), rightMag = sqrtf(rx * rx + ry * ry);
+
+    if (grabbing) {
+        // Walking: the left stick in 8 directions
+        if (leftMag > 0.3) {
+            float angle = atan2f(ly, lx);
+            int dir = ((int)lroundf(angle / (float)(M_PI / 4)) + 8) % 8; // 0 = east, 2 = north
+            [self setWalkW:(dir == 1 || dir == 2 || dir == 3)
+                         a:(dir == 3 || dir == 4 || dir == 5)
+                         s:(dir == 5 || dir == 6 || dir == 7)
+                         d:(dir == 7 || dir == 0 || dir == 1)];
+            anyInput = YES;
+        } else {
+            [self setWalkW:NO a:NO s:NO d:NO];
+        }
+
+        // Looking: the right stick, slow near the middle for aiming and faster
+        // when held all the way for a while, so turning around is quick
+        if (rightMag > 0.1) {
+            float strength = MIN(1, (rightMag - 0.1) / 0.85);
+            float curve = powf(strength, 1.8);
+            if (strength > 0.97) {
+                if (fullTurnSince == 0) fullTurnSince = now;
+                curve *= 1 + MIN(0.7, (now - fullTurnSince) * 1.4);
+            } else {
+                fullTurnSince = 0;
+            }
+            float speed = 820 * curve * getPrefFloat(@"control.controller_look_speed") / 100.0;
+            float invert = getPrefBool(@"control.controller_invert_y") ? -1 : 1;
+            CGPoint delta = CGPointMake(rx / rightMag * speed * dt, -ry / rightMag * speed * dt * invert);
+            [vc sendTouchPoint:delta withEvent:ACTION_MOVE_MOTION];
+            anyInput = YES;
+        } else {
+            fullTurnSince = 0;
+        }
+    } else {
+        [self setWalkW:NO a:NO s:NO d:NO];
+        fullTurnSince = 0;
+
+        // Menus: the left stick moves the pointer
+        if (leftMag > 0.12) {
+            float strength = MIN(1, (leftMag - 0.12) / 0.83);
+            float speed = (160 + 1150 * powf(strength, 1.7)) * getPrefFloat(@"control.controller_cursor_speed") / 100.0;
+            [vc controllerMoveCursorBy:CGPointMake(lx / leftMag * speed * dt, -ly / leftMag * speed * dt)];
+            keyboardFocus = NO;
+            anyInput = YES;
+        }
+
+        // ...and the right stick scrolls (lists, the creative inventory)
+        if (fabsf(ry) > 0.25) {
+            scrollCarry += ry * 14 * dt;
+            if (fabs(scrollCarry) >= 1 && now - lastScroll > 0.03) {
+                CGFloat steps = scrollCarry > 0 ? floor(scrollCarry) : ceil(scrollCarry);
+                CallbackBridge_nativeSendScroll(0, steps);
+                scrollCarry -= steps;
+                lastScroll = now;
+            }
+            anyInput = YES;
+        } else {
+            scrollCarry = 0;
+        }
+    }
+
+    if (anyInput) {
+        [self showHintIn:vc];
+    }
+}
+
+#pragma mark - Which button does what
+
++ (void)showHintIn:(SurfaceViewController *)vc {
+    if (hintShownAt > 0) return;
+    hintShownAt = CACurrentMediaTime();
+    NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+    NSInteger shown = [defaults integerForKey:@"crystall.gameControllerHintCount"];
+    if (shown >= 3) return;
+    [defaults setInteger:shown + 1 forKey:@"crystall.gameControllerHintCount"];
+
+    UILabel *hint = [UILabel new];
+    hint.text = localize(@"crystall.controller.game_hint", nil);
+    hint.font = [UIFont systemFontOfSize:13 weight:UIFontWeightSemibold];
+    hint.textColor = UIColor.whiteColor;
+    hint.backgroundColor = [UIColor colorWithWhite:0.08 alpha:0.85];
+    hint.textAlignment = NSTextAlignmentCenter;
+    hint.numberOfLines = 0;
+    hint.layer.cornerRadius = 14;
+    hint.layer.masksToBounds = YES;
+    hint.userInteractionEnabled = NO;
+    UIView *root = vc.rootView ?: vc.view;
+    CGFloat width = MIN(root.bounds.size.width - 40, 760);
+    CGSize size = [hint sizeThatFits:CGSizeMake(width - 28, CGFLOAT_MAX)];
+    CGFloat w = MIN(width, size.width + 32);
+    hint.frame = CGRectMake((root.bounds.size.width - w) / 2, root.safeAreaInsets.top + 12, w, size.height + 16);
+    hint.alpha = 0;
+    [root addSubview:hint];
+    [UIView animateWithDuration:0.3 animations:^{ hint.alpha = 1; } completion:^(BOOL finished) {
+        [UIView animateWithDuration:0.5 delay:7 options:0 animations:^{ hint.alpha = 0; } completion:^(BOOL done) {
+            [hint removeFromSuperview];
+        }];
+    }];
 }
 
 @end

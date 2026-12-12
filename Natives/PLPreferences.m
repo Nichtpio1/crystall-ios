@@ -30,7 +30,7 @@
         @"control": @{
             @"default_ctrl": @"default.json",
             @"control_safe_area": UIApplication.sharedApplication ? NSStringFromUIEdgeInsets(getDefaultSafeArea()) : @"",
-            @"default_gamepad_ctrl": @"default.json",
+            @"default_gamepad_ctrl": @"crystall.json",
             @"controller_type": @"xbox",
             @"hardware_hide": @YES,
             @"recording_hide": @YES,
@@ -45,6 +45,9 @@
             @"virtmouse_enable": @NO,
             @"gyroscope_enable": @NO,
             @"gyroscope_invert_x_axis": @NO,
+            @"controller_look_speed": @(100),
+            @"controller_cursor_speed": @(100),
+            @"controller_invert_y": @NO,
             @"gyroscope_sensitivity": @(100)
         }.mutableCopy,
         @"java": @{

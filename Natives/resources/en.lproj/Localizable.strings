@@ -398,3 +398,10 @@
 "crystall.background.reset" = "Back to the End scene";
 "crystall.background.failed" = "That can't be used as a background.";
 "crystall.controller.hint" = "Controller: A select · B back · X page buttons · Y more options · ◀▶ change a setting · LB/RB pages · ☰ Play · ⧉ profile · right stick scrolls";
+"preference.title.controller_look_speed" = "Controller look speed (%)";
+"preference.detail.controller_look_speed" = "How fast the right stick turns the camera in the game";
+"preference.title.controller_cursor_speed" = "Controller pointer speed (%)";
+"preference.detail.controller_cursor_speed" = "How fast the left stick moves the pointer in the game's menus";
+"preference.title.controller_invert_y" = "Invert controller look";
+"preference.detail.controller_invert_y" = "Pushing the right stick up looks down";
+"crystall.controller.game_hint" = "RT attack · LT use · A jump · Y inventory · B drop · X swap hands · LB/RB hotbar · L3 sprint · R3 sneak · ☰ pause · ⧉ chat · d-pad: camera, players, pick block, F3\nIn menus: left stick moves the pointer · A click · X right click · hold Y + A move a stack · right stick scrolls · d-pad + A use buttons · B back";
