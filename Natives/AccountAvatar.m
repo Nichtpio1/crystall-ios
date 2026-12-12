@@ -127,9 +127,69 @@ static void fetchSkin(NSString *uuid, void (^done)(NSData *skin)) {
     }] resume];
 }
 
+// Local accounts have no profile ID, but their name usually belongs to a real player:
+// ask Mojang which profile has that name, so the face shows that player's skin.
+// Found IDs are kept on disk; names without a player are only asked once per app run.
+static BOOL isPlayerName(NSString *name) {
+    if (![name isKindOfClass:NSString.class] || name.length < 3 || name.length > 16) return NO;
+    NSCharacterSet *bad = [NSCharacterSet characterSetWithCharactersInString:
+        @"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_"].invertedSet;
+    return [name rangeOfCharacterFromSet:bad].location == NSNotFound;
+}
+
+static void profileIdForName(NSString *name, void (^done)(NSString *uuid)) {
+    static NSMutableSet<NSString *> *unknown;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ unknown = [NSMutableSet new]; });
+    NSString *key = name.lowercaseString;
+    NSDictionary *saved = [NSUserDefaults.standardUserDefaults dictionaryForKey:@"crystall.playerIds"];
+    NSString *known = saved[key];
+    if ([known isKindOfClass:NSString.class] && known.length == 32) {
+        done(known);
+        return;
+    }
+    @synchronized (unknown) {
+        if ([unknown containsObject:key]) {
+            done(nil);
+            return;
+        }
+    }
+    NSURL *url = [NSURL URLWithString:[@"https://api.mojang.com/users/profiles/minecraft/" stringByAppendingString:name]];
+    [[NSURLSession.sharedSession dataTaskWithURL:url completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        NSInteger status = [response isKindOfClass:NSHTTPURLResponse.class] ? ((NSHTTPURLResponse *)response).statusCode : 0;
+        NSDictionary *json = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
+        NSString *uuid = [json isKindOfClass:NSDictionary.class] && [json[@"id"] isKindOfClass:NSString.class] ? json[@"id"] : nil;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (uuid.length == 32) {
+                NSMutableDictionary *ids = [[NSUserDefaults.standardUserDefaults dictionaryForKey:@"crystall.playerIds"] mutableCopy] ?: [NSMutableDictionary new];
+                ids[key] = uuid.lowercaseString;
+                [NSUserDefaults.standardUserDefaults setObject:ids forKey:@"crystall.playerIds"];
+                done(uuid.lowercaseString);
+            } else {
+                // No such player (or offline): do not ask again this run, unless it was a network error
+                if (!error && (status == 204 || status == 404 || status == 200)) {
+                    @synchronized (unknown) { [unknown addObject:key]; }
+                }
+                done(nil);
+            }
+        });
+    }] resume];
+}
+
 void loadAccountAvatar(NSDictionary *account, CGFloat size, void (^completion)(UIImage *image)) {
     NSString *uuid = skinProfileId(account);
     if (!uuid) {
+        NSString *name = account[@"username"];
+        if (isPlayerName(name)) {
+            profileIdForName(name, ^(NSString *found) {
+                if (found) {
+                    loadAccountAvatar(@{@"profileId": found}, size, completion);
+                } else {
+                    completion(nil);
+                }
+            });
+            return;
+        }
         completion(nil);
         return;
     }

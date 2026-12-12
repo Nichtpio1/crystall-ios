@@ -5,11 +5,13 @@
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import "CrystallControllerNav.h"
 #import "CrystallLoadingView.h"
+#import "CrystallQuickInstall.h"
 #import "authenticator/BaseAuthenticator.h"
 #import "config.h"
 #import "installer/FabricInstallViewController.h"
 #import "installer/ForgeInstallViewController.h"
 #import "installer/ModpackInstallViewController.h"
+#import "AccountAvatar.h"
 #import "FolderBrowserViewController.h"
 #import "LauncherMenuViewController.h"
 #import "LauncherNavigationController.h"
@@ -44,6 +46,7 @@ enum {
 @property(nonatomic) BOOL triedDataAccess;
 @property(nonatomic) BOOL pageReady;
 @property(nonatomic) NSArray<NSURL *> *shotURLs;
+@property(nonatomic) NSString *avatarURL, *avatarKey;
 @end
 
 @implementation LauncherNewsViewController
@@ -281,6 +284,11 @@ enum {
         if (thumb) [shotList addObject:@{@"name": shot.lastPathComponent, @"thumb": thumb}];
     }
     data[@"shots"] = shotList;
+
+    // One-tap installs (Fabric API, Sodium, Iris, ...) for this profile
+    __weak LauncherNewsViewController *weakHome = self;
+    CrystallQuickInstall.changed = ^{ [weakHome setNeedsHomeRefresh]; };
+    data[@"quick"] = [CrystallQuickInstall stateForSelectedProfile];
     data[@"shotCount"] = @(shots.count);
 
     // The signed-in account
@@ -296,11 +304,10 @@ enum {
         if ([gamertag isKindOfClass:NSString.class] && [gamertag caseInsensitiveCompare:shown] != NSOrderedSame) {
             account[@"gamertag"] = gamertag;
         }
-        // The skin's face, for Microsoft accounts (the page falls back to a plain face offline)
-        NSString *uuid = auth[@"profileId"];
-        if (!demo && [gamertag isKindOfClass:NSString.class] && [uuid isKindOfClass:NSString.class] && uuid.length) {
-            account[@"avatar"] = [NSString stringWithFormat:@"https://mc-heads.net/avatar/%@/64", uuid];
-        }
+        // The face of the player's skin (also for local accounts named like a real player);
+        // the page shows a plain face until it is loaded, or when there is none
+        [self loadAvatarFor:auth];
+        if (self.avatarURL) account[@"avatar"] = self.avatarURL;
         data[@"account"] = account;
     }
 
@@ -330,6 +337,25 @@ enum {
     data[@"build"] = version;
 #endif
     return data;
+}
+
+#pragma mark - Player face
+
+- (void)loadAvatarFor:(NSDictionary *)auth {
+    NSString *key = [NSString stringWithFormat:@"%@|%@", auth[@"username"], auth[@"profileId"]];
+    if ([key isEqualToString:self.avatarKey]) return;
+    self.avatarKey = key;
+    self.avatarURL = nil;
+    __weak LauncherNewsViewController *weakSelf = self;
+    loadAccountAvatar(auth, 64, ^(UIImage *face) {
+        LauncherNewsViewController *me = weakSelf;
+        if (!me || ![me.avatarKey isEqualToString:key]) return;
+        NSData *png = face ? UIImagePNGRepresentation(face) : nil;
+        NSString *url = png ? [@"data:image/png;base64," stringByAppendingString:[png base64EncodedStringWithOptions:0]] : nil;
+        if ((url == nil && me.avatarURL == nil) || [url isEqualToString:me.avatarURL]) return;
+        me.avatarURL = url;
+        [me setNeedsHomeRefresh];
+    });
 }
 
 #pragma mark - Screenshots
@@ -458,6 +484,11 @@ enum {
         }
     } else if ([action isEqualToString:@"background"]) {
         [self showBackgroundMenuFromRect:[self rectFromMessage:body]];
+    } else if ([action isEqualToString:@"quickInstall"]) {
+        NSString *slug = body[@"key"];
+        if ([slug isKindOfClass:NSString.class]) [CrystallQuickInstall install:slug];
+    } else if ([action isEqualToString:@"installFabric"]) {
+        [self presentNavigatedViewController:[FabricInstallViewController new]];
     } else if ([action isEqualToString:@"screenshot"]) {
         NSString *name = body[@"key"];
         if ([name isKindOfClass:NSString.class]) [self openScreenshotNamed:name];

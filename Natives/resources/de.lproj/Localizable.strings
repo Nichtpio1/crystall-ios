@@ -421,3 +421,6 @@
 "crystall.controller.game_hint" = "RT angreifen · LT benutzen · A springen · Y Inventar · B fallen lassen · X Hand tauschen · LB/RB Schnellleiste · L3 sprinten · R3 schleichen · ☰ Pause · ⧉ Chat mit Controller-Tastatur · Steuerkreuz: Kamera, Spieler, Block wählen, F3\nIn Menüs: linker Stick bewegt den Zeiger · A klicken · X Rechtsklick · Y halten + A Stapel verschieben · rechter Stick scrollt · Steuerkreuz + A Knöpfe · B zurück · ⧉ Tastatur";
 "crystall.mic.denied.title" = "Mikrofon nicht erlaubt";
 "crystall.mic.denied.message" = "Deine Voice-Chat-Mod kann dich nicht hören. Erlaube das Mikrofon in der Einstellungen-App des iPads bei der App, in der Crystall läuft (LiveContainer oder Crystall), und starte das Spiel neu.";
+"crystall.quick.none_for" = "Noch keine Version für Minecraft %@";
+"crystall.quick.bad_file" = "Modrinth bot eine unerwartete Datei an";
+"crystall.quick.checksum" = "Der Download war beschädigt, versuch es nochmal";

@@ -129,6 +129,63 @@
   .avatar { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 7px; image-rendering: pixelated; background: var(--fill); }
   .stat.acct .sl { padding-right: 34px; }
 
+  /* ---------- quick install ---------- */
+  .quick { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .pack { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; color: #fff; position: relative; overflow: hidden;
+    background: linear-gradient(120deg, #6d34b0, #9b54e0 55%, #c26be8); box-shadow: 0 8px 22px rgba(120, 60, 200, .3); }
+  .pack::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .22) 50%, transparent 70%); transform: translateX(-100%); }
+  .pack .pk-icon { width: 40px; height: 40px; border-radius: 12px; background: rgba(255, 255, 255, .18); display: flex; align-items: center; justify-content: center; flex: none; }
+  .pack .pk-icon svg { width: 22px; height: 22px; }
+  .pack .pk-text { flex: 1; min-width: 0; }
+  .pack b { display: block; font-size: 16px; }
+  .pack small { display: block; font-size: 13px; opacity: .85; margin-top: 1px; }
+  .pack .pk-state { font-size: 14px; font-weight: 700; padding: 7px 14px; border-radius: 16px; background: rgba(255, 255, 255, .2); flex: none; }
+  .pack.installed { background: linear-gradient(120deg, #1f7a43, #2fae5d); box-shadow: none; }
+  .pack.unsupported { display: none; }
+  .qgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .qmod { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: var(--fill); position: relative; overflow: hidden; min-width: 0; }
+  .qmod img, .qmod .qph { width: 36px; height: 36px; border-radius: 9px; flex: none; background: rgba(255, 255, 255, .1); object-fit: cover; }
+  .qmod .qt { min-width: 0; flex: 1; }
+  .qmod b { display: block; font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .qmod small { display: block; font-size: 12px; color: var(--accent); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .qmod.installed small { color: var(--green); }
+  .qmod.error small { color: var(--orange); }
+  .qmod.unsupported { opacity: .45; }
+  .qmod.unsupported small { color: var(--label2); font-weight: 500; }
+  .qbar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; overflow: hidden; display: none; }
+  .qbar i { display: block; height: 100%; width: 40%; background: var(--accent-fill); border-radius: 2px; }
+  .qmod.installing .qbar, .pack.installing .qbar { display: block; }
+  .pack .qbar i { background: #fff; }
+  @media (max-width: 640px) { .qgrid { grid-template-columns: 1fr 1fr; } }
+  .qnote { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--label2); padding: 2px 4px; }
+  .qnote[hidden] { display: none; }
+  .qnote span { flex: 1; }
+  .qnote button { color: #fff; background: var(--accent-fill); font-weight: 600; padding: 8px 14px; border-radius: 16px; flex: none; }
+
+  /* ---------- motion ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    main > * { animation: rise .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i, 0) * 55ms); }
+    @keyframes rise { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
+    .ptile, .stat, .sc, .qmod, .shot, .pack, .btn, .row.tap, .more { transition: transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .25s ease, opacity .2s ease, background .3s ease; }
+    .ptile:active, .stat:active, .sc:active, .qmod:active, .pack:active, .btn:active { transform: scale(.95); opacity: .85; }
+    .btn.play { animation: glow 3s ease-in-out infinite; }
+    @keyframes glow { 0%, 100% { box-shadow: 0 6px 16px rgba(139, 70, 200, .35); } 50% { box-shadow: 0 6px 30px rgba(180, 110, 250, .7); } }
+    .btn.play svg { animation: nudge 3s ease-in-out infinite; }
+    @keyframes nudge { 0%, 80%, 100% { transform: none; } 88% { transform: translateX(2px); } }
+    .pack:not(.installed)::before { animation: shine 3.6s ease-in-out infinite 1s; }
+    @keyframes shine { 0% { transform: translateX(-100%); } 45%, 100% { transform: translateX(100%); } }
+    .qbar i { animation: slide 1.1s ease-in-out infinite; }
+    @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+    .pop { animation: pop .45s cubic-bezier(.3, 1.6, .5, 1); }
+    @keyframes pop { 0% { transform: scale(.6); opacity: .3; } 100% { transform: none; opacity: 1; } }
+    .ptile.on::after { animation: pop .45s cubic-bezier(.3, 1.6, .5, 1); }
+    .avatar { transition: transform .3s ease; }
+    .stat.acct:hover .avatar, .stat.acct.focus .avatar { transform: rotate(-8deg) scale(1.12); }
+    .shot img { transition: transform .5s ease; }
+    .shot:hover img, .shot.focus img { transform: scale(1.06); }
+    .bar i { transition: width .9s cubic-bezier(.2, .8, .2, 1); }
+  }
+
   /* ---------- lists and shortcuts ---------- */
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
   .row { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 10px 16px; position: relative; width: 100%; }
@@ -261,6 +318,20 @@
     </section>
   </div>
 
+  <section id="quickSec" hidden>
+    <div class="head"><h2 data-t="quickInstall"></h2><span class="sub" id="quickSub"></span></div>
+    <div class="card quick">
+      <button class="pack" id="qPack" data-action="quickInstall" data-key="pack">
+        <span class="pk-icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2 5 13.5h6L10 22l9-12h-6.2z"/></svg></span>
+        <span class="pk-text"><b data-t="packTitle"></b><small id="qPackSub"></small></span>
+        <span class="pk-state" id="qPackState"></span>
+        <span class="qbar"><i></i></span>
+      </button>
+      <div class="qgrid" id="qGrid"></div>
+      <div class="qnote" id="qNote" hidden><span data-t="needsLoader"></span><button data-action="installFabric" data-t="getFabric"></button></div>
+    </div>
+  </section>
+
   <section id="shotsSec" hidden>
     <div class="head"><h2 data-t="screenshots"></h2><span class="sub" id="shotsSub"></span><button class="more" data-action="screenshots" data-t="seeAll"></button></div>
     <div class="strip shots" id="shots"></div>
@@ -304,6 +375,9 @@
       signIn: "Sign in", accMicrosoft: "Microsoft account", accLocal: "Local account", accDemo: "Demo account",
       profileCount: "{n} profiles", profileOne: "1 profile", playedAgo: "played {x}",
       padSelect: "Select", padPages: "Pages", newTile: "New profile",
+      quickInstall: "Quick install", packTitle: "Performance pack", packSub: "Sodium, Lithium, Iris and Fabric API in one tap", packSubNoApi: "Sodium, Lithium and Iris in one tap",
+      stInstalled: "Installed", stInstalling: "Installing…", stInstallAll: "Install all", stInstall: "Install", stUnsupported: "Not for {l}", stNeedsLoader: "Needs a mod loader", stRetry: "Failed – try again",
+      needsLoader: "These mods need a mod loader. Get Fabric to use them.", getFabric: "Install Fabric", vanillaShort: "Vanilla",
       playTime: "Play time", screenshots: "Screenshots", shotsTotal: "{n} in total", hoursMin: "{h} h {m} min", minutes: "{m} min",
       tips: [
         "Minecraft needs JIT to run at a usable speed. If the game is very slow, check that JIT is really on.",
@@ -345,6 +419,9 @@
       signIn: "Anmelden", accMicrosoft: "Microsoft-Konto", accLocal: "Lokales Konto", accDemo: "Demo-Konto",
       profileCount: "{n} Profile", profileOne: "1 Profil", playedAgo: "gespielt {x}",
       padSelect: "Auswählen", padPages: "Seiten", newTile: "Neues Profil",
+      quickInstall: "Schnell installieren", packTitle: "Leistungspaket", packSub: "Sodium, Lithium, Iris und Fabric API mit einem Tipp", packSubNoApi: "Sodium, Lithium und Iris mit einem Tipp",
+      stInstalled: "Installiert", stInstalling: "Wird installiert…", stInstallAll: "Alle installieren", stInstall: "Installieren", stUnsupported: "Nicht für {l}", stNeedsLoader: "Braucht einen Mod-Loader", stRetry: "Fehler – nochmal",
+      needsLoader: "Diese Mods brauchen einen Mod-Loader. Hol dir Fabric, um sie zu nutzen.", getFabric: "Fabric installieren", vanillaShort: "Vanilla",
       playTime: "Spielzeit", screenshots: "Screenshots", shotsTotal: "{n} insgesamt", hoursMin: "{h} Std. {m} Min.", minutes: "{m} Min.",
       tips: [
         "Minecraft braucht JIT, um flüssig zu laufen. Wenn das Spiel sehr langsam ist, prüfe, ob JIT wirklich an ist.",
@@ -499,6 +576,69 @@
     var m = Math.floor(seconds / 60), h = Math.floor(m / 60);
     return h ? fill(t("hoursMin"), { h: h, m: m % 60 }) : fill(t("minutes"), { m: Math.max(1, m) });
   }
+  var loaderNames = { fabric: "Fabric", quilt: "Quilt", forge: "Forge", neoforge: "NeoForge" };
+  var quickSeen = {};
+  function renderQuick(q) {
+    var sec = $("quickSec");
+    sec.hidden = !q || !Array.isArray(q.mods);
+    if (sec.hidden) return;
+    var hasLoader = !!q.loader;
+    text("quickSub", hasLoader ? loaderNames[q.loader] + (q.mc ? " · " + q.mc : "") : t("vanillaShort"));
+    $("qNote").hidden = hasLoader;
+
+    var pack = $("qPack"), packState = q.pack || "unsupported";
+    pack.className = "pack " + packState;
+    if (packState === "available") pack.setAttribute("data-action", "quickInstall"); else pack.removeAttribute("data-action");
+    text("qPackSub", t(q.loader === "fabric" || q.loader === "quilt" ? "packSub" : "packSubNoApi"));
+    text("qPackState", t(packState === "installed" ? "stInstalled" : packState === "installing" ? "stInstalling" : "stInstallAll"));
+    if (packState === "installed" && quickSeen.pack === "installing") pop($("qPackState"));
+    quickSeen.pack = packState;
+
+    var grid = $("qGrid");
+    grid.textContent = "";
+    q.mods.forEach(function (m) {
+      var b = document.createElement("button");
+      b.className = "qmod " + m.state;
+      if (m.state === "available" || m.state === "error") {
+        b.setAttribute("data-action", "quickInstall");
+        b.setAttribute("data-key", m.slug);
+      }
+      var icon;
+      if (m.icon) { icon = document.createElement("img"); icon.src = m.icon; icon.alt = ""; }
+      else { icon = document.createElement("span"); icon.className = "qph"; }
+      var tx = document.createElement("span"); tx.className = "qt";
+      var name = document.createElement("b"); name.textContent = m.name;
+      var st = document.createElement("small");
+      st.textContent = m.state === "installed" ? "✓ " + t("stInstalled")
+        : m.state === "installing" ? t("stInstalling")
+        : m.state === "unsupported" ? (hasLoader ? fill(t("stUnsupported"), { l: loaderNames[q.loader] }) : t("stNeedsLoader"))
+        : m.state === "error" ? t("stRetry") : t("stInstall");
+      if (m.state === "error" && m.error) b.title = m.error;
+      tx.appendChild(name); tx.appendChild(st);
+      var bar = document.createElement("span"); bar.className = "qbar"; bar.appendChild(document.createElement("i"));
+      b.appendChild(icon); b.appendChild(tx); b.appendChild(bar);
+      grid.appendChild(b);
+      if (m.state === "installed" && quickSeen[m.slug] === "installing") pop(st);
+      quickSeen[m.slug] = m.state;
+    });
+  }
+  function pop(el) {
+    el.classList.remove("pop");
+    void el.offsetWidth;
+    el.classList.add("pop");
+  }
+  // Numbers count up to their new value
+  function countTo(id, value) {
+    var el = $(id), from = parseInt(el.getAttribute("data-n") || "0", 10);
+    el.setAttribute("data-n", value);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || from === value) { el.textContent = value; return; }
+    var start = performance.now(), dur = 700;
+    (function frame(now) {
+      var k = Math.min(1, (now - start) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(from + (value - from) * e);
+      if (k < 1) requestAnimationFrame(frame);
+    })(start);
+  }
   function renderShots(list, count) {
     var sec = $("shotsSec"), strip = $("shots");
     list = Array.isArray(list) ? list : [];
@@ -598,6 +738,7 @@
     $("vLast").textContent = lastPlayedText(p.lastPlayed);
     $("vTime").textContent = playTimeText(p.playTime);
     renderShots(data.shots, data.shotCount);
+    renderQuick(data.quick);
 
     if (data.memory) {
       text("sMem", mb(data.memory.allocated));
@@ -609,13 +750,14 @@
     $("sJitDot").className = "dot" + (data.jit ? " ok" : "");
 
     if (!v.loader && p.version) { text("sMods", "–"); text("sModsSub", t("modsVanilla")); }
-    else if (typeof data.mods === "number") { text("sMods", data.mods); text("sModsSub", data.mods ? t("modsIn") : t("modsNone")); }
+    else if (typeof data.mods === "number") { countTo("sMods", data.mods); text("sModsSub", data.mods ? t("modsIn") : t("modsNone")); }
 
     var a = data.account;
     if (a && a.name) {
       text("sAcct", a.name);
       text("sAcctSub", a.kind === "microsoft" ? (a.gamertag || t("accMicrosoft")) : a.kind === "demo" ? t("accDemo") : t("accLocal"));
-      $("sAvatar").src = a.avatar || defaultAvatar;
+      var face = a.avatar || defaultAvatar;
+      if ($("sAvatar").getAttribute("src") !== face) { $("sAvatar").src = face; if (a.avatar) pop($("sAvatar")); }
     } else {
       text("sAcct", t("signIn")); text("sAcctSub", ""); $("sAvatar").src = defaultAvatar;
     }
@@ -900,6 +1042,7 @@
   $("sAvatar").src = defaultAvatar;
   // The skin face comes from the internet; offline the plain face stays
   $("sAvatar").addEventListener("error", function () { if (this.src !== defaultAvatar) this.src = defaultAvatar; });
+  Array.prototype.forEach.call(document.querySelectorAll("main > *"), function (el, i) { el.style.setProperty("--i", i); });
   applyText();
   runCrystal();
   paintScene();
@@ -928,6 +1071,10 @@
       counts: { versions: 4, profiles: 3 }, build: "1.0 · 271802d",
       crystal: params.get("crystal") || "pink",
       shots: demoShots(), shotCount: 14,
+      quick: { loader: "fabric", mc: "1.21.11", pack: params.get("pack") || "available", mods: [
+        { slug: "fabric-api", name: "Fabric API", state: "installed" }, { slug: "sodium", name: "Sodium", state: "installing" },
+        { slug: "iris", name: "Iris Shaders", state: "available" }, { slug: "lithium", name: "Lithium", state: "error", error: "HTTP 500" },
+        { slug: "modmenu", name: "Mod Menu", state: "available" }, { slug: "simple-voice-chat", name: "Simple Voice Chat", state: "available" } ] },
       background: params.get("bg") ? { kind: params.get("bgkind") || "image", url: params.get("bg") } : null
     });
   }
