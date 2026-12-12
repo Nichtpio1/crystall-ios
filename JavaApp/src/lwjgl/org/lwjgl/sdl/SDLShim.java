@@ -63,6 +63,16 @@ final class SDLShim {
     static final Object LOCK = new Object();
     static final long START_NANOS = System.nanoTime();
 
+    /** LWJGL hands strings over as NUL-terminated UTF-8 buffers too; null stays null. */
+    static String text(ByteBuffer buffer) {
+        if (buffer == null) return null;
+        int start = buffer.position(), end = start;
+        while (end < buffer.limit() && buffer.get(end) != 0) end++;
+        byte[] bytes = new byte[end - start];
+        for (int i = 0; i < bytes.length; i++) bytes[i] = buffer.get(start + i);
+        return new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+    }
+
     static String error = "";
     /**
      * The one real GLFW window. On iOS it is the EGL surface of the game view, and only one

@@ -1,5 +1,7 @@
 package org.lwjgl.sdl;
 
+import java.nio.ByteBuffer;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -20,5 +22,15 @@ public final class SDLHints {
         synchronized (HINTS) {
             return name == null ? null : HINTS.get(name.toString());
         }
+    }
+
+    // The same functions taking NUL-terminated UTF-8 buffers, as LWJGL also offers them
+
+    public static boolean SDL_SetHint(ByteBuffer name, ByteBuffer value) {
+        return SDL_SetHint(SDLShim.text(name), SDLShim.text(value));
+    }
+
+    public static String SDL_GetHint(ByteBuffer name) {
+        return SDL_GetHint(SDLShim.text(name));
     }
 }

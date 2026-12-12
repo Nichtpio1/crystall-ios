@@ -1,5 +1,7 @@
 package org.lwjgl.sdl;
 
+import java.nio.ByteBuffer;
+
 import java.nio.IntBuffer;
 
 import org.lwjgl.PointerBuffer;
@@ -331,5 +333,27 @@ public final class SDLVideo {
         if (SDLShim.glfwWindow == 0L) return SDLShim.fail("No window");
         GLFW.glfwSwapBuffers(SDLShim.glfwWindow);
         return true;
+    }
+
+    // The same functions taking NUL-terminated UTF-8 buffers, as LWJGL also offers them
+
+    public static long SDL_CreateWindow(ByteBuffer title, int w, int h, long flags) {
+        return SDL_CreateWindow(SDLShim.text(title), w, h, flags);
+    }
+
+    public static boolean SDL_SetWindowTitle(long window, ByteBuffer title) {
+        return SDL_SetWindowTitle(window, SDLShim.text(title));
+    }
+
+    public static boolean SDL_GL_LoadLibrary(ByteBuffer path) {
+        return SDL_GL_LoadLibrary(SDLShim.text(path));
+    }
+
+    public static long SDL_GL_GetProcAddress(ByteBuffer proc) {
+        return SDL_GL_GetProcAddress(SDLShim.text(proc));
+    }
+
+    public static boolean SDL_GL_ExtensionSupported(ByteBuffer extension) {
+        return SDL_GL_ExtensionSupported(SDLShim.text(extension));
     }
 }

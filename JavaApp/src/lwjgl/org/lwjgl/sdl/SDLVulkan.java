@@ -1,5 +1,7 @@
 package org.lwjgl.sdl;
 
+import java.nio.ByteBuffer;
+
 import java.nio.LongBuffer;
 
 import org.lwjgl.PointerBuffer;
@@ -35,5 +37,11 @@ public final class SDLVulkan {
 
     public static boolean SDL_Vulkan_GetPresentationSupport(VkInstance instance, VkPhysicalDevice physicalDevice, int queueFamilyIndex) {
         return false;
+    }
+
+    // The same functions taking NUL-terminated UTF-8 buffers, as LWJGL also offers them
+
+    public static boolean SDL_Vulkan_LoadLibrary(ByteBuffer path) {
+        return SDL_Vulkan_LoadLibrary(SDLShim.text(path));
     }
 }
