@@ -317,7 +317,7 @@
 "preference.title.performance_hud" = "Leistungsanzeige einblenden";
 "preference.detail.performance_hud" = "Zeigt, wenn verfügbar, die Leistungsüberwachung als Overlay an.";
 "preference.title.allow_microphone" = "Mikrofon erlauben";
-"preference.detail.allow_microphone" = "Nur aktivieren, wenn du eine Voice-Chat-Mod nutzt. Der Stummschalter wird dann ignoriert und die Audioqualität anderer Apps beeinträchtigt.";
+"preference.detail.allow_microphone" = "Für Voice-Chat-Mods. Schaltet sich von selbst ein, wenn Simple Voice Chat oder Plasmo Voice installiert ist. Der Stummschalter wird ignoriert, solange das Mikrofon an ist.";
 "preference.title.recording_hide" = "Steuerung bei Bildschirmaufnahmen ausblenden";
 "preference.detail.recording_hide" = "Blendet die Steuerung in Screenshots und Bildschirmaufnahmen aus, auf dem Bildschirm bleibt sie sichtbar.";
 "preference.title.disable_haptics" = "Haptik der Bildschirmsteuerung aus";
@@ -419,3 +419,5 @@
 "crystall.controller.battery_low" = "Controller-Akku fast leer: %d%%";
 "crystall.controller.hint" = "Controller: A auswählen · B zurück · X Knöpfe der Seite · Y weitere Optionen · ◀▶ Einstellung ändern · LB/RB Seiten · ☰ Spielen · ⧉ Profil · rechter Stick scrollt · Textfelder öffnen eine Controller-Tastatur";
 "crystall.controller.game_hint" = "RT angreifen · LT benutzen · A springen · Y Inventar · B fallen lassen · X Hand tauschen · LB/RB Schnellleiste · L3 sprinten · R3 schleichen · ☰ Pause · ⧉ Chat mit Controller-Tastatur · Steuerkreuz: Kamera, Spieler, Block wählen, F3\nIn Menüs: linker Stick bewegt den Zeiger · A klicken · X Rechtsklick · Y halten + A Stapel verschieben · rechter Stick scrollt · Steuerkreuz + A Knöpfe · B zurück · ⧉ Tastatur";
+"crystall.mic.denied.title" = "Mikrofon nicht erlaubt";
+"crystall.mic.denied.message" = "Deine Voice-Chat-Mod kann dich nicht hören. Erlaube das Mikrofon in der Einstellungen-App des iPads bei der App, in der Crystall läuft (LiveContainer oder Crystall), und starte das Spiel neu.";

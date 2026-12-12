@@ -698,7 +698,7 @@ static CrystallControllerNav *sharedNav;
         return;
     }
     if (button > CNY) return;
-    NSString *script = [NSString stringWithFormat:@"(function(b){var p=(window.Crystall&&window.Crystall.pad)||(window.CrystallBrowse&&window.CrystallBrowse.pad);var r=p?p(b):false;return typeof r==="string"?r:!!r;})('%@')", CNNames[button]];
+    NSString *script = [NSString stringWithFormat:@"(function(b){var p=(window.Crystall&&window.Crystall.pad)||(window.CrystallBrowse&&window.CrystallBrowse.pad);var r=p?p(b):false;return typeof r==='string'?r:!!r;})('%@')", CNNames[button]];
     __weak CrystallControllerNav *weakSelf = self;
     __weak UIViewController *weakScreen = screen, *weakTop = top;
     __weak WKWebView *weakWeb = web;

@@ -62,6 +62,30 @@ static GameSurfaceView* pojavWindow;
 
 @end
 
+// Voice chat mods (Simple Voice Chat, Plasmo Voice) record through OpenAL or Java Sound.
+// Both only get sound when iOS records, so the microphone is used by itself when one is installed.
+static BOOL CrystallVoiceModInstalled(void) {
+    NSString *gameDir = [NSString stringWithFormat:@"%s/instances/%@/%@",
+        getenv("AME_HOME"), getPrefObject(@"general.game_directory"),
+        [PLProfiles resolveKeyForCurrentProfile:@"gameDir"]].stringByStandardizingPath;
+    NSArray *files = [NSFileManager.defaultManager contentsOfDirectoryAtPath:[gameDir stringByAppendingPathComponent:@"mods"] error:nil];
+    for (NSString *file in files) {
+        NSString *name = file.lowercaseString;
+        if (![name hasSuffix:@".jar"]) continue;
+        if ([name containsString:@"voicechat"] || [name containsString:@"voice-chat"] ||
+            [name containsString:@"plasmovoice"] || [name containsString:@"plasmo-voice"] || [name containsString:@"plasmo_voice"]) {
+            return YES;
+        }
+    }
+    return NO;
+}
+
+BOOL CrystallMicrophoneWanted(void) {
+    static int voiceMod = -1;
+    if (voiceMod < 0) voiceMod = CrystallVoiceModInstalled();
+    return getPrefBool(@"video.allow_microphone") || voiceMod == 1;
+}
+
 @implementation SurfaceViewController
 
 - (instancetype)initWithMetadata:(NSDictionary *)metadata {
@@ -297,7 +321,8 @@ static GameSurfaceView* pojavWindow;
     NSError *sessionError = nil;
     AVAudioSessionCategory category;
     AVAudioSessionCategoryOptions options = 0;
-    if(getPrefBool(@"video.allow_microphone")) {
+    BOOL microphone = CrystallMicrophoneWanted();
+    if (microphone) {
         category = AVAudioSessionCategoryPlayAndRecord;
         options |= AVAudioSessionCategoryOptionAllowAirPlay | AVAudioSessionCategoryOptionAllowBluetoothA2DP | AVAudioSessionCategoryOptionDefaultToSpeaker;
     } else if(getPrefBool(@"video.silence_with_switch")) {
@@ -311,6 +336,19 @@ static GameSurfaceView* pojavWindow;
     AVAudioSession *session = AVAudioSession.sharedInstance;
     [session setCategory:category withOptions:options error:&sessionError];
     [session setActive:YES error:&sessionError];
+    if (microphone) {
+        // Voice chat sends 48 kHz in 20 ms packets
+        [session setPreferredSampleRate:48000 error:nil];
+        [session setPreferredIOBufferDuration:0.02 error:nil];
+        // Ask now, while the game loads, rather than when a mod first opens the microphone
+        [session requestRecordPermission:^(BOOL granted) {
+            NSLog(@"[Audio] Microphone %@ (voice chat mod or setting)", granted ? @"allowed" : @"denied");
+            if (granted) return;
+            dispatch_async(dispatch_get_main_queue(), ^{
+                showDialog(localize(@"crystall.mic.denied.title", nil), localize(@"crystall.mic.denied.message", nil));
+            });
+        }];
+    }
 }
 
 - (void)updateJetsamControl {

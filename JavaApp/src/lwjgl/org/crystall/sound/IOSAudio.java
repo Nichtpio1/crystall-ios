@@ -52,4 +52,23 @@ public final class IOSAudio {
     static native void nSetVolume(long handle, float volume);
 
     static native void nClose(long handle);
+
+    // The microphone (input Audio Queue)
+
+    /** @return a handle, or 0 if iOS could not open the microphone */
+    static native long nMicOpen(float sampleRate, int channels, int bufferBytes);
+
+    static native boolean nMicStart(long handle);
+
+    static native void nMicStop(long handle);
+
+    static native int nMicRead(long handle, byte[] data, int off, int len);
+
+    static native int nMicAvailable(long handle);
+
+    static native void nMicFlush(long handle);
+
+    static native long nMicFramePosition(long handle);
+
+    static native void nMicClose(long handle);
 }

@@ -319,3 +319,219 @@ JNIEXPORT void JNICALL Java_org_crystall_sound_IOSAudio_nClose(JNIEnv *env, jcla
     // The small struct itself is kept: another Java thread may still be on
     // its way in with this handle, and it will just see `closed`.
 }
+
+// ---------------------------------------------------------------------------
+// Java Sound input (TargetDataLine) for iOS: the microphone through an input
+// Audio Queue. Voice chat mods that record through Java Sound read from here
+// (Simple Voice Chat's "Java microphone implementation", for example).
+// The queue's thread writes into a ring; Java reads from it. When Java is too
+// slow the oldest sound is dropped, so the voice never lags behind.
+
+#define CM_QUEUE_BUFFERS 3
+
+typedef struct {
+    pthread_mutex_t lock;
+    pthread_cond_t cond;
+    AudioQueueRef queue;
+    uint8_t *ring;
+    int64_t capacity;
+    int64_t readPos;
+    int64_t writePos;
+    int frameBytes;
+    int64_t framesRead;
+    int running;
+    int closed;
+} CrystallMicLine;
+
+static CrystallMicLine *cm_line(jlong handle) {
+    return (CrystallMicLine *)(intptr_t)handle;
+}
+
+static void cm_callback(void *userData, AudioQueueRef queue, AudioQueueBufferRef buffer,
+                        const AudioTimeStamp *start, UInt32 packets, const AudioStreamPacketDescription *desc) {
+    CrystallMicLine *line = (CrystallMicLine *)userData;
+    pthread_mutex_lock(&line->lock);
+    if (line->closed) {
+        pthread_mutex_unlock(&line->lock);
+        return;
+    }
+    int64_t len = buffer->mAudioDataByteSize;
+    len -= len % line->frameBytes;
+    const uint8_t *src = (const uint8_t *)buffer->mAudioData;
+    if (len > line->capacity) {
+        src += len - line->capacity;
+        len = line->capacity;
+    }
+    for (int64_t done = 0; done < len;) {
+        int64_t at = line->writePos % line->capacity;
+        int64_t chunk = MIN(len - done, line->capacity - at);
+        memcpy(line->ring + at, src + done, (size_t)chunk);
+        line->writePos += chunk;
+        done += chunk;
+    }
+    if (line->writePos - line->readPos > line->capacity) {
+        line->readPos = line->writePos - line->capacity;
+    }
+    pthread_cond_broadcast(&line->cond);
+    pthread_mutex_unlock(&line->lock);
+    AudioQueueEnqueueBuffer(queue, buffer, 0, NULL);
+}
+
+JNIEXPORT jlong JNICALL Java_org_crystall_sound_IOSAudio_nMicOpen(JNIEnv *env, jclass clazz, jfloat sampleRate, jint channels, jint bufferBytes) {
+    if (sampleRate <= 0 || channels < 1 || channels > 2) {
+        return 0;
+    }
+    CrystallMicLine *line = calloc(1, sizeof(CrystallMicLine));
+    if (!line) return 0;
+    line->frameBytes = 2 * channels;
+    int64_t capacity = bufferBytes > 0 ? bufferBytes : (int64_t)(sampleRate / 2) * line->frameBytes;
+    if (capacity < 2048 * line->frameBytes) capacity = 2048 * line->frameBytes;
+    capacity -= capacity % line->frameBytes;
+    line->capacity = capacity;
+    line->ring = malloc((size_t)capacity);
+    if (!line->ring) {
+        free(line);
+        return 0;
+    }
+    pthread_mutex_init(&line->lock, NULL);
+    pthread_cond_init(&line->cond, NULL);
+
+    AudioStreamBasicDescription format;
+    memset(&format, 0, sizeof(format));
+    format.mSampleRate = sampleRate;
+    format.mFormatID = kAudioFormatLinearPCM;
+    format.mFormatFlags = kLinearPCMFormatFlagIsSignedInteger | kLinearPCMFormatFlagIsPacked;
+    format.mBytesPerPacket = line->frameBytes;
+    format.mFramesPerPacket = 1;
+    format.mBytesPerFrame = line->frameBytes;
+    format.mChannelsPerFrame = channels;
+    format.mBitsPerChannel = 16;
+
+    OSStatus err = AudioQueueNewInput(&format, cm_callback, line, NULL, NULL, 0, &line->queue);
+    if (err != noErr) {
+        NSLog(@"[Audio] AudioQueueNewInput failed: %d (%.0f Hz, %d channels). Is the microphone allowed?", (int)err, sampleRate, (int)channels);
+        free(line->ring);
+        free(line);
+        return 0;
+    }
+    UInt32 bufferFrames = (UInt32)(sampleRate / 50);   // 20 ms
+    if (bufferFrames < 256) bufferFrames = 256;
+    for (int i = 0; i < CM_QUEUE_BUFFERS; i++) {
+        AudioQueueBufferRef buffer = NULL;
+        err = AudioQueueAllocateBuffer(line->queue, bufferFrames * line->frameBytes, &buffer);
+        if (err != noErr || !buffer) {
+            NSLog(@"[Audio] AudioQueueAllocateBuffer (input) failed: %d", (int)err);
+            AudioQueueDispose(line->queue, true);
+            free(line->ring);
+            free(line);
+            return 0;
+        }
+        AudioQueueEnqueueBuffer(line->queue, buffer, 0, NULL);
+    }
+    return (jlong)(intptr_t)line;
+}
+
+JNIEXPORT jboolean JNICALL Java_org_crystall_sound_IOSAudio_nMicStart(JNIEnv *env, jclass clazz, jlong handle) {
+    CrystallMicLine *line = cm_line(handle);
+    pthread_mutex_lock(&line->lock);
+    line->running = 1;
+    pthread_mutex_unlock(&line->lock);
+    OSStatus err = AudioQueueStart(line->queue, NULL);
+    if (err != noErr) {
+        NSLog(@"[Audio] Microphone could not start: %d", (int)err);
+        return JNI_FALSE;
+    }
+    return JNI_TRUE;
+}
+
+JNIEXPORT void JNICALL Java_org_crystall_sound_IOSAudio_nMicStop(JNIEnv *env, jclass clazz, jlong handle) {
+    CrystallMicLine *line = cm_line(handle);
+    // Pause keeps the buffers queued, so start works again
+    AudioQueuePause(line->queue);
+    pthread_mutex_lock(&line->lock);
+    line->running = 0;
+    pthread_cond_broadcast(&line->cond);
+    pthread_mutex_unlock(&line->lock);
+}
+
+static void cm_wait(CrystallMicLine *line, int ms) {
+    struct timeval now;
+    gettimeofday(&now, NULL);
+    struct timespec until;
+    long nsec = now.tv_usec * 1000L + (long)ms * 1000000L;
+    until.tv_sec = now.tv_sec + nsec / 1000000000L;
+    until.tv_nsec = nsec % 1000000000L;
+    pthread_cond_timedwait(&line->cond, &line->lock, &until);
+}
+
+// Blocks until len bytes came in, like Java Sound, while the line runs.
+// A stopped line returns what it has.
+JNIEXPORT jint JNICALL Java_org_crystall_sound_IOSAudio_nMicRead(JNIEnv *env, jclass clazz, jlong handle, jbyteArray data, jint off, jint len) {
+    CrystallMicLine *line = cm_line(handle);
+    len -= len % line->frameBytes;
+    if (len <= 0) return 0;
+    uint8_t *tmp = malloc((size_t)len);
+    if (!tmp) return 0;
+    int got = 0;
+    pthread_mutex_lock(&line->lock);
+    while (got < len && !line->closed) {
+        int64_t available = line->writePos - line->readPos;
+        if (available <= 0) {
+            if (!line->running) break;
+            cm_wait(line, 50);
+            continue;
+        }
+        int64_t at = line->readPos % line->capacity;
+        int64_t chunk = MIN(MIN(available, (int64_t)(len - got)), line->capacity - at);
+        memcpy(tmp + got, line->ring + at, (size_t)chunk);
+        line->readPos += chunk;
+        got += (int)chunk;
+    }
+    line->framesRead += got / line->frameBytes;
+    pthread_mutex_unlock(&line->lock);
+    if (got > 0) {
+        (*env)->SetByteArrayRegion(env, data, off, got, (const jbyte *)tmp);
+    }
+    free(tmp);
+    return got;
+}
+
+JNIEXPORT jint JNICALL Java_org_crystall_sound_IOSAudio_nMicAvailable(JNIEnv *env, jclass clazz, jlong handle) {
+    CrystallMicLine *line = cm_line(handle);
+    pthread_mutex_lock(&line->lock);
+    int64_t available = line->writePos - line->readPos;
+    pthread_mutex_unlock(&line->lock);
+    return (jint)MIN(available, (int64_t)INT32_MAX);
+}
+
+JNIEXPORT void JNICALL Java_org_crystall_sound_IOSAudio_nMicFlush(JNIEnv *env, jclass clazz, jlong handle) {
+    CrystallMicLine *line = cm_line(handle);
+    pthread_mutex_lock(&line->lock);
+    line->readPos = line->writePos;
+    pthread_cond_broadcast(&line->cond);
+    pthread_mutex_unlock(&line->lock);
+}
+
+JNIEXPORT jlong JNICALL Java_org_crystall_sound_IOSAudio_nMicFramePosition(JNIEnv *env, jclass clazz, jlong handle) {
+    CrystallMicLine *line = cm_line(handle);
+    pthread_mutex_lock(&line->lock);
+    jlong frames = line->framesRead;
+    pthread_mutex_unlock(&line->lock);
+    return frames;
+}
+
+JNIEXPORT void JNICALL Java_org_crystall_sound_IOSAudio_nMicClose(JNIEnv *env, jclass clazz, jlong handle) {
+    CrystallMicLine *line = cm_line(handle);
+    pthread_mutex_lock(&line->lock);
+    line->closed = 1;
+    line->running = 0;
+    pthread_cond_broadcast(&line->cond);
+    pthread_mutex_unlock(&line->lock);
+    // Stopping waits for the queue's thread, so callbacks are over after this
+    AudioQueueStop(line->queue, true);
+    AudioQueueDispose(line->queue, true);
+    pthread_mutex_destroy(&line->lock);
+    pthread_cond_destroy(&line->cond);
+    free(line->ring);
+    free(line);
+}
