@@ -37,6 +37,7 @@ enum {
 @interface LauncherNewsViewController()<WKNavigationDelegate, WKScriptMessageHandler, PHPickerViewControllerDelegate, UIDocumentPickerDelegate>
 @property(nonatomic) WKWebView *webView;
 @property(nonatomic) CAGradientLayer *bottomFade;
+@property(nonatomic) BOOL triedDataAccess;
 @property(nonatomic) BOOL pageReady;
 @end
 
@@ -88,17 +89,7 @@ enum {
     ]];
 
     // Built-in page, works offline. Its texts are in German and English.
-    NSURL *homeURL = [NSBundle.mainBundle URLForResource:@"home" withExtension:@"html"];
-    if (homeURL) {
-        // Read access to the bundle and to the data folder, where a picked Home background lives:
-        // the closest folder that holds both (they are in different places, also under LiveContainer)
-        NSArray *bundleParts = NSBundle.mainBundle.bundlePath.stringByResolvingSymlinksInPath.pathComponents;
-        NSArray *dataParts = [NSString stringWithUTF8String:getenv("AME_HOME") ?: "/"].stringByResolvingSymlinksInPath.pathComponents;
-        NSUInteger shared = 0;
-        while (shared < bundleParts.count && shared < dataParts.count && [bundleParts[shared] isEqualToString:dataParts[shared]]) shared++;
-        NSString *readable = shared > 1 ? [NSString pathWithComponents:[bundleParts subarrayWithRange:NSMakeRange(0, shared)]] : @"/";
-        [self.webView loadFileURL:homeURL allowingReadAccessToURL:[NSURL fileURLWithPath:readable isDirectory:YES]];
-    }
+    [self loadHomePageWithDataAccess:YES];
 
     [NSNotificationCenter.defaultCenter addObserver:self
         selector:@selector(setNeedsHomeRefresh)
@@ -113,6 +104,41 @@ enum {
     self.navigationItem.leftBarButtonItem = self.splitViewController.displayModeButtonItem;
     self.navigationItem.rightBarButtonItem = [sidebarViewController drawAccountButton];
     self.navigationItem.leftItemsSupplementBackButton = true;
+}
+
+// The page needs read access to the bundle and, for a picked Home background, to the data folder.
+// WebKit only opens the page when the page itself lies inside the folder it may read, so the
+// shared folder is worked out from the page's own path, spelled exactly as WebKit will see it.
+- (void)loadHomePageWithDataAccess:(BOOL)dataAccess {
+    NSURL *homeURL = [NSBundle.mainBundle URLForResource:@"home" withExtension:@"html"];
+    if (!homeURL) return;
+    self.triedDataAccess = dataAccess;
+    NSURL *readable = NSBundle.mainBundle.bundleURL;
+    const char *home = getenv("AME_HOME");
+    if (dataAccess && home) {
+        NSArray *pageParts = homeURL.path.pathComponents;
+        NSArray *dataParts = [NSString stringWithUTF8String:home].pathComponents;
+        NSUInteger shared = 0;
+        while (shared < pageParts.count && shared < dataParts.count && [pageParts[shared] isEqualToString:dataParts[shared]]) shared++;
+        if (shared > 2) {
+            NSString *folder = [NSString pathWithComponents:[pageParts subarrayWithRange:NSMakeRange(0, shared)]];
+            if ([homeURL.path hasPrefix:[folder stringByAppendingString:@"/"]]) {
+                readable = [NSURL fileURLWithPath:folder isDirectory:YES];
+            }
+        }
+    }
+    self.pageReady = NO;
+    [self.webView loadFileURL:homeURL allowingReadAccessToURL:readable];
+    if (dataAccess) {
+        // Should the page stay empty anyway, open it the way it always worked
+        __weak LauncherNewsViewController *weakSelf = self;
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(4 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            if (weakSelf && !weakSelf.pageReady && weakSelf.triedDataAccess) {
+                NSLog(@"[Home] Page did not report in, loading it without data folder access");
+                [weakSelf loadHomePageWithDataAccess:NO];
+            }
+        });
+    }
 }
 
 - (void)viewDidLayoutSubviews {
@@ -446,7 +472,7 @@ static NSString *const CrystallBackgroundKey = @"crystall.homeBackground";
         NSDictionary *attributes = [NSFileManager.defaultManager attributesOfItemAtPath:path error:nil];
         if (!attributes) return nil;
         // The change date makes the page load a new pick even when the file name stays the same
-        NSURLComponents *url = [NSURLComponents componentsWithURL:[NSURL fileURLWithPath:path.stringByResolvingSymlinksInPath] resolvingAgainstBaseURL:NO];
+        NSURLComponents *url = [NSURLComponents componentsWithURL:[NSURL fileURLWithPath:path] resolvingAgainstBaseURL:NO];
         url.query = [NSString stringWithFormat:@"v=%.0f", attributes.fileModificationDate.timeIntervalSince1970];
         return @{@"kind": kind, @"url": url.URL.absoluteString ?: @""};
     }
@@ -622,6 +648,19 @@ static NSString *const CrystallBackgroundKey = @"crystall.homeBackground";
 }
 
 #pragma mark - WKNavigationDelegate
+
+// If the page could not open with access to the data folder, open it the way it always worked
+- (void)webView:(WKWebView *)webView didFailProvisionalNavigation:(WKNavigation *)navigation withError:(NSError *)error {
+    if (self.triedDataAccess) {
+        NSLog(@"[Home] Page did not open with data folder access (%@), loading it without", error.localizedDescription);
+        [self loadHomePageWithDataAccess:NO];
+    }
+}
+
+- (void)webViewWebContentProcessDidTerminate:(WKWebView *)webView {
+    self.pageReady = NO;
+    [self loadHomePageWithDataAccess:self.triedDataAccess];
+}
 
 - (void)webView:(WKWebView *)webView didFinishNavigation:(WKNavigation *)navigation {
     self.pageReady = YES;
