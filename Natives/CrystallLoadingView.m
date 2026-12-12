@@ -837,11 +837,13 @@ UIImage *CrystallCrystalIcon(CGFloat size) {
             np[i] = CLProject(n[i], centre);
         }
 
+        // Blocks cannot capture C arrays: go through a pointer
+        const CGPoint *ends = op;
         void (^edge)(int, UIColor *, CGFloat) = ^(int e, UIColor *color, CGFloat width) {
             CGContextSetStrokeColorWithColor(c, color.CGColor);
             CGContextSetLineWidth(c, width);
-            CGContextMoveToPoint(c, op[CLBuild[e][0]].x, op[CLBuild[e][0]].y);
-            CGContextAddLineToPoint(c, op[CLBuild[e][1]].x, op[CLBuild[e][1]].y);
+            CGContextMoveToPoint(c, ends[CLBuild[e][0]].x, ends[CLBuild[e][0]].y);
+            CGContextAddLineToPoint(c, ends[CLBuild[e][1]].x, ends[CLBuild[e][1]].y);
             CGContextStrokePath(c);
         };
         BOOL back[12];
