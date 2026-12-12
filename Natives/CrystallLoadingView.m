@@ -811,3 +811,78 @@ void CrystallLoadingGameEnded(void) {
         [activeLoadingView removeNow];
     });
 }
+
+#pragma mark - The crystal as an icon (sidebar, default profile picture)
+
+UIImage *CrystallCrystalIcon(CGFloat size) {
+    CLStyle style = CLStyleNamed(getPrefObject(@"general.loading_style"));
+    UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat preferredFormat];
+    format.opaque = NO;
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(size, size) format:format];
+    return [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+        CGContextRef c = context.CGContext;
+        CGContextSetLineCap(c, kCGLineCapRound);
+        CGContextSetLineJoin(c, kCGLineJoinRound);
+        CGPoint centre = CGPointMake(size / 2, size / 2 + size * 0.01);
+        double outer = size * 0.255, inner = outer * 0.52;
+        double outerYaw = 0.5, innerYaw = 1.45;
+        CGFloat line = MAX(1.0, size * 0.042);
+
+        CLPoint3 o[8], n[8];
+        CGPoint op[8], np[8];
+        for (int i = 0; i < 8; i++) {
+            o[i] = CLTurn(CLVertices[i], outerYaw, outer);
+            op[i] = CLProject(o[i], centre);
+            n[i] = CLTurn(CLVertices[i], innerYaw, inner);
+            np[i] = CLProject(n[i], centre);
+        }
+
+        void (^edge)(int, UIColor *, CGFloat) = ^(int e, UIColor *color, CGFloat width) {
+            CGContextSetStrokeColorWithColor(c, color.CGColor);
+            CGContextSetLineWidth(c, width);
+            CGContextMoveToPoint(c, op[CLBuild[e][0]].x, op[CLBuild[e][0]].y);
+            CGContextAddLineToPoint(c, op[CLBuild[e][1]].x, op[CLBuild[e][1]].y);
+            CGContextStrokePath(c);
+        };
+        BOOL back[12];
+        for (int e = 0; e < 12; e++) {
+            back[e] = (o[CLBuild[e][0]].z + o[CLBuild[e][1]].z) / 2 > outer * 0.25;
+        }
+
+        // Back edges, faint, behind the inner cube
+        for (int e = 0; e < 12; e++) {
+            if (back[e]) edge(e, CLHex(style.edge, 0.32), line * 0.8);
+        }
+
+        // The solid inner cube: only the faces that point at the viewer, lit like on the loading screen
+        double lightLength = sqrt(CLLight[0] * CLLight[0] + CLLight[1] * CLLight[1] + CLLight[2] * CLLight[2]);
+        for (int f = 0; f < 6; f++) {
+            double nx = 0, ny = 0, nz = 0;
+            for (int k = 0; k < 4; k++) {
+                nx += n[CLFaces[f][k]].x; ny += n[CLFaces[f][k]].y; nz += n[CLFaces[f][k]].z;
+            }
+            double length = sqrt(nx * nx + ny * ny + nz * nz);
+            if (length <= 0 || nz / length >= 0) continue;
+            nx /= length; ny /= length; nz /= length;
+            double light = 0.36 + 0.74 * fmax(0, (nx * CLLight[0] + ny * CLLight[1] + nz * CLLight[2]) / lightLength);
+            UIColor *fill = [UIColor colorWithRed:fmin(255, round(style.inner[0] * light)) / 255.0
+                                            green:fmin(255, round(style.inner[1] * light)) / 255.0
+                                             blue:fmin(255, round(style.inner[2] * light)) / 255.0 alpha:1];
+            CGContextMoveToPoint(c, np[CLFaces[f][0]].x, np[CLFaces[f][0]].y);
+            for (int k = 1; k < 4; k++) CGContextAddLineToPoint(c, np[CLFaces[f][k]].x, np[CLFaces[f][k]].y);
+            CGContextClosePath(c);
+            CGContextSetFillColorWithColor(c, fill.CGColor);
+            CGContextSetStrokeColorWithColor(c, CLHex(style.innerEdge, 0.6).CGColor);
+            CGContextSetLineWidth(c, line * 0.45);
+            CGContextDrawPath(c, kCGPathFillStroke);
+        }
+
+        // Front edges with a thin dark outline, so the crystal also stands out on light backgrounds
+        for (int e = 0; e < 12; e++) {
+            if (!back[e]) edge(e, CLHex(style.background, 0.55), line * 1.9);
+        }
+        for (int e = 0; e < 12; e++) {
+            if (!back[e]) edge(e, CLHex(style.edge, 1), line);
+        }
+    }];
+}

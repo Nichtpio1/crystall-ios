@@ -1,4 +1,5 @@
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+#import "CrystallLoadingView.h"
 #import "authenticator/BaseAuthenticator.h"
 #import "AFNetworking.h"
 #import "ALTServerConnection.h"
@@ -515,7 +516,7 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         NSData *data = [NSData dataWithContentsOfURL:[NSURL URLWithString:icon]];
         if (data) image = [UIImage imageWithData:data];
     }
-    if (!image) image = [UIImage imageNamed:@"DefaultProfile"];
+    if (!image) image = CrystallCrystalIcon(40);
     return [[image _imageWithSize:CGSizeMake(28, 28)] imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal];
 }
 
@@ -575,7 +576,7 @@ static void *ProgressObserverContext = &ProgressObserverContext;
 }
 
 - (void)pickerView:(UIPickerView *)pickerView enumerateImageView:(UIImageView *)imageView forRow:(NSInteger)row forComponent:(NSInteger)component {
-    UIImage *fallbackImage = [[UIImage imageNamed:@"DefaultProfile"] _imageWithSize:CGSizeMake(40, 40)];
+    UIImage *fallbackImage = CrystallCrystalIcon(40);
     NSString *urlString = PLProfiles.current.profiles.allValues[row][@"icon"];
     [imageView setImageWithURL:[NSURL URLWithString:urlString] placeholderImage:fallbackImage];
 }

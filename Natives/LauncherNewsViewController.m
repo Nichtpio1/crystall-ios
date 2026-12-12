@@ -1,4 +1,7 @@
 #import <WebKit/WebKit.h>
+#import <PhotosUI/PhotosUI.h>
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+#import "CrystallLoadingView.h"
 #import "authenticator/BaseAuthenticator.h"
 #import "config.h"
 #import "installer/FabricInstallViewController.h"
@@ -31,8 +34,9 @@ enum {
 }
 @end
 
-@interface LauncherNewsViewController()<WKNavigationDelegate, WKScriptMessageHandler>
+@interface LauncherNewsViewController()<WKNavigationDelegate, WKScriptMessageHandler, PHPickerViewControllerDelegate, UIDocumentPickerDelegate>
 @property(nonatomic) WKWebView *webView;
+@property(nonatomic) CAGradientLayer *bottomFade;
 @property(nonatomic) BOOL pageReady;
 @end
 
@@ -57,6 +61,9 @@ enum {
     CrystallWeakScriptHandler *handler = [CrystallWeakScriptHandler new];
     handler.target = self;
     [webConfig.userContentController addScriptMessageHandler:handler name:@"crystall"];
+    // A video background plays by itself, muted and inline
+    webConfig.allowsInlineMediaPlayback = YES;
+    webConfig.mediaTypesRequiringUserActionForPlayback = WKAudiovisualMediaTypeNone;
 
     self.webView = [[WKWebView alloc] initWithFrame:self.view.bounds configuration:webConfig];
     self.webView.translatesAutoresizingMaskIntoConstraints = NO;
@@ -69,6 +76,9 @@ enum {
     self.webView.scrollView.showsHorizontalScrollIndicator = NO;
     self.webView.scrollView.alwaysBounceHorizontal = NO;
     [self.view addSubview:self.webView];
+    // The Play bar floats over the page: fade the page out under it so the two never mix
+    self.bottomFade = [CAGradientLayer layer];
+    [self.view.layer addSublayer:self.bottomFade];
     // Keep the page out from under the sidebar (iOS 26 extends content beneath it)
     [NSLayoutConstraint activateConstraints:@[
         [self.webView.leadingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.leadingAnchor],
@@ -80,7 +90,14 @@ enum {
     // Built-in page, works offline. Its texts are in German and English.
     NSURL *homeURL = [NSBundle.mainBundle URLForResource:@"home" withExtension:@"html"];
     if (homeURL) {
-        [self.webView loadFileURL:homeURL allowingReadAccessToURL:NSBundle.mainBundle.bundleURL];
+        // Read access to the bundle and to the data folder, where a picked Home background lives:
+        // the closest folder that holds both (they are in different places, also under LiveContainer)
+        NSArray *bundleParts = NSBundle.mainBundle.bundlePath.stringByResolvingSymlinksInPath.pathComponents;
+        NSArray *dataParts = [NSString stringWithUTF8String:getenv("AME_HOME") ?: "/"].stringByResolvingSymlinksInPath.pathComponents;
+        NSUInteger shared = 0;
+        while (shared < bundleParts.count && shared < dataParts.count && [bundleParts[shared] isEqualToString:dataParts[shared]]) shared++;
+        NSString *readable = shared > 1 ? [NSString pathWithComponents:[bundleParts subarrayWithRange:NSMakeRange(0, shared)]] : @"/";
+        [self.webView loadFileURL:homeURL allowingReadAccessToURL:[NSURL fileURLWithPath:readable isDirectory:YES]];
     }
 
     [NSNotificationCenter.defaultCenter addObserver:self
@@ -96,6 +113,28 @@ enum {
     self.navigationItem.leftBarButtonItem = self.splitViewController.displayModeButtonItem;
     self.navigationItem.rightBarButtonItem = [sidebarViewController drawAccountButton];
     self.navigationItem.leftItemsSupplementBackButton = true;
+}
+
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    [self layoutBottomFade];
+}
+
+- (void)traitCollectionDidChange:(UITraitCollection *)previous {
+    [super traitCollectionDidChange:previous];
+    [self layoutBottomFade];
+}
+
+- (void)layoutBottomFade {
+    CGFloat inset = self.view.safeAreaInsets.bottom;
+    CGFloat height = inset > 0 ? inset + 24 : 0;
+    UIColor *base = [UIColor.systemGroupedBackgroundColor resolvedColorWithTraitCollection:self.traitCollection];
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
+    self.bottomFade.frame = CGRectMake(0, CGRectGetHeight(self.view.bounds) - height, CGRectGetWidth(self.view.bounds), height);
+    self.bottomFade.colors = @[(id)[base colorWithAlphaComponent:0].CGColor, (id)[base colorWithAlphaComponent:0.82].CGColor, (id)base.CGColor];
+    self.bottomFade.locations = @[@0, @0.45, @1];
+    [CATransaction commit];
 }
 
 - (void)viewWillAppear:(BOOL)animated {
@@ -134,9 +173,12 @@ enum {
 }
 
 - (NSString *)defaultProfileIcon {
-    static NSString *icon;
-    if (!icon) {
-        UIImage *image = [[UIImage imageNamed:@"DefaultProfile"] _imageWithSize:CGSizeMake(88, 88)];
+    // Drawn again when the crystal colour (Settings > General) changes
+    static NSString *icon, *iconStyle;
+    NSString *style = [getPrefObject(@"general.loading_style") description] ?: @"";
+    if (!icon || ![iconStyle isEqualToString:style]) {
+        iconStyle = style;
+        UIImage *image = CrystallCrystalIcon(64);
         NSData *png = image ? UIImagePNGRepresentation(image) : nil;
         icon = png ? [@"data:image/png;base64," stringByAppendingString:[png base64EncodedStringWithOptions:0]] : @"";
     }
@@ -210,9 +252,18 @@ enum {
         if ([gamertag isKindOfClass:NSString.class] && [gamertag caseInsensitiveCompare:shown] != NSOrderedSame) {
             account[@"gamertag"] = gamertag;
         }
+        // The skin's face, for Microsoft accounts (the page falls back to a plain face offline)
+        NSString *uuid = auth[@"profileId"];
+        if (!demo && [gamertag isKindOfClass:NSString.class] && [uuid isKindOfClass:NSString.class] && uuid.length) {
+            account[@"avatar"] = [NSString stringWithFormat:@"https://mc-heads.net/avatar/%@/64", uuid];
+        }
         data[@"account"] = account;
     }
 
+    NSDictionary *background = [self backgroundForPage];
+    data[@"background"] = background ?: (id)NSNull.null;
+    id crystal = getPrefObject(@"general.loading_style");
+    data[@"crystal"] = [crystal isKindOfClass:NSString.class] ? crystal : @"white";
     data[@"renderer"] = [PLProfiles resolveKeyForCurrentProfile:@"renderer"] ?: @"auto";
     data[@"memory"] = @{
         @"allocated": @(getPrefInt(@"java.allocated_memory")),
@@ -287,6 +338,8 @@ enum {
         if (menu.accountButton) {
             [menu selectAccount:menu.accountButton];
         }
+    } else if ([action isEqualToString:@"background"]) {
+        [self showBackgroundMenuFromRect:[self rectFromMessage:body]];
     } else if ([action isEqualToString:@"runJar"]) {
         [nav enterModInstaller];
     } else if ([action isEqualToString:@"sendLogs"]) {
@@ -372,6 +425,172 @@ enum {
     }]];
     [sheet addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil]];
     [self presentSheet:sheet fromRect:rect];
+}
+
+#pragma mark - Home background (a picture, GIF or video from the device, or a link)
+
+// Stored as {kind: image|video, file: name in AME_HOME/crystall} or {kind, url: http(s) link}
+static NSString *const CrystallBackgroundKey = @"crystall.homeBackground";
+
+- (NSString *)backgroundFolder {
+    return [NSString stringWithFormat:@"%s/crystall", getenv("AME_HOME")];
+}
+
+- (NSDictionary *)backgroundForPage {
+    NSDictionary *saved = [NSUserDefaults.standardUserDefaults dictionaryForKey:CrystallBackgroundKey];
+    NSString *kind = saved[@"kind"];
+    if (![kind isKindOfClass:NSString.class]) return nil;
+    NSString *file = saved[@"file"], *link = saved[@"url"];
+    if ([file isKindOfClass:NSString.class]) {
+        NSString *path = [self.backgroundFolder stringByAppendingPathComponent:file.lastPathComponent];
+        NSDictionary *attributes = [NSFileManager.defaultManager attributesOfItemAtPath:path error:nil];
+        if (!attributes) return nil;
+        // The change date makes the page load a new pick even when the file name stays the same
+        NSURLComponents *url = [NSURLComponents componentsWithURL:[NSURL fileURLWithPath:path.stringByResolvingSymlinksInPath] resolvingAgainstBaseURL:NO];
+        url.query = [NSString stringWithFormat:@"v=%.0f", attributes.fileModificationDate.timeIntervalSince1970];
+        return @{@"kind": kind, @"url": url.URL.absoluteString ?: @""};
+    }
+    if ([link isKindOfClass:NSString.class]) {
+        return @{@"kind": kind, @"url": link};
+    }
+    return nil;
+}
+
+- (void)saveBackground:(NSDictionary *)background {
+    if (background) {
+        [NSUserDefaults.standardUserDefaults setObject:background forKey:CrystallBackgroundKey];
+    } else {
+        [NSUserDefaults.standardUserDefaults removeObjectForKey:CrystallBackgroundKey];
+    }
+    // Only one picked file is kept
+    NSString *keep = [background[@"file"] isKindOfClass:NSString.class] ? background[@"file"] : nil;
+    for (NSString *name in [NSFileManager.defaultManager contentsOfDirectoryAtPath:self.backgroundFolder error:nil]) {
+        if ([name hasPrefix:@"background"] && ![name isEqualToString:keep]) {
+            [NSFileManager.defaultManager removeItemAtPath:[self.backgroundFolder stringByAppendingPathComponent:name] error:nil];
+        }
+    }
+    [self setNeedsHomeRefresh];
+}
+
+// Copies a picked file into the data folder and makes it the background
+- (BOOL)useBackgroundFile:(NSURL *)source kind:(NSString *)kind {
+    NSString *extension = source.pathExtension.lowercaseString;
+    if (extension.length == 0) extension = [kind isEqualToString:@"video"] ? @"mp4" : @"jpg";
+    NSString *name = [NSString stringWithFormat:@"background-%.0f.%@", NSDate.date.timeIntervalSince1970, extension];
+    [NSFileManager.defaultManager createDirectoryAtPath:self.backgroundFolder withIntermediateDirectories:YES attributes:nil error:nil];
+    NSString *target = [self.backgroundFolder stringByAppendingPathComponent:name];
+    if (![NSFileManager.defaultManager copyItemAtPath:source.path toPath:target error:nil]) {
+        return NO;
+    }
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self saveBackground:@{@"kind": kind, @"file": name}];
+    });
+    return YES;
+}
+
+- (void)showBackgroundFailed {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:localize(@"crystall.background.failed", nil)
+            message:nil preferredStyle:UIAlertControllerStyleAlert];
+        [alert addAction:[UIAlertAction actionWithTitle:localize(@"OK", nil) style:UIAlertActionStyleCancel handler:nil]];
+        [self presentViewController:alert animated:YES completion:nil];
+    });
+}
+
+- (void)showBackgroundMenuFromRect:(CGRect)rect {
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:localize(@"crystall.background", nil)
+        message:localize(@"crystall.background.message", nil) preferredStyle:UIAlertControllerStyleActionSheet];
+    __weak LauncherNewsViewController *weakSelf = self;
+    [sheet addAction:[UIAlertAction actionWithTitle:localize(@"crystall.background.photos", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        PHPickerConfiguration *config = [[PHPickerConfiguration alloc] init];
+        config.filter = [PHPickerFilter anyFilterMatchingSubfilters:@[PHPickerFilter.imagesFilter, PHPickerFilter.videosFilter]];
+        config.selectionLimit = 1;
+        config.preferredAssetRepresentationMode = PHPickerConfigurationAssetRepresentationModeCompatible;
+        PHPickerViewController *picker = [[PHPickerViewController alloc] initWithConfiguration:config];
+        picker.delegate = weakSelf;
+        [weakSelf presentViewController:picker animated:YES completion:nil];
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:localize(@"crystall.background.files", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        UIDocumentPickerViewController *picker = [[UIDocumentPickerViewController alloc]
+            initForOpeningContentTypes:@[UTTypeImage, UTTypeMovie] asCopy:YES];
+        picker.delegate = weakSelf;
+        [weakSelf presentViewController:picker animated:YES completion:nil];
+    }]];
+    [sheet addAction:[UIAlertAction actionWithTitle:localize(@"crystall.background.link", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [weakSelf askForBackgroundLink];
+    }]];
+    if ([NSUserDefaults.standardUserDefaults dictionaryForKey:CrystallBackgroundKey]) {
+        [sheet addAction:[UIAlertAction actionWithTitle:localize(@"crystall.background.reset", nil) style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+            [weakSelf saveBackground:nil];
+        }]];
+    }
+    [sheet addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil]];
+    [self presentSheet:sheet fromRect:rect];
+}
+
+- (void)askForBackgroundLink {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:localize(@"crystall.background.link", nil)
+        message:localize(@"crystall.background.link.message", nil) preferredStyle:UIAlertControllerStyleAlert];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
+        field.placeholder = @"https://";
+        field.keyboardType = UIKeyboardTypeURL;
+        field.autocapitalizationType = UITextAutocapitalizationTypeNone;
+        field.autocorrectionType = UITextAutocorrectionTypeNo;
+        NSString *old = [NSUserDefaults.standardUserDefaults dictionaryForKey:CrystallBackgroundKey][@"url"];
+        if ([old isKindOfClass:NSString.class]) field.text = old;
+    }];
+    __weak LauncherNewsViewController *weakSelf = self;
+    __weak UIAlertController *weakAlert = alert;
+    [alert addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:localize(@"OK", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        NSString *text = [weakAlert.textFields.firstObject.text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        NSURL *url = [NSURL URLWithString:text];
+        NSString *scheme = url.scheme.lowercaseString;
+        if (!url.host || !([scheme isEqualToString:@"https"] || [scheme isEqualToString:@"http"])) {
+            [weakSelf showBackgroundFailed];
+            return;
+        }
+        NSSet *videoTypes = [NSSet setWithArray:@[@"mp4", @"m4v", @"mov", @"webm"]];
+        NSString *kind = [videoTypes containsObject:url.pathExtension.lowercaseString] ? @"video" : @"image";
+        [weakSelf saveBackground:@{@"kind": kind, @"url": url.absoluteString}];
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (void)picker:(PHPickerViewController *)picker didFinishPicking:(NSArray<PHPickerResult *> *)results {
+    [picker dismissViewControllerAnimated:YES completion:nil];
+    NSItemProvider *provider = results.firstObject.itemProvider;
+    if (!provider) return;
+    __weak LauncherNewsViewController *weakSelf = self;
+    // GIFs stay GIFs (so they move), videos stay videos, any other picture becomes a JPEG the page can show
+    if ([provider hasItemConformingToTypeIdentifier:UTTypeGIF.identifier]) {
+        [provider loadFileRepresentationForTypeIdentifier:UTTypeGIF.identifier completionHandler:^(NSURL *url, NSError *error) {
+            if (!url || ![weakSelf useBackgroundFile:url kind:@"image"]) [weakSelf showBackgroundFailed];
+        }];
+    } else if ([provider hasItemConformingToTypeIdentifier:UTTypeMovie.identifier]) {
+        [provider loadFileRepresentationForTypeIdentifier:UTTypeMovie.identifier completionHandler:^(NSURL *url, NSError *error) {
+            if (!url || ![weakSelf useBackgroundFile:url kind:@"video"]) [weakSelf showBackgroundFailed];
+        }];
+    } else if ([provider canLoadObjectOfClass:UIImage.class]) {
+        [provider loadObjectOfClass:UIImage.class completionHandler:^(id<NSItemProviderReading> object, NSError *error) {
+            NSData *jpeg = [object isKindOfClass:UIImage.class] ? UIImageJPEGRepresentation((UIImage *)object, 0.9) : nil;
+            NSURL *temp = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:@"crystall-background.jpg"]];
+            if (!jpeg || ![jpeg writeToURL:temp atomically:YES] || ![weakSelf useBackgroundFile:temp kind:@"image"]) {
+                [weakSelf showBackgroundFailed];
+            }
+            [NSFileManager.defaultManager removeItemAtURL:temp error:nil];
+        }];
+    } else {
+        [self showBackgroundFailed];
+    }
+}
+
+- (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
+    NSURL *url = urls.firstObject;
+    if (!url) return;
+    UTType *type = [UTType typeWithFilenameExtension:url.pathExtension];
+    NSString *kind = [type conformsToType:UTTypeMovie] ? @"video" : @"image";
+    if (![self useBackgroundFile:url kind:kind]) [self showBackgroundFailed];
 }
 
 #pragma mark - Alerts

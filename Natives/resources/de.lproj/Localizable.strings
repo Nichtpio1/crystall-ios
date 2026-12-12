@@ -396,3 +396,12 @@
 "loading.tip.5" = "Schließt sich das Spiel von selbst, gib ihm in den Einstellungen etwas weniger Speicher.";
 "loading.tip.6" = "Jedes Profil kann einen eigenen Spielordner haben. So kommen Mods für verschiedene Versionen nicht durcheinander.";
 "loading.tip.7" = "„Mods & mehr“ installiert Mods gleich zusammen mit den Mods, die sie brauchen.";
+
+"crystall.background" = "Hintergrund der Startseite";
+"crystall.background.message" = "Ein Bild, GIF oder Video hinter der Startseite.";
+"crystall.background.photos" = "Foto oder Video";
+"crystall.background.files" = "Aus Dateien";
+"crystall.background.link" = "Link";
+"crystall.background.link.message" = "Ein direkter Link zu einem Bild, GIF oder Video (.mp4, .mov).";
+"crystall.background.reset" = "Zurück zur End-Szene";
+"crystall.background.failed" = "Das kann nicht als Hintergrund verwendet werden.";

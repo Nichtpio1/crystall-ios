@@ -388,3 +388,12 @@
 "loading.tip.5" = "If the game closes by itself, give it a little less memory in the settings.";
 "loading.tip.6" = "Each profile can have its own game folder, so mods for different versions don't get mixed up.";
 "loading.tip.7" = "“Mods & more” installs mods together with the mods they need.";
+
+"crystall.background" = "Home background";
+"crystall.background.message" = "A picture, GIF or video behind the Home page.";
+"crystall.background.photos" = "Photo or video";
+"crystall.background.files" = "From Files";
+"crystall.background.link" = "Link";
+"crystall.background.link.message" = "A direct link to a picture, GIF or video (.mp4, .mov).";
+"crystall.background.reset" = "Back to the End scene";
+"crystall.background.failed" = "That can't be used as a background.";

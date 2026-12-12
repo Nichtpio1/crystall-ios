@@ -58,30 +58,30 @@
   .scene { position: relative; height: 236px; background: #0d0a14; overflow: hidden; }
   .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
   .scrim { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; background: linear-gradient(rgba(9, 7, 14, 0), rgba(9, 7, 14, .6) 40%, rgba(9, 7, 14, .94)); }
-  .crystal { position: absolute; width: 52px; height: 52px; perspective: 420px; }
-  .float { position: absolute; inset: 0; transform-style: preserve-3d; animation: float 3.2s ease-in-out infinite; }
-  .cube { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
-  .cube i { position: absolute; left: 0; top: 0; background-size: 100% 100%; image-rendering: pixelated; }
-  .frame { width: 52px; height: 52px; margin: -26px; animation: spin 11s linear infinite; animation-delay: -2s; }
-  .frame i { width: 52px; height: 52px; }
-  .core { width: 28px; height: 28px; margin: -14px; animation: spin2 7s linear infinite; animation-delay: -3s; }
-  .core i { width: 28px; height: 28px; }
-  .frame i:nth-child(1) { transform: translateZ(26px); }
-  .frame i:nth-child(2) { transform: rotateY(180deg) translateZ(26px); }
-  .frame i:nth-child(3) { transform: rotateY(90deg) translateZ(26px); }
-  .frame i:nth-child(4) { transform: rotateY(-90deg) translateZ(26px); }
-  .frame i:nth-child(5) { transform: rotateX(90deg) translateZ(26px); }
-  .frame i:nth-child(6) { transform: rotateX(-90deg) translateZ(26px); }
-  .core i:nth-child(1) { transform: translateZ(14px); }
-  .core i:nth-child(2) { transform: rotateY(180deg) translateZ(14px); }
-  .core i:nth-child(3) { transform: rotateY(90deg) translateZ(14px); }
-  .core i:nth-child(4) { transform: rotateY(-90deg) translateZ(14px); }
-  .core i:nth-child(5) { transform: rotateX(90deg) translateZ(14px); }
-  .core i:nth-child(6) { transform: rotateX(-90deg) translateZ(14px); }
-  @keyframes spin { from { transform: rotateX(-22deg) rotateY(0deg); } to { transform: rotateX(-22deg) rotateY(360deg); } }
-  @keyframes spin2 { from { transform: rotateX(35deg) rotateZ(45deg) rotateY(360deg); } to { transform: rotateX(35deg) rotateZ(45deg) rotateY(0deg); } }
-  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-  @media (prefers-reduced-motion: reduce) { .frame, .core, .float { animation: none; } }
+  /* the crystal: drawn sharp at the screen's resolution, same shape and colours as the loading screen */
+  .scene canvas.crystal { position: absolute; inset: auto; width: 104px; height: 104px; image-rendering: auto; pointer-events: none; }
+  .bgbtn { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 20px; display: flex; align-items: center; justify-content: center; color: #fff; background: rgba(0, 0, 0, .34); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+  .bgbtn svg { width: 20px; height: 20px; }
+
+  /* ---------- custom background (picture, GIF or video) ---------- */
+  .backdrop { position: fixed; inset: 0; z-index: -1; display: none; background: #000; overflow: hidden; }
+  .backdrop img, .backdrop video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .backdrop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0, 0, 0, .12), rgba(0, 0, 0, .5) 320px, rgba(0, 0, 0, .58)); }
+  body.hasbg {
+    background: transparent;
+    /* the page turns dark and glassy over a picture, whatever the system look */
+    --card: rgba(28, 28, 30, .66); --fill: rgba(118, 118, 128, .3); --line: rgba(255, 255, 255, .08);
+    --label: #fff; --label2: rgba(235, 235, 245, .72); --label3: rgba(235, 235, 245, .4);
+    --sep: rgba(84, 84, 88, .6); --accent: #d3adf5; --accent-fill: #8b46c8; --green: #30d158; --orange: #ff9f0a;
+  }
+  body.hasbg .backdrop { display: block; }
+  body.hasbg .scene { background: transparent; }
+  body.hasbg .scene canvas { display: none; }
+  body.hasbg .hero { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+  body.hasbg .scrim { height: 50%; }
+  body.hasbg .card, body.hasbg .ptile:not(.add), body.hasbg .stat, body.hasbg .sc { -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4); }
+  body.hasbg .hero.card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body.hasbg .head h2, body.hasbg .head .sub, body.hasbg footer { text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
 
   .hero-info { position: absolute; left: 20px; right: 300px; bottom: 18px; display: flex; align-items: center; gap: 14px; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
   .picon { width: 58px; height: 58px; border-radius: 12px; flex: none; image-rendering: pixelated; object-fit: cover; background: rgba(255, 255, 255, .12); box-shadow: 0 0 0 2px rgba(255, 255, 255, .18); }
@@ -177,17 +177,14 @@
 </style>
 </head>
 <body>
+<div class="backdrop" id="backdrop"></div>
 <main>
   <section class="card hero">
     <div class="scene" id="scene">
       <canvas id="sky"></canvas>
-      <div class="crystal" id="crystal">
-        <div class="float">
-          <div class="cube frame"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="cube core"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        </div>
-      </div>
+      <canvas class="crystal" id="crystal"></canvas>
       <div class="scrim"></div>
+      <button class="bgbtn" data-action="background" id="bBackground" aria-label="Background"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><circle cx="7" cy="8" r="1.5"/><path d="m3 15 4.5-4.5 3 3 2.5-2.5 4 4"/></svg></button>
       <div class="hero-info">
         <img class="picon" id="pIcon" alt="">
         <div class="ptext">
@@ -312,6 +309,7 @@
         "Settings › General › Loading screen picks the colour of the crystal you see while the game starts."
       ],
       news: [
+        ["Your own background", "Tap the picture button on the banner to put a photo, GIF or video behind Home, from Photos, Files or a link."],
         ["New loading screen", "A crystal builds itself while the game starts. Choose White, Ice or Pink in Settings › General."],
         ["Redesigned Home", "Switch profiles with one tap and see memory, JIT, mods and your account at a glance."],
         ["Minecraft 26.3", "The new SDL3 window system of Minecraft is translated for iOS.", "beta"],
@@ -349,6 +347,7 @@
         "Einstellungen › Allgemein › Ladebildschirm wählt die Farbe des Kristalls beim Spielstart."
       ],
       news: [
+        ["Dein eigener Hintergrund", "Tippe auf den Bild-Knopf im Banner, um ein Foto, GIF oder Video hinter die Startseite zu legen, aus Fotos, Dateien oder per Link."],
         ["Neuer Ladebildschirm", "Beim Spielstart baut sich ein Kristall auf. Weiß, Eis oder Pink wählst du in Einstellungen › Allgemein."],
         ["Neue Startseite", "Profile mit einem Tipp wechseln, Speicher, JIT, Mods und dein Konto auf einen Blick."],
         ["Minecraft 26.3", "Das neue SDL3-Fenstersystem von Minecraft wird für iOS übersetzt.", "Beta"],
@@ -582,6 +581,8 @@
     if (data.counts) $("vVersions").textContent = data.counts.versions;
     renderProfiles(data.profiles);
     if (data.build) $("build").textContent = "Crystall " + data.build;
+    if ("background" in data) applyBackground(data.background);
+    if (data.crystal !== state.crystal) { state.crystal = data.crystal; if (!crystal.running) runCrystal(); }
   }
 
   // ---------------- input ----------------
@@ -662,35 +663,120 @@
   // Touch hides the focus ring again
   document.addEventListener("touchstart", function () { setFocus(null); }, { passive: true });
 
-  // ---------------- pixel-art End scene ----------------
-  function paintCrystal() {
-    var frame = texture(13, function (g, n) {
-      var r = rng(7);
-      for (var i = 0; i < n; i++) {
-        var edge = ["#efe6fa", "#cdb8e8", "#efe6fa", "#b59bd9"];
-        g.fillStyle = edge[i % 4]; g.fillRect(i, 0, 1, 1);
-        g.fillStyle = edge[(i + 2) % 4]; g.fillRect(i, n - 1, 1, 1);
-        g.fillStyle = edge[(i + 1) % 4]; g.fillRect(0, i, 1, 1);
-        g.fillStyle = edge[(i + 3) % 4]; g.fillRect(n - 1, i, 1, 1);
-      }
-      for (var k = 0; k < 9; k++) {
-        g.fillStyle = "rgba(230, 215, 255, " + (0.1 + r() * 0.15) + ")";
-        g.fillRect(1 + Math.floor(r() * (n - 2)), 1 + Math.floor(r() * (n - 2)), 1, 1);
-      }
-    });
-    var core = texture(7, function (g, n) {
-      var r = rng(19), cols = ["#d14fe0", "#a92ccc", "#e77cf0", "#7c1fa6", "#c23fd8"];
-      for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
-        g.fillStyle = cols[Math.floor(r() * cols.length)];
-        g.fillRect(x, y, 1, 1);
-      }
-      g.fillStyle = "#f3b6f7"; g.fillRect(1, 1, 1, 1); g.fillRect(2, 1, 1, 1); g.fillRect(1, 2, 1, 1);
-    });
-    var f = document.querySelectorAll(".frame i"), c = document.querySelectorAll(".core i");
-    for (var i = 0; i < f.length; i++) f[i].style.backgroundImage = "url(" + frame + ")";
-    for (var j = 0; j < c.length; j++) c[j].style.backgroundImage = "url(" + core + ")";
+  // ---------------- the crystal ----------------
+  // A wire cube with a solid cube turning inside it, like the loading screen, drawn at the
+  // screen's full resolution. The colour follows Settings > General > Loading screen.
+  var CRYSTAL_STYLES = {
+    white: { edge: [245, 245, 248], innerEdge: [255, 255, 255], inner: [236, 237, 243], glow: [255, 255, 255] },
+    ice: { edge: [222, 246, 255], innerEdge: [225, 248, 255], inner: [118, 212, 255], glow: [118, 212, 255] },
+    pink: { edge: [245, 240, 250], innerEdge: [255, 226, 252], inner: [238, 118, 222], glow: [238, 118, 222] }
+  };
+  var CUBE_V = [[-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1], [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]];
+  var CUBE_F = [[0, 1, 2, 3], [5, 4, 7, 6], [4, 0, 3, 7], [1, 5, 6, 2], [4, 5, 1, 0], [3, 2, 6, 7]];
+  var CUBE_E = [[2, 3], [3, 7], [7, 6], [6, 2], [3, 0], [2, 1], [6, 5], [7, 4], [0, 1], [1, 5], [5, 4], [4, 0]];
+  var LIGHT = [-0.42, -0.78, -0.46], LIGHT_LEN = Math.hypot(LIGHT[0], LIGHT[1], LIGHT[2]);
+  var crystal = { running: false, raf: 0, start: 0 };
+
+  function rgba(c, a) { return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
+  function turn(v, yaw, pitch, size) {
+    var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    var x = v[0] * cy + v[2] * sy, z = -v[0] * sy + v[2] * cy, y = v[1];
+    return [x * size, (y * cp - z * sp) * size, (y * sp + z * cp) * size];
+  }
+  function project(q, cx, cy) { var f = 320 / (320 + q[2]); return [cx + q[0] * f, cy + q[1] * f]; }
+
+  function drawCrystal(time) {
+    var cv = $("crystal"), dpr = Math.min(3, window.devicePixelRatio || 1), css = 104;
+    if (cv.width !== Math.round(css * dpr)) { cv.width = cv.height = Math.round(css * dpr); }
+    var g = cv.getContext("2d"), style = CRYSTAL_STYLES[state.data.crystal] || CRYSTAL_STYLES.white;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, css, css);
+    var s = time / 1000, cx = css / 2, cy = css / 2 + Math.sin(s * 1.9) * 4 - 2;
+    var outer = 22, inner = 11.5, pitch = 0.6155, line = 1.9;
+
+    // soft glow
+    var glow = g.createRadialGradient(cx, cy, 2, cx, cy, 46);
+    glow.addColorStop(0, rgba(style.glow, 0.32)); glow.addColorStop(1, rgba(style.glow, 0));
+    g.fillStyle = glow; g.fillRect(0, 0, css, css);
+
+    var o = [], op = [], n = [], np = [];
+    for (var i = 0; i < 8; i++) {
+      o[i] = turn(CUBE_V[i], s * 0.55 + 0.5, pitch, outer); op[i] = project(o[i], cx, cy);
+      n[i] = turn(CUBE_V[i], -s * 0.95 + 1.45, pitch - 0.15, inner); np[i] = project(n[i], cx, cy);
+    }
+    g.lineCap = "round"; g.lineJoin = "round";
+    function edge(e, color, width) {
+      g.strokeStyle = color; g.lineWidth = width;
+      g.beginPath(); g.moveTo(op[CUBE_E[e][0]][0], op[CUBE_E[e][0]][1]); g.lineTo(op[CUBE_E[e][1]][0], op[CUBE_E[e][1]][1]); g.stroke();
+    }
+    var back = CUBE_E.map(function (e) { return (o[e[0]][2] + o[e[1]][2]) / 2 > outer * 0.2; });
+    for (var b = 0; b < 12; b++) if (back[b]) edge(b, rgba(style.edge, 0.3), line * 0.8);
+
+    // the solid inner cube, only the faces turned to the viewer, lit from the top left
+    for (var f = 0; f < 6; f++) {
+      var nx = 0, ny = 0, nz = 0;
+      for (var k = 0; k < 4; k++) { var q = n[CUBE_F[f][k]]; nx += q[0]; ny += q[1]; nz += q[2]; }
+      var len = Math.hypot(nx, ny, nz);
+      if (!len || nz / len >= 0) continue;
+      var light = 0.36 + 0.74 * Math.max(0, (nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]) / len / LIGHT_LEN);
+      g.beginPath();
+      for (var m = 0; m < 4; m++) { var p = np[CUBE_F[f][m]]; if (m) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); }
+      g.closePath();
+      g.fillStyle = "rgb(" + style.inner.map(function (c) { return Math.min(255, Math.round(c * light)); }).join(",") + ")";
+      g.fill();
+      g.strokeStyle = rgba(style.innerEdge, 0.6); g.lineWidth = line * 0.45; g.stroke();
+    }
+    for (var e2 = 0; e2 < 12; e2++) if (!back[e2]) edge(e2, "rgba(13,10,20,.55)", line * 1.9);
+    for (var e3 = 0; e3 < 12; e3++) if (!back[e3]) edge(e3, rgba(style.edge, 1), line);
   }
 
+  function crystalFrame(time) {
+    crystal.raf = 0;
+    if (!crystal.running) return;
+    drawCrystal(time);
+    crystal.raf = requestAnimationFrame(crystalFrame);
+  }
+  // Runs only while it can be seen: not behind a custom background, not in the background
+  function runCrystal() {
+    var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var visible = !document.hidden && !document.body.classList.contains("hasbg");
+    crystal.running = visible && !still;
+    if (visible && still) drawCrystal(4000);
+    if (crystal.running && !crystal.raf) crystal.raf = requestAnimationFrame(crystalFrame);
+  }
+  document.addEventListener("visibilitychange", runCrystal);
+
+  // ---------------- custom background ----------------
+  function applyBackground(bg) {
+    var box = $("backdrop"), key = bg && bg.url ? bg.kind + "|" + bg.url : "";
+    if (key === state.bgKey) return;
+    state.bgKey = key;
+    box.textContent = "";
+    document.body.classList.toggle("hasbg", !!key);
+    runCrystal();
+    if (!key) return;
+    var el;
+    if (bg.kind === "video") {
+      el = document.createElement("video");
+      el.muted = true; el.loop = true; el.autoplay = true; el.playsInline = true;
+      el.setAttribute("muted", ""); el.setAttribute("playsinline", ""); el.setAttribute("autoplay", "");
+    } else {
+      el = document.createElement("img");
+      el.alt = "";
+    }
+    // A link that does not load leaves the End scene in place
+    el.addEventListener("error", function () {
+      if (state.bgKey !== key) return;
+      box.textContent = "";
+      document.body.classList.remove("hasbg");
+      runCrystal();
+    });
+    el.src = bg.url;
+    box.appendChild(el);
+    if (el.play) { var playing = el.play(); if (playing && playing.catch) playing.catch(function () {}); }
+  }
+
+  // ---------------- pixel-art End scene ----------------
   function paintScene() {
     var box = $("scene"), cv = $("sky");
     var W = Math.ceil(box.clientWidth / PX), H = Math.ceil(box.clientHeight / PX);
@@ -756,10 +842,10 @@
     }
     g.fillStyle = "#3b2458"; g.fillRect(px + 2, ptop - 5, 4, 1);
 
-    // the spinning crystal above the pillar, with room for its float and tilt
+    // the crystal floats above the pillar
     var cr = $("crystal");
-    cr.style.left = ((px + pw / 2) * PX - 26) + "px";
-    cr.style.top = Math.max(22, (ptop - 4) * PX - 52 - 18) + "px";
+    cr.style.left = Math.round((px + pw / 2) * PX - 52) + "px";
+    cr.style.top = Math.max(0, Math.round((ptop - 4) * PX - 104 + 6)) + "px";
   }
 
   var resizeTimer = 0;
@@ -769,8 +855,10 @@
   window.Crystall = { update: update, pad: pad };
   $("pIcon").src = defaultIcon;
   $("sAvatar").src = defaultAvatar;
+  // The skin face comes from the internet; offline the plain face stays
+  $("sAvatar").addEventListener("error", function () { if (this.src !== defaultAvatar) this.src = defaultAvatar; });
   applyText();
-  paintCrystal();
+  runCrystal();
   paintScene();
 
   if (params.has("demo")) {
@@ -784,7 +872,9 @@
       ],
       renderer: "auto", memory: { allocated: 2048, total: 8192 }, jit: true, mods: 23,
       account: { name: "Player", kind: "local" },
-      counts: { versions: 4, profiles: 3 }, build: "1.0 · 271802d"
+      counts: { versions: 4, profiles: 3 }, build: "1.0 · 271802d",
+      crystal: params.get("crystal") || "pink",
+      background: params.get("bg") ? { kind: params.get("bgkind") || "image", url: params.get("bg") } : null
     });
   }
   send("ready");

@@ -17,6 +17,8 @@ void CrystallLoadingFirstFrame(void);
 void CrystallLoadingUsesVulkan(void);
 // The game ended (crash or exit): remove the loading screen so the log is visible
 void CrystallLoadingGameEnded(void);
+// The loading screen's crystal as a sharp icon, in the colour chosen in Settings > General
+UIImage *CrystallCrystalIcon(CGFloat size);
 #ifdef __cplusplus
 }
 #endif

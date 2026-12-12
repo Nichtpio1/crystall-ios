@@ -1,4 +1,5 @@
 #import "authenticator/BaseAuthenticator.h"
+#import "CrystallLoadingView.h"
 #import "AccountAvatar.h"
 #import "AccountListViewController.h"
 #import "AFNetworking.h"
@@ -205,6 +206,15 @@
 
     cell.textLabel.text = [self.options[indexPath.row] title];
     
+    NSString *imageName = [self.options[indexPath.row] performSelector:@selector(imageName)];
+    cell.imageView.layer.magnificationFilter = kCAFilterLinear;
+    cell.imageView.layer.minificationFilter = kCAFilterLinear;
+    cell.imageView.image = nil;
+    if ([imageName isEqual:@"MenuHome"]) {
+        // The crystal, drawn sharp in the colour chosen for the loading screen
+        cell.imageView.image = CrystallCrystalIcon(40);
+        return cell;
+    }
     UIImage *origImage = [UIImage systemImageNamed:[self.options[indexPath.row]
         performSelector:@selector(imageName)]];
     if (origImage) {

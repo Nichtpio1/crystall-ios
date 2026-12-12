@@ -1,5 +1,6 @@
 #include <CommonCrypto/CommonDigest.h>
 #import <WebKit/WebKit.h>
+#import "CrystallLoadingView.h"
 #import "installer/modpack/ModrinthAPI.h"
 #import "ContentBrowserViewController.h"
 #import "FolderBrowserViewController.h"
@@ -248,7 +249,7 @@ static NSString *CBFolderName(NSString *name) {
 - (NSString *)defaultProfileIcon {
     static NSString *icon;
     if (!icon) {
-        UIImage *image = [[UIImage imageNamed:@"DefaultProfile"] _imageWithSize:CGSizeMake(88, 88)];
+        UIImage *image = CrystallCrystalIcon(64);
         NSData *png = image ? UIImagePNGRepresentation(image) : nil;
         icon = png ? [@"data:image/png;base64," stringByAppendingString:[png base64EncodedStringWithOptions:0]] : @"";
     }

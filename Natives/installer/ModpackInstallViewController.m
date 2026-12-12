@@ -1,4 +1,5 @@
 #import "AFNetworking.h"
+#import "CrystallLoadingView.h"
 #import "LauncherNavigationController.h"
 #import "ModpackInstallViewController.h"
 #import "UIKit+AFNetworking.h"
@@ -129,7 +130,7 @@
     NSDictionary *item = self.list[indexPath.row];
     cell.textLabel.text = item[@"title"];
     cell.detailTextLabel.text = item[@"description"];
-    UIImage *fallbackImage = [UIImage imageNamed:@"DefaultProfile"];
+    UIImage *fallbackImage = CrystallCrystalIcon(40);
     [cell.imageView setImageWithURL:[NSURL URLWithString:item[@"imageUrl"]] placeholderImage:fallbackImage];
 
     if (!self.modrinth.reachedLastPage && indexPath.row == self.list.count-1) {
