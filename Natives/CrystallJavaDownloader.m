@@ -3,6 +3,7 @@
 #import "LauncherPrefManageJREViewController.h"
 #import "PLProfiles.h"
 #import "UnzipKit.h"
+#import "ios_uikit_bridge.h"
 #import "utils.h"
 
 // The runtimes the app used to ship with, from the same place the build got them
