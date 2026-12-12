@@ -443,7 +443,6 @@ static NSString *CFMix(NSString *a, NSString *b) {
     setPrefObject(@"general.focus_style", button.accessibilityIdentifier);
     [CrystallFocusStyle changed];
     [self refresh];
-    [self.previewRing pop];
 }
 
 - (void)animatedChanged:(UISwitch *)sender {

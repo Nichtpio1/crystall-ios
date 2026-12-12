@@ -1289,15 +1289,14 @@ static CrystallControllerNav *sharedNav;
     }
     CrystallFocusRingView *ring = [self ringIn:window];
     [window bringSubviewToFront:ring];
-    BOOL appeared = ring.hidden;
     ring.hidden = NO;
-    ring.cornerRadius = MIN(radius, MIN(rect.size.width, rect.size.height) / 2);
-    // A small bounce when the focus lands on something else
-    if (appeared || hypot(CGRectGetMidX(ring.frame) - CGRectGetMidX(rect), CGRectGetMidY(ring.frame) - CGRectGetMidY(rect)) > 8) [ring pop];
+    // The ring jumps straight to the new item, like on a console; only its colours move
     if (!CGRectEqualToRect(ring.frame, rect)) {
-        [UIView animateWithDuration:0.08 delay:0 options:UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction animations:^{
+        [UIView performWithoutAnimation:^{
+            ring.cornerRadius = MIN(radius, MIN(rect.size.width, rect.size.height) / 2);
             ring.frame = rect;
-        } completion:nil];
+            [ring layoutIfNeeded];
+        }];
     }
 }
 
