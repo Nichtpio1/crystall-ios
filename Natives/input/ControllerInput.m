@@ -49,6 +49,12 @@ static CGFloat scrollCarry;
 static BOOL keyboardFocus;
 static BOOL keyboardShownByPad;
 
+// Shared with the on-screen joystick (ControlJoystick.m): in menus it moves the pointer
+// through these, and it sends Shift with its keys while sneaking is on
+BOOL leftShiftHeld;
+CGFloat lastXValue, lastYValue;
+static CFTimeInterval lastJoystickTick;
+
 @implementation ControllerInput
 
 + (void)initKeycodeTable {
@@ -115,6 +121,7 @@ static BOOL keyboardShownByPad;
             // Toggle sneaking
             if (pressed) {
                 leftShiftToggled = !leftShiftToggled;
+                leftShiftHeld = leftShiftToggled;
                 CallbackBridge_nativeSendKey(GLFW_KEY_LEFT_SHIFT, 0, leftShiftToggled, 0);
             }
             break;
@@ -149,6 +156,7 @@ static BOOL keyboardShownByPad;
             if (keycode < 0) break;
             if (keycode == GLFW_KEY_LEFT_SHIFT) {
                 leftShiftToggled = NO;
+                leftShiftHeld = pressed;
             }
             CallbackBridge_nativeSendKey(keycode, 0, pressed, 0);
             break;
@@ -178,7 +186,20 @@ static BOOL keyboardShownByPad;
 
 #pragma mark - Every frame
 
+// The on-screen joystick in menus moves the pointer, as before
++ (void)tickTouchJoystick {
+    CFTimeInterval now = CACurrentMediaTime();
+    if (lastJoystickTick != 0 && !isGrabbing && (lastXValue != 0 || lastYValue != 0)) {
+        CGFloat acceleration = MIN(1, pow(MathUtils_dist(0, 0, lastXValue, lastYValue), 2));
+        CGFloat scale = (now - lastJoystickTick) / (1.0 / 60.0);
+        SurfaceViewController *vc = [self surface];
+        [vc sendTouchPoint:CGPointMake(lastXValue * acceleration * 18 * scale, -lastYValue * acceleration * 18 * scale) withEvent:ACTION_MOVE_MOTION];
+    }
+    lastJoystickTick = now;
+}
+
 + (void)tick {
+    [self tickTouchJoystick];
     GCExtendedGamepad *pad = [self gamepad];
     CFTimeInterval now = CACurrentMediaTime();
     CFTimeInterval dt = lastTick > 0 ? MIN(0.05, now - lastTick) : 1.0 / 60;
