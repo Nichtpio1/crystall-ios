@@ -15,10 +15,10 @@
     "#crRing.spin { animation: crGlow 2.8s ease-in-out infinite; }",
     "@keyframes crSpin { to { --cr-a: 360deg; } }",
     "@keyframes crGlow { 50% { filter: drop-shadow(0 0 10px var(--cr1)) drop-shadow(0 0 18px color-mix(in srgb, var(--cr3) 55%, transparent)); } }",
-    // On every move the ring pops in softly on the new item (no sliding)
-    "#crRing.in { animation: crIn .18s ease-out; }",
-    "#crRing.spin.in { animation: crGlow 2.8s ease-in-out infinite, crIn .18s ease-out; }",
-    "@keyframes crIn { from { opacity: 0; scale: .96; } to { opacity: 1; scale: 1; } }",
+    // On every move the ring fades in softly on the new item (no sliding, no bounce)
+    "#crRing.in { animation: crIn .15s ease-out; }",
+    "#crRing.spin.in { animation: crGlow 2.8s ease-in-out infinite, crIn .15s ease-out; }",
+    "@keyframes crIn { from { opacity: 0; } to { opacity: 1; } }",
     "@media (prefers-reduced-motion: reduce) { #crRing.spin i, #crRing.spin, #crRing.in { animation: none; } }",
     // The old outlines step aside for the ring
     ".focus, .pfocus { outline: none !important; }",

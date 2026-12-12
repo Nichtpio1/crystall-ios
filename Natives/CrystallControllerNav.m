@@ -1290,7 +1290,7 @@ static CrystallControllerNav *sharedNav;
     CrystallFocusRingView *ring = [self ringIn:window];
     [window bringSubviewToFront:ring];
     ring.hidden = NO;
-    // The ring shows up on the new item with a short, soft pop-in (no sliding)
+    // The ring shows up on the new item with a short, soft fade-in (no sliding, no bounce)
     if (!CGRectEqualToRect(ring.frame, rect)) {
         [UIView performWithoutAnimation:^{
             ring.cornerRadius = MIN(radius, MIN(rect.size.width, rect.size.height) / 2);

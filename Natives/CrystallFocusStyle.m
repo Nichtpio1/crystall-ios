@@ -195,14 +195,9 @@ static NSString *CFMix(NSString *a, NSString *b) {
     CABasicAnimation *fade = [CABasicAnimation animationWithKeyPath:@"opacity"];
     fade.fromValue = @0;
     fade.toValue = @1;
-    CABasicAnimation *grow = [CABasicAnimation animationWithKeyPath:@"transform.scale"];
-    grow.fromValue = @0.96;
-    grow.toValue = @1;
-    CAAnimationGroup *group = [CAAnimationGroup animation];
-    group.animations = @[fade, grow];
-    group.duration = 0.18;
-    group.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseOut];
-    [self.layer addAnimation:group forKey:@"appear"];
+    fade.duration = 0.15;
+    fade.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseOut];
+    [self.layer addAnimation:fade forKey:@"appear"];
 }
 
 @end

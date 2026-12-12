@@ -21,7 +21,7 @@ extern NSString *const CrystallFocusStyleChangedNotification;
 @property(nonatomic) CGFloat cornerRadius;
 // Re-reads the colours and animation from the settings
 - (void)applyStyle;
-// A short, soft pop-in, when the focus moved to something new
+// A short, soft fade-in, when the focus moved to something new
 - (void)appear;
 @end
 
