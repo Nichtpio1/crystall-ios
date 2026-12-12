@@ -18,6 +18,7 @@
 #import "PLProfiles.h"
 #import "SurfaceViewController.h"
 #import "CrystallLoadingView.h"
+#import "CrystallDeviceExtras.h"
 #import "TrackedTextField.h"
 #import "UIKit+hook.h"
 #import "ios_uikit_bridge.h"
@@ -328,6 +329,7 @@ BOOL CrystallMicrophoneWanted(void) {
 - (void)viewDidAppear:(BOOL)animated {
     [super viewDidAppear:animated];
     [self setNeedsUpdateOfPrefersPointerLocked];
+    [CrystallDeviceExtras startGameWatchIn:self];
 }
 
 - (void)updateAudioSettings {

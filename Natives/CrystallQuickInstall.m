@@ -48,10 +48,13 @@ static BOOL iconsRequested;
 
 #pragma mark - The selected profile
 
-+ (NSString *)modsFolder {
-    NSString *gameDir = [NSString stringWithFormat:@"%s/instances/%@/%@", getenv("AME_HOME"),
++ (NSString *)gameFolder {
+    return [NSString stringWithFormat:@"%s/instances/%@/%@", getenv("AME_HOME"),
         getPrefObject(@"general.game_directory"), [PLProfiles resolveKeyForCurrentProfile:@"gameDir"]].stringByStandardizingPath;
-    return [gameDir stringByAppendingPathComponent:@"mods"];
+}
+
++ (NSString *)modsFolder {
+    return [[self gameFolder] stringByAppendingPathComponent:@"mods"];
 }
 
 // The mod loader and Minecraft version of the selected profile's version

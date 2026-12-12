@@ -12,6 +12,9 @@
 // its name, icon and state (installed, installing, unsupported, error)
 + (NSDictionary *)stateForSelectedProfile;
 
+// The selected profile's game folder (mods, resourcepacks, shaderpacks are in it)
++ (NSString *)gameFolder;
+
 // Installs one mod (a slug from the list), or "pack" for the performance pack
 + (void)install:(NSString *)slug;
 

@@ -156,6 +156,7 @@ add_executable(Crystall
   CrystallControllerNav.m
   CrystallPadKeyboard.m
   CrystallQuickInstall.m
+  CrystallDeviceExtras.m
   CrystallLoadingView.m
   CustomControlsViewController.m
   CustomControlsViewController+UndoManager.m

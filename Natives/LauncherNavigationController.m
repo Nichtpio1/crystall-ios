@@ -8,6 +8,7 @@
 #import "JavaGUIViewController.h"
 #import "LauncherMenuViewController.h"
 #import "LauncherNavigationController.h"
+#import "CrystallDeviceExtras.h"
 #import "LauncherNewsViewController.h"
 #import "LauncherPreferences.h"
 #import "MinecraftResourceDownloadTask.h"
@@ -303,6 +304,18 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         UIViewController *view = [(UINavigationController *)self.splitViewController.viewControllers[0]
         viewControllers][0];
         [view performSelector:@selector(selectAccount:) withObject:sender];
+        return;
+    }
+
+    // A word first when the iPad is hot or in Low Power Mode (once per app run)
+    static BOOL confirmed;
+    if (!confirmed) {
+        __weak LauncherNavigationController *weakNav = self;
+        [CrystallDeviceExtras confirmPlayFrom:self play:^{
+            confirmed = YES;
+            [weakNav launchMinecraft:sender];
+            confirmed = NO;
+        }];
         return;
     }
 

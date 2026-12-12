@@ -1,5 +1,6 @@
 #import "LauncherSplitViewController.h"
 #import "CrystallControllerNav.h"
+#import "CrystallDeviceExtras.h"
 #import "LauncherMenuViewController.h"
 #import "LauncherProfilesViewController.h"
 #import "LauncherNavigationController.h"
@@ -36,6 +37,69 @@ extern NSMutableDictionary *prefDict;
     [self changeDisplayModeForSize:self.view.frame.size];
     
     self.maximumPrimaryColumnWidth = self.view.bounds.size.width * 0.95;
+}
+
+#pragma mark - Keyboard shortcuts and dropped files
+
+- (BOOL)canBecomeFirstResponder {
+    return YES;
+}
+
+- (void)viewDidAppear:(BOOL)animated {
+    [super viewDidAppear:animated];
+    [CrystallDeviceExtras installDropTargetOn:self];
+    [self becomeFirstResponder];
+}
+
+- (UIKeyCommand *)crystallCommand:(NSString *)title input:(NSString *)input flags:(UIKeyModifierFlags)flags action:(SEL)action value:(id)value {
+    UIKeyCommand *command = [UIKeyCommand commandWithTitle:title image:nil action:action input:input modifierFlags:flags propertyList:value];
+    if (@available(iOS 15.0, *)) command.wantsPriorityOverSystemBehavior = YES;
+    return command;
+}
+
+// Hold ⌘ on a hardware keyboard to see these
+- (NSArray<UIKeyCommand *> *)keyCommands {
+    NSMutableArray *commands = [NSMutableArray arrayWithObject:
+        [self crystallCommand:localize(@"Play", nil) input:@"\r" flags:UIKeyModifierCommand action:@selector(crystallPlay:) value:nil]];
+    UINavigationController *sidebar = self.viewControllers.firstObject;
+    LauncherMenuViewController *menu = [sidebar isKindOfClass:UINavigationController.class] ? (id)sidebar.viewControllers.firstObject : nil;
+    if ([menu isKindOfClass:LauncherMenuViewController.class]) {
+        NSArray *options = [menu valueForKey:@"options"];
+        for (NSUInteger i = 0; i < MIN(options.count, 9); i++) {
+            NSString *title = [(LauncherMenuCustomItem *)options[i] title];
+            if (title.length == 0) continue;
+            [commands addObject:[self crystallCommand:title input:[NSString stringWithFormat:@"%lu", (unsigned long)i + 1]
+                flags:UIKeyModifierCommand action:@selector(crystallSidebar:) value:@(i)]];
+        }
+        [commands addObject:[self crystallCommand:localize(@"crystall.keys.settings", nil) input:@"," flags:UIKeyModifierCommand
+            action:@selector(crystallSidebar:) value:@3]];
+    }
+    [commands addObject:[self crystallCommand:localize(@"crystall.keys.sidebar", nil) input:@"s" flags:UIKeyModifierCommand | UIKeyModifierControl
+        action:@selector(crystallToggleSidebar:) value:nil]];
+    return commands;
+}
+
+- (void)crystallPlay:(UIKeyCommand *)command {
+    LauncherNavigationController *nav = self.viewControllers.lastObject;
+    if ([nav isKindOfClass:LauncherNavigationController.class] && !self.presentedViewController) [nav playFromHome];
+}
+
+- (void)crystallSidebar:(UIKeyCommand *)command {
+    UINavigationController *sidebar = self.viewControllers.firstObject;
+    LauncherMenuViewController *menu = [sidebar isKindOfClass:UINavigationController.class] ? (id)sidebar.viewControllers.firstObject : nil;
+    NSInteger row = [command.propertyList integerValue];
+    if (![menu isKindOfClass:LauncherMenuViewController.class] || self.presentedViewController ||
+        row >= [menu tableView:menu.tableView numberOfRowsInSection:0]) return;
+    NSIndexPath *indexPath = [NSIndexPath indexPathForRow:row inSection:0];
+    [menu.tableView selectRowAtIndexPath:indexPath animated:YES scrollPosition:UITableViewScrollPositionNone];
+    [menu tableView:menu.tableView didSelectRowAtIndexPath:indexPath];
+}
+
+- (void)crystallToggleSidebar:(UIKeyCommand *)command {
+    [UIView animateWithDuration:0.3 animations:^{
+        self.preferredDisplayMode = self.displayMode == UISplitViewControllerDisplayModeSecondaryOnly
+            ? UISplitViewControllerDisplayModeOneBesideSecondary : UISplitViewControllerDisplayModeSecondaryOnly;
+    }];
 }
 
 // On iOS 26 the sidebar has its own toggle, and the split view's display mode button

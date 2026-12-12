@@ -176,6 +176,8 @@
     @keyframes shine { 0% { transform: translateX(-100%); } 45%, 100% { transform: translateX(100%); } }
     .qbar i { animation: slide 1.1s ease-in-out infinite; }
     @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
+    .shake { animation: shake .35s ease; }
+    @keyframes shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
     .pop { animation: pop .45s cubic-bezier(.3, 1.6, .5, 1); }
     @keyframes pop { 0% { transform: scale(.6); opacity: .3; } 100% { transform: none; opacity: 1; } }
     .ptile.on::after { animation: pop .45s cubic-bezier(.3, 1.6, .5, 1); }
@@ -588,21 +590,22 @@
 
     var pack = $("qPack"), packState = q.pack || "unsupported";
     pack.className = "pack " + packState;
-    if (packState === "available") pack.setAttribute("data-action", "quickInstall"); else pack.removeAttribute("data-action");
+    // Every tile stays reachable with a controller; ones that can't act now are marked off
+    pack.toggleAttribute("data-off", packState !== "available");
     text("qPackSub", t(q.loader === "fabric" || q.loader === "quilt" ? "packSub" : "packSubNoApi"));
     text("qPackState", t(packState === "installed" ? "stInstalled" : packState === "installing" ? "stInstalling" : "stInstallAll"));
     if (packState === "installed" && quickSeen.pack === "installing") pop($("qPackState"));
     quickSeen.pack = packState;
 
     var grid = $("qGrid");
+    var keepKey = focused && grid.contains(focused) ? focused.getAttribute("data-key") : null;
     grid.textContent = "";
     q.mods.forEach(function (m) {
       var b = document.createElement("button");
       b.className = "qmod " + m.state;
-      if (m.state === "available" || m.state === "error") {
-        b.setAttribute("data-action", "quickInstall");
-        b.setAttribute("data-key", m.slug);
-      }
+      b.setAttribute("data-action", "quickInstall");
+      b.setAttribute("data-key", m.slug);
+      if (m.state !== "available" && m.state !== "error") b.setAttribute("data-off", "");
       var icon;
       if (m.icon) { icon = document.createElement("img"); icon.src = m.icon; icon.alt = ""; }
       else { icon = document.createElement("span"); icon.className = "qph"; }
@@ -621,6 +624,13 @@
       if (m.state === "installed" && quickSeen[m.slug] === "installing") pop(st);
       quickSeen[m.slug] = m.state;
     });
+    if (keepKey) { var again = grid.querySelector('[data-key="' + keepKey + '"]'); if (again) { focused = again; again.classList.add("focus"); } }
+  }
+  // A short shake: this tile has nothing to do right now
+  function nudge(el) {
+    el.classList.remove("shake");
+    void el.offsetWidth;
+    el.classList.add("shake");
   }
   function pop(el) {
     el.classList.remove("pop");
@@ -776,6 +786,7 @@
     return { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height };
   }
   function activate(el) {
+    if (el.hasAttribute("data-off")) { nudge(el); return; }
     var action = el.getAttribute("data-action");
     if (action === "nextTip") { state.tip++; showTip(); return; }
     var extra = rectOf(el);
