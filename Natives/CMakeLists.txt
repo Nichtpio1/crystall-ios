@@ -232,6 +232,23 @@ target_link_libraries(Crystall
   "-framework WebKit"
   "-weak_framework SafariServices"
 )
+
+# Shortcuts app actions (intents/CrystallIntents.swift), compiled and test-linked beforehand by
+# scripts/app_intents.sh. Without them (no Swift here, or it failed) Crystall builds as before.
+set(CRYSTALL_INTENTS_OBJ "${CMAKE_CURRENT_LIST_DIR}/build/CrystallIntents.o")
+if(EXISTS "${CRYSTALL_INTENTS_OBJ}" AND SWIFT_LIB_DIR)
+  message(STATUS "Linking the Shortcuts actions (Swift libraries in ${SWIFT_LIB_DIR})")
+  target_link_libraries(Crystall PUBLIC
+    "${CRYSTALL_INTENTS_OBJ}"
+    "-L'${SWIFT_LIB_DIR}'"
+    "-L'${CMAKE_OSX_SYSROOT}/usr/lib/swift'"
+    "-Wl,-rpath,/usr/lib/swift"
+    # iOS 16+ only: older systems start without them
+    "-weak_framework AppIntents"
+    "-Wl,-weak-lswift_Concurrency"
+  )
+endif()
+
 set_target_properties(Crystall PROPERTIES
   MACOSX_BUNDLE TRUE
   MACOSX_FRAMEWORK_IDENTIFIER org.cmake.ExecutableTarget

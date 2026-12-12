@@ -1,5 +1,6 @@
 #import <WebKit/WebKit.h>
 #import "CrystallShortcuts.h"
+#import "intents/CrystallIntentsBridge.h"
 #import "CrystallLoadingView.h"
 #import "LauncherNavigationController.h"
 #import "LauncherPreferences.h"
@@ -74,6 +75,11 @@ static NSDictionary *pendingPlay;
 static NSTimer *pendingTimer;
 static NSString *lastHandled;
 static CFTimeInterval lastHandledAt;
+
+@interface CrystallShortcuts ()
++ (NSArray<NSDictionary *> *)worldsForProfile:(NSDictionary *)profile;
++ (NSString *)playLinkFor:(NSString *)profileName world:(NSString *)world;
+@end
 
 @implementation CrystallShortcuts
 
@@ -395,3 +401,30 @@ static CFTimeInterval lastHandledAt;
 }
 
 @end
+
+#pragma mark - For the Shortcuts app's actions (intents/CrystallIntents.swift)
+
+NSArray<NSString *> *CrystallIntentInstanceNames(void) {
+    NSArray *names = PLProfiles.current.profiles.allKeys ?: @[];
+    return [names sortedArrayUsingSelector:@selector(localizedCaseInsensitiveCompare:)];
+}
+
+NSArray<NSArray<NSString *> *> *CrystallIntentWorlds(void) {
+    NSMutableArray *all = [NSMutableArray new];
+    for (NSString *name in CrystallIntentInstanceNames()) {
+        NSDictionary *profile = PLProfiles.current.profiles[name];
+        if (![profile isKindOfClass:NSDictionary.class]) continue;
+        for (NSDictionary *world in [CrystallShortcuts worldsForProfile:profile]) {
+            NSString *folder = world[@"folder"];
+            if (folder.length) [all addObject:@[name, folder]];
+        }
+    }
+    return all;
+}
+
+void CrystallIntentPlay(NSString *instance, NSString *world) {
+    NSURL *url = [NSURL URLWithString:[CrystallShortcuts playLinkFor:instance world:world.length ? world : nil]];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (url) [CrystallShortcuts handleURL:url];
+    });
+}

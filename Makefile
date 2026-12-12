@@ -259,6 +259,8 @@ check:
 native: dep_mg
 	echo '[Crystall v$(VERSION)] native - start'
 	mkdir -p $(WORKINGDIR)
+	# Shortcuts app actions (Swift, App Intents): compiled first, linked by CMakeLists.txt if that worked
+	bash $(SOURCEDIR)/scripts/app_intents.sh compile "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/intents"
 	cd $(WORKINGDIR) && cmake \
 		-DCMAKE_BUILD_TYPE=$(CMAKE_BUILD_TYPE) \
 		-DCMAKE_CROSSCOMPILING=true \
@@ -271,11 +273,13 @@ native: dep_mg
 		-DCONFIG_BRANCH="$(BRANCH)" \
 		-DCONFIG_COMMIT="$(COMMIT)" \
 		-DCONFIG_RELEASE=$(RELEASE) \
+		-DSWIFT_LIB_DIR="$$(cat $(WORKINGDIR)/swift-lib-dir.txt 2>/dev/null)" \
 		..
 
 	cmake --build $(WORKINGDIR) --config $(CMAKE_BUILD_TYPE) -j$(JOBS)
 	#	--target awt_headless awt_xawt libOSMesaOverride.dylib tinygl4angle Crystall
 	rm $(WORKINGDIR)/libawt_headless.dylib
+	bash $(SOURCEDIR)/scripts/app_intents.sh metadata "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/intents"
 	echo '[Crystall v$(VERSION)] native - end'
 
 java:
