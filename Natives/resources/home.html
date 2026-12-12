@@ -103,6 +103,9 @@
   /* ---------- profile strip ---------- */
   .strip { display: flex; gap: 12px; overflow-x: auto; padding: 4px; margin: -4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .strip::-webkit-scrollbar { display: none; }
+  .shot { flex: 0 0 auto; width: 208px; aspect-ratio: 16 / 10; padding: 0; border: 1px solid var(--line, rgba(255,255,255,.12)); border-radius: 16px; overflow: hidden; background: #0b0a12; cursor: pointer; }
+  .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .shot:active { transform: scale(.97); }
   .ptile { flex: none; width: 148px; background: var(--card); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; position: relative; box-shadow: inset 0 0 0 1px var(--line); }
   .ptile img { width: 48px; height: 48px; border-radius: 10px; image-rendering: pixelated; object-fit: cover; background: var(--fill); }
   .ptile b { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -241,6 +244,7 @@
         <div class="row"><span class="k" data-t="loader"></span><span class="v" id="vLoader">–</span></div>
         <button class="row tap" data-action="settings"><span class="k" data-t="renderer"></span><span class="v" id="vRenderer">–</span><svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="row"><span class="k" data-t="lastPlayed"></span><span class="v" id="vLast">–</span></div>
+        <div class="row"><span class="k" data-t="playTime"></span><span class="v" id="vTime">–</span></div>
         <button class="row tap" data-action="profiles"><span class="k" data-t="installed"></span><span class="v" id="vVersions">–</span><svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
     </section>
@@ -256,6 +260,11 @@
       </div>
     </section>
   </div>
+
+  <section id="shotsSec" hidden>
+    <div class="head"><h2 data-t="screenshots"></h2><span class="sub" id="shotsSub"></span><button class="more" data-action="screenshots" data-t="seeAll"></button></div>
+    <div class="strip shots" id="shots"></div>
+  </section>
 
   <section class="card tip">
     <div class="tip-head"><b data-t="tip"></b><span id="tipCount"></span><button data-action="nextTip" data-t="next"></button></div>
@@ -295,6 +304,7 @@
       signIn: "Sign in", accMicrosoft: "Microsoft account", accLocal: "Local account", accDemo: "Demo account",
       profileCount: "{n} profiles", profileOne: "1 profile", playedAgo: "played {x}",
       padSelect: "Select", padPages: "Pages", newTile: "New profile",
+      playTime: "Play time", screenshots: "Screenshots", shotsTotal: "{n} in total", hoursMin: "{h} h {m} min", minutes: "{m} min",
       tips: [
         "Minecraft needs JIT to run at a usable speed. If the game is very slow, check that JIT is really on.",
         "The Auto renderer picks the right one for each Minecraft version, so you rarely need to change it.",
@@ -309,6 +319,7 @@
         "Settings › General › Loading screen picks the colour of the crystal you see while the game starts."
       ],
       news: [
+        ["Voice chat and more", "Simple Voice Chat and Plasmo Voice can hear you: the microphone turns on by itself when one of them is installed. Home now shows your play time and your latest screenshots; tap one to view or share it."],
         ["Controller support", "Move through the whole launcher with a game controller: A selects, B goes back, LB and RB switch pages, ☰ starts the game. In the game the sticks walk and look smoothly, RT attacks, LT uses, and Settings has look speed, pointer speed and aiming by tilting the controller. Text boxes and chat open a keyboard you can type on with the controller."],
         ["Your own background", "Tap the picture button on the banner to put a photo, GIF or video behind Home, from Photos, Files or a link."],
         ["New loading screen", "A crystal builds itself while the game starts. Choose White, Ice or Pink in Settings › General."],
@@ -334,6 +345,7 @@
       signIn: "Anmelden", accMicrosoft: "Microsoft-Konto", accLocal: "Lokales Konto", accDemo: "Demo-Konto",
       profileCount: "{n} Profile", profileOne: "1 Profil", playedAgo: "gespielt {x}",
       padSelect: "Auswählen", padPages: "Seiten", newTile: "Neues Profil",
+      playTime: "Spielzeit", screenshots: "Screenshots", shotsTotal: "{n} insgesamt", hoursMin: "{h} Std. {m} Min.", minutes: "{m} Min.",
       tips: [
         "Minecraft braucht JIT, um flüssig zu laufen. Wenn das Spiel sehr langsam ist, prüfe, ob JIT wirklich an ist.",
         "Der automatische Renderer wählt für jede Minecraft-Version den passenden. Du musst ihn selten ändern.",
@@ -348,6 +360,7 @@
         "Einstellungen › Allgemein › Ladebildschirm wählt die Farbe des Kristalls beim Spielstart."
       ],
       news: [
+        ["Voice-Chat und mehr", "Simple Voice Chat und Plasmo Voice hören dich jetzt: Das Mikrofon schaltet sich von selbst ein, wenn eine davon installiert ist. Die Startseite zeigt deine Spielzeit und deine neuesten Screenshots; tippe einen an, um ihn anzusehen oder zu teilen."],
         ["Controller-Steuerung", "Der ganze Launcher lässt sich mit einem Controller bedienen: A wählt aus, B geht zurück, LB und RB wechseln die Seite, ☰ startet das Spiel. Im Spiel laufen und schauen die Sticks flüssig, RT greift an, LT benutzt, und in den Einstellungen gibt es Blick- und Zeigergeschwindigkeit und Zielen durch Kippen. Textfelder und der Chat öffnen eine Tastatur, auf der du mit dem Controller tippst."],
         ["Dein eigener Hintergrund", "Tippe auf den Bild-Knopf im Banner, um ein Foto, GIF oder Video hinter die Startseite zu legen, aus Fotos, Dateien oder per Link."],
         ["Neuer Ladebildschirm", "Beim Spielstart baut sich ein Kristall auf. Weiß, Eis oder Pink wählst du in Einstellungen › Allgemein."],
@@ -481,6 +494,31 @@
     if (ms >= start - day) return fill(t("yesterday"), { t: time });
     return d.toLocaleDateString(state.lang, { day: "numeric", month: "short", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" });
   }
+  function playTimeText(seconds) {
+    if (!seconds) return t("never");
+    var m = Math.floor(seconds / 60), h = Math.floor(m / 60);
+    return h ? fill(t("hoursMin"), { h: h, m: m % 60 }) : fill(t("minutes"), { m: Math.max(1, m) });
+  }
+  function renderShots(list, count) {
+    var sec = $("shotsSec"), strip = $("shots");
+    list = Array.isArray(list) ? list : [];
+    sec.hidden = !list.length;
+    strip.textContent = "";
+    if (!list.length) return;
+    text("shotsSub", count > list.length ? fill(t("shotsTotal"), { n: count }) : "");
+    list.forEach(function (s) {
+      var b = document.createElement("button");
+      b.className = "shot";
+      b.setAttribute("data-action", "screenshot");
+      b.setAttribute("data-key", s.name);
+      b.setAttribute("aria-label", s.name);
+      var img = document.createElement("img");
+      img.alt = "";
+      img.src = s.thumb;
+      b.appendChild(img);
+      strip.appendChild(b);
+    });
+  }
   function agoText(ms) {
     if (!ms || !window.Intl || !Intl.RelativeTimeFormat) return "";
     var s = (ms - Date.now()) / 1000, rtf = new Intl.RelativeTimeFormat(state.lang, { numeric: "auto" });
@@ -558,6 +596,8 @@
     $("vLoader").textContent = v.loader || t("none");
     $("vRenderer").textContent = rendererName(data.renderer);
     $("vLast").textContent = lastPlayedText(p.lastPlayed);
+    $("vTime").textContent = playTimeText(p.playTime);
+    renderShots(data.shots, data.shotCount);
 
     if (data.memory) {
       text("sMem", mb(data.memory.allocated));
@@ -864,10 +904,20 @@
   runCrystal();
   paintScene();
 
+  function demoShots() {
+    var out = [], colors = [["#3a7bd5", "#5ec26a"], ["#f7971e", "#7a3b12"], ["#1f1c2c", "#928dab"], ["#56ab2f", "#a8e063"]];
+    colors.forEach(function (c, i) {
+      var cv = document.createElement("canvas"); cv.width = 320; cv.height = 200;
+      var g = cv.getContext("2d"), gr = g.createLinearGradient(0, 0, 0, 200);
+      gr.addColorStop(0, c[0]); gr.addColorStop(1, c[1]); g.fillStyle = gr; g.fillRect(0, 0, 320, 200);
+      out.push({ name: "2026-12-1" + i + "_18.00.00.png", thumb: cv.toDataURL("image/jpeg") });
+    });
+    return out;
+  }
   if (params.has("demo")) {
     update({
       device: "iPad",
-      profile: { name: "Fabric 1.21.11", version: "fabric-loader-0.17.2-1.21.11", lastPlayed: Date.now() - 3 * 3600e3, icon: "" },
+      profile: { name: "Fabric 1.21.11", version: "fabric-loader-0.17.2-1.21.11", lastPlayed: Date.now() - 3 * 3600e3, playTime: 12 * 3600 + 25 * 60, icon: "" },
       profiles: [
         { key: "a", name: "Fabric 1.21.11", version: "fabric-loader-0.17.2-1.21.11", selected: true },
         { key: "b", name: "Survival", version: "1.21.4" },
@@ -877,6 +927,7 @@
       account: { name: "Player", kind: "local" },
       counts: { versions: 4, profiles: 3 }, build: "1.0 · 271802d",
       crystal: params.get("crystal") || "pink",
+      shots: demoShots(), shotCount: 14,
       background: params.get("bg") ? { kind: params.get("bgkind") || "image", url: params.get("bg") } : null
     });
   }

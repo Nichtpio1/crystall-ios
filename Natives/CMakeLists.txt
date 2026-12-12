@@ -215,6 +215,7 @@ target_link_libraries(Crystall
   "-framework CoreImage"
   "-framework CoreMotion"
   "-framework GameController"
+  "-framework ImageIO"
   "-framework IOKit"
   "-framework PhotosUI"
   "-framework QuartzCore"

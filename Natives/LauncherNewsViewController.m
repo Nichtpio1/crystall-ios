@@ -1,5 +1,7 @@
 #import <WebKit/WebKit.h>
+#import <ImageIO/ImageIO.h>
 #import <PhotosUI/PhotosUI.h>
+#import <QuickLook/QuickLook.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import "CrystallControllerNav.h"
 #import "CrystallLoadingView.h"
@@ -8,6 +10,7 @@
 #import "installer/FabricInstallViewController.h"
 #import "installer/ForgeInstallViewController.h"
 #import "installer/ModpackInstallViewController.h"
+#import "FolderBrowserViewController.h"
 #import "LauncherMenuViewController.h"
 #import "LauncherNavigationController.h"
 #import "LauncherNewsViewController.h"
@@ -35,11 +38,12 @@ enum {
 }
 @end
 
-@interface LauncherNewsViewController()<WKNavigationDelegate, WKScriptMessageHandler, PHPickerViewControllerDelegate, UIDocumentPickerDelegate>
+@interface LauncherNewsViewController()<WKNavigationDelegate, WKScriptMessageHandler, PHPickerViewControllerDelegate, UIDocumentPickerDelegate, QLPreviewControllerDataSource>
 @property(nonatomic) WKWebView *webView;
 @property(nonatomic) CAGradientLayer *bottomFade;
 @property(nonatomic) BOOL triedDataAccess;
 @property(nonatomic) BOOL pageReady;
+@property(nonatomic) NSArray<NSURL *> *shotURLs;
 @end
 
 @implementation LauncherNewsViewController
@@ -230,6 +234,8 @@ enum {
         if ([lastPlayed isKindOfClass:NSNumber.class]) {
             p[@"lastPlayed"] = @(lastPlayed.doubleValue * 1000.0);
         }
+        NSNumber *playTime = [NSUserDefaults.standardUserDefaults dictionaryForKey:@"crystall.playTime"][profileName];
+        p[@"playTime"] = [playTime isKindOfClass:NSNumber.class] ? playTime : @0;
         data[@"profile"] = p;
     }
 
@@ -265,6 +271,17 @@ enum {
         if ([file.pathExtension.lowercaseString isEqualToString:@"jar"]) mods++;
     }
     data[@"mods"] = @(mods);
+
+    // The newest screenshots of this profile
+    NSArray<NSURL *> *shots = [self screenshotURLs];
+    NSMutableArray *shotList = [NSMutableArray new];
+    for (NSURL *shot in shots) {
+        if (shotList.count >= 8) break;
+        NSString *thumb = [self thumbnailFor:shot];
+        if (thumb) [shotList addObject:@{@"name": shot.lastPathComponent, @"thumb": thumb}];
+    }
+    data[@"shots"] = shotList;
+    data[@"shotCount"] = @(shots.count);
 
     // The signed-in account
     NSDictionary *auth = BaseAuthenticator.current.authData;
@@ -313,6 +330,79 @@ enum {
     data[@"build"] = version;
 #endif
     return data;
+}
+
+#pragma mark - Screenshots
+
+// The selected profile's screenshots, newest first
+- (NSArray<NSURL *> *)screenshotURLs {
+    NSString *gameDir = [NSString stringWithFormat:@"%s/instances/%@/%@", getenv("AME_HOME"),
+        getPrefObject(@"general.game_directory"), [PLProfiles resolveKeyForCurrentProfile:@"gameDir"]].stringByStandardizingPath;
+    NSURL *folder = [NSURL fileURLWithPath:[gameDir stringByAppendingPathComponent:@"screenshots"]];
+    NSArray<NSURL *> *files = [NSFileManager.defaultManager contentsOfDirectoryAtURL:folder
+        includingPropertiesForKeys:@[NSURLContentModificationDateKey] options:NSDirectoryEnumerationSkipsHiddenFiles error:nil];
+    NSMutableArray<NSURL *> *images = [NSMutableArray new];
+    for (NSURL *file in files) {
+        NSString *ext = file.pathExtension.lowercaseString;
+        if ([ext isEqualToString:@"png"] || [ext isEqualToString:@"jpg"] || [ext isEqualToString:@"jpeg"]) [images addObject:file];
+    }
+    [images sortUsingComparator:^NSComparisonResult(NSURL *a, NSURL *b) {
+        NSDate *da = nil, *db = nil;
+        [a getResourceValue:&da forKey:NSURLContentModificationDateKey error:nil];
+        [b getResourceValue:&db forKey:NSURLContentModificationDateKey error:nil];
+        NSDate *newer = db ?: NSDate.distantPast, *older = da ?: NSDate.distantPast;
+        return [newer compare:older];
+    }];
+    return images;
+}
+
+// A small JPEG for the Home page, made once per file and kept while the app runs
+- (NSString *)thumbnailFor:(NSURL *)file {
+    static NSCache<NSString *, NSString *> *cache;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ cache = [NSCache new]; });
+    NSDate *modified = nil;
+    [file getResourceValue:&modified forKey:NSURLContentModificationDateKey error:nil];
+    NSString *key = [NSString stringWithFormat:@"%@|%f", file.path, modified.timeIntervalSince1970];
+    NSString *cached = [cache objectForKey:key];
+    if (cached) return cached;
+    CGImageSourceRef source = CGImageSourceCreateWithURL((__bridge CFURLRef)file, NULL);
+    if (!source) return nil;
+    NSDictionary *options = @{
+        (id)kCGImageSourceCreateThumbnailFromImageAlways: @YES,
+        (id)kCGImageSourceCreateThumbnailWithTransform: @YES,
+        (id)kCGImageSourceThumbnailMaxPixelSize: @420
+    };
+    CGImageRef thumb = CGImageSourceCreateThumbnailAtIndex(source, 0, (__bridge CFDictionaryRef)options);
+    CFRelease(source);
+    if (!thumb) return nil;
+    NSData *jpeg = UIImageJPEGRepresentation([UIImage imageWithCGImage:thumb], 0.72);
+    CGImageRelease(thumb);
+    if (!jpeg) return nil;
+    NSString *url = [@"data:image/jpeg;base64," stringByAppendingString:[jpeg base64EncodedStringWithOptions:0]];
+    [cache setObject:url forKey:key];
+    return url;
+}
+
+- (void)openScreenshotNamed:(NSString *)name {
+    NSArray<NSURL *> *all = [self screenshotURLs];
+    NSUInteger index = [all indexOfObjectPassingTest:^BOOL(NSURL *url, NSUInteger i, BOOL *stop) {
+        return [url.lastPathComponent isEqualToString:name];
+    }];
+    if (index == NSNotFound) return;
+    self.shotURLs = all;
+    QLPreviewController *preview = [QLPreviewController new];
+    preview.dataSource = self;
+    preview.currentPreviewItemIndex = index;
+    [self presentViewController:preview animated:YES completion:nil];
+}
+
+- (NSInteger)numberOfPreviewItemsInPreviewController:(QLPreviewController *)controller {
+    return self.shotURLs.count;
+}
+
+- (id<QLPreviewItem>)previewController:(QLPreviewController *)controller previewItemAtIndex:(NSInteger)index {
+    return self.shotURLs[index];
 }
 
 - (void)pushHomeData {
@@ -368,6 +458,12 @@ enum {
         }
     } else if ([action isEqualToString:@"background"]) {
         [self showBackgroundMenuFromRect:[self rectFromMessage:body]];
+    } else if ([action isEqualToString:@"screenshot"]) {
+        NSString *name = body[@"key"];
+        if ([name isKindOfClass:NSString.class]) [self openScreenshotNamed:name];
+    } else if ([action isEqualToString:@"screenshots"]) {
+        NSURL *first = [self screenshotURLs].firstObject;
+        if (first) [FolderBrowserViewController presentForPath:first.URLByDeletingLastPathComponent.path];
     } else if ([action isEqualToString:@"runJar"]) {
         [nav enterModInstaller];
     } else if ([action isEqualToString:@"sendLogs"]) {

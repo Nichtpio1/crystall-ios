@@ -114,6 +114,19 @@ BOOL CrystallMicrophoneWanted(void) {
         [self setNeedsUpdateOfHomeIndicatorAutoHidden];
     }
 
+    // Play time per profile, counted each minute the game is on screen (shown on Home)
+    NSString *playingProfile = PLProfiles.current.selectedProfileName;
+    if (playingProfile.length) {
+        [NSTimer scheduledTimerWithTimeInterval:60 repeats:YES block:^(NSTimer *timer) {
+            if (UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
+            NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+            NSMutableDictionary *times = [[defaults dictionaryForKey:@"crystall.playTime"] mutableCopy] ?: [NSMutableDictionary new];
+            NSNumber *seconds = times[playingProfile];
+            times[playingProfile] = @(([seconds isKindOfClass:NSNumber.class] ? seconds.doubleValue : 0) + 60);
+            [defaults setObject:times forKey:@"crystall.playTime"];
+        }];
+    }
+
     // Perform Gamepad joystick ticking, while also controlling frame rate?
     id tickInput = ^{
         [GyroInput tick];
