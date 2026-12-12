@@ -26,14 +26,18 @@ git clone --quiet --depth 1 --branch "v$VERSION" https://github.com/SpaiR/imgui-
 cd src
 git submodule update --init --recursive --depth 1 || git submodule update --init --recursive
 
-echo "== imgui-java $VERSION: generate the JNI code with its own build (also builds its macOS library)"
-# Same steps as imgui-java's buildSrc/scripts/build.sh, for one macOS architecture only. The
-# generated sources land in /tmp/imgui/jni, exactly as in imgui-java's release builds.
-bash buildSrc/scripts/vendor_freetype.sh macos
+echo "== imgui-java $VERSION: generate the JNI code with its own build"
+# imgui-java's generateLibs writes the JNI sources to /tmp/imgui/jni (generated code, its C++
+# libraries, the FreeType switch in imconfig.h) and only then builds its macOS library. That last
+# step needs a macOS FreeType we do not build, so it may fail: only the sources are needed here.
 mkdir -p /tmp/imgui/dst
-JAVA_HOME="$JDK" ./gradlew --no-daemon --quiet imgui-binding:generateLibs -Denvs=macos -Dfreetype=true
+JAVA_HOME="$JDK" ./gradlew --no-daemon --quiet imgui-binding:generateLibs -Denvs=macos -Dfreetype=true || \
+    echo "(imgui-java's own macOS build failed, as expected; using its generated sources)"
 JNI_DIR=/tmp/imgui/jni
-test -f "$JNI_DIR/imgui.cpp"
+for needed in imgui.cpp imconfig.h misc/freetype/imgui_freetype.cpp; do
+    test -f "$JNI_DIR/$needed" || { echo "error: imgui-java did not generate $needed"; ls "$JNI_DIR" | head -50; exit 1; }
+done
+grep -Eq '^[[:space:]]*#define IMGUI_ENABLE_FREETYPE' "$JNI_DIR/imconfig.h" || { echo "error: FreeType is not switched on in imconfig.h"; exit 1; }
 
 echo "== FreeType for iOS"
 FT_SRC="$WORK/freetype"
