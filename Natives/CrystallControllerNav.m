@@ -1295,7 +1295,7 @@ static CrystallControllerNav *sharedNav;
     // A small bounce when the focus lands on something else
     if (appeared || hypot(CGRectGetMidX(ring.frame) - CGRectGetMidX(rect), CGRectGetMidY(ring.frame) - CGRectGetMidY(rect)) > 8) [ring pop];
     if (!CGRectEqualToRect(ring.frame, rect)) {
-        [UIView animateWithDuration:0.12 delay:0 options:UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction animations:^{
+        [UIView animateWithDuration:0.08 delay:0 options:UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction animations:^{
             ring.frame = rect;
         } completion:nil];
     }

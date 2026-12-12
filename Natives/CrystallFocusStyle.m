@@ -193,9 +193,8 @@ static NSString *CFMix(NSString *a, NSString *b) {
 - (void)pop {
     if (UIAccessibilityIsReduceMotionEnabled()) return;
     CAKeyframeAnimation *pop = [CAKeyframeAnimation animationWithKeyPath:@"transform.scale"];
-    pop.values = @[@1.06, @0.985, @1];
-    pop.keyTimes = @[@0, @0.55, @1];
-    pop.duration = 0.28;
+    pop.values = @[@1.02, @1];
+    pop.duration = 0.14;
     [self.layer addAnimation:pop forKey:@"pop"];
 }
 

@@ -16,9 +16,9 @@
     "@keyframes crSpin { to { --cr-a: 360deg; } }",
     "@keyframes crGlow { 50% { filter: drop-shadow(0 0 10px var(--cr1)) drop-shadow(0 0 18px color-mix(in srgb, var(--cr3) 55%, transparent)); } }",
     // A small bounce when it lands on something new (on the outer box, so the turning goes on)
-    "#crRing.pop { animation: crPop .3s cubic-bezier(.3, 1.6, .5, 1); }",
-    "#crRing.spin.pop { animation: crGlow 2.8s ease-in-out infinite, crPop .3s cubic-bezier(.3, 1.6, .5, 1); }",
-    "@keyframes crPop { from { scale: 1.07; } to { scale: 1; } }",
+    "#crRing.pop { animation: crPop .16s ease-out; }",
+    "#crRing.spin.pop { animation: crGlow 2.8s ease-in-out infinite, crPop .16s ease-out; }",
+    "@keyframes crPop { from { scale: 1.02; } to { scale: 1; } }",
     "@media (prefers-reduced-motion: reduce) { #crRing.spin i, #crRing.spin, #crRing.pop { animation: none; } }",
     // The old outlines step aside for the ring
     ".focus, .pfocus { outline: none !important; }",
@@ -76,7 +76,7 @@
     var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!pos || reduce) pos = want;
     else {
-      var k = 0.32;
+      var k = 0.6;
       pos = { x: pos.x + (want.x - pos.x) * k, y: pos.y + (want.y - pos.y) * k, w: pos.w + (want.w - pos.w) * k, h: pos.h + (want.h - pos.h) * k };
       if (Math.abs(pos.x - want.x) + Math.abs(pos.y - want.y) + Math.abs(pos.w - want.w) + Math.abs(pos.h - want.h) < 1) pos = want;
     }
