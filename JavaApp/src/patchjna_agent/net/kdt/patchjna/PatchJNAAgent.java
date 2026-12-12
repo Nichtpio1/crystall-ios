@@ -28,6 +28,8 @@ public class PatchJNAAgent implements ClassFileTransformer {
             return patchMacosUtil(classfileBuffer);
         } else if (loader == null && className.equals("java/lang/ProcessHandleImpl$Info")) {
             return patchProcessInfo(classfileBuffer);
+        } else if (className.equals("imgui/ImFontAtlas")) {
+            return patchImFontAtlas(classfileBuffer);
         }
         return transformeredByteCode;
     }
@@ -85,6 +87,59 @@ public class PatchJNAAgent implements ClassFileTransformer {
         out[found + PROCESS_INFO_CALL_OFFSET + 1] = 0x57; // pop  (the Info)
         out[found + PROCESS_INFO_CALL_OFFSET + 2] = 0x00; // nop
         System.out.println("PatchJNAAgent: ProcessHandle.info() returns empty info (blocked by the iOS sandbox)");
+        return out;
+    }
+
+    // imgui-java (used by Anubis and other ImGui mods) hands a font's glyph
+    // ranges to Dear ImGui as a pointer straight into the Java array. ImGui only
+    // stores that pointer and reads it later, when the font atlas is built. If
+    // the garbage collector moves the array in between (likely on iOS, where the
+    // game loads resources on other threads at the same time), the build reads
+    // garbage, the font ends up with no glyphs and is never set up, and the next
+    // ImGui.newFrame() fails "font && font->IsLoaded()". imgui-java then calls
+    // System.exit and the game closes.
+    //
+    // The overloads addFont...(X, float, ImFontConfig, short[]) all are
+    //   new ImFont; dup; aload_0; aload_1; fload_2; aload_3; getfield ptr;
+    //   aload 4; invokespecial n...; invokespecial ImFont.<init>; areturn
+    // and the patch replaces "aload 4" (the ranges) with aconst_null; nop.
+    // ImGui then uses its built-in Latin range (a static native array that
+    // never moves). Letters outside it show as "?", but the game keeps running.
+    private static final int[] IMGUI_ADD_FONT_RANGES = {
+        0x59,               // dup
+        0x2A, 0x2B, 0x24,   // aload_0; aload_1; fload_2
+        0x2D,               // aload_3
+        0xB4, -1, -1,       // getfield ImFontConfig.ptr
+        0x19, 0x04,         // aload 4  <- becomes aconst_null; nop
+        0xB7, -1, -1,       // invokespecial nAddFont...
+        0xB7, -1, -1,       // invokespecial ImFont.<init>
+        0xB0                // areturn
+    };
+    private static final int IMGUI_RANGES_OFFSET = 8;
+
+    static byte[] patchImFontAtlas(byte[] in) {
+        byte[] out = null;
+        int count = 0;
+        for (int i = 0; i + IMGUI_ADD_FONT_RANGES.length <= in.length; i++) {
+            boolean match = true;
+            for (int j = 0; j < IMGUI_ADD_FONT_RANGES.length; j++) {
+                int want = IMGUI_ADD_FONT_RANGES[j];
+                if (want != -1 && (in[i + j] & 0xFF) != want) {
+                    match = false;
+                    break;
+                }
+            }
+            if (!match) continue;
+            if (out == null) out = in.clone();
+            out[i + IMGUI_RANGES_OFFSET] = 0x01;     // aconst_null
+            out[i + IMGUI_RANGES_OFFSET + 1] = 0x00; // nop
+            count++;
+        }
+        if (count == 0 || count > 8) {
+            System.out.println("PatchJNAAgent: ImFontAtlas looks different, left unchanged");
+            return null;
+        }
+        System.out.println("PatchJNAAgent: ImGui fonts use the built-in glyph range (" + count + " calls), so they always load");
         return out;
     }
 
