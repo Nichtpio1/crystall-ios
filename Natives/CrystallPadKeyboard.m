@@ -1,4 +1,5 @@
 #import "CrystallPadKeyboard.h"
+#import "CrystallFocusStyle.h"
 
 static __weak CrystallPadKeyboard *currentKeyboard;
 
@@ -153,7 +154,9 @@ static NSString *const KShift = @"⇧", *const KBack = @"⌫", *const KSpace = @
 }
 
 - (void)paint {
-    UIColor *accent = [UIColor colorWithRed:0.62 green:0.40 blue:0.96 alpha:1];
+    // The focus ring's colours (Settings > General > Focus ring)
+    NSArray<UIColor *> *ringColors = [CrystallFocusStyle colors];
+    UIColor *accent = ringColors[0];
     for (NSInteger r = 0; r < self.rows.count; r++) {
         for (NSInteger c = 0; c < self.rows[r].count; c++) {
             NSString *key = self.rows[r][c];
@@ -169,6 +172,8 @@ static NSString *const KShift = @"⇧", *const KBack = @"⌫", *const KSpace = @
                 view.backgroundColor = [UIColor colorWithWhite:1 alpha:special ? 0.16 : 0.1];
             }
             view.transform = focused ? CGAffineTransformMakeScale(1.08, 1.08) : CGAffineTransformIdentity;
+            view.layer.borderWidth = focused ? 2.5 : 0;
+            view.layer.borderColor = ringColors[2].CGColor;
         }
     }
     [self refreshText];

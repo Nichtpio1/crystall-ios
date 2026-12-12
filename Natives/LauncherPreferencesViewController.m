@@ -8,6 +8,7 @@
 #import "LauncherPreferencesViewController.h"
 #import "LauncherPrefContCfgViewController.h"
 #import "LauncherPrefManageJREViewController.h"
+#import "CrystallFocusStyle.h"
 #import "UIKit+hook.h"
 
 #import "config.h"
@@ -126,6 +127,14 @@
                   localize(@"preference.title.loading_style-ice", nil),
                   localize(@"preference.title.loading_style-pink", nil)
               ]
+            },
+            @{@"key": @"focus_ring",
+              @"hasDetail": @YES,
+              @"icon": @"circle.dashed",
+              @"type": self.typeChildPane,
+              @"canDismissWithSwipe": @YES,
+              @"enableCondition": whenNotInGame,
+              @"class": CrystallFocusStyleViewController.class
             },
             @{@"key": @"hidden_sidebar",
               @"hasDetail": @YES,

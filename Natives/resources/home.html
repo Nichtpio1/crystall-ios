@@ -356,6 +356,7 @@
   </footer>
 </main>
 
+<script src="focusring.js"></script>
 <script>
 (function () {
   "use strict";
@@ -749,6 +750,7 @@
     $("vTime").textContent = playTimeText(p.playTime);
     renderShots(data.shots, data.shotCount);
     renderQuick(data.quick);
+    if (data.focus && window.CrystallRing) CrystallRing.style(data.focus);
 
     if (data.memory) {
       text("sMem", mb(data.memory.allocated));

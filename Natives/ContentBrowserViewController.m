@@ -3,6 +3,7 @@
 #import "CrystallLoadingView.h"
 #import "installer/modpack/ModrinthAPI.h"
 #import "ContentBrowserViewController.h"
+#import "CrystallFocusStyle.h"
 #import "FolderBrowserViewController.h"
 #import "LauncherPreferences.h"
 #import "PLProfiles.h"
@@ -131,6 +132,7 @@ static NSString *CBFolderName(NSString *name) {
 
 - (void)viewDidLoad {
     [super viewDidLoad];
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(sendFocusStyle) name:CrystallFocusStyleChangedNotification object:nil];
     // Same grey as the page, so nothing flashes around it
     self.view.backgroundColor = UIColor.systemGroupedBackgroundColor;
 
@@ -173,6 +175,15 @@ static NSString *CBFolderName(NSString *name) {
     self.navigationItem.leftItemsSupplementBackButton = true;
 }
 
+// The controller focus ring's colours (Settings > General > Focus ring)
+- (void)sendFocusStyle {
+    if (!self.pageLoaded) return;
+    NSData *json = [NSJSONSerialization dataWithJSONObject:[CrystallFocusStyle webStyle] options:0 error:nil];
+    if (!json) return;
+    NSString *script = [NSString stringWithFormat:@"window.CrystallRing && CrystallRing.style(%@);", [[NSString alloc] initWithData:json encoding:NSUTF8StringEncoding]];
+    [self.webView evaluateJavaScript:script completionHandler:nil];
+}
+
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
     // Profiles may have changed while the page was hidden
@@ -183,6 +194,7 @@ static NSString *CBFolderName(NSString *name) {
 
 - (void)dealloc {
     [self.session finishTasksAndInvalidate];
+    [NSNotificationCenter.defaultCenter removeObserver:self];
 }
 
 #pragma mark - Messages from the page
@@ -753,6 +765,7 @@ static NSString *CBFolderName(NSString *name) {
 
 - (void)webView:(WKWebView *)webView didFinishNavigation:(WKNavigation *)navigation {
     self.pageLoaded = YES;
+    [self sendFocusStyle];
 }
 
 - (void)webViewWebContentProcessDidTerminate:(WKWebView *)webView {

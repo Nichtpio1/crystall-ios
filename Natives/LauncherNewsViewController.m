@@ -6,6 +6,7 @@
 #import "CrystallControllerNav.h"
 #import "CrystallLoadingView.h"
 #import "CrystallQuickInstall.h"
+#import "CrystallFocusStyle.h"
 #import "authenticator/BaseAuthenticator.h"
 #import "config.h"
 #import "installer/FabricInstallViewController.h"
@@ -102,6 +103,10 @@ enum {
     [NSNotificationCenter.defaultCenter addObserver:self
         selector:@selector(setNeedsHomeRefresh)
         name:CrystallHomeNeedsRefreshNotification
+        object:nil];
+    [NSNotificationCenter.defaultCenter addObserver:self
+        selector:@selector(setNeedsHomeRefresh)
+        name:CrystallFocusStyleChangedNotification
         object:nil];
 
     if(!isJailbroken && getPrefBool(@"warnings.limited_ram_warn") && (roundf(NSProcessInfo.processInfo.physicalMemory / 0x1000000) < 3900)) {
@@ -316,6 +321,7 @@ enum {
     id crystal = getPrefObject(@"general.loading_style");
     data[@"crystal"] = [crystal isKindOfClass:NSString.class] ? crystal : @"white";
     data[@"pad"] = @(CrystallControllerNav.isActive);
+    data[@"focus"] = [CrystallFocusStyle webStyle];
     data[@"renderer"] = [PLProfiles resolveKeyForCurrentProfile:@"renderer"] ?: @"auto";
     data[@"memory"] = @{
         @"allocated": @(getPrefInt(@"java.allocated_memory")),

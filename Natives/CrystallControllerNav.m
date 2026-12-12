@@ -5,6 +5,7 @@
 
 #import "CrystallControllerNav.h"
 #import "CrystallPadKeyboard.h"
+#import "CrystallFocusStyle.h"
 #import "JavaGUIViewController.h"
 #import "LauncherNavigationController.h"
 #import "LauncherNewsViewController.h"
@@ -140,7 +141,7 @@ static NSString *CNBarItemName(UIBarButtonItem *item) {
 @property(nonatomic, weak) UIView *control;
 @property(nonatomic, weak) UIAlertController *alert;
 @property(nonatomic) NSInteger alertIndex;
-@property(nonatomic) UIView *ring;
+@property(nonatomic) CrystallFocusRingView *ring;
 @property(nonatomic) UILabel *hint;
 @property(nonatomic) BOOL ringShown;
 @property(nonatomic) BOOL touchedSinceUse;
@@ -1241,17 +1242,10 @@ static CrystallControllerNav *sharedNav;
 
 #pragma mark The focus ring
 
-- (UIView *)ringIn:(UIWindow *)window {
+- (CrystallFocusRingView *)ringIn:(UIWindow *)window {
     if (!self.ring) {
-        UIView *ring = [[UIView alloc] initWithFrame:CGRectZero];
-        ring.userInteractionEnabled = NO;
-        ring.layer.borderWidth = 3;
-        ring.layer.borderColor = [UIColor colorWithRed:0.64 green:0.40 blue:0.95 alpha:1].CGColor;
-        ring.layer.cornerRadius = 12;
-        ring.layer.shadowColor = [UIColor colorWithRed:0.55 green:0.27 blue:0.78 alpha:1].CGColor;
-        ring.layer.shadowOpacity = 0.6;
-        ring.layer.shadowRadius = 6;
-        ring.layer.shadowOffset = CGSizeZero;
+        // A glowing gradient outline that slowly turns; colours from Settings > General > Focus ring
+        CrystallFocusRingView *ring = [[CrystallFocusRingView alloc] initWithFrame:CGRectZero];
         ring.layer.zPosition = 10000;
         self.ring = ring;
     }
@@ -1271,6 +1265,7 @@ static CrystallControllerNav *sharedNav;
     }
     CGRect rect = CGRectNull;
     UIWindow *window = nil;
+    CGFloat radius = 14;
     if ([top isKindOfClass:UIAlertController.class]) {
         UIAlertController *alert = (UIAlertController *)top;
         window = alert.view.window;
@@ -1281,19 +1276,24 @@ static CrystallControllerNav *sharedNav;
         UIViewController *screen = [self screenFor:top split:split];
         if ([self.table isDescendantOfView:screen.view]) {
             rect = [self.table convertRect:[self.table rectForRowAtIndexPath:self.row] toView:window];
-            rect = CGRectInset(rect, 2, 1);
+            rect = CGRectInset(rect, 0, -1);
         }
     } else if (self.control && CNIsShown(self.control)) {
         window = self.control.window;
         rect = CGRectInset([self.control convertRect:self.control.bounds toView:window], -5, -5);
+        radius = self.control.layer.cornerRadius > 0 ? self.control.layer.cornerRadius + 5 : 14;
     }
     if (CGRectIsNull(rect) || !window) {
         self.ring.hidden = YES;
         return;
     }
-    UIView *ring = [self ringIn:window];
+    CrystallFocusRingView *ring = [self ringIn:window];
     [window bringSubviewToFront:ring];
+    BOOL appeared = ring.hidden;
     ring.hidden = NO;
+    ring.cornerRadius = MIN(radius, MIN(rect.size.width, rect.size.height) / 2);
+    // A small bounce when the focus lands on something else
+    if (appeared || hypot(CGRectGetMidX(ring.frame) - CGRectGetMidX(rect), CGRectGetMidY(ring.frame) - CGRectGetMidY(rect)) > 8) [ring pop];
     if (!CGRectEqualToRect(ring.frame, rect)) {
         [UIView animateWithDuration:0.12 delay:0 options:UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction animations:^{
             ring.frame = rect;

@@ -82,7 +82,13 @@
             @"hidden_sidebar": @(realUIIdiom == UIUserInterfaceIdiomPhone),
             @"appicon": @"AppIcon-Light",
             @"language": @"system",
-            @"loading_style": @"white"
+            @"loading_style": @"white",
+            // The controller focus ring (Settings > General > Focus ring)
+            @"focus_ring": @"", // stub for the settings row
+            @"focus_style": @"crystal",
+            @"focus_color1": @"#b46cff",
+            @"focus_color2": @"#5aa8ff",
+            @"focus_animated": @YES
         };
         [defaults[@"general"] addEntriesFromDictionary:general];
 
