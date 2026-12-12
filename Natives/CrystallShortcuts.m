@@ -246,6 +246,16 @@ static CFTimeInterval lastHandledAt;
     return [NSPropertyListSerialization dataWithPropertyList:profile format:NSPropertyListXMLFormat_v1_0 options:0 error:nil];
 }
 
++ (NSString *)safeFileName:(NSString *)label {
+    return [[label componentsSeparatedByCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@"/\\:?*\"<>|"]] componentsJoinedByString:@"_"];
+}
+
++ (void)present:(UIViewController *)shown on:(UIViewController *)vc sourceView:(UIView *)sourceView {
+    shown.popoverPresentationController.sourceView = sourceView.window ? sourceView : vc.view;
+    shown.popoverPresentationController.sourceRect = sourceView.window ? sourceView.bounds : CGRectMake(CGRectGetMidX(vc.view.bounds), CGRectGetMidY(vc.view.bounds), 1, 1);
+    [vc presentViewController:shown animated:YES completion:nil];
+}
+
 + (void)makeShortcutFor:(NSString *)profileName world:(NSDictionary *)world scene:(NSString *)scene
     from:(UIViewController *)vc sourceView:(UIView *)sourceView {
     NSDictionary *profile = PLProfiles.current.profiles[profileName];
@@ -255,35 +265,51 @@ static CFTimeInterval lastHandledAt;
     [activeRenderer renderScene:scene in:vc.view done:^(UIImage *background) {
         activeRenderer = nil;
         UIImage *icon = [self iconWithBackground:background badge:badge];
-        NSString *playLink = [self playLinkFor:profileName world:world[@"folder"]];
-        NSData *data = [self profileWithLabel:label link:[self iconLinkFor:playLink] icon:icon];
-        NSString *safe = [[label componentsSeparatedByCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@"/\\:?*\"<>|"]] componentsJoinedByString:@"_"];
-        NSString *path = [NSTemporaryDirectory() stringByAppendingPathComponent:[NSString stringWithFormat:@"Crystall - %@.mobileconfig", safe]];
-        if (![data writeToFile:path atomically:YES]) return;
-        UIActivityViewController *share = [[UIActivityViewController alloc] initWithActivityItems:@[[NSURL fileURLWithPath:path]] applicationActivities:nil];
-        share.popoverPresentationController.sourceView = sourceView ?: vc.view;
-        share.popoverPresentationController.sourceRect = sourceView ? sourceView.bounds : CGRectMake(CGRectGetMidX(vc.view.bounds), CGRectGetMidY(vc.view.bounds), 1, 1);
-        __weak UIViewController *weakVC = vc;
-        share.completionWithItemsHandler = ^(UIActivityType type, BOOL completed, NSArray *items, NSError *error) {
-            if (!completed) return;
-            UIAlertController *steps = [UIAlertController alertControllerWithTitle:localize(@"crystall.shortcut.steps.title", nil)
-                message:localize(@"crystall.shortcut.steps", nil) preferredStyle:UIAlertControllerStyleAlert];
-            [steps addAction:[UIAlertAction actionWithTitle:localize(@"crystall.shortcut.copy_link", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
-                UIPasteboard.generalPasteboard.string = [self iconLinkFor:playLink];
-            }]];
-            // For a Shortcuts app icon: the same picture
-            [steps addAction:[UIAlertAction actionWithTitle:localize(@"crystall.shortcut.save_icon", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
-                UIPasteboard.generalPasteboard.string = [self iconLinkFor:playLink];
-                UIActivityViewController *save = [[UIActivityViewController alloc] initWithActivityItems:@[icon] applicationActivities:nil];
-                save.popoverPresentationController.sourceView = weakVC.view;
-                save.popoverPresentationController.sourceRect = CGRectMake(CGRectGetMidX(weakVC.view.bounds), CGRectGetMidY(weakVC.view.bounds), 1, 1);
-                [weakVC presentViewController:save animated:YES completion:nil];
-            }]];
-            [steps addAction:[UIAlertAction actionWithTitle:localize(@"OK", nil) style:UIAlertActionStyleCancel handler:nil]];
-            [weakVC presentViewController:steps animated:YES completion:nil];
-        };
-        [vc presentViewController:share animated:YES completion:nil];
+        NSString *link = [self iconLinkFor:[self playLinkFor:profileName world:world[@"folder"]]];
+        [self offerShortcutWithIcon:icon label:label link:link from:vc sourceView:sourceView];
     }];
+}
+
+// The Shortcuts app way: an "Open URLs" shortcut opens app links directly, whatever the default
+// browser (a Web Clip goes through the browser, and Chrome does not pass them on)
++ (void)offerShortcutWithIcon:(UIImage *)icon label:(NSString *)label link:(NSString *)link
+    from:(UIViewController *)vc sourceView:(UIView *)sourceView {
+    UIPasteboard.generalPasteboard.string = link;
+    NSString *png = [NSTemporaryDirectory() stringByAppendingPathComponent:[NSString stringWithFormat:@"Crystall - %@.png", [self safeFileName:label]]];
+    [UIImagePNGRepresentation(icon) writeToFile:png atomically:YES];
+    __weak UIViewController *weakVC = vc;
+    UIAlertController *steps = [UIAlertController alertControllerWithTitle:localize(@"crystall.shortcut.steps.title", nil)
+        message:localize(@"crystall.shortcut.steps", nil) preferredStyle:UIAlertControllerStyleAlert];
+    [steps addAction:[UIAlertAction actionWithTitle:localize(@"crystall.shortcut.save_icon", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        UIActivityViewController *save = [[UIActivityViewController alloc] initWithActivityItems:@[[NSURL fileURLWithPath:png]] applicationActivities:nil];
+        save.completionWithItemsHandler = ^(UIActivityType type, BOOL completed, NSArray *items, NSError *error) {
+            // The link again (saving may have replaced the clipboard), then on to Shortcuts
+            UIPasteboard.generalPasteboard.string = link;
+            if (completed) [UIApplication.sharedApplication openURL:[NSURL URLWithString:@"shortcuts://create-shortcut"] options:@{} completionHandler:nil];
+        };
+        if (weakVC) [self present:save on:weakVC sourceView:sourceView];
+    }]];
+    [steps addAction:[UIAlertAction actionWithTitle:localize(@"crystall.shortcut.open_shortcuts", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        UIPasteboard.generalPasteboard.string = link;
+        [UIApplication.sharedApplication openURL:[NSURL URLWithString:@"shortcuts://create-shortcut"] options:@{} completionHandler:nil];
+    }]];
+    // The older way, for Safari as the default browser
+    [steps addAction:[UIAlertAction actionWithTitle:localize(@"crystall.shortcut.webclip", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        NSData *data = [self profileWithLabel:label link:link icon:icon];
+        NSString *path = [NSTemporaryDirectory() stringByAppendingPathComponent:[NSString stringWithFormat:@"Crystall - %@.mobileconfig", [self safeFileName:label]]];
+        if (!weakVC || ![data writeToFile:path atomically:YES]) return;
+        UIActivityViewController *share = [[UIActivityViewController alloc] initWithActivityItems:@[[NSURL fileURLWithPath:path]] applicationActivities:nil];
+        share.completionWithItemsHandler = ^(UIActivityType type, BOOL completed, NSArray *items, NSError *error) {
+            if (!completed || !weakVC) return;
+            UIAlertController *done = [UIAlertController alertControllerWithTitle:localize(@"crystall.shortcut.webclip", nil)
+                message:localize(@"crystall.shortcut.webclip.steps", nil) preferredStyle:UIAlertControllerStyleAlert];
+            [done addAction:[UIAlertAction actionWithTitle:localize(@"OK", nil) style:UIAlertActionStyleCancel handler:nil]];
+            [weakVC presentViewController:done animated:YES completion:nil];
+        };
+        [self present:share on:weakVC sourceView:sourceView];
+    }]];
+    [steps addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil]];
+    [vc presentViewController:steps animated:YES completion:nil];
 }
 
 #pragma mark Opening a shortcut
