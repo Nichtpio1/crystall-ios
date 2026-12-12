@@ -4,6 +4,8 @@
 // Mods & more, Profiles, Settings and the sidebar turn see-through and glassy over it.
 // Home keeps drawing its own copy, so this one rests while Home is showing.
 extern NSString *const CrystallBackdropChangedNotification;
+// NSUserDefaults BOOL: a video background plays without sound
+extern NSString *const CrystallBackdropMutedKey;
 
 @interface CrystallBackdrop : NSObject
 

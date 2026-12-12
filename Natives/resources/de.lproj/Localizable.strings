@@ -404,6 +404,8 @@
 "crystall.background.link" = "Link";
 "crystall.background.link.message" = "Ein direkter Link zu einem Bild, GIF oder Video (.mp4, .mov).";
 "crystall.background.reset" = "Zurück zur End-Szene";
+"crystall.background.sound_on" = "Ton des Videos einschalten";
+"crystall.background.sound_off" = "Ton des Videos ausschalten";
 "crystall.background.failed" = "Das kann nicht als Hintergrund verwendet werden.";
 "preference.title.controller_look_speed" = "Controller-Blickgeschwindigkeit (%)";
 "preference.detail.controller_look_speed" = "Wie schnell der rechte Stick im Spiel die Kamera dreht";

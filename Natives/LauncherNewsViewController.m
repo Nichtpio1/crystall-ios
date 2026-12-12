@@ -682,6 +682,13 @@ static NSString *const CrystallBackgroundKey = @"crystall.homeBackground";
     [sheet addAction:[UIAlertAction actionWithTitle:localize(@"crystall.background.link", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
         [weakSelf askForBackgroundLink];
     }]];
+    if ([[NSUserDefaults.standardUserDefaults dictionaryForKey:CrystallBackgroundKey][@"kind"] isEqual:@"video"]) {
+        BOOL muted = [NSUserDefaults.standardUserDefaults boolForKey:CrystallBackdropMutedKey];
+        [sheet addAction:[UIAlertAction actionWithTitle:localize(muted ? @"crystall.background.sound_on" : @"crystall.background.sound_off", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            [NSUserDefaults.standardUserDefaults setBool:!muted forKey:CrystallBackdropMutedKey];
+            [NSNotificationCenter.defaultCenter postNotificationName:CrystallBackdropChangedNotification object:nil];
+        }]];
+    }
     if ([NSUserDefaults.standardUserDefaults dictionaryForKey:CrystallBackgroundKey]) {
         [sheet addAction:[UIAlertAction actionWithTitle:localize(@"crystall.background.reset", nil) style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
             [weakSelf saveBackground:nil];

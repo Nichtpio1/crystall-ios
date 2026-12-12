@@ -396,6 +396,8 @@
 "crystall.background.link" = "Link";
 "crystall.background.link.message" = "A direct link to a picture, GIF or video (.mp4, .mov).";
 "crystall.background.reset" = "Back to the End scene";
+"crystall.background.sound_on" = "Turn video sound on";
+"crystall.background.sound_off" = "Turn video sound off";
 "crystall.background.failed" = "That can't be used as a background.";
 "preference.title.controller_look_speed" = "Controller look speed (%)";
 "preference.detail.controller_look_speed" = "How fast the right stick turns the camera in the game";

@@ -9,6 +9,7 @@ NSString *const CrystallBackdropChangedNotification = @"CrystallBackdropChanged"
 
 // Same place Home keeps it: {kind: image|video, file: name in AME_HOME/crystall} or {kind, url}
 static NSString *const CBKey = @"crystall.homeBackground";
+NSString *const CrystallBackdropMutedKey = @"crystall.homeBackgroundMuted";
 
 static const void *CBOriginalColorKey = &CBOriginalColorKey;
 static const void *CBOriginalStyleKey = &CBOriginalStyleKey;
@@ -75,7 +76,7 @@ static const void *CBOriginalStyleKey = &CBOriginalStyleKey;
     if ([kind isEqualToString:@"video"]) {
         AVPlayerItem *item = [AVPlayerItem playerItemWithURL:url];
         self.player = [AVQueuePlayer queuePlayerWithItems:@[]];
-        self.player.muted = YES;
+        self.player.muted = [NSUserDefaults.standardUserDefaults boolForKey:CrystallBackdropMutedKey];
         self.player.preventsDisplaySleepDuringVideoPlayback = NO;
         self.looper = [AVPlayerLooper playerLooperWithPlayer:self.player templateItem:item];
         self.playerLayer = [AVPlayerLayer playerLayerWithPlayer:self.player];
@@ -127,9 +128,15 @@ static const void *CBOriginalStyleKey = &CBOriginalStyleKey;
     return result ?: [UIImage imageWithData:data];
 }
 
-- (void)setResting:(BOOL)resting {
-    self.hidden = resting;
-    if (resting) [self.player pause]; else [self.player play];
+// shown: the picture is visible; playing: a video runs (and is heard, unless muted in the background menu)
+- (void)setShown:(BOOL)shown playing:(BOOL)playing {
+    self.hidden = !shown;
+    self.player.muted = [NSUserDefaults.standardUserDefaults boolForKey:CrystallBackdropMutedKey];
+    if (!playing) {
+        if (self.player.rate != 0) [self.player pause];
+    } else if (self.player.rate == 0) {
+        [self.player play];
+    }
 }
 
 @end
@@ -257,18 +264,19 @@ static CrystallBackdrop *shared;
 - (void)tick {
     UIViewController *split = self.split;
     if (!self.active) return;
-    // While a game runs the launcher is gone: the video stops
+    // While a game runs the launcher is gone: the video and its sound stop
     if (!split.view.window || UIApplication.sharedApplication.applicationState == UIApplicationStateBackground) {
-        [self.view setResting:YES];
+        [self.view setShown:NO playing:NO];
         return;
     }
     NSArray *columns = [split valueForKey:@"viewControllers"];
     UINavigationController *detail = [columns.lastObject isKindOfClass:UINavigationController.class] ? columns.lastObject : nil;
-    // Home draws its own copy of the background: this one rests meanwhile, unless the sidebar shows
+    // Home draws its own (silent) copy of the picture: this one hides meanwhile, unless the sidebar
+    // shows, but keeps playing so the sound goes on without a break
     BOOL homeShowing = [detail.topViewController isKindOfClass:LauncherNewsViewController.class];
     BOOL sidebarShown = columns.count >= 2 && [split isKindOfClass:UISplitViewController.class] &&
         ((UISplitViewController *)split).displayMode != UISplitViewControllerDisplayModeSecondaryOnly;
-    [self.view setResting:homeShowing && !sidebarShown];
+    [self.view setShown:!(homeShowing && !sidebarShown) playing:YES];
     for (UINavigationController *nav in columns) {
         if (![nav isKindOfClass:UINavigationController.class]) continue;
         [self clearBackgroundOf:nav.view];

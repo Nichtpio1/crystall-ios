@@ -7,6 +7,10 @@ import java.nio.IntBuffer;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL;
+import org.lwjgl.system.FunctionProvider;
+import org.lwjgl.system.Library;
+import org.lwjgl.system.macosx.DynamicLinkLoader;
+import org.lwjgl.system.macosx.MacOSXLibraryDL;
 
 import static org.lwjgl.system.MemoryUtil.*;
 
@@ -253,9 +257,38 @@ public final class SDLVideo {
 
     public static void SDL_GL_UnloadLibrary() {}
 
+    // Minecraft 26.4 hands SDL_GL_GetProcAddress to GL.create() as OpenGL's function lookup, so asking
+    // GL.getFunctionProvider() here would ask this very function again, endlessly. The functions come
+    // straight from the renderer library Crystall picked (org.lwjgl.opengl.libname) instead.
+    private static FunctionProvider glLibrary;
+    private static final ThreadLocal<Boolean> lookingUp = ThreadLocal.withInitial(() -> false);
+
+    private static synchronized FunctionProvider glLibrary() {
+        if (glLibrary == null) {
+            String name = System.getProperty("org.lwjgl.opengl.libname");
+            try {
+                if (name != null && !name.isEmpty()) glLibrary = Library.loadNative(SDLVideo.class, "org.lwjgl.opengl", name);
+            } catch (Throwable t) {
+                System.err.println("[SDL] Could not open " + name + ": " + t);
+            }
+            if (glLibrary == null) glLibrary = new MacOSXLibraryDL("Crystall", DynamicLinkLoader.RTLD_DEFAULT);
+        }
+        return glLibrary;
+    }
+
     public static long SDL_GL_GetProcAddress(CharSequence proc) {
         try {
-            return GL.getFunctionProvider().getFunctionAddress(proc);
+            long address = glLibrary().getFunctionAddress(proc);
+            if (address != 0L || lookingUp.get()) return address;
+            // Not in the library itself: whatever OpenGL loader is set up already (not this one)
+            FunctionProvider provider = GL.getFunctionProvider();
+            if (provider == null) return 0L;
+            lookingUp.set(true);
+            try {
+                return provider.getFunctionAddress(proc);
+            } finally {
+                lookingUp.set(false);
+            }
         } catch (Throwable t) {
             SDLShim.fail("OpenGL is not loaded: " + t);
             return 0L;
