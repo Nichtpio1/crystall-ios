@@ -1,0 +1,1238 @@
+#import <GameController/GameController.h>
+#import <UIKit/UIGestureRecognizerSubclass.h>
+#import <WebKit/WebKit.h>
+#import <objc/message.h>
+
+#import "CrystallControllerNav.h"
+#import "JavaGUIViewController.h"
+#import "LauncherNavigationController.h"
+#import "LauncherNewsViewController.h"
+#import "LauncherSplitViewController.h"
+#import "PLPrefTableViewController.h"
+#import "utils.h"
+
+typedef NS_ENUM(NSInteger, CNButton) {
+    CNUp, CNDown, CNLeft, CNRight,
+    CNA, CNB, CNX, CNY,
+    CNLB, CNRB, CNLT, CNRT,
+    CNMenu, CNOptions,
+    CNCount
+};
+
+static NSString *const CNNames[CNCount] = {
+    @"up", @"down", @"left", @"right", @"a", @"b", @"x", @"y",
+    @"lb", @"rb", @"lt", @"rt", @"menu", @"options"
+};
+
+// The sidebar rows that are pages (LB/RB go through these): Home, Mods & more, Profiles, Settings
+static const NSInteger CNPageCount = 4;
+
+// AWT key codes for the Java window
+enum { CNVKEnter = 0x0A, CNVKTab = 0x09, CNVKEscape = 0x1B, CNVKLeft = 0x25, CNVKUp = 0x26, CNVKRight = 0x27, CNVKDown = 0x28 };
+
+#pragma mark - Small helpers
+
+static void CNPerformMenuAction(UIAction *action, id sender) {
+    SEL perform = NSSelectorFromString(@"performWithSender:target:");
+    if ([action respondsToSelector:perform]) {
+        ((void (*)(id, SEL, id, id))objc_msgSend)(action, perform, sender, nil);
+        return;
+    }
+    @try {
+        void (^handler)(UIAction *) = [action valueForKey:@"handler"];
+        if (handler) handler(action);
+    } @catch (NSException *e) {}
+}
+
+static UIView *CNFindView(UIView *root, BOOL (^match)(UIView *)) {
+    if (!root || root.hidden || root.alpha < 0.01) return nil;
+    if (match(root)) return root;
+    for (UIView *sub in root.subviews.reverseObjectEnumerator) {
+        UIView *found = CNFindView(sub, match);
+        if (found) return found;
+    }
+    return nil;
+}
+
+static BOOL CNIsShown(UIView *view) {
+    if (!view.window) return NO;
+    for (UIView *v = view; v; v = v.superview) {
+        if (v.hidden || v.alpha < 0.01) return NO;
+    }
+    return YES;
+}
+
+// A readable name for a bar button without a title
+static NSString *CNBarItemName(UIBarButtonItem *item) {
+    if (item.title.length) return item.title;
+    if (item.accessibilityLabel.length) return item.accessibilityLabel;
+    UIButton *button = [item.customView isKindOfClass:UIButton.class] ? (UIButton *)item.customView : nil;
+    if (button.currentTitle.length) return button.currentTitle;
+    if (button.accessibilityLabel.length) return button.accessibilityLabel;
+    @try {
+        NSInteger system = [[item valueForKey:@"isSystemItem"] boolValue] ? [[item valueForKey:@"systemItem"] integerValue] : -1;
+        switch (system) {
+            case UIBarButtonSystemItemDone: return localize(@"Done", nil);
+            case UIBarButtonSystemItemCancel: return localize(@"Cancel", nil);
+            case UIBarButtonSystemItemEdit: return localize(@"Edit", nil);
+            case UIBarButtonSystemItemSave: return localize(@"Save", nil);
+            case UIBarButtonSystemItemAdd: return @"+";
+            case UIBarButtonSystemItemTrash: return localize(@"Delete", nil);
+            case UIBarButtonSystemItemRefresh: return @"↻";
+            case UIBarButtonSystemItemAction: return localize(@"Share", nil);
+            default: break;
+        }
+    } @catch (NSException *e) {}
+    // SF Symbols name themselves in their description: "symbol(system: plus)"
+    UIImage *image = item.image ?: button.currentImage;
+    NSString *description = image.description;
+    NSRange start = [description rangeOfString:@"system: "];
+    if (start.location != NSNotFound) {
+        NSString *rest = [description substringFromIndex:NSMaxRange(start)];
+        NSRange end = [rest rangeOfCharacterFromSet:[NSCharacterSet characterSetWithCharactersInString:@")>"]];
+        NSString *symbol = end.location != NSNotFound ? [rest substringToIndex:end.location] : rest;
+        NSDictionary *names = @{
+            @"plus": @"+", @"questionmark.circle": @"?", @"square.and.arrow.up": localize(@"Share", nil),
+            @"trash": localize(@"Delete", nil), @"xmark": localize(@"Close", nil), @"pencil": localize(@"Edit", nil),
+            @"arrow.clockwise": @"↻", @"folder": @"📁", @"ellipsis.circle": @"…", @"ellipsis": @"…"
+        };
+        for (NSString *prefix in names) {
+            if ([symbol hasPrefix:prefix]) return names[prefix];
+        }
+        return [symbol stringByReplacingOccurrencesOfString:@"." withString:@" "];
+    }
+    return @"•";
+}
+
+#pragma mark - Touches hide the focus ring
+
+@interface CNTouchWatcher : UIGestureRecognizer<UIGestureRecognizerDelegate>
+@property(nonatomic, copy) void (^touched)(void);
+@end
+
+@implementation CNTouchWatcher
+- (instancetype)init {
+    self = [super initWithTarget:nil action:nil];
+    self.cancelsTouchesInView = NO;
+    self.delaysTouchesBegan = NO;
+    self.delaysTouchesEnded = NO;
+    self.delegate = self;
+    return self;
+}
+- (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
+    if (self.touched) self.touched();
+    self.state = UIGestureRecognizerStateFailed;
+}
+- (BOOL)gestureRecognizer:(UIGestureRecognizer *)a shouldRecognizeSimultaneouslyWithGestureRecognizer:(UIGestureRecognizer *)b {
+    return YES;
+}
+@end
+
+#pragma mark - The navigator
+
+@interface CrystallControllerNav ()
+@property(nonatomic) CADisplayLink *link;
+@property(nonatomic, weak) UIWindow *window;
+@property(nonatomic) BOOL sidebarFocused;
+@property(nonatomic, weak) UITableView *table;
+@property(nonatomic) NSIndexPath *row;
+@property(nonatomic, weak) UIView *control;
+@property(nonatomic, weak) UIAlertController *alert;
+@property(nonatomic) NSInteger alertIndex;
+@property(nonatomic) UIView *ring;
+@property(nonatomic) UILabel *hint;
+@property(nonatomic) BOOL ringShown;
+@property(nonatomic) BOOL touchedSinceUse;
+@property(nonatomic) CFTimeInterval lastUse, lastScroll, hintShown;
+@property(nonatomic) BOOL watching;
+@end
+
+static CrystallControllerNav *sharedNav;
+
+@implementation CrystallControllerNav {
+    BOOL _down[CNCount];
+    CFTimeInterval _repeatAt[CNCount];
+    BOOL _inLauncher;
+}
+
++ (void)start {
+    if (sharedNav) return;
+    sharedNav = [CrystallControllerNav new];
+    [NSNotificationCenter.defaultCenter addObserver:sharedNav selector:@selector(controllersChanged) name:GCControllerDidConnectNotification object:nil];
+    [NSNotificationCenter.defaultCenter addObserver:sharedNav selector:@selector(controllersChanged) name:GCControllerDidDisconnectNotification object:nil];
+    [sharedNav controllersChanged];
+}
+
++ (BOOL)isActive {
+    return sharedNav && sharedNav.lastUse > 0 && !sharedNav.touchedSinceUse;
+}
+
+- (void)controllersChanged {
+    BOOL any = [self gamepad] != nil;
+    if (any && !self.link) {
+        self.link = [CADisplayLink displayLinkWithTarget:self selector:@selector(tick:)];
+        [self.link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
+    } else if (!any && self.link) {
+        [self.link invalidate];
+        self.link = nil;
+        [self hideRing];
+        BOOL wasActive = CrystallControllerNav.isActive;
+        self.lastUse = 0;
+        if (wasActive) [NSNotificationCenter.defaultCenter postNotificationName:CrystallHomeNeedsRefreshNotification object:nil];
+    }
+}
+
+- (GCExtendedGamepad *)gamepad {
+    GCController *current = nil;
+    if (@available(iOS 14.0, *)) current = GCController.current;
+    if (current.extendedGamepad) return current.extendedGamepad;
+    for (GCController *controller in GCController.controllers) {
+        if (controller.extendedGamepad) return controller.extendedGamepad;
+    }
+    return nil;
+}
+
+#pragma mark Where the launcher is
+
+- (UIWindowScene *)activeScene {
+    for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+        if ([scene isKindOfClass:UIWindowScene.class] && scene.activationState == UISceneActivationStateForegroundActive) {
+            return (UIWindowScene *)scene;
+        }
+    }
+    return nil;
+}
+
+- (LauncherSplitViewController *)launcherInScene:(UIWindowScene *)scene window:(UIWindow **)windowOut {
+    for (UIWindow *window in scene.windows) {
+        if ([window.rootViewController isKindOfClass:LauncherSplitViewController.class] && !window.hidden) {
+            if (windowOut) *windowOut = window;
+            return (LauncherSplitViewController *)window.rootViewController;
+        }
+    }
+    return nil;
+}
+
+// The view controller on top: alerts shown in their own window (showDialog) count too
+- (UIViewController *)topIn:(UIWindowScene *)scene split:(LauncherSplitViewController *)split {
+    UIViewController *top = split;
+    while (top.presentedViewController && !top.presentedViewController.isBeingDismissed) {
+        top = top.presentedViewController;
+    }
+    for (UIWindow *window in scene.windows) {
+        if (window.isKeyWindow && window.rootViewController != split) {
+            UIViewController *other = window.rootViewController.presentedViewController;
+            if ([other isKindOfClass:UIAlertController.class] && !other.isBeingDismissed) return other;
+        }
+    }
+    return top;
+}
+
+- (UINavigationController *)detailNavIn:(LauncherSplitViewController *)split {
+    id last = split.viewControllers.lastObject;
+    return [last isKindOfClass:UINavigationController.class] ? last : nil;
+}
+
+- (UINavigationController *)sidebarNavIn:(LauncherSplitViewController *)split {
+    if (split.viewControllers.count < 2) return nil;   // collapsed on a narrow screen
+    id first = split.viewControllers.firstObject;
+    return [first isKindOfClass:UINavigationController.class] ? first : nil;
+}
+
+- (UIViewController *)screenFor:(UIViewController *)top split:(LauncherSplitViewController *)split {
+    if (top == split) {
+        UINavigationController *nav = self.sidebarFocused ? [self sidebarNavIn:split] : nil;
+        if (!nav) nav = [self detailNavIn:split];
+        return nav.topViewController ?: split;
+    }
+    if ([top isKindOfClass:UINavigationController.class]) {
+        return ((UINavigationController *)top).topViewController ?: top;
+    }
+    return top;
+}
+
+- (UIResponder *)firstResponderIn:(UIWindowScene *)scene {
+    SEL selector = NSSelectorFromString(@"firstResponder");
+    for (UIWindow *window in scene.windows) {
+        if (window.isKeyWindow && [window respondsToSelector:selector]) {
+            return ((id (*)(id, SEL))objc_msgSend)(window, selector);
+        }
+    }
+    return nil;
+}
+
+#pragma mark Every frame
+
+- (void)tick:(CADisplayLink *)link {
+    GCExtendedGamepad *pad = [self gamepad];
+    UIWindowScene *scene = [self activeScene];
+    UIWindow *window = nil;
+    LauncherSplitViewController *split = scene ? [self launcherInScene:scene window:&window] : nil;
+    if (!pad || !split) {
+        // The game (or nothing) is on screen: the game's own controller code is in charge
+        _inLauncher = NO;
+        [self hideRing];
+        return;
+    }
+    if (window != self.window) {
+        self.window = window;
+        CNTouchWatcher *watcher = [CNTouchWatcher new];
+        __weak CrystallControllerNav *weakSelf = self;
+        watcher.touched = ^{ [weakSelf screenTouched]; };
+        [window addGestureRecognizer:watcher];
+    }
+
+    UIViewController *top = [self topIn:scene split:split];
+    BOOL java = [top isKindOfClass:JavaGUIViewController.class] ||
+        ([top isKindOfClass:UINavigationController.class] && [((UINavigationController *)top).topViewController isKindOfClass:JavaGUIViewController.class]);
+    JavaGUIViewController *javaVC = java ? ([top isKindOfClass:JavaGUIViewController.class] ? (id)top : (id)((UINavigationController *)top).topViewController) : nil;
+
+    BOOL now[CNCount];
+    GCControllerDirectionPad *stick = pad.leftThumbstick;
+    float up = java ? 0 : stick.yAxis.value, side = java ? 0 : stick.xAxis.value;
+    now[CNUp] = pad.dpad.up.isPressed || up > (_down[CNUp] ? 0.35 : 0.6);
+    now[CNDown] = pad.dpad.down.isPressed || up < -(_down[CNDown] ? 0.35 : 0.6);
+    now[CNLeft] = pad.dpad.left.isPressed || side < -(_down[CNLeft] ? 0.35 : 0.6);
+    now[CNRight] = pad.dpad.right.isPressed || side > (_down[CNRight] ? 0.35 : 0.6);
+    now[CNA] = pad.buttonA.isPressed;
+    now[CNB] = pad.buttonB.isPressed;
+    now[CNX] = pad.buttonX.isPressed;
+    now[CNY] = pad.buttonY.isPressed;
+    now[CNLB] = pad.leftShoulder.isPressed;
+    now[CNRB] = pad.rightShoulder.isPressed;
+    now[CNLT] = pad.leftTrigger.isPressed;
+    now[CNRT] = pad.rightTrigger.isPressed;
+    now[CNMenu] = pad.buttonMenu.isPressed;
+    now[CNOptions] = pad.buttonOptions.isPressed;
+
+    if (!_inLauncher) {
+        // Just back from the game: buttons still held from playing must not do anything here
+        _inLauncher = YES;
+        memcpy(_down, now, sizeof(now));
+        return;
+    }
+
+    CFTimeInterval t = CACurrentMediaTime();
+    for (NSInteger i = 0; i < CNCount; i++) {
+        BOOL repeats = i <= CNRight || i == CNLT || i == CNRT;
+        if (now[i] && !_down[i]) {
+            _down[i] = YES;
+            _repeatAt[i] = t + 0.38;
+            [self press:(CNButton)i scene:scene split:split top:top java:javaVC];
+        } else if (now[i] && repeats && t >= _repeatAt[i]) {
+            _repeatAt[i] = t + 0.085;
+            [self press:(CNButton)i scene:scene split:split top:top java:javaVC];
+        } else if (!now[i] && _down[i]) {
+            _down[i] = NO;
+            if (javaVC) [self javaRelease:(CNButton)i java:javaVC];
+        }
+    }
+
+    // Sticks that move smoothly: the Java mouse pointer, and scrolling with the right stick
+    CFTimeInterval dt = MIN(0.05, link.duration > 0 ? link.duration : 1.0 / 60);
+    if (javaVC) {
+        float x = pad.leftThumbstick.xAxis.value, y = pad.leftThumbstick.yAxis.value;
+        float strength = sqrtf(x * x + y * y);
+        if (strength > 0.15) {
+            float speed = 260 + 1100 * powf((strength - 0.15) / 0.85, 1.6);
+            [javaVC controllerMoveCursorBy:CGPointMake(x / strength * speed * dt, -y / strength * speed * dt)];
+            [self used];
+        }
+    } else {
+        float scroll = pad.rightThumbstick.yAxis.value;
+        if (fabsf(scroll) > 0.2 && t - self.lastScroll > 1.0 / 30) {
+            self.lastScroll = t;
+            [self scrollBy:-scroll * 1500 * (1.0 / 30) top:top split:split];
+            [self used];
+        }
+    }
+
+    [self updateRingWithTop:top split:split];
+}
+
+- (void)used {
+    BOOL wasActive = CrystallControllerNav.isActive;
+    CFTimeInterval t = CACurrentMediaTime();
+    if (t - self.lastUse > 300 || !wasActive) [self showHint];
+    self.lastUse = t;
+    self.touchedSinceUse = NO;
+    if (!wasActive) {
+        [NSNotificationCenter.defaultCenter postNotificationName:CrystallHomeNeedsRefreshNotification object:nil];
+    }
+}
+
+- (void)screenTouched {
+    BOOL wasActive = CrystallControllerNav.isActive;
+    self.touchedSinceUse = YES;
+    [self hideRing];
+    if (wasActive) {
+        [NSNotificationCenter.defaultCenter postNotificationName:CrystallHomeNeedsRefreshNotification object:nil];
+    }
+}
+
+#pragma mark Buttons
+
+- (void)press:(CNButton)button scene:(UIWindowScene *)scene split:(LauncherSplitViewController *)split top:(UIViewController *)top java:(JavaGUIViewController *)javaVC {
+    BOOL wasHidden = !self.ringShown || self.touchedSinceUse;
+    [self used];
+    if (top.isBeingPresented || top.isBeingDismissed) return;
+
+    if (javaVC) {
+        [self javaPress:button java:javaVC];
+        return;
+    }
+
+    // A picker wheel (the version list of a profile, for example) or the keyboard is open
+    UIResponder *responder = [self firstResponderIn:scene];
+    if ([responder isKindOfClass:UITextField.class] || [responder isKindOfClass:UITextView.class]) {
+        UIPickerView *picker = [responder.inputView isKindOfClass:UIPickerView.class] ? (UIPickerView *)responder.inputView : nil;
+        if (picker) {
+            [self picker:picker of:responder press:button];
+            return;
+        }
+        if (button == CNB || button == CNMenu) {
+            [responder resignFirstResponder];
+            return;
+        }
+    }
+
+    if ([top isKindOfClass:UIAlertController.class]) {
+        [self alert:(UIAlertController *)top press:button];
+        return;
+    }
+
+    // Screens a controller cannot use: only B, to close them
+    NSArray<NSString *> *closeOnly = @[@"UIDocumentPickerViewController", @"PHPickerViewController",
+        @"UIActivityViewController", @"SFSafariViewController", @"QLPreviewController"];
+    for (NSString *name in closeOnly) {
+        Class cls = NSClassFromString(name);
+        if (cls && [top isKindOfClass:cls]) {
+            if (button == CNB) [top.presentingViewController dismissViewControllerAnimated:YES completion:nil];
+            return;
+        }
+    }
+    Class customControls = NSClassFromString(@"CustomControlsViewController");
+    if (customControls && ([top isKindOfClass:customControls] ||
+        ([top isKindOfClass:UINavigationController.class] && [((UINavigationController *)top).topViewController isKindOfClass:customControls]))) {
+        return;   // the control layout editor is made for touch
+    }
+
+    // Buttons that work everywhere in the launcher
+    if (top == split) {
+        if (button == CNLB || button == CNRB) {
+            [self switchPage:button == CNRB ? 1 : -1 split:split];
+            return;
+        }
+        if (button == CNMenu) {
+            LauncherNavigationController *nav = (LauncherNavigationController *)[self detailNavIn:split];
+            if ([nav respondsToSelector:@selector(playFromHome)]) [nav playFromHome];
+            return;
+        }
+        if (button == CNOptions) {
+            [self showProfileMenuIn:split];
+            return;
+        }
+    }
+
+    UIViewController *screen = [self screenFor:top split:split];
+    if (self.sidebarFocused && top == split && ![self sidebarNavIn:split]) self.sidebarFocused = NO;
+
+    WKWebView *web = (WKWebView *)CNFindView(screen.view, ^BOOL(UIView *v) { return [v isKindOfClass:WKWebView.class]; });
+    if (web && !(self.sidebarFocused && top == split)) {
+        [self hideRing];
+        [self web:web press:button screen:screen top:top split:split];
+        return;
+    }
+
+    UITableView *table = [screen isKindOfClass:UITableViewController.class] ? ((UITableViewController *)screen).tableView :
+        (UITableView *)CNFindView(screen.view, ^BOOL(UIView *v) { return [v isKindOfClass:UITableView.class]; });
+    if (table && [table numberOfSections] > 0) {
+        [self table:table press:button screen:screen top:top split:split showOnly:wasHidden];
+        return;
+    }
+
+    [self controlsIn:screen press:button top:top split:split showOnly:wasHidden];
+}
+
+#pragma mark Lists
+
+- (NSIndexPath *)firstVisibleRowIn:(UITableView *)table {
+    NSArray<NSIndexPath *> *visible = [table.indexPathsForVisibleRows sortedArrayUsingSelector:@selector(compare:)];
+    CGFloat top = table.contentOffset.y + table.adjustedContentInset.top;
+    for (NSIndexPath *path in visible) {
+        if (CGRectGetMaxY([table rectForRowAtIndexPath:path]) > top + 8) return path;
+    }
+    if (visible.firstObject) return visible.firstObject;
+    for (NSInteger s = 0; s < table.numberOfSections; s++) {
+        if ([table numberOfRowsInSection:s] > 0) return [NSIndexPath indexPathForRow:0 inSection:s];
+    }
+    return nil;
+}
+
+- (BOOL)isValidRow:(NSIndexPath *)path in:(UITableView *)table {
+    return path && path.section < table.numberOfSections && path.row < [table numberOfRowsInSection:path.section];
+}
+
+- (NSIndexPath *)row:(NSIndexPath *)path movedBy:(NSInteger)delta in:(UITableView *)table {
+    NSInteger section = path.section, row = path.row;
+    NSIndexPath *result = path;
+    for (NSInteger n = 0; n < labs(delta); n++) {
+        NSInteger s = section, r = row + (delta > 0 ? 1 : -1);
+        while (s >= 0 && s < table.numberOfSections && (r < 0 || r >= [table numberOfRowsInSection:s])) {
+            if (delta > 0) { s++; r = 0; }
+            else { s--; r = s >= 0 ? [table numberOfRowsInSection:s] - 1 : -1; }
+        }
+        if (s < 0 || s >= table.numberOfSections) break;
+        section = s; row = r;
+        result = [NSIndexPath indexPathForRow:r inSection:s];
+    }
+    return result;
+}
+
+- (void)focusRow:(NSIndexPath *)path in:(UITableView *)table {
+    self.table = table;
+    self.row = path;
+    self.control = nil;
+    if (path) [table scrollToRowAtIndexPath:path atScrollPosition:UITableViewScrollPositionNone animated:YES];
+    self.ringShown = YES;
+}
+
+- (void)table:(UITableView *)table press:(CNButton)button screen:(UIViewController *)screen top:(UIViewController *)top split:(LauncherSplitViewController *)split showOnly:(BOOL)showOnly {
+    if (self.table != table || ![self isValidRow:self.row in:table]) {
+        [self focusRow:[self firstVisibleRowIn:table] in:table];
+        if (button <= CNA) return;   // the first press only shows where the focus is
+    } else if (showOnly && button <= CNRight) {
+        [self focusRow:self.row in:table];
+        return;
+    }
+    NSIndexPath *path = self.row;
+    PLPrefTableViewController *pref = [screen isKindOfClass:PLPrefTableViewController.class] ? (PLPrefTableViewController *)screen : nil;
+
+    switch (button) {
+        case CNUp: case CNDown:
+            [self focusRow:[self row:path movedBy:button == CNDown ? 1 : -1 in:table] in:table];
+            break;
+        case CNLT: case CNRT:
+            [self focusRow:[self row:path movedBy:button == CNRT ? 8 : -8 in:table] in:table];
+            break;
+        case CNLeft: case CNRight: {
+            if (pref && [pref crystallControllerAdjustRowAtIndexPath:path by:button == CNRight ? 1 : -1]) break;
+            if (top != split) break;
+            if (button == CNLeft && !self.sidebarFocused && [self sidebarNavIn:split]) {
+                [self focusSidebarIn:split];
+            } else if (button == CNRight && self.sidebarFocused) {
+                [self focusContent];
+            }
+            break;
+        }
+        case CNA:
+            [self activateRow:path in:table screen:screen split:split top:top];
+            break;
+        case CNB:
+            [self goBackFrom:top split:split];
+            break;
+        case CNX:
+            [self showScreenButtonsOf:screen];
+            break;
+        case CNY:
+            [self showRowOptions:path in:table screen:screen];
+            break;
+        default:
+            break;
+    }
+}
+
+- (void)activateRow:(NSIndexPath *)path in:(UITableView *)table screen:(UIViewController *)screen split:(LauncherSplitViewController *)split top:(UIViewController *)top {
+    if ([screen isKindOfClass:PLPrefTableViewController.class] &&
+        [(PLPrefTableViewController *)screen crystallControllerActivateRowAtIndexPath:path]) {
+        return;
+    }
+    UITableViewCell *cell = [table cellForRowAtIndexPath:path];
+    if (cell && !cell.userInteractionEnabled) return;
+    UIView *accessory = cell.accessoryView;
+    if ([accessory isKindOfClass:UISwitch.class]) {
+        UISwitch *toggle = (UISwitch *)accessory;
+        if (!toggle.enabled) return;
+        [toggle setOn:!toggle.isOn animated:YES];
+        [toggle sendActionsForControlEvents:UIControlEventValueChanged];
+        return;
+    }
+    if ([accessory isKindOfClass:UITextField.class]) {
+        [accessory becomeFirstResponder];
+        return;
+    }
+    UIButton *menuButton = (UIButton *)CNFindView(cell.contentView, ^BOOL(UIView *v) {
+        return [v isKindOfClass:UIButton.class] && ((UIButton *)v).menu && ((UIButton *)v).showsMenuAsPrimaryAction;
+    });
+    if (menuButton) {
+        [self presentMenu:menuButton.menu from:screen anchor:menuButton];
+        return;
+    }
+
+    id<UITableViewDelegate> delegate = table.delegate;
+    NSIndexPath *target = path;
+    if ([delegate respondsToSelector:@selector(tableView:willSelectRowAtIndexPath:)]) {
+        target = [delegate tableView:table willSelectRowAtIndexPath:path];
+        if (!target) return;
+    }
+    [table selectRowAtIndexPath:target animated:NO scrollPosition:UITableViewScrollPositionNone];
+    if ([delegate respondsToSelector:@selector(tableView:didSelectRowAtIndexPath:)]) {
+        [delegate tableView:table didSelectRowAtIndexPath:target];
+    }
+    // Choosing a page in the sidebar moves on to that page
+    if (self.sidebarFocused && top == split && target.row < CNPageCount) {
+        [self focusContent];
+    }
+}
+
+// Y: what a long press or a swipe would offer for this row
+- (void)showRowOptions:(NSIndexPath *)path in:(UITableView *)table screen:(UIViewController *)screen {
+    UITableViewCell *cell = [table cellForRowAtIndexPath:path];
+    if (!cell) return;
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:cell.textLabel.text message:nil preferredStyle:UIAlertControllerStyleActionSheet];
+    id<UITableViewDelegate> delegate = table.delegate;
+
+    if ([delegate respondsToSelector:@selector(tableView:contextMenuConfigurationForRowAtIndexPath:point:)]) {
+        UIContextMenuConfiguration *config = [delegate tableView:table contextMenuConfigurationForRowAtIndexPath:path point:CGPointZero];
+        UIMenu *menu = nil;
+        @try {
+            UIMenu *(^provider)(NSArray *) = [config valueForKey:@"actionProvider"];
+            if (provider) menu = provider(@[]);
+        } @catch (NSException *e) {}
+        if (menu) [self addMenu:menu to:sheet from:screen anchor:cell];
+    }
+    NSMutableArray<UIContextualAction *> *swipes = [NSMutableArray new];
+    if ([delegate respondsToSelector:@selector(tableView:leadingSwipeActionsConfigurationForRowAtIndexPath:)]) {
+        [swipes addObjectsFromArray:[delegate tableView:table leadingSwipeActionsConfigurationForRowAtIndexPath:path].actions ?: @[]];
+    }
+    if ([delegate respondsToSelector:@selector(tableView:trailingSwipeActionsConfigurationForRowAtIndexPath:)]) {
+        [swipes addObjectsFromArray:[delegate tableView:table trailingSwipeActionsConfigurationForRowAtIndexPath:path].actions ?: @[]];
+    }
+    for (UIContextualAction *swipe in swipes) {
+        if (!swipe.title.length) continue;
+        [sheet addAction:[UIAlertAction actionWithTitle:swipe.title
+            style:swipe.style == UIContextualActionStyleDestructive ? UIAlertActionStyleDestructive : UIAlertActionStyleDefault
+            handler:^(UIAlertAction *action) {
+                if (swipe.handler) swipe.handler(swipe, cell, ^(BOOL done) {});
+            }]];
+    }
+    // Plain swipe to delete
+    id<UITableViewDataSource> source = table.dataSource;
+    if (swipes.count == 0 && [source respondsToSelector:@selector(tableView:commitEditingStyle:forRowAtIndexPath:)]) {
+        BOOL canEdit = ![source respondsToSelector:@selector(tableView:canEditRowAtIndexPath:)] || [source tableView:table canEditRowAtIndexPath:path];
+        UITableViewCellEditingStyle style = UITableViewCellEditingStyleDelete;
+        if ([delegate respondsToSelector:@selector(tableView:editingStyleForRowAtIndexPath:)]) {
+            style = [delegate tableView:table editingStyleForRowAtIndexPath:path];
+        }
+        if (canEdit && style == UITableViewCellEditingStyleDelete) {
+            [sheet addAction:[UIAlertAction actionWithTitle:localize(@"Delete", nil) style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+                [source tableView:table commitEditingStyle:UITableViewCellEditingStyleDelete forRowAtIndexPath:path];
+            }]];
+        }
+    }
+    if (sheet.actions.count == 0) return;
+    [sheet addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil]];
+    [self present:sheet from:screen anchor:cell];
+}
+
+#pragma mark Sidebar
+
+- (void)focusSidebarIn:(LauncherSplitViewController *)split {
+    UINavigationController *sidebar = [self sidebarNavIn:split];
+    if (!sidebar) return;
+    if (split.displayMode == UISplitViewControllerDisplayModeSecondaryOnly) {
+        [split showColumn:UISplitViewControllerColumnPrimary];
+    }
+    self.sidebarFocused = YES;
+    UITableView *table = ((UITableViewController *)sidebar.topViewController).tableView;
+    if ([table isKindOfClass:UITableView.class]) {
+        NSIndexPath *selected = table.indexPathForSelectedRow;
+        [self focusRow:[self isValidRow:selected in:table] ? selected : [self firstVisibleRowIn:table] in:table];
+    }
+}
+
+- (void)focusContent {
+    self.sidebarFocused = NO;
+    self.table = nil;
+    self.row = nil;
+    self.control = nil;
+}
+
+- (void)switchPage:(NSInteger)step split:(LauncherSplitViewController *)split {
+    UINavigationController *sidebar = [self sidebarNavIn:split] ?: [self detailNavIn:split];
+    UITableViewController *menu = (UITableViewController *)sidebar.viewControllers.firstObject;
+    if (![menu isKindOfClass:UITableViewController.class]) return;
+    UITableView *table = menu.tableView;
+    NSInteger pages = MIN(CNPageCount, [table numberOfRowsInSection:0]);
+    if (pages <= 0) return;
+    NSInteger current = table.indexPathForSelectedRow.row;
+    if (!table.indexPathForSelectedRow || current >= pages) current = 0;
+    NSIndexPath *next = [NSIndexPath indexPathForRow:(current + step + pages) % pages inSection:0];
+    [table selectRowAtIndexPath:next animated:NO scrollPosition:UITableViewScrollPositionNone];
+    [menu tableView:table didSelectRowAtIndexPath:next];
+    [self focusContent];
+}
+
+#pragma mark Web pages (Home, Mods & more)
+
+- (void)web:(WKWebView *)web press:(CNButton)button screen:(UIViewController *)screen top:(UIViewController *)top split:(LauncherSplitViewController *)split {
+    if (button == CNLT || button == CNRT) {
+        [self scrollBy:(button == CNRT ? 1 : -1) * web.bounds.size.height * 0.8 top:top split:split];
+        return;
+    }
+    if (button > CNY) return;
+    NSString *script = [NSString stringWithFormat:@"(function(b){var p=(window.Crystall&&window.Crystall.pad)||(window.CrystallBrowse&&window.CrystallBrowse.pad);return p?!!p(b):false;})('%@')", CNNames[button]];
+    __weak CrystallControllerNav *weakSelf = self;
+    __weak UIViewController *weakScreen = screen, *weakTop = top;
+    __weak LauncherSplitViewController *weakSplit = split;
+    [web evaluateJavaScript:script completionHandler:^(id result, NSError *error) {
+        if ([result respondsToSelector:@selector(boolValue)] && [result boolValue]) return;
+        CrystallControllerNav *nav = weakSelf;
+        if (!nav || !weakTop || !weakSplit) return;
+        if (button == CNLeft && weakTop == weakSplit && [nav sidebarNavIn:weakSplit]) {
+            [nav focusSidebarIn:weakSplit];
+        } else if (button == CNB) {
+            [nav goBackFrom:weakTop split:weakSplit];
+        } else if (button == CNX && weakScreen) {
+            [nav showScreenButtonsOf:weakScreen];
+        }
+    }];
+}
+
+- (void)scrollBy:(CGFloat)dy top:(UIViewController *)top split:(LauncherSplitViewController *)split {
+    UIViewController *screen = [self screenFor:top split:split];
+    WKWebView *web = (WKWebView *)CNFindView(screen.view, ^BOOL(UIView *v) { return [v isKindOfClass:WKWebView.class]; });
+    if (web) {
+        // The Mods & more detail view scrolls by itself, everything else scrolls the page
+        NSString *script = [NSString stringWithFormat:@"(function(dy){var d=document.getElementById('detail');if(d&&!d.hidden){d.scrollBy(0,dy);}else{window.scrollBy(0,dy);}})(%f)", dy];
+        [web evaluateJavaScript:script completionHandler:nil];
+        return;
+    }
+    UIScrollView *scroll = [screen isKindOfClass:UITableViewController.class] ? ((UITableViewController *)screen).tableView :
+        (UIScrollView *)CNFindView(screen.view, ^BOOL(UIView *v) { return [v isKindOfClass:UIScrollView.class] && ((UIScrollView *)v).scrollEnabled; });
+    if (!scroll) return;
+    CGFloat minY = -scroll.adjustedContentInset.top;
+    CGFloat maxY = MAX(minY, scroll.contentSize.height + scroll.adjustedContentInset.bottom - scroll.bounds.size.height);
+    scroll.contentOffset = CGPointMake(scroll.contentOffset.x, MIN(maxY, MAX(minY, scroll.contentOffset.y + dy)));
+}
+
+#pragma mark Screens made of plain controls
+
+- (NSArray<UIControl *> *)controlsIn:(UIView *)root {
+    NSMutableArray<UIControl *> *out = [NSMutableArray new];
+    CGRect screen = root.window.bounds;
+    void (^__block walk)(UIView *);
+    void (^walkRef)(UIView *);
+    walkRef = walk = ^(UIView *view) {
+        if (view.hidden || view.alpha < 0.01 || !view.userInteractionEnabled) return;
+        if ([view isKindOfClass:UIControl.class]) {
+            UIControl *control = (UIControl *)view;
+            CGRect rect = [view convertRect:view.bounds toView:nil];
+            if (control.enabled && rect.size.width > 4 && rect.size.height > 4 && CGRectIntersectsRect(rect, screen)) {
+                [out addObject:control];
+            }
+            return;
+        }
+        for (UIView *sub in view.subviews) walk(sub);
+    };
+    walkRef(root);
+    walk = nil;
+    return out;
+}
+
+- (void)controlsIn:(UIViewController *)screen press:(CNButton)button top:(UIViewController *)top split:(LauncherSplitViewController *)split showOnly:(BOOL)showOnly {
+    NSArray<UIControl *> *controls = [self controlsIn:screen.view];
+    UIControl *focused = [controls containsObject:(UIControl *)self.control] ? (UIControl *)self.control : nil;
+    self.table = nil;
+    if (!focused) {
+        if (button == CNB) { [self goBackFrom:top split:split]; return; }
+        if (button == CNX) { [self showScreenButtonsOf:screen]; return; }
+        self.control = controls.firstObject;
+        self.ringShown = YES;
+        return;
+    }
+    if (showOnly && button <= CNRight) { self.ringShown = YES; return; }
+
+    switch (button) {
+        case CNUp: case CNDown: case CNLeft: case CNRight: {
+            if ((button == CNLeft || button == CNRight) && [self adjust:focused by:button == CNRight ? 1 : -1]) break;
+            CGRect a = [focused convertRect:focused.bounds toView:nil];
+            UIControl *best = nil;
+            CGFloat bestScore = CGFLOAT_MAX;
+            for (UIControl *other in controls) {
+                if (other == focused) continue;
+                CGRect b = [other convertRect:other.bounds toView:nil];
+                CGFloat main, sideGap;
+                if (button == CNRight) { if (CGRectGetMinX(b) < CGRectGetMaxX(a) - 2) continue; main = CGRectGetMinX(b) - CGRectGetMaxX(a); sideGap = MAX(0, MAX(CGRectGetMinY(b) - CGRectGetMaxY(a), CGRectGetMinY(a) - CGRectGetMaxY(b))); }
+                else if (button == CNLeft) { if (CGRectGetMaxX(b) > CGRectGetMinX(a) + 2) continue; main = CGRectGetMinX(a) - CGRectGetMaxX(b); sideGap = MAX(0, MAX(CGRectGetMinY(b) - CGRectGetMaxY(a), CGRectGetMinY(a) - CGRectGetMaxY(b))); }
+                else if (button == CNDown) { if (CGRectGetMinY(b) < CGRectGetMaxY(a) - 2) continue; main = CGRectGetMinY(b) - CGRectGetMaxY(a); sideGap = MAX(0, MAX(CGRectGetMinX(b) - CGRectGetMaxX(a), CGRectGetMinX(a) - CGRectGetMaxX(b))); }
+                else { if (CGRectGetMaxY(b) > CGRectGetMinY(a) + 2) continue; main = CGRectGetMinY(a) - CGRectGetMaxY(b); sideGap = MAX(0, MAX(CGRectGetMinX(b) - CGRectGetMaxX(a), CGRectGetMinX(a) - CGRectGetMaxX(b))); }
+                CGFloat score = main + sideGap * 3 + (sideGap > 0 ? 400 : 0);
+                if (score < bestScore) { bestScore = score; best = other; }
+            }
+            if (best) {
+                self.control = best;
+            } else if (button == CNLeft && top == split && [self sidebarNavIn:split]) {
+                [self focusSidebarIn:split];
+            }
+            break;
+        }
+        case CNA:
+            [self activateControl:focused screen:screen];
+            break;
+        case CNB:
+            [self goBackFrom:top split:split];
+            break;
+        case CNX:
+            [self showScreenButtonsOf:screen];
+            break;
+        default:
+            break;
+    }
+}
+
+- (BOOL)adjust:(UIControl *)control by:(NSInteger)step {
+    if ([control isKindOfClass:UISlider.class]) {
+        UISlider *slider = (UISlider *)control;
+        float increment = MAX(1, roundf((slider.maximumValue - slider.minimumValue) / 50));
+        slider.value = MIN(slider.maximumValue, MAX(slider.minimumValue, slider.value + step * increment));
+        [slider sendActionsForControlEvents:UIControlEventValueChanged];
+        return YES;
+    }
+    if ([control isKindOfClass:UISegmentedControl.class]) {
+        UISegmentedControl *segments = (UISegmentedControl *)control;
+        NSInteger next = segments.selectedSegmentIndex + step;
+        if (next >= 0 && next < segments.numberOfSegments) {
+            segments.selectedSegmentIndex = next;
+            [segments sendActionsForControlEvents:UIControlEventValueChanged];
+        }
+        return YES;
+    }
+    if ([control isKindOfClass:UIStepper.class]) {
+        UIStepper *stepper = (UIStepper *)control;
+        stepper.value = MIN(stepper.maximumValue, MAX(stepper.minimumValue, stepper.value + step * stepper.stepValue));
+        [stepper sendActionsForControlEvents:UIControlEventValueChanged];
+        return YES;
+    }
+    return NO;
+}
+
+- (void)activateControl:(UIControl *)control screen:(UIViewController *)screen {
+    if ([control isKindOfClass:UISwitch.class]) {
+        UISwitch *toggle = (UISwitch *)control;
+        [toggle setOn:!toggle.isOn animated:YES];
+        [toggle sendActionsForControlEvents:UIControlEventValueChanged];
+    } else if ([control isKindOfClass:UITextField.class]) {
+        [control becomeFirstResponder];
+    } else if ([control isKindOfClass:UISegmentedControl.class]) {
+        UISegmentedControl *segments = (UISegmentedControl *)control;
+        if (segments.numberOfSegments == 0) return;
+        segments.selectedSegmentIndex = (segments.selectedSegmentIndex + 1) % segments.numberOfSegments;
+        [segments sendActionsForControlEvents:UIControlEventValueChanged];
+    } else if ([control isKindOfClass:UIButton.class] && ((UIButton *)control).menu && ((UIButton *)control).showsMenuAsPrimaryAction) {
+        [self presentMenu:((UIButton *)control).menu from:screen anchor:control];
+    } else if (![control isKindOfClass:UISlider.class]) {
+        [control sendActionsForControlEvents:UIControlEventPrimaryActionTriggered | UIControlEventTouchUpInside];
+    }
+}
+
+#pragma mark Alerts and action sheets
+
+- (NSArray *)alertItems:(UIAlertController *)alert {
+    NSMutableArray *items = [NSMutableArray new];
+    [items addObjectsFromArray:alert.textFields ?: @[]];
+    for (UIAlertAction *action in alert.actions) {
+        if (action.enabled) [items addObject:action];
+    }
+    return items;
+}
+
+- (void)alert:(UIAlertController *)alert press:(CNButton)button {
+    NSArray *items = [self alertItems:alert];
+    if (items.count == 0) return;
+    if (self.alert != alert) {
+        self.alert = alert;
+        NSUInteger start = alert.preferredAction ? [items indexOfObject:alert.preferredAction] : NSNotFound;
+        if (start == NSNotFound) {
+            start = 0;
+            for (NSUInteger i = 0; i < items.count; i++) {
+                if ([items[i] isKindOfClass:UIAlertAction.class] && ((UIAlertAction *)items[i]).style != UIAlertActionStyleCancel) { start = i; break; }
+            }
+        }
+        self.alertIndex = start;
+        self.ringShown = YES;
+        if (button != CNB) return;   // the first press shows where the focus is
+    }
+    self.alertIndex = MIN(MAX(0, self.alertIndex), (NSInteger)items.count - 1);
+    self.ringShown = YES;
+
+    switch (button) {
+        case CNUp: case CNLeft:
+            self.alertIndex = MAX(0, self.alertIndex - 1);
+            break;
+        case CNDown: case CNRight:
+            self.alertIndex = MIN((NSInteger)items.count - 1, self.alertIndex + 1);
+            break;
+        case CNA: {
+            id item = items[self.alertIndex];
+            if ([item isKindOfClass:UITextField.class]) {
+                [item becomeFirstResponder];
+            } else {
+                [self trigger:item in:alert];
+            }
+            break;
+        }
+        case CNB: {
+            UIAlertAction *cancel = nil;
+            for (UIAlertAction *action in alert.actions) {
+                if (action.style == UIAlertActionStyleCancel) cancel = action;
+            }
+            if (!cancel && alert.actions.count == 1) cancel = alert.actions.firstObject;
+            if (cancel) {
+                [self trigger:cancel in:alert];
+            } else if (alert.preferredStyle == UIAlertControllerStyleActionSheet) {
+                [alert.presentingViewController dismissViewControllerAnimated:YES completion:nil];
+            }
+            break;
+        }
+        default:
+            break;
+    }
+}
+
+- (void)trigger:(UIAlertAction *)action in:(UIAlertController *)alert {
+    self.alert = nil;
+    SEL dismiss = NSSelectorFromString(@"_dismissAnimated:triggeringAction:");
+    if ([alert respondsToSelector:dismiss]) {
+        ((void (*)(id, SEL, BOOL, id))objc_msgSend)(alert, dismiss, YES, action);
+        return;
+    }
+    void (^handler)(UIAlertAction *) = nil;
+    @try { handler = [action valueForKey:@"handler"]; } @catch (NSException *e) {}
+    [alert.presentingViewController dismissViewControllerAnimated:YES completion:^{
+        if (handler) handler(action);
+    }];
+}
+
+// Where the focused alert entry is: its title label, widened to the whole row
+- (CGRect)alertRect:(UIAlertController *)alert inView:(UIView *)target {
+    NSArray *items = [self alertItems:alert];
+    if (self.alertIndex >= (NSInteger)items.count) return CGRectNull;
+    id item = items[self.alertIndex];
+    UIView *view = nil;
+    if ([item isKindOfClass:UITextField.class]) {
+        view = item;
+        return CGRectInset([view convertRect:view.bounds toView:target], -6, -6);
+    }
+    NSString *title = ((UIAlertAction *)item).title;
+    UIView *label = CNFindView(alert.view, ^BOOL(UIView *v) {
+        return [v isKindOfClass:UILabel.class] && [((UILabel *)v).text isEqualToString:title];
+    });
+    if (!label) return CGRectNull;
+    UIView *row = label;
+    for (UIView *v = label.superview; v && v != alert.view; v = v.superview) {
+        if (v.bounds.size.height > label.bounds.size.height + 40) break;
+        row = v;
+    }
+    CGRect rect = [row convertRect:row.bounds toView:target];
+    if (row == label) rect = CGRectInset(rect, -16, -10);
+    return CGRectInset(rect, 3, 3);
+}
+
+#pragma mark Picker wheels
+
+- (void)picker:(UIPickerView *)picker of:(UIResponder *)field press:(CNButton)button {
+    [self hideRing];
+    if (button == CNUp || button == CNDown) {
+        if (picker.numberOfComponents == 0) return;
+        NSInteger count = [picker numberOfRowsInComponent:0];
+        NSInteger row = [picker selectedRowInComponent:0] + (button == CNDown ? 1 : -1);
+        if (row < 0 || row >= count) return;
+        [picker selectRow:row inComponent:0 animated:YES];
+        if ([picker.delegate respondsToSelector:@selector(pickerView:didSelectRow:inComponent:)]) {
+            [picker.delegate pickerView:picker didSelectRow:row inComponent:0];
+        }
+    } else if (button == CNA || button == CNB) {
+        // The Done button above the wheel, if there is one, so the choice is applied as with touch
+        UIToolbar *bar = [field.inputAccessoryView isKindOfClass:UIToolbar.class] ? (UIToolbar *)field.inputAccessoryView : nil;
+        for (UIBarButtonItem *item in bar.items.reverseObjectEnumerator) {
+            if (item.action) {
+                [UIApplication.sharedApplication sendAction:item.action to:item.target from:item forEvent:nil];
+                return;
+            }
+        }
+        [field resignFirstResponder];
+    }
+}
+
+#pragma mark Menus as action sheets
+
+- (void)addMenu:(UIMenu *)menu to:(UIAlertController *)sheet from:(UIViewController *)presenter anchor:(UIView *)anchor {
+    for (UIMenuElement *element in menu.children) {
+        if ([element isKindOfClass:UIMenu.class]) {
+            UIMenu *sub = (UIMenu *)element;
+            if ((sub.options & UIMenuOptionsDisplayInline) || sub.title.length == 0) {
+                [self addMenu:sub to:sheet from:presenter anchor:anchor];
+            } else {
+                __weak CrystallControllerNav *weakSelf = self;
+                [sheet addAction:[UIAlertAction actionWithTitle:[sub.title stringByAppendingString:@" …"] style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+                    dispatch_async(dispatch_get_main_queue(), ^{
+                        [weakSelf presentMenu:sub from:presenter anchor:anchor];
+                    });
+                }]];
+            }
+        } else if ([element isKindOfClass:UIAction.class]) {
+            UIAction *item = (UIAction *)element;
+            if (item.attributes & UIMenuElementAttributesDisabled) continue;
+            if (@available(iOS 16.0, *)) {
+                if (item.attributes & UIMenuElementAttributesHidden) continue;
+            }
+            NSString *title = item.state == UIMenuElementStateOn ? [NSString stringWithFormat:@"✓ %@", item.title] : item.title;
+            [sheet addAction:[UIAlertAction actionWithTitle:title
+                style:(item.attributes & UIMenuElementAttributesDestructive) ? UIAlertActionStyleDestructive : UIAlertActionStyleDefault
+                handler:^(UIAlertAction *action) {
+                    CNPerformMenuAction(item, anchor);
+                }]];
+        }
+    }
+}
+
+- (void)presentMenu:(UIMenu *)menu from:(UIViewController *)presenter anchor:(UIView *)anchor {
+    if (!menu || !presenter) return;
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:menu.title.length ? menu.title : nil message:nil preferredStyle:UIAlertControllerStyleActionSheet];
+    [self addMenu:menu to:sheet from:presenter anchor:anchor];
+    if (sheet.actions.count == 0) return;
+    [sheet addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil]];
+    [self present:sheet from:presenter anchor:anchor];
+}
+
+- (void)present:(UIAlertController *)sheet from:(UIViewController *)presenter anchor:(UIView *)anchor {
+    while (presenter.presentedViewController) presenter = presenter.presentedViewController;
+    UIView *source = anchor.window ? anchor : presenter.view;
+    sheet.popoverPresentationController.sourceView = source;
+    sheet.popoverPresentationController.sourceRect = anchor.window ? anchor.bounds :
+        CGRectMake(CGRectGetMidX(source.bounds), CGRectGetMidY(source.bounds), 1, 1);
+    [presenter presentViewController:sheet animated:YES completion:nil];
+}
+
+// X: the buttons in this screen's title bar (+, Done, Help, ...)
+- (void)showScreenButtonsOf:(UIViewController *)screen {
+    UINavigationItem *navItem = screen.navigationItem;
+    NSMutableArray<UIBarButtonItem *> *items = [NSMutableArray new];
+    [items addObjectsFromArray:navItem.leftBarButtonItems ?: @[]];
+    [items addObjectsFromArray:navItem.rightBarButtonItems ?: @[]];
+    UIBarButtonItem *sidebarToggle = screen.splitViewController.displayModeButtonItem;
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:screen.title ?: navItem.title message:nil preferredStyle:UIAlertControllerStyleActionSheet];
+    __weak CrystallControllerNav *weakSelf = self;
+    for (UIBarButtonItem *item in items) {
+        if (item == sidebarToggle || !item.enabled) continue;
+        if (@available(iOS 16.0, *)) {
+            if (item.hidden) continue;
+        }
+        __weak UIViewController *weakScreen = screen;
+        [sheet addAction:[UIAlertAction actionWithTitle:CNBarItemName(item) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [weakSelf triggerBarItem:item screen:weakScreen];
+            });
+        }]];
+    }
+    if (sheet.actions.count == 0) return;
+    [sheet addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil]];
+    [self present:sheet from:screen anchor:nil];
+}
+
+- (BOOL)triggerBarItem:(UIBarButtonItem *)item screen:(UIViewController *)screen {
+    if (!item || !item.enabled) return NO;
+    if (@available(iOS 14.0, *)) {
+        if (item.primaryAction) {
+            CNPerformMenuAction(item.primaryAction, item);
+            return YES;
+        }
+    }
+    if (item.menu && !item.action) {
+        [self presentMenu:item.menu from:screen anchor:nil];
+        return YES;
+    }
+    if (item.action) {
+        [UIApplication.sharedApplication sendAction:item.action to:item.target from:item forEvent:nil];
+        return YES;
+    }
+    UIControl *control = (UIControl *)CNFindView(item.customView, ^BOOL(UIView *v) { return [v isKindOfClass:UIControl.class]; });
+    if (control) {
+        if ([control isKindOfClass:UIButton.class] && ((UIButton *)control).menu && ((UIButton *)control).showsMenuAsPrimaryAction) {
+            [self presentMenu:((UIButton *)control).menu from:screen anchor:control];
+        } else {
+            [control sendActionsForControlEvents:UIControlEventPrimaryActionTriggered | UIControlEventTouchUpInside];
+        }
+        return YES;
+    }
+    return NO;
+}
+
+// Options button: switch the profile, like the profile button in the bottom bar
+- (void)showProfileMenuIn:(LauncherSplitViewController *)split {
+    UINavigationController *nav = [self detailNavIn:split];
+    UIButton *button = nil;
+    @try { button = [nav valueForKey:@"profileMenuButton"]; } @catch (NSException *e) {}
+    if (![button isKindOfClass:UIButton.class] || !button.enabled || !button.menu) return;
+    [self presentMenu:button.menu from:nav.topViewController anchor:button];
+}
+
+#pragma mark Back
+
+- (void)goBackFrom:(UIViewController *)top split:(LauncherSplitViewController *)split {
+    if (top != split) {
+        UINavigationController *nav = [top isKindOfClass:UINavigationController.class] ? (UINavigationController *)top : top.navigationController;
+        if (nav.viewControllers.count > 1) {
+            [nav popViewControllerAnimated:YES];
+            [self focusContent];
+            return;
+        }
+        UIViewController *screen = nav.topViewController ?: top;
+        if (top.isModalInPresentation || screen.isModalInPresentation) {
+            // Pages that must be closed with their own button (they save or cancel something)
+            UINavigationItem *item = screen.navigationItem;
+            if ([self triggerBarItem:item.leftBarButtonItems.firstObject ?: item.leftBarButtonItem screen:screen] ||
+                [self triggerBarItem:item.rightBarButtonItems.firstObject ?: item.rightBarButtonItem screen:screen]) {
+                [self focusContent];
+                return;
+            }
+        }
+        [top.presentingViewController dismissViewControllerAnimated:YES completion:nil];
+        [self focusContent];
+        return;
+    }
+    if (self.sidebarFocused) {
+        [self focusContent];
+        return;
+    }
+    UINavigationController *detail = [self detailNavIn:split];
+    if (detail.viewControllers.count > 1) {
+        [detail popViewControllerAnimated:YES];
+        [self focusContent];
+    }
+}
+
+#pragma mark Java window (Execute .jar)
+
+- (void)javaPress:(CNButton)button java:(JavaGUIViewController *)java {
+    [self hideRing];
+    switch (button) {
+        case CNA: [java controllerMouseButton:1 pressed:YES]; break;
+        case CNB: [java controllerMouseButton:3 pressed:YES]; break;
+        case CNX: [java controllerToggleKeyboard]; break;
+        case CNY: [java controllerKey:CNVKTab]; break;
+        case CNMenu: [java controllerKey:CNVKEnter]; break;
+        case CNOptions: [java controllerKey:CNVKEscape]; break;
+        case CNUp: [java controllerKey:CNVKUp]; break;
+        case CNDown: [java controllerKey:CNVKDown]; break;
+        case CNLeft: [java controllerKey:CNVKLeft]; break;
+        case CNRight: [java controllerKey:CNVKRight]; break;
+        default: break;
+    }
+}
+
+- (void)javaRelease:(CNButton)button java:(JavaGUIViewController *)java {
+    if (button == CNA) [java controllerMouseButton:1 pressed:NO];
+    if (button == CNB) [java controllerMouseButton:3 pressed:NO];
+}
+
+#pragma mark The focus ring
+
+- (UIView *)ringIn:(UIWindow *)window {
+    if (!self.ring) {
+        UIView *ring = [[UIView alloc] initWithFrame:CGRectZero];
+        ring.userInteractionEnabled = NO;
+        ring.layer.borderWidth = 3;
+        ring.layer.borderColor = [UIColor colorWithRed:0.64 green:0.40 blue:0.95 alpha:1].CGColor;
+        ring.layer.cornerRadius = 12;
+        ring.layer.shadowColor = [UIColor colorWithRed:0.55 green:0.27 blue:0.78 alpha:1].CGColor;
+        ring.layer.shadowOpacity = 0.6;
+        ring.layer.shadowRadius = 6;
+        ring.layer.shadowOffset = CGSizeZero;
+        ring.layer.zPosition = 10000;
+        self.ring = ring;
+    }
+    if (self.ring.superview != window) [window addSubview:self.ring];
+    return self.ring;
+}
+
+- (void)hideRing {
+    self.ringShown = NO;
+    self.ring.hidden = YES;
+}
+
+- (void)updateRingWithTop:(UIViewController *)top split:(LauncherSplitViewController *)split {
+    if (!self.ringShown || self.touchedSinceUse) {
+        self.ring.hidden = YES;
+        return;
+    }
+    CGRect rect = CGRectNull;
+    UIWindow *window = nil;
+    if ([top isKindOfClass:UIAlertController.class]) {
+        UIAlertController *alert = (UIAlertController *)top;
+        window = alert.view.window;
+        if (alert == self.alert && window) rect = [self alertRect:alert inView:window];
+    } else if (self.table && self.row && [self isValidRow:self.row in:self.table] && CNIsShown(self.table)) {
+        window = self.table.window;
+        // Only while that list belongs to the screen being driven
+        UIViewController *screen = [self screenFor:top split:split];
+        if ([self.table isDescendantOfView:screen.view]) {
+            rect = [self.table convertRect:[self.table rectForRowAtIndexPath:self.row] toView:window];
+            rect = CGRectInset(rect, 2, 1);
+        }
+    } else if (self.control && CNIsShown(self.control)) {
+        window = self.control.window;
+        rect = CGRectInset([self.control convertRect:self.control.bounds toView:window], -5, -5);
+    }
+    if (CGRectIsNull(rect) || !window) {
+        self.ring.hidden = YES;
+        return;
+    }
+    UIView *ring = [self ringIn:window];
+    [window bringSubviewToFront:ring];
+    ring.hidden = NO;
+    if (!CGRectEqualToRect(ring.frame, rect)) {
+        [UIView animateWithDuration:0.12 delay:0 options:UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionAllowUserInteraction animations:^{
+            ring.frame = rect;
+        } completion:nil];
+    }
+}
+
+#pragma mark A short help line
+
+- (void)showHint {
+    UIWindow *window = self.window;
+    if (!window) return;
+    CFTimeInterval t = CACurrentMediaTime();
+    if (t - self.hintShown < 60) return;
+    self.hintShown = t;
+    if (!self.hint) {
+        UILabel *hint = [UILabel new];
+        hint.font = [UIFont systemFontOfSize:14 weight:UIFontWeightSemibold];
+        hint.textColor = UIColor.whiteColor;
+        hint.backgroundColor = [UIColor colorWithWhite:0.1 alpha:0.88];
+        hint.textAlignment = NSTextAlignmentCenter;
+        hint.numberOfLines = 0;
+        hint.layer.cornerRadius = 16;
+        hint.layer.masksToBounds = YES;
+        hint.userInteractionEnabled = NO;
+        hint.layer.zPosition = 10001;
+        self.hint = hint;
+    }
+    UILabel *hint = self.hint;
+    hint.text = localize(@"crystall.controller.hint", nil);
+    [window addSubview:hint];
+    CGFloat width = MIN(window.bounds.size.width - 32, 720);
+    CGSize size = [hint sizeThatFits:CGSizeMake(width - 32, CGFLOAT_MAX)];
+    hint.frame = CGRectMake((window.bounds.size.width - MIN(width, size.width + 36)) / 2,
+        window.safeAreaInsets.top + 10, MIN(width, size.width + 36), size.height + 18);
+    hint.alpha = 0;
+    [UIView animateWithDuration:0.25 animations:^{ hint.alpha = 1; } completion:^(BOOL finished) {
+        [UIView animateWithDuration:0.4 delay:5 options:0 animations:^{ hint.alpha = 0; } completion:^(BOOL done) {
+            if (done && hint.alpha < 0.01) [hint removeFromSuperview];
+        }];
+    }];
+}
+
+@end

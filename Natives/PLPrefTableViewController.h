@@ -19,4 +19,9 @@ typedef void (^SetPreferenceBlock)(NSString *, NSString *, id);
 
 - (UIBarButtonItem *)drawHelpButton;
 
+// Game controller support (CrystallControllerNav): A on a row, and left/right to change its value.
+// Both return NO when the row has nothing special, so the caller selects it as usual.
+- (BOOL)crystallControllerActivateRowAtIndexPath:(NSIndexPath *)indexPath;
+- (BOOL)crystallControllerAdjustRowAtIndexPath:(NSIndexPath *)indexPath by:(NSInteger)step;
+
 @end

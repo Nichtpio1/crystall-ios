@@ -153,6 +153,7 @@ add_executable(Crystall
   AppDelegate.m
   crystall_audio.m
   ContentBrowserViewController.m
+  CrystallControllerNav.m
   CrystallLoadingView.m
   CustomControlsViewController.m
   CustomControlsViewController+UndoManager.m

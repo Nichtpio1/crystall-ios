@@ -1,6 +1,7 @@
 #import <WebKit/WebKit.h>
 #import <PhotosUI/PhotosUI.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+#import "CrystallControllerNav.h"
 #import "CrystallLoadingView.h"
 #import "authenticator/BaseAuthenticator.h"
 #import "config.h"
@@ -290,6 +291,7 @@ enum {
     data[@"background"] = background ?: (id)NSNull.null;
     id crystal = getPrefObject(@"general.loading_style");
     data[@"crystal"] = [crystal isKindOfClass:NSString.class] ? crystal : @"white";
+    data[@"pad"] = @(CrystallControllerNav.isActive);
     data[@"renderer"] = [PLProfiles resolveKeyForCurrentProfile:@"renderer"] ?: @"auto";
     data[@"memory"] = @{
         @"allocated": @(getPrefInt(@"java.allocated_memory")),

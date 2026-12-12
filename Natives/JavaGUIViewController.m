@@ -534,4 +534,47 @@ dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
     return YES;
 }
 
+#pragma mark - Game controller
+
+- (void)controllerSendCursor {
+    CGFloat screenScale = UIScreen.mainScreen.scale * getPrefFloat(@"video.resolution") / 100.0;
+    CGPoint location = self.surfaceScrollView.virtualMouseFrame.origin;
+    AWTInputBridge_nativeSendData(EVENT_TYPE_CURSOR_POS, (int)(location.x * screenScale), (int)(location.y * screenScale), 0, 0);
+}
+
+- (void)controllerMoveCursorBy:(CGPoint)delta {
+    ScrollableSurfaceView *scroll = self.surfaceScrollView;
+    if (!scroll || !surfaceView) return;
+    scroll.mousePointerView.hidden = NO;
+    CGRect frame = scroll.virtualMouseFrame;
+    frame.origin.x = clamp(frame.origin.x + delta.x / scroll.zoomScale, 0, surfaceView.bounds.size.width - 1);
+    frame.origin.y = clamp(frame.origin.y + delta.y / scroll.zoomScale, 0, surfaceView.bounds.size.height - 1);
+    scroll.virtualMouseFrame = frame;
+    scroll.mousePointerView.frame = frame;
+    // Keep the pointer on screen while zoomed in
+    CGPoint minimumOffset = CGPointMake(-scroll.contentInset.left, -scroll.contentInset.top);
+    CGPoint maximumOffset = CGPointMake(
+        MAX(minimumOffset.x, scroll.contentSize.width + scroll.contentInset.right - scroll.frame.size.width),
+        MAX(minimumOffset.y, scroll.contentSize.height + scroll.contentInset.bottom - scroll.frame.size.height));
+    scroll.contentOffset = CGPointMake(
+        clamp(frame.origin.x * scroll.zoomScale - scroll.frame.size.width / 2, minimumOffset.x, maximumOffset.x),
+        clamp(frame.origin.y * scroll.zoomScale - scroll.frame.size.height / 2, minimumOffset.y, maximumOffset.y));
+    [self controllerSendCursor];
+}
+
+- (void)controllerMouseButton:(int)button pressed:(BOOL)pressed {
+    self.surfaceScrollView.mousePointerView.hidden = NO;
+    [self controllerSendCursor];
+    int mask = button == 3 ? BUTTON3_DOWN_MASK : BUTTON1_DOWN_MASK;
+    AWTInputBridge_nativeSendData(EVENT_TYPE_MOUSE_BUTTON, mask, pressed ? 1 : 0, 0, 0);
+}
+
+- (void)controllerKey:(int)keycode {
+    AWTInputBridge_sendKey(keycode);
+}
+
+- (void)controllerToggleKeyboard {
+    [self toggleSoftKeyboard];
+}
+
 @end

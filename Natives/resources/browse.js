@@ -1408,7 +1408,95 @@
     }, { passive: true });
   }
 
-  window.CrystallBrowse = { progress: progress, refresh: refresh };
+  // ---------------- game controller ----------------
+  // The app forwards controller buttons here (pad("up"), pad("a"), ...); it returns whether the
+  // page used the button. Focus moves between whatever can be pressed in the top layer.
+  var padFocus = null;
+  function padLayer() {
+    if (!$("lightbox").hidden) return $("lightbox");
+    if (!$("sheet").hidden) return $("sheet");
+    if (!$("detail").hidden) return $("detail");
+    return document.body;
+  }
+  function padItems() {
+    var layer = padLayer(), out = [];
+    var nodes = layer.querySelectorAll("button, a[href], input, select, .item");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.disabled || el.closest("[hidden]")) continue;
+      if (layer === document.body && (el.closest("#detail") || el.closest("#sheet") || el.closest("#lightbox"))) continue;
+      if (el.matches(".item button")) continue;   // the card itself takes the focus; X installs
+      var r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) out.push(el);
+    }
+    return out;
+  }
+  function padSet(el) {
+    if (padFocus) padFocus.classList.remove("pfocus");
+    padFocus = el;
+    if (!el) return;
+    el.classList.add("pfocus");
+    el.scrollIntoView({ block: el.classList.contains("item") ? "center" : "nearest", inline: "nearest", behavior: "smooth" });
+  }
+  function padMove(dir) {
+    var items = padItems();
+    if (!padFocus || items.indexOf(padFocus) < 0) { padSet(items[0] || null); return !!items[0]; }
+    var a = padFocus.getBoundingClientRect(), best = null, bestScore = Infinity;
+    items.forEach(function (el) {
+      if (el === padFocus) return;
+      var b = el.getBoundingClientRect(), main, side;
+      if (dir === "right") { if (b.left < a.right - 2) return; main = b.left - a.right; side = Math.max(0, b.top - a.bottom, a.top - b.bottom); }
+      else if (dir === "left") { if (b.right > a.left + 2) return; main = a.left - b.right; side = Math.max(0, b.top - a.bottom, a.top - b.bottom); }
+      else if (dir === "down") { if (b.top < a.bottom - 2) return; main = b.top - a.bottom; side = Math.max(0, b.left - a.right, a.left - b.right); }
+      else { if (b.bottom > a.top + 2) return; main = a.top - b.bottom; side = Math.max(0, b.left - a.right, a.left - b.right); }
+      var score = main + side * 3 + (side > 0 ? 400 : 0);
+      if (score < bestScore) { bestScore = score; best = el; }
+    });
+    if (best) padSet(best);
+    return !!best;
+  }
+  function padStepSelect(sel, step) {
+    var i = Math.max(0, Math.min(sel.options.length - 1, sel.selectedIndex + step));
+    if (i === sel.selectedIndex) return;
+    sel.selectedIndex = i;
+    sel.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  function pad(button) {
+    var el = padFocus && padItems().indexOf(padFocus) >= 0 ? padFocus : null;
+    switch (button) {
+      case "left": case "right":
+        // Left and right change the sort order while it has the focus
+        if (el && el.tagName === "SELECT") { padStepSelect(el, button === "right" ? 1 : -1); return true; }
+        return padMove(button);
+      case "up": case "down":
+        return padMove(button);
+      case "a":
+        if (!el) return padMove("down");
+        if (el.tagName === "SELECT") { padStepSelect(el, el.selectedIndex + 1 < el.options.length ? 1 : -el.selectedIndex); return true; }
+        if (el.tagName === "INPUT") { el.focus(); return true; }
+        el.click();
+        return true;
+      case "x":
+        // Install the focused card, like its Get button
+        if (el && el.classList.contains("item")) { var get = el.querySelector(".get"); if (get) { get.click(); return true; } }
+        return false;
+      case "y":
+        padSet(null);
+        $("q").focus();
+        return true;
+      case "b":
+        if (document.activeElement && document.activeElement.tagName === "INPUT") { document.activeElement.blur(); return true; }
+        if (!$("lightbox").hidden) { $("lightbox").click(); padSet(null); return true; }
+        if (!$("sheet").hidden) { $("sheet").click(); padSet(null); return true; }
+        if (!$("detail").hidden) { closeDetail(); padSet(null); return true; }
+        if (el) { padSet(null); return true; }
+        return false;
+    }
+    return false;
+  }
+  document.addEventListener("touchstart", function () { padSet(null); }, { passive: true });
+
+  window.CrystallBrowse = { progress: progress, refresh: refresh, pad: pad };
 
   S.source = load("source", "modrinth") === "curseforge" ? "curseforge" : "modrinth";
   var savedType = load("type", "mod");

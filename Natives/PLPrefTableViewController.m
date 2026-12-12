@@ -437,4 +437,101 @@
     self.setPreference(section, key, sender.text);
 }
 
+#pragma mark Game controller
+
+- (NSDictionary *)controllerItemAtIndexPath:(NSIndexPath *)indexPath {
+    if (indexPath.row == 0 && self.prefSections) return nil;   // a section header
+    if (indexPath.section >= self.prefContents.count || indexPath.row >= self.prefContents[indexPath.section].count) return nil;
+    UITableViewCell *cell = [self.tableView cellForRowAtIndexPath:indexPath];
+    if (cell && !cell.userInteractionEnabled) return nil;      // switched off by another setting
+    return self.prefContents[indexPath.section][indexPath.row];
+}
+
+// Same as choosing an entry in the pick menu
+- (void)controllerPick:(NSUInteger)index item:(NSDictionary *)item atIndexPath:(NSIndexPath *)indexPath {
+    NSArray *pickKeys = item[@"pickKeys"], *pickList = item[@"pickList"];
+    if (index >= pickKeys.count || index >= pickList.count) return;
+    self.setPreference(self.prefSections[indexPath.section], item[@"key"], pickKeys[index]);
+    void(^invokeAction)(NSString *) = item[@"action"];
+    if (invokeAction) {
+        invokeAction(pickKeys[index]);
+    }
+    [self.tableView reloadRowsAtIndexPaths:@[indexPath] withRowAnimation:UITableViewRowAnimationNone];
+}
+
+- (BOOL)crystallControllerActivateRowAtIndexPath:(NSIndexPath *)indexPath {
+    if (indexPath.row == 0 && self.prefSections) return NO;   // headers open and close as usual
+    NSDictionary *item = [self controllerItemAtIndexPath:indexPath];
+    if (!item) return YES;
+    UITableViewCell *cell = [self.tableView cellForRowAtIndexPath:indexPath];
+    if (item[@"type"] == self.typeSwitch) {
+        UISwitch *view = (id)cell.accessoryView;
+        if (![view isKindOfClass:UISwitch.class]) return YES;
+        [view setOn:!view.isOn animated:YES];
+        [view sendActionsForControlEvents:UIControlEventValueChanged];
+        return YES;
+    } else if (item[@"type"] == self.typeTextField) {
+        [cell.accessoryView becomeFirstResponder];
+        return YES;
+    } else if (item[@"type"] == self.typeSlider) {
+        return YES;   // left and right move it
+    } else if (item[@"type"] == self.typePickField) {
+        // The touch version is a context menu, which a controller cannot reach: offer a list instead
+        NSArray *pickKeys = item[@"pickKeys"], *pickList = item[@"pickList"];
+        id current = self.getPreference(self.prefSections[indexPath.section], item[@"key"]);
+        NSString *message = [item[@"hasDetail"] boolValue] ? localize(([NSString stringWithFormat:@"preference.detail.%@", item[@"key"]]), nil) : nil;
+        UIAlertController *sheet = [UIAlertController alertControllerWithTitle:cell.textLabel.text message:message preferredStyle:UIAlertControllerStyleActionSheet];
+        __weak PLPrefTableViewController *weakSelf = self;
+        for (NSUInteger i = 0; i < pickList.count && i < pickKeys.count; i++) {
+            NSString *title = [current isEqual:pickKeys[i]] ? [NSString stringWithFormat:@"✓ %@", pickList[i]] : pickList[i];
+            [sheet addAction:[UIAlertAction actionWithTitle:title style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+                [weakSelf controllerPick:i item:item atIndexPath:indexPath];
+            }]];
+        }
+        [sheet addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil]];
+        sheet.popoverPresentationController.sourceView = cell;
+        sheet.popoverPresentationController.sourceRect = cell.bounds;
+        [self presentViewController:sheet animated:YES completion:nil];
+        return YES;
+    }
+    return NO;
+}
+
+- (BOOL)crystallControllerAdjustRowAtIndexPath:(NSIndexPath *)indexPath by:(NSInteger)step {
+    NSDictionary *item = [self controllerItemAtIndexPath:indexPath];
+    if (!item || step == 0) return NO;
+    UITableViewCell *cell = [self.tableView cellForRowAtIndexPath:indexPath];
+    if (item[@"type"] == self.typeSwitch) {
+        UISwitch *view = (id)cell.accessoryView;
+        if (![view isKindOfClass:UISwitch.class]) return NO;
+        if (view.isOn != (step > 0)) {
+            [view setOn:step > 0 animated:YES];
+            [view sendActionsForControlEvents:UIControlEventValueChanged];
+        }
+        return YES;
+    } else if (item[@"type"] == self.typeSlider) {
+        UISlider *view = (id)cell.accessoryView;
+        if (![view isKindOfClass:UISlider.class]) return NO;
+        float range = view.maximumValue - view.minimumValue;
+        float increment = MAX(1, roundf(range / 50));
+        float value = MIN(view.maximumValue, MAX(view.minimumValue, view.value + step * increment));
+        if (value != view.value) {
+            [view setValue:value animated:YES];
+            [view sendActionsForControlEvents:UIControlEventValueChanged];
+        }
+        return YES;
+    } else if (item[@"type"] == self.typePickField) {
+        NSArray *pickKeys = item[@"pickKeys"];
+        if (pickKeys.count == 0) return YES;
+        id current = self.getPreference(self.prefSections[indexPath.section], item[@"key"]);
+        NSUInteger index = current ? [pickKeys indexOfObject:current] : NSNotFound;
+        NSInteger next = index == NSNotFound ? 0 : (NSInteger)index + (step > 0 ? 1 : -1);
+        if (next >= 0 && next < (NSInteger)pickKeys.count && next != (NSInteger)index) {
+            [self controllerPick:next item:item atIndexPath:indexPath];
+        }
+        return YES;
+    }
+    return NO;
+}
+
 @end

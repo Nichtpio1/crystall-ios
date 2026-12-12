@@ -309,6 +309,7 @@
         "Settings › General › Loading screen picks the colour of the crystal you see while the game starts."
       ],
       news: [
+        ["Controller support", "Move through the whole launcher with a game controller: A selects, B goes back, LB and RB switch pages, ☰ starts the game."],
         ["Your own background", "Tap the picture button on the banner to put a photo, GIF or video behind Home, from Photos, Files or a link."],
         ["New loading screen", "A crystal builds itself while the game starts. Choose White, Ice or Pink in Settings › General."],
         ["Redesigned Home", "Switch profiles with one tap and see memory, JIT, mods and your account at a glance."],
@@ -347,6 +348,7 @@
         "Einstellungen › Allgemein › Ladebildschirm wählt die Farbe des Kristalls beim Spielstart."
       ],
       news: [
+        ["Controller-Steuerung", "Der ganze Launcher lässt sich mit einem Controller bedienen: A wählt aus, B geht zurück, LB und RB wechseln die Seite, ☰ startet das Spiel."],
         ["Dein eigener Hintergrund", "Tippe auf den Bild-Knopf im Banner, um ein Foto, GIF oder Video hinter die Startseite zu legen, aus Fotos, Dateien oder per Link."],
         ["Neuer Ladebildschirm", "Beim Spielstart baut sich ein Kristall auf. Weiß, Eis oder Pink wählst du in Einstellungen › Allgemein."],
         ["Neue Startseite", "Profile mit einem Tipp wechseln, Speicher, JIT, Mods und dein Konto auf einen Blick."],
@@ -638,7 +640,8 @@
       if (score < bestScore) { bestScore = score; best = el; }
     });
     if (best) setFocus(best);
-    return true;
+    // Nothing further that way: the app moves on (left goes to the sidebar)
+    return !!best;
   }
   function pad(button) {
     switch (button) {

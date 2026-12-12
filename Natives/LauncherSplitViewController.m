@@ -1,4 +1,5 @@
 #import "LauncherSplitViewController.h"
+#import "CrystallControllerNav.h"
 #import "LauncherMenuViewController.h"
 #import "LauncherProfilesViewController.h"
 #import "LauncherNavigationController.h"
@@ -23,6 +24,8 @@ extern NSMutableDictionary *prefDict;
     }
 
     self.delegate = self;
+    // Game controllers can drive the launcher
+    [CrystallControllerNav start];
 
     UINavigationController *masterVc = [[UINavigationController alloc] initWithRootViewController:[[LauncherMenuViewController alloc] init]];
     // Start on the Home page

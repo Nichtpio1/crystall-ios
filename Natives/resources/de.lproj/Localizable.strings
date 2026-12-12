@@ -405,3 +405,4 @@
 "crystall.background.link.message" = "Ein direkter Link zu einem Bild, GIF oder Video (.mp4, .mov).";
 "crystall.background.reset" = "Zurück zur End-Szene";
 "crystall.background.failed" = "Das kann nicht als Hintergrund verwendet werden.";
+"crystall.controller.hint" = "Controller: A auswählen · B zurück · X Knöpfe der Seite · Y weitere Optionen · ◀▶ Einstellung ändern · LB/RB Seiten · ☰ Spielen · ⧉ Profil · rechter Stick scrollt";
