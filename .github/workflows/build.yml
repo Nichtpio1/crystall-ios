@@ -74,6 +74,29 @@ jobs:
             depends/java-25-openjdk
           key: ios-jre-8-17-21-25-v1
 
+      # imgui-java's native library for iOS, signed with the app (mods such as Anubis need it).
+      # It only changes with the imgui-java version, so it is built once and then kept.
+      - name: Cache ImGui for iOS
+        id: imgui-cache
+        uses: actions/cache@v4
+        with:
+          path: depends/imgui-ios
+          key: imgui-java-ios-1.90.0-${{ hashFiles('scripts/build_imgui_ios.sh') }}
+
+      - name: Build ImGui for iOS
+        if: steps.imgui-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 30
+        run: |
+          mkdir -p depends/imgui-ios
+          set -o pipefail
+          if ! bash scripts/build_imgui_ios.sh depends/imgui-ios/libimgui-java64.dylib 2>&1 | tee imgui.log; then
+            grep -E "error:|error |FAILED|fatal" imgui.log | head -30 | while IFS= read -r line; do
+              echo "::error::${line//%/%25}"
+            done
+            tail -15 imgui.log | while IFS= read -r line; do echo "::error::${line//%/%25}"; done
+            exit 1
+          fi
+
       - name: Build
         timeout-minutes: 60
         run: |

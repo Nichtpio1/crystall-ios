@@ -435,6 +435,12 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     margv[++margc] = [NSString stringWithFormat:@"-Xms%dM", initialHeap].UTF8String;
     margv[++margc] = [NSString stringWithFormat:@"-Xmx%dM", allocmem].UTF8String;
     margv[++margc] = [NSString stringWithFormat:@"-Djava.library.path=%@/Frameworks", NSBundle.mainBundle.bundlePath].UTF8String;
+    // Mods with imgui-java (Anubis, ...) would unpack their unsigned macOS library, which only loads
+    // while StikDebug stays attached: point them at Crystall's signed iOS build instead
+    NSString *imguiLibrary = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"Frameworks/libimgui-java64.dylib"];
+    if ([NSFileManager.defaultManager fileExistsAtPath:imguiLibrary]) {
+        margv[++margc] = [NSString stringWithFormat:@"-Dimgui.library.path=%@/Frameworks", NSBundle.mainBundle.bundlePath].UTF8String;
+    }
     margv[++margc] = [NSString stringWithFormat:@"-Duser.dir=%@", gameDir].UTF8String;
     margv[++margc] = [NSString stringWithFormat:@"-Duser.home=%s", getenv("AME_HOME")].UTF8String;
     margv[++margc] = [NSString stringWithFormat:@"-Duser.timezone=%@", NSTimeZone.localTimeZone.name].UTF8String;

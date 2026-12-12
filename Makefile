@@ -361,6 +361,9 @@ payload: native dep_mg java jre assets
 	cp -R $(SOURCEDIR)/Natives/resources/en.lproj/LaunchScreen.storyboardc $(WORKINGDIR)/Crystall.app/Base.lproj/ || exit 1
 	cp -R $(SOURCEDIR)/Natives/resources/* $(WORKINGDIR)/Crystall.app/ || exit 1
 	cp $(WORKINGDIR)/*.dylib $(WORKINGDIR)/Crystall.app/Frameworks/ || exit 1
+	if [ -f $(SOURCEDIR)/depends/imgui-ios/libimgui-java64.dylib ]; then \
+		cp $(SOURCEDIR)/depends/imgui-ios/libimgui-java64.dylib $(WORKINGDIR)/Crystall.app/Frameworks/ || exit 1; \
+	fi
 	cp -R $(SOURCEDIR)/JavaApp/libs/others/* $(WORKINGDIR)/Crystall.app/libs/ || exit 1
 	cp $(SOURCEDIR)/JavaApp/build/*.jar $(WORKINGDIR)/Crystall.app/libs/ || exit 1
 	cp -R $(SOURCEDIR)/JavaApp/libs/caciocavallo/* $(WORKINGDIR)/Crystall.app/libs_caciocavallo || exit 1
