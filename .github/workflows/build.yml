@@ -110,16 +110,18 @@ jobs:
             exit 1
           fi
 
+      # The main download is small: Crystall fetches each Java once, the first time it is needed
       - name: Upload ipa
         uses: actions/upload-artifact@v4
         with:
           name: crystall-ios-ipa
-          path: artifacts/Crystall-*-ios.ipa
+          path: artifacts/Crystall.slimmed-*-ios.ipa
           if-no-files-found: error
 
-      - name: Upload slimmed ipa
+      # The same app with every Java built in, for playing without internet from the start
+      - name: Upload ipa with Java
         uses: actions/upload-artifact@v4
         with:
-          name: crystall-ios-slimmed-ipa
-          path: artifacts/Crystall.slimmed-*-ios.ipa
+          name: crystall-ios-ipa-with-java
+          path: artifacts/Crystall-*-ios.ipa
           if-no-files-found: warn

@@ -9,6 +9,7 @@
 #import "LauncherMenuViewController.h"
 #import "LauncherNavigationController.h"
 #import "CrystallDeviceExtras.h"
+#import "CrystallJavaDownloader.h"
 #import "LauncherNewsViewController.h"
 #import "LauncherPreferences.h"
 #import "MinecraftResourceDownloadTask.h"
@@ -413,8 +414,11 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         if (self.task.metadata) {
             [self rememberLastPlayed];
             __block NSDictionary *metadata = self.task.metadata;
-            [self invokeAfterJITEnabled:^{
-                UIKit_launchMinecraftSurfaceVC(self.view.window, metadata);
+            // Java is downloaded the first time a version needs it, then kept
+            [CrystallJavaDownloader ensureJavaForMetadata:metadata from:self ready:^{
+                [self invokeAfterJITEnabled:^{
+                    UIKit_launchMinecraftSurfaceVC(self.view.window, metadata);
+                }];
             }];
         } else {
             [self reloadProfileList];

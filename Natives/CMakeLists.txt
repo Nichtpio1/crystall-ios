@@ -158,6 +158,7 @@ add_executable(Crystall
   CrystallQuickInstall.m
   CrystallDeviceExtras.m
   CrystallFocusStyle.m
+  CrystallJavaDownloader.m
   CrystallLoadingView.m
   CustomControlsViewController.m
   CustomControlsViewController+UndoManager.m

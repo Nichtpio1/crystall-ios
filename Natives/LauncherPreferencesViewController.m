@@ -9,6 +9,7 @@
 #import "LauncherPrefContCfgViewController.h"
 #import "LauncherPrefManageJREViewController.h"
 #import "CrystallFocusStyle.h"
+#import "CrystallJavaDownloader.h"
 #import "UIKit+hook.h"
 
 #import "config.h"
@@ -384,6 +385,14 @@
         ], @[
         // Java tweaks
             @{@"icon": @"sparkles"},
+            @{@"key": @"download_java",
+                @"hasDetail": @YES,
+                @"icon": @"arrow.down.circle",
+                @"type": self.typeChildPane,
+                @"canDismissWithSwipe": @YES,
+                @"class": CrystallJavaDownloadViewController.class,
+                @"enableCondition": whenNotInGame
+            },
             @{@"key": @"manage_runtime",
                 @"hasDetail": @YES,
                 @"icon": @"cube",

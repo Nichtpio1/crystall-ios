@@ -98,20 +98,25 @@ UIEdgeInsets getDefaultSafeArea() {
 
 #pragma mark Java runtime
 
-NSString* getSelectedJavaHome(NSString* defaultJRETag, int minVersion) {
+// The saved runtimes, plus the ones that came inside the app
+static NSMutableDictionary *javaHomesWithBundled(void) {
     NSMutableDictionary *pref = [getPrefObject(@"java.java_homes") mutableCopy] ?: [NSMutableDictionary new];
-
-    // Runtimes bundled with the app count as installed even when the saved preferences
-    // predate them (e.g. Java 25 was added to the app after the defaults only listed 8/17/21).
     NSString *bundledDir = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"java_runtimes"];
     for (NSString *name in [NSFileManager.defaultManager contentsOfDirectoryAtPath:bundledDir error:nil]) {
         if ([name hasPrefix:@"java-"] && [name hasSuffix:@"-openjdk"] && name.length > 13) {
             NSString *ver = [name substringWithRange:NSMakeRange(5, name.length - 13)];
-            if (ver.intValue > 0 && pref[ver] == nil) {
-                pref[ver] = @"internal";
-            }
+            if (ver.intValue > 0 && pref[ver] == nil) pref[ver] = @"internal";
         }
     }
+    return pref;
+}
+
+// The Java version (like "21") the launcher will use, whether or not it is installed yet;
+// nil when no known version is new enough. getSelectedJavaHome turns it into a folder.
+NSString* getSelectedJavaVersion(NSString* defaultJRETag, int minVersion) {
+    // Runtimes bundled with the app count as installed even when the saved preferences
+    // predate them (e.g. Java 25 was added to the app after the defaults only listed 8/17/21).
+    NSMutableDictionary *pref = javaHomesWithBundled();
 
     NSDictionary<NSString *, NSString *> *selected = pref[@"0"];
     NSString *selectedVer = selected[defaultJRETag];
@@ -132,8 +137,13 @@ NSString* getSelectedJavaHome(NSString* defaultJRETag, int minVersion) {
             return nil;
         }
     }
+    return selectedVer;
+}
 
-    id selectedDir = pref[selectedVer];
+NSString* getSelectedJavaHome(NSString* defaultJRETag, int minVersion) {
+    NSString *selectedVer = getSelectedJavaVersion(defaultJRETag, minVersion);
+    if (!selectedVer) return nil;
+    id selectedDir = javaHomesWithBundled()[selectedVer];
     if ([selectedDir isEqualToString:@"internal"]) {
         selectedDir = [NSString stringWithFormat:@"%@/java_runtimes/java-%@-openjdk", NSBundle.mainBundle.bundlePath, selectedVer];
     } else {

@@ -93,6 +93,7 @@
         [defaults[@"general"] addEntriesFromDictionary:general];
 
         defaults[@"java"][@"manage_runtime"] = @""; // stub
+        defaults[@"java"][@"download_java"] = @""; // stub
         defaults[@"debug"] = @{
             @"debug_always_attached_jit": @NO,
             @"debug_skip_wait_jit": @NO,
