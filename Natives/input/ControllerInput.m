@@ -3,6 +3,7 @@
 #import "../PLProfiles.h"
 #import "../SurfaceViewController.h"
 #import "../utils.h"
+#import "../CrystallPadKeyboard.h"
 
 #include "../glfw_keycodes.h"
 
@@ -142,10 +143,11 @@ static CFTimeInterval lastJoystickTick;
             break;
         case SPECIALBTN_KEYBOARD:
             if (pressed) {
-                SurfaceViewController *vc = [self surface];
-                BOOL show = !vc.controllerKeyboardShown;
-                [vc controllerSetKeyboardShown:show];
-                keyboardShownByPad = show;
+                if (CrystallPadKeyboard.current) {
+                    [CrystallPadKeyboard.current dismiss];
+                } else {
+                    [self showPadKeyboardIn:[self surface]];
+                }
             }
             break;
         case SPECIALBTN_VIRTUALMOUSE:
@@ -233,6 +235,7 @@ static CFTimeInterval lastJoystickTick;
         }
         virtualMouseEnabled = YES;
         vc.mousePointerView.hidden = grabbing;
+        [self greetController:pad in:vc];
         return;
     }
 
@@ -242,7 +245,7 @@ static CFTimeInterval lastJoystickTick;
         scrollCarry = 0;
         if (grabbing && keyboardShownByPad) {
             // Back in the world (chat or a sign closed): put the keyboard away
-            [vc controllerSetKeyboardShown:NO];
+            [CrystallPadKeyboard.current dismiss];
             keyboardShownByPad = NO;
         }
     }
@@ -251,19 +254,44 @@ static CFTimeInterval lastJoystickTick;
     if (keyboardWanted > 0) {
         if (!grabbing) {
             keyboardWanted = 0;
-            if (!vc.controllerKeyboardShown) {
-                [vc controllerSetKeyboardShown:YES];
-                keyboardShownByPad = YES;
+            if (!CrystallPadKeyboard.current) {
+                [self showPadKeyboardIn:vc];
             }
         } else if (now > keyboardWanted) {
             keyboardWanted = 0;
         }
     }
 
+    [self tickMotion:pad grabbing:grabbing && !CrystallPadKeyboard.current dt:dt vc:vc];
+
     BOOL anyInput = NO;
+    CrystallPadKeyboard *keyboard = CrystallPadKeyboard.current;
     for (int i = 0; i < PB_COUNT; i++) {
         PadButton *b = &buttons[i];
         BOOL isArrow = i >= PB_UP;
+        if (keyboard) {
+            // The controller keyboard is open: the buttons type, nothing goes to the game
+            static NSString *const names[PB_COUNT] = {
+                @"a", @"b", @"x", @"y", @"", @"", @"", @"",
+                @"options", @"menu", @"options", @"",
+                @"up", @"right", @"down", @"left"
+            };
+            if (pressed[i] && !b->down) {
+                b->down = YES;
+                b->heldKey = GLFW_KEY_UNKNOWN;
+                b->repeatAt = now + 0.4;
+                [keyboard press:names[i]];
+                anyInput = YES;
+            } else if (pressed[i] && b->down && b->heldKey == GLFW_KEY_UNKNOWN && (isArrow || i == PB_B) && now >= b->repeatAt) {
+                b->repeatAt = now + 0.08;
+                [keyboard press:names[i]];
+            } else if (!pressed[i] && b->down) {
+                b->down = NO;
+                [self send:b->heldKey pressed:NO];
+                b->heldKey = GLFW_KEY_UNKNOWN;
+            }
+            continue;
+        }
         if (pressed[i] && !b->down) {
             b->down = YES;
             b->heldInGame = grabbing;
@@ -274,14 +302,6 @@ static CFTimeInterval lastJoystickTick;
             }
             if (!grabbing && (key == GLFW_KEY_DPAD_UP || key == GLFW_KEY_DPAD_DOWN || key == GLFW_KEY_DPAD_LEFT || key == GLFW_KEY_DPAD_RIGHT || key == GLFW_KEY_TAB)) {
                 keyboardFocus = YES;
-            }
-            if (!grabbing && i == PB_B && keyboardShownByPad && vc.controllerKeyboardShown) {
-                // B first puts the keyboard away, then closes the screen
-                [vc controllerSetKeyboardShown:NO];
-                keyboardShownByPad = NO;
-                b->heldKey = GLFW_KEY_UNKNOWN;
-                anyInput = YES;
-                continue;
             }
             if (grabbing && (key == GLFW_KEY_T || key == GLFW_KEY_SLASH)) {
                 keyboardWanted = now + 1.0;
@@ -306,6 +326,28 @@ static CFTimeInterval lastJoystickTick;
     float lx = pad.leftThumbstick.xAxis.value, ly = pad.leftThumbstick.yAxis.value;
     float rx = pad.rightThumbstick.xAxis.value, ry = pad.rightThumbstick.yAxis.value;
     float leftMag = sqrtf(lx * lx + ly * ly), rightMag = sqrtf(rx * rx + ry * ry);
+
+    if (keyboard) {
+        // The left stick picks keys too
+        [self setWalkW:NO a:NO s:NO d:NO];
+        static NSString *stickDir;
+        static CFTimeInterval stickRepeatAt;
+        NSString *dir = nil;
+        if (leftMag > 0.6) {
+            dir = fabsf(lx) > fabsf(ly) ? (lx > 0 ? @"right" : @"left") : (ly > 0 ? @"up" : @"down");
+        } else if (leftMag > 0.35 && stickDir) {
+            dir = stickDir;
+        }
+        if (dir && ![dir isEqualToString:stickDir ?: @""]) {
+            [keyboard press:dir];
+            stickRepeatAt = now + 0.35;
+        } else if (dir && now >= stickRepeatAt) {
+            [keyboard press:dir];
+            stickRepeatAt = now + 0.09;
+        }
+        stickDir = dir;
+        return;
+    }
 
     if (grabbing) {
         // Walking: the left stick in 8 directions
@@ -373,6 +415,82 @@ static CFTimeInterval lastJoystickTick;
     }
 }
 
+#pragma mark - Typing with the controller
+
++ (void)showPadKeyboardIn:(SurfaceViewController *)vc {
+    if (!vc || CrystallPadKeyboard.current) return;
+    // The iPad keyboard would cover it
+    [vc controllerSetKeyboardShown:NO];
+    static NSMutableString *typed;
+    typed = [NSMutableString new];
+    CrystallPadKeyboard *keyboard = [CrystallPadKeyboard showIn:vc.rootView ?: vc.view];
+    keyboard.placeholder = localize(@"crystall.controller.type_here", nil);
+    keyboard.insert = ^(NSString *text) {
+        [typed appendString:text];
+        for (NSUInteger i = 0; i < text.length; i++) {
+            CallbackBridge_nativeSendChar([text characterAtIndex:i]);
+        }
+    };
+    keyboard.backspace = ^{
+        if (typed.length) {
+            [typed deleteCharactersInRange:[typed rangeOfComposedCharacterSequenceAtIndex:typed.length - 1]];
+        }
+        CallbackBridge_nativeSendKey(GLFW_KEY_BACKSPACE, 0, 1, 0);
+        CallbackBridge_nativeSendKey(GLFW_KEY_BACKSPACE, 0, 0, 0);
+    };
+    keyboard.enter = ^{
+        [typed setString:@""];
+        CallbackBridge_nativeSendKey(GLFW_KEY_ENTER, 0, 1, 0);
+        CallbackBridge_nativeSendKey(GLFW_KEY_ENTER, 0, 0, 0);
+    };
+    keyboard.currentText = ^NSString *{
+        return typed;
+    };
+    keyboard.closed = ^{
+        keyboardShownByPad = NO;
+    };
+    [keyboard refreshText];
+    keyboardShownByPad = YES;
+}
+
+#pragma mark - Motion aiming, light and battery
+
+// Controllers with motion sensors (DualSense, DualShock 4, Switch Pro) can aim by tilting
++ (void)tickMotion:(GCExtendedGamepad *)pad grabbing:(BOOL)grabbing dt:(CFTimeInterval)dt vc:(SurfaceViewController *)vc {
+    GCMotion *motion = pad.controller.motion;
+    if (!motion) return;
+    BOOL wanted = getPrefBool(@"control.controller_motion_aim");
+    if (@available(iOS 14.0, *)) {
+        if (motion.sensorsRequireManualActivation && motion.sensorsActive != wanted) {
+            motion.sensorsActive = wanted;
+        }
+        if (!motion.hasRotationRate) return;
+    }
+    if (!wanted || !grabbing) return;
+    GCRotationRate rate = motion.rotationRate;
+    // Radians per second; small values are sensor noise
+    double yaw = fabs(rate.y) > 0.03 ? rate.y : 0;
+    double pitch = fabs(rate.x) > 0.03 ? rate.x : 0;
+    if (yaw == 0 && pitch == 0) return;
+    double speed = 520 * getPrefFloat(@"control.controller_motion_speed") / 100.0;
+    double invert = getPrefBool(@"control.controller_invert_y") ? -1 : 1;
+    [vc sendTouchPoint:CGPointMake(-yaw * speed * dt, -pitch * speed * dt * invert) withEvent:ACTION_MOVE_MOTION];
+}
+
++ (void)greetController:(GCExtendedGamepad *)pad in:(SurfaceViewController *)vc {
+    GCController *controller = pad.controller;
+    if (@available(iOS 14.0, *)) {
+        // Crystall's purple on controllers with a light bar
+        controller.light.color = [[GCColor alloc] initWithRed:0.62 green:0.35 blue:0.95];
+        GCDeviceBattery *battery = controller.battery;
+        if (battery && battery.batteryState != GCDeviceBatteryStateCharging && battery.batteryState != GCDeviceBatteryStateFull &&
+            battery.batteryLevel > 0 && battery.batteryLevel < 0.2) {
+            [self showToast:[NSString stringWithFormat:localize(@"crystall.controller.battery_low", nil), (int)lroundf(battery.batteryLevel * 100)]
+                         in:vc seconds:5];
+        }
+    }
+}
+
 #pragma mark - Which button does what
 
 + (void)showHintIn:(SurfaceViewController *)vc {
@@ -382,9 +500,13 @@ static CFTimeInterval lastJoystickTick;
     NSInteger shown = [defaults integerForKey:@"crystall.gameControllerHintCount"];
     if (shown >= 3) return;
     [defaults setInteger:shown + 1 forKey:@"crystall.gameControllerHintCount"];
+    [self showToast:localize(@"crystall.controller.game_hint", nil) in:vc seconds:7];
+}
 
++ (void)showToast:(NSString *)text in:(SurfaceViewController *)vc seconds:(NSTimeInterval)seconds {
+    if (!vc) return;
     UILabel *hint = [UILabel new];
-    hint.text = localize(@"crystall.controller.game_hint", nil);
+    hint.text = text;
     hint.font = [UIFont systemFontOfSize:13 weight:UIFontWeightSemibold];
     hint.textColor = UIColor.whiteColor;
     hint.backgroundColor = [UIColor colorWithWhite:0.08 alpha:0.85];
@@ -401,7 +523,7 @@ static CFTimeInterval lastJoystickTick;
     hint.alpha = 0;
     [root addSubview:hint];
     [UIView animateWithDuration:0.3 animations:^{ hint.alpha = 1; } completion:^(BOOL finished) {
-        [UIView animateWithDuration:0.5 delay:7 options:0 animations:^{ hint.alpha = 0; } completion:^(BOOL done) {
+        [UIView animateWithDuration:0.5 delay:seconds options:0 animations:^{ hint.alpha = 0; } completion:^(BOOL done) {
             [hint removeFromSuperview];
         }];
     }];

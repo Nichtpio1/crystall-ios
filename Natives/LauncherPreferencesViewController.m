@@ -276,6 +276,18 @@
                 @"icon": @"arrow.up.arrow.down",
                 @"type": self.typeSwitch
             },
+            @{@"key": @"controller_motion_aim",
+                @"hasDetail": @YES,
+                @"icon": @"gyroscope",
+                @"type": self.typeSwitch
+            },
+            @{@"key": @"controller_motion_speed",
+                @"hasDetail": @YES,
+                @"icon": @"gauge",
+                @"type": self.typeSlider,
+                @"min": @(25),
+                @"max": @(300)
+            },
             @{@"key": @"recording_hide",
                 @"icon": @"eye.slash",
                 @"hasDetail": @YES,

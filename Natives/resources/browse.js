@@ -1461,6 +1461,23 @@
     sel.selectedIndex = i;
     sel.dispatchEvent(new Event("change", { bubbles: true }));
   }
+  // Typing with the controller: the app shows its own keyboard and sends the text here
+  var padTyping = null;
+  function padType(el) {
+    padTyping = el;
+    if (el.type === "search" || el.id === "q") padSet(null);
+    return "type:" + (el.value || "");
+  }
+  function padText(value, enter) {
+    var el = padTyping;
+    if (!el) return;
+    el.value = value;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    if (enter) {
+      el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+      padTyping = null;
+    }
+  }
   function pad(button) {
     var el = padFocus && padItems().indexOf(padFocus) >= 0 ? padFocus : null;
     switch (button) {
@@ -1473,7 +1490,7 @@
       case "a":
         if (!el) return padMove("down");
         if (el.tagName === "SELECT") { padStepSelect(el, el.selectedIndex + 1 < el.options.length ? 1 : -el.selectedIndex); return true; }
-        if (el.tagName === "INPUT") { el.focus(); return true; }
+        if (el.tagName === "INPUT") return padType(el);
         el.click();
         return true;
       case "x":
@@ -1481,9 +1498,7 @@
         if (el && el.classList.contains("item")) { var get = el.querySelector(".get"); if (get) { get.click(); return true; } }
         return false;
       case "y":
-        padSet(null);
-        $("q").focus();
-        return true;
+        return padType($("q"));
       case "b":
         if (document.activeElement && document.activeElement.tagName === "INPUT") { document.activeElement.blur(); return true; }
         if (!$("lightbox").hidden) { $("lightbox").click(); padSet(null); return true; }
@@ -1496,7 +1511,7 @@
   }
   document.addEventListener("touchstart", function () { padSet(null); }, { passive: true });
 
-  window.CrystallBrowse = { progress: progress, refresh: refresh, pad: pad };
+  window.CrystallBrowse = { progress: progress, refresh: refresh, pad: pad, padText: padText };
 
   S.source = load("source", "modrinth") === "curseforge" ? "curseforge" : "modrinth";
   var savedType = load("type", "mod");

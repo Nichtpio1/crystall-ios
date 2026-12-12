@@ -4,6 +4,7 @@
 #import <objc/message.h>
 
 #import "CrystallControllerNav.h"
+#import "CrystallPadKeyboard.h"
 #import "JavaGUIViewController.h"
 #import "LauncherNavigationController.h"
 #import "LauncherNewsViewController.h"
@@ -347,6 +348,15 @@ static CrystallControllerNav *sharedNav;
         }
     }
 
+    // A text field got the focus from a controller press: type with the controller keyboard
+    if (!CrystallPadKeyboard.current && !self.touchedSinceUse && self.lastUse > 0 && t - self.lastUse < 1.5) {
+        UIResponder *responder = [self firstResponderIn:scene];
+        if (([responder isKindOfClass:UITextField.class] || [responder isKindOfClass:UITextView.class]) &&
+            responder.inputView == nil) {
+            [self typeInto:(UIResponder<UIKeyInput> *)responder window:((UIView *)responder).window];
+        }
+    }
+
     [self updateRingWithTop:top split:split];
 }
 
@@ -376,6 +386,13 @@ static CrystallControllerNav *sharedNav;
     BOOL wasHidden = !self.ringShown || self.touchedSinceUse;
     [self used];
     if (top.isBeingPresented || top.isBeingDismissed) return;
+
+    // The controller keyboard is open: it gets every button
+    CrystallPadKeyboard *keyboard = CrystallPadKeyboard.current;
+    if (keyboard) {
+        [keyboard press:CNNames[button]];
+        return;
+    }
 
     if (javaVC) {
         [self javaPress:button java:javaVC];
@@ -681,11 +698,16 @@ static CrystallControllerNav *sharedNav;
         return;
     }
     if (button > CNY) return;
-    NSString *script = [NSString stringWithFormat:@"(function(b){var p=(window.Crystall&&window.Crystall.pad)||(window.CrystallBrowse&&window.CrystallBrowse.pad);return p?!!p(b):false;})('%@')", CNNames[button]];
+    NSString *script = [NSString stringWithFormat:@"(function(b){var p=(window.Crystall&&window.Crystall.pad)||(window.CrystallBrowse&&window.CrystallBrowse.pad);var r=p?p(b):false;return typeof r==="string"?r:!!r;})('%@')", CNNames[button]];
     __weak CrystallControllerNav *weakSelf = self;
     __weak UIViewController *weakScreen = screen, *weakTop = top;
+    __weak WKWebView *weakWeb = web;
     __weak LauncherSplitViewController *weakSplit = split;
     [web evaluateJavaScript:script completionHandler:^(id result, NSError *error) {
+        if ([result isKindOfClass:NSString.class]) {
+            if ([result hasPrefix:@"type:"]) [weakSelf typeIntoWeb:weakWeb text:[result substringFromIndex:5] window:weakWeb.window];
+            return;
+        }
         if ([result respondsToSelector:@selector(boolValue)] && [result boolValue]) return;
         CrystallControllerNav *nav = weakSelf;
         if (!nav || !weakTop || !weakSplit) return;
@@ -1113,6 +1135,86 @@ static CrystallControllerNav *sharedNav;
     }
 }
 
+#pragma mark Typing with the controller
+
+// A text field got the focus through the controller: type into it with the controller
+// keyboard instead of the iPad keyboard, which a controller cannot use
+- (void)typeInto:(UIResponder<UIKeyInput> *)field window:(UIWindow *)window {
+    if (!window || CrystallPadKeyboard.current) return;
+    UITextField *textField = [field isKindOfClass:UITextField.class] ? (UITextField *)field : nil;
+    UITextView *textView = [field isKindOfClass:UITextView.class] ? (UITextView *)field : nil;
+    if (!textField && !textView) return;
+    // An empty input view keeps the iPad keyboard away while this one is open
+    BOOL restore = NO;
+    if (textField && !textField.inputView) { textField.inputView = [UIView new]; restore = YES; }
+    if (textView && !textView.inputView) { textView.inputView = [UIView new]; restore = YES; }
+    if (restore) [field reloadInputViews];
+    [self hideRing];
+
+    CrystallPadKeyboard *keyboard = [CrystallPadKeyboard showIn:window];
+    __weak CrystallPadKeyboard *weakKeyboard = keyboard;
+    __weak UIResponder<UIKeyInput> *weakField = field;
+    keyboard.placeholder = textField.placeholder;
+    keyboard.insert = ^(NSString *text) { [weakField insertText:text]; };
+    keyboard.backspace = ^{ [weakField deleteBackward]; };
+    keyboard.currentText = ^NSString *{
+        UIResponder *f = weakField;
+        if ([f isKindOfClass:UITextField.class]) {
+            UITextField *t = (UITextField *)f;
+            return t.isSecureTextEntry ? [@"" stringByPaddingToLength:t.text.length withString:@"•" startingAtIndex:0] : t.text;
+        }
+        return [f isKindOfClass:UITextView.class] ? ((UITextView *)f).text : @"";
+    };
+    keyboard.enter = ^{
+        UIResponder *f = weakField;
+        if ([f isKindOfClass:UITextView.class]) {
+            [(UITextView *)f insertText:@"\n"];
+            return;
+        }
+        UITextField *t = (UITextField *)f;
+        if ([t.delegate respondsToSelector:@selector(textFieldShouldReturn:)]) {
+            [t.delegate textFieldShouldReturn:t];
+        }
+        [t sendActionsForControlEvents:UIControlEventEditingDidEndOnExit];
+        [weakKeyboard dismiss];
+    };
+    keyboard.closed = ^{
+        UIResponder *f = weakField;
+        if (restore) {
+            if ([f isKindOfClass:UITextField.class]) ((UITextField *)f).inputView = nil;
+            if ([f isKindOfClass:UITextView.class]) ((UITextView *)f).inputView = nil;
+        }
+        if (f.isFirstResponder) [f resignFirstResponder];
+    };
+    [keyboard refreshText];
+}
+
+// The same for a text box in a web page (the Mods & more search)
+- (void)typeIntoWeb:(WKWebView *)web text:(NSString *)start window:(UIWindow *)window {
+    if (!window || CrystallPadKeyboard.current) return;
+    [self hideRing];
+    NSMutableString *text = start.mutableCopy ?: [NSMutableString new];
+    __weak WKWebView *weakWeb = web;
+    void (^send)(BOOL) = ^(BOOL enter) {
+        NSData *json = [NSJSONSerialization dataWithJSONObject:@[text.copy, @(enter)] options:0 error:nil];
+        if (!json) return;
+        NSString *args = [[NSString alloc] initWithData:json encoding:NSUTF8StringEncoding];
+        [weakWeb evaluateJavaScript:[NSString stringWithFormat:@"window.CrystallBrowse&&CrystallBrowse.padText.apply(null,%@)", args] completionHandler:nil];
+    };
+    CrystallPadKeyboard *keyboard = [CrystallPadKeyboard showIn:window];
+    __weak CrystallPadKeyboard *weakKeyboard = keyboard;
+    keyboard.placeholder = localize(@"crystall.controller.type_here", nil);
+    keyboard.insert = ^(NSString *add) { [text appendString:add]; send(NO); };
+    keyboard.backspace = ^{
+        if (text.length == 0) return;
+        [text deleteCharactersInRange:[text rangeOfComposedCharacterSequenceAtIndex:text.length - 1]];
+        send(NO);
+    };
+    keyboard.enter = ^{ send(YES); [weakKeyboard dismiss]; };
+    keyboard.currentText = ^NSString *{ return text; };
+    [keyboard refreshText];
+}
+
 #pragma mark Java window (Execute .jar)
 
 - (void)javaPress:(CNButton)button java:(JavaGUIViewController *)java {
@@ -1163,7 +1265,7 @@ static CrystallControllerNav *sharedNav;
 }
 
 - (void)updateRingWithTop:(UIViewController *)top split:(LauncherSplitViewController *)split {
-    if (!self.ringShown || self.touchedSinceUse) {
+    if (!self.ringShown || self.touchedSinceUse || CrystallPadKeyboard.current) {
         self.ring.hidden = YES;
         return;
     }

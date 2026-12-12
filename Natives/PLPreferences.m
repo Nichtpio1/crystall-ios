@@ -48,6 +48,8 @@
             @"controller_look_speed": @(100),
             @"controller_cursor_speed": @(100),
             @"controller_invert_y": @NO,
+            @"controller_motion_aim": @NO,
+            @"controller_motion_speed": @(100),
             @"gyroscope_sensitivity": @(100)
         }.mutableCopy,
         @"java": @{
