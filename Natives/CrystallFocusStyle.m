@@ -190,12 +190,19 @@ static NSString *CFMix(NSString *a, NSString *b) {
     if (self.window) [self applyStyle];
 }
 
-- (void)pop {
+- (void)appear {
     if (UIAccessibilityIsReduceMotionEnabled()) return;
-    CAKeyframeAnimation *pop = [CAKeyframeAnimation animationWithKeyPath:@"transform.scale"];
-    pop.values = @[@1.02, @1];
-    pop.duration = 0.14;
-    [self.layer addAnimation:pop forKey:@"pop"];
+    CABasicAnimation *fade = [CABasicAnimation animationWithKeyPath:@"opacity"];
+    fade.fromValue = @0;
+    fade.toValue = @1;
+    CABasicAnimation *grow = [CABasicAnimation animationWithKeyPath:@"transform.scale"];
+    grow.fromValue = @0.96;
+    grow.toValue = @1;
+    CAAnimationGroup *group = [CAAnimationGroup animation];
+    group.animations = @[fade, grow];
+    group.duration = 0.18;
+    group.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseOut];
+    [self.layer addAnimation:group forKey:@"appear"];
 }
 
 @end

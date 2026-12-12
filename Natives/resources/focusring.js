@@ -15,7 +15,11 @@
     "#crRing.spin { animation: crGlow 2.8s ease-in-out infinite; }",
     "@keyframes crSpin { to { --cr-a: 360deg; } }",
     "@keyframes crGlow { 50% { filter: drop-shadow(0 0 10px var(--cr1)) drop-shadow(0 0 18px color-mix(in srgb, var(--cr3) 55%, transparent)); } }",
-    "@media (prefers-reduced-motion: reduce) { #crRing.spin i, #crRing.spin { animation: none; } }",
+    // On every move the ring pops in softly on the new item (no sliding)
+    "#crRing.in { animation: crIn .18s ease-out; }",
+    "#crRing.spin.in { animation: crGlow 2.8s ease-in-out infinite, crIn .18s ease-out; }",
+    "@keyframes crIn { from { opacity: 0; scale: .96; } to { opacity: 1; scale: 1; } }",
+    "@media (prefers-reduced-motion: reduce) { #crRing.spin i, #crRing.spin, #crRing.in { animation: none; } }",
     // The old outlines step aside for the ring
     ".focus, .pfocus { outline: none !important; }",
     "body.cr-on .focus, body.cr-on .pfocus { box-shadow: none !important; }"
@@ -64,6 +68,9 @@
       target = el;
       ring.style.borderRadius = Math.max(6, radiusOf(el) + gap) + "px";
       if (first) pos = want;
+      ring.classList.remove("in");
+      void ring.offsetWidth;
+      ring.classList.add("in");
     }
     // The ring jumps straight to the new item and follows scrolling exactly; only its colours move
     pos = want;

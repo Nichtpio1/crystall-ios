@@ -1290,13 +1290,14 @@ static CrystallControllerNav *sharedNav;
     CrystallFocusRingView *ring = [self ringIn:window];
     [window bringSubviewToFront:ring];
     ring.hidden = NO;
-    // The ring jumps straight to the new item, like on a console; only its colours move
+    // The ring shows up on the new item with a short, soft pop-in (no sliding)
     if (!CGRectEqualToRect(ring.frame, rect)) {
         [UIView performWithoutAnimation:^{
             ring.cornerRadius = MIN(radius, MIN(rect.size.width, rect.size.height) / 2);
             ring.frame = rect;
             [ring layoutIfNeeded];
         }];
+        [ring appear];
     }
 }
 
