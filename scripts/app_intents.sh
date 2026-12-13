@@ -216,6 +216,11 @@ NSArray *CrystallIntentWorlds(void) { return @[]; }
 NSArray *CrystallIntentServers(void) { return @[]; }
 void CrystallIntentPlay(NSString *instance, NSString *world) {}
 void CrystallIntentJoin(NSString *instance, NSString *address) {}
+NSArray *CrystallIntentDirectoryNames(void) { return @[]; }
+NSArray *CrystallIntentAllInstances(void) { return @[]; }
+NSArray *CrystallIntentAllWorlds(void) { return @[]; }
+NSArray *CrystallIntentAllServers(void) { return @[]; }
+void CrystallIntentStart(NSString *directory, NSString *instance, NSString *world, NSString *server) {}
 int main(void) { return 0; }
 EOF
     # On macOS Crystall is linked by Apple's linker (lld is only used for Linux hosts)

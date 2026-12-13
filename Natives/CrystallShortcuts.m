@@ -76,7 +76,7 @@ void *SecTaskCreateFromSelf(CFAllocatorRef allocator);
 #pragma mark -
 
 static CrystallIconRenderer *activeRenderer;
-static NSDictionary *pendingPlay;
+static NSMutableDictionary *pendingPlay;
 static NSTimer *pendingTimer;
 static NSString *lastHandled;
 static CFTimeInterval lastHandledAt;
@@ -86,6 +86,10 @@ static CFTimeInterval lastHandledAt;
 + (NSArray<NSDictionary *> *)serversForProfile:(NSDictionary *)profile;
 + (NSString *)playLinkFor:(NSString *)profileName world:(NSString *)world;
 + (NSString *)playLinkFor:(NSString *)profileName world:(NSString *)world server:(NSString *)server;
++ (NSArray<NSDictionary *> *)worldsForProfile:(NSDictionary *)profile inDirectory:(NSString *)directory;
++ (NSArray<NSDictionary *> *)serversForProfile:(NSDictionary *)profile inDirectory:(NSString *)directory;
+// Every game directory: {name, current, instances: [{key, name, version, icon, worlds, servers}]}
++ (NSArray *)directoriesWithIcons:(NSURL *)folder;
 @end
 
 #pragma mark servers.dat
@@ -162,13 +166,22 @@ static id CSNBTRead(const uint8_t *b, size_t n, size_t *p, uint8_t type, int dep
 #pragma mark Making a shortcut
 
 + (NSString *)gameDirForProfile:(NSDictionary *)profile {
+    return [self gameDirForProfile:profile inDirectory:nil];
+}
+
+// The instance's own folder in a game directory (nil: the one in use)
++ (NSString *)gameDirForProfile:(NSDictionary *)profile inDirectory:(NSString *)directory {
     return [NSString stringWithFormat:@"%s/instances/%@/%@", getenv("AME_HOME"),
-        getPrefObject(@"general.game_directory"), [PLProfiles profile:(NSMutableDictionary *)profile resolveKey:@"gameDir"]].stringByStandardizingPath;
+        directory ?: getPrefObject(@"general.game_directory"), [PLProfiles profile:(NSMutableDictionary *)profile resolveKey:@"gameDir"]].stringByStandardizingPath;
 }
 
 // Worlds of an instance, most recently played first: {folder, name, icon path}
 + (NSArray<NSDictionary *> *)worldsForProfile:(NSDictionary *)profile {
-    NSString *saves = [[self gameDirForProfile:profile] stringByAppendingPathComponent:@"saves"];
+    return [self worldsForProfile:profile inDirectory:nil];
+}
+
++ (NSArray<NSDictionary *> *)worldsForProfile:(NSDictionary *)profile inDirectory:(NSString *)directory {
+    NSString *saves = [[self gameDirForProfile:profile inDirectory:directory] stringByAppendingPathComponent:@"saves"];
     NSFileManager *fm = NSFileManager.defaultManager;
     NSMutableArray *worlds = [NSMutableArray new];
     for (NSString *folder in [fm contentsOfDirectoryAtPath:saves error:nil]) {
@@ -185,7 +198,11 @@ static id CSNBTRead(const uint8_t *b, size_t n, size_t *p, uint8_t type, int dep
 
 // The instance's multiplayer list, in its order: {name, address}
 + (NSArray<NSDictionary *> *)serversForProfile:(NSDictionary *)profile {
-    NSString *path = [[self gameDirForProfile:profile] stringByAppendingPathComponent:@"servers.dat"];
+    return [self serversForProfile:profile inDirectory:nil];
+}
+
++ (NSArray<NSDictionary *> *)serversForProfile:(NSDictionary *)profile inDirectory:(NSString *)directory {
+    NSString *path = [[self gameDirForProfile:profile inDirectory:directory] stringByAppendingPathComponent:@"servers.dat"];
     NSData *data = [NSData dataWithContentsOfFile:path];
     if (data.length < 3) return @[];
     const uint8_t *bytes = data.bytes;
@@ -447,7 +464,7 @@ static id CSNBTRead(const uint8_t *b, size_t n, size_t *p, uint8_t type, int dep
         if (item.value.length) request[item.name] = item.value;
     }
     if (!request[@"profile"]) return YES;
-    pendingPlay = request;
+    pendingPlay = request.mutableCopy;
     [pendingTimer invalidate];
     __block int tries = 0;
     // At a cold start the launcher needs a moment to load its profiles and versions
@@ -489,6 +506,19 @@ static id CSNBTRead(const uint8_t *b, size_t n, size_t *p, uint8_t type, int dep
     LauncherNavigationController *nav = [self findLauncherIn:window.rootViewController];
     // Not ready yet, or a game is already running
     if (!nav || !nav.view.window || nav.presentedViewController) return NO;
+    // A widget set up for another game directory: switch to it first (as Settings does), then try
+    // again once its instances are loaded
+    NSString *directory = request[@"dir"];
+    if (directory.length && !getenv("DEMO_LOCK") && ![directory isEqualToString:getPrefObject(@"general.game_directory")]) {
+        if (request[@"switched"]) return YES;
+        pendingPlay[@"switched"] = @YES;
+        NSString *folder = [NSString stringWithFormat:@"%s/instances/%@", getenv("AME_HOME"), directory];
+        BOOL isFolder = NO;
+        if (![directory containsString:@"/"] && [NSFileManager.defaultManager fileExistsAtPath:folder isDirectory:&isFolder] && isFolder) {
+            [self switchGameDirectoryTo:directory folder:folder nav:nav];
+        }
+        return NO;
+    }
     NSString *name = request[@"profile"];
     if (!PLProfiles.current.profiles[name]) return YES;
     if (![nav respondsToSelector:@selector(readyToPlay)] || ![nav readyToPlay]) return NO;
@@ -509,7 +539,89 @@ static id CSNBTRead(const uint8_t *b, size_t n, size_t *p, uint8_t type, int dep
     return YES;
 }
 
++ (void)switchGameDirectoryTo:(NSString *)directory folder:(NSString *)folder nav:(LauncherNavigationController *)nav {
+    setPrefObject(@"general.game_directory", directory);
+    NSString *link = @(getenv("GAME_DIR"));
+    [NSFileManager.defaultManager removeItemAtPath:link error:nil];
+    [NSFileManager.defaultManager createSymbolicLinkAtPath:link withDestinationPath:folder error:nil];
+    [NSFileManager.defaultManager changeCurrentDirectoryPath:link];
+    toggleIsolatedPref(NO);
+    if ([nav respondsToSelector:@selector(reloadProfileList)]) [nav reloadProfileList];
+}
+
 #pragma mark Widgets
+
+// An instance icon for the widget: a small PNG in the shared folder, named after its contents
++ (NSString *)widgetIcon:(NSString *)icon folder:(NSURL *)folder {
+    NSURL *icons = [folder URLByAppendingPathComponent:@"icons" isDirectory:YES];
+    UIImage *image = nil;
+    NSString *name = nil;
+    if ([icon isKindOfClass:NSString.class] && [icon hasPrefix:@"data:image"]) {
+        name = [NSString stringWithFormat:@"i%lx.png", (unsigned long)icon.hash];
+        if ([[icons URLByAppendingPathComponent:name] checkResourceIsReachableAndReturnError:nil]) return name;
+        NSRange comma = [icon rangeOfString:@","];
+        NSData *data = comma.location != NSNotFound ? [[NSData alloc] initWithBase64EncodedString:[icon substringFromIndex:comma.location + 1] options:NSDataBase64DecodingIgnoreUnknownCharacters] : nil;
+        image = data ? [UIImage imageWithData:data] : nil;
+    }
+    if (!image) {
+        // No picture of its own: Crystall's crystal, in the colour picked in Settings
+        name = [NSString stringWithFormat:@"crystal-%@.png", [getPrefObject(@"general.loading_style") description] ?: @"0"];
+        if ([[icons URLByAppendingPathComponent:name] checkResourceIsReachableAndReturnError:nil]) return name;
+        image = CrystallCrystalIcon(120);
+    }
+    if (!image) return nil;
+    UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat preferredFormat];
+    format.scale = 1;
+    UIImage *small = [[[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(120, 120) format:format] imageWithActions:^(UIGraphicsImageRendererContext *context) {
+        [image drawInRect:CGRectMake(0, 0, 120, 120)];
+    }];
+    NSData *png = UIImagePNGRepresentation(small);
+    [NSFileManager.defaultManager createDirectoryAtURL:icons withIntermediateDirectories:YES attributes:nil error:nil];
+    return [png writeToURL:[icons URLByAppendingPathComponent:name] atomically:YES] ? name : nil;
+}
+
+// Every game directory with its instances, their worlds and servers, for the widget's setup
++ (NSArray *)widgetDirectoriesWithIcons:(NSURL *)folder {
+    return [self directoriesWithIcons:folder];
+}
+
++ (NSArray *)directoriesWithIcons:(NSURL *)folder {
+    NSString *root = [NSString stringWithFormat:@"%s/instances", getenv("AME_HOME")];
+    NSString *current = getPrefObject(@"general.game_directory");
+    NSMutableArray *names = [NSMutableArray new];
+    for (NSString *name in [[NSFileManager.defaultManager contentsOfDirectoryAtPath:root error:nil] sortedArrayUsingSelector:@selector(localizedCaseInsensitiveCompare:)]) {
+        BOOL isFolder = NO;
+        if ([name hasPrefix:@"."] || ![NSFileManager.defaultManager fileExistsAtPath:[root stringByAppendingPathComponent:name] isDirectory:&isFolder] || !isFolder) continue;
+        [names addObject:name];
+    }
+    if (current.length && ![names containsObject:current]) [names insertObject:current atIndex:0];
+    NSMutableArray *out = [NSMutableArray new];
+    for (NSString *dir in names) {
+        BOOL isCurrent = [dir isEqualToString:current];
+        NSDictionary *profiles = isCurrent ? PLProfiles.current.profiles :
+            parseJSONFromFile([NSString stringWithFormat:@"%@/%@/launcher_profiles.json", root, dir])[@"profiles"];
+        if (![profiles isKindOfClass:NSDictionary.class]) profiles = @{};
+        NSMutableArray *instances = [NSMutableArray new];
+        for (NSString *key in [profiles.allKeys sortedArrayUsingSelector:@selector(localizedCaseInsensitiveCompare:)]) {
+            NSDictionary *profile = profiles[key];
+            if (![key isKindOfClass:NSString.class] || ![profile isKindOfClass:NSDictionary.class]) continue;
+            NSString *title = [profile[@"name"] isKindOfClass:NSString.class] && [profile[@"name"] length] ? profile[@"name"] : key;
+            NSString *version = [profile[@"lastVersionId"] isKindOfClass:NSString.class] ? profile[@"lastVersionId"] : @"";
+            NSMutableArray *worlds = [NSMutableArray new], *servers = [NSMutableArray new];
+            NSArray *list = [self worldsForProfile:profile inDirectory:dir];
+            for (NSDictionary *world in [list subarrayWithRange:NSMakeRange(0, MIN(list.count, (NSUInteger)20))]) [worlds addObject:world[@"folder"]];
+            for (NSDictionary *server in [self serversForProfile:profile inDirectory:dir]) {
+                [servers addObject:@{@"name": server[@"name"] ?: @"", @"address": server[@"address"] ?: @""}];
+            }
+            NSMutableDictionary *entry = [@{@"key": key, @"name": title, @"version": version, @"worlds": worlds, @"servers": servers} mutableCopy];
+            NSString *icon = folder ? [self widgetIcon:profile[@"icon"] folder:folder] : nil;
+            if (icon) entry[@"icon"] = icon;
+            [instances addObject:entry];
+        }
+        [out addObject:@{@"name": dir, @"current": @(isCurrent), @"instances": instances}];
+    }
+    return out;
+}
 
 // The app groups Crystall may share with the widget extension. SideStore renames them on install
 // (and says so in ALTAppGroups); otherwise they are the ones Crystall is signed with.
@@ -555,7 +667,8 @@ static id CSNBTRead(const uint8_t *b, size_t n, size_t *p, uint8_t type, int dep
     NSString *written = @"no shared folder, nothing written";
     if (folder) {
         NSURL *file = [folder URLByAppendingPathComponent:@"widgets.json"];
-        NSData *json = [NSJSONSerialization dataWithJSONObject:@{@"instances": instances, @"worlds": worlds, @"servers": servers} options:0 error:nil];
+        NSData *json = [NSJSONSerialization dataWithJSONObject:@{@"instances": instances, @"worlds": worlds, @"servers": servers,
+            @"dirs": [self widgetDirectoriesWithIcons:folder]} options:0 error:nil];
         // No instances (yet): the widgets keep what they had
         if (instances.count == 0 && [file checkResourceIsReachableAndReturnError:nil]) {
             written = @"kept (no instances loaded yet)";
@@ -642,6 +755,59 @@ NSArray<NSArray<NSString *> *> *CrystallIntentServers(void) {
 
 void CrystallIntentJoin(NSString *instance, NSString *address) {
     NSURL *url = [NSURL URLWithString:[CrystallShortcuts playLinkFor:instance world:nil server:address]];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (url) [CrystallShortcuts handleURL:url];
+    });
+}
+
+NSArray<NSString *> *CrystallIntentDirectoryNames(void) {
+    NSMutableArray *names = [NSMutableArray new];
+    for (NSDictionary *dir in [CrystallShortcuts directoriesWithIcons:nil]) {
+        if ([dir[@"current"] boolValue]) [names insertObject:dir[@"name"] atIndex:0];
+        else [names addObject:dir[@"name"]];
+    }
+    return names;
+}
+
+NSArray<NSArray<NSString *> *> *CrystallIntentAllInstances(void) {
+    NSMutableArray *all = [NSMutableArray new];
+    for (NSDictionary *dir in [CrystallShortcuts directoriesWithIcons:nil]) {
+        for (NSDictionary *instance in dir[@"instances"]) {
+            [all addObject:@[dir[@"name"], instance[@"key"], instance[@"name"], instance[@"version"] ?: @""]];
+        }
+    }
+    return all;
+}
+
+NSArray<NSArray<NSString *> *> *CrystallIntentAllWorlds(void) {
+    NSMutableArray *all = [NSMutableArray new];
+    for (NSDictionary *dir in [CrystallShortcuts directoriesWithIcons:nil]) {
+        for (NSDictionary *instance in dir[@"instances"]) {
+            for (NSString *folder in instance[@"worlds"]) [all addObject:@[dir[@"name"], instance[@"key"], folder]];
+        }
+    }
+    return all;
+}
+
+NSArray<NSArray<NSString *> *> *CrystallIntentAllServers(void) {
+    NSMutableArray *all = [NSMutableArray new];
+    for (NSDictionary *dir in [CrystallShortcuts directoriesWithIcons:nil]) {
+        for (NSDictionary *instance in dir[@"instances"]) {
+            for (NSDictionary *server in instance[@"servers"]) {
+                [all addObject:@[dir[@"name"], instance[@"key"], server[@"address"] ?: @"", server[@"name"] ?: @""]];
+            }
+        }
+    }
+    return all;
+}
+
+void CrystallIntentStart(NSString *directory, NSString *instance, NSString *world, NSString *server) {
+    NSURLComponents *link = [NSURLComponents componentsWithString:[CrystallShortcuts playLinkFor:instance world:world.length ? world : nil
+        server:(server.length && !world.length) ? server : nil]];
+    NSMutableArray *items = link.queryItems.mutableCopy ?: [NSMutableArray new];
+    if (directory.length) [items addObject:[NSURLQueryItem queryItemWithName:@"dir" value:directory]];
+    link.queryItems = items;
+    NSURL *url = link.URL;
     dispatch_async(dispatch_get_main_queue(), ^{
         if (url) [CrystallShortcuts handleURL:url];
     });

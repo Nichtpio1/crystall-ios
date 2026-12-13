@@ -148,7 +148,8 @@ static NSString *CNBarItemName(UIBarButtonItem *item) {
 @property(nonatomic) CFTimeInterval lastUse, lastScroll, hintShown;
 @property(nonatomic) BOOL watching;
 // A presentation that never finishes must not block the controller for good
-@property(nonatomic) CFTimeInterval transitionSince, lastClaim;
+@property(nonatomic) CFTimeInterval transitionSince, lastClaim, lastTick, lastStickNote;
+@property(nonatomic) BOOL stickWasOut, ringMissingNoted;
 @property(nonatomic) BOOL sidebarWasVisible;
 // The last presses and what became of them, for "Controller log.txt" in the Files app
 @property(nonatomic) NSMutableArray<NSString *> *events;
@@ -208,6 +209,8 @@ static CrystallControllerNav *sharedNav;
     BOOL any = [self gamepad] != nil;
     if (any && !self.link) {
         self.link = [CADisplayLink displayLinkWithTarget:self selector:@selector(tick:)];
+        // As often as the screen allows (120 times a second on ProMotion), so quick flicks are caught
+        if (@available(iOS 15.0, *)) self.link.preferredFrameRateRange = CAFrameRateRangeMake(60, 120, 120);
         [self.link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
     } else if (!any && self.link) {
         [self.link invalidate];
@@ -413,6 +416,18 @@ static CrystallControllerNav *sharedNav;
         now[CNOptions] |= pad.buttonOptions.isPressed;
     }
     float up = java ? 0 : ly, side = java ? 0 : lx;
+    // For the log: the app was busy (no frame for a while), and stick pushes as they come in
+    CFTimeInterval tickNow = CACurrentMediaTime();
+    if (self.lastTick > 0 && tickNow - self.lastTick > 0.15) {
+        [self note:[NSString stringWithFormat:@"  (app busy: no frame for %.0f ms)", (tickNow - self.lastTick) * 1000]];
+    }
+    self.lastTick = tickNow;
+    BOOL stickOut = lx * lx + ly * ly > 0.5 * 0.5;
+    if (stickOut && !self.stickWasOut && tickNow - self.lastStickNote > 0.05) {
+        self.lastStickNote = tickNow;
+        [self note:[NSString stringWithFormat:@"  stick pushed (%.2f, %.2f)", lx, ly]];
+    }
+    self.stickWasOut = stickOut;
     now[CNUp] |= up > (_down[CNUp] ? 0.35 : 0.6);
     now[CNDown] |= up < -(_down[CNDown] ? 0.35 : 0.6);
     now[CNLeft] |= side < -(_down[CNLeft] ? 0.35 : 0.6);
@@ -485,6 +500,7 @@ static CrystallControllerNav *sharedNav;
 
 - (void)screenTouched {
     BOOL wasActive = CrystallControllerNav.isActive;
+    if (!self.touchedSinceUse) [self note:@"screen touched: focus box hidden until the next press"];
     self.touchedSinceUse = YES;
     [self hideRing];
     if (wasActive) {
@@ -665,6 +681,7 @@ static CrystallControllerNav *sharedNav;
         [self focusRow:[self firstVisibleRowIn:table] in:table];
         if (button <= CNA) return;   // the first press only shows where the focus is
     } else if (showOnly && button <= CNRight) {
+        [self note:[NSString stringWithFormat:@"  focus box shown again at row %ld.%ld (not moved)", (long)self.row.section, (long)self.row.row]];
         [self focusRow:self.row in:table];
         return;
     }
@@ -672,9 +689,13 @@ static CrystallControllerNav *sharedNav;
     PLPrefTableViewController *pref = [screen isKindOfClass:PLPrefTableViewController.class] ? (PLPrefTableViewController *)screen : nil;
 
     switch (button) {
-        case CNUp: case CNDown:
-            [self focusRow:[self row:path movedBy:button == CNDown ? 1 : -1 in:table] in:table];
+        case CNUp: case CNDown: {
+            NSIndexPath *next = [self row:path movedBy:button == CNDown ? 1 : -1 in:table];
+            [self note:[NSString stringWithFormat:@"  row %ld.%ld -> %ld.%ld of %ld section(s)", (long)path.section, (long)path.row,
+                (long)next.section, (long)next.row, (long)table.numberOfSections]];
+            [self focusRow:next in:table];
             break;
+        }
         case CNLT: case CNRT:
             [self focusRow:[self row:path movedBy:button == CNRT ? 8 : -8 in:table] in:table];
             break;
@@ -1427,9 +1448,12 @@ static CrystallControllerNav *sharedNav;
         radius = self.control.layer.cornerRadius > 0 ? self.control.layer.cornerRadius + 5 : 14;
     }
     if (CGRectIsNull(rect) || !window) {
+        if (!self.ringMissingNoted) [self note:@"  focus box cannot be drawn here (nothing focused on this screen)"];
+        self.ringMissingNoted = YES;
         self.ring.hidden = YES;
         return;
     }
+    self.ringMissingNoted = NO;
     CrystallFocusRingView *ring = [self ringIn:window];
     [window bringSubviewToFront:ring];
     ring.hidden = NO;
