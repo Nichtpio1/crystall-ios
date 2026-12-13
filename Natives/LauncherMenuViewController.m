@@ -76,7 +76,8 @@
         if (!page) continue;
         LauncherMenuCustomItem *item = [LauncherMenuCustomItem new];
         item.title = game[@"title"];
-        item.imageName = game[@"symbol"];
+        // The game's picture once it is loaded (cellForRow), its symbol until then
+        item.imageName = [@"crystall-game:" stringByAppendingString:game[@"id"]];
         item.vcArray = @[page];
         [self.options insertObject:item atIndex:gameRow++];
     }
@@ -235,8 +236,21 @@
         cell.imageView.image = CrystallCrystalIcon(40);
         return cell;
     }
-    UIImage *origImage = [UIImage systemImageNamed:[self.options[indexPath.row]
-        performSelector:@selector(imageName)]];
+    if ([imageName hasPrefix:@"crystall-game:"]) {
+        // Minecraft Legends, Dungeons and Dungeons II: the game's own picture, in its colours
+        NSString *gameID = [imageName substringFromIndex:@"crystall-game:".length];
+        __weak LauncherMenuViewController *weakSelf = self;
+        UIImage *picture = [CrystallGames sidebarPictureForGame:gameID loaded:^{
+            [weakSelf.tableView reloadData];
+            [weakSelf restoreHighlightedSelection];
+        }];
+        if (picture) {
+            cell.imageView.image = [picture imageWithRenderingMode:UIImageRenderingModeAlwaysOriginal];
+            return cell;
+        }
+        imageName = [CrystallGames symbolForGame:gameID];
+    }
+    UIImage *origImage = [UIImage systemImageNamed:imageName];
     if (origImage) {
         UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(40, 40)];
         UIImage *image = [renderer imageWithActions:^(UIGraphicsImageRendererContext*_Nonnull myContext) {
@@ -249,8 +263,7 @@
     if (cell.imageView.image == nil) {
         cell.imageView.layer.magnificationFilter = kCAFilterNearest;
         cell.imageView.layer.minificationFilter = kCAFilterNearest;
-        cell.imageView.image = [UIImage imageNamed:[self.options[indexPath.row]
-            performSelector:@selector(imageName)]];
+        cell.imageView.image = [UIImage imageNamed:imageName];
         cell.imageView.image = [cell.imageView.image _imageWithSize:CGSizeMake(40, 40)];
     }
     return cell;

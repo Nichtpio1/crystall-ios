@@ -598,6 +598,8 @@
 "crystall.games.step.steam" = "You need the Steam version of %@. Copies from the Minecraft Launcher or the Microsoft Store are encrypted for Windows and can't run here.";
 "crystall.games.step.jit" = "Turn on JIT (StikDebug), like for Minecraft Java.";
 "crystall.games.step.play" = "Tap Play: Crystall opens its game engine. Sign in to Steam there once, download %@ and start it.";
+"crystall.games.shots" = "Screenshots";
+"crystall.games.source" = "Pictures and description from the game's Steam store page.";
 "crystall.games.state" = "How well it runs";
 "crystall.games.note.legends" = "Not tested on an iPad yet. Crystall starts it with MetalFX upscaling: set a lower resolution in the game for more frames per second.";
 "crystall.games.note.dungeons" = "Not tested on an iPad yet. Crystall starts it with MetalFX upscaling: set a lower resolution in the game for more frames per second.";

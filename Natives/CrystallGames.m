@@ -117,16 +117,124 @@ API_AVAILABLE(ios(15.0))
 
 @end
 
+#pragma mark - Pictures and text from the game's Steam store page
+
+// The pictures belong to the games' publisher, so Crystall doesn't ship them: like a launcher, it shows the
+// ones on the game's Steam store page, loaded from Steam's servers and kept in Caches/CrystallGames.
+
+static NSString *CGCachePath(NSString *url) {
+    NSString *dir = [NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject
+        stringByAppendingPathComponent:@"CrystallGames"];
+    [NSFileManager.defaultManager createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
+    // A file name from the address: ASCII letters and digits, the rest "_"
+    NSString *address = [url stringByReplacingOccurrencesOfString:@"https://" withString:@""];
+    NSMutableString *name = [NSMutableString stringWithCapacity:address.length];
+    for (NSUInteger i = 0; i < address.length; i++) {
+        unichar c = [address characterAtIndex:i];
+        BOOL keep = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '.';
+        [name appendFormat:@"%C", keep ? c : (unichar)'_'];
+    }
+    NSString *file = name.length > 200 ? [name substringFromIndex:name.length - 200] : name;
+    return [dir stringByAppendingPathComponent:file];
+}
+
+// The saved copy when it is younger than maxAge, else the download (saved); offline the older copy or nil.
+// done runs on any thread.
+static void CGFetch(NSString *url, NSTimeInterval maxAge, void (^done)(NSData *data)) {
+    NSURL *address = url.length ? [NSURL URLWithString:url] : nil;
+    if (!address) {
+        done(nil);
+        return;
+    }
+    NSString *path = CGCachePath(url);
+    NSDictionary *attributes = [NSFileManager.defaultManager attributesOfItemAtPath:path error:nil];
+    NSData *saved = attributes ? [NSData dataWithContentsOfFile:path] : nil;
+    if (saved.length && -attributes.fileModificationDate.timeIntervalSinceNow < maxAge) {
+        done(saved);
+        return;
+    }
+    NSURLRequest *request = [NSURLRequest requestWithURL:address cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
+                                         timeoutInterval:20];
+    [[NSURLSession.sharedSession dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        NSInteger status = [response isKindOfClass:NSHTTPURLResponse.class] ? ((NSHTTPURLResponse *)response).statusCode : 0;
+        if (data.length && status == 200) {
+            [data writeToFile:path atomically:YES];
+            done(data);
+        } else {
+            done(saved.length ? saved : nil);
+        }
+    }] resume];
+}
+
+// A picture (done on the main thread; nil when there is none)
+static void CGLoadImage(NSString *url, void (^done)(UIImage *image)) {
+    static NSCache<NSString *, UIImage *> *loaded;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ loaded = [NSCache new]; });
+    UIImage *known = url.length ? [loaded objectForKey:url] : nil;
+    if (known || !url.length) {
+        done(known);
+        return;
+    }
+    CGFetch(url, 30 * 24 * 3600, ^(NSData *data) {
+        UIImage *image = data ? [UIImage imageWithData:data] : nil;
+        // Decoded here, not on the main thread while scrolling
+        if (@available(iOS 15.0, *)) image = image.imageByPreparingForDisplay ?: image;
+        if (image) [loaded setObject:image forKey:url];
+        dispatch_async(dispatch_get_main_queue(), ^{ done(image); });
+    });
+}
+
+// The game's store data (Steam's appdetails: description, screenshots, header picture) in the iPad's language;
+// done on the main thread, nil when there is none
+static void CGLoadStore(NSString *appID, void (^done)(NSDictionary *store)) {
+    NSString *language = [NSLocale.preferredLanguages.firstObject hasPrefix:@"de"] ? @"german" : @"english";
+    NSString *url = [NSString stringWithFormat:@"https://store.steampowered.com/api/appdetails?appids=%@&l=%@", appID, language];
+    CGFetch(url, 3 * 24 * 3600, ^(NSData *data) {
+        id json = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
+        id entry = [json isKindOfClass:NSDictionary.class] ? json[appID] : nil;
+        NSDictionary *store = nil;
+        if ([entry isKindOfClass:NSDictionary.class] && [entry[@"success"] boolValue] && [entry[@"data"] isKindOfClass:NSDictionary.class]) {
+            store = entry[@"data"];
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{ done(store); });
+    });
+}
+
+static NSString *CGStoreString(NSDictionary *store, NSString *key) {
+    id value = store[key];
+    return [value isKindOfClass:NSString.class] ? value : nil;
+}
+
+// Steam's descriptions are plain text with HTML's character names in them
+static NSString *CGPlainText(NSString *text) {
+    if (!text) return nil;
+    NSArray<NSArray<NSString *> *> *names = @[@[@"&quot;", @"\""], @[@"&#39;", @"'"], @[@"&apos;", @"'"], @[@"&lt;", @"<"],
+                                               @[@"&gt;", @">"], @[@"&nbsp;", @" "], @[@"&amp;", @"&"]];
+    for (NSArray<NSString *> *pair in names) {
+        text = [text stringByReplacingOccurrencesOfString:pair[0] withString:pair[1]];
+    }
+    return [text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+}
+
+// The screenshots as @[@{thumb, full}]
+static NSArray<NSDictionary *> *CGScreenshots(NSDictionary *store) {
+    NSMutableArray *shots = [NSMutableArray new];
+    id list = store[@"screenshots"];
+    if (![list isKindOfClass:NSArray.class]) return shots;
+    for (id shot in list) {
+        if (![shot isKindOfClass:NSDictionary.class]) continue;
+        NSString *thumb = CGStoreString(shot, @"path_thumbnail"), *full = CGStoreString(shot, @"path_full");
+        if (thumb.length && full.length) [shots addObject:@{@"thumb": thumb, @"full": full}];
+    }
+    return shots;
+}
+
+static NSString *CGSteamArt(NSString *appID, NSString *file) {
+    return [NSString stringWithFormat:@"https://cdn.cloudflare.steamstatic.com/steam/apps/%@/%@", appID, file];
+}
+
 #pragma mark - A game's page in the sidebar
-
-API_AVAILABLE(ios(15.0))
-@interface CrystallGamePage : UIViewController
-@property(nonatomic) NSDictionary *game;
-@end
-
-@implementation CrystallGamePage
-
-- (NSString *)imageName { return self.game[@"symbol"]; }
 
 static UIColor *CGAccent(void) {
     return [UIColor colorWithDynamicProvider:^UIColor *(UITraitCollection *traits) {
@@ -143,6 +251,181 @@ static UIColor *CGAccentFill(void) {
             : [UIColor colorWithRed:0x7d/255.0 green:0x35/255.0 blue:0xbd/255.0 alpha:1];
     }];
 }
+
+// The banner: the game's picture, darker towards the bottom, with its logo (or its name) on it
+API_AVAILABLE(ios(15.0))
+@interface CrystallGameBanner : UIView
+@property(nonatomic) UIImageView *picture, *logo;
+@property(nonatomic) UILabel *name;
+@property(nonatomic) CAGradientLayer *shade;
+@property(nonatomic) NSLayoutConstraint *logoAspect;
+@end
+
+@implementation CrystallGameBanner
+
+- (instancetype)initWithTitle:(NSString *)title symbol:(NSString *)symbol {
+    self = [super initWithFrame:CGRectZero];
+    self.backgroundColor = CGAccentFill();
+    self.layer.cornerRadius = 22;
+    self.layer.cornerCurve = kCACornerCurveContinuous;
+    self.clipsToBounds = YES;
+    self.isAccessibilityElement = YES;
+    self.accessibilityLabel = title;
+    self.accessibilityTraits = UIAccessibilityTraitImage;
+
+    // Until the picture is there: the game's symbol, faint, on Crystall's purple
+    UIImageView *placeholder = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:symbol
+        withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:96 weight:UIImageSymbolWeightBold]]];
+    placeholder.tintColor = [UIColor colorWithWhite:1 alpha:0.2];
+    placeholder.contentMode = UIViewContentModeCenter;
+
+    self.picture = [UIImageView new];
+    self.picture.contentMode = UIViewContentModeScaleAspectFill;
+    self.picture.clipsToBounds = YES;
+    self.picture.alpha = 0;
+
+    self.logo = [UIImageView new];
+    self.logo.contentMode = UIViewContentModeScaleAspectFit;
+    self.logo.alpha = 0;
+    self.logo.layer.shadowColor = UIColor.blackColor.CGColor;
+    self.logo.layer.shadowOpacity = 0.5;
+    self.logo.layer.shadowRadius = 8;
+    self.logo.layer.shadowOffset = CGSizeZero;
+
+    self.name = [UILabel new];
+    self.name.text = title;
+    self.name.textColor = UIColor.whiteColor;
+    self.name.font = [UIFont systemFontOfSize:32 weight:UIFontWeightHeavy];
+    self.name.adjustsFontSizeToFitWidth = YES;
+    self.name.minimumScaleFactor = 0.6;
+    self.name.layer.shadowColor = UIColor.blackColor.CGColor;
+    self.name.layer.shadowOpacity = 0.6;
+    self.name.layer.shadowRadius = 6;
+    self.name.layer.shadowOffset = CGSizeZero;
+
+    for (UIView *view in @[placeholder, self.picture]) {
+        view.translatesAutoresizingMaskIntoConstraints = NO;
+        [self addSubview:view];
+        [NSLayoutConstraint activateConstraints:@[
+            [view.topAnchor constraintEqualToAnchor:self.topAnchor],
+            [view.bottomAnchor constraintEqualToAnchor:self.bottomAnchor],
+            [view.leadingAnchor constraintEqualToAnchor:self.leadingAnchor],
+            [view.trailingAnchor constraintEqualToAnchor:self.trailingAnchor],
+        ]];
+    }
+    self.shade = [CAGradientLayer layer];
+    self.shade.colors = @[(id)[UIColor colorWithWhite:0 alpha:0].CGColor, (id)[UIColor colorWithWhite:0 alpha:0.6].CGColor];
+    self.shade.locations = @[@0.4, @1];
+    [self.layer addSublayer:self.shade];
+
+    for (UIView *view in @[self.logo, self.name]) {
+        view.translatesAutoresizingMaskIntoConstraints = NO;
+        [self addSubview:view];
+    }
+    NSLayoutConstraint *logoHeight = [self.logo.heightAnchor constraintEqualToConstant:92];
+    logoHeight.priority = UILayoutPriorityDefaultHigh;
+    self.logoAspect = [self.logo.widthAnchor constraintEqualToAnchor:self.logo.heightAnchor multiplier:3];
+    NSLayoutConstraint *height = [self.heightAnchor constraintEqualToAnchor:self.widthAnchor multiplier:0.36];
+    height.priority = UILayoutPriorityDefaultHigh;
+    [NSLayoutConstraint activateConstraints:@[
+        height,
+        [self.heightAnchor constraintGreaterThanOrEqualToConstant:170],
+        [self.heightAnchor constraintLessThanOrEqualToConstant:300],
+        [self.logo.leadingAnchor constraintEqualToAnchor:self.leadingAnchor constant:22],
+        [self.logo.bottomAnchor constraintEqualToAnchor:self.bottomAnchor constant:-18],
+        [self.logo.widthAnchor constraintLessThanOrEqualToAnchor:self.widthAnchor multiplier:0.6],
+        [self.logo.heightAnchor constraintLessThanOrEqualToConstant:92],
+        logoHeight, self.logoAspect,
+        [self.name.leadingAnchor constraintEqualToAnchor:self.leadingAnchor constant:22],
+        [self.name.trailingAnchor constraintLessThanOrEqualToAnchor:self.trailingAnchor constant:-22],
+        [self.name.bottomAnchor constraintEqualToAnchor:self.bottomAnchor constant:-16],
+    ]];
+    return self;
+}
+
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
+    self.shade.frame = self.bounds;
+    [CATransaction commit];
+}
+
+- (void)showPicture:(UIImage *)image {
+    if (!image) return;
+    self.picture.image = image;
+    [UIView animateWithDuration:0.3 animations:^{ self.picture.alpha = 1; }];
+}
+
+- (void)showLogo:(UIImage *)image {
+    if (!image || image.size.height < 1) return;
+    self.logoAspect.active = NO;
+    self.logoAspect = [self.logo.widthAnchor constraintEqualToAnchor:self.logo.heightAnchor
+                                                         multiplier:image.size.width / image.size.height];
+    self.logoAspect.active = YES;
+    self.logo.image = image;
+    [UIView animateWithDuration:0.3 animations:^{
+        self.logo.alpha = 1;
+        self.name.alpha = 0;
+    }];
+}
+
+@end
+
+// A screenshot over everything; a tap closes it
+API_AVAILABLE(ios(15.0))
+@interface CrystallScreenshotViewer : UIViewController
+@property(nonatomic) NSString *url;
+@property(nonatomic) UIImage *preview;
+@end
+
+@implementation CrystallScreenshotViewer
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.view.backgroundColor = [UIColor colorWithWhite:0 alpha:0.92];
+    UIImageView *image = [[UIImageView alloc] initWithImage:self.preview];
+    image.contentMode = UIViewContentModeScaleAspectFit;
+    image.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.view addSubview:image];
+    [NSLayoutConstraint activateConstraints:@[
+        [image.topAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.topAnchor constant:16],
+        [image.bottomAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.bottomAnchor constant:-16],
+        [image.leadingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.leadingAnchor constant:16],
+        [image.trailingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.trailingAnchor constant:-16],
+    ]];
+    CGLoadImage(self.url, ^(UIImage *full) {
+        if (full) image.image = full;
+    });
+    [self.view addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(close)]];
+    self.view.accessibilityViewIsModal = YES;
+}
+
+- (void)close {
+    [self dismissViewControllerAnimated:YES completion:nil];
+}
+
+- (BOOL)accessibilityPerformEscape {
+    [self close];
+    return YES;
+}
+
+@end
+
+API_AVAILABLE(ios(15.0))
+@interface CrystallGamePage : UIViewController
+@property(nonatomic) NSDictionary *game;
+@property(nonatomic) CrystallGameBanner *banner;
+@property(nonatomic) UILabel *about;
+@property(nonatomic) UIView *shotsSection;
+@property(nonatomic) UIStackView *shotsRow;
+@property(nonatomic) UILabel *source;
+@property(nonatomic) NSArray<NSDictionary *> *shots;
+@end
+
+@implementation CrystallGamePage
+
+- (NSString *)imageName { return self.game[@"symbol"]; }
 
 - (UILabel *)label:(NSString *)text style:(UIFontTextStyle)style weight:(UIFontWeight)weight color:(UIColor *)color {
     UILabel *label = [UILabel new];
@@ -199,19 +482,9 @@ static UIColor *CGAccentFill(void) {
     [self.view addSubview:scroll];
 
     NSString *title = self.game[@"title"];
-    UIImageView *symbol = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:self.game[@"symbol"]
-        withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:44 weight:UIImageSymbolWeightSemibold]]];
-    symbol.tintColor = CGAccent();
-    symbol.contentMode = UIViewContentModeScaleAspectFit;
-    UILabel *heading = [self label:title style:UIFontTextStyleLargeTitle weight:UIFontWeightBold color:UIColor.labelColor];
+    self.banner = [[CrystallGameBanner alloc] initWithTitle:title symbol:self.game[@"symbol"]];
     UILabel *kind = [self label:localize(@"crystall.games.kind", nil) style:UIFontTextStyleSubheadline
                          weight:UIFontWeightMedium color:UIColor.secondaryLabelColor];
-    UIStackView *titles = [[UIStackView alloc] initWithArrangedSubviews:@[heading, kind]];
-    titles.axis = UILayoutConstraintAxisVertical;
-    titles.spacing = 2;
-    UIStackView *header = [[UIStackView alloc] initWithArrangedSubviews:@[symbol, titles]];
-    header.spacing = 16;
-    header.alignment = UIStackViewAlignmentCenter;
 
     // Play
     UIButtonConfiguration *playConfig = [UIButtonConfiguration filledButtonConfiguration];
@@ -228,24 +501,53 @@ static UIColor *CGAccentFill(void) {
             [CrystallGames openGame:weakSelf.game[@"id"] from:weakSelf];
         }]];
     [play.heightAnchor constraintGreaterThanOrEqualToConstant:54].active = YES;
+    [play setContentHuggingPriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
 
     // Steam store page
     UIButtonConfiguration *steamConfig = [UIButtonConfiguration tintedButtonConfiguration];
     steamConfig.title = localize(@"crystall.games.steam", nil);
     steamConfig.image = [UIImage systemImageNamed:@"cart"];
     steamConfig.imagePadding = 8;
+    steamConfig.buttonSize = UIButtonConfigurationSizeLarge;
     steamConfig.cornerStyle = UIButtonConfigurationCornerStyleLarge;
     steamConfig.baseForegroundColor = CGAccent();
+    steamConfig.baseBackgroundColor = CGAccent();
     UIButton *steam = [UIButton buttonWithConfiguration:steamConfig primaryAction:
         [UIAction actionWithHandler:^(UIAction *action) {
             NSString *appID = weakSelf.game[@"steam"];
-            // Minecraft Dungeons II's App ID is not known yet: search the store for it
-            NSString *link = appID.length
-                ? [NSString stringWithFormat:@"https://store.steampowered.com/app/%@/", appID]
-                : [@"https://store.steampowered.com/search/?term=" stringByAppendingString:
-                   [weakSelf.game[@"title"] stringByAddingPercentEncodingWithAllowedCharacters:NSCharacterSet.URLQueryAllowedCharacterSet]];
-            openLink(weakSelf, [NSURL URLWithString:link]);
+            openLink(weakSelf, [NSURL URLWithString:[NSString stringWithFormat:@"https://store.steampowered.com/app/%@/", appID]]);
         }]];
+    [steam setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+    [steam setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+    UIStackView *buttons = [[UIStackView alloc] initWithArrangedSubviews:@[play, steam]];
+    buttons.spacing = 12;
+    buttons.alignment = UIStackViewAlignmentFill;
+
+    // From the store page, once it is loaded (hidden until then)
+    self.about = [self label:nil style:UIFontTextStyleBody weight:UIFontWeightRegular color:UIColor.labelColor];
+    self.about.hidden = YES;
+    UIScrollView *shotsScroll = [UIScrollView new];
+    shotsScroll.showsHorizontalScrollIndicator = NO;
+    shotsScroll.clipsToBounds = NO;
+    self.shotsRow = [UIStackView new];
+    self.shotsRow.spacing = 12;
+    self.shotsRow.translatesAutoresizingMaskIntoConstraints = NO;
+    [shotsScroll addSubview:self.shotsRow];
+    [NSLayoutConstraint activateConstraints:@[
+        [self.shotsRow.topAnchor constraintEqualToAnchor:shotsScroll.contentLayoutGuide.topAnchor],
+        [self.shotsRow.bottomAnchor constraintEqualToAnchor:shotsScroll.contentLayoutGuide.bottomAnchor],
+        [self.shotsRow.leadingAnchor constraintEqualToAnchor:shotsScroll.contentLayoutGuide.leadingAnchor],
+        [self.shotsRow.trailingAnchor constraintEqualToAnchor:shotsScroll.contentLayoutGuide.trailingAnchor],
+        [self.shotsRow.heightAnchor constraintEqualToAnchor:shotsScroll.frameLayoutGuide.heightAnchor],
+        [shotsScroll.heightAnchor constraintEqualToConstant:140],
+    ]];
+    UIStackView *shotsSection = [[UIStackView alloc] initWithArrangedSubviews:@[
+        [self label:localize(@"crystall.games.shots", nil) style:UIFontTextStyleHeadline weight:UIFontWeightSemibold color:UIColor.labelColor],
+        shotsScroll]];
+    shotsSection.axis = UILayoutConstraintAxisVertical;
+    shotsSection.spacing = 10;
+    shotsSection.hidden = YES;
+    self.shotsSection = shotsSection;
 
     UIView *how = [self card:@[
         [self label:localize(@"crystall.games.how", nil) style:UIFontTextStyleHeadline weight:UIFontWeightSemibold color:UIColor.labelColor],
@@ -264,15 +566,21 @@ static UIColor *CGAccentFill(void) {
         [self label:status style:UIFontTextStyleFootnote weight:UIFontWeightRegular color:UIColor.secondaryLabelColor],
     ]];
 
-    UIStackView *page = [[UIStackView alloc] initWithArrangedSubviews:@[header, play, steam, how, state]];
+    self.source = [self label:localize(@"crystall.games.source", nil) style:UIFontTextStyleCaption1
+                       weight:UIFontWeightRegular color:UIColor.tertiaryLabelColor];
+    self.source.hidden = YES;
+
+    UIStackView *page = [[UIStackView alloc] initWithArrangedSubviews:@[self.banner, kind, buttons, self.about, shotsSection, how, state, self.source]];
     page.axis = UILayoutConstraintAxisVertical;
     page.spacing = 16;
-    [page setCustomSpacing:24 afterView:header];
+    [page setCustomSpacing:10 afterView:self.banner];
+    [page setCustomSpacing:20 afterView:buttons];
+    [page setCustomSpacing:24 afterView:shotsSection];
     page.translatesAutoresizingMaskIntoConstraints = NO;
     [scroll addSubview:page];
 
     UILayoutGuide *content = scroll.contentLayoutGuide, *frame = scroll.frameLayoutGuide;
-    NSLayoutConstraint *maxWidth = [page.widthAnchor constraintLessThanOrEqualToConstant:640];
+    NSLayoutConstraint *maxWidth = [page.widthAnchor constraintLessThanOrEqualToConstant:760];
     NSLayoutConstraint *fill = [page.widthAnchor constraintEqualToAnchor:frame.widthAnchor constant:-40];
     fill.priority = UILayoutPriorityDefaultHigh;
     [NSLayoutConstraint activateConstraints:@[
@@ -280,12 +588,85 @@ static UIColor *CGAccentFill(void) {
         [scroll.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
         [scroll.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
         [scroll.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
-        [page.topAnchor constraintEqualToAnchor:content.topAnchor constant:20],
+        [page.topAnchor constraintEqualToAnchor:content.topAnchor constant:16],
         [page.bottomAnchor constraintEqualToAnchor:content.bottomAnchor constant:-24],
         [page.centerXAnchor constraintEqualToAnchor:frame.centerXAnchor],
         [page.widthAnchor constraintLessThanOrEqualToAnchor:frame.widthAnchor constant:-40],
         maxWidth, fill,
     ]];
+
+    [self loadStorePage];
+}
+
+// The banner, the logo, the description and the screenshots from the game's Steam store page
+- (void)loadStorePage {
+    NSString *appID = self.game[@"steam"];
+    if (!appID.length) return;
+    __weak CrystallGamePage *weakSelf = self;
+    CGLoadImage(CGSteamArt(appID, @"logo.png"), ^(UIImage *image) {
+        [weakSelf.banner showLogo:image];
+    });
+    CGLoadStore(appID, ^(NSDictionary *store) {
+        CrystallGamePage *page = weakSelf;
+        if (!page) return;
+        NSArray<NSDictionary *> *shots = CGScreenshots(store);
+        // The library banner; newer games have it only under an address the store data doesn't give, so their
+        // first screenshot stands in
+        CGLoadImage(CGSteamArt(appID, @"library_hero.jpg"), ^(UIImage *hero) {
+            if (hero) {
+                [weakSelf.banner showPicture:hero];
+            } else {
+                CGLoadImage(shots.firstObject[@"full"] ?: CGStoreString(store, @"header_image"), ^(UIImage *picture) {
+                    [weakSelf.banner showPicture:picture];
+                });
+            }
+        });
+        if (!store) return;
+        NSString *about = CGPlainText(CGStoreString(store, @"short_description"));
+        if (about.length) {
+            page.about.text = about;
+            page.about.hidden = NO;
+        }
+        [page showScreenshots:shots];
+        page.source.hidden = NO;
+    });
+}
+
+- (void)showScreenshots:(NSArray<NSDictionary *> *)shots {
+    self.shots = shots;
+    for (UIView *view in self.shotsRow.arrangedSubviews) [view removeFromSuperview];
+    NSInteger index = 0;
+    for (NSDictionary *shot in shots) {
+        UIImageView *thumb = [UIImageView new];
+        thumb.backgroundColor = UIColor.tertiarySystemFillColor;
+        thumb.contentMode = UIViewContentModeScaleAspectFill;
+        thumb.clipsToBounds = YES;
+        thumb.layer.cornerRadius = 12;
+        thumb.layer.cornerCurve = kCACornerCurveContinuous;
+        thumb.tag = index++;
+        thumb.userInteractionEnabled = YES;
+        thumb.isAccessibilityElement = YES;
+        thumb.accessibilityTraits = UIAccessibilityTraitButton | UIAccessibilityTraitImage;
+        thumb.accessibilityLabel = [NSString stringWithFormat:@"%@ %ld", localize(@"crystall.games.shots", nil), (long)index];
+        [thumb addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(openScreenshot:)]];
+        [thumb.widthAnchor constraintEqualToAnchor:thumb.heightAnchor multiplier:16.0 / 9.0].active = YES;
+        [self.shotsRow addArrangedSubview:thumb];
+        CGLoadImage(shot[@"thumb"], ^(UIImage *image) {
+            thumb.image = image;
+        });
+    }
+    self.shotsSection.hidden = shots.count == 0;
+}
+
+- (void)openScreenshot:(UITapGestureRecognizer *)tap {
+    NSInteger index = tap.view.tag;
+    if (index < 0 || index >= (NSInteger)self.shots.count) return;
+    CrystallScreenshotViewer *viewer = [CrystallScreenshotViewer new];
+    viewer.url = self.shots[index][@"full"];
+    viewer.preview = ((UIImageView *)tap.view).image;
+    viewer.modalPresentationStyle = UIModalPresentationOverFullScreen;
+    viewer.modalTransitionStyle = UIModalTransitionStyleCrossDissolve;
+    [self presentViewController:viewer animated:YES completion:nil];
 }
 
 @end
@@ -300,7 +681,7 @@ static UIColor *CGAccentFill(void) {
           @"symbol": @"flag.fill", @"note": @"crystall.games.note.legends"},
         @{@"id": @"minecraft-dungeons", @"title": @"Minecraft Dungeons", @"steam": @"1672970",
           @"symbol": @"shield.fill", @"note": @"crystall.games.note.dungeons"},
-        @{@"id": @"minecraft-dungeons-2", @"title": @"Minecraft Dungeons II", @"steam": @"",
+        @{@"id": @"minecraft-dungeons-2", @"title": @"Minecraft Dungeons II", @"steam": @"1912410",
           @"symbol": @"shield.lefthalf.filled", @"note": @"crystall.games.note.dungeons2"},
     ];
 }
@@ -317,6 +698,61 @@ static UIColor *CGAccentFill(void) {
             return nil;
         }
     }
+    return nil;
+}
+
++ (NSString *)symbolForGame:(NSString *)gameID {
+    for (NSDictionary *game in self.games) {
+        if ([game[@"id"] isEqual:gameID]) return game[@"symbol"];
+    }
+    return @"gamecontroller";
+}
+
+// The sidebar's picture: the middle of the game's Steam library cover (or of its store header), rounded
+static UIImage *CGSidebarPicture(UIImage *image, CGFloat side) {
+    CGFloat crop = MIN(image.size.width, image.size.height);
+    if (crop < 1) return nil;
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(side, side)];
+    return [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+        [[UIBezierPath bezierPathWithRoundedRect:CGRectMake(0, 0, side, side) cornerRadius:side * 0.24] addClip];
+        CGFloat scale = side / crop;
+        CGSize drawn = CGSizeMake(image.size.width * scale, image.size.height * scale);
+        [image drawInRect:CGRectMake((side - drawn.width) / 2, (side - drawn.height) / 2, drawn.width, drawn.height)];
+    }];
+}
+
++ (UIImage *)sidebarPictureForGame:(NSString *)gameID loaded:(void (^)(void))loaded {
+    static NSMutableDictionary<NSString *, UIImage *> *pictures;
+    static NSMutableSet<NSString *> *asked;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        pictures = [NSMutableDictionary new];
+        asked = [NSMutableSet new];
+    });
+    if (pictures[gameID]) return pictures[gameID];
+    if ([asked containsObject:gameID]) return nil;
+    [asked addObject:gameID];
+    NSString *appID = nil;
+    for (NSDictionary *game in self.games) {
+        if ([game[@"id"] isEqual:gameID]) appID = game[@"steam"];
+    }
+    if (!appID.length) return nil;
+    void (^use)(UIImage *) = ^(UIImage *image) {
+        UIImage *picture = image ? CGSidebarPicture(image, 40) : nil;
+        if (!picture) return;
+        pictures[gameID] = picture;
+        if (loaded) loaded();
+    };
+    CGLoadImage(CGSteamArt(appID, @"library_600x900.jpg"), ^(UIImage *cover) {
+        if (cover) {
+            use(cover);
+            return;
+        }
+        // Newer games: the store header
+        CGLoadStore(appID, ^(NSDictionary *store) {
+            CGLoadImage(CGStoreString(store, @"header_image"), use);
+        });
+    });
     return nil;
 }
 

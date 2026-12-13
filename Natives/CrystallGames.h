@@ -16,6 +16,13 @@
 // The sidebar's page for one game
 + (UIViewController *)pageForGame:(NSString *)gameID;
 
+// The game's SF Symbol
++ (NSString *)symbolForGame:(NSString *)gameID;
+
+// The game's picture for the sidebar (from its Steam store page), or nil while it isn't loaded yet: then it
+// is loaded once and `loaded` runs on the main thread when it is there
++ (UIImage *)sidebarPictureForGame:(NSString *)gameID loaded:(void (^)(void))loaded;
+
 // YES when this build has the engine
 + (BOOL)engineInstalled;
 
