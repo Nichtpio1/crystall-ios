@@ -147,6 +147,12 @@ static NSString *CNBarItemName(UIBarButtonItem *item) {
 @property(nonatomic) BOOL touchedSinceUse;
 @property(nonatomic) CFTimeInterval lastUse, lastScroll, hintShown;
 @property(nonatomic) BOOL watching;
+// A presentation that never finishes must not block the controller for good
+@property(nonatomic) CFTimeInterval transitionSince;
+@property(nonatomic) BOOL sidebarWasVisible;
+// The last presses and what became of them, for "Controller log.txt" in the Files app
+@property(nonatomic) NSMutableArray<NSString *> *events;
+@property(nonatomic, copy) NSString *lastControllers, *lastMissing;
 @end
 
 static CrystallControllerNav *sharedNav;
@@ -163,6 +169,35 @@ static CrystallControllerNav *sharedNav;
     [NSNotificationCenter.defaultCenter addObserver:sharedNav selector:@selector(controllersChanged) name:GCControllerDidConnectNotification object:nil];
     [NSNotificationCenter.defaultCenter addObserver:sharedNav selector:@selector(controllersChanged) name:GCControllerDidDisconnectNotification object:nil];
     [sharedNav controllersChanged];
+    [NSNotificationCenter.defaultCenter addObserver:sharedNav selector:@selector(writeLog) name:UIApplicationWillResignActiveNotification object:nil];
+}
+
+#pragma mark The log
+
+- (void)note:(NSString *)text {
+    if (!self.events) self.events = [NSMutableArray new];
+    static NSDateFormatter *clock;
+    if (!clock) {
+        clock = [NSDateFormatter new];
+        clock.dateFormat = @"HH:mm:ss.SSS";
+    }
+    [self.events addObject:[NSString stringWithFormat:@"%@ %@", [clock stringFromDate:NSDate.date], text]];
+    if (self.events.count > 400) [self.events removeObjectsInRange:NSMakeRange(0, self.events.count - 400)];
+}
+
+- (void)writeLog {
+    if (self.events.count == 0) return;
+    NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+    if (!documents) return;
+    NSString *text = [NSString stringWithFormat:@"Crystall controller log (newest last)\n\n%@\n", [self.events componentsJoinedByString:@"\n"]];
+    [text writeToFile:[documents stringByAppendingPathComponent:@"Controller log.txt"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+}
+
+- (NSString *)describeTop:(UIViewController *)top split:(LauncherSplitViewController *)split {
+    NSString *mode = @[@"auto", @"secondaryOnly", @"oneBeside", @"oneOver", @"twoBeside", @"twoOver", @"twoDisplaceSecondary"][MIN((NSUInteger)split.displayMode, 6)];
+    return [NSString stringWithFormat:@"top=%@ screen=%@ sidebar=%@%@ mode=%@", top == split ? @"launcher" : NSStringFromClass(top.class),
+        NSStringFromClass([self screenFor:top split:split].class), self.sidebarFocused ? @"focused" : @"not focused",
+        [self sidebarVisibleIn:split] ? @",shown" : @",hidden", mode];
 }
 
 + (BOOL)isActive {
@@ -184,6 +219,16 @@ static CrystallControllerNav *sharedNav;
     }
 }
 
+// Every connected controller: input from any of them counts (GCController.current was sometimes
+// another controller than the one in use, and then nothing moved)
+- (NSArray<GCExtendedGamepad *> *)gamepads {
+    NSMutableArray *pads = [NSMutableArray new];
+    for (GCController *controller in GCController.controllers) {
+        if (controller.extendedGamepad) [pads addObject:controller.extendedGamepad];
+    }
+    return pads;
+}
+
 - (GCExtendedGamepad *)gamepad {
     GCController *current = nil;
     if (@available(iOS 14.0, *)) current = GCController.current;
@@ -197,12 +242,14 @@ static CrystallControllerNav *sharedNav;
 #pragma mark Where the launcher is
 
 - (UIWindowScene *)activeScene {
+    UIWindowScene *inactive = nil;
     for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
-        if ([scene isKindOfClass:UIWindowScene.class] && scene.activationState == UISceneActivationStateForegroundActive) {
-            return (UIWindowScene *)scene;
-        }
+        if (![scene isKindOfClass:UIWindowScene.class]) continue;
+        if (scene.activationState == UISceneActivationStateForegroundActive) return (UIWindowScene *)scene;
+        // On screen but not in front (a banner, or another window picked last): still the launcher's
+        if (scene.activationState == UISceneActivationStateForegroundInactive && !inactive) inactive = (UIWindowScene *)scene;
     }
-    return nil;
+    return inactive;
 }
 
 - (LauncherSplitViewController *)launcherInScene:(UIWindowScene *)scene window:(UIWindow **)windowOut {
@@ -275,16 +322,31 @@ static CrystallControllerNav *sharedNav;
 #pragma mark Every frame
 
 - (void)tick:(CADisplayLink *)link {
-    GCExtendedGamepad *pad = [self gamepad];
+    NSArray<GCExtendedGamepad *> *pads = [self gamepads];
+    NSMutableArray *names = [NSMutableArray new];
+    for (GCController *controller in GCController.controllers) {
+        BOOL current = NO;
+        if (@available(iOS 14.0, *)) current = controller == GCController.current;
+        [names addObject:[NSString stringWithFormat:@"%@%@%@", controller.vendorName ?: @"?", controller.extendedGamepad ? @"" : @" (no gamepad)", current ? @" (current)" : @""]];
+    }
+    NSString *controllers = [names componentsJoinedByString:@", "];
+    if (![controllers isEqualToString:self.lastControllers ?: @""]) {
+        self.lastControllers = controllers;
+        [self note:[NSString stringWithFormat:@"controllers: %@", controllers.length ? controllers : @"none"]];
+    }
     UIWindowScene *scene = [self activeScene];
     UIWindow *window = nil;
     LauncherSplitViewController *split = scene ? [self launcherInScene:scene window:&window] : nil;
-    if (!pad || !split) {
+    if (pads.count == 0 || !split) {
         // The game (or nothing) is on screen: the game's own controller code is in charge
+        NSString *missing = pads.count == 0 ? @"no controller" : (scene ? @"launcher not on screen" : @"Crystall not in front");
+        if (_inLauncher && ![missing isEqualToString:self.lastMissing ?: @""]) [self note:[NSString stringWithFormat:@"stopped: %@", missing]];
+        self.lastMissing = missing;
         _inLauncher = NO;
         [self hideRing];
         return;
     }
+    self.lastMissing = nil;
     if (window != self.window) {
         self.window = window;
         CNTouchWatcher *watcher = [CNTouchWatcher new];
@@ -294,27 +356,42 @@ static CrystallControllerNav *sharedNav;
     }
 
     UIViewController *top = [self topIn:scene split:split];
+    if (!top.isBeingPresented && !top.isBeingDismissed) self.transitionSince = 0;
     BOOL java = [top isKindOfClass:JavaGUIViewController.class] ||
         ([top isKindOfClass:UINavigationController.class] && [((UINavigationController *)top).topViewController isKindOfClass:JavaGUIViewController.class]);
     JavaGUIViewController *javaVC = java ? ([top isKindOfClass:JavaGUIViewController.class] ? (id)top : (id)((UINavigationController *)top).topViewController) : nil;
 
     BOOL now[CNCount];
-    GCControllerDirectionPad *stick = pad.leftThumbstick;
-    float up = java ? 0 : stick.yAxis.value, side = java ? 0 : stick.xAxis.value;
-    now[CNUp] = pad.dpad.up.isPressed || up > (_down[CNUp] ? 0.35 : 0.6);
-    now[CNDown] = pad.dpad.down.isPressed || up < -(_down[CNDown] ? 0.35 : 0.6);
-    now[CNLeft] = pad.dpad.left.isPressed || side < -(_down[CNLeft] ? 0.35 : 0.6);
-    now[CNRight] = pad.dpad.right.isPressed || side > (_down[CNRight] ? 0.35 : 0.6);
-    now[CNA] = pad.buttonA.isPressed;
-    now[CNB] = pad.buttonB.isPressed;
-    now[CNX] = pad.buttonX.isPressed;
-    now[CNY] = pad.buttonY.isPressed;
-    now[CNLB] = pad.leftShoulder.isPressed;
-    now[CNRB] = pad.rightShoulder.isPressed;
-    now[CNLT] = pad.leftTrigger.isPressed;
-    now[CNRT] = pad.rightTrigger.isPressed;
-    now[CNMenu] = pad.buttonMenu.isPressed;
-    now[CNOptions] = pad.buttonOptions.isPressed;
+    memset(now, 0, sizeof(now));
+    // The strongest stick of all controllers, and any button pressed on any of them
+    float lx = 0, ly = 0, ry = 0;
+    for (GCExtendedGamepad *pad in pads) {
+        float x = pad.leftThumbstick.xAxis.value, y = pad.leftThumbstick.yAxis.value;
+        if (x * x + y * y > lx * lx + ly * ly) {
+            lx = x;
+            ly = y;
+        }
+        if (fabsf(pad.rightThumbstick.yAxis.value) > fabsf(ry)) ry = pad.rightThumbstick.yAxis.value;
+        now[CNUp] |= pad.dpad.up.isPressed;
+        now[CNDown] |= pad.dpad.down.isPressed;
+        now[CNLeft] |= pad.dpad.left.isPressed;
+        now[CNRight] |= pad.dpad.right.isPressed;
+        now[CNA] |= pad.buttonA.isPressed;
+        now[CNB] |= pad.buttonB.isPressed;
+        now[CNX] |= pad.buttonX.isPressed;
+        now[CNY] |= pad.buttonY.isPressed;
+        now[CNLB] |= pad.leftShoulder.isPressed;
+        now[CNRB] |= pad.rightShoulder.isPressed;
+        now[CNLT] |= pad.leftTrigger.isPressed;
+        now[CNRT] |= pad.rightTrigger.isPressed;
+        now[CNMenu] |= pad.buttonMenu.isPressed;
+        now[CNOptions] |= pad.buttonOptions.isPressed;
+    }
+    float up = java ? 0 : ly, side = java ? 0 : lx;
+    now[CNUp] |= up > (_down[CNUp] ? 0.35 : 0.6);
+    now[CNDown] |= up < -(_down[CNDown] ? 0.35 : 0.6);
+    now[CNLeft] |= side < -(_down[CNLeft] ? 0.35 : 0.6);
+    now[CNRight] |= side > (_down[CNRight] ? 0.35 : 0.6);
 
     if (!_inLauncher) {
         // Just back from the game: buttons still held from playing must not do anything here
@@ -342,7 +419,7 @@ static CrystallControllerNav *sharedNav;
     // Sticks that move smoothly: the Java mouse pointer, and scrolling with the right stick
     CFTimeInterval dt = MIN(0.05, link.duration > 0 ? link.duration : 1.0 / 60);
     if (javaVC) {
-        float x = pad.leftThumbstick.xAxis.value, y = pad.leftThumbstick.yAxis.value;
+        float x = lx, y = ly;
         float strength = sqrtf(x * x + y * y);
         if (strength > 0.15) {
             float speed = 260 + 1100 * powf((strength - 0.15) / 0.85, 1.6);
@@ -350,7 +427,7 @@ static CrystallControllerNav *sharedNav;
             [self used];
         }
     } else {
-        float scroll = pad.rightThumbstick.yAxis.value;
+        float scroll = ry;
         if (fabsf(scroll) > 0.2 && t - self.lastScroll > 1.0 / 30) {
             self.lastScroll = t;
             [self scrollBy:-scroll * 1500 * (1.0 / 30) top:top split:split];
@@ -395,16 +472,29 @@ static CrystallControllerNav *sharedNav;
 - (void)press:(CNButton)button scene:(UIWindowScene *)scene split:(LauncherSplitViewController *)split top:(UIViewController *)top java:(JavaGUIViewController *)javaVC {
     BOOL wasHidden = !self.ringShown || self.touchedSinceUse;
     [self used];
-    if (top.isBeingPresented || top.isBeingDismissed) return;
+    NSString *name = CNNames[button];
+    if (top.isBeingPresented || top.isBeingDismissed) {
+        CFTimeInterval t = CACurrentMediaTime();
+        if (self.transitionSince == 0) self.transitionSince = t;
+        // Half a second for an animation; one stuck for longer is ignored
+        if (t - self.transitionSince < 0.6) {
+            [self note:[NSString stringWithFormat:@"%@: waits, %@ is opening or closing", name, NSStringFromClass(top.class)]];
+            return;
+        }
+        [self note:[NSString stringWithFormat:@"%@: %@ stuck opening or closing, ignored", name, NSStringFromClass(top.class)]];
+    }
+    [self note:[NSString stringWithFormat:@"%@: %@", name, [self describeTop:top split:split]]];
 
     // The controller keyboard is open: it gets every button
     CrystallPadKeyboard *keyboard = CrystallPadKeyboard.current;
     if (keyboard) {
+        [self note:@"  -> controller keyboard"];
         [keyboard press:CNNames[button]];
         return;
     }
 
     if (javaVC) {
+        [self note:@"  -> Java window"];
         [self javaPress:button java:javaVC];
         return;
     }
@@ -414,6 +504,7 @@ static CrystallControllerNav *sharedNav;
     if ([responder isKindOfClass:UITextField.class] || [responder isKindOfClass:UITextView.class]) {
         UIPickerView *picker = [responder.inputView isKindOfClass:UIPickerView.class] ? (UIPickerView *)responder.inputView : nil;
         if (picker) {
+            [self note:@"  -> picker wheel"];
             [self picker:picker of:responder press:button];
             return;
         }
@@ -424,6 +515,7 @@ static CrystallControllerNav *sharedNav;
     }
 
     if ([top isKindOfClass:UIAlertController.class]) {
+        [self note:@"  -> menu or alert"];
         [self alert:(UIAlertController *)top press:button];
         return;
     }
@@ -434,6 +526,7 @@ static CrystallControllerNav *sharedNav;
     for (NSString *name in closeOnly) {
         Class cls = NSClassFromString(name);
         if (cls && [top isKindOfClass:cls]) {
+            [self note:@"  -> a screen only B closes"];
             if (button == CNB) [top.presentingViewController dismissViewControllerAnimated:YES completion:nil];
             return;
         }
@@ -467,12 +560,21 @@ static CrystallControllerNav *sharedNav;
         }
     }
 
+    // The sidebar slid in over the page (portrait): the controller moves in the sidebar, not under it
+    BOOL sidebarShown = top == split && [self sidebarVisibleIn:split];
+    if (sidebarShown && !self.sidebarWasVisible && !self.sidebarFocused &&
+        split.displayMode == UISplitViewControllerDisplayModeOneOverSecondary) {
+        [self note:@"  sidebar slid in over the page: focus goes there"];
+        [self focusSidebarIn:split];
+    }
+    self.sidebarWasVisible = sidebarShown;
     UIViewController *screen = [self screenFor:top split:split];
     // Never drive a sidebar that cannot be seen (that pressed "Send logs" or "Custom controls" by accident)
     if (self.sidebarFocused && (top != split || ![self sidebarVisibleIn:split])) [self focusContent];
 
     WKWebView *web = (WKWebView *)CNFindView(screen.view, ^BOOL(UIView *v) { return [v isKindOfClass:WKWebView.class]; });
     if (web && !(self.sidebarFocused && top == split)) {
+        [self note:@"  -> web page"];
         [self hideRing];
         [self web:web press:button screen:screen top:top split:split];
         return;
@@ -481,10 +583,12 @@ static CrystallControllerNav *sharedNav;
     UITableView *table = [screen isKindOfClass:UITableViewController.class] ? ((UITableViewController *)screen).tableView :
         (UITableView *)CNFindView(screen.view, ^BOOL(UIView *v) { return [v isKindOfClass:UITableView.class]; });
     if (table && [table numberOfSections] > 0) {
+        [self note:[NSString stringWithFormat:@"  -> list (%@)", self.table == table ? @"same" : @"new"]];
         [self table:table press:button screen:screen top:top split:split showOnly:wasHidden];
         return;
     }
 
+    [self note:@"  -> buttons on the screen"];
     [self controlsIn:screen press:button top:top split:split showOnly:wasHidden];
 }
 
