@@ -148,7 +148,7 @@ static NSString *CNBarItemName(UIBarButtonItem *item) {
 @property(nonatomic) CFTimeInterval lastUse, lastScroll, hintShown;
 @property(nonatomic) BOOL watching;
 // A presentation that never finishes must not block the controller for good
-@property(nonatomic) CFTimeInterval transitionSince;
+@property(nonatomic) CFTimeInterval transitionSince, lastClaim;
 @property(nonatomic) BOOL sidebarWasVisible;
 // The last presses and what became of them, for "Controller log.txt" in the Files app
 @property(nonatomic) NSMutableArray<NSString *> *events;
@@ -240,6 +240,30 @@ static CrystallControllerNav *sharedNav;
 }
 
 #pragma mark Where the launcher is
+
+// Since iPadOS 18 the system may hand controller input to the views themselves (the sidebar list,
+// for example) instead of to the Game Controller framework, and then this navigator saw nothing for
+// seconds at a time. A GCEventInteraction on each window claims the controller for the framework.
+- (void)claimControllerIn:(UIWindowScene *)scene {
+    CFTimeInterval t = CACurrentMediaTime();
+    if (t - self.lastClaim < 1) return;
+    self.lastClaim = t;
+    if (@available(iOS 18.0, *)) {
+        NSInteger added = 0;
+        for (UIWindow *window in scene.windows) {
+            BOOL has = NO;
+            for (id<UIInteraction> interaction in window.interactions) {
+                if ([interaction isKindOfClass:GCEventInteraction.class]) has = YES;
+            }
+            if (has) continue;
+            GCEventInteraction *interaction = [GCEventInteraction new];
+            interaction.handledEventTypes = GCUIEventTypeGamepad;
+            [window addInteraction:interaction];
+            added++;
+        }
+        if (added) [self note:[NSString stringWithFormat:@"controller claimed for %ld more window(s)", (long)added]];
+    }
+}
 
 - (UIWindowScene *)activeScene {
     UIWindowScene *inactive = nil;
@@ -347,6 +371,7 @@ static CrystallControllerNav *sharedNav;
         return;
     }
     self.lastMissing = nil;
+    [self claimControllerIn:scene];
     if (window != self.window) {
         self.window = window;
         CNTouchWatcher *watcher = [CNTouchWatcher new];
