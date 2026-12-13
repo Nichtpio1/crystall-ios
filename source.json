@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b29",
-          "buildVersion": "29",
-          "date": "2026-12-13T17:53:04Z",
-          "localizedDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- More RAM: choose the anisette server from SideStore's list or type your own",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b29/Crystall.ipa",
-          "size": 41403849,
+          "version": "1.0b30",
+          "buildVersion": "30",
+          "date": "2026-12-13T18:12:49Z",
+          "localizedDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- Update check: Crystall says when a newer beta is out",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b30/Crystall.ipa",
+          "size": 41410740,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b29",
-      "versionDate": "2026-12-13T17:53:04Z",
-      "versionDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- More RAM: choose the anisette server from SideStore's list or type your own",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b29/Crystall.ipa",
-      "size": 41403849,
+      "version": "1.0b30",
+      "versionDate": "2026-12-13T18:12:49Z",
+      "versionDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- Update check: Crystall says when a newer beta is out",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b30/Crystall.ipa",
+      "size": 41410740,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
