@@ -2,6 +2,7 @@
 #import "CrystallControllerNav.h"
 #import "CrystallDeviceExtras.h"
 #import "CrystallBackdrop.h"
+#import "CrystallUpdateCheck.h"
 #import "LauncherMenuViewController.h"
 #import "LauncherProfilesViewController.h"
 #import "LauncherNavigationController.h"
@@ -52,6 +53,8 @@ extern NSMutableDictionary *prefDict;
     // The Home background behind every screen of the launcher
     [CrystallBackdrop installIn:self];
     [self becomeFirstResponder];
+    // A newer beta in Crystall's SideStore source: say so (once per launch)
+    [CrystallUpdateCheck checkAtLaunchFrom:self];
 }
 
 - (UIKeyCommand *)crystallCommand:(NSString *)title input:(NSString *)input flags:(UIKeyModifierFlags)flags action:(SEL)action value:(id)value {

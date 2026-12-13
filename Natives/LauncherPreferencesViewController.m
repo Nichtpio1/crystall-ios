@@ -9,6 +9,7 @@
 #import "LauncherPreferencesViewController.h"
 #import "CrystallBuiltInJIT.h"
 #import "CrystallMoreRAM.h"
+#import "CrystallUpdateCheck.h"
 #import "LauncherPrefContCfgViewController.h"
 #import "LauncherPrefManageJREViewController.h"
 #import "CrystallBackdrop.h"
@@ -114,6 +115,16 @@
                   localize(@"preference.title.appicon-mono", nil),
                   localize(@"preference.title.appicon-dark", nil)
               ]
+            },
+            // Is a newer Crystall beta out? (CrystallUpdateCheck.m)
+            @{@"key": @"check_updates",
+              @"hasDetail": @YES,
+              @"icon": @"arrow.down.circle",
+              @"type": self.typeButton,
+              @"enableCondition": whenNotInGame,
+              @"action": ^void(){
+                  [CrystallUpdateCheck checkNowFrom:self];
+              }
             },
             @{@"key": @"language",
               @"hasDetail": @YES,

@@ -162,6 +162,7 @@ add_executable(Crystall
   CrystallBackdrop.m
   CrystallBuiltInJIT.m
   CrystallMoreRAM.m
+  CrystallUpdateCheck.m
   CrystallRemux.m
   CrystallShortcuts.m
   CrystallLoadingView.m
