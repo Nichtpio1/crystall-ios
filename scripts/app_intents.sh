@@ -74,21 +74,34 @@ NSArray *CrystallIntentWorlds(void) { return @[]; }
 void CrystallIntentPlay(NSString *instance, NSString *world) {}
 int main(void) { return 0; }
 EOF
+    # On macOS Crystall is linked by Apple's linker (lld is only used for Linux hosts)
     test="$build/intents-linktest"
-    if out=$(xcrun --sdk iphoneos clang -target "$triple" -isysroot "$sdk" -Wl,-syslibroot,"$sdk" -fuse-ld=lld \
-        -fobjc-arc "$build/intents-linktest.m" "$obj" -o "$test" \
-        -L"$libdir" -L"$sdk/usr/lib/swift" -Wl,-rpath,/usr/lib/swift \
-        -framework Foundation -weak_framework AppIntents -Wl,-weak-lswift_Concurrency 2>&1); then
+    rm -f "$build/swift-weak-concurrency.txt"
+    linked=""
+    errors=""
+    for weakconc in 1 0; do
+        extra=()
+        [ "$weakconc" = 1 ] && extra=(-Wl,-weak-lswift_Concurrency)
+        if out=$(xcrun --sdk iphoneos clang -target "$triple" -isysroot "$sdk" -fobjc-arc -ObjC \
+            "$build/intents-linktest.m" "$obj" -o "$test" \
+            -L"$libdir" -L"$sdk/usr/lib/swift" -Wl,-rpath,/usr/lib/swift \
+            -framework Foundation -weak_framework AppIntents "${extra[@]}" 2>&1); then
+            echo "$out"
+            linked=$weakconc
+            break
+        fi
         echo "$out"
-        echo "App Intents: test link worked; what it loads:"
-        otool -L "$test" | grep -iE "swift|AppIntents"
-        weak=$(otool -l "$test" | grep -A2 LC_LOAD_WEAK_DYLIB | grep -oE "name [^ ]+" | sed 's/name //' | tr '\n' ' ')
-        echo "App Intents: weak: $weak"
+        errors="$errors $(echo "$out" | grep -m3 -iE 'error|undefined' | tr '\n' ' ')"
+    done
+    if [ -n "$linked" ]; then
+        loads=$(otool -l "$test" | grep -A2 -E "LC_LOAD_(WEAK_)?DYLIB|LC_RPATH" | grep -E "cmd LC|name |path " \
+            | paste - - | grep -iE "swift|AppIntents|LC_RPATH" | awk '{print $2, $4}' | tr '\n' ';')
+        note "test link worked (weak concurrency: $linked): $loads"
         echo "$libdir" > "$build/swift-lib-dir.txt"
+        [ "$linked" = 1 ] && echo 1 > "$build/swift-weak-concurrency.txt"
     else
-        echo "$out"
         rm -f "$obj"
-        warn "the test link failed, no Shortcuts actions in this build: $(echo "$out" | grep -m3 -iE 'error|undefined')"
+        warn "the test link failed, no Shortcuts actions in this build:$errors"
     fi
     ;;
 

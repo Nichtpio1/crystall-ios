@@ -243,10 +243,13 @@ if(EXISTS "${CRYSTALL_INTENTS_OBJ}" AND SWIFT_LIB_DIR)
     "-L'${SWIFT_LIB_DIR}'"
     "-L'${CMAKE_OSX_SYSROOT}/usr/lib/swift'"
     "-Wl,-rpath,/usr/lib/swift"
-    # iOS 16+ only: older systems start without them
+    # iOS 16+ only: older systems start without it
     "-weak_framework AppIntents"
-    "-Wl,-weak-lswift_Concurrency"
   )
+  # Same for Swift concurrency (iOS 15+), if the test link in app_intents.sh took it
+  if(SWIFT_WEAK_CONCURRENCY)
+    target_link_libraries(Crystall PUBLIC "-Wl,-weak-lswift_Concurrency")
+  endif()
 endif()
 
 set_target_properties(Crystall PROPERTIES

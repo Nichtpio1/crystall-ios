@@ -274,6 +274,7 @@ native: dep_mg
 		-DCONFIG_COMMIT="$(COMMIT)" \
 		-DCONFIG_RELEASE=$(RELEASE) \
 		-DSWIFT_LIB_DIR="$$(cat $(WORKINGDIR)/swift-lib-dir.txt 2>/dev/null)" \
+		-DSWIFT_WEAK_CONCURRENCY="$$(cat $(WORKINGDIR)/swift-weak-concurrency.txt 2>/dev/null)" \
 		..
 
 	cmake --build $(WORKINGDIR) --config $(CMAKE_BUILD_TYPE) -j$(JOBS)
