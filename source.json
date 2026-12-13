@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b15",
-          "buildVersion": "15",
-          "date": "2026-12-13T00:33:02Z",
-          "localizedDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- Shortcuts app actions: give the metadata step the linker's record, as Xcode does\n- Home shows a picked picture or video again, and long videos can be picked",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b15/Crystall.ipa",
-          "size": 33462923,
+          "version": "1.0b16",
+          "buildVersion": "16",
+          "date": "2026-12-13T12:08:09Z",
+          "localizedDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- Home Screen widget and Shortcuts \"Join Server\" to start an instance, world or server; MKV/WebM backgrounds",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b16/Crystall.ipa",
+          "size": 35062684,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b15",
-      "versionDate": "2026-12-13T00:33:02Z",
-      "versionDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- Shortcuts app actions: give the metadata step the linker's record, as Xcode does\n- Home shows a picked picture or video again, and long videos can be picked",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b15/Crystall.ipa",
-      "size": 33462923,
+      "version": "1.0b16",
+      "versionDate": "2026-12-13T12:08:09Z",
+      "versionDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- Home Screen widget and Shortcuts \"Join Server\" to start an instance, world or server; MKV/WebM backgrounds",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b16/Crystall.ipa",
+      "size": 35062684,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
@@ -42,7 +42,8 @@
           "com.apple.developer.kernel.increased-memory-limit",
           "com.apple.private.security.container-required",
           "com.apple.private.memorystatus",
-          "jb.pmap_cs.custom_trust"
+          "jb.pmap_cs.custom_trust",
+          "com.apple.security.application-groups"
         ],
         "privacy": {
           "NSMicrophoneUsageDescription": "Crystall uses the microphone to enable support for voice chat mods.",
