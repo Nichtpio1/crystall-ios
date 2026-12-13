@@ -144,8 +144,11 @@
 "preference.detail.enable_altkit" = "Wenn aktiviert, versucht Crystall sich mit lokalen AltServern zu verbinden, um JIT zu aktivieren.";
 "preference.title.appicon" = "App-Icon festlegen";
 "preference.detail.appicon" = "Erlaubt es dir, zwischen verschiedenen Startbildschirm-Icons für Crystall zu wählen.";
-"preference.title.appicon-default" = "Bekanntes Crystall-Icon (Hell)";
-"preference.title.appicon-dark" = "Bekanntes Crystall-Icon (Dunkel)";
+"preference.title.appicon-default" = "Crystall Lila";
+"preference.title.appicon-dark" = "Crystall Nacht";
+"preference.title.appicon-pixel" = "Pixel-Kristall";
+"preference.title.appicon-emerald" = "Smaragd";
+"preference.title.appicon-mono" = "Schwarz-Weiß";
 "preference.title.appicon-development" = "Gelenkte Entwicklung";
 "preference.title.language" = "Sprache";
 "preference.detail.language" = "Wähle die Sprache von Crystall. Die Sprache von Minecraft selbst stellst du im Spiel ein.";

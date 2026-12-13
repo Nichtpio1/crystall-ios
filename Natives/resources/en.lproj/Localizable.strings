@@ -157,7 +157,10 @@
 "preference.title.appicon" = "Set app icon";
 "preference.detail.appicon" = "Allows you to choose between different Home Screen icons for Crystall.";
 "preference.title.appicon-default" = "Crystall purple";
-"preference.title.appicon-dark" = "Crystall teal";
+"preference.title.appicon-dark" = "Crystall night";
+"preference.title.appicon-pixel" = "Pixel crystal";
+"preference.title.appicon-emerald" = "Emerald";
+"preference.title.appicon-mono" = "Mono";
 "preference.title.appicon-development" = "Penciled Development";
 "preference.title.language" = "Language";
 "preference.detail.language" = "Choose the language of Crystall. Minecraft's own language is set in the game.";

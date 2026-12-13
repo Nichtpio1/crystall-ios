@@ -30,6 +30,27 @@
 					<string>AppIcon-Development60x60</string>
 				</array>
 			</dict>
+			<key>AppIcon-Pixel</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-Pixel60x60</string>
+				</array>
+			</dict>
+			<key>AppIcon-Emerald</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-Emerald60x60</string>
+				</array>
+			</dict>
+			<key>AppIcon-Mono</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-Mono60x60</string>
+				</array>
+			</dict>
 		</dict>
 		<key>CFBundlePrimaryIcon</key>
 		<dict>
@@ -59,6 +80,33 @@
 				<array>
 					<string>AppIcon-Development60x60</string>
 					<string>AppIcon-Development76x76</string>
+				</array>
+			</dict>
+			<key>AppIcon-Pixel</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-Pixel60x60</string>
+					<string>AppIcon-Pixel76x76</string>
+					<string>AppIcon-Pixel83.5x83.5</string>
+				</array>
+			</dict>
+			<key>AppIcon-Emerald</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-Emerald60x60</string>
+					<string>AppIcon-Emerald76x76</string>
+					<string>AppIcon-Emerald83.5x83.5</string>
+				</array>
+			</dict>
+			<key>AppIcon-Mono</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-Mono60x60</string>
+					<string>AppIcon-Mono76x76</string>
+					<string>AppIcon-Mono83.5x83.5</string>
 				</array>
 			</dict>
 		</dict>

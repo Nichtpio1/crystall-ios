@@ -100,9 +100,17 @@
               },
               @"pickKeys": @[
                   @"AppIcon-Light",
+                  @"AppIcon-Pixel",
+                  @"AppIcon-Emerald",
+                  @"AppIcon-Mono",
+                  @"AppIcon-Dark",
               ],
               @"pickList": @[
-                  localize(@"preference.title.appicon-default", nil)
+                  localize(@"preference.title.appicon-default", nil),
+                  localize(@"preference.title.appicon-pixel", nil),
+                  localize(@"preference.title.appicon-emerald", nil),
+                  localize(@"preference.title.appicon-mono", nil),
+                  localize(@"preference.title.appicon-dark", nil)
               ]
             },
             @{@"key": @"language",
