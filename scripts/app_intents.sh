@@ -48,6 +48,8 @@ swift_compile() {
     local base=(-target "$target" -sdk "$sdk" -module-name "$module" -parse-as-library -swift-version 5 -O -wmo
                 -c "$source" -o "$object")
     [ -n "$header" ] && base+=(-import-objc-header "$header")
+    # An app extension (the widget) is compiled as one, like Xcode does
+    [ -n "$swift_app_extension" ] && base+=(-application-extension)
     local out out2
     if out=$("$swiftc" "${base[@]}" \
         -Xfrontend -const-gather-protocols-file -Xfrontend "$protocols" \
@@ -295,23 +297,28 @@ widgets)
     # Leaves no empty PlugIns folder behind either
     drop_appex() { rm -rf "$appex"; rmdir "$app/PlugIns" 2>/dev/null; }
     if [ -z "$swiftc" ]; then left_out "Home Screen widget"; warn "swiftc not found: no widget in this build"; exit 0; fi
+    swift_app_extension=1
     if ! swift_compile CrystallWidgets "$wtriple" "$src/CrystallWidgets.swift" "$obj" "$consts" ""; then
         left_out "Home Screen widget"; warn "widget: Swift compile failed, no widget in this build: $compile_note"
         exit 0
     fi
     mkdir -p "$appex"
     # Linked like Crystall itself, by clang, so the binary records the SDK it was built with (swiftc
-    # recorded 17.0, the deployment target, in 1.0b16); swiftc's own link stays as the fallback
+    # recorded 17.0, the deployment target, in 1.0b16); swiftc's own link stays as the fallback.
+    # It starts in Foundation's NSExtensionMain, as Xcode links every app extension: started from
+    # its own main (1.0b16 to 1.0b19) iOS's extension loader stopped it with a trap right away,
+    # so the widget never showed up in the gallery
     libdir=$(cd "$(dirname "$swiftc")/../lib/swift/iphoneos" 2>/dev/null && pwd)
     linker=""
     if out=$(xcrun --sdk iphoneos clang -target "$wtriple" -isysroot "$sdk" -fapplication-extension \
         "$obj" -o "$appex/CrystallWidgets" ${libdir:+-L"$libdir"} -L"$sdk/usr/lib/swift" -Wl,-rpath,/usr/lib/swift \
-        -Wl,-dependency_info,"$depinfo" 2>&1); then
+        -framework Foundation -Wl,-e,_NSExtensionMain -Wl,-dependency_info,"$depinfo" 2>&1); then
         linker=clang
     else
         echo "$out"
         clangerr=$(echo "$out" | grep -m3 -iE 'error|undefined' | tr '\n' ' ')
         if out=$("$swiftc" -target "$wtriple" -sdk "$sdk" -application-extension "$obj" -o "$appex/CrystallWidgets" \
+            -framework Foundation -Xlinker -e -Xlinker _NSExtensionMain \
             -Xlinker -dependency_info -Xlinker "$depinfo" 2>&1); then
             linker="swiftc (clang failed: $clangerr)"
         fi
@@ -323,6 +330,7 @@ widgets)
         exit 0
     fi
     built=$(otool -l "$appex/CrystallWidgets" 2>/dev/null | grep -A4 LC_BUILD_VERSION | awk '/minos|sdk/ {printf "%s %s ", $1, $2}')
+    if nm -u "$appex/CrystallWidgets" 2>/dev/null | grep -q '_NSExtensionMain'; then built="${built}starts in NSExtensionMain"; else built="${built}NOT started by NSExtensionMain"; fi
     # Its Info.plist, with the app's version numbers and the SDK keys Xcode adds
     cp "$src/Info.plist" "$appex/Info.plist"
     for key in CFBundleShortVersionString CFBundleVersion; do
