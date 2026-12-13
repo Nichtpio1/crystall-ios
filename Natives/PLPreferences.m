@@ -96,6 +96,7 @@
         defaults[@"java"][@"manage_runtime"] = @""; // stub
         defaults[@"java"][@"download_java"] = @""; // stub
         defaults[@"debug"] = @{
+            @"builtin_jit": @YES,
             @"debug_always_attached_jit": @NO,
             @"debug_skip_wait_jit": @NO,
             @"debug_hide_home_indicator": @NO,

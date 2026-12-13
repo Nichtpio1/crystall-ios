@@ -1,5 +1,6 @@
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import "CrystallLoadingView.h"
+#import "CrystallBuiltInJIT.h"
 #import "authenticator/BaseAuthenticator.h"
 #import "AFNetworking.h"
 #import "ALTServerConnection.h"
@@ -459,6 +460,9 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     localVersionList = remoteVersionList = nil;
     BOOL hasTrollStoreJIT = getEntitlementValue(@"jb.pmap_cs.custom_trust");
     BOOL isLiveContainer = getenv("LC_HOME_PATH") != NULL;
+    // Asking StikDebug, also what built-in JIT falls back to
+    NSURL *stikDebugURL = nil;
+    BOOL builtInJIT = NO;
 
     if (isJITEnabled(false)) {
         [ALTServerManager.sharedManager stopDiscovering];
@@ -478,7 +482,12 @@ static void *ProgressObserverContext = &ProgressObserverContext;
             NSData *scriptData = [NSData dataWithContentsOfFile:[NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"UniversalJIT26.js"]];
             scriptDataString = [@"&script-data=" stringByAppendingString:[scriptData base64EncodedStringWithOptions:0]];
         }
-        [UIApplication.sharedApplication openURL:[NSURL URLWithString:[NSString stringWithFormat:@"stikjit://enable-jit?bundle-id=%@&pid=%d%@", NSBundle.mainBundle.bundleIdentifier, getpid(), scriptDataString]] options:@{} completionHandler:nil];
+        stikDebugURL = [NSURL URLWithString:[NSString stringWithFormat:@"stikjit://enable-jit?bundle-id=%@&pid=%d%@", NSBundle.mainBundle.bundleIdentifier, getpid(), scriptDataString]];
+        // Built-in JIT (Crystall's own helper, Settings > Debug) instead of StikDebug, once set up
+        builtInJIT = CrystallBuiltInJIT.shouldUse;
+        if (!builtInJIT) {
+            [UIApplication.sharedApplication openURL:stikDebugURL options:@{} completionHandler:nil];
+        }
     } else {
         // Assuming 16.7-17.3.1. SideStore still lacks this URL scheme at the time of writing, so it only jumps to SideStore.
         [UIApplication.sharedApplication openURL:[NSURL URLWithString:[NSString stringWithFormat:@"sidestore://sidejit-enable?pid=%d", getpid()]] options:@{} completionHandler:nil];
@@ -496,6 +505,15 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     [alert addAction:cancel];
 */
     [self presentViewController:alert animated:YES completion:nil];
+
+    if (builtInJIT) {
+        alert.message = localize(@"crystall.jit.builtin.waiting", nil);
+        [CrystallBuiltInJIT enableJITOrElse:^(NSString *reason) {
+            // It did not work: say why, and ask StikDebug like before
+            alert.message = [NSString stringWithFormat:localize(@"crystall.jit.builtin.fallback", nil), reason];
+            [UIApplication.sharedApplication openURL:stikDebugURL options:@{} completionHandler:nil];
+        }];
+    }
 
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         while (!isJITEnabled(false)) {

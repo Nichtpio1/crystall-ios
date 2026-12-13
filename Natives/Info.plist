@@ -176,9 +176,11 @@
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_altserver._tcp</string>
+		<string>_remotepairing._tcp</string>
+		<string>_remotepairing-pairable-host._tcp</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Crystall uses the local network to find and communicate with AltServer and LAN servers.</string>
+	<string>Crystall uses the local network to find LAN servers and AltServer, and for built-in JIT: to reach this device through LocalDevVPN and to pair with it.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Crystall uses the microphone to enable support for voice chat mods.</string>
 	<key>UIApplicationSceneManifest</key>

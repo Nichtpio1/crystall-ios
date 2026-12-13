@@ -160,6 +160,7 @@ add_executable(Crystall
   CrystallFocusStyle.m
   CrystallJavaDownloader.m
   CrystallBackdrop.m
+  CrystallBuiltInJIT.m
   CrystallRemux.m
   CrystallShortcuts.m
   CrystallLoadingView.m
@@ -229,6 +230,7 @@ target_link_libraries(Crystall
   "-framework QuickLook"
   "-framework UIKit"
   "-framework UniformTypeIdentifiers"
+  "-framework UserNotifications"
   "-framework UnzipKit"
   "-framework WebKit"
   "-weak_framework SafariServices"

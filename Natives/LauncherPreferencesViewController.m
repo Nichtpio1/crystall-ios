@@ -7,6 +7,7 @@
 #import "LauncherMenuViewController.h"
 #import "LauncherPreferences.h"
 #import "LauncherPreferencesViewController.h"
+#import "CrystallBuiltInJIT.h"
 #import "LauncherPrefContCfgViewController.h"
 #import "LauncherPrefManageJREViewController.h"
 #import "CrystallBackdrop.h"
@@ -469,6 +470,59 @@
         ], @[
             // Debug settings - only recommended for developer use
             @{@"icon": @"ladybug"},
+            // Built-in JIT: Crystall's own helper instead of StikDebug (CrystallBuiltInJIT.m)
+            @{@"key": @"builtin_jit",
+                @"hasDetail": @YES,
+                @"icon": @"bolt.fill",
+                @"type": self.typeSwitch,
+                @"enableCondition": ^BOOL(){
+                    return CrystallBuiltInJIT.helperInstalled && whenNotInGame();
+                },
+            },
+            @{@"key": @"builtin_jit_pair",
+                @"hasDetail": @YES,
+                @"icon": @"link",
+                @"type": self.typeButton,
+                @"enableCondition": ^BOOL(){
+                    return CrystallBuiltInJIT.pairingAvailable && whenNotInGame();
+                },
+                @"action": ^void(){
+                    [CrystallBuiltInJIT pairThisDeviceFrom:self];
+                }
+            },
+            @{@"key": @"builtin_jit_import",
+                @"hasDetail": @YES,
+                @"icon": @"doc.badge.plus",
+                @"type": self.typeButton,
+                @"enableCondition": ^BOOL(){
+                    return CrystallBuiltInJIT.helperInstalled && whenNotInGame();
+                },
+                @"action": ^void(){
+                    [CrystallBuiltInJIT importPairingFileFrom:self];
+                }
+            },
+            @{@"key": @"builtin_jit_check",
+                @"hasDetail": @YES,
+                @"icon": @"checkmark.seal",
+                @"type": self.typeButton,
+                @"enableCondition": ^BOOL(){
+                    return CrystallBuiltInJIT.helperInstalled && whenNotInGame();
+                },
+                @"action": ^void(){
+                    [CrystallBuiltInJIT checkFrom:self];
+                }
+            },
+            @{@"key": @"builtin_jit_reset",
+                @"hasDetail": @YES,
+                @"icon": @"arrow.counterclockwise",
+                @"type": self.typeButton,
+                @"enableCondition": ^BOOL(){
+                    return CrystallBuiltInJIT.helperInstalled && whenNotInGame();
+                },
+                @"action": ^void(){
+                    [CrystallBuiltInJIT resetDiskImageFrom:self];
+                }
+            },
             @{@"key": @"debug_always_attached_jit",
                 @"hasDetail": @YES,
                 @"icon": @"app.connected.to.app.below.fill",

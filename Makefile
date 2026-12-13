@@ -284,6 +284,8 @@ native: dep_mg
 	bash $(SOURCEDIR)/scripts/app_intents.sh metadata "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/intents"
 	# Home Screen widget (iOS 17+): Crystall.app/PlugIns/CrystallWidgets.appex, if it could be built
 	bash $(SOURCEDIR)/scripts/app_intents.sh widgets "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/widgets"
+	# Built-in JIT (iOS 17.4+): Crystall.app/PlugIns/CrystallJITHelper.appex and Frameworks/CrystallPairing.framework, if they could be built
+	bash $(SOURCEDIR)/scripts/jit_helper.sh "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/jithelper"
 	echo '[Crystall v$(VERSION)] native - end'
 
 java:
@@ -400,6 +402,12 @@ payload: native dep_mg java jre assets
 	fi; \
 	if [ -f $(OUTPUTDIR)/Payload/Crystall.app/PlugIns/CrystallWidgets.appex/CrystallWidgets ]; then \
 		ldid -S$(SOURCEDIR)/entitlements.widgets.xml $(OUTPUTDIR)/Payload/Crystall.app/PlugIns/CrystallWidgets.appex/CrystallWidgets; \
+	fi; \
+	if [ -f $(OUTPUTDIR)/Payload/Crystall.app/PlugIns/CrystallJITHelper.appex/CrystallJITHelper ]; then \
+		ldid -S$(SOURCEDIR)/entitlements.jithelper.xml $(OUTPUTDIR)/Payload/Crystall.app/PlugIns/CrystallJITHelper.appex/CrystallJITHelper; \
+	fi; \
+	if [ -f $(OUTPUTDIR)/Payload/Crystall.app/Frameworks/CrystallPairing.framework/CrystallPairing ]; then \
+		ldid -S $(OUTPUTDIR)/Payload/Crystall.app/Frameworks/CrystallPairing.framework/CrystallPairing; \
 	fi
 	chmod -R 755 $(OUTPUTDIR)/Payload
 	if [ '$(PLATFORM)' != '2' ]; then \

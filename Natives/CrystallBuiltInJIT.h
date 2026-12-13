@@ -1,0 +1,26 @@
+#import <UIKit/UIKit.h>
+
+// Built-in JIT: Crystall's own helper extension (PlugIns/CrystallJITHelper.appex, StikJIT inside)
+// attaches the debugger, so JIT needs no StikDebug. Needs iOS 17.4+, LocalDevVPN connected and a
+// pairing file: imported, or made on the device itself on iOS 27+ (CrystallPairing.framework).
+@interface CrystallBuiltInJIT : NSObject
+
+// The helper is in this build and can run here (iOS 17.4+, not inside LiveContainer)
++ (BOOL)helperInstalled;
+// On-device pairing is in this build and can run here (iOS 27+)
++ (BOOL)pairingAvailable;
++ (BOOL)hasPairingFile;
+// Built-in JIT is switched on, installed and has a pairing file: Play uses it instead of StikDebug
++ (BOOL)shouldUse;
+
+// Asks the helper to enable JIT for Crystall. failed(reason) runs on the main queue if it could not
+// (the caller then falls back to StikDebug); on success nothing is called: Crystall notices JIT itself.
++ (void)enableJITOrElse:(void (^)(NSString *reason))failed;
+
+// Settings actions; each shows its result in an alert over `screen`
++ (void)importPairingFileFrom:(UIViewController *)screen;
++ (void)pairThisDeviceFrom:(UIViewController *)screen;
++ (void)checkFrom:(UIViewController *)screen;
++ (void)resetDiskImageFrom:(UIViewController *)screen;
+
+@end
