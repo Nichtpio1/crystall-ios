@@ -300,21 +300,44 @@ widgets)
         exit 0
     fi
     mkdir -p "$appex"
-    # Linked by swiftc itself (Apple's linker, the Swift libraries iOS 17 has built in), as an app extension
-    if ! out=$("$swiftc" -target "$wtriple" -sdk "$sdk" -application-extension "$obj" -o "$appex/CrystallWidgets" \
-        -Xlinker -dependency_info -Xlinker "$depinfo" 2>&1); then
+    # Linked like Crystall itself, by clang, so the binary records the SDK it was built with (swiftc
+    # recorded 17.0, the deployment target, in 1.0b16); swiftc's own link stays as the fallback
+    libdir=$(cd "$(dirname "$swiftc")/../lib/swift/iphoneos" 2>/dev/null && pwd)
+    linker=""
+    if out=$(xcrun --sdk iphoneos clang -target "$wtriple" -isysroot "$sdk" -fapplication-extension \
+        "$obj" -o "$appex/CrystallWidgets" ${libdir:+-L"$libdir"} -L"$sdk/usr/lib/swift" -Wl,-rpath,/usr/lib/swift \
+        -Wl,-dependency_info,"$depinfo" 2>&1); then
+        linker=clang
+    else
         echo "$out"
+        clangerr=$(echo "$out" | grep -m3 -iE 'error|undefined' | tr '\n' ' ')
+        if out=$("$swiftc" -target "$wtriple" -sdk "$sdk" -application-extension "$obj" -o "$appex/CrystallWidgets" \
+            -Xlinker -dependency_info -Xlinker "$depinfo" 2>&1); then
+            linker="swiftc (clang failed: $clangerr)"
+        fi
+    fi
+    echo "$out"
+    if [ -z "$linker" ]; then
         drop_appex
         left_out "Home Screen widget"; warn "widget: link failed, no widget in this build: $(echo "$out" | grep -m3 -iE 'error|undefined' | tr '\n' ' ')"
         exit 0
     fi
-    echo "$out"
-    # Its Info.plist, with the app's version numbers
+    built=$(otool -l "$appex/CrystallWidgets" 2>/dev/null | grep -A4 LC_BUILD_VERSION | awk '/minos|sdk/ {printf "%s %s ", $1, $2}')
+    # Its Info.plist, with the app's version numbers and the SDK keys Xcode adds
     cp "$src/Info.plist" "$appex/Info.plist"
     for key in CFBundleShortVersionString CFBundleVersion; do
         value=$(/usr/libexec/PlistBuddy -c "Print :$key" "$app/Info.plist" 2>/dev/null)
         [ -n "$value" ] && plutil -replace "$key" -string "$value" "$appex/Info.plist"
     done
+    sdkver=$(xcrun --sdk iphoneos --show-sdk-version 2>/dev/null)
+    sdkbuild=$(xcrun --sdk iphoneos --show-sdk-build-version 2>/dev/null)
+    xcodebuildver=$(xcodebuild -version 2>/dev/null | awk '/Build version/ {print $3}')
+    [ -n "$sdkver" ] && plutil -replace DTPlatformVersion -string "$sdkver" "$appex/Info.plist"
+    [ -n "$sdkver" ] && plutil -replace DTSDKName -string "iphoneos$sdkver" "$appex/Info.plist"
+    [ -n "$sdkbuild" ] && plutil -replace DTSDKBuild -string "$sdkbuild" "$appex/Info.plist"
+    [ -n "$sdkbuild" ] && plutil -replace DTPlatformBuild -string "$sdkbuild" "$appex/Info.plist"
+    [ -n "$xcodebuildver" ] && plutil -replace DTXcodeBuild -string "$xcodebuildver" "$appex/Info.plist"
+    plutil -replace DTCompiler -string com.apple.compilers.llvm.clang.1_0 "$appex/Info.plist"
     if ! plutil -lint "$appex/Info.plist" >/dev/null; then
         drop_appex
         left_out "Home Screen widget"; warn "widget: its Info.plist is not valid, no widget in this build"
@@ -326,7 +349,7 @@ widgets)
     m_triple=$wtriple m_marker=PlayConfiguration
     if extract_metadata; then
         size=$(du -sk "$appex" | awk '{print $1}')
-        note "widget built (${size} KB, $compile_note), Metadata.appintents: $m_result"
+        note "widget built (${size} KB, linked by $linker: $built, $compile_note), Metadata.appintents: $m_result"
     else
         drop_appex
         left_out "Home Screen widget"; warn "widget: no widget in this build, its metadata step failed: $m_result"

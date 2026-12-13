@@ -10,6 +10,30 @@ import WidgetKit
 
 private let separator: Character = "\u{1E}"
 
+// What the widget did, for Crystall's "Widget check.txt" (CrystallShortcuts.m): widget-log.txt in
+// the shared folder, the last 40 lines
+enum WidgetLog {
+    static func note(_ event: String) {
+        var name = ""
+        var shared: URL? = nil
+        for group in SharedData.groupNames() {
+            if let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) {
+                name = group
+                shared = url
+                break
+            }
+        }
+        guard let folder = shared else { return }
+        let file = folder.appendingPathComponent("widget-log.txt")
+        let stamp = ISO8601DateFormatter().string(from: Date())
+        let line = "\(stamp) \(event) [\(Bundle.main.bundleIdentifier ?? "?"), group \(name), \(ProcessInfo.processInfo.operatingSystemVersionString)]"
+        var lines = ((try? String(contentsOf: file, encoding: .utf8)) ?? "").split(separator: "\n").map { String($0) }
+        lines.append(line)
+        let kept = lines.suffix(40).joined(separator: "\n") + "\n"
+        try? kept.write(to: file, atomically: true, encoding: .utf8)
+    }
+}
+
 // widgets.json
 struct SharedData: Decodable {
     struct Instance: Decodable {
@@ -44,6 +68,10 @@ struct SharedData: Decodable {
 
     // SideStore renames the app group on install (and says so in ALTAppGroups): every name it may have
     static func groupFolders() -> [URL] {
+        groupNames().compactMap { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) }
+    }
+
+    static func groupNames() -> [String] {
         var names: [String] = []
         if let renamed = Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] {
             names += renamed
@@ -53,7 +81,7 @@ struct SharedData: Decodable {
             names.append("group." + String(id[..<dot]))
         }
         names.append("group.com.crystall.ios")
-        return names.compactMap { FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0) }
+        return names
     }
 }
 
@@ -126,6 +154,7 @@ struct PlayTargetQuery: EntityQuery {
 
     func suggestedEntities() async throws -> [PlayTarget] {
         let shared = SharedData.load()
+        WidgetLog.note("listed \(shared.instances.count) instances, \(shared.worlds.count) worlds, \(shared.servers.count) servers to choose from")
         var targets = shared.instances.map { PlayTarget.make(["i", $0.name]) }
         targets += shared.worlds.map { PlayTarget.make(["w", $0.instance, $0.folder]) }
         targets += shared.servers.map { PlayTarget.make(["s", $0.instance, $0.address, $0.name]) }
@@ -148,6 +177,7 @@ struct PlayEntry: TimelineEntry {
 
 struct PlayProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> PlayEntry {
+        WidgetLog.note("placeholder")
         PlayEntry(date: Date(), target: PlayTarget.make(["i", "Crystall"]))
     }
 
@@ -158,10 +188,12 @@ struct PlayProvider: AppIntentTimelineProvider {
     }
 
     func snapshot(for configuration: PlayConfiguration, in context: Context) async -> PlayEntry {
+        WidgetLog.note("snapshot")
         PlayEntry(date: Date(), target: target(for: configuration))
     }
 
     func timeline(for configuration: PlayConfiguration, in context: Context) async -> Timeline<PlayEntry> {
+        WidgetLog.note("timeline")
         Timeline(entries: [PlayEntry(date: Date(), target: target(for: configuration))], policy: .never)
     }
 }
@@ -212,6 +244,10 @@ struct PlayWidget: Widget {
 
 @main
 struct CrystallWidgetBundle: WidgetBundle {
+    init() {
+        WidgetLog.note("started")
+    }
+
     var body: some Widget {
         PlayWidget()
     }

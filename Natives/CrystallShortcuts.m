@@ -511,17 +511,24 @@ static id CSNBTRead(const uint8_t *b, size_t n, size_t *p, uint8_t type, int dep
 
 #pragma mark Widgets
 
-// The app group shared with the widget extension. SideStore renames it on install (and says so in
-// ALTAppGroups); otherwise it is the one Crystall is signed with.
-+ (NSString *)appGroup {
+// The app groups Crystall may share with the widget extension. SideStore renames them on install
+// (and says so in ALTAppGroups); otherwise they are the ones Crystall is signed with.
++ (NSArray<NSString *> *)appGroupCandidates:(NSString **)source {
     NSArray *groups = NSBundle.mainBundle.infoDictionary[@"ALTAppGroups"];
-    if (![groups isKindOfClass:NSArray.class] || groups.count == 0) {
-        void *task = SecTaskCreateFromSelf(NULL);
-        CFTypeRef value = task ? SecTaskCopyValueForEntitlement(task, @"com.apple.security.application-groups", NULL) : NULL;
-        if (task) CFRelease(task);
-        groups = value ? (__bridge_transfer id)value : nil;
+    if ([groups isKindOfClass:NSArray.class] && groups.count > 0) {
+        if (source) *source = @"ALTAppGroups";
+        return groups;
     }
-    for (id group in [groups isKindOfClass:NSArray.class] ? groups : @[]) {
+    void *task = SecTaskCreateFromSelf(NULL);
+    CFTypeRef value = task ? SecTaskCopyValueForEntitlement(task, @"com.apple.security.application-groups", NULL) : NULL;
+    if (task) CFRelease(task);
+    groups = value ? (__bridge_transfer id)value : nil;
+    if (source) *source = @"entitlement";
+    return [groups isKindOfClass:NSArray.class] ? groups : @[];
+}
+
++ (NSString *)appGroup {
+    for (id group in [self appGroupCandidates:nil]) {
         if ([group isKindOfClass:NSString.class] &&
             [NSFileManager.defaultManager containerURLForSecurityApplicationGroupIdentifier:group]) return group;
     }
@@ -531,7 +538,6 @@ static id CSNBTRead(const uint8_t *b, size_t n, size_t *p, uint8_t type, int dep
 + (void)exportForWidgets {
     NSString *group = [self appGroup];
     NSURL *folder = group ? [NSFileManager.defaultManager containerURLForSecurityApplicationGroupIdentifier:group] : nil;
-    if (!folder) return;
     NSMutableArray *instances = [NSMutableArray new], *worlds = [NSMutableArray new], *servers = [NSMutableArray new];
     for (NSString *name in CrystallIntentInstanceNames()) {
         NSDictionary *profile = PLProfiles.current.profiles[name];
@@ -546,15 +552,53 @@ static id CSNBTRead(const uint8_t *b, size_t n, size_t *p, uint8_t type, int dep
             [servers addObject:@{@"instance": name, @"name": server[@"name"], @"address": server[@"address"]}];
         }
     }
-    NSURL *file = [folder URLByAppendingPathComponent:@"widgets.json"];
-    // No instances (yet): the widgets keep what they had
-    if (instances.count == 0 && [file checkResourceIsReachableAndReturnError:nil]) return;
-    NSData *json = [NSJSONSerialization dataWithJSONObject:@{@"instances": instances, @"worlds": worlds, @"servers": servers} options:0 error:nil];
-    if (!json || [[NSData dataWithContentsOfURL:file] isEqualToData:json]) return;
-    [json writeToURL:file atomically:YES];
-    // WidgetCenter is Swift-only: intents/CrystallIntents.swift has the class (if it was built)
-    Class reloader = NSClassFromString(@"CrystallWidgetReloader");
-    if ([reloader respondsToSelector:@selector(reload)]) [reloader performSelector:@selector(reload)];
+    NSString *written = @"no shared folder, nothing written";
+    if (folder) {
+        NSURL *file = [folder URLByAppendingPathComponent:@"widgets.json"];
+        NSData *json = [NSJSONSerialization dataWithJSONObject:@{@"instances": instances, @"worlds": worlds, @"servers": servers} options:0 error:nil];
+        // No instances (yet): the widgets keep what they had
+        if (instances.count == 0 && [file checkResourceIsReachableAndReturnError:nil]) {
+            written = @"kept (no instances loaded yet)";
+        } else if (json && ![[NSData dataWithContentsOfURL:file] isEqualToData:json]) {
+            BOOL ok = [json writeToURL:file atomically:YES];
+            written = ok ? @"written" : @"could not be written";
+            // WidgetCenter is Swift-only: intents/CrystallIntents.swift has the class (if it was built)
+            Class reloader = NSClassFromString(@"CrystallWidgetReloader");
+            if (ok && [reloader respondsToSelector:@selector(reload)]) [reloader performSelector:@selector(reload)];
+        } else {
+            written = @"unchanged";
+        }
+    }
+    [self writeWidgetCheck:group folder:folder written:written counts:@[@(instances.count), @(worlds.count), @(servers.count)]];
+}
+
+// "Widget check.txt" in Crystall's folder in the Files app: what Crystall and its widget see, for
+// finding out why the widget is missing
++ (void)writeWidgetCheck:(NSString *)group folder:(NSURL *)folder written:(NSString *)written counts:(NSArray *)counts {
+    NSString *source = nil;
+    NSArray *candidates = [self appGroupCandidates:&source];
+    NSMutableString *text = [NSMutableString new];
+    [text appendFormat:@"Crystall widget check, %@\n\n", [NSISO8601DateFormatter stringFromDate:NSDate.date timeZone:NSTimeZone.localTimeZone formatOptions:NSISO8601DateFormatWithInternetDateTime]];
+    NSDictionary *info = NSBundle.mainBundle.infoDictionary;
+    [text appendFormat:@"App: %@ %@ (%@), iOS %@\n", info[@"CFBundleIdentifier"], info[@"CFBundleShortVersionString"], info[@"CFBundleVersion"], UIDevice.currentDevice.systemVersion];
+    NSString *appex = [NSBundle.mainBundle.builtInPlugInsPath stringByAppendingPathComponent:@"CrystallWidgets.appex"];
+    NSBundle *widget = [NSBundle bundleWithPath:appex];
+    [text appendFormat:@"Widget in the app: %@\n", widget ? [NSString stringWithFormat:@"yes, %@", widget.bundleIdentifier] : @"no"];
+    [text appendFormat:@"App groups (%@): %@\n", source, candidates.count ? [candidates componentsJoinedByString:@", "] : @"none"];
+    for (id name in candidates) {
+        if (![name isKindOfClass:NSString.class]) continue;
+        BOOL reachable = [NSFileManager.defaultManager containerURLForSecurityApplicationGroupIdentifier:name] != nil;
+        [text appendFormat:@"  %@: %@\n", name, reachable ? @"shared folder reachable" : @"not reachable"];
+    }
+    [text appendFormat:@"Shared folder used: %@\n", group ?: @"none"];
+    [text appendFormat:@"widgets.json: %@ (%@ instances, %@ worlds, %@ servers)\n\n", written, counts[0], counts[1], counts[2]];
+    NSString *log = folder ? [NSString stringWithContentsOfURL:[folder URLByAppendingPathComponent:@"widget-log.txt"] encoding:NSUTF8StringEncoding error:nil] : nil;
+    [text appendString:@"What the widget did (newest last):\n"];
+    [text appendString:log.length ? log : @"nothing: iOS has not started the widget yet (or it could not reach the shared folder)\n"];
+    NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+    if (documents) {
+        [text writeToFile:[documents stringByAppendingPathComponent:@"Widget check.txt"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    }
 }
 
 @end
