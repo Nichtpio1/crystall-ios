@@ -8,6 +8,7 @@
 #import "LauncherPreferences.h"
 #import "LauncherPreferencesViewController.h"
 #import "CrystallBuiltInJIT.h"
+#import "CrystallMoreRAM.h"
 #import "LauncherPrefContCfgViewController.h"
 #import "LauncherPrefManageJREViewController.h"
 #import "CrystallBackdrop.h"
@@ -466,6 +467,16 @@
                     return view.value >= NSProcessInfo.processInfo.physicalMemory / 1048576 * 0.37;
                 },
                 @"warnKey": @"mem_warn"
+            },
+            // More RAM: Apple ID sign-in that turns on Increased Memory Limit (CrystallMoreRAM.m)
+            @{@"key": @"more_ram",
+                @"hasDetail": @YES,
+                @"icon": @"memorychip.fill",
+                @"type": self.typeButton,
+                @"enableCondition": whenNotInGame,
+                @"action": ^void(){
+                    [CrystallMoreRAM openFrom:self];
+                }
             }
         ], @[
             // Debug settings - only recommended for developer use

@@ -286,6 +286,8 @@ native: dep_mg
 	bash $(SOURCEDIR)/scripts/app_intents.sh widgets "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/widgets"
 	# Built-in JIT (iOS 17.4+): Crystall.app/PlugIns/CrystallJITHelper.appex and Frameworks/CrystallPairing.framework, if they could be built
 	bash $(SOURCEDIR)/scripts/jit_helper.sh "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/jithelper"
+	# More RAM: Crystall.app/Frameworks/CrystallAccount.framework (Apple ID sign-in for Increased Memory Limit), if it could be built
+	bash $(SOURCEDIR)/scripts/ram_helper.sh "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/ramhelper"
 	echo '[Crystall v$(VERSION)] native - end'
 
 java:
@@ -408,6 +410,11 @@ payload: native dep_mg java jre assets
 	fi; \
 	if [ -f $(OUTPUTDIR)/Payload/Crystall.app/Frameworks/CrystallPairing.framework/CrystallPairing ]; then \
 		ldid -S $(OUTPUTDIR)/Payload/Crystall.app/Frameworks/CrystallPairing.framework/CrystallPairing; \
+	fi; \
+	if [ -f $(WORKINGDIR)/account-frameworks.txt ]; then \
+		while read -r rel; do \
+			ldid -S "$(OUTPUTDIR)/Payload/Crystall.app/Frameworks/$$rel"; \
+		done < $(WORKINGDIR)/account-frameworks.txt; \
 	fi
 	chmod -R 755 $(OUTPUTDIR)/Payload
 	if [ '$(PLATFORM)' != '2' ]; then \

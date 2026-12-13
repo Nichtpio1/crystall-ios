@@ -161,6 +161,7 @@ add_executable(Crystall
   CrystallJavaDownloader.m
   CrystallBackdrop.m
   CrystallBuiltInJIT.m
+  CrystallMoreRAM.m
   CrystallRemux.m
   CrystallShortcuts.m
   CrystallLoadingView.m
