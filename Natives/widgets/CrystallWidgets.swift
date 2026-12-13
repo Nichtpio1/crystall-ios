@@ -178,7 +178,7 @@ struct PlayEntry: TimelineEntry {
 struct PlayProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> PlayEntry {
         WidgetLog.note("placeholder")
-        PlayEntry(date: Date(), target: PlayTarget.make(["i", "Crystall"]))
+        return PlayEntry(date: Date(), target: PlayTarget.make(["i", "Crystall"]))
     }
 
     // Not set up yet: the first instance
@@ -189,12 +189,12 @@ struct PlayProvider: AppIntentTimelineProvider {
 
     func snapshot(for configuration: PlayConfiguration, in context: Context) async -> PlayEntry {
         WidgetLog.note("snapshot")
-        PlayEntry(date: Date(), target: target(for: configuration))
+        return PlayEntry(date: Date(), target: target(for: configuration))
     }
 
     func timeline(for configuration: PlayConfiguration, in context: Context) async -> Timeline<PlayEntry> {
         WidgetLog.note("timeline")
-        Timeline(entries: [PlayEntry(date: Date(), target: target(for: configuration))], policy: .never)
+        return Timeline(entries: [PlayEntry(date: Date(), target: target(for: configuration))], policy: .never)
     }
 }
 
