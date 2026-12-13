@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b23",
-          "buildVersion": "23",
-          "date": "2026-12-13T16:04:40Z",
-          "localizedDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- Widgets in LiveContainer's App Status style, with game directories; Shortcuts too",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b23/Crystall.ipa",
-          "size": 35148566,
+          "version": "1.0b24",
+          "buildVersion": "24",
+          "date": "2026-12-13T16:15:17Z",
+          "localizedDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- Game directory list: \"default\" can't be renamed; controller keyboard doesn't reopen by itself\n- Controller keyboard types into the Minecraft chat again",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b24/Crystall.ipa",
+          "size": 35149026,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b23",
-      "versionDate": "2026-12-13T16:04:40Z",
-      "versionDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- Widgets in LiveContainer's App Status style, with game directories; Shortcuts too",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b23/Crystall.ipa",
-      "size": 35148566,
+      "version": "1.0b24",
+      "versionDate": "2026-12-13T16:15:17Z",
+      "versionDescription": "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about.\n\nChanges:\n- Game directory list: \"default\" can't be renamed; controller keyboard doesn't reopen by itself\n- Controller keyboard types into the Minecraft chat again",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b24/Crystall.ipa",
+      "size": 35149026,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
