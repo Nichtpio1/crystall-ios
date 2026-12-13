@@ -429,6 +429,7 @@
 "crystall.background.sound_on" = "Ton des Videos einschalten";
 "crystall.background.sound_off" = "Ton des Videos ausschalten";
 "crystall.background.failed" = "Das kann nicht als Hintergrund verwendet werden.";
+"crystall.background.adding" = "Hintergrund wird hinzugefügt…";
 "preference.title.controller_look_speed" = "Controller-Blickgeschwindigkeit (%)";
 "preference.detail.controller_look_speed" = "Wie schnell der rechte Stick im Spiel die Kamera dreht";
 "preference.title.controller_cursor_speed" = "Controller-Zeigergeschwindigkeit (%)";

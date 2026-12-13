@@ -421,6 +421,7 @@
 "crystall.background.sound_on" = "Turn video sound on";
 "crystall.background.sound_off" = "Turn video sound off";
 "crystall.background.failed" = "That can't be used as a background.";
+"crystall.background.adding" = "Adding the background…";
 "preference.title.controller_look_speed" = "Controller look speed (%)";
 "preference.detail.controller_look_speed" = "How fast the right stick turns the camera in the game";
 "preference.title.controller_cursor_speed" = "Controller pointer speed (%)";

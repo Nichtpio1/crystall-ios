@@ -285,8 +285,8 @@ static CrystallBackdrop *shared;
 - (void)makeSeeThrough:(UIViewController *)vc {
     if (!vc) return;
     if ([vc isKindOfClass:LauncherNewsViewController.class]) {
-        // Home draws a picture itself, but shows a live wallpaper through its page
-        if (self.view.live) [self clearBackgroundOf:vc.view];
+        // Home's page lets the background through itself: only its view needs clearing
+        [self clearBackgroundOf:vc.view];
         return;
     }
     [self clearBackgroundOf:vc.view];
@@ -332,13 +332,8 @@ static CrystallBackdrop *shared;
     NSString *live = CrystallBackdrop.liveWallpaper;
     if (live) [self.view showLive:live];
     NSArray *columns = [split valueForKey:@"viewControllers"];
-    UINavigationController *detail = [columns.lastObject isKindOfClass:UINavigationController.class] ? columns.lastObject : nil;
-    // Home draws its own (silent) copy of the picture: this one hides meanwhile, unless the sidebar
-    // shows, but keeps playing so the sound goes on without a break
-    BOOL homeShowing = [detail.topViewController isKindOfClass:LauncherNewsViewController.class];
-    BOOL sidebarShown = columns.count >= 2 && [split isKindOfClass:UISplitViewController.class] &&
-        ((UISplitViewController *)split).displayMode != UISplitViewControllerDisplayModeSecondaryOnly;
-    [self.view setShown:live || !(homeShowing && !sidebarShown) playing:YES];
+    // Shown behind every page, Home too (its page lets it through)
+    [self.view setShown:YES playing:YES];
     for (UINavigationController *nav in columns) {
         if (![nav isKindOfClass:UINavigationController.class]) continue;
         [self clearBackgroundOf:nav.view];

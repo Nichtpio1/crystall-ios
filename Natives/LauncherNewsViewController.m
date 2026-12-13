@@ -50,6 +50,11 @@ enum {
 @property(nonatomic) BOOL pageReady;
 @property(nonatomic) NSArray<NSURL *> *shotURLs;
 @property(nonatomic) NSString *avatarURL, *avatarKey;
+// A picked background on its way into the data folder (a big video takes a while)
+@property(nonatomic) BOOL backgroundWorking, backgroundFailed;
+@property(nonatomic) UIAlertController *backgroundBusy;
+@property(nonatomic) NSProgress *backgroundProgress;
+@property(nonatomic) NSTimer *backgroundTimer;
 @end
 
 @implementation LauncherNewsViewController
@@ -605,6 +610,9 @@ static NSString *const CrystallBackgroundKey = @"crystall.homeBackground";
     return [NSString stringWithFormat:@"%s/crystall", getenv("AME_HOME")];
 }
 
+// The app draws the background behind the page (CrystallBackdrop), as for a live wallpaper: the
+// page only lets it through. Installed as an app, the page may not read the data folder at all,
+// and a long video plays far better in the app than in the page.
 - (NSDictionary *)backgroundForPage {
     NSString *live = CrystallBackdrop.liveWallpaper;
     if (live) return @{@"kind": @"live", @"url": live};
@@ -616,13 +624,13 @@ static NSString *const CrystallBackgroundKey = @"crystall.homeBackground";
         NSString *path = [self.backgroundFolder stringByAppendingPathComponent:file.lastPathComponent];
         NSDictionary *attributes = [NSFileManager.defaultManager attributesOfItemAtPath:path error:nil];
         if (!attributes) return nil;
-        // The change date makes the page load a new pick even when the file name stays the same
+        // The change date tells the page about a new pick even when the file name stays the same
         NSURLComponents *url = [NSURLComponents componentsWithURL:[NSURL fileURLWithPath:path] resolvingAgainstBaseURL:NO];
         url.query = [NSString stringWithFormat:@"v=%.0f", attributes.fileModificationDate.timeIntervalSince1970];
-        return @{@"kind": kind, @"url": url.URL.absoluteString ?: @""};
+        return @{@"kind": kind, @"url": url.URL.absoluteString ?: @"", @"native": @YES};
     }
     if ([link isKindOfClass:NSString.class]) {
-        return @{@"kind": kind, @"url": link};
+        return @{@"kind": kind, @"url": link, @"native": @YES};
     }
     return nil;
 }
@@ -646,20 +654,79 @@ static NSString *const CrystallBackgroundKey = @"crystall.homeBackground";
     [self setNeedsHomeRefresh];
 }
 
-// Copies a picked file into the data folder and makes it the background
-- (BOOL)useBackgroundFile:(NSURL *)source kind:(NSString *)kind {
+// Puts a picked file into the data folder and makes it the background. A copy the picker made
+// just for us is moved there instead of copied again, so even a huge video takes no time.
+- (BOOL)useBackgroundFile:(NSURL *)source kind:(NSString *)kind move:(BOOL)move {
     NSString *extension = source.pathExtension.lowercaseString;
     if (extension.length == 0) extension = [kind isEqualToString:@"video"] ? @"mp4" : @"jpg";
     NSString *name = [NSString stringWithFormat:@"background-%.0f.%@", NSDate.date.timeIntervalSince1970, extension];
-    [NSFileManager.defaultManager createDirectoryAtPath:self.backgroundFolder withIntermediateDirectories:YES attributes:nil error:nil];
+    NSFileManager *fm = NSFileManager.defaultManager;
+    [fm createDirectoryAtPath:self.backgroundFolder withIntermediateDirectories:YES attributes:nil error:nil];
     NSString *target = [self.backgroundFolder stringByAppendingPathComponent:name];
-    if (![NSFileManager.defaultManager copyItemAtPath:source.path toPath:target error:nil]) {
+    if (!(move && [fm moveItemAtPath:source.path toPath:target error:nil]) &&
+        ![fm copyItemAtPath:source.path toPath:target error:nil]) {
         return NO;
     }
     dispatch_async(dispatch_get_main_queue(), ^{
         [self saveBackground:@{@"kind": kind, @"file": name}];
     });
     return YES;
+}
+
+#pragma mark - A picked background on its way in
+
+// Shown once the picker has gone, while the system still hands over a big video
+- (void)showBackgroundBusy {
+    if (!self.backgroundWorking) {
+        if (self.backgroundFailed) {
+            self.backgroundFailed = NO;
+            [self showBackgroundFailed];
+        }
+        return;
+    }
+    if (self.backgroundBusy || self.presentedViewController) return;
+    UIAlertController *busy = [UIAlertController alertControllerWithTitle:localize(@"crystall.background.adding", nil)
+        message:@" " preferredStyle:UIAlertControllerStyleAlert];
+    self.backgroundBusy = busy;
+    __weak LauncherNewsViewController *weakSelf = self;
+    self.backgroundTimer = [NSTimer scheduledTimerWithTimeInterval:0.5 repeats:YES block:^(NSTimer *timer) {
+        NSProgress *progress = weakSelf.backgroundProgress;
+        if (progress && progress.totalUnitCount > 0) {
+            busy.message = [NSString stringWithFormat:@"%.0f %%", MIN(progress.fractionCompleted, 1) * 100];
+        }
+    }];
+    [self presentViewController:busy animated:YES completion:^{
+        if (!weakSelf.backgroundWorking) [weakSelf closeBackgroundBusy];
+    }];
+}
+
+- (void)closeBackgroundBusy {
+    UIAlertController *busy = self.backgroundBusy;
+    // While it still comes up, its presentation closes it when done
+    if (!busy || busy.isBeingPresented) return;
+    self.backgroundBusy = nil;
+    [self.backgroundTimer invalidate];
+    self.backgroundTimer = nil;
+    BOOL failed = self.backgroundFailed;
+    self.backgroundFailed = NO;
+    void (^after)(void) = ^{ if (failed) [self showBackgroundFailed]; };
+    if (busy.presentingViewController) [busy dismissViewControllerAnimated:YES completion:after]; else after();
+}
+
+// From any thread, when the picked file is in (or could not be had)
+- (void)finishBackgroundWork:(BOOL)ok {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        self.backgroundWorking = NO;
+        self.backgroundProgress = nil;
+        self.backgroundFailed = !ok;
+        if (self.backgroundBusy) {
+            [self closeBackgroundBusy];
+        } else if (!ok && !self.presentedViewController) {
+            // Otherwise the picker is still on its way out: showBackgroundBusy tells then
+            self.backgroundFailed = NO;
+            [self showBackgroundFailed];
+        }
+    });
 }
 
 - (void)showBackgroundFailed {
@@ -679,7 +746,8 @@ static NSString *const CrystallBackgroundKey = @"crystall.homeBackground";
         PHPickerConfiguration *config = [[PHPickerConfiguration alloc] init];
         config.filter = [PHPickerFilter anyFilterMatchingSubfilters:@[PHPickerFilter.imagesFilter, PHPickerFilter.videosFilter]];
         config.selectionLimit = 1;
-        config.preferredAssetRepresentationMode = PHPickerConfigurationAssetRepresentationModeCompatible;
+        // As it is: a "compatible" copy has iOS convert a long video first, which takes ages or fails
+        config.preferredAssetRepresentationMode = PHPickerConfigurationAssetRepresentationModeCurrent;
         PHPickerViewController *picker = [[PHPickerViewController alloc] initWithConfiguration:config];
         picker.delegate = weakSelf;
         [weakSelf presentViewController:picker animated:YES completion:nil];
@@ -739,30 +807,36 @@ static NSString *const CrystallBackgroundKey = @"crystall.homeBackground";
 }
 
 - (void)picker:(PHPickerViewController *)picker didFinishPicking:(NSArray<PHPickerResult *> *)results {
-    [picker dismissViewControllerAnimated:YES completion:nil];
     NSItemProvider *provider = results.firstObject.itemProvider;
-    if (!provider) return;
     __weak LauncherNewsViewController *weakSelf = self;
-    // GIFs stay GIFs (so they move), videos stay videos, any other picture becomes a JPEG the page can show
+    if (provider) {
+        self.backgroundWorking = YES;
+        self.backgroundFailed = NO;
+    }
+    [picker dismissViewControllerAnimated:YES completion:^{
+        [weakSelf showBackgroundBusy];
+    }];
+    if (!provider) return;
+    // The picker's copy is ours until the handler returns: it is moved into the data folder
+    // GIFs stay GIFs (so they move), videos stay videos, any other picture becomes a JPEG
     if ([provider hasItemConformingToTypeIdentifier:UTTypeGIF.identifier]) {
-        [provider loadFileRepresentationForTypeIdentifier:UTTypeGIF.identifier completionHandler:^(NSURL *url, NSError *error) {
-            if (!url || ![weakSelf useBackgroundFile:url kind:@"image"]) [weakSelf showBackgroundFailed];
+        self.backgroundProgress = [provider loadFileRepresentationForTypeIdentifier:UTTypeGIF.identifier completionHandler:^(NSURL *url, NSError *error) {
+            [weakSelf finishBackgroundWork:url && [weakSelf useBackgroundFile:url kind:@"image" move:YES]];
         }];
     } else if ([provider hasItemConformingToTypeIdentifier:UTTypeMovie.identifier]) {
-        [provider loadFileRepresentationForTypeIdentifier:UTTypeMovie.identifier completionHandler:^(NSURL *url, NSError *error) {
-            if (!url || ![weakSelf useBackgroundFile:url kind:@"video"]) [weakSelf showBackgroundFailed];
+        self.backgroundProgress = [provider loadFileRepresentationForTypeIdentifier:UTTypeMovie.identifier completionHandler:^(NSURL *url, NSError *error) {
+            [weakSelf finishBackgroundWork:url && [weakSelf useBackgroundFile:url kind:@"video" move:YES]];
         }];
     } else if ([provider canLoadObjectOfClass:UIImage.class]) {
-        [provider loadObjectOfClass:UIImage.class completionHandler:^(id<NSItemProviderReading> object, NSError *error) {
+        self.backgroundProgress = [provider loadObjectOfClass:UIImage.class completionHandler:^(id<NSItemProviderReading> object, NSError *error) {
             NSData *jpeg = [object isKindOfClass:UIImage.class] ? UIImageJPEGRepresentation((UIImage *)object, 0.9) : nil;
             NSURL *temp = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:@"crystall-background.jpg"]];
-            if (!jpeg || ![jpeg writeToURL:temp atomically:YES] || ![weakSelf useBackgroundFile:temp kind:@"image"]) {
-                [weakSelf showBackgroundFailed];
-            }
+            BOOL ok = jpeg && [jpeg writeToURL:temp atomically:YES] && [weakSelf useBackgroundFile:temp kind:@"image" move:YES];
             [NSFileManager.defaultManager removeItemAtURL:temp error:nil];
+            [weakSelf finishBackgroundWork:ok];
         }];
     } else {
-        [self showBackgroundFailed];
+        [self finishBackgroundWork:NO];
     }
 }
 
@@ -771,7 +845,8 @@ static NSString *const CrystallBackgroundKey = @"crystall.homeBackground";
     if (!url) return;
     UTType *type = [UTType typeWithFilenameExtension:url.pathExtension];
     NSString *kind = [type conformsToType:UTTypeMovie] ? @"video" : @"image";
-    if (![self useBackgroundFile:url kind:kind]) [self showBackgroundFailed];
+    // The picker already copied it for us (asCopy): moving that copy is instant, even for gigabytes
+    if (![self useBackgroundFile:url kind:kind move:YES]) [self showBackgroundFailed];
 }
 
 #pragma mark - Alerts
