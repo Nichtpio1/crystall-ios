@@ -150,6 +150,9 @@ static NSString *CNBarItemName(UIBarButtonItem *item) {
 // A presentation that never finishes must not block the controller for good
 @property(nonatomic) CFTimeInterval transitionSince, lastClaim, lastTick, lastStickNote;
 @property(nonatomic) BOOL stickWasOut, ringMissingNoted;
+// The text field the controller keyboard was last closed on: not opened again for it right away
+@property(nonatomic, weak) UIResponder *closedField;
+@property(nonatomic) CFTimeInterval closedFieldAt;
 @property(nonatomic) BOOL sidebarWasVisible;
 // The last presses and what became of them, for "Controller log.txt" in the Files app
 @property(nonatomic) NSMutableArray<NSString *> *events;
@@ -478,8 +481,9 @@ static CrystallControllerNav *sharedNav;
     // A text field got the focus from a controller press: type with the controller keyboard
     if (!CrystallPadKeyboard.current && !self.touchedSinceUse && self.lastUse > 0 && t - self.lastUse < 1.5) {
         UIResponder *responder = [self firstResponderIn:scene];
+        BOOL justClosed = responder == self.closedField && t - self.closedFieldAt < 3;
         if (([responder isKindOfClass:UITextField.class] || [responder isKindOfClass:UITextView.class]) &&
-            responder.inputView == nil) {
+            responder.inputView == nil && !justClosed) {
             [self typeInto:(UIResponder<UIKeyInput> *)responder window:((UIView *)responder).window];
         }
     }
@@ -1315,6 +1319,7 @@ static CrystallControllerNav *sharedNav;
     if (textView && !textView.inputView) { textView.inputView = [UIView new]; restore = YES; }
     if (restore) [field reloadInputViews];
     [self hideRing];
+    [self note:[NSString stringWithFormat:@"  controller keyboard opened for a text field (%@)", textField.placeholder ?: NSStringFromClass(field.class)]];
 
     CrystallPadKeyboard *keyboard = [CrystallPadKeyboard showIn:window];
     __weak CrystallPadKeyboard *weakKeyboard = keyboard;
@@ -1343,8 +1348,12 @@ static CrystallControllerNav *sharedNav;
         [t sendActionsForControlEvents:UIControlEventEditingDidEndOnExit];
         [weakKeyboard dismiss];
     };
+    __weak CrystallControllerNav *weakNav = self;
     keyboard.closed = ^{
         UIResponder *f = weakField;
+        weakNav.closedField = f;
+        weakNav.closedFieldAt = CACurrentMediaTime();
+        [weakNav note:@"  controller keyboard closed"];
         if (restore) {
             if ([f isKindOfClass:UITextField.class]) ((UITextField *)f).inputView = nil;
             if ([f isKindOfClass:UITextView.class]) ((UITextView *)f).inputView = nil;

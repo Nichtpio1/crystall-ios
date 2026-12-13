@@ -246,8 +246,22 @@ viewForFooterInSection:(NSInteger)section
 
 #pragma mark UITextField
 
+// "default" is the game directory Crystall always falls back to: it is never renamed (a
+// controller keyboard opened on it turned it into "defa")
+- (BOOL)isDefaultField:(UITextField *)field {
+    return field.superview != self.tableView && [field.placeholder isEqualToString:@"default"];
+}
+
+- (BOOL)textFieldShouldBeginEditing:(UITextField *)textField {
+    return ![self isDefaultField:textField];
+}
+
 - (void)textFieldDidEndEditing:(UITextField *)sender {
     BOOL isFooterView = sender.superview == self.tableView;
+    if ([self isDefaultField:sender]) {
+        sender.text = sender.placeholder;
+        return;
+    }
     if (!sender.hasText || [sender.text isEqualToString:sender.placeholder]) {
         if (isFooterView) {
             return;
