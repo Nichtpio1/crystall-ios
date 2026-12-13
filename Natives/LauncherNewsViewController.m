@@ -29,8 +29,8 @@
 // Rows of the sidebar, in the order LauncherMenuViewController adds them
 enum {
     CrystallSidebarRowBrowse = 1,
-    CrystallSidebarRowProfiles = 2,
-    CrystallSidebarRowSettings = 3
+    CrystallSidebarRowProfiles = 2
+    // Settings comes after the games (rowShowing:)
 };
 
 // WKUserContentController keeps its handlers alive; go through a weak link to avoid a cycle.
@@ -487,7 +487,8 @@ enum {
     } else if ([action isEqualToString:@"profiles"]) {
         [self openSidebarRow:CrystallSidebarRowProfiles];
     } else if ([action isEqualToString:@"settings"]) {
-        [self openSidebarRow:CrystallSidebarRowSettings];
+        // Settings is lower when the games are in the sidebar
+        [self openSidebarRow:[sidebarViewController rowShowing:NSClassFromString(@"LauncherPreferencesViewController")]];
     } else if ([action isEqualToString:@"selectProfile"]) {
         NSString *key = body[@"key"];
         if ([key isKindOfClass:NSString.class] && PLProfiles.current.profiles[key]) {

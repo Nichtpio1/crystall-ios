@@ -588,3 +588,25 @@
 "crystall.java.bad_download" = "The download did not contain a Java runtime";
 "crystall.java.failed_title" = "Java could not be downloaded";
 "crystall.java.failed" = "Crystall could not get Java %d: %@\n\nCheck your internet connection and try again.";
+
+/* Minecraft Legends, Dungeons and Dungeons II (CrystallGames.m) */
+"crystall.games.back" = "Crystall";
+"crystall.games.kind" = "Windows game · Steam version · runs in Crystall";
+"crystall.games.play" = "Play";
+"crystall.games.steam" = "Get it on Steam";
+"crystall.games.how" = "How it works";
+"crystall.games.step.steam" = "You need the Steam version of %@. Copies from the Minecraft Launcher or the Microsoft Store are encrypted for Windows and can't run here.";
+"crystall.games.step.jit" = "Turn on JIT (StikDebug), like for Minecraft Java.";
+"crystall.games.step.play" = "Tap Play: Crystall opens its game engine. Sign in to Steam there once, download %@ and start it.";
+"crystall.games.state" = "How well it runs";
+"crystall.games.note.legends" = "Not tested on an iPad yet. Crystall starts it with MetalFX upscaling: set a lower resolution in the game for more frames per second.";
+"crystall.games.note.dungeons" = "Not tested on an iPad yet. Crystall starts it with MetalFX upscaling: set a lower resolution in the game for more frames per second.";
+"crystall.games.note.dungeons2" = "In BCD's tests it reached the main menu and online play, with graphics glitches and a low frame rate.";
+"crystall.games.engine" = "Game engine %@ (based on BCD)";
+"crystall.games.engine.missing" = "This build of Crystall doesn't have the game engine yet. It comes with a later update.";
+"crystall.games.missing.title" = "Game engine missing";
+"crystall.games.nojit.title" = "JIT is off";
+"crystall.games.nojit" = "The game engine needs JIT, like Minecraft Java. Start Crystall with StikDebug (or Crystall's built-in JIT), then tap Play again.";
+"crystall.games.failed.title" = "The game engine didn't start";
+"crystall.games.failed" = "Please send this to the developer: %@";
+"crystall.games.old_ios" = "The game engine needs iOS 18 or newer.";

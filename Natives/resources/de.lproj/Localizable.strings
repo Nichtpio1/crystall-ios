@@ -596,3 +596,25 @@
 "crystall.java.bad_download" = "Der Download enthielt kein Java";
 "crystall.java.failed_title" = "Java konnte nicht geladen werden";
 "crystall.java.failed" = "Crystall konnte Java %d nicht holen: %@\n\nPrüfe deine Internetverbindung und versuch es nochmal.";
+
+/* Minecraft Legends, Dungeons and Dungeons II (CrystallGames.m) */
+"crystall.games.back" = "Crystall";
+"crystall.games.kind" = "Windows-Spiel · Steam-Version · läuft in Crystall";
+"crystall.games.play" = "Spielen";
+"crystall.games.steam" = "Auf Steam kaufen";
+"crystall.games.how" = "So funktioniert's";
+"crystall.games.step.steam" = "Du brauchst die Steam-Version von %@. Kopien aus dem Minecraft Launcher oder dem Microsoft Store sind für Windows verschlüsselt und laufen hier nicht.";
+"crystall.games.step.jit" = "Schalte JIT ein (StikDebug), wie bei Minecraft Java.";
+"crystall.games.step.play" = "Tippe auf Spielen: Crystall öffnet seine Spiel-Engine. Melde dich dort einmal bei Steam an, lade %@ herunter und starte es.";
+"crystall.games.state" = "Wie gut es läuft";
+"crystall.games.note.legends" = "Noch nicht auf einem iPad getestet. Crystall startet es mit MetalFX-Hochskalierung: Stell im Spiel eine niedrigere Auflösung ein, dann gibt es mehr Bilder pro Sekunde.";
+"crystall.games.note.dungeons" = "Noch nicht auf einem iPad getestet. Crystall startet es mit MetalFX-Hochskalierung: Stell im Spiel eine niedrigere Auflösung ein, dann gibt es mehr Bilder pro Sekunde.";
+"crystall.games.note.dungeons2" = "In den Tests von BCD kam es bis ins Hauptmenü und ins Online-Spiel, mit Grafikfehlern und wenigen Bildern pro Sekunde.";
+"crystall.games.engine" = "Spiel-Engine %@ (basiert auf BCD)";
+"crystall.games.engine.missing" = "Diese Version von Crystall hat die Spiel-Engine noch nicht. Sie kommt mit einem späteren Update.";
+"crystall.games.missing.title" = "Spiel-Engine fehlt";
+"crystall.games.nojit.title" = "JIT ist aus";
+"crystall.games.nojit" = "Die Spiel-Engine braucht JIT, wie Minecraft Java. Starte Crystall mit StikDebug (oder dem eingebauten JIT von Crystall) und tippe dann noch einmal auf Spielen.";
+"crystall.games.failed.title" = "Die Spiel-Engine ist nicht gestartet";
+"crystall.games.failed" = "Bitte schick das an den Entwickler: %@";
+"crystall.games.old_ios" = "Die Spiel-Engine braucht iOS 18 oder neuer.";

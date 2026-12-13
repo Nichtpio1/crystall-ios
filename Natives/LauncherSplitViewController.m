@@ -77,8 +77,12 @@ extern NSMutableDictionary *prefDict;
             [commands addObject:[self crystallCommand:title input:[NSString stringWithFormat:@"%lu", (unsigned long)i + 1]
                 flags:UIKeyModifierCommand action:@selector(crystallSidebar:) value:@(i)]];
         }
-        [commands addObject:[self crystallCommand:localize(@"crystall.keys.settings", nil) input:@"," flags:UIKeyModifierCommand
-            action:@selector(crystallSidebar:) value:@3]];
+        // Settings comes after the Minecraft games
+        NSInteger settingsRow = [menu rowShowing:NSClassFromString(@"LauncherPreferencesViewController")];
+        if (settingsRow != NSNotFound) {
+            [commands addObject:[self crystallCommand:localize(@"crystall.keys.settings", nil) input:@"," flags:UIKeyModifierCommand
+                action:@selector(crystallSidebar:) value:@(settingsRow)]];
+        }
     }
     [commands addObject:[self crystallCommand:localize(@"crystall.keys.sidebar", nil) input:@"s" flags:UIKeyModifierCommand | UIKeyModifierControl
         action:@selector(crystallToggleSidebar:) value:nil]];

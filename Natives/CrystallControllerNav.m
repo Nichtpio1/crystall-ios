@@ -26,8 +26,25 @@ static NSString *const CNNames[CNCount] = {
     @"lb", @"rb", @"lt", @"rt", @"menu", @"options"
 };
 
-// The sidebar rows that are pages (LB/RB go through these): Home, Mods & more, Profiles, Settings
-static const NSInteger CNPageCount = 4;
+// The sidebar rows that are pages (LB/RB go through these): Home, Mods & more, Profiles, the Minecraft
+// games, Settings. They come first; the rows after them (custom controls, run a .jar, send logs) are actions.
+static NSInteger CNPageCount(id menu) {
+    NSArray *options = nil;
+    @try {
+        options = [menu valueForKey:@"options"];
+    } @catch (NSException *e) {
+        return 4;
+    }
+    if (![options isKindOfClass:NSArray.class]) return 4;
+    NSInteger pages = 0;
+    for (id item in options) {
+        id pagesOfItem = nil;
+        @try { pagesOfItem = [item valueForKey:@"vcArray"]; } @catch (NSException *e) {}
+        if (!pagesOfItem) break;
+        pages++;
+    }
+    return pages > 0 ? pages : 4;
+}
 
 // AWT key codes for the Java window
 enum { CNVKEnter = 0x0A, CNVKTab = 0x09, CNVKEscape = 0x1B, CNVKLeft = 0x25, CNVKUp = 0x26, CNVKRight = 0x27, CNVKDown = 0x28 };
@@ -768,7 +785,7 @@ static CrystallControllerNav *sharedNav;
         [delegate tableView:table didSelectRowAtIndexPath:target];
     }
     // Choosing a page in the sidebar moves on to that page
-    if (self.sidebarFocused && top == split && target.row < CNPageCount) {
+    if (self.sidebarFocused && top == split && target.row < CNPageCount(delegate)) {
         [self focusContent];
     }
 }
@@ -849,7 +866,7 @@ static CrystallControllerNav *sharedNav;
     UITableViewController *menu = (UITableViewController *)sidebar.viewControllers.firstObject;
     if (![menu isKindOfClass:UITableViewController.class]) return;
     UITableView *table = menu.tableView;
-    NSInteger pages = MIN(CNPageCount, [table numberOfRowsInSection:0]);
+    NSInteger pages = MIN(CNPageCount(menu), [table numberOfRowsInSection:0]);
     if (pages <= 0) return;
     NSInteger current = table.indexPathForSelectedRow.row;
     if (!table.indexPathForSelectedRow || current >= pages) current = 0;

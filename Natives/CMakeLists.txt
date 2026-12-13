@@ -163,6 +163,7 @@ add_executable(Crystall
   CrystallBuiltInJIT.m
   CrystallMoreRAM.m
   CrystallUpdateCheck.m
+  CrystallGames.m
   CrystallRemux.m
   CrystallShortcuts.m
   CrystallLoadingView.m

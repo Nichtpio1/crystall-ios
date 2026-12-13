@@ -288,6 +288,8 @@ native: dep_mg
 	bash $(SOURCEDIR)/scripts/jit_helper.sh "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/jithelper"
 	# More RAM: Crystall.app/Frameworks/CrystallAccount.framework (Apple ID sign-in for Increased Memory Limit), if it could be built
 	bash $(SOURCEDIR)/scripts/ram_helper.sh "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/ramhelper"
+	# Minecraft Legends, Dungeons and Dungeons II: the Crystall Games engine (CrystallGamesEngine.dylib and its files), if it could be added
+	bash $(SOURCEDIR)/scripts/games_engine.sh "$(WORKINGDIR)"
 	echo '[Crystall v$(VERSION)] native - end'
 
 java:
@@ -415,6 +417,11 @@ payload: native dep_mg java jre assets
 		while read -r rel; do \
 			ldid -S "$(OUTPUTDIR)/Payload/Crystall.app/Frameworks/$$rel"; \
 		done < $(WORKINGDIR)/account-frameworks.txt; \
+	fi; \
+	if [ -f $(WORKINGDIR)/games-engine-files.txt ]; then \
+		while read -r rel; do \
+			ldid -S "$(OUTPUTDIR)/Payload/Crystall.app/$$rel" || echo "::warning title=Minecraft games::ldid could not sign $$rel"; \
+		done < $(WORKINGDIR)/games-engine-files.txt; \
 	fi
 	chmod -R 755 $(OUTPUTDIR)/Payload
 	if [ '$(PLATFORM)' != '2' ]; then \

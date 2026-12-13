@@ -1,0 +1,28 @@
+#import <UIKit/UIKit.h>
+
+// Minecraft Legends, Minecraft Dungeons and Minecraft Dungeons II (their Steam versions) in Crystall.
+//
+// The game engine is the Crystall Games fork of BCD (github.com/Nichtpio1/crystall-games): its app code,
+// built as Crystall.app/CrystallGamesEngine.dylib with its files beside Crystall's, by scripts/games_engine.sh.
+// Nothing of it is loaded until a game's Play button: then Crystall loads the engine into its own process
+// and shows the engine's screens over the launcher (Steam sign-in, download, play), with a button back.
+// A build without the engine still has the pages; Play then says the engine is missing.
+
+@interface CrystallGames : NSObject
+
+// The three games: id, title, steam (App ID), symbol (SF Symbol), note (localization key)
++ (NSArray<NSDictionary *> *)games;
+
+// The sidebar's page for one game
++ (UIViewController *)pageForGame:(NSString *)gameID;
+
+// YES when this build has the engine
++ (BOOL)engineInstalled;
+
+// The engine's version ("0.1.1012"), or nil without the engine
++ (NSString *)engineVersion;
+
+// Loads the engine (the first time) and shows its screens for this game over the launcher
++ (void)openGame:(NSString *)gameID from:(UIViewController *)presenter;
+
+@end

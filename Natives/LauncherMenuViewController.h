@@ -17,6 +17,8 @@
 @property(nonatomic) BOOL isInitialVc;
 
 - (void)restoreHighlightedSelection;
+// The row whose page is of this class (Settings moves down when the games are in the sidebar), or NSNotFound
+- (NSInteger)rowShowing:(Class)pageClass;
 - (void)selectAccount:(UIButton *)sender;
 - (void)updateAccountInfo;
 - (UIBarButtonItem *)drawAccountButton;

@@ -1,5 +1,6 @@
 #import "authenticator/BaseAuthenticator.h"
 #import "CrystallLoadingView.h"
+#import "CrystallGames.h"
 #import "AccountAvatar.h"
 #import "AccountListViewController.h"
 #import "AFNetworking.h"
@@ -68,6 +69,17 @@
         [LauncherMenuCustomItem vcClass:LauncherProfilesViewController.class],
         [LauncherMenuCustomItem vcClass:LauncherPreferencesViewController.class],
     ].mutableCopy;
+    // Minecraft Legends, Dungeons and Dungeons II (CrystallGames.m), after Profiles
+    NSUInteger gameRow = 3;
+    for (NSDictionary *game in CrystallGames.games) {
+        UIViewController *page = [CrystallGames pageForGame:game[@"id"]];
+        if (!page) continue;
+        LauncherMenuCustomItem *item = [LauncherMenuCustomItem new];
+        item.title = game[@"title"];
+        item.imageName = game[@"symbol"];
+        item.vcArray = @[page];
+        [self.options insertObject:item atIndex:gameRow++];
+    }
     if (realUIIdiom != UIUserInterfaceIdiomTV) {
         [self.options addObject:(id)[LauncherMenuCustomItem
                                      title:localize(@"launcher.menu.custom_controls", nil)
@@ -242,6 +254,13 @@
         cell.imageView.image = [cell.imageView.image _imageWithSize:CGSizeMake(40, 40)];
     }
     return cell;
+}
+
+- (NSInteger)rowShowing:(Class)pageClass {
+    for (NSInteger row = 0; row < (NSInteger)self.options.count; row++) {
+        if ([self.options[row].vcArray.firstObject isKindOfClass:pageClass]) return row;
+    }
+    return NSNotFound;
 }
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath
