@@ -433,8 +433,15 @@ static CFTimeInterval lastJoystickTick;
     keyboard.placeholder = localize(@"crystall.controller.type_here", nil);
     keyboard.insert = ^(NSString *text) {
         [typed appendString:text];
+        // Sent like the iPad keyboard sends it (TrackedTextField): newer Minecraft only listens to
+        // the "char with modifiers" event, so plain char events never reached the chat
         for (NSUInteger i = 0; i < text.length; i++) {
-            CallbackBridge_nativeSendChar([text characterAtIndex:i]);
+            unichar c = [text characterAtIndex:i];
+            if (isUseStackQueueCall) {
+                CallbackBridge_nativeSendCharMods(c, 0);
+            } else {
+                CallbackBridge_nativeSendChar(c);
+            }
         }
     };
     keyboard.backspace = ^{
