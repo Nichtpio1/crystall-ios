@@ -5,6 +5,7 @@
 // with this extension (CrystallShortcuts.m, exportForWidgets). Tapping opens a crystall://play link.
 
 import AppIntents
+import Foundation
 import SwiftUI
 import WidgetKit
 
@@ -227,13 +228,18 @@ struct PlayWidgetView: View {
     }
 }
 
+private func crystallBackground() -> LinearGradient {
+    LinearGradient(colors: [Color(red: 0.35, green: 0.16, blue: 0.55), Color(red: 0.07, green: 0.04, blue: 0.13)],
+                   startPoint: .topLeading, endPoint: .bottomTrailing)
+}
+
 struct PlayWidget: Widget {
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: "CrystallPlay", intent: PlayConfiguration.self, provider: PlayProvider()) { entry in
+        let _ = WidgetLog.note("describing the Play widget")
+        return AppIntentConfiguration(kind: "CrystallPlay", intent: PlayConfiguration.self, provider: PlayProvider()) { entry in
             PlayWidgetView(entry: entry)
                 .containerBackground(for: .widget) {
-                    LinearGradient(colors: [Color(red: 0.35, green: 0.16, blue: 0.55), Color(red: 0.07, green: 0.04, blue: 0.13)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing)
+                    crystallBackground()
                 }
         }
         .configurationDisplayName("Play")
@@ -242,13 +248,142 @@ struct PlayWidget: Widget {
     }
 }
 
+// The widget without setup: the first instances and newest worlds, each a button
+struct QuickEntry: TimelineEntry {
+    let date: Date
+    let targets: [PlayTarget]
+}
+
+struct QuickProvider: TimelineProvider {
+    private func entry() -> QuickEntry {
+        let shared = SharedData.load()
+        var targets = shared.instances.prefix(2).map { PlayTarget.make(["i", $0.name]) }
+        targets += shared.worlds.prefix(4 - targets.count).map { PlayTarget.make(["w", $0.instance, $0.folder]) }
+        return QuickEntry(date: Date(), targets: targets)
+    }
+
+    func placeholder(in context: Context) -> QuickEntry {
+        WidgetLog.note("quick placeholder")
+        return QuickEntry(date: Date(), targets: [PlayTarget.make(["i", "Crystall"])])
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (QuickEntry) -> Void) {
+        WidgetLog.note("quick snapshot")
+        completion(entry())
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<QuickEntry>) -> Void) {
+        WidgetLog.note("quick timeline")
+        completion(Timeline(entries: [entry()], policy: .never))
+    }
+}
+
+struct QuickWidgetView: View {
+    var entry: QuickEntry
+    @Environment(\.widgetFamily) private var family
+
+    var body: some View {
+        let shown = Array(entry.targets.prefix(family == .systemSmall ? 1 : 4))
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Image(systemName: "cube.fill")
+                    .font(.system(size: 15, weight: .semibold))
+                Text("Crystall")
+                    .font(.system(size: 15, weight: .semibold))
+                Spacer()
+            }
+            .opacity(0.8)
+            if shown.isEmpty {
+                Spacer(minLength: 0)
+                Text("Open Crystall once")
+                    .font(.headline)
+            }
+            ForEach(shown, id: \.id) { target in
+                Link(destination: target.link ?? URL(string: "crystall://")!) {
+                    HStack(spacing: 8) {
+                        Image(systemName: target.symbol)
+                            .frame(width: 20)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(target.title)
+                                .font(.system(size: 14, weight: .semibold))
+                                .lineLimit(1)
+                            Text(target.subtitle)
+                                .font(.system(size: 11))
+                                .opacity(0.7)
+                                .lineLimit(1)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "play.fill")
+                            .font(.system(size: 12))
+                            .foregroundStyle(Color(red: 0.83, green: 0.68, blue: 0.96))
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .foregroundStyle(.white)
+        .widgetURL(shown.first?.link)
+    }
+}
+
+struct QuickWidget: Widget {
+    var body: some WidgetConfiguration {
+        let _ = WidgetLog.note("describing the Quick Play widget")
+        return StaticConfiguration(kind: "CrystallQuick", provider: QuickProvider()) { entry in
+            QuickWidgetView(entry: entry)
+                .containerBackground(for: .widget) {
+                    crystallBackground()
+                }
+        }
+        .configurationDisplayName("Quick Play")
+        .description("Your instances and newest worlds: tap one to play.")
+        .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
+// Crash messages (Swift runtime errors, uncaught exceptions, signals) go into widget-crash.txt in
+// the shared folder, which Crystall copies into "Widget check.txt"
+private var crashFile: Int32 = -1
+
+private func writeCrash(_ text: String) {
+    guard crashFile >= 0 else { return }
+    let bytes = Array(text.utf8)
+    _ = bytes.withUnsafeBufferPointer { write(crashFile, $0.baseAddress, $0.count) }
+}
+
+enum CrashWatch {
+    static func start() {
+        guard let folder = SharedData.groupFolders().first else { return }
+        let path = folder.appendingPathComponent("widget-crash.txt").path
+        crashFile = open(path, O_WRONLY | O_CREAT | O_APPEND, 0o644)
+        guard crashFile >= 0 else { return }
+        writeCrash("\n--- widget started \(ISO8601DateFormatter().string(from: Date()))\n")
+        // Swift's "Fatal error: ..." lines are written to stderr
+        dup2(crashFile, STDERR_FILENO)
+        NSSetUncaughtExceptionHandler { exception in
+            writeCrash("uncaught exception \(exception.name.rawValue): \(exception.reason ?? "")\n")
+            writeCrash(exception.callStackSymbols.prefix(25).joined(separator: "\n") + "\n")
+        }
+        for sig in [SIGABRT, SIGSEGV, SIGBUS, SIGILL, SIGTRAP, SIGFPE] {
+            signal(sig) { number in
+                writeCrash("crashed with signal \(number)\n")
+                writeCrash(Thread.callStackSymbols.prefix(25).joined(separator: "\n") + "\n")
+                signal(number, SIG_DFL)
+                raise(number)
+            }
+        }
+    }
+}
+
 @main
 struct CrystallWidgetBundle: WidgetBundle {
     init() {
+        CrashWatch.start()
         WidgetLog.note("started")
     }
 
     var body: some Widget {
         PlayWidget()
+        QuickWidget()
     }
 }

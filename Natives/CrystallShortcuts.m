@@ -595,6 +595,11 @@ static id CSNBTRead(const uint8_t *b, size_t n, size_t *p, uint8_t type, int dep
     NSString *log = folder ? [NSString stringWithContentsOfURL:[folder URLByAppendingPathComponent:@"widget-log.txt"] encoding:NSUTF8StringEncoding error:nil] : nil;
     [text appendString:@"What the widget did (newest last):\n"];
     [text appendString:log.length ? log : @"nothing: iOS has not started the widget yet (or it could not reach the shared folder)\n"];
+    // What the widget wrote when it crashed (and Swift's error messages), the end of it
+    NSString *crash = folder ? [NSString stringWithContentsOfURL:[folder URLByAppendingPathComponent:@"widget-crash.txt"] encoding:NSUTF8StringEncoding error:nil] : nil;
+    if (crash.length > 6000) crash = [crash substringFromIndex:crash.length - 6000];
+    [text appendString:@"\nWidget crash log (end):\n"];
+    [text appendString:crash.length ? crash : @"nothing\n"];
     NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
     if (documents) {
         [text writeToFile:[documents stringByAppendingPathComponent:@"Widget check.txt"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
