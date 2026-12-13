@@ -84,6 +84,8 @@ app = {
             "com.apple.private.security.container-required",
             "com.apple.private.memorystatus",
             "jb.pmap_cs.custom_trust",
+            # Crystall and its widget extension (entitlements.widgets.xml) share an app group
+            "com.apple.security.application-groups",
         ],
         "privacy": {
             "NSMicrophoneUsageDescription": "Crystall uses the microphone to enable support for voice chat mods.",

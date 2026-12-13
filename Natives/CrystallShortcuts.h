@@ -16,4 +16,7 @@
 // LiveContainer keeps the link it launched us with: picks it up once at start
 + (void)handleLaunchURLFromContainer;
 
+// Hands the Home Screen widgets the instances, their worlds and servers (in the shared app group)
++ (void)exportForWidgets;
+
 @end

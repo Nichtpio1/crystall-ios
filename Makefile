@@ -261,6 +261,8 @@ native: dep_mg
 	mkdir -p $(WORKINGDIR)
 	# Shortcuts app actions (Swift, App Intents): compiled first, linked by CMakeLists.txt if that worked
 	bash $(SOURCEDIR)/scripts/app_intents.sh compile "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/intents"
+	# MKV/WebM backgrounds: FFmpeg (depends/ffmpeg-ios) is linked by CMakeLists.txt if CrystallRemux.m builds with it
+	bash $(SOURCEDIR)/scripts/ffmpeg_check.sh "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)"
 	cd $(WORKINGDIR) && cmake \
 		-DCMAKE_BUILD_TYPE=$(CMAKE_BUILD_TYPE) \
 		-DCMAKE_CROSSCOMPILING=true \
@@ -280,6 +282,8 @@ native: dep_mg
 	#	--target awt_headless awt_xawt libOSMesaOverride.dylib tinygl4angle Crystall
 	rm $(WORKINGDIR)/libawt_headless.dylib
 	bash $(SOURCEDIR)/scripts/app_intents.sh metadata "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/intents"
+	# Home Screen widget (iOS 17+): Crystall.app/PlugIns/CrystallWidgets.appex, if it could be built
+	bash $(SOURCEDIR)/scripts/app_intents.sh widgets "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/widgets"
 	echo '[Crystall v$(VERSION)] native - end'
 
 java:
@@ -393,6 +397,9 @@ payload: native dep_mg java jre assets
 		ldid -S$(SOURCEDIR)/entitlements.codesign.xml $(OUTPUTDIR)/Payload/Crystall.app/Crystall; \
 	else \
 		ldid -S$(SOURCEDIR)/entitlements.sideload.xml $(OUTPUTDIR)/Payload/Crystall.app/Crystall; \
+	fi; \
+	if [ -f $(OUTPUTDIR)/Payload/Crystall.app/PlugIns/CrystallWidgets.appex/CrystallWidgets ]; then \
+		ldid -S$(SOURCEDIR)/entitlements.widgets.xml $(OUTPUTDIR)/Payload/Crystall.app/PlugIns/CrystallWidgets.appex/CrystallWidgets; \
 	fi
 	chmod -R 755 $(OUTPUTDIR)/Payload
 	if [ '$(PLATFORM)' != '2' ]; then \

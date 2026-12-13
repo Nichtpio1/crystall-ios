@@ -430,6 +430,11 @@
 "crystall.background.sound_off" = "Ton des Videos ausschalten";
 "crystall.background.failed" = "Das kann nicht als Hintergrund verwendet werden.";
 "crystall.background.adding" = "Hintergrund wird hinzugefügt…";
+"crystall.background.failed.unavailable" = "Diese Crystall-Version kann keine MKV- oder WebM-Videos umwandeln.";
+"crystall.background.failed.unreadable" = "Das Video konnte nicht gelesen werden.";
+"crystall.background.failed.novideo" = "In dieser Datei ist kein Bild.";
+"crystall.background.failed.codec" = "Das Bild ist in %@, das iPad und iPhone nicht abspielen können. Videos in H.264 oder HEVC (H.265) funktionieren.";
+"crystall.background.failed.space" = "Nicht genug freier Speicher: Zum Umwandeln braucht es etwa so viel freien Platz wie das Video selbst.";
 "preference.title.controller_look_speed" = "Controller-Blickgeschwindigkeit (%)";
 "preference.detail.controller_look_speed" = "Wie schnell der rechte Stick im Spiel die Kamera dreht";
 "preference.title.controller_cursor_speed" = "Controller-Zeigergeschwindigkeit (%)";

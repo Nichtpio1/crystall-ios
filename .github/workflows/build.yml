@@ -100,6 +100,22 @@ jobs:
             exit 1
           fi
 
+      # A small FFmpeg for iOS, so MKV/WebM videos can be turned into MP4 for the Home background.
+      # It only changes with its build script, so it is built once and then kept. If it can't be
+      # built, Crystall is built without it (MKV backgrounds are then refused with a message).
+      - name: Cache FFmpeg for iOS
+        id: ffmpeg-cache
+        uses: actions/cache@v4
+        with:
+          path: depends/ffmpeg-ios
+          key: ffmpeg-ios-${{ hashFiles('scripts/build_ffmpeg_ios.sh') }}
+
+      - name: Build FFmpeg for iOS
+        if: steps.ffmpeg-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 30
+        continue-on-error: true
+        run: bash scripts/build_ffmpeg_ios.sh depends/ffmpeg-ios
+
       # Every build of main (and every version tag) is released as the next beta: 1.0b1, 1.0b2, ...
       - name: Pick the release version
         id: release
@@ -188,6 +204,11 @@ jobs:
               echo
               echo "Changes:"
               git log --no-merges --format='- %s' ${PREV:+$PREV..}"$GITHUB_SHA" | grep -v '\[skip ci\]' | head -40
+              # Parts that are built only if they can be (scripts/app_intents.sh, scripts/ffmpeg_check.sh)
+              if [ -s Natives/build/left-out.txt ]; then
+                echo
+                echo "Not in this build (could not be built this time): $(sort -u Natives/build/left-out.txt | paste -sd ',' - | sed 's/,/, /g')"
+              fi
             } > notes.md
           fi
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then TARGET=(--verify-tag); else TARGET=(--target "$GITHUB_SHA"); fi

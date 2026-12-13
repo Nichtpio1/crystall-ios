@@ -10,6 +10,11 @@
 
 // The world a shortcut asked for: the launcher passes it to the game as --quickPlaySingleplayer
 static const char *CSQuickPlayEnv = "CRYSTALL_QUICKPLAY";
+// ...or the server, as --quickPlayMultiplayer (or --server/--port before Minecraft 1.20)
+static const char *CSServerEnv = "CRYSTALL_QUICKPLAY_SERVER";
+
+CFTypeRef SecTaskCopyValueForEntitlement(void *task, NSString *entitlement, CFErrorRef *error);
+void *SecTaskCreateFromSelf(CFAllocatorRef allocator);
 
 @interface CrystallIconRenderer : NSObject <WKNavigationDelegate>
 @property(nonatomic) WKWebView *web;
@@ -78,8 +83,79 @@ static CFTimeInterval lastHandledAt;
 
 @interface CrystallShortcuts ()
 + (NSArray<NSDictionary *> *)worldsForProfile:(NSDictionary *)profile;
++ (NSArray<NSDictionary *> *)serversForProfile:(NSDictionary *)profile;
 + (NSString *)playLinkFor:(NSString *)profileName world:(NSString *)world;
++ (NSString *)playLinkFor:(NSString *)profileName world:(NSString *)world server:(NSString *)server;
 @end
+
+#pragma mark servers.dat
+
+// servers.dat is plain (uncompressed) NBT: a compound holding a "servers" list of {name, ip, ...}.
+// Strings, lists and compounds are read; numbers and arrays are only stepped over.
+static BOOL CSNBTHas(size_t n, size_t p, size_t count) { return p <= n && count <= n - p; }
+
+static int32_t CSNBTInt(const uint8_t *b, size_t p) {
+    return (int32_t)((uint32_t)b[p] << 24 | (uint32_t)b[p + 1] << 16 | (uint32_t)b[p + 2] << 8 | (uint32_t)b[p + 3]);
+}
+
+static id CSNBTRead(const uint8_t *b, size_t n, size_t *p, uint8_t type, int depth) {
+    static const size_t fixed[] = {0, 1, 2, 4, 8, 4, 8};
+    if (depth > 32) return nil;
+    if (type >= 1 && type <= 6) {
+        if (!CSNBTHas(n, *p, fixed[type])) return nil;
+        *p += fixed[type];
+        return NSNull.null;
+    }
+    switch (type) {
+        case 7: case 11: case 12: {
+            if (!CSNBTHas(n, *p, 4)) return nil;
+            int32_t count = CSNBTInt(b, *p);
+            *p += 4;
+            size_t unit = type == 7 ? 1 : (type == 11 ? 4 : 8);
+            if (count < 0 || !CSNBTHas(n, *p, (size_t)count * unit)) return nil;
+            *p += (size_t)count * unit;
+            return NSNull.null;
+        }
+        case 8: {
+            if (!CSNBTHas(n, *p, 2)) return nil;
+            size_t length = (size_t)b[*p] << 8 | (size_t)b[*p + 1];
+            *p += 2;
+            if (!CSNBTHas(n, *p, length)) return nil;
+            NSString *text = [[NSString alloc] initWithBytes:b + *p length:length encoding:NSUTF8StringEncoding];
+            *p += length;
+            return text ?: @"";
+        }
+        case 9: {
+            if (!CSNBTHas(n, *p, 5)) return nil;
+            uint8_t inner = b[*p];
+            int32_t count = CSNBTInt(b, *p + 1);
+            *p += 5;
+            if (count < 0) return nil;
+            NSMutableArray *list = [NSMutableArray new];
+            for (int32_t i = 0; i < count; i++) {
+                id item = CSNBTRead(b, n, p, inner, depth + 1);
+                if (!item) return nil;
+                [list addObject:item];
+            }
+            return list;
+        }
+        case 10: {
+            NSMutableDictionary *compound = [NSMutableDictionary new];
+            while (CSNBTHas(n, *p, 1)) {
+                uint8_t inner = b[*p];
+                *p += 1;
+                if (inner == 0) return compound;
+                NSString *name = CSNBTRead(b, n, p, 8, depth + 1);
+                if (![name isKindOfClass:NSString.class]) return nil;
+                id value = CSNBTRead(b, n, p, inner, depth + 1);
+                if (!value) return nil;
+                compound[name] = value;
+            }
+            return nil;
+        }
+    }
+    return nil;
+}
 
 @implementation CrystallShortcuts
 
@@ -105,6 +181,29 @@ static CFTimeInterval lastHandledAt;
     }
     [worlds sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) { return [b[@"date"] compare:a[@"date"]]; }];
     return worlds;
+}
+
+// The instance's multiplayer list, in its order: {name, address}
++ (NSArray<NSDictionary *> *)serversForProfile:(NSDictionary *)profile {
+    NSString *path = [[self gameDirForProfile:profile] stringByAppendingPathComponent:@"servers.dat"];
+    NSData *data = [NSData dataWithContentsOfFile:path];
+    if (data.length < 3) return @[];
+    const uint8_t *bytes = data.bytes;
+    size_t length = data.length, position = 1;
+    // A compound at the top; anything else (a gzip file, say) is not what Minecraft writes here
+    if (bytes[0] != 10) return @[];
+    if (![CSNBTRead(bytes, length, &position, 8, 0) isKindOfClass:NSString.class]) return @[];
+    NSDictionary *root = CSNBTRead(bytes, length, &position, 10, 0);
+    NSArray *list = [root isKindOfClass:NSDictionary.class] ? root[@"servers"] : nil;
+    NSMutableArray *servers = [NSMutableArray new];
+    for (NSDictionary *entry in [list isKindOfClass:NSArray.class] ? list : @[]) {
+        if (![entry isKindOfClass:NSDictionary.class]) continue;
+        NSString *address = entry[@"ip"], *name = entry[@"name"];
+        if (![address isKindOfClass:NSString.class] || address.length == 0) continue;
+        BOOL named = [name isKindOfClass:NSString.class] && name.length > 0;
+        [servers addObject:@{@"address": address, @"name": named ? name : address}];
+    }
+    return servers;
 }
 
 + (void)present:(UIAlertController *)sheet from:(UIViewController *)vc sourceView:(UIView *)view {
@@ -194,9 +293,14 @@ static CFTimeInterval lastHandledAt;
 }
 
 + (NSString *)playLinkFor:(NSString *)profileName world:(NSString *)world {
+    return [self playLinkFor:profileName world:world server:nil];
+}
+
++ (NSString *)playLinkFor:(NSString *)profileName world:(NSString *)world server:(NSString *)server {
     NSURLComponents *link = [NSURLComponents componentsWithString:@"crystall://play"];
     NSMutableArray *items = [NSMutableArray arrayWithObject:[NSURLQueryItem queryItemWithName:@"profile" value:profileName]];
     if (world) [items addObject:[NSURLQueryItem queryItemWithName:@"world" value:world]];
+    if (server) [items addObject:[NSURLQueryItem queryItemWithName:@"server" value:server]];
     link.queryItems = items;
     return link.URL.absoluteString;
 }
@@ -394,10 +498,63 @@ static CFTimeInterval lastHandledAt;
     } else {
         unsetenv(CSQuickPlayEnv);
     }
+    if (request[@"server"] && !request[@"world"]) {
+        setenv(CSServerEnv, [request[@"server"] UTF8String], 1);
+    } else {
+        unsetenv(CSServerEnv);
+    }
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.3 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [nav playFromHome];
     });
     return YES;
+}
+
+#pragma mark Widgets
+
+// The app group shared with the widget extension. SideStore renames it on install (and says so in
+// ALTAppGroups); otherwise it is the one Crystall is signed with.
++ (NSString *)appGroup {
+    NSArray *groups = NSBundle.mainBundle.infoDictionary[@"ALTAppGroups"];
+    if (![groups isKindOfClass:NSArray.class] || groups.count == 0) {
+        void *task = SecTaskCreateFromSelf(NULL);
+        CFTypeRef value = task ? SecTaskCopyValueForEntitlement(task, @"com.apple.security.application-groups", NULL) : NULL;
+        if (task) CFRelease(task);
+        groups = value ? (__bridge_transfer id)value : nil;
+    }
+    for (id group in [groups isKindOfClass:NSArray.class] ? groups : @[]) {
+        if ([group isKindOfClass:NSString.class] &&
+            [NSFileManager.defaultManager containerURLForSecurityApplicationGroupIdentifier:group]) return group;
+    }
+    return nil;
+}
+
++ (void)exportForWidgets {
+    NSString *group = [self appGroup];
+    NSURL *folder = group ? [NSFileManager.defaultManager containerURLForSecurityApplicationGroupIdentifier:group] : nil;
+    if (!folder) return;
+    NSMutableArray *instances = [NSMutableArray new], *worlds = [NSMutableArray new], *servers = [NSMutableArray new];
+    for (NSString *name in CrystallIntentInstanceNames()) {
+        NSDictionary *profile = PLProfiles.current.profiles[name];
+        if (![profile isKindOfClass:NSDictionary.class]) continue;
+        NSString *version = profile[@"lastVersionId"];
+        [instances addObject:@{@"name": name, @"version": [version isKindOfClass:NSString.class] ? version : @""}];
+        NSArray *list = [self worldsForProfile:profile];
+        for (NSDictionary *world in [list subarrayWithRange:NSMakeRange(0, MIN(list.count, (NSUInteger)20))]) {
+            [worlds addObject:@{@"instance": name, @"folder": world[@"folder"]}];
+        }
+        for (NSDictionary *server in [self serversForProfile:profile]) {
+            [servers addObject:@{@"instance": name, @"name": server[@"name"], @"address": server[@"address"]}];
+        }
+    }
+    NSURL *file = [folder URLByAppendingPathComponent:@"widgets.json"];
+    // No instances (yet): the widgets keep what they had
+    if (instances.count == 0 && [file checkResourceIsReachableAndReturnError:nil]) return;
+    NSData *json = [NSJSONSerialization dataWithJSONObject:@{@"instances": instances, @"worlds": worlds, @"servers": servers} options:0 error:nil];
+    if (!json || [[NSData dataWithContentsOfURL:file] isEqualToData:json]) return;
+    [json writeToURL:file atomically:YES];
+    // WidgetCenter is Swift-only: intents/CrystallIntents.swift has the class (if it was built)
+    Class reloader = NSClassFromString(@"CrystallWidgetReloader");
+    if ([reloader respondsToSelector:@selector(reload)]) [reloader performSelector:@selector(reload)];
 }
 
 @end
@@ -420,6 +577,25 @@ NSArray<NSArray<NSString *> *> *CrystallIntentWorlds(void) {
         }
     }
     return all;
+}
+
+NSArray<NSArray<NSString *> *> *CrystallIntentServers(void) {
+    NSMutableArray *all = [NSMutableArray new];
+    for (NSString *name in CrystallIntentInstanceNames()) {
+        NSDictionary *profile = PLProfiles.current.profiles[name];
+        if (![profile isKindOfClass:NSDictionary.class]) continue;
+        for (NSDictionary *server in [CrystallShortcuts serversForProfile:profile]) {
+            [all addObject:@[name, server[@"address"], server[@"name"]]];
+        }
+    }
+    return all;
+}
+
+void CrystallIntentJoin(NSString *instance, NSString *address) {
+    NSURL *url = [NSURL URLWithString:[CrystallShortcuts playLinkFor:instance world:nil server:address]];
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (url) [CrystallShortcuts handleURL:url];
+    });
 }
 
 void CrystallIntentPlay(NSString *instance, NSString *world) {

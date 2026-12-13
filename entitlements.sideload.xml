@@ -17,6 +17,12 @@
     <key>com.apple.private.memorystatus</key>
     <true/>
 
+    <!-- Shared with the Home Screen widget (PlugIns/CrystallWidgets.appex): widgets.json -->
+    <key>com.apple.security.application-groups</key>
+    <array>
+        <string>group.com.crystall.ios</string>
+    </array>
+
     <!-- Custom entitlement to indicate this was installed with TrollStore, still sandboxed -->
     <key>jb.pmap_cs.custom_trust</key>
     <string>PMAP_CS_APP_STORE</string>

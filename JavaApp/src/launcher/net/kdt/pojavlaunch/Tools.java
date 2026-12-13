@@ -147,7 +147,50 @@ public final class Tools {
             withWorld[argsFromJson.length + 1] = quickPlay;
             return withWorld;
         }
+        // ...or for a server (a widget or the Shortcuts app's "Join Server")
+        String server = System.getenv("CRYSTALL_QUICKPLAY_SERVER");
+        if (server != null && !server.trim().isEmpty()) {
+            return withServer(argsFromJson, versionInfo, server.trim());
+        }
         return argsFromJson;
+    }
+
+    // Minecraft 1.20 and newer join with --quickPlayMultiplayer host:port; older ones (back to 1.6)
+    // with --server host --port port
+    private static String[] withServer(String[] args, JMinecraftVersionList.Version versionInfo, String server) {
+        boolean quickPlay = false;
+        if (versionInfo.arguments != null && versionInfo.arguments.game != null) {
+            for (Object arg : versionInfo.arguments.game) {
+                if (String.valueOf(arg).contains("quickPlayMultiplayer")) {
+                    quickPlay = true;
+                    break;
+                }
+            }
+        }
+        List<String> out = new ArrayList<String>(Arrays.asList(args));
+        if (quickPlay) {
+            out.add("--quickPlayMultiplayer");
+            out.add(server);
+        } else {
+            String host = server, port = "25565";
+            int colon = server.lastIndexOf(':');
+            if (server.startsWith("[")) {
+                // [IPv6]:port
+                int end = server.indexOf(']');
+                if (end > 0) {
+                    host = server.substring(1, end);
+                    if (colon > end) port = server.substring(colon + 1);
+                }
+            } else if (colon > 0 && server.indexOf(':') == colon) {
+                host = server.substring(0, colon);
+                port = server.substring(colon + 1);
+            }
+            out.add("--server");
+            out.add(host);
+            out.add("--port");
+            out.add(port);
+        }
+        return out.toArray(new String[0]);
     }
 
     public static String fromStringArray(String[] strArr) {

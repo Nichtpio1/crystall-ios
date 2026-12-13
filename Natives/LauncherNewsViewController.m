@@ -8,6 +8,7 @@
 #import "CrystallQuickInstall.h"
 #import "CrystallFocusStyle.h"
 #import "CrystallBackdrop.h"
+#import "CrystallRemux.h"
 #import "CrystallShortcuts.h"
 #import "authenticator/BaseAuthenticator.h"
 #import "config.h"
@@ -55,6 +56,8 @@ enum {
 @property(nonatomic) UIAlertController *backgroundBusy;
 @property(nonatomic) NSProgress *backgroundProgress;
 @property(nonatomic) NSTimer *backgroundTimer;
+// Said in the "can't be used" alert, when there is more to say than that
+@property(nonatomic, copy) NSString *backgroundFailureMessage;
 @end
 
 @implementation LauncherNewsViewController
@@ -715,7 +718,12 @@ static NSString *const CrystallBackgroundKey = @"crystall.homeBackground";
 
 // From any thread, when the picked file is in (or could not be had)
 - (void)finishBackgroundWork:(BOOL)ok {
+    [self finishBackgroundWork:ok message:nil];
+}
+
+- (void)finishBackgroundWork:(BOOL)ok message:(NSString *)message {
     dispatch_async(dispatch_get_main_queue(), ^{
+        if (!ok) self.backgroundFailureMessage = message;
         self.backgroundWorking = NO;
         self.backgroundProgress = nil;
         self.backgroundFailed = !ok;
@@ -731,8 +739,10 @@ static NSString *const CrystallBackgroundKey = @"crystall.homeBackground";
 
 - (void)showBackgroundFailed {
     dispatch_async(dispatch_get_main_queue(), ^{
+        NSString *message = self.backgroundFailureMessage;
+        self.backgroundFailureMessage = nil;
         UIAlertController *alert = [UIAlertController alertControllerWithTitle:localize(@"crystall.background.failed", nil)
-            message:nil preferredStyle:UIAlertControllerStyleAlert];
+            message:message preferredStyle:UIAlertControllerStyleAlert];
         [alert addAction:[UIAlertAction actionWithTitle:localize(@"OK", nil) style:UIAlertActionStyleCancel handler:nil]];
         [self presentViewController:alert animated:YES completion:nil];
     });
@@ -753,8 +763,14 @@ static NSString *const CrystallBackgroundKey = @"crystall.homeBackground";
         [weakSelf presentViewController:picker animated:YES completion:nil];
     }]];
     [sheet addAction:[UIAlertAction actionWithTitle:localize(@"crystall.background.files", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        // MKV and WebM too, which are turned into MP4 (iOS doesn't know them as videos everywhere)
+        NSMutableArray<UTType *> *types = [NSMutableArray arrayWithObjects:UTTypeImage, UTTypeMovie, nil];
+        for (NSString *extension in @[@"mkv", @"webm"]) {
+            UTType *type = [UTType typeWithFilenameExtension:extension];
+            if (type && ![types containsObject:type]) [types addObject:type];
+        }
         UIDocumentPickerViewController *picker = [[UIDocumentPickerViewController alloc]
-            initForOpeningContentTypes:@[UTTypeImage, UTTypeMovie] asCopy:YES];
+            initForOpeningContentTypes:types asCopy:YES];
         picker.delegate = weakSelf;
         [weakSelf presentViewController:picker animated:YES completion:nil];
     }]];
@@ -843,10 +859,83 @@ static NSString *const CrystallBackgroundKey = @"crystall.homeBackground";
 - (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
     NSURL *url = urls.firstObject;
     if (!url) return;
+    if ([CrystallRemux needsRemux:url.pathExtension]) {
+        [self convertBackgroundVideo:url];
+        return;
+    }
     UTType *type = [UTType typeWithFilenameExtension:url.pathExtension];
     NSString *kind = [type conformsToType:UTTypeMovie] ? @"video" : @"image";
     // The picker already copied it for us (asCopy): moving that copy is instant, even for gigabytes
     if (![self useBackgroundFile:url kind:kind move:YES]) [self showBackgroundFailed];
+}
+
+// MKV and WebM: iOS can't play them, so the picture and sound are copied into an MP4 (not
+// re-encoded, so it takes about as long as copying the file), and the picked copy goes away
+- (void)convertBackgroundVideo:(NSURL *)source {
+    self.backgroundWorking = YES;
+    self.backgroundFailed = NO;
+    NSProgress *progress = [NSProgress progressWithTotalUnitCount:1000];
+    self.backgroundProgress = progress;
+    [self showBackgroundBusyWhenFree:12];
+    NSString *folder = self.backgroundFolder;
+    NSString *name = [NSString stringWithFormat:@"background-%.0f.mp4", NSDate.date.timeIntervalSince1970];
+    NSString *target = [folder stringByAppendingPathComponent:name];
+    // A little extra time if Crystall is left while it works
+    __block UIBackgroundTaskIdentifier task = [UIApplication.sharedApplication beginBackgroundTaskWithExpirationHandler:^{
+        [UIApplication.sharedApplication endBackgroundTask:task];
+        task = UIBackgroundTaskInvalid;
+    }];
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        [NSFileManager.defaultManager createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
+        NSError *error;
+        BOOL ok = [CrystallRemux remux:source.path to:target progress:^(double fraction) {
+            progress.completedUnitCount = (int64_t)(fraction * 1000);
+        } error:&error];
+        [NSFileManager.defaultManager removeItemAtURL:source error:nil];
+        NSString *message = nil;
+        if (ok) {
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [self saveBackground:@{@"kind": @"video", @"file": name}];
+            });
+        } else {
+            [NSFileManager.defaultManager removeItemAtPath:target error:nil];
+            message = [self messageForRemuxError:error];
+        }
+        [self finishBackgroundWork:ok message:message];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (task != UIBackgroundTaskInvalid) [UIApplication.sharedApplication endBackgroundTask:task];
+            task = UIBackgroundTaskInvalid;
+        });
+    });
+}
+
+- (NSString *)messageForRemuxError:(NSError *)error {
+    switch ([error.domain isEqualToString:CrystallRemuxErrorDomain] ? error.code : CrystallRemuxErrorFailed) {
+        case CrystallRemuxErrorUnavailable:
+            return localize(@"crystall.background.failed.unavailable", nil);
+        case CrystallRemuxErrorUnreadable:
+            return localize(@"crystall.background.failed.unreadable", nil);
+        case CrystallRemuxErrorNoVideo:
+            return localize(@"crystall.background.failed.novideo", nil);
+        case CrystallRemuxErrorUnsupportedVideo:
+            return [NSString stringWithFormat:localize(@"crystall.background.failed.codec", nil), error.userInfo[@"codec"] ?: @"?"];
+        case CrystallRemuxErrorNoSpace:
+            return localize(@"crystall.background.failed.space", nil);
+        default:
+            return error.localizedFailureReason;
+    }
+}
+
+// The document picker may still be on its way out when it reports
+- (void)showBackgroundBusyWhenFree:(int)tries {
+    if (!self.backgroundWorking && !self.backgroundFailed) return;
+    if (self.presentedViewController && !self.backgroundBusy && tries > 0) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.4 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+            [self showBackgroundBusyWhenFree:tries - 1];
+        });
+        return;
+    }
+    [self showBackgroundBusy];
 }
 
 #pragma mark - Alerts

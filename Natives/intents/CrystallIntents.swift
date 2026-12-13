@@ -1,11 +1,12 @@
-// Crystall's actions in the Shortcuts app (App Intents): "Play Instance" and "Open World",
-// with the instances and worlds offered as a list, like an App Store app's own actions.
+// Crystall's actions in the Shortcuts app (App Intents): "Play Instance", "Open World" and
+// "Join Server", with the instances, worlds and servers offered as a list, like an App Store app's.
 // Built by scripts/app_intents.sh outside of CMake and linked into the Crystall binary;
 // the Shortcuts app finds them through Crystall.app/Metadata.appintents.
 // Only for Crystall installed as an app: inside LiveContainer, iOS only sees LiveContainer.
 
 import AppIntents
 import Foundation
+import WidgetKit
 
 private let worldSeparator: Character = "\u{1E}"
 
@@ -70,6 +71,41 @@ struct CrystallWorldQuery: EntityQuery {
     }
 }
 
+// A server from an instance's multiplayer list: the id is "<instance><sep><address><sep><name>"
+@available(iOS 16.0, *)
+struct CrystallServer: AppEntity {
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Server"
+    static var defaultQuery = CrystallServerQuery()
+
+    var id: String
+
+    private var parts: [String] {
+        id.split(separator: worldSeparator, maxSplits: 2, omittingEmptySubsequences: false).map { String($0) }
+    }
+
+    var instance: String { parts.first ?? "" }
+    var address: String { parts.count > 1 ? parts[1] : "" }
+    var name: String { parts.count > 2 && !parts[2].isEmpty ? parts[2] : address }
+
+    var displayRepresentation: DisplayRepresentation {
+        DisplayRepresentation(title: "\(name)", subtitle: "\(address) · \(instance)")
+    }
+}
+
+@available(iOS 16.0, *)
+struct CrystallServerQuery: EntityQuery {
+    func entities(for identifiers: [String]) async throws -> [CrystallServer] {
+        identifiers.map { CrystallServer(id: $0) }
+    }
+
+    func suggestedEntities() async throws -> [CrystallServer] {
+        let servers = await MainActor.run { CrystallIntentServers() }
+        return servers.compactMap { item in
+            item.count == 3 ? CrystallServer(id: item.joined(separator: String(worldSeparator))) : nil
+        }
+    }
+}
+
 @available(iOS 16.0, *)
 struct PlayInstanceIntent: AppIntent {
     static var title: LocalizedStringResource = "Play Instance"
@@ -108,6 +144,35 @@ struct OpenWorldIntent: AppIntent {
     }
 }
 
+@available(iOS 16.0, *)
+struct JoinServerIntent: AppIntent {
+    static var title: LocalizedStringResource = "Join Server"
+    static var openAppWhenRun: Bool = true
+
+    @Parameter(title: "Server")
+    var server: CrystallServer
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Join \(\.$server)")
+    }
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        CrystallIntentJoin(server.instance, server.address)
+        return .result()
+    }
+}
+
+// Lets the launcher (Objective-C) refresh the Home Screen widgets after it shared new data
+@objc(CrystallWidgetReloader)
+final class CrystallWidgetReloader: NSObject {
+    @objc static func reload() {
+        if #available(iOS 14.0, *) {
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
+}
+
 // Ready-made tiles in the Shortcuts app's Crystall section (and Siri / Spotlight)
 @available(iOS 17.0, *)
 struct CrystallAppShortcuts: AppShortcutsProvider {
@@ -123,6 +188,12 @@ struct CrystallAppShortcuts: AppShortcutsProvider {
             phrases: ["Open a world in \(.applicationName)"],
             shortTitle: "Open World",
             systemImageName: "globe.europe.africa.fill"
+        )
+        AppShortcut(
+            intent: JoinServerIntent(),
+            phrases: ["Join a server in \(.applicationName)"],
+            shortTitle: "Join Server",
+            systemImageName: "server.rack"
         )
     }
 }

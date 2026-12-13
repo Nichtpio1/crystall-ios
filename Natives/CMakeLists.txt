@@ -160,6 +160,7 @@ add_executable(Crystall
   CrystallFocusStyle.m
   CrystallJavaDownloader.m
   CrystallBackdrop.m
+  CrystallRemux.m
   CrystallShortcuts.m
   CrystallLoadingView.m
   CustomControlsViewController.m
@@ -250,6 +251,20 @@ if(EXISTS "${CRYSTALL_INTENTS_OBJ}" AND EXISTS "${CRYSTALL_INTENTS_FLAGS_FILE}" 
     "-weak_framework AppIntents"
     ${CRYSTALL_INTENTS_FLAGS}
   )
+endif()
+
+# FFmpeg (scripts/build_ffmpeg_ios.sh) for turning MKV/WebM backgrounds into MP4 (CrystallRemux.m):
+# only when scripts/ffmpeg_check.sh could build CrystallRemux.m with it
+set(CRYSTALL_FFMPEG_OK "${CMAKE_CURRENT_LIST_DIR}/build/ffmpeg-ok.txt")
+if(EXISTS "${CRYSTALL_FFMPEG_OK}")
+  file(STRINGS "${CRYSTALL_FFMPEG_OK}" CRYSTALL_FFMPEG_DIR LIMIT_COUNT 1)
+  target_include_directories(Crystall PRIVATE "${CRYSTALL_FFMPEG_DIR}/include")
+  target_compile_definitions(Crystall PRIVATE CRYSTALL_FFMPEG=1)
+  target_link_libraries(Crystall PUBLIC
+    "${CRYSTALL_FFMPEG_DIR}/lib/libavformat.a"
+    "${CRYSTALL_FFMPEG_DIR}/lib/libavcodec.a"
+    "${CRYSTALL_FFMPEG_DIR}/lib/libavutil.a"
+    "-lz")
 endif()
 
 set_target_properties(Crystall PROPERTIES

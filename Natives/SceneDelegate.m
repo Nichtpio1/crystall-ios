@@ -30,6 +30,10 @@ extern UIWindow *mainWindow;
         [CrystallShortcuts handleURL:context.URL];
     }
     [CrystallShortcuts handleLaunchURLFromContainer];
+    // Once the launcher has settled, the widgets learn about the instances
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        [CrystallShortcuts exportForWidgets];
+    });
 }
 
 - (void)scene:(UIScene *)scene openURLContexts:(NSSet<UIOpenURLContext *> *)URLContexts {
@@ -70,6 +74,7 @@ extern UIWindow *mainWindow;
     // Use this method to save data, release shared resources, and store enough scene-specific state information
     // to restore the scene back to its current state.
     CallbackBridge_pauseGameIfNeed();
+    [CrystallShortcuts exportForWidgets];
 }
 
 @end
