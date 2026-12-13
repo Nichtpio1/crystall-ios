@@ -380,7 +380,13 @@
 "crystall.ram.signin" = "Mit Apple-ID anmelden";
 "crystall.ram.import" = "SideStore-Konto importieren (.sideconf)";
 "crystall.ram.server" = "Anisette-Server";
-"crystall.ram.server.message" = "Apple braucht Anisette-Daten, um die Anmeldung anzunehmen. Die Server aus SideStore funktionieren hier auch.";
+"crystall.ram.server.message" = "Apple braucht Anisette-Daten, um die Anmeldung anzunehmen. Antwortet der gewählte Server nicht, probiert Crystall von selbst die anderen aus SideStores Liste.";
+"crystall.ram.server.auto" = "Automatisch (alle probieren)";
+"crystall.ram.server.custom" = "Eigenen Server eingeben…";
+"crystall.ram.server.custom.message" = "Die Adresse eines Anisette-Servers, zum Beispiel https://ani.example.com (dieselbe Art, die SideStore nutzt).";
+"crystall.ram.server.invalid" = "Das ist keine Webadresse. Beispiel: https://ani.example.com";
+"crystall.ram.status.server" = "Anisette-Server: %@";
+"crystall.ram.stage.server" = "Anisette-Daten von %@ werden geholt…";
 "crystall.ram.forget" = "Gespeichertes Konto vergessen";
 "crystall.ram.forgotten" = "Crystall hat die gespeicherte Apple-ID und ihre Anisette-Identität vergessen.";
 "crystall.ram.unavailable" = "Dieser Crystall-Build hat keine eingebaute RAM-Anmeldung. GetMoreRam macht dasselbe.";

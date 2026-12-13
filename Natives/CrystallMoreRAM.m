@@ -22,8 +22,10 @@
                               done:(void (^)(BOOL ok, NSString *text))done;
 @end
 
+// The anisette server the user chose (missing: automatic) and SideStore's server list, kept for next time
 static NSString *const CMRServerKey = @"CrystallAnisetteServer";
-static NSString *const CMRDefaultServer = @"https://new.ani.sidestore.io";
+static NSString *const CMRListKey = @"CrystallAnisetteServerList";
+static NSString *const CMRListURL = @"https://servers.sidestore.io/servers.json";
 
 @interface CMRPickerDelegate : NSObject <UIDocumentPickerDelegate>
 @property(nonatomic, weak) UIViewController *screen;
@@ -66,9 +68,82 @@ static NSString *loadError;
     return getEntitlementValue(@"com.apple.developer.kernel.increased-memory-limit");
 }
 
-+ (NSString *)server {
+#pragma mark Anisette servers
+
+// SideStore's own servers, used until the list from servers.sidestore.io has been loaded once
++ (NSArray<NSDictionary *> *)builtInServers {
+    return @[
+        @{@"name": @"SideStore", @"address": @"https://ani.sidestore.io"},
+        @{@"name": @"SideStore (New)", @"address": @"https://new.ani.sidestore.io"},
+        @{@"name": @"SideStore (.app)", @"address": @"https://ani.sidestore.app"},
+        @{@"name": @"SideStore (.zip)", @"address": @"https://ani.sidestore.zip"},
+        @{@"name": @"SideStore (.xyz)", @"address": @"https://ani.846969.xyz"},
+        @{@"name": @"jkcoxson", @"address": @"https://mac-ani.jkcoxson.com"}
+    ];
+}
+
++ (NSArray<NSDictionary *> *)knownServers {
+    NSArray *saved = [NSUserDefaults.standardUserDefaults arrayForKey:CMRListKey];
+    return saved.count ? saved : self.builtInServers;
+}
+
+// Loads SideStore's current server list in the background, for the next time the list is shown
++ (void)refreshServerList {
+    NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:CMRListURL]];
+    request.timeoutInterval = 10;
+    [[NSURLSession.sharedSession dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        NSDictionary *json = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
+        NSArray *servers = [json isKindOfClass:NSDictionary.class] ? json[@"servers"] : nil;
+        if (![servers isKindOfClass:NSArray.class]) return;
+        NSMutableArray *list = [NSMutableArray new];
+        for (NSDictionary *server in servers) {
+            if (![server isKindOfClass:NSDictionary.class]) continue;
+            NSString *address = server[@"address"], *name = server[@"name"];
+            if (![address isKindOfClass:NSString.class] || ![address hasPrefix:@"http"]) continue;
+            [list addObject:@{@"name": [name isKindOfClass:NSString.class] && name.length ? name : address, @"address": address}];
+        }
+        if (list.count) {
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [NSUserDefaults.standardUserDefaults setObject:list forKey:CMRListKey];
+            });
+        }
+    }] resume];
+}
+
+// nil: automatic
++ (NSString *)chosenServer {
     NSString *server = [NSUserDefaults.standardUserDefaults stringForKey:CMRServerKey];
-    return server.length ? server : CMRDefaultServer;
+    return server.length ? server : nil;
+}
+
++ (NSString *)chosenServerName {
+    NSString *chosen = self.chosenServer;
+    if (!chosen) return localize(@"crystall.ram.server.auto", nil);
+    for (NSDictionary *server in self.knownServers) {
+        if ([server[@"address"] isEqualToString:chosen]) return server[@"name"];
+    }
+    return chosen;
+}
+
+// What the sign-in tries, one address per line: the chosen server first, then the others
++ (NSString *)serverList {
+    NSMutableOrderedSet *list = [NSMutableOrderedSet new];
+    if (self.chosenServer) [list addObject:self.chosenServer];
+    for (NSDictionary *server in self.knownServers) [list addObject:server[@"address"]];
+    for (NSDictionary *server in self.builtInServers) [list addObject:server[@"address"]];
+    return [list.array componentsJoinedByString:@"\n"];
+}
+
+// "ani.example.com" -> "https://ani.example.com"; nil if it is no web address
++ (NSString *)normalizedServer:(NSString *)text {
+    text = [text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    if (!text.length) return nil;
+    if (![text containsString:@"://"]) text = [@"https://" stringByAppendingString:text];
+    while ([text hasSuffix:@"/"]) text = [text substringToIndex:text.length - 1];
+    NSURL *url = [NSURL URLWithString:text];
+    NSString *scheme = url.scheme.lowercaseString;
+    if (!url.host.length || !([scheme isEqualToString:@"https"] || [scheme isEqualToString:@"http"])) return nil;
+    return text;
 }
 
 #pragma mark Alerts
@@ -115,6 +190,8 @@ static NSString *loadError;
         [status appendFormat:@"\n\n%@", [NSString stringWithFormat:localize(@"crystall.ram.status.free", nil),
             (int)(os_proc_available_memory() / 1048576)]];
     }
+    [self refreshServerList];
+    [status appendFormat:@"\n\n%@", [NSString stringWithFormat:localize(@"crystall.ram.status.server", nil), self.chosenServerName]];
     NSString *email = [self.bridge savedEmail];
     if (email.length) {
         [status appendFormat:@"\n\n%@", [NSString stringWithFormat:localize(@"crystall.ram.status.account", nil), email]];
@@ -128,7 +205,7 @@ static NSString *loadError;
         [self importFrom:screen];
     }]];
     [menu addAction:[UIAlertAction actionWithTitle:localize(@"crystall.ram.server", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
-        [self editServerFrom:screen];
+        [self pickServerFrom:screen];
     }]];
     if ([self.bridge hasSavedAccount]) {
         [menu addAction:[UIAlertAction actionWithTitle:localize(@"crystall.ram.forget", nil) style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
@@ -140,24 +217,59 @@ static NSString *loadError;
     [self present:menu on:screen];
 }
 
-+ (void)editServerFrom:(UIViewController *)screen {
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:localize(@"crystall.ram.server", nil)
-        message:localize(@"crystall.ram.server.message", nil) preferredStyle:UIAlertControllerStyleAlert];
++ (void)pickServerFrom:(UIViewController *)screen {
+    NSString *chosen = self.chosenServer;
+    NSString *message = [NSString stringWithFormat:@"%@\n\n%@", localize(@"crystall.ram.server.message", nil),
+        [NSString stringWithFormat:localize(@"crystall.ram.status.server", nil), self.chosenServerName]];
+    UIAlertController *menu = [UIAlertController alertControllerWithTitle:localize(@"crystall.ram.server", nil)
+        message:message preferredStyle:UIAlertControllerStyleAlert];
+    NSString *(^mark)(NSString *, BOOL) = ^NSString *(NSString *title, BOOL on) {
+        return on ? [@"✓ " stringByAppendingString:title] : title;
+    };
+    [menu addAction:[UIAlertAction actionWithTitle:mark(localize(@"crystall.ram.server.auto", nil), chosen == nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [NSUserDefaults.standardUserDefaults removeObjectForKey:CMRServerKey];
+    }]];
+    BOOL listed = NO;
+    for (NSDictionary *server in self.knownServers) {
+        NSString *address = server[@"address"];
+        BOOL on = [address isEqualToString:chosen];
+        listed |= on;
+        [menu addAction:[UIAlertAction actionWithTitle:mark(server[@"name"], on) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            [NSUserDefaults.standardUserDefaults setObject:address forKey:CMRServerKey];
+        }]];
+    }
+    if (chosen && !listed) {
+        [menu addAction:[UIAlertAction actionWithTitle:mark(chosen, YES) style:UIAlertActionStyleDefault handler:nil]];
+    }
+    [menu addAction:[UIAlertAction actionWithTitle:localize(@"crystall.ram.server.custom", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [self typeServerFrom:screen text:listed ? nil : chosen];
+    }]];
+    [menu addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil]];
+    [self present:menu on:screen];
+}
+
++ (void)typeServerFrom:(UIViewController *)screen text:(NSString *)text {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:localize(@"crystall.ram.server.custom", nil)
+        message:localize(@"crystall.ram.server.custom.message", nil) preferredStyle:UIAlertControllerStyleAlert];
     [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
-        field.text = self.server;
-        field.placeholder = CMRDefaultServer;
+        field.text = text;
+        field.placeholder = @"https://ani.example.com";
         field.keyboardType = UIKeyboardTypeURL;
         field.autocapitalizationType = UITextAutocapitalizationTypeNone;
         field.autocorrectionType = UITextAutocorrectionTypeNo;
     }];
+    __weak UIAlertController *weakAlert = alert;
     [alert addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil]];
     [alert addAction:[UIAlertAction actionWithTitle:localize(@"OK", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
-        NSString *text = [alert.textFields.firstObject.text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
-        if (text.length && ![text isEqualToString:CMRDefaultServer]) {
-            [NSUserDefaults.standardUserDefaults setObject:text forKey:CMRServerKey];
-        } else {
-            [NSUserDefaults.standardUserDefaults removeObjectForKey:CMRServerKey];
+        NSString *typed = weakAlert.textFields.firstObject.text;
+        NSString *server = [self normalizedServer:typed];
+        if (!server) {
+            [self show:localize(@"crystall.ram.server.custom", nil) message:localize(@"crystall.ram.server.invalid", nil) on:screen];
+            return;
         }
+        [NSUserDefaults.standardUserDefaults setObject:server forKey:CMRServerKey];
+        [self show:localize(@"crystall.ram.server", nil)
+           message:[NSString stringWithFormat:localize(@"crystall.ram.status.server", nil), server] on:screen];
     }]];
     [self present:alert on:screen];
 }
@@ -211,9 +323,13 @@ static NSString *loadError;
     };
 
     NSString *bundleID = NSBundle.mainBundle.bundleIdentifier ?: @"";
-    [self.bridge enableMoreMemoryForAppleID:appleID password:password anisetteServer:self.server bundleID:bundleID
+    [self.bridge enableMoreMemoryForAppleID:appleID password:password anisetteServer:self.serverList bundleID:bundleID
         log:^(NSString *stage) {
-            progress.message = localize([@"crystall.ram.stage." stringByAppendingString:stage], nil);
+            if ([stage hasPrefix:@"server|"]) {
+                progress.message = [NSString stringWithFormat:localize(@"crystall.ram.stage.server", nil), [stage substringFromIndex:7]];
+            } else {
+                progress.message = localize([@"crystall.ram.stage." stringByAppendingString:stage], nil);
+            }
         }
         askCode:^(NSString *prompt, void (^reply)(NSString *code)) {
             NSRange bar = [prompt rangeOfString:@"|"];

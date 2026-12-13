@@ -193,6 +193,28 @@ private final class Callbacks: @unchecked Sendable {
     }
 }
 
+// Gives up waiting after `seconds` (a dead anisette server can keep a connection open for long)
+private func withTimeout<T>(_ seconds: Double, _ operation: @escaping () async throws -> T) async throws -> T {
+    try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<T, Error>) in
+        let once = Once()
+        let work = Task {
+            do {
+                let value = try await operation()
+                if once.take() { continuation.resume(returning: value) }
+            } catch {
+                if once.take() { continuation.resume(throwing: error) }
+            }
+        }
+        Task {
+            try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+            if once.take() {
+                work.cancel()
+                continuation.resume(throwing: Failure(text: "no answer in \(Int(seconds)) seconds"))
+            }
+        }
+    }
+}
+
 private final class Once: @unchecked Sendable {
     private var used = false
     private let lock = NSLock()
@@ -340,21 +362,45 @@ public final class CrystallAccountBridge: NSObject {
 
     fileprivate static func run(appleID: String, password: String, server serverText: String, bundleID: String,
                     callbacks: Callbacks) async throws -> String {
-        let trimmedServer = serverText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let server = URL(string: trimmedServer), let scheme = server.scheme?.lowercased(),
-              scheme == "https" || scheme == "http", server.host != nil else {
-            throw Failure(text: "Anisette server address is not valid: \(trimmedServer)")
+        // One address per line: the chosen server first, then the others to fall back to
+        let servers: [URL] = serverText.split(whereSeparator: { $0.isNewline }).compactMap { line in
+            let text = line.trimmingCharacters(in: .whitespaces)
+            guard let url = URL(string: text), let scheme = url.scheme?.lowercased(),
+                  scheme == "https" || scheme == "http", url.host != nil else { return nil }
+            return url
+        }
+        guard !servers.isEmpty else {
+            throw Failure(text: "Anisette server address is not valid: \(serverText)")
         }
 
         callbacks.stage("anisette")
-        let client = await clientInfo(server: server)
-        DeveloperPortal.shared.customHeaders.grandSlam.userAgent = client.userAgent
-        DeveloperPortal.shared.customHeaders.appleAuth.userAgent = client.userAgent
-        let headers = AnisetteRequestHeaders().with {
-            $0.clientInfo = client.clientInfo
-            $0.userAgent = client.userAgent
+        var found: (server: URL, headers: AnisetteRequestHeaders, data: AnisetteData)?
+        var failures: [String] = []
+        for server in servers {
+            let name = server.host ?? server.absoluteString
+            callbacks.stage("server|\(name)")
+            let client = await clientInfo(server: server)
+            let headers = AnisetteRequestHeaders().with {
+                $0.clientInfo = client.clientInfo
+                $0.userAgent = client.userAgent
+            }
+            do {
+                let data = try await withTimeout(40) {
+                    try await CrystallAccountBridge.anisette(server: server, headers: headers)
+                }
+                DeveloperPortal.shared.customHeaders.grandSlam.userAgent = client.userAgent
+                DeveloperPortal.shared.customHeaders.appleAuth.userAgent = client.userAgent
+                found = (server, headers, data)
+                break
+            } catch {
+                NSLog("[CrystallAccount] anisette server %@ failed: %@", name, "\(error)")
+                failures.append("\(name): \(describe(error))")
+            }
         }
-        let anisetteData = try await anisette(server: server, headers: headers)
+        guard let working = found else {
+            throw Failure(text: "No anisette server worked.\n\n" + failures.suffix(5).joined(separator: "\n"))
+        }
+        let anisetteData = working.data
 
         callbacks.stage("signin")
         let auth = try await DeveloperPortal.shared.authenticate(
@@ -416,7 +462,9 @@ public final class CrystallAccountBridge: NSObject {
         }
 
         callbacks.stage("enable")
-        let fresh = (try? await anisette(server: server, headers: headers)) ?? auth.session.anisetteData
+        let fresh = (try? await withTimeout(40) {
+            try await CrystallAccountBridge.anisette(server: working.server, headers: working.headers)
+        }) ?? auth.session.anisetteData
         try await turnOnIncreasedMemoryLimit(appID: appID, team: team, session: auth.session, anisette: fresh)
         return appID.bundleIdentifier
     }
