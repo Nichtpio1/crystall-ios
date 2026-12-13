@@ -471,13 +471,19 @@
             // Debug settings - only recommended for developer use
             @{@"icon": @"ladybug"},
             // Built-in JIT: Crystall's own helper instead of StikDebug (CrystallBuiltInJIT.m)
-            @{@"key": @"builtin_jit",
+            // How Play gets JIT: Crystall's own helper, or StikDebug (also what LiveContainer needs)
+            @{@"key": @"jit_method",
                 @"hasDetail": @YES,
                 @"icon": @"bolt.fill",
-                @"type": self.typeSwitch,
+                @"type": self.typePickField,
                 @"enableCondition": ^BOOL(){
                     return CrystallBuiltInJIT.helperInstalled && whenNotInGame();
                 },
+                @"pickKeys": @[@"builtin", @"stikdebug"],
+                @"pickList": @[
+                    localize(@"preference.title.jit_method-builtin", nil),
+                    localize(@"preference.title.jit_method-stikdebug", nil)
+                ]
             },
             @{@"key": @"builtin_jit_pair",
                 @"hasDetail": @YES,

@@ -96,7 +96,8 @@ typedef NSData *(*CBJPairingRun)(NSString *name, void (^ready)(void), void (^pin
 }
 
 + (BOOL)shouldUse {
-    return getPrefBool(@"debug.builtin_jit") && self.helperInstalled && self.hasPairingFile;
+    // "stikdebug": the user wants StikDebug (for example for Crystall inside LiveContainer)
+    return ![getPrefObject(@"debug.jit_method") isEqual:@"stikdebug"] && self.helperInstalled && self.hasPairingFile;
 }
 
 #pragma mark Talking to the helper

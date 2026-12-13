@@ -10,7 +10,8 @@
 // On-device pairing is in this build and can run here (iOS 27+)
 + (BOOL)pairingAvailable;
 + (BOOL)hasPairingFile;
-// Built-in JIT is switched on, installed and has a pairing file: Play uses it instead of StikDebug
+// JIT method is Built-in (Settings > Debug), it is installed and has a pairing file: Play uses it
+// instead of StikDebug
 + (BOOL)shouldUse;
 
 // Asks the helper to enable JIT for Crystall. failed(reason) runs on the main queue if it could not

@@ -358,8 +358,10 @@
 "preference.title.env_variables" = "Umgebungsvariablen";
 "preference.detail.env_variables" = "Eigene Umgebungsvariablen beim Start von Minecraft setzen. Vorsicht: Falsche Werte können das Spiel abstürzen lassen.";
 "preference.placeholder.env_variables" = "Variablen angeben...";
-"preference.title.builtin_jit" = "Eingebautes JIT";
-"preference.detail.builtin_jit" = "Crystall schaltet JIT selbst ein, ohne StikDebug: braucht ein verbundenes LocalDevVPN und eine Pairing-Datei (unten koppeln oder importieren). Klappt es nicht, fragt Crystall wie bisher StikDebug.";
+"preference.title.jit_method" = "JIT-Methode";
+"preference.detail.jit_method" = "Eingebaut: Crystall schaltet JIT selbst ein, ohne StikDebug; braucht ein verbundenes LocalDevVPN und eine Pairing-Datei (unten koppeln oder importieren), und klappt es nicht, fragt Crystall StikDebug. StikDebug: immer StikDebug fragen, wie bisher. In LiveContainer nutzt Crystall immer StikDebug.";
+"preference.title.jit_method-builtin" = "Eingebaut";
+"preference.title.jit_method-stikdebug" = "StikDebug";
 "preference.title.builtin_jit_pair" = "Dieses Gerät koppeln";
 "preference.detail.builtin_jit_pair" = "Ab iOS 27: erstellt die Pairing-Datei auf diesem Gerät, ohne Computer. Crystall zeigt einen Code; unter Einstellungen > Datenschutz & Sicherheit > Entwicklermodus mit Crystall koppeln und ihn eingeben.";
 "preference.title.builtin_jit_import" = "Pairing-Datei importieren";
