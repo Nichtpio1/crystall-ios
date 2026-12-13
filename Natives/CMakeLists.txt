@@ -236,8 +236,11 @@ target_link_libraries(Crystall
 # Shortcuts app actions (intents/CrystallIntents.swift), compiled and test-linked beforehand by
 # scripts/app_intents.sh. Without them (no Swift here, or it failed) Crystall builds as before.
 set(CRYSTALL_INTENTS_OBJ "${CMAKE_CURRENT_LIST_DIR}/build/CrystallIntents.o")
-if(EXISTS "${CRYSTALL_INTENTS_OBJ}" AND SWIFT_LIB_DIR)
-  message(STATUS "Linking the Shortcuts actions (Swift libraries in ${SWIFT_LIB_DIR})")
+set(CRYSTALL_INTENTS_FLAGS_FILE "${CMAKE_CURRENT_LIST_DIR}/build/intents-link-flags.txt")
+if(EXISTS "${CRYSTALL_INTENTS_OBJ}" AND EXISTS "${CRYSTALL_INTENTS_FLAGS_FILE}" AND SWIFT_LIB_DIR)
+  # The extra flags the test link took: weak Swift concurrency, the linker's record for the metadata step
+  file(STRINGS "${CRYSTALL_INTENTS_FLAGS_FILE}" CRYSTALL_INTENTS_FLAGS)
+  message(STATUS "Linking the Shortcuts actions (Swift libraries in ${SWIFT_LIB_DIR}, extra: ${CRYSTALL_INTENTS_FLAGS})")
   target_link_libraries(Crystall PUBLIC
     "${CRYSTALL_INTENTS_OBJ}"
     "-L'${SWIFT_LIB_DIR}'"
@@ -245,11 +248,8 @@ if(EXISTS "${CRYSTALL_INTENTS_OBJ}" AND SWIFT_LIB_DIR)
     "-Wl,-rpath,/usr/lib/swift"
     # iOS 16+ only: older systems start without it
     "-weak_framework AppIntents"
+    ${CRYSTALL_INTENTS_FLAGS}
   )
-  # Same for Swift concurrency (iOS 15+), if the test link in app_intents.sh took it
-  if(SWIFT_WEAK_CONCURRENCY)
-    target_link_libraries(Crystall PUBLIC "-Wl,-weak-lswift_Concurrency")
-  endif()
 endif()
 
 set_target_properties(Crystall PROPERTIES

@@ -76,18 +76,30 @@ int main(void) { return 0; }
 EOF
     # On macOS Crystall is linked by Apple's linker (lld is only used for Linux hosts)
     test="$build/intents-linktest"
-    rm -f "$build/swift-weak-concurrency.txt"
+    flagsfile="$build/intents-link-flags.txt"
+    rm -f "$flagsfile" "$build/swift-weak-concurrency.txt"
+    # Extra flags, best first: weak Swift concurrency (iOS 15+), and the linker's record of what
+    # it linked (-dependency_info, as Xcode does), which the metadata step reads to see that
+    # Crystall uses AppIntents.framework
+    variants=("weakconc depinfo" "depinfo" "weakconc" "")
     linked=""
     errors=""
-    for weakconc in 1 0; do
+    for variant in "${variants[@]}"; do
         extra=()
-        [ "$weakconc" = 1 ] && extra=(-Wl,-weak-lswift_Concurrency)
+        flags=()
+        for f in $variant; do
+            case $f in
+            weakconc) extra+=(-Wl,-weak-lswift_Concurrency); flags+=(-Wl,-weak-lswift_Concurrency) ;;
+            depinfo) extra+=(-Wl,-dependency_info,"$build/intents-linktest_dependency_info.dat")
+                     flags+=(-Wl,-dependency_info,"$build/Crystall_dependency_info.dat") ;;
+            esac
+        done
         if out=$(xcrun --sdk iphoneos clang -target "$triple" -isysroot "$sdk" -fobjc-arc -ObjC \
             "$build/intents-linktest.m" "$obj" -o "$test" \
             -L"$libdir" -L"$sdk/usr/lib/swift" -Wl,-rpath,/usr/lib/swift \
             -framework Foundation -weak_framework AppIntents "${extra[@]}" 2>&1); then
             echo "$out"
-            linked=$weakconc
+            linked="[$variant]"
             break
         fi
         echo "$out"
@@ -96,9 +108,12 @@ EOF
     if [ -n "$linked" ]; then
         loads=$(otool -l "$test" | grep -A2 -E "LC_LOAD_(WEAK_)?DYLIB|LC_RPATH" | grep -E "cmd LC|name |path " \
             | paste - - | grep -iE "swift|AppIntents|LC_RPATH" | awk '{print $2, $4}' | tr '\n' ';')
-        note "test link worked (weak concurrency: $linked): $loads"
+        depnote=""
+        [ -s "$build/intents-linktest_dependency_info.dat" ] && depnote=", linker record $(wc -c < "$build/intents-linktest_dependency_info.dat") bytes"
+        note "test link worked $linked$depnote: $loads"
         echo "$libdir" > "$build/swift-lib-dir.txt"
-        [ "$linked" = 1 ] && echo 1 > "$build/swift-weak-concurrency.txt"
+        : > "$flagsfile"
+        for f in "${flags[@]}"; do echo "$f" >> "$flagsfile"; done
     else
         rm -f "$obj"
         warn "the test link failed, no Shortcuts actions in this build:$errors"
@@ -125,6 +140,31 @@ metadata)
 
     toolchain=$(cd "$(dirname "$proc")/../.." && pwd)
     xcodever=$(xcodebuild -version 2>/dev/null | awk '/Build version/ {print $3}')
+
+    # The linker's record of what Crystall was linked with (Xcode passes it as --dependency-file):
+    # without AppIntents.framework in it the processor skips the extraction without a word.
+    # Should the real link not have written one, a minimal record of the same kind stands in.
+    depinfo="$build/Crystall_dependency_info.dat"
+    if [ -s "$depinfo" ] && LC_ALL=C grep -aq "AppIntents.framework" "$depinfo"; then
+        echo "App Intents: linker record $(wc -c < "$depinfo") bytes, lists AppIntents.framework"
+    else
+        tbd=$(ls "$sdk"/System/Library/Frameworks/AppIntents.framework/AppIntents* 2>/dev/null | head -1)
+        [ -n "$tbd" ] || tbd="$sdk/System/Library/Frameworks/AppIntents.framework/AppIntents.tbd"
+        depinfo="$build/intents_dependency_info.dat"
+        {
+            printf '\000ld64-1\000'
+            printf '\020%s\000' "$tbd"
+            printf '\020%s\000' "$build/CrystallIntents.o"
+            printf '\100%s\000' "$bin"
+        } > "$depinfo"
+        echo "App Intents: no usable linker record, wrote a minimal one listing $tbd"
+    fi
+    # Puts several lines into one annotation (GitHub reads %0A as a line break)
+    report() {
+        local text
+        text=$(printf '%s' "$2" | tail -c 3500 | sed -e 's/%/%25/g' -e 's/\r//g' | awk '{printf "%s%%0A", $0}')
+        echo "::warning title=App Intents::$1%0A$text"
+    }
     echo "$src/CrystallIntents.swift" > "$build/intents.SwiftFileList"
     : > "$build/intents.DependencyMetadataFileList"
     : > "$build/intents.DependencyStaticMetadataFileList"
@@ -147,7 +187,7 @@ metadata)
         --output "$app"
         --target-triple "$triple"
         --binary-file "$bin"
-        --dependency-file "$build/intents_dependency_info.dat"
+        --dependency-file "$depinfo"
         --stringsdata-file "$build/ExtractedAppShortcutsMetadata.stringsdata"
         --source-file-list "$build/intents.SwiftFileList"
         --metadata-file-list "$build/intents.DependencyMetadataFileList"
@@ -170,24 +210,31 @@ metadata)
     for a in "${known[@]}"; do [ "$a" != "--compile-time-extraction" ] && plain+=("$a"); done
 
     rm -rf "$app/Metadata.appintents"
+    touch "$build/intents-metadata-start"
     result=""
+    outputs=""
     try() {
         local name=$1; shift
         echo "App Intents: running the metadata processor ($name)"
-        if out=$("$proc" "$@" 2>&1); then
-            echo "$out" | tail -40
-            if [ -d "$app/Metadata.appintents" ]; then result=$name; return 0; fi
-            echo "App Intents: no Metadata.appintents after $name"
-        else
-            echo "$out" | tail -60
-            lasterror=$(echo "$out" | grep -iE "error|unknown|missing|required" | head -3)
+        out=$("$proc" "$@" 2>&1)
+        local code=$?
+        echo "$out" | tail -60
+        if [ -d "$app/Metadata.appintents" ]; then result=$name; return 0; fi
+        # Written somewhere else? Then it is moved where iOS looks for it
+        local elsewhere
+        elsewhere=$(find "$build" "$PWD" -maxdepth 5 -type d -name Metadata.appintents -newer "$build/intents-metadata-start" 2>/dev/null | head -1)
+        if [ -n "$elsewhere" ]; then
+            echo "App Intents: found it at $elsewhere"
+            mv "$elsewhere" "$app/Metadata.appintents" && { result="$name, moved from $elsewhere"; return 0; }
         fi
+        outputs="$outputs"$'\n'"--- $name (exit $code):"$'\n'"$(printf '%s' "$out" | tail -n 12)"
         return 1
     }
     try "known options" "${known[@]}" || try "all options" "${all[@]}" || try "without compile-time extraction" "${plain[@]}"
 
     if [ -z "$result" ]; then
-        warn "the metadata step failed, so the Shortcuts app will not list Crystall's actions: ${lasterror:-see the Build step log}"
+        options=$(echo "$help" | grep -oE -- '--[a-z][a-z-]+' | sort -u | tr '\n' ' ')
+        report "the metadata step wrote nothing, so the Shortcuts app will not list Crystall's actions. Linker record: $depinfo. Processor options: $options" "$outputs"
         exit 0
     fi
     files=$(cd "$app/Metadata.appintents" && ls | tr '\n' ' ')
