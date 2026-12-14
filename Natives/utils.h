@@ -66,6 +66,8 @@ void* JIT26PrepareRegion(void *addr, size_t len);
 void JIT26PrepareRegionForPatching(void *addr, size_t len);
 void JIT26SetDetachAfterFirstBr(BOOL value);
 void JIT26SendJITScript(NSString* script);
+// asks the attached JIT script to detach (CMD_DETACH, x16 = 0)
+void JIT26DetachDebugger(void);
 BOOL JIT26IsLikelyDebuggerKeepAttached(void);
 
 // Device JIT flags

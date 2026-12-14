@@ -189,6 +189,13 @@ void setButtonPointerInteraction(UIButton *button) {
     };
 }
 
+// Both JIT scripts' CMD_DETACH: the attached debugger lets go of the app.
+__attribute__((noinline,optnone,naked))
+void JIT26DetachDebugger(void) {
+    asm("mov x16, #0 \n"
+        "brk #0xf00d \n"
+        "ret");
+}
 __attribute__((noinline,optnone,naked))
 void* JIT26CreateRegionLegacy(size_t len) {
     asm("brk #0x69 \n"

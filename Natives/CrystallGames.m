@@ -783,6 +783,22 @@ static UIImage *CGSidebarPicture(UIImage *image, CGFloat side) {
     [presenter presentViewController:alert animated:YES completion:nil];
 }
 
+static BOOL engineScriptAttached;
+
++ (BOOL)engineJITAttached {
+    return engineScriptAttached && JIT26IsLikelyDebuggerKeepAttached();
+}
+
++ (BOOL)releaseEngineJIT {
+    NSLog(@"[Games] Asking the engine's JIT script to detach before Java starts");
+    JIT26DetachDebugger();
+    for (int i = 0; i < 30 && JIT26IsLikelyDebuggerKeepAttached(); i++) usleep(100 * 1000);
+    BOOL gone = !JIT26IsLikelyDebuggerKeepAttached();
+    if (gone) engineScriptAttached = NO;
+    NSLog(@"[Games] Engine JIT script %@", gone ? @"detached" : @"is still attached");
+    return gone;
+}
+
 // JIT for the engine, by itself, as Play does for Java: Crystall's built-in JIT, else StikDebug. Both get the engine's own
 // script (madeira-jit.js): it stays attached and answers the engine's requests, which on devices with TXM is what JIT needs
 // (Java's UniversalJIT26.js speaks another protocol). `then` runs on the main queue once JIT is on; Cancel stops waiting.
@@ -828,6 +844,8 @@ static UIImage *CGSidebarPicture(UIImage *image, CGFloat side) {
         dispatch_async(dispatch_get_main_queue(), ^{
             if (!waiting) return;
             waiting = NO;
+            // With TXM, JIT means the engine's script is the attached debugger from now on
+            if (DeviceHasJITFlags(JIT_FLAG_FORCE_MIRRORED | JIT_FLAG_HAS_TXM) && script) engineScriptAttached = YES;
             [alert dismissViewControllerAnimated:YES completion:then];
         });
     });

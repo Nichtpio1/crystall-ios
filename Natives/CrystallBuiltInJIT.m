@@ -209,6 +209,17 @@ typedef NSData *(*CBJPairingRun)(NSString *name, void (^ready)(void), void (^pin
         settled = YES;
         failed(reason);
     };
+    // Once JIT is on, this request has done its job: the script may end later (Java detaches after its first request
+    // when it can, iOS may stop the helper), and JIT being off then is no reason to open StikDebug.
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+        for (int i = 0; i < 1200 && !settled; i++) {
+            if (isJITEnabled(false)) {
+                dispatch_async(dispatch_get_main_queue(), ^{ settled = YES; });
+                return;
+            }
+            usleep(100 * 1000);
+        }
+    });
     [self runRequest:request completion:^(BOOL ok, NSString *message, NSString *log) {
         // With TXM the helper only answers once its script ends, long after JIT works
         if (ok) { settled = YES; return; }

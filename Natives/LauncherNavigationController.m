@@ -1,6 +1,7 @@
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import "CrystallLoadingView.h"
 #import "CrystallBuiltInJIT.h"
+#import "CrystallGames.h"
 #import "authenticator/BaseAuthenticator.h"
 #import "AFNetworking.h"
 #import "ALTServerConnection.h"
@@ -463,6 +464,11 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     // Asking StikDebug, also what built-in JIT falls back to
     NSURL *stikDebugURL = nil;
     BOOL builtInJIT = NO;
+
+    // A game had JIT with the engine's script: it cannot serve Java, so it goes and Java asks with its own
+    if (CrystallGames.engineJITAttached && ![CrystallGames releaseEngineJIT]) {
+        NSLog(@"[JIT] The engine's JIT script did not detach; Java may not start until Crystall is opened again");
+    }
 
     if (isJITEnabled(false)) {
         [ALTServerManager.sharedManager stopDiscovering];
