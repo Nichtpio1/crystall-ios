@@ -220,12 +220,29 @@ typedef NSData *(*CBJPairingRun)(NSString *name, void (^ready)(void), void (^pin
             usleep(100 * 1000);
         }
     });
-    [self runRequest:request completion:^(BOOL ok, NSString *message, NSString *log) {
-        // With TXM the helper only answers once its script ends, long after JIT works
-        if (ok) { settled = YES; return; }
-        NSString *last = [[log componentsSeparatedByString:@"\n"] lastObject];
-        fail(last.length && ![message containsString:last] ? [NSString stringWithFormat:@"%@\n%@", message, last] : message);
-    }];
+    // The helper's connection (LocalDevVPN's tunnel, the debug service) often fails once and works a moment later, or a
+    // helper that just ended is still letting go: try three times, two seconds apart, before StikDebug.
+    __block void (^attempt)(int);
+    attempt = ^(int tries) {
+        [self runRequest:request completion:^(BOOL ok, NSString *message, NSString *log) {
+            // With TXM the helper only answers once its script ends, long after JIT works
+            if (ok) { settled = YES; return; }
+            NSString *last = [[log componentsSeparatedByString:@"\n"] lastObject];
+            NSString *reason = last.length && ![message containsString:last] ? [NSString stringWithFormat:@"%@\n%@", message, last] : message;
+            NSLog(@"[BuiltInJIT] Try %d of 3 did not work: %@", tries, reason);
+            if (settled || isJITEnabled(false)) return;
+            if (tries < 3) {
+                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+                    if (!settled && !isJITEnabled(false) && attempt) attempt(tries + 1);
+                });
+                return;
+            }
+            fail(reason);
+        }];
+    };
+    attempt(1);
+    // The block refers to itself; this ends that once the two minutes are over
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 125 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ attempt = nil; });
     // Downloading the Developer Disk Image the first time takes a while; nothing in two minutes is too long
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 120 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
         fail(localize(@"crystall.jit.builtin.timeout", nil));
