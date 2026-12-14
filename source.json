@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b33",
-          "buildVersion": "33",
-          "date": "2026-12-14T01:22:06Z",
-          "localizedDescription": "The first Crystall beta with the game engine for **Minecraft Legends, Minecraft Dungeons and Minecraft Dungeons II** built in.\n\n**This is an early beta, and the games have not been tested on a device yet.** They may not start, may crash or may run slowly. Minecraft: Java Edition works as before.\n\nWhat's new:\n- The Crystall Games engine (build 1018) is inside Crystall: on a game's page, Play opens it. There you sign in to Steam (with your password and Steam Guard, or with a QR code from the Steam app), download the game and start it.\n- The game pages show each game's banner, logo, screenshots and description from its Steam store page.\n\nGood to know:\n- Only the **Steam** versions of the games can run. Copies from the Minecraft Launcher, the Microsoft Store or Game Pass are encrypted for Windows and can't, so you need to own the game on Steam.\n- The games need iOS 18 or newer, JIT (for example StikDebug) and plenty of free storage. A device with an M-series chip is strongly recommended.\n- The engine makes Crystall's download about 200 MB bigger.\n- The engine's screens still look like the engine it comes from (BCD); Crystall's look for them comes later.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b33/Crystall.ipa",
-          "size": 254424944,
+          "version": "1.0b34",
+          "buildVersion": "34",
+          "date": "2026-12-14T01:47:37Z",
+          "localizedDescription": "**Play on Minecraft Legends, Dungeons and Dungeons II now turns on JIT by itself**, like Play does for Minecraft Java.\n\n**This is an early beta, and the games have not been tested on a device yet.**\n\nWhat's new:\n- Play on a game's page no longer stops at \"JIT is off\". Crystall turns JIT on with its built-in JIT, or else opens StikDebug, then opens the game engine by itself. A Cancel button stops the wait.\n- Both use the game engine's own JIT script, which stays attached. On devices with TXM (iOS 26 and newer on newer chips), the engine needs this; the script Minecraft Java uses doesn't work for it.\n\nGood to know:\n- Only the **Steam** versions of the games can run, so you need to own the game on Steam.\n- The games need iOS 18 or newer and plenty of free storage. A device with an M-series chip is strongly recommended.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b34/Crystall.ipa",
+          "size": 254428150,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b33",
-      "versionDate": "2026-12-14T01:22:06Z",
-      "versionDescription": "The first Crystall beta with the game engine for **Minecraft Legends, Minecraft Dungeons and Minecraft Dungeons II** built in.\n\n**This is an early beta, and the games have not been tested on a device yet.** They may not start, may crash or may run slowly. Minecraft: Java Edition works as before.\n\nWhat's new:\n- The Crystall Games engine (build 1018) is inside Crystall: on a game's page, Play opens it. There you sign in to Steam (with your password and Steam Guard, or with a QR code from the Steam app), download the game and start it.\n- The game pages show each game's banner, logo, screenshots and description from its Steam store page.\n\nGood to know:\n- Only the **Steam** versions of the games can run. Copies from the Minecraft Launcher, the Microsoft Store or Game Pass are encrypted for Windows and can't, so you need to own the game on Steam.\n- The games need iOS 18 or newer, JIT (for example StikDebug) and plenty of free storage. A device with an M-series chip is strongly recommended.\n- The engine makes Crystall's download about 200 MB bigger.\n- The engine's screens still look like the engine it comes from (BCD); Crystall's look for them comes later.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b33/Crystall.ipa",
-      "size": 254424944,
+      "version": "1.0b34",
+      "versionDate": "2026-12-14T01:47:37Z",
+      "versionDescription": "**Play on Minecraft Legends, Dungeons and Dungeons II now turns on JIT by itself**, like Play does for Minecraft Java.\n\n**This is an early beta, and the games have not been tested on a device yet.**\n\nWhat's new:\n- Play on a game's page no longer stops at \"JIT is off\". Crystall turns JIT on with its built-in JIT, or else opens StikDebug, then opens the game engine by itself. A Cancel button stops the wait.\n- Both use the game engine's own JIT script, which stays attached. On devices with TXM (iOS 26 and newer on newer chips), the engine needs this; the script Minecraft Java uses doesn't work for it.\n\nGood to know:\n- Only the **Steam** versions of the games can run, so you need to own the game on Steam.\n- The games need iOS 18 or newer and plenty of free storage. A device with an M-series chip is strongly recommended.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b34/Crystall.ipa",
+      "size": 254428150,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
