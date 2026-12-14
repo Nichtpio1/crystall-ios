@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b34",
-          "buildVersion": "34",
-          "date": "2026-12-14T01:47:37Z",
-          "localizedDescription": "**Play on Minecraft Legends, Dungeons and Dungeons II now turns on JIT by itself**, like Play does for Minecraft Java.\n\n**This is an early beta, and the games have not been tested on a device yet.**\n\nWhat's new:\n- Play on a game's page no longer stops at \"JIT is off\". Crystall turns JIT on with its built-in JIT, or else opens StikDebug, then opens the game engine by itself. A Cancel button stops the wait.\n- Both use the game engine's own JIT script, which stays attached. On devices with TXM (iOS 26 and newer on newer chips), the engine needs this; the script Minecraft Java uses doesn't work for it.\n\nGood to know:\n- Only the **Steam** versions of the games can run, so you need to own the game on Steam.\n- The games need iOS 18 or newer and plenty of free storage. A device with an M-series chip is strongly recommended.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b34/Crystall.ipa",
-          "size": 254428150,
+          "version": "1.0b35",
+          "buildVersion": "35",
+          "date": "2026-12-14T17:49:46Z",
+          "localizedDescription": "**Built-in JIT is more reliable, and Minecraft Java no longer crashes after you opened a game.**\n\n**This is an early beta. The games have not been tested on a device yet.**\n\nFixes:\n- **Minecraft Java no longer crashes when it starts after you opened a game.** The game engine's JIT script stayed attached and gave Java wrong answers. Crystall now lets it go first and turns JIT on again for Java.\n- **Built-in JIT tries three times before it asks StikDebug**, for Minecraft Java and for the games. Its connection through LocalDevVPN often fails once and works a moment later. Each failed try is written to the log with its reason.\n- **Built-in JIT no longer opens StikDebug when it already worked.** Crystall used to open StikDebug two minutes later if JIT had been turned off again in the meantime, which Minecraft does on purpose when it can.\n\nGood to know:\n- The new game screen for Minecraft Legends, Dungeons and Dungeons II, with its settings and touch controls, comes in the next beta, together with the new game engine.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b35/Crystall.ipa",
+          "size": 254430518,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b34",
-      "versionDate": "2026-12-14T01:47:37Z",
-      "versionDescription": "**Play on Minecraft Legends, Dungeons and Dungeons II now turns on JIT by itself**, like Play does for Minecraft Java.\n\n**This is an early beta, and the games have not been tested on a device yet.**\n\nWhat's new:\n- Play on a game's page no longer stops at \"JIT is off\". Crystall turns JIT on with its built-in JIT, or else opens StikDebug, then opens the game engine by itself. A Cancel button stops the wait.\n- Both use the game engine's own JIT script, which stays attached. On devices with TXM (iOS 26 and newer on newer chips), the engine needs this; the script Minecraft Java uses doesn't work for it.\n\nGood to know:\n- Only the **Steam** versions of the games can run, so you need to own the game on Steam.\n- The games need iOS 18 or newer and plenty of free storage. A device with an M-series chip is strongly recommended.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b34/Crystall.ipa",
-      "size": 254428150,
+      "version": "1.0b35",
+      "versionDate": "2026-12-14T17:49:46Z",
+      "versionDescription": "**Built-in JIT is more reliable, and Minecraft Java no longer crashes after you opened a game.**\n\n**This is an early beta. The games have not been tested on a device yet.**\n\nFixes:\n- **Minecraft Java no longer crashes when it starts after you opened a game.** The game engine's JIT script stayed attached and gave Java wrong answers. Crystall now lets it go first and turns JIT on again for Java.\n- **Built-in JIT tries three times before it asks StikDebug**, for Minecraft Java and for the games. Its connection through LocalDevVPN often fails once and works a moment later. Each failed try is written to the log with its reason.\n- **Built-in JIT no longer opens StikDebug when it already worked.** Crystall used to open StikDebug two minutes later if JIT had been turned off again in the meantime, which Minecraft does on purpose when it can.\n\nGood to know:\n- The new game screen for Minecraft Legends, Dungeons and Dungeons II, with its settings and touch controls, comes in the next beta, together with the new game engine.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b35/Crystall.ipa",
+      "size": 254430518,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
