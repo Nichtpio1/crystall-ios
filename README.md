@@ -20,11 +20,10 @@ These games were only made for Windows and consoles. Crystall will run their **W
 with its game engine, [Crystall Games](https://github.com/Nichtpio1/crystall-games): Wine for Windows,
 FEX for the x86 code and DXMT for DirectX on Metal. It's built into Crystall, so it's still one app.
 
-* **Now:** each game has a page in the sidebar with its pictures, screenshots and description from its
-  Steam store page, a Play button and a link to Steam. Play says the engine is missing until a Crystall
-  version has it built in.
-* **Next:** the first Crystall version with the engine inside. Then Play opens the engine, where you sign
-  in to Steam, download the game and start it.
+* **Now (since 1.0b33):** each game has a page in the sidebar with its pictures, screenshots and description
+  from its Steam store page. Play opens the engine, where you sign in to Steam, download the game and start
+  it. Not tested on a device yet.
+* **Next:** testing on devices, fixes for each game, and Crystall's look for the engine's screens.
 * **What you'll need:** iOS 18 or newer, JIT (StikDebug), and the **Steam** version of the game. Copies
   from the Minecraft Launcher, the Microsoft Store or Game Pass are encrypted for Windows and can't run.
   A device with an M-series chip is strongly recommended.
