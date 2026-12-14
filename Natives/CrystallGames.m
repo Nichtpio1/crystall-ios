@@ -78,6 +78,8 @@ static void CGInstallVersionAnswer(void) {
 API_AVAILABLE(ios(15.0))
 @interface CrystallGamesContainer : UIViewController
 @property(nonatomic) UIViewController *engine;
+// The engine's screen has its own way back (CrystallGamesEntry.hasOwnBackButton): no button of Crystall's over it
+@property(nonatomic) BOOL engineHasBackButton;
 @end
 
 @implementation CrystallGamesContainer
@@ -90,6 +92,7 @@ API_AVAILABLE(ios(15.0))
     self.engine.view.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     [self.view addSubview:self.engine.view];
     [self.engine didMoveToParentViewController:self];
+    if (self.engineHasBackButton) return;
 
     UIButtonConfiguration *config = [UIButtonConfiguration filledButtonConfiguration];
     config.title = localize(@"crystall.games.back", nil);
@@ -877,6 +880,9 @@ static UIImage *CGSidebarPicture(UIImage *image, CGFloat side) {
     if (@available(iOS 15.0, *)) {
         CrystallGamesContainer *container = [CrystallGamesContainer new];
         container.engine = engine;
+        SEL ownBack = NSSelectorFromString(@"hasOwnBackButton");
+        container.engineHasBackButton = [entry respondsToSelector:ownBack]
+            && ((BOOL (*)(id, SEL))objc_msgSend)(entry, ownBack);
         container.modalPresentationStyle = UIModalPresentationFullScreen;
         UIViewController *top = presenter.view.window.rootViewController ?: presenter;
         while (top.presentedViewController) top = top.presentedViewController;
