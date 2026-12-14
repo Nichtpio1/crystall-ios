@@ -1,4 +1,5 @@
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+#include <signal.h>
 #import "CrystallLoadingView.h"
 #import "CrystallBuiltInJIT.h"
 #import "CrystallGames.h"
@@ -458,6 +459,28 @@ static void *ProgressObserverContext = &ProgressObserverContext;
 }
 
 - (void)invokeAfterJITEnabled:(void(^)(void))handler {
+    // The games' engine stays in this app run once loaded (its signal handlers, threads and memory with it), and Java has
+    // crashed beside it: offer a fresh start first
+    if (!CrystallGames.engineLoaded) {
+        [self startJavaAfterJIT:handler];
+        return;
+    }
+    UIAlertController *ask = [UIAlertController alertControllerWithTitle:localize(@"crystall.games.java_after.title", nil)
+        message:localize(@"crystall.games.java_after", nil) preferredStyle:UIAlertControllerStyleAlert];
+    [ask addAction:[UIAlertAction actionWithTitle:localize(@"crystall.games.java_after.close", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
+        NSLog(@"[Games] Closing Crystall, so that Minecraft starts without the game engine");
+        exit(0);
+    }]];
+    [ask addAction:[UIAlertAction actionWithTitle:localize(@"crystall.games.java_after.anyway", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
+        NSLog(@"[Games] Starting Java with the game engine loaded");
+        [self startJavaAfterJIT:handler];
+    }]];
+    UIViewController *top = self;
+    while (top.presentedViewController && !top.presentedViewController.isBeingDismissed) top = top.presentedViewController;
+    [top presentViewController:ask animated:YES completion:nil];
+}
+
+- (void)startJavaAfterJIT:(void(^)(void))handler {
     localVersionList = remoteVersionList = nil;
     BOOL hasTrollStoreJIT = getEntitlementValue(@"jb.pmap_cs.custom_trust");
     BOOL isLiveContainer = getenv("LC_HOME_PATH") != NULL;
@@ -468,6 +491,11 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     // A game had JIT with the engine's script: it cannot serve Java, so it goes and Java asks with its own
     if (CrystallGames.engineJITAttached && ![CrystallGames releaseEngineJIT]) {
         NSLog(@"[JIT] The engine's JIT script did not detach; Java may not start until Crystall is opened again");
+    }
+    if (CrystallGames.engineLoaded) {
+        // The engine's SIGTRAP handler steps over a JIT request no debugger took, with no answer: Java's code or library
+        // would then fail later with a SIGBUS that hides why. Without it such a request stops right there.
+        signal(SIGTRAP, SIG_DFL);
     }
 
     if (isJITEnabled(false)) {

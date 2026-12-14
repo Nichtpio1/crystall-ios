@@ -35,6 +35,8 @@
 /// The engine's JIT script (madeira-jit.js) is attached to Crystall: it answers Java's debugger requests wrongly
 /// (Java's x16 = 2, 3 and 4 mean other things to it), so Java must not start under it.
 + (BOOL)engineJITAttached;
+// The engine was loaded in this app run (it cannot be unloaded again)
++ (BOOL)engineLoaded;
 /// Asks the engine's script to detach and waits for it (at most 3 s); JIT is then off and Java asks for it again
 /// with its own script. Returns whether the debugger is gone.
 + (BOOL)releaseEngineJIT;

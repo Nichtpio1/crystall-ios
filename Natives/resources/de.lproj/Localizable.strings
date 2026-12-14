@@ -621,3 +621,7 @@
 "crystall.games.failed.title" = "Die Spiel-Engine ist nicht gestartet";
 "crystall.games.failed" = "Bitte schick das an den Entwickler: %@";
 "crystall.games.old_ios" = "Die Spiel-Engine braucht iOS 18 oder neuer.";
+"crystall.games.java_after.title" = "Minecraft nach einem Spiel";
+"crystall.games.java_after" = "Crystall hat die Spiel-Engine für Legends und Dungeons noch geladen, und Minecraft kann damit abstürzen. Schließe Crystall, öffne es wieder und tippe auf Spielen: Dann startet Minecraft ohne sie.";
+"crystall.games.java_after.close" = "Crystall schließen";
+"crystall.games.java_after.anyway" = "Trotzdem starten";

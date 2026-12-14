@@ -785,6 +785,10 @@ static UIImage *CGSidebarPicture(UIImage *image, CGFloat side) {
 
 static BOOL engineScriptAttached;
 
++ (BOOL)engineLoaded {
+    return engineHandle != NULL;
+}
+
 + (BOOL)engineJITAttached {
     return engineScriptAttached && JIT26IsLikelyDebuggerKeepAttached();
 }

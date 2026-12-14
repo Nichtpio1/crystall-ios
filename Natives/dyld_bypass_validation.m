@@ -12,6 +12,7 @@
 #include <mach-o/dyld.h>
 #include <mach-o/dyld_images.h>
 #include <sys/syscall.h>
+#include <unistd.h>
 #include <libkern/OSCacheControl.h>
 
 #include "utils.h"
@@ -171,8 +172,13 @@ void* hooked_mmap(void *addr, size_t len, int prot, int flags, int fd, off_t off
     if (map == MAP_FAILED) {
         //printf("[DyldLVBypass] mmap(prot=%d, flags=%d, fd=%d)\n", prot, flags, fd);
         map = __mmap(addr, len, prot, flags | MAP_PRIVATE | MAP_ANON, 0, 0);
-        if (DeviceHasJITFlags(JIT_FLAG_FORCE_MIRRORED | JIT_FLAG_HAS_TXM)) {
-            JIT26PrepareRegion(map, len);
+        if (DeviceHasJITFlags(JIT_FLAG_FORCE_MIRRORED | JIT_FLAG_HAS_TXM) && !JIT26PrepareRegion(map, len)) {
+            // Java's JIT script answers with the region's address. No answer: this library's code cannot run, and it
+            // crashes with SIGBUS once called. Plain write(): this runs inside dyld, which holds its lock.
+            char line[220];
+            int n = snprintf(line, sizeof(line), "[DyldLVBypass] No JIT answer for a library's code (%zu bytes at %p, %s): it will crash when it runs\n",
+                             len, map, getppid() == 1 ? "no debugger attached any more" : "the debugger did not answer");
+            if (n > 0) (void)write(STDERR_FILENO, line, (size_t)n < sizeof(line) ? (size_t)n : sizeof(line) - 1);
         }
         
         void *memoryLoadedFile = __mmap(NULL, len, PROT_READ, MAP_PRIVATE, fd, offset);
