@@ -17,6 +17,8 @@
 // Asks the helper to enable JIT for Crystall. failed(reason) runs on the main queue if it could not
 // (the caller then falls back to StikDebug); on success nothing is called: Crystall notices JIT itself.
 + (void)enableJITOrElse:(void (^)(NSString *reason))failed;
+// The same with a script of the caller's (the game engine's madeira-jit.js), sent on every device
++ (void)enableJITWithScript:(NSData *)script orElse:(void (^)(NSString *reason))failed;
 
 // Settings actions; each shows its result in an alert over `screen`
 + (void)importPairingFileFrom:(UIViewController *)screen;

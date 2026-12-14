@@ -609,6 +609,7 @@
 "crystall.games.missing.title" = "Game engine missing";
 "crystall.games.nojit.title" = "JIT is off";
 "crystall.games.nojit" = "The game engine needs JIT, like Minecraft Java. Start Crystall with StikDebug (or Crystall's built-in JIT), then tap Play again.";
+"crystall.games.jit.waiting" = "Crystall is turning on JIT for the game engine. If StikDebug opens, come back to Crystall afterwards: the engine starts by itself.";
 "crystall.games.failed.title" = "The game engine didn't start";
 "crystall.games.failed" = "Please send this to the developer: %@";
 "crystall.games.old_ios" = "The game engine needs iOS 18 or newer.";

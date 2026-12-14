@@ -1,4 +1,6 @@
 #import "CrystallGames.h"
+#import "CrystallBuiltInJIT.h"
+#import "LauncherPreferences.h"
 #import "utils.h"
 #import <dlfcn.h>
 #import <objc/message.h>
@@ -778,6 +780,56 @@ static UIImage *CGSidebarPicture(UIImage *image, CGFloat side) {
     [presenter presentViewController:alert animated:YES completion:nil];
 }
 
+// JIT for the engine, by itself, as Play does for Java: Crystall's built-in JIT, else StikDebug. Both get the engine's own
+// script (madeira-jit.js): it stays attached and answers the engine's requests, which on devices with TXM is what JIT needs
+// (Java's UniversalJIT26.js speaks another protocol). `then` runs on the main queue once JIT is on; Cancel stops waiting.
++ (void)enableJITFrom:(UIViewController *)presenter then:(void (^)(void))then {
+    NSData *script = [NSData dataWithContentsOfFile:[NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"madeira-jit.js"]];
+    NSURLComponents *stik = [NSURLComponents new];
+    stik.scheme = @"stikjit";
+    stik.host = @"enable-jit";
+    NSMutableArray *items = [NSMutableArray arrayWithObjects:
+        [NSURLQueryItem queryItemWithName:@"bundle-id" value:NSBundle.mainBundle.bundleIdentifier],
+        [NSURLQueryItem queryItemWithName:@"pid" value:@(getpid()).stringValue], nil];
+    if (script) [items addObject:[NSURLQueryItem queryItemWithName:@"script-data" value:[script base64EncodedStringWithOptions:0]]];
+    stik.queryItems = items;
+    // base64's + and / must reach StikDebug as they are, not as a space
+    stik.percentEncodedQuery = [stik.percentEncodedQuery stringByReplacingOccurrencesOfString:@"+" withString:@"%2B"];
+    NSURL *stikURL = stik.URL;
+
+    __block BOOL waiting = YES;
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:localize(@"launcher.wait_jit.title", nil)
+        message:localize(@"crystall.games.jit.waiting", nil) preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:^(UIAlertAction *a) {
+        waiting = NO;
+    }]];
+    UIViewController *top = presenter.view.window.rootViewController ?: presenter;
+    while (top.presentedViewController) top = top.presentedViewController;
+    [top presentViewController:alert animated:YES completion:nil];
+
+    if (CrystallBuiltInJIT.shouldUse) {
+        alert.message = localize(@"crystall.jit.builtin.waiting", nil);
+        [CrystallBuiltInJIT enableJITWithScript:script ?: [NSData data] orElse:^(NSString *reason) {
+            if (!waiting) return;
+            alert.message = [NSString stringWithFormat:localize(@"crystall.jit.builtin.fallback", nil), reason];
+            if (stikURL) [UIApplication.sharedApplication openURL:stikURL options:@{} completionHandler:nil];
+        }];
+    } else if (stikURL) {
+        [UIApplication.sharedApplication openURL:stikURL options:@{} completionHandler:nil];
+    }
+    NSLog(@"[Games] Asking for JIT (%@, script %lu bytes)", CrystallBuiltInJIT.shouldUse ? @"built-in" : @"StikDebug",
+          (unsigned long)script.length);
+
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        while (waiting && !isJITEnabled(false)) usleep(200 * 1000);
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (!waiting) return;
+            waiting = NO;
+            [alert dismissViewControllerAnimated:YES completion:then];
+        });
+    });
+}
+
 + (void)openGame:(NSString *)gameID from:(UIViewController *)presenter {
     if (!self.engineInstalled) {
         [self tell:presenter title:localize(@"crystall.games.missing.title", nil)
@@ -792,9 +844,10 @@ static UIImage *CGSidebarPicture(UIImage *image, CGFloat side) {
         return;
     }
     // Wine and the x86 translator write their own code at run time, like Java does
-    if (!isJITEnabled(false)) {
-        [self tell:presenter title:localize(@"crystall.games.nojit.title", nil)
-           message:localize(@"crystall.games.nojit", nil)];
+    if (!isJITEnabled(false) && !getPrefBool(@"debug.debug_skip_wait_jit")) {
+        [self enableJITFrom:presenter then:^{
+            [self openGame:gameID from:presenter];
+        }];
         return;
     }
     CGInstallVersionAnswer();

@@ -187,11 +187,18 @@ typedef NSData *(*CBJPairingRun)(NSString *name, void (^ready)(void), void (^pin
 }
 
 + (void)enableJITOrElse:(void (^)(NSString *reason))failed {
+    // The same script Crystall sends StikDebug: needed on iOS 26 devices with TXM
+    NSData *script = nil;
+    if (DeviceHasJITFlags(JIT_FLAG_FORCE_MIRRORED | JIT_FLAG_HAS_TXM)) {
+        script = [NSData dataWithContentsOfFile:[NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"UniversalJIT26.js"]] ?: [NSData data];
+    }
+    [self enableJITWithScript:script orElse:failed];
+}
+
++ (void)enableJITWithScript:(NSData *)script orElse:(void (^)(NSString *reason))failed {
     NSMutableDictionary *request = [self requestFor:@"enable"];
     request[@"pid"] = @(getpid());
-    // The same script Crystall sends StikDebug: needed on iOS 26 devices with TXM
-    if (DeviceHasJITFlags(JIT_FLAG_FORCE_MIRRORED | JIT_FLAG_HAS_TXM)) {
-        NSData *script = [NSData dataWithContentsOfFile:[NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"UniversalJIT26.js"]];
+    if (script) {
         request[@"script"] = [script base64EncodedStringWithOptions:0] ?: @"";
         request[@"force"] = @YES;
     }
