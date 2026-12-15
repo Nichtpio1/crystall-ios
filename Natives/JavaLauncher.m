@@ -495,6 +495,13 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
             }
         }
     }
+    // An installer (Forge's, or a mod's) is not the game: it gets at most 2 GB. Given Minecraft's whole heap,
+    // Forge's installer left too little address space and died when Java's compiler asked for 128 MB
+    // ("insufficient memory ... Chunk::new").
+    if (launchJar && allocmem > 2048) {
+        NSLog(@"[JavaLauncher] Installer: lowered the RAM allocation from %d MB to 2048 MB", allocmem);
+        allocmem = 2048;
+    }
     if (!validateVirtualMemorySpace(allocmem)) {
         UIKit_returnToSplitView();
         if (getEntitlementValue(@"com.apple.developer.kernel.increased-memory-limit")) {
@@ -515,6 +522,10 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     margv[++margc] = "-XstartOnFirstThread";
     if (!launchJar) {
         margv[++margc] = "-Djava.system.class.loader=net.kdt.pojavlaunch.PojavClassLoader";
+    } else {
+        // An installer runs for minutes, not hours: the quick compiler is enough, and the optimizing one (C2) is
+        // what asked for 128 MB at once and ended Forge's installer
+        margv[++margc] = "-XX:TieredStopAtLevel=1";
     }
     // Start with a quarter of the heap (128 to 512 MB): with 128 MB, Java spent the first seconds of
     // the game start collecting garbage and growing the heap step by step
