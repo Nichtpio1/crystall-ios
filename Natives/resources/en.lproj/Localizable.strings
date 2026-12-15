@@ -617,3 +617,4 @@
 "crystall.games.java_after" = "Crystall still has the game engine for Legends and Dungeons loaded, and Minecraft can crash with it. Close Crystall, open it again and press Play: Minecraft then starts without it.";
 "crystall.games.java_after.close" = "Close Crystall";
 "crystall.games.java_after.anyway" = "Start anyway";
+"crystall.pack.incomplete" = "This modpack did not finish installing, so some of its mods are missing. Delete it and install it again, and keep Crystall open until the download is done.";

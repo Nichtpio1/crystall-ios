@@ -625,3 +625,4 @@
 "crystall.games.java_after" = "Crystall hat die Spiel-Engine für Legends und Dungeons noch geladen, und Minecraft kann damit abstürzen. Schließe Crystall, öffne es wieder und tippe auf Spielen: Dann startet Minecraft ohne sie.";
 "crystall.games.java_after.close" = "Crystall schließen";
 "crystall.games.java_after.anyway" = "Trotzdem starten";
+"crystall.pack.incomplete" = "Dieses Modpack wurde nicht fertig installiert, daher fehlen einige Mods. Lösche es und installiere es erneut, und lass Crystall geöffnet, bis der Download fertig ist.";

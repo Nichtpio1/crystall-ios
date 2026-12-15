@@ -3,6 +3,24 @@
 
 @implementation ModpackUtils
 
++ (NSString *)incompleteMarkerIn:(NSString *)gameDir {
+    return [gameDir stringByAppendingPathComponent:@".crystall-pack-incomplete"];
+}
+
++ (void)markPackIncomplete:(NSString *)gameDir {
+    [NSFileManager.defaultManager createDirectoryAtPath:gameDir withIntermediateDirectories:YES attributes:nil error:nil];
+    [NSData.data writeToFile:[self incompleteMarkerIn:gameDir] atomically:YES];
+}
+
++ (void)markPackComplete:(NSString *)gameDir {
+    [NSFileManager.defaultManager removeItemAtPath:[self incompleteMarkerIn:gameDir] error:nil];
+    NSLog(@"[Modpack] Every file of %@ has arrived", gameDir.lastPathComponent);
+}
+
++ (BOOL)packIsIncomplete:(NSString *)gameDir {
+    return [NSFileManager.defaultManager fileExistsAtPath:[self incompleteMarkerIn:gameDir]];
+}
+
 + (void)archive:(UZKArchive *)archive extractDirectory:(NSString *)dir toPath:(NSString *)path error:(NSError *__autoreleasing*)error {
     [archive performOnFilesInArchive:^(UZKFileInfo *fileInfo, BOOL *stop) {
         if (![fileInfo.filename hasPrefix:dir] ||

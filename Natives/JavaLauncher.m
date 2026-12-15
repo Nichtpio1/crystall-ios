@@ -424,6 +424,14 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
             getenv("AME_HOME"), getPrefObject(@"general.game_directory"),
             [PLProfiles resolveKeyForCurrentProfile:@"gameDir"]]
             .stringByStandardizingPath;
+        // A modpack whose install did not finish (ModpackUtils' marker): with mods missing it would only stop in
+        // Fabric's or Forge's error, so say what is wrong instead
+        if ([NSFileManager.defaultManager fileExistsAtPath:[gameDir stringByAppendingPathComponent:@".crystall-pack-incomplete"]]) {
+            NSLog(@"[JavaLauncher] This modpack did not finish installing");
+            UIKit_returnToSplitView();
+            showDialog(localize(@"Error", nil), localize(@"crystall.pack.incomplete", nil));
+            return 1;
+        }
         replaceMCEFForIOS(gameDir, launchTarget);
         disableForgeEarlyWindow(gameDir, launchTarget);
     } else {

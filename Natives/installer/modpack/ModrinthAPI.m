@@ -89,8 +89,28 @@
         return;
     }
 
-    downloader.progress.totalUnitCount = [indexDict[@"files"] count];
+    // Files the pack marks as server-only are not the client's
+    NSMutableArray<NSDictionary *> *files = [NSMutableArray new];
     for (NSDictionary *indexFile in indexDict[@"files"]) {
+        id env = indexFile[@"env"];
+        if ([env isKindOfClass:NSDictionary.class] && [env[@"client"] isEqual:@"unsupported"]) continue;
+        [files addObject:indexFile];
+    }
+
+    // The pack counts as installed once every file has arrived and been checked, its overrides are unpacked and its
+    // loader's version file is there: until then a marker stays in its folder and Play refuses it. Its profile is made
+    // at once, so a pack whose downloads stopped (an error, or Crystall left while downloading) used to start with
+    // mods missing, and Fabric stopped with "Some of your mods are incompatible".
+    [ModpackUtils markPackIncomplete:destPath];
+    __block NSUInteger remaining = files.count + 2;
+    void (^arrived)(void) = ^{
+        @synchronized (downloader) {
+            if (remaining > 0 && --remaining == 0) [ModpackUtils markPackComplete:destPath];
+        }
+    };
+
+    downloader.progress.totalUnitCount = files.count;
+    for (NSDictionary *indexFile in files) {
 /*
         if ([indexFile[@"downloads"] count] > 1) {
             [downloader finishDownloadWithErrorString:[NSString stringWithFormat:@"Unhandled multiple files download %@", indexFile[@"downloads"]]];
@@ -101,7 +121,7 @@
         NSString *sha = indexFile[@"hashes"][@"sha1"];
         NSString *path = [destPath stringByAppendingPathComponent:indexFile[@"path"]];
         NSUInteger size = [indexFile[@"fileSize"] unsignedLongLongValue];
-        NSURLSessionDownloadTask *task = [downloader createDownloadTask:url size:size sha:sha altName:nil toPath:path];
+        NSURLSessionDownloadTask *task = [downloader createDownloadTask:url size:size sha:sha altName:nil toPath:path success:arrived];
         if (task) {
             [downloader.fileList addObject:indexFile[@"path"]];
             [task resume];
@@ -123,6 +143,7 @@
         [downloader finishDownloadWithErrorString:[NSString stringWithFormat:@"Failed to extract client-overrides from modpack package: %@", error.localizedDescription]];
         return;
     }
+    arrived();
 
     // Delete package cache
     [NSFileManager.defaultManager removeItemAtPath:packagePath error:nil];
@@ -131,8 +152,10 @@
     NSDictionary<NSString *, NSString *> *depInfo = [ModpackUtils infoForDependencies:indexDict[@"dependencies"]];
     if (depInfo[@"json"]) {
         NSString *jsonPath = [NSString stringWithFormat:@"%1$s/versions/%2$@/%2$@.json", getenv("GAME_DIR"), depInfo[@"id"]];
-        NSURLSessionDownloadTask *task = [downloader createDownloadTask:depInfo[@"json"] size:0 sha:nil altName:nil toPath:jsonPath];
+        NSURLSessionDownloadTask *task = [downloader createDownloadTask:depInfo[@"json"] size:0 sha:nil altName:nil toPath:jsonPath success:arrived];
         [task resume];
+    } else {
+        arrived();
     }
     // TODO: automation for Forge
 
