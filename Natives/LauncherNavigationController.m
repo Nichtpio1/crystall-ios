@@ -323,10 +323,14 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         return;
     }
 
+    NSString *versionId = PLProfiles.current.profiles[self.versionTextField.text][@"lastVersionId"];
+    if ([self installMissingLoader:versionId]) {
+        return;
+    }
+
     [self setInteractionEnabled:NO forDownloading:YES];
     [[[UIImpactFeedbackGenerator alloc] initWithStyle:UIImpactFeedbackStyleMedium] impactOccurred];
 
-    NSString *versionId = PLProfiles.current.profiles[self.versionTextField.text][@"lastVersionId"];
     NSDictionary *object = [remoteVersionList filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"(id == %@)", versionId]].firstObject;
     if (!object) {
         object = @{
@@ -354,6 +358,62 @@ static void *ProgressObserverContext = &ProgressObserverContext;
                 context:ProgressObserverContext];
         });
     });
+}
+
+// A profile on Forge or NeoForge whose version is not installed (a Modrinth modpack names it but cannot install it, and
+// Play then stopped with "1.20.1-forge-47.4.20.json does not exist"): fetch that version's installer from Forge's or
+// NeoForge's own server and run it, as the Forge menu does. NO for any other version, or one that is there.
+- (BOOL)installMissingLoader:(NSString *)versionId {
+    if (![versionId isKindOfClass:NSString.class] || versionId.length == 0) return NO;
+    NSString *json = [NSString stringWithFormat:@"%1$s/versions/%2$@/%2$@.json", getenv("GAME_DIR"), versionId];
+    if ([NSFileManager.defaultManager fileExistsAtPath:json]) return NO;
+    // Only plain version names go into the address
+    if ([versionId rangeOfString:@"^[0-9A-Za-z._+-]+$" options:NSRegularExpressionSearch].location == NSNotFound) return NO;
+
+    NSString *name, *version, *url;
+    NSRange forge = [versionId rangeOfString:@"-forge-"];
+    if (forge.location != NSNotFound && forge.location > 0) {
+        NSString *full = [NSString stringWithFormat:@"%@-%@", [versionId substringToIndex:forge.location],
+                          [versionId substringFromIndex:NSMaxRange(forge)]];
+        name = @"Forge";
+        version = full;
+        url = [NSString stringWithFormat:@"https://maven.minecraftforge.net/net/minecraftforge/forge/%1$@/forge-%1$@-installer.jar", full];
+    } else if ([versionId hasPrefix:@"neoforge-"] && versionId.length > 9) {
+        name = @"NeoForge";
+        version = [versionId substringFromIndex:9];
+        url = [NSString stringWithFormat:@"https://maven.neoforged.net/releases/net/neoforged/neoforge/%1$@/neoforge-%1$@-installer.jar", version];
+    } else {
+        return NO;
+    }
+
+    NSLog(@"[Loader] %@ is not installed: getting %@ %@'s installer", versionId, name, version);
+    UIAlertController *wait = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:localize(@"crystall.loader.install.title", nil), name]
+        message:[NSString stringWithFormat:localize(@"crystall.loader.install", nil), name, version] preferredStyle:UIAlertControllerStyleAlert];
+    [self presentViewController:wait animated:YES completion:nil];
+
+    NSString *outPath = [NSTemporaryDirectory() stringByAppendingPathComponent:@"loader-installer.jar"];
+    NSURLSessionDownloadTask *task = [NSURLSession.sharedSession downloadTaskWithURL:[NSURL URLWithString:url]
+        completionHandler:^(NSURL *location, NSURLResponse *response, NSError *error) {
+        NSInteger status = [response isKindOfClass:NSHTTPURLResponse.class] ? ((NSHTTPURLResponse *)response).statusCode : 0;
+        NSError *moveError;
+        if (!error && status == 200 && location) {
+            [NSFileManager.defaultManager removeItemAtPath:outPath error:nil];
+            [NSFileManager.defaultManager moveItemAtPath:location.path toPath:outPath error:&moveError];
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [wait dismissViewControllerAnimated:YES completion:^{
+                if (error || status != 200 || moveError) {
+                    NSString *why = error.localizedDescription ?: moveError.localizedDescription ?: [NSString stringWithFormat:@"HTTP %ld", (long)status];
+                    NSLog(@"[Loader] %@ %@'s installer did not download: %@", name, version, why);
+                    showDialog(localize(@"Error", nil), [NSString stringWithFormat:localize(@"crystall.loader.install.failed", nil), name, why]);
+                    return;
+                }
+                [self enterModInstallerWithPath:outPath hitEnterAfterWindowShown:YES];
+            }];
+        });
+    }];
+    [task resume];
+    return YES;
 }
 
 - (void)performInstallOrShowDetails:(id)sender {

@@ -626,3 +626,6 @@
 "crystall.games.java_after.close" = "Crystall schließen";
 "crystall.games.java_after.anyway" = "Trotzdem starten";
 "crystall.pack.incomplete" = "Dieses Modpack wurde nicht fertig installiert, daher fehlen einige Mods. Lösche es und installiere es erneut, und lass Crystall geöffnet, bis der Download fertig ist.";
+"crystall.loader.install.title" = "%@ wird installiert";
+"crystall.loader.install" = "Dieses Profil braucht %1$@ %2$@, das noch nicht installiert ist. Crystall lädt den Installer herunter und startet ihn. Wenn er fertig ist, öffne Crystall wieder und tippe auf Spielen.";
+"crystall.loader.install.failed" = "%1$@ konnte nicht heruntergeladen werden: %2$@";

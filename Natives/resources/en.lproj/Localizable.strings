@@ -618,3 +618,6 @@
 "crystall.games.java_after.close" = "Close Crystall";
 "crystall.games.java_after.anyway" = "Start anyway";
 "crystall.pack.incomplete" = "This modpack did not finish installing, so some of its mods are missing. Delete it and install it again, and keep Crystall open until the download is done.";
+"crystall.loader.install.title" = "Installing %@";
+"crystall.loader.install" = "This profile needs %1$@ %2$@, which is not installed yet. Crystall downloads its installer and runs it. When it is done, open Crystall again and press Play.";
+"crystall.loader.install.failed" = "%1$@ could not be downloaded: %2$@";
