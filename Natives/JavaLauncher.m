@@ -251,6 +251,42 @@ static BOOL versionNeedsNewerJNA(id launchTarget) {
 // MCEF Modern runs Chromium, which cannot work on iOS. Crystall ships a stand-in with the same mod id
 // and API that draws pages with iOS web views (mods/crystall-mcef). On Fabric 1.21.11, real MCEF jars
 // are moved to mods/crystall-disabled/ and the stand-in takes their place.
+// Forge and NeoForge (1.20 and newer) open their own early loading window with GLFW before Minecraft does. That window
+// cannot run here: the game hangs on it and never finishes starting (heavy modpacks such as Better MC). With
+// earlyWindowControl = false in config/fml.toml, Forge skips it and Minecraft shows its own loading screen instead.
+static BOOL isForgeTarget(NSDictionary *launchTarget) {
+    NSMutableString *text = [NSMutableString string];
+    for (NSString *key in @[@"id", @"inheritsFrom", @"mainClass"]) {
+        id value = launchTarget[key];
+        if ([value isKindOfClass:NSString.class]) [text appendFormat:@"%@ ", [value lowercaseString]];
+    }
+    return [text containsString:@"forge"] || [text containsString:@"cpw.mods"] || [text containsString:@"neoforged"];
+}
+
+static void disableForgeEarlyWindow(NSString *gameDir, NSDictionary *launchTarget) {
+    if (!isForgeTarget(launchTarget)) return;
+    NSString *configDir = [gameDir stringByAppendingPathComponent:@"config"];
+    NSString *path = [configDir stringByAppendingPathComponent:@"fml.toml"];
+    NSString *text = [NSString stringWithContentsOfFile:path encoding:NSUTF8StringEncoding error:nil] ?: @"";
+    NSRegularExpression *key = [NSRegularExpression regularExpressionWithPattern:@"^([ \\t]*earlyWindowControl[ \\t]*=[ \\t]*)\\S+"
+                                                                         options:NSRegularExpressionAnchorsMatchLines error:nil];
+    NSString *changed;
+    if ([key firstMatchInString:text options:0 range:NSMakeRange(0, text.length)]) {
+        changed = [key stringByReplacingMatchesInString:text options:0 range:NSMakeRange(0, text.length) withTemplate:@"$1false"];
+    } else {
+        changed = [text stringByAppendingString:[NSString stringWithFormat:@"%@earlyWindowControl = false\n",
+                                                 text.length && ![text hasSuffix:@"\n"] ? @"\n" : @""]];
+    }
+    if ([changed isEqualToString:text]) return;
+    NSError *error;
+    [NSFileManager.defaultManager createDirectoryAtPath:configDir withIntermediateDirectories:YES attributes:nil error:nil];
+    if ([changed writeToFile:path atomically:YES encoding:NSUTF8StringEncoding error:&error]) {
+        NSLog(@"[JavaLauncher] Forge: turned its early loading window off (config/fml.toml), as it cannot open on iOS");
+    } else {
+        NSLog(@"[JavaLauncher] Forge: could not turn its early loading window off: %@", error.localizedDescription);
+    }
+}
+
 static void replaceMCEFForIOS(NSString *gameDir, NSDictionary *launchTarget) {
     static NSString *const standInName = @"mcef-modern-crystall-ios.jar";
     NSString *modsDir = [gameDir stringByAppendingPathComponent:@"mods"];
@@ -389,6 +425,7 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
             [PLProfiles resolveKeyForCurrentProfile:@"gameDir"]]
             .stringByStandardizingPath;
         replaceMCEFForIOS(gameDir, launchTarget);
+        disableForgeEarlyWindow(gameDir, launchTarget);
     } else {
         defaultJRETag = @"execute_jar";
         gameDir = @(getenv("GAME_DIR"));
@@ -487,6 +524,8 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     // Petey Client draws PC style ImGui panels whenever ImGui loads, and its touch friendly menu only
     // where ImGui fails (as on Amethyst). Crystall ships a working ImGui, so ask for the plain menu.
     margv[++margc] = "-Dpetey.plainmenu=true";
+    // Forge 1.17 to 1.19 read their early progress window switch from here (newer ones from config/fml.toml)
+    margv[++margc] = "-Dfml.earlyprogresswindow=false";
     margv[++margc] = [NSString stringWithFormat:@"-Djava.library.path=%@/Frameworks", NSBundle.mainBundle.bundlePath].UTF8String;
     // Mods with imgui-java (Anubis, ...) would unpack their unsigned macOS library, which only loads
     // while StikDebug stays attached: point them at Crystall's signed iOS build instead
