@@ -567,6 +567,12 @@ void CallbackBridge_nativeSendMouseButton(int button, int action, int mods) {
             if (mods == 0) {
                 mods = getKeyModifiers(0, action);
             }
+            // Minecraft believes it runs on macOS, where it turns Ctrl + left click into a right click (for one-button
+            // mice). Sprint holds Left Ctrl, so while it was on every attack became "use" and every click in a menu a
+            // right click. A left click never carries Ctrl: Ctrl itself stays held for sprinting.
+            if (button == GLFW_MOUSE_BUTTON_LEFT) {
+                mods &= ~GLFW_MOD_CONTROL;
+            }
 
             if (isUseStackQueueCall) {
                 sendData(EVENT_TYPE_MOUSE_BUTTON, button, action, mods, 0);
