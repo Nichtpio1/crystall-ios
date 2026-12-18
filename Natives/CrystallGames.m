@@ -3,6 +3,8 @@
 #import "LauncherPreferences.h"
 #import "utils.h"
 #import <dlfcn.h>
+#import <fcntl.h>
+#import <unistd.h>
 #import <objc/message.h>
 #import <objc/runtime.h>
 
@@ -982,6 +984,25 @@ static BOOL engineScriptAttached;
 
 #pragma mark - Crystall NX: the Switch versions
 
+// Where opening Crystall NX got to, written to disk before each step: when Crystall stops on the way, the next
+// Play says which step it was (no log needed)
+static NSString *CGNXStepFile(void) {
+    NSString *docs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+    NSString *dir = [docs stringByAppendingPathComponent:@"Switch"];
+    [NSFileManager.defaultManager createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
+    return [dir stringByAppendingPathComponent:@".crystallnx-step"];
+}
+
+static void CGNXStep(NSString *step) {
+    NSLog(@"[Switch] Step: %@", step);
+    int fd = open(CGNXStepFile().fileSystemRepresentation, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (fd < 0) return;
+    const char *text = step.UTF8String;
+    write(fd, text, strlen(text));
+    fsync(fd);
+    close(fd);
+}
+
 + (NSString *)switchPath {
     return [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:CGNXFile];
 }
@@ -1008,7 +1029,18 @@ static BOOL engineScriptAttached;
         [self tell:presenter title:localize(@"crystall.switch.restart.title", nil) message:localize(@"crystall.switch.restart.switch", nil)];
         return;
     }
+    // Crystall stopped while opening Crystall NX last time: say where, once
+    static BOOL toldStep;
+    NSString *last = [NSString stringWithContentsOfFile:CGNXStepFile() encoding:NSUTF8StringEncoding error:nil];
+    if (!toldStep && last.length && ![last isEqualToString:@"ok"]) {
+        toldStep = YES;
+        [NSFileManager.defaultManager removeItemAtPath:CGNXStepFile() error:nil];
+        [self tell:presenter title:localize(@"crystall.switch.stopped.title", nil)
+           message:[NSString stringWithFormat:localize(@"crystall.switch.stopped", nil), last]];
+        return;
+    }
     if (!nxHandle) {
+        CGNXStep(@"1 loading the engine");
         NSLog(@"[Switch] Loading %@", CGNXFile);
         nxHandle = dlopen(self.switchPath.fileSystemRepresentation, RTLD_NOW | RTLD_GLOBAL);
         if (!nxHandle) {
@@ -1020,6 +1052,7 @@ static BOOL engineScriptAttached;
             return;
         }
     }
+    CGNXStep(@"2 finding CrystallNXEntry");
     Class entry = NSClassFromString(@"CrystallNXEntry");
     SEL make = NSSelectorFromString(@"makeViewController:");
     if (!entry || ![entry respondsToSelector:make]) {
@@ -1030,6 +1063,7 @@ static BOOL engineScriptAttached;
     // The emulator writes its own code at run time: JIT first, with Crystall NX's script (on devices with TXM the
     // script stays attached and answers the emulator's requests)
     if (!isJITEnabled(false) && !getPrefBool(@"debug.debug_skip_wait_jit")) {
+        CGNXStep(@"3 reading the JIT script");
         NSData *script = nil;
         SEL scriptSel = NSSelectorFromString(@"jitScriptBase64");
         if ([entry respondsToSelector:scriptSel]) {
@@ -1037,20 +1071,27 @@ static BOOL engineScriptAttached;
             script = base64.length ? [[NSData alloc] initWithBase64EncodedString:base64
                 options:NSDataBase64DecodingIgnoreUnknownCharacters] : nil;
         }
+        CGNXStep(@"4 asking for JIT");
         [self enableJITFrom:presenter script:script then:^{
             [self openSwitchGame:gameID from:presenter];
         }];
         return;
     }
+    CGNXStep(@"5 starting Crystall NX");
     UIViewController *screen = ((UIViewController *(*)(id, SEL, NSString *))objc_msgSend)(entry, make, gameID);
     if (![screen isKindOfClass:UIViewController.class]) return;
+    CGNXStep(@"6 showing the Switch screen");
     CrystallGamesContainer *container = [CrystallGamesContainer new];
     container.engine = screen;
     container.engineHasBackButton = YES;
     container.modalPresentationStyle = UIModalPresentationFullScreen;
     UIViewController *top = presenter.view.window.rootViewController ?: presenter;
     while (top.presentedViewController) top = top.presentedViewController;
-    [top presentViewController:container animated:YES completion:nil];
+    [top presentViewController:container animated:YES completion:^{
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+            CGNXStep(@"ok");
+        });
+    }];
 }
 
 @end

@@ -643,3 +643,5 @@
 "crystall.switch.restart.title" = "Öffne Crystall zuerst neu";
 "crystall.switch.restart.pc" = "Crystall NX (die Switch-Version) wurde seit dem Start von Crystall geöffnet. Schließe Crystall, öffne es wieder und starte dann die PC-Version.";
 "crystall.switch.restart.switch" = "Die PC-Spiel-Engine wurde seit dem Start von Crystall geöffnet. Schließe Crystall, öffne es wieder und starte dann die Switch-Version.";
+"crystall.switch.stopped.title" = "Crystall NX hat letztes Mal gestoppt";
+"crystall.switch.stopped" = "Crystall wurde beim Öffnen der Switch-Version geschlossen, bei Schritt „%@“. Bitte sag dem Entwickler diesen Schritt. Tippe nochmal auf Spielen, um es erneut zu versuchen.";
