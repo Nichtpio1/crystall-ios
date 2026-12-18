@@ -16,6 +16,9 @@ static NSString *const CGEngineFile = @"CrystallGamesEngine.dylib";
 static NSString *const CGEnginePlist = @"CrystallGamesEngine.plist";
 
 static void *engineHandle;
+// Crystall NX, the Switch versions (see CrystallGames.h)
+static NSString *const CGNXFile = @"CrystallNXEngine.dylib";
+static void *nxHandle;
 static NSDictionary *engineInfo;
 static IMP originalObjectForKey, originalInfoDictionary;
 
@@ -426,9 +429,25 @@ API_AVAILABLE(ios(15.0))
 @property(nonatomic) UIStackView *shotsRow;
 @property(nonatomic) UILabel *source;
 @property(nonatomic) NSArray<NSDictionary *> *shots;
+// PC (Steam or Microsoft, the games engine) or Switch (Crystall NX): what Play opens
+@property(nonatomic) UISegmentedControl *version;
+@property(nonatomic) UILabel *kind;
+@property(nonatomic) UIButton *steamButton;
+@property(nonatomic) UIView *howPC, *howSwitch, *statePC, *stateSwitch;
 @end
 
 @implementation CrystallGamePage
+
+- (NSString *)versionKey { return [@"crystall.version." stringByAppendingString:self.game[@"id"]]; }
+- (BOOL)switchChosen { return self.version.selectedSegmentIndex == 1; }
+
+- (void)showVersion {
+    BOOL sw = self.switchChosen;
+    self.kind.text = localize(sw ? @"crystall.switch.kind" : @"crystall.games.kind", nil);
+    self.steamButton.hidden = sw;
+    self.howPC.hidden = self.statePC.hidden = sw;
+    self.howSwitch.hidden = self.stateSwitch.hidden = !sw;
+}
 
 - (NSString *)imageName { return self.game[@"symbol"]; }
 
@@ -490,6 +509,15 @@ API_AVAILABLE(ios(15.0))
     self.banner = [[CrystallGameBanner alloc] initWithTitle:title symbol:self.game[@"symbol"]];
     UILabel *kind = [self label:localize(@"crystall.games.kind", nil) style:UIFontTextStyleSubheadline
                          weight:UIFontWeightMedium color:UIColor.secondaryLabelColor];
+    self.kind = kind;
+
+    // Which version Play opens: the PC game (Steam or Microsoft) or your own Switch copy
+    self.version = [[UISegmentedControl alloc] initWithItems:@[
+        localize(@"crystall.switch.picker.pc", nil), localize(@"crystall.switch.picker.switch", nil)]];
+    self.version.selectedSegmentIndex = [NSUserDefaults.standardUserDefaults boolForKey:self.versionKey] ? 1 : 0;
+    self.version.selectedSegmentTintColor = CGAccentFill();
+    [self.version setTitleTextAttributes:@{NSForegroundColorAttributeName: UIColor.whiteColor} forState:UIControlStateSelected];
+    [self.version.heightAnchor constraintGreaterThanOrEqualToConstant:36].active = YES;
 
     // Play
     UIButtonConfiguration *playConfig = [UIButtonConfiguration filledButtonConfiguration];
@@ -503,8 +531,16 @@ API_AVAILABLE(ios(15.0))
     __weak CrystallGamePage *weakSelf = self;
     UIButton *play = [UIButton buttonWithConfiguration:playConfig primaryAction:
         [UIAction actionWithHandler:^(UIAction *action) {
-            [CrystallGames openGame:weakSelf.game[@"id"] from:weakSelf];
+            if (weakSelf.switchChosen) {
+                [CrystallGames openSwitchGame:weakSelf.game[@"id"] from:weakSelf];
+            } else {
+                [CrystallGames openGame:weakSelf.game[@"id"] from:weakSelf];
+            }
         }]];
+    [self.version addAction:[UIAction actionWithHandler:^(UIAction *action) {
+        [NSUserDefaults.standardUserDefaults setBool:weakSelf.switchChosen forKey:weakSelf.versionKey];
+        [UIView animateWithDuration:0.2 animations:^{ [weakSelf showVersion]; }];
+    }] forControlEvents:UIControlEventValueChanged];
     [play.heightAnchor constraintGreaterThanOrEqualToConstant:54].active = YES;
     [play setContentHuggingPriority:UILayoutPriorityDefaultLow forAxis:UILayoutConstraintAxisHorizontal];
 
@@ -522,6 +558,7 @@ API_AVAILABLE(ios(15.0))
             NSString *appID = weakSelf.game[@"steam"];
             openLink(weakSelf, [NSURL URLWithString:[NSString stringWithFormat:@"https://store.steampowered.com/app/%@/", appID]]);
         }]];
+    self.steamButton = steam;
     [steam setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
     [steam setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
     UIStackView *buttons = [[UIStackView alloc] initWithArrangedSubviews:@[play, steam]];
@@ -554,6 +591,20 @@ API_AVAILABLE(ios(15.0))
     shotsSection.hidden = YES;
     self.shotsSection = shotsSection;
 
+    UIView *howSwitch = [self card:@[
+        [self label:localize(@"crystall.games.how", nil) style:UIFontTextStyleHeadline weight:UIFontWeightSemibold color:UIColor.labelColor],
+        [self stepRow:@"key.fill" text:localize(@"crystall.switch.step.files", nil)],
+        [self stepRow:@"bolt.fill" text:localize(@"crystall.games.step.jit", nil)],
+        [self stepRow:@"play.circle" text:[NSString stringWithFormat:localize(@"crystall.switch.step.play", nil), title]],
+    ]];
+    NSString *nx = CrystallGames.switchVersion;
+    UIView *stateSwitch = [self card:@[
+        [self label:localize(@"crystall.games.state", nil) style:UIFontTextStyleHeadline weight:UIFontWeightSemibold color:UIColor.labelColor],
+        [self label:localize(@"crystall.switch.note", nil) style:UIFontTextStyleBody weight:UIFontWeightRegular color:UIColor.labelColor],
+        [self label:nx ? [NSString stringWithFormat:localize(@"crystall.switch.engine", nil), nx] : localize(@"crystall.switch.missing", nil)
+              style:UIFontTextStyleFootnote weight:UIFontWeightRegular color:UIColor.secondaryLabelColor],
+    ]];
+
     UIView *how = [self card:@[
         [self label:localize(@"crystall.games.how", nil) style:UIFontTextStyleHeadline weight:UIFontWeightSemibold color:UIColor.labelColor],
         [self stepRow:@"cart" text:[NSString stringWithFormat:localize(@"crystall.games.step.steam", nil), title]],
@@ -575,7 +626,14 @@ API_AVAILABLE(ios(15.0))
                        weight:UIFontWeightRegular color:UIColor.tertiaryLabelColor];
     self.source.hidden = YES;
 
-    UIStackView *page = [[UIStackView alloc] initWithArrangedSubviews:@[self.banner, kind, buttons, self.about, shotsSection, how, state, self.source]];
+    self.howPC = how;
+    self.statePC = state;
+    self.howSwitch = howSwitch;
+    self.stateSwitch = stateSwitch;
+    [self showVersion];
+
+    UIStackView *page = [[UIStackView alloc] initWithArrangedSubviews:@[self.banner, kind, self.version, buttons, self.about, shotsSection,
+        how, howSwitch, state, stateSwitch, self.source]];
     page.axis = UILayoutConstraintAxisVertical;
     page.spacing = 16;
     [page setCustomSpacing:10 afterView:self.banner];
@@ -786,7 +844,7 @@ static UIImage *CGSidebarPicture(UIImage *image, CGFloat side) {
 static BOOL engineScriptAttached;
 
 + (BOOL)engineLoaded {
-    return engineHandle != NULL;
+    return engineHandle != NULL || nxHandle != NULL;
 }
 
 + (BOOL)engineJITAttached {
@@ -808,6 +866,11 @@ static BOOL engineScriptAttached;
 // (Java's UniversalJIT26.js speaks another protocol). `then` runs on the main queue once JIT is on; Cancel stops waiting.
 + (void)enableJITFrom:(UIViewController *)presenter then:(void (^)(void))then {
     NSData *script = [NSData dataWithContentsOfFile:[NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"madeira-jit.js"]];
+    [self enableJITFrom:presenter script:script then:then];
+}
+
+// The same with another engine's script (Crystall NX brings its own, MeloNX's universal script)
++ (void)enableJITFrom:(UIViewController *)presenter script:(NSData *)script then:(void (^)(void))then {
     NSURLComponents *stik = [NSURLComponents new];
     stik.scheme = @"stikjit";
     stik.host = @"enable-jit";
@@ -856,6 +919,11 @@ static BOOL engineScriptAttached;
 }
 
 + (void)openGame:(NSString *)gameID from:(UIViewController *)presenter {
+    // Two engines in one app run share signal handlers and libraries: a fresh start first
+    if (nxHandle) {
+        [self tell:presenter title:localize(@"crystall.switch.restart.title", nil) message:localize(@"crystall.switch.restart.pc", nil)];
+        return;
+    }
     if (!self.engineInstalled) {
         [self tell:presenter title:localize(@"crystall.games.missing.title", nil)
            message:localize(@"crystall.games.engine.missing", nil)];
@@ -910,6 +978,79 @@ static BOOL engineScriptAttached;
         while (top.presentedViewController) top = top.presentedViewController;
         [top presentViewController:container animated:YES completion:nil];
     }
+}
+
+#pragma mark - Crystall NX: the Switch versions
+
++ (NSString *)switchPath {
+    return [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:CGNXFile];
+}
+
++ (BOOL)switchInstalled {
+    return [NSFileManager.defaultManager fileExistsAtPath:self.switchPath];
+}
+
++ (NSString *)switchVersion {
+    if (!self.switchInstalled) return nil;
+    NSData *data = [NSData dataWithContentsOfFile:
+        [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"CrystallNXEngine.json"]];
+    NSDictionary *info = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
+    id build = [info isKindOfClass:NSDictionary.class] ? info[@"build"] : nil;
+    return build ? [NSString stringWithFormat:@"%@", build] : @"?";
+}
+
++ (void)openSwitchGame:(NSString *)gameID from:(UIViewController *)presenter {
+    if (!self.switchInstalled) {
+        [self tell:presenter title:localize(@"crystall.games.missing.title", nil) message:localize(@"crystall.switch.missing", nil)];
+        return;
+    }
+    if (engineHandle) {
+        [self tell:presenter title:localize(@"crystall.switch.restart.title", nil) message:localize(@"crystall.switch.restart.switch", nil)];
+        return;
+    }
+    if (!nxHandle) {
+        NSLog(@"[Switch] Loading %@", CGNXFile);
+        nxHandle = dlopen(self.switchPath.fileSystemRepresentation, RTLD_NOW | RTLD_GLOBAL);
+        if (!nxHandle) {
+            const char *error = dlerror();
+            NSString *why = error ? @(error) : @"?";
+            NSLog(@"[Switch] Crystall NX did not load: %@", why);
+            [self tell:presenter title:localize(@"crystall.games.failed.title", nil)
+               message:[NSString stringWithFormat:localize(@"crystall.switch.failed", nil), why]];
+            return;
+        }
+    }
+    Class entry = NSClassFromString(@"CrystallNXEntry");
+    SEL make = NSSelectorFromString(@"makeViewController:");
+    if (!entry || ![entry respondsToSelector:make]) {
+        [self tell:presenter title:localize(@"crystall.games.failed.title", nil)
+           message:[NSString stringWithFormat:localize(@"crystall.switch.failed", nil), @"CrystallNXEntry"]];
+        return;
+    }
+    // The emulator writes its own code at run time: JIT first, with Crystall NX's script (on devices with TXM the
+    // script stays attached and answers the emulator's requests)
+    if (!isJITEnabled(false) && !getPrefBool(@"debug.debug_skip_wait_jit")) {
+        NSData *script = nil;
+        SEL scriptSel = NSSelectorFromString(@"jitScriptBase64");
+        if ([entry respondsToSelector:scriptSel]) {
+            NSString *base64 = ((NSString *(*)(id, SEL))objc_msgSend)(entry, scriptSel);
+            script = base64.length ? [[NSData alloc] initWithBase64EncodedString:base64
+                options:NSDataBase64DecodingIgnoreUnknownCharacters] : nil;
+        }
+        [self enableJITFrom:presenter script:script then:^{
+            [self openSwitchGame:gameID from:presenter];
+        }];
+        return;
+    }
+    UIViewController *screen = ((UIViewController *(*)(id, SEL, NSString *))objc_msgSend)(entry, make, gameID);
+    if (![screen isKindOfClass:UIViewController.class]) return;
+    CrystallGamesContainer *container = [CrystallGamesContainer new];
+    container.engine = screen;
+    container.engineHasBackButton = YES;
+    container.modalPresentationStyle = UIModalPresentationFullScreen;
+    UIViewController *top = presenter.view.window.rootViewController ?: presenter;
+    while (top.presentedViewController) top = top.presentedViewController;
+    [top presentViewController:container animated:YES completion:nil];
 }
 
 @end

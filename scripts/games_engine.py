@@ -18,13 +18,21 @@ import json, os, plistlib, shutil, struct, subprocess, sys
 
 engine, app, engine_json, macho_list, added_list = sys.argv[1:6]
 added = []
+# Also used for Crystall NX (nx_engine.sh), with these set: the engine app's executable, the names it gets in
+# Crystall.app, and whether a name both apps have is left out (Crystall's file stays) instead of stopping
+EXE = os.environ.get('ENGINE_EXE', 'Madeira')
+DYLIB = os.environ.get('ENGINE_DYLIB', 'CrystallGamesEngine.dylib')
+FRAMEWORKS = os.environ.get('ENGINE_FRAMEWORKS', 'GamesFrameworks')
+PLIST = os.environ.get('ENGINE_PLIST', 'CrystallGamesEngine.plist')
+SKIP_CONFLICTS = os.environ.get('ENGINE_SKIP_CONFLICTS') == '1'
+skipped = []
 
 def record(rel):
     added.append(rel)
     with open(added_list, 'a') as f:
         f.write(rel + '\n')
 
-SKIP = {'Madeira', 'Info.plist', 'Assets.car', '_CodeSignature', 'embedded.mobileprovision', 'PlugIns', 'Frameworks',
+SKIP = {EXE, 'Info.plist', 'Assets.car', '_CodeSignature', 'embedded.mobileprovision', 'PlugIns', 'Frameworks',
         'SC_Info', 'PkgInfo', 'LaunchScreen.storyboardc', 'Base.lproj'}
 
 # ---- the files -----------------------------------------------------------------------------------
@@ -53,18 +61,20 @@ for name in sorted(os.listdir(engine)):
     else:
         shutil.copy2(src, dst, follow_symlinks=False)
     record(name)
-if conflicts:
+if conflicts and SKIP_CONFLICTS:
+    skipped = conflicts
+elif conflicts:
     raise SystemExit('names both apps use: ' + ', '.join(conflicts))
 
 frameworks = os.path.join(engine, 'Frameworks')
 if os.path.isdir(frameworks) and os.listdir(frameworks):
-    shutil.copytree(frameworks, os.path.join(app, 'GamesFrameworks'), symlinks=True)
-    record('GamesFrameworks')
+    shutil.copytree(frameworks, os.path.join(app, FRAMEWORKS), symlinks=True)
+    record(FRAMEWORKS)
 
 # ---- the executable as a dylib -------------------------------------------------------------------
-dylib = os.path.join(app, 'CrystallGamesEngine.dylib')
-shutil.copy2(os.path.join(engine, 'Madeira'), dylib)
-record('CrystallGamesEngine.dylib')
+dylib = os.path.join(app, DYLIB)
+shutil.copy2(os.path.join(engine, EXE), dylib)
+record(DYLIB)
 subprocess.run(['codesign', '--remove-signature', dylib], check=False, capture_output=True)
 
 def load_commands(path):
@@ -79,7 +89,7 @@ def load_commands(path):
     return rpaths, dylibs
 
 def moved(path):
-    return path.replace('@executable_path/Frameworks', '@loader_path/GamesFrameworks').replace('@executable_path', '@loader_path')
+    return path.replace('@executable_path/Frameworks', '@loader_path/' + FRAMEWORKS).replace('@executable_path', '@loader_path')
 
 rpaths, dylibs = load_commands(dylib)
 args = []
@@ -89,8 +99,8 @@ for r in rpaths:
 for d in dylibs:
     if '@executable_path' in d:
         args += ['-change', d, moved(d)]
-if not any(r.startswith('@loader_path/GamesFrameworks') or moved(r).startswith('@loader_path/GamesFrameworks') for r in rpaths):
-    args += ['-add_rpath', '@loader_path/GamesFrameworks']
+if not any(r.startswith('@loader_path/' + FRAMEWORKS) or moved(r).startswith('@loader_path/' + FRAMEWORKS) for r in rpaths):
+    args += ['-add_rpath', '@loader_path/' + FRAMEWORKS]
 if args:
     subprocess.run(['install_name_tool'] + args + [dylib], check=True, capture_output=True)
 
@@ -118,7 +128,7 @@ for _ in range(ncmds):
         has_id = True
     off += cmdsize
 if not has_id:
-    name = b'@rpath/CrystallGamesEngine.dylib\0'
+    name = ('@rpath/' + DYLIB).encode() + b'\0'
     size = (24 + len(name) + 7) // 8 * 8
     if off + size > first_section:
         raise SystemExit('no room in the Mach-O header for LC_ID_DYLIB (%d bytes free)' % (first_section - off))
@@ -132,8 +142,8 @@ open(dylib, 'wb').write(data)
 # ---- Info.plist ----------------------------------------------------------------------------------
 with open(os.path.join(engine, 'Info.plist'), 'rb') as f:
     einfo = plistlib.load(f)
-shutil.copy2(os.path.join(engine, 'Info.plist'), os.path.join(app, 'CrystallGamesEngine.plist'))
-record('CrystallGamesEngine.plist')
+shutil.copy2(os.path.join(engine, 'Info.plist'), os.path.join(app, PLIST))
+record(PLIST)
 info_path = os.path.join(app, 'Info.plist')
 raw = open(info_path, 'rb').read()
 fmt = plistlib.FMT_BINARY if raw.startswith(b'bplist') else plistlib.FMT_XML
@@ -161,7 +171,8 @@ union('BGTaskSchedulerPermittedIdentifiers',
 union('NSBonjourServices', einfo.get('NSBonjourServices', []))
 union('LSApplicationQueriesSchemes', einfo.get('LSApplicationQueriesSchemes', []))
 for key in ('NSLocalNetworkUsageDescription', 'NSPhotoLibraryAddUsageDescription', 'GCSupportsGameMode', 'LSSupportsGameMode',
-            'CADisableMinimumFrameDurationOnPhone', 'UIApplicationSupportsIndirectInputEvents'):
+            'CADisableMinimumFrameDurationOnPhone', 'UIApplicationSupportsIndirectInputEvents',
+            'GCSupportedGameControllers', 'GCSupportsControllerUserInteraction'):
     if key in einfo and key not in info:
         info[key] = einfo[key]
 open(info_path, 'wb').write(plistlib.dumps(info, fmt=fmt, sort_keys=False))
@@ -193,5 +204,7 @@ with open(macho_list, 'w') as f:
     f.write(''.join(m + '\n' for m in machos))
 
 meta = json.load(open(engine_json)) if os.path.exists(engine_json) else {}
+if skipped:
+    print('left out (Crystall has these names): ' + ', '.join(skipped))
 print('engine build %s (%s): %d items, %d .lproj files, %d Mach-O files, %d MB' % (
     meta.get('build', einfo.get('CFBundleVersion', '?')), meta.get('commit', '?')[:8], len(added), merged_lproj, len(machos), size >> 20))

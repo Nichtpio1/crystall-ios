@@ -629,3 +629,17 @@
 "crystall.loader.install.title" = "%@ wird installiert";
 "crystall.loader.install" = "Dieses Profil braucht %1$@ %2$@, das noch nicht installiert ist. Crystall lädt den Installer herunter und startet ihn. Wenn er fertig ist, öffne Crystall wieder und tippe auf Spielen.";
 "crystall.loader.install.failed" = "%1$@ konnte nicht heruntergeladen werden: %2$@";
+
+/* Switch versions (Crystall NX) */
+"crystall.switch.picker.pc" = "PC (Steam oder Microsoft)";
+"crystall.switch.picker.switch" = "Switch";
+"crystall.switch.kind" = "Switch-Spiel · deine eigene Kopie · läuft in Crystall";
+"crystall.switch.step.files" = "Füge deine Keys, die Firmware und das Spiel von deiner eigenen Switch hinzu (Crystall fragt beim ersten Mal danach).";
+"crystall.switch.step.play" = "Tippe auf Spielen: Crystall öffnet Crystall NX mit deiner Kopie von %@.";
+"crystall.switch.note" = "Die Switch-Version läuft in Crystall NX, einem Emulator in Crystall. Auf vielen Geräten ungetestet: Er braucht JIT und viel Speicher.";
+"crystall.switch.engine" = "Crystall NX Build %@ (basiert auf MeloNX)";
+"crystall.switch.missing" = "Dieser Build von Crystall hat Crystall NX noch nicht. Es kommt mit einem späteren Update.";
+"crystall.switch.failed" = "Crystall NX konnte nicht starten. Bitte schick das an den Entwickler: %@";
+"crystall.switch.restart.title" = "Öffne Crystall zuerst neu";
+"crystall.switch.restart.pc" = "Crystall NX (die Switch-Version) wurde seit dem Start von Crystall geöffnet. Schließe Crystall, öffne es wieder und starte dann die PC-Version.";
+"crystall.switch.restart.switch" = "Die PC-Spiel-Engine wurde seit dem Start von Crystall geöffnet. Schließe Crystall, öffne es wieder und starte dann die Switch-Version.";

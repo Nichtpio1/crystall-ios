@@ -32,10 +32,20 @@
 // Loads the engine (the first time) and shows its screens for this game over the launcher
 + (void)openGame:(NSString *)gameID from:(UIViewController *)presenter;
 
+// The Switch versions of the games: Crystall NX (github.com/Nichtpio1/Crystall-NX, a fork of MeloNX), built
+// as Crystall.app/CrystallNXEngine.dylib with its frameworks in NXFrameworks, by scripts/nx_engine.sh.
+// YES when this build has it
++ (BOOL)switchInstalled;
+// Its build ("19"), or nil without it
++ (NSString *)switchVersion;
+// Loads Crystall NX (the first time), gets JIT with its script and shows its Switch screen for this game
+// (setup, settings, Play) over the launcher
++ (void)openSwitchGame:(NSString *)gameID from:(UIViewController *)presenter;
+
 /// The engine's JIT script (madeira-jit.js) is attached to Crystall: it answers Java's debugger requests wrongly
 /// (Java's x16 = 2, 3 and 4 mean other things to it), so Java must not start under it.
 + (BOOL)engineJITAttached;
-// The engine was loaded in this app run (it cannot be unloaded again)
+// The engine or Crystall NX was loaded in this app run (they cannot be unloaded again)
 + (BOOL)engineLoaded;
 /// Asks the engine's script to detach and waits for it (at most 3 s); JIT is then off and Java asks for it again
 /// with its own script. Returns whether the debugger is gone.
