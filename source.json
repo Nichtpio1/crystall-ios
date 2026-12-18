@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b39",
-          "buildVersion": "39",
-          "date": "2026-12-15T19:12:52Z",
-          "localizedDescription": "**A Switch section for Legends, Dungeons and Dungeons II, and Crystall's own loading screen for them.**\n\nNew:\n- **Switch version:** the Legends, Dungeons and Dungeons II screens have a \"Play in MeloNX\" button. It opens your own MeloNX (or Crystall NX) straight into that game. Crystall only opens the app: your game, keys and firmware stay in MeloNX, and you need your own, from your own Switch. Untested.\n\nChanges:\n- **The loading screen** for these games is now Crystall's own: the game's picture and logo in Crystall's colours. The Microsoft copy of Dungeons showed a placeholder there.\n- **The round buttons at the top** (keyboard, controls, layouts, edit, menu) no longer stay on the game's screen after a game has ended.\n- Starting and crash messages say \"Crystall\" instead of \"BCD\".\n\nInside: game engine build 1039.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b39/Crystall.ipa",
-          "size": 254963058,
+          "version": "1.0b40",
+          "buildVersion": "40",
+          "date": "2026-12-18T21:01:33Z",
+          "localizedDescription": "**Switch games inside Crystall: Crystall NX is built in.**\n\nNew:\n- **PC or Switch:** each game page (Legends, Dungeons, Dungeons II) has a picker at the top. \"Switch\" makes Play open Crystall NX, an emulator built into Crystall (a fork of MeloNX). No second app is needed.\n- **Crystall's own Switch screen:** a setup list for your keys, firmware, the game, and its update and DLC, each with an Add button. Settings for resolution, docked mode, sharper picture (MetalFX), unlocked frame rate, extra memory, skipping file checks and volume. \"All settings\" opens every emulator setting (controls, graphics, system).\n- The emulator's files are kept apart in Files › Crystall › Switch.\n\nNotes:\n- You need your own keys, firmware and games, from your own Switch. None come with Crystall.\n- Untested on a device so far. It needs JIT and a lot of memory.\n- Minecraft Dungeons II doesn't start yet: its files fail a check.\n- To switch between the PC version and the Switch version, close and reopen Crystall in between.\n\nInside: Crystall NX build 20.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b40/Crystall.ipa",
+          "size": 289005613,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b39",
-      "versionDate": "2026-12-15T19:12:52Z",
-      "versionDescription": "**A Switch section for Legends, Dungeons and Dungeons II, and Crystall's own loading screen for them.**\n\nNew:\n- **Switch version:** the Legends, Dungeons and Dungeons II screens have a \"Play in MeloNX\" button. It opens your own MeloNX (or Crystall NX) straight into that game. Crystall only opens the app: your game, keys and firmware stay in MeloNX, and you need your own, from your own Switch. Untested.\n\nChanges:\n- **The loading screen** for these games is now Crystall's own: the game's picture and logo in Crystall's colours. The Microsoft copy of Dungeons showed a placeholder there.\n- **The round buttons at the top** (keyboard, controls, layouts, edit, menu) no longer stay on the game's screen after a game has ended.\n- Starting and crash messages say \"Crystall\" instead of \"BCD\".\n\nInside: game engine build 1039.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b39/Crystall.ipa",
-      "size": 254963058,
+      "version": "1.0b40",
+      "versionDate": "2026-12-18T21:01:33Z",
+      "versionDescription": "**Switch games inside Crystall: Crystall NX is built in.**\n\nNew:\n- **PC or Switch:** each game page (Legends, Dungeons, Dungeons II) has a picker at the top. \"Switch\" makes Play open Crystall NX, an emulator built into Crystall (a fork of MeloNX). No second app is needed.\n- **Crystall's own Switch screen:** a setup list for your keys, firmware, the game, and its update and DLC, each with an Add button. Settings for resolution, docked mode, sharper picture (MetalFX), unlocked frame rate, extra memory, skipping file checks and volume. \"All settings\" opens every emulator setting (controls, graphics, system).\n- The emulator's files are kept apart in Files › Crystall › Switch.\n\nNotes:\n- You need your own keys, firmware and games, from your own Switch. None come with Crystall.\n- Untested on a device so far. It needs JIT and a lot of memory.\n- Minecraft Dungeons II doesn't start yet: its files fail a check.\n- To switch between the PC version and the Switch version, close and reopen Crystall in between.\n\nInside: Crystall NX build 20.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b40/Crystall.ipa",
+      "size": 289005613,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
