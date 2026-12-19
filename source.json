@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b54",
-          "buildVersion": "54",
-          "date": "2026-12-19T18:18:55Z",
-          "localizedDescription": "**Switch: the games fit into Crystall's memory (untested).**\n\nFixed:\n- **Switch version:** v1.0b53 closed Crystall while opening the Switch version: the 5 GB it set aside left too little for Crystall itself. That is gone.\n- **Switch version:** the game's memory now fits: when there is no room for the emulator's 1 GB table, Crystall NX gives the game a smaller address space, which needs only 128 MB of it. Games normally use far less than the full space.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b54/Crystall.ipa",
-          "size": 289023624,
+          "version": "1.0b55",
+          "buildVersion": "55",
+          "date": "2026-12-19T19:16:30Z",
+          "localizedDescription": "**Switch: the game's memory fits into Crystall (untested).**\n\nFixed:\n- **Switch version:** v1.0b54 still said \"ran out of memory address space\". The emulator's table fit now, but it then wanted another 4 GB in one piece for the game's memory, and Crystall has no gap that big. It now takes that memory in smaller pieces.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b55/Crystall.ipa",
+          "size": 289022742,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b54",
-      "versionDate": "2026-12-19T18:18:55Z",
-      "versionDescription": "**Switch: the games fit into Crystall's memory (untested).**\n\nFixed:\n- **Switch version:** v1.0b53 closed Crystall while opening the Switch version: the 5 GB it set aside left too little for Crystall itself. That is gone.\n- **Switch version:** the game's memory now fits: when there is no room for the emulator's 1 GB table, Crystall NX gives the game a smaller address space, which needs only 128 MB of it. Games normally use far less than the full space.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b54/Crystall.ipa",
-      "size": 289023624,
+      "version": "1.0b55",
+      "versionDate": "2026-12-19T19:16:30Z",
+      "versionDescription": "**Switch: the game's memory fits into Crystall (untested).**\n\nFixed:\n- **Switch version:** v1.0b54 still said \"ran out of memory address space\". The emulator's table fit now, but it then wanted another 4 GB in one piece for the game's memory, and Crystall has no gap that big. It now takes that memory in smaller pieces.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b55/Crystall.ipa",
+      "size": 289022742,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
