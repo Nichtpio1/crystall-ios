@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b49",
-          "buildVersion": "49",
-          "date": "2026-12-19T13:30:39Z",
-          "localizedDescription": "**Switch: keys and firmware work inside Crystall (untested).**\n\nFixed:\n- **Switch version:** the firmware installed but was never found. Inside Crystall, Crystall NX looked for your keys in the wrong folder, so it could not read any firmware file. It now uses Files › Crystall › Switch for everything. A firmware you already imported is moved there, so it may just show up without importing it again.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b49/Crystall.ipa",
-          "size": 289014717,
+          "version": "1.0b50",
+          "buildVersion": "50",
+          "date": "2026-12-19T14:05:15Z",
+          "localizedDescription": "**Switch: games start instead of waiting for JIT (untested).**\n\nFixed:\n- **Switch version:** starting a game stayed on \"Waiting for JIT\" although JIT was on. Inside Crystall, Crystall NX could not find its JIT and graphics libraries, so it could not set up JIT memory. It now loads them from where they are inside Crystall.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b50/Crystall.ipa",
+          "size": 289018530,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b49",
-      "versionDate": "2026-12-19T13:30:39Z",
-      "versionDescription": "**Switch: keys and firmware work inside Crystall (untested).**\n\nFixed:\n- **Switch version:** the firmware installed but was never found. Inside Crystall, Crystall NX looked for your keys in the wrong folder, so it could not read any firmware file. It now uses Files › Crystall › Switch for everything. A firmware you already imported is moved there, so it may just show up without importing it again.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b49/Crystall.ipa",
-      "size": 289014717,
+      "version": "1.0b50",
+      "versionDate": "2026-12-19T14:05:15Z",
+      "versionDescription": "**Switch: games start instead of waiting for JIT (untested).**\n\nFixed:\n- **Switch version:** starting a game stayed on \"Waiting for JIT\" although JIT was on. Inside Crystall, Crystall NX could not find its JIT and graphics libraries, so it could not set up JIT memory. It now loads them from where they are inside Crystall.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b50/Crystall.ipa",
+      "size": 289018530,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
