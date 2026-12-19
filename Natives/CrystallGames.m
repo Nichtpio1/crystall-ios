@@ -1029,11 +1029,12 @@ static void CGNXStep(NSString *step) {
         [self tell:presenter title:localize(@"crystall.switch.restart.title", nil) message:localize(@"crystall.switch.restart.switch", nil)];
         return;
     }
-    // Crystall stopped while opening Crystall NX last time: say where, once
-    static BOOL toldStep;
-    NSString *last = [NSString stringWithContentsOfFile:CGNXStepFile() encoding:NSUTF8StringEncoding error:nil];
-    if (!toldStep && last.length && ![last isEqualToString:@"ok"]) {
-        toldStep = YES;
+    // Crystall stopped while opening Crystall NX last time: say where. Only on the first Play of this app run,
+    // before this run writes steps of its own (coming back from StikDebug calls this again with step 4 written)
+    static BOOL checkedStep;
+    NSString *last = checkedStep ? nil : [NSString stringWithContentsOfFile:CGNXStepFile() encoding:NSUTF8StringEncoding error:nil];
+    checkedStep = YES;
+    if (last.length && ![last isEqualToString:@"ok"]) {
         [NSFileManager.defaultManager removeItemAtPath:CGNXStepFile() error:nil];
         [self tell:presenter title:localize(@"crystall.switch.stopped.title", nil)
            message:[NSString stringWithFormat:localize(@"crystall.switch.stopped", nil), last]];
