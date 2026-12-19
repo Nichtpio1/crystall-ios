@@ -948,6 +948,7 @@ static BOOL engineScriptAttached;
     CGInstallVersionAnswer();
     if (!engineHandle) {
         NSLog(@"[Games] Loading %@", CGEngineFile);
+        CrystallReleaseSwitchAddressSpace(); // Wine needs the address space
         // RTLD_GLOBAL: DXMT finds the engine's macdrv functions with dlsym(RTLD_DEFAULT, ...), which in the engine's
         // own app searched the main program (madeira-exports.txt); here the engine is a library, so it must be global
         engineHandle = dlopen(self.enginePath.fileSystemRepresentation, RTLD_NOW | RTLD_GLOBAL);

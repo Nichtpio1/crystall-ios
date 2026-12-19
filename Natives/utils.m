@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <dirent.h>
+#include <sys/mman.h>
 
 #include "utils.h"
 #import "LauncherPreferences.h"
@@ -312,4 +313,30 @@ JITFlags DeviceGetJITFlags(BOOL refresh) {
 }
 BOOL DeviceHasJITFlags(JITFlags flags) {
     return (DeviceGetJITFlags(NO) & flags) == flags;
+}
+
+static const char *CrystallSwitchReserveName = "CRYSTALLNX_PT_RESERVE";
+
+void CrystallReserveSwitchAddressSpace(void) {
+    // A 39-bit Switch address space needs (2^39 / 4 KB) * 8 bytes = 1 GB of page table, plus one page
+    size_t size = (1ull << 30) + (1ull << 20);
+    void *map = mmap(NULL, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+    if (map == MAP_FAILED) {
+        NSLog(@"[Switch] Could not reserve the address space for Switch games");
+        return;
+    }
+    char value[64];
+    snprintf(value, sizeof(value), "%llx:%llx", (unsigned long long)(uintptr_t)map, (unsigned long long)size);
+    setenv(CrystallSwitchReserveName, value, 1);
+}
+
+void CrystallReleaseSwitchAddressSpace(void) {
+    // Gone once Crystall NX has taken it over
+    const char *value = getenv(CrystallSwitchReserveName);
+    if (!value) return;
+    unsigned long long address = 0, size = 0;
+    if (sscanf(value, "%llx:%llx", &address, &size) == 2 && address && size) {
+        munmap((void *)(uintptr_t)address, (size_t)size);
+    }
+    unsetenv(CrystallSwitchReserveName);
 }
