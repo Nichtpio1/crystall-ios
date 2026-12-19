@@ -1064,12 +1064,12 @@ static void CGNXStep(NSString *step) {
     // script stays attached and answers the emulator's requests)
     if (!isJITEnabled(false) && !getPrefBool(@"debug.debug_skip_wait_jit")) {
         CGNXStep(@"3 reading the JIT script");
+        // Crystall's universal script, the one Java uses: the same commands as MeloNX's (0xf00d with x16, 0x68,
+        // 0x69), and it passes other signals on to the app. MeloNX's older script did not (Crystall then stopped
+        // while it attached, 1.0b40-1.0b42). Like MeloNX and Java, only devices with TXM get a script.
         NSData *script = nil;
-        SEL scriptSel = NSSelectorFromString(@"jitScriptBase64");
-        if ([entry respondsToSelector:scriptSel]) {
-            NSString *base64 = ((NSString *(*)(id, SEL))objc_msgSend)(entry, scriptSel);
-            script = base64.length ? [[NSData alloc] initWithBase64EncodedString:base64
-                options:NSDataBase64DecodingIgnoreUnknownCharacters] : nil;
+        if (DeviceHasJITFlags(JIT_FLAG_FORCE_MIRRORED | JIT_FLAG_HAS_TXM)) {
+            script = [NSData dataWithContentsOfFile:[NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"UniversalJIT26.js"]];
         }
         CGNXStep(@"4 asking for JIT");
         [self enableJITFrom:presenter script:script then:^{
