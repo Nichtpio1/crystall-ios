@@ -1087,11 +1087,8 @@ static void CGNXStep(NSString *step) {
     container.modalPresentationStyle = UIModalPresentationFullScreen;
     UIViewController *top = presenter.view.window.rootViewController ?: presenter;
     while (top.presentedViewController) top = top.presentedViewController;
-    [top presentViewController:container animated:YES completion:^{
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
-            CGNXStep(@"ok");
-        });
-    }];
+    // Crystall NX goes on with steps 7-12 and writes "ok" once its screen is set up
+    [top presentViewController:container animated:YES completion:nil];
 }
 
 @end
