@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b46",
-          "buildVersion": "46",
-          "date": "2026-12-19T11:29:42Z",
-          "localizedDescription": "**Switch: fixed the crash when opening the Switch version (untested).**\n\nFixed:\n- **Switch version:** Crystall closed right after the Switch screen appeared. Crystall NX looks for game controllers over Bluetooth, and Crystall had no Bluetooth permission text, so iOS closed it. Crystall now has one. The first time, iOS asks whether Crystall may use Bluetooth: allow it for wireless controllers.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b46/Crystall.ipa",
-          "size": 289010957,
+          "version": "1.0b47",
+          "buildVersion": "47",
+          "date": "2026-12-19T12:10:46Z",
+          "localizedDescription": "**Switch: the firmware import says why it failed (untested).**\n\nChanges:\n- **Switch version (Crystall NX build 23):** the firmware import could finish and then show no firmware. It now checks the firmware after installing it, and the Firmware row says what went wrong: no firmware files found, an incomplete firmware, or keys that can't read it.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b47/Crystall.ipa",
+          "size": 289015290,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b46",
-      "versionDate": "2026-12-19T11:29:42Z",
-      "versionDescription": "**Switch: fixed the crash when opening the Switch version (untested).**\n\nFixed:\n- **Switch version:** Crystall closed right after the Switch screen appeared. Crystall NX looks for game controllers over Bluetooth, and Crystall had no Bluetooth permission text, so iOS closed it. Crystall now has one. The first time, iOS asks whether Crystall may use Bluetooth: allow it for wireless controllers.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b46/Crystall.ipa",
-      "size": 289010957,
+      "version": "1.0b47",
+      "versionDate": "2026-12-19T12:10:46Z",
+      "versionDescription": "**Switch: the firmware import says why it failed (untested).**\n\nChanges:\n- **Switch version (Crystall NX build 23):** the firmware import could finish and then show no firmware. It now checks the firmware after installing it, and the Firmware row says what went wrong: no firmware files found, an incomplete firmware, or keys that can't read it.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b47/Crystall.ipa",
+      "size": 289015290,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
