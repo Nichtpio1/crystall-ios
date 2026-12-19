@@ -466,19 +466,25 @@ public final class CrystallAccountBridge: NSObject {
             try await CrystallAccountBridge.anisette(server: working.server, headers: working.headers)
         }) ?? auth.session.anisetteData
         try await turnOnIncreasedMemoryLimit(appID: appID, team: team, session: auth.session, anisette: fresh)
+        // Extended Virtual Addressing gives Crystall a large address space: the Switch games reserve more
+        // than 5 GB of it, and without it they stop while loading. Apple may refuse it for some accounts:
+        // the increased memory limit above is on anyway, so that is not an error.
+        try? await turnOnIncreasedMemoryLimit(appID: appID, team: team, session: auth.session, anisette: fresh,
+                                              capabilityID: "EXTENDED_VIRTUAL_ADDRESSING")
         return appID.bundleIdentifier
     }
 
     // The capability is set through the JSON bundle ID API of Apple's developer services
     // (SideSign's updateAppID only knows the older feature list).
-    static func turnOnIncreasedMemoryLimit(appID: AppID, team: Team, session: Session, anisette: AnisetteData) async throws {
+    static func turnOnIncreasedMemoryLimit(appID: AppID, team: Team, session: Session, anisette: AnisetteData,
+                                           capabilityID: String = "INCREASED_MEMORY_LIMIT") async throws {
         let portal = DeveloperPortal.shared
         let url = portal.servicesBaseURL.appendingPathComponent("bundleIds").appendingPathComponent(appID.identifier)
 
         let capability: [String: Any] = [
             "type": "bundleIdCapabilities",
             "attributes": ["enabled": true, "settings": [Any]()],
-            "relationships": ["capability": ["data": ["type": "capabilities", "id": "INCREASED_MEMORY_LIMIT"]]]
+            "relationships": ["capability": ["data": ["type": "capabilities", "id": capabilityID]]]
         ]
         let body: [String: Any] = [
             "data": [
