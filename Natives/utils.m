@@ -315,11 +315,12 @@ BOOL DeviceHasJITFlags(JITFlags flags) {
     return (DeviceGetJITFlags(NO) & flags) == flags;
 }
 
-static const char *CrystallSwitchReserveName = "CRYSTALLNX_PT_RESERVE";
+static const char *CrystallSwitchReserveName = "CRYSTALLNX_RESERVE";
 
 void CrystallReserveSwitchAddressSpace(void) {
-    // A 39-bit Switch address space needs (2^39 / 4 KB) * 8 bytes = 1 GB of page table, plus one page
-    size_t size = (1ull << 30) + (1ull << 20);
+    // The Switch games' guest RAM (4 GB) and the page table of a 39-bit address space
+    // ((2^39 / 4 KB) * 8 bytes = 1 GB, plus a page): one piece, so the 4 GB can't be split up
+    size_t size = (5ull << 30) + (1ull << 20);
     void *map = mmap(NULL, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
     if (map == MAP_FAILED) {
         NSLog(@"[Switch] Could not reserve the address space for Switch games");
@@ -331,7 +332,6 @@ void CrystallReserveSwitchAddressSpace(void) {
 }
 
 void CrystallReleaseSwitchAddressSpace(void) {
-    // Gone once Crystall NX has taken it over
     const char *value = getenv(CrystallSwitchReserveName);
     if (!value) return;
     unsigned long long address = 0, size = 0;

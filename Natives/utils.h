@@ -68,9 +68,9 @@ void JIT26SetDetachAfterFirstBr(BOOL value);
 void JIT26SendJITScript(NSString* script);
 // asks the attached JIT script to detach (CMD_DETACH, x16 = 0)
 void JIT26DetachDebugger(void);
-// The Switch games' 1 GB page table: reserved at launch, before Crystall's own memory fills the room
-// for it, and taken over by Crystall NX (CRYSTALLNX_PT_RESERVE). Minecraft Java and the PC game engine
-// need the address space: they give it back first.
+// The Switch games' guest RAM and page table (5 GB of address space): reserved at launch, before
+// Crystall's own memory fills the room for it, and used by Crystall NX (CRYSTALLNX_RESERVE).
+// Minecraft Java and the PC game engine need the address space: they give it back first.
 void CrystallReserveSwitchAddressSpace(void);
 void CrystallReleaseSwitchAddressSpace(void);
 BOOL JIT26IsLikelyDebuggerKeepAttached(void);
