@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b51",
-          "buildVersion": "51",
-          "date": "2026-12-19T14:46:43Z",
-          "localizedDescription": "**Switch: more memory address space for the games (untested).**\n\nFixed:\n- **Switch version:** games stopped while loading with \"Code -1\": Crystall ran out of memory address space. Settings > More RAM now also turns on Apple's Extended Virtual Addressing for Crystall. Run it again, then refresh Crystall in SideStore. Apple may not allow it for every account.\n- **Switch version:** after a failed start, every next Play failed at once. The memory is now given back.\n- **Switch version:** when the address space runs out, Crystall now says what to do instead of \"Code -1\".",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b51/Crystall.ipa",
-          "size": 289019735,
+          "version": "1.0b52",
+          "buildVersion": "52",
+          "date": "2026-12-19T16:59:31Z",
+          "localizedDescription": "**Switch: room in memory for the games (untested).**\n\nFixed:\n- **Switch version:** games stopped while loading because they found no room in Crystall's address space for a 1 GB table the emulator needs. The standalone Crystall NX app has that room; inside Crystall, Crystall's own libraries filled it. Crystall now sets that room aside as soon as it starts and gives it to the Switch games. Minecraft Java and the PC game engine get it back when they start, so play the Switch game first after opening Crystall.\n- The Extended Virtual Addressing step in More RAM (v1.0b51) needs a paid Apple developer account; with a free Apple ID it does nothing, and that is fine.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b52/Crystall.ipa",
+          "size": 289016434,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b51",
-      "versionDate": "2026-12-19T14:46:43Z",
-      "versionDescription": "**Switch: more memory address space for the games (untested).**\n\nFixed:\n- **Switch version:** games stopped while loading with \"Code -1\": Crystall ran out of memory address space. Settings > More RAM now also turns on Apple's Extended Virtual Addressing for Crystall. Run it again, then refresh Crystall in SideStore. Apple may not allow it for every account.\n- **Switch version:** after a failed start, every next Play failed at once. The memory is now given back.\n- **Switch version:** when the address space runs out, Crystall now says what to do instead of \"Code -1\".",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b51/Crystall.ipa",
-      "size": 289019735,
+      "version": "1.0b52",
+      "versionDate": "2026-12-19T16:59:31Z",
+      "versionDescription": "**Switch: room in memory for the games (untested).**\n\nFixed:\n- **Switch version:** games stopped while loading because they found no room in Crystall's address space for a 1 GB table the emulator needs. The standalone Crystall NX app has that room; inside Crystall, Crystall's own libraries filled it. Crystall now sets that room aside as soon as it starts and gives it to the Switch games. Minecraft Java and the PC game engine get it back when they start, so play the Switch game first after opening Crystall.\n- The Extended Virtual Addressing step in More RAM (v1.0b51) needs a paid Apple developer account; with a free Apple ID it does nothing, and that is fine.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b52/Crystall.ipa",
+      "size": 289016434,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
