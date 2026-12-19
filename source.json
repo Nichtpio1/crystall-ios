@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b42",
-          "buildVersion": "42",
-          "date": "2026-12-19T10:02:23Z",
-          "localizedDescription": "**Fix: every label showed its internal name (like \"crystall.games.play\") in 1.0b41.**\n\nFixed:\n- One English text line in 1.0b41 was broken, so iOS dropped the whole English text file and every label showed its internal name. A check before each release now stops a broken text file.\n\nSwitch (Crystall NX):\n- Still crashes on Play; not fixed yet. If Crystall closes while opening the Switch version, the next tap on Play now says at which step it stopped. Please send that step.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b42/Crystall.ipa",
-          "size": 289006092,
+          "version": "1.0b43",
+          "buildVersion": "43",
+          "date": "2026-12-19T10:24:32Z",
+          "localizedDescription": "**Switch: Crystall no longer closes while asking for JIT (untested).**\n\nFixed:\n- **Switch version:** Crystall closed while StikDebug attached for the Switch version (at step \"4 asking for JIT\"). It used MeloNX's older JIT script, which doesn't pass other signals on to the app. Now it uses Crystall's own JIT script, the one Java already uses. Not tested on a device yet: if Crystall still closes, the next tap on Play names the step again.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b43/Crystall.ipa",
+          "size": 289007468,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b42",
-      "versionDate": "2026-12-19T10:02:23Z",
-      "versionDescription": "**Fix: every label showed its internal name (like \"crystall.games.play\") in 1.0b41.**\n\nFixed:\n- One English text line in 1.0b41 was broken, so iOS dropped the whole English text file and every label showed its internal name. A check before each release now stops a broken text file.\n\nSwitch (Crystall NX):\n- Still crashes on Play; not fixed yet. If Crystall closes while opening the Switch version, the next tap on Play now says at which step it stopped. Please send that step.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b42/Crystall.ipa",
-      "size": 289006092,
+      "version": "1.0b43",
+      "versionDate": "2026-12-19T10:24:32Z",
+      "versionDescription": "**Switch: Crystall no longer closes while asking for JIT (untested).**\n\nFixed:\n- **Switch version:** Crystall closed while StikDebug attached for the Switch version (at step \"4 asking for JIT\"). It used MeloNX's older JIT script, which doesn't pass other signals on to the app. Now it uses Crystall's own JIT script, the one Java already uses. Not tested on a device yet: if Crystall still closes, the next tap on Play names the step again.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b43/Crystall.ipa",
+      "size": 289007468,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
