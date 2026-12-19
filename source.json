@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b56",
-          "buildVersion": "56",
-          "date": "2026-12-19T19:59:06Z",
-          "localizedDescription": "**Switch: Minecraft Dungeons gets past loading (untested).**\n\nFixed:\n- **Switch version:** v1.0b55 loaded the game and then closed Crystall (SIGBUS). The emulator set up its JIT memory when the Switch screen opened, before JIT was on, and iOS then never let code run from it. It now waits until JIT is on.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b56/Crystall.ipa",
-          "size": 289022685,
+          "version": "1.0b57",
+          "buildVersion": "57",
+          "date": "2026-12-19T20:34:43Z",
+          "localizedDescription": "**Switch: JIT memory prepared the way Crystall does it for Java (untested).**\n\nFixed:\n- **Switch version:** v1.0b56 still closed Crystall right after loading (SIGBUS). On newer iPads and iPhones (and M1 iPads on iOS 27) the emulator let the JIT script allocate its JIT memory, and inside Crystall code could not run from it. It now sets that memory up itself and only has the JIT script prepare it, the way Crystall does for Minecraft Java.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b57/Crystall.ipa",
+          "size": 289025482,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b56",
-      "versionDate": "2026-12-19T19:59:06Z",
-      "versionDescription": "**Switch: Minecraft Dungeons gets past loading (untested).**\n\nFixed:\n- **Switch version:** v1.0b55 loaded the game and then closed Crystall (SIGBUS). The emulator set up its JIT memory when the Switch screen opened, before JIT was on, and iOS then never let code run from it. It now waits until JIT is on.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b56/Crystall.ipa",
-      "size": 289022685,
+      "version": "1.0b57",
+      "versionDate": "2026-12-19T20:34:43Z",
+      "versionDescription": "**Switch: JIT memory prepared the way Crystall does it for Java (untested).**\n\nFixed:\n- **Switch version:** v1.0b56 still closed Crystall right after loading (SIGBUS). On newer iPads and iPhones (and M1 iPads on iOS 27) the emulator let the JIT script allocate its JIT memory, and inside Crystall code could not run from it. It now sets that memory up itself and only has the JIT script prepare it, the way Crystall does for Minecraft Java.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b57/Crystall.ipa",
+      "size": 289025482,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
