@@ -175,6 +175,12 @@ for key in ('NSLocalNetworkUsageDescription', 'NSPhotoLibraryAddUsageDescription
             'GCSupportedGameControllers', 'GCSupportsControllerUserInteraction'):
     if key in einfo and key not in info:
         info[key] = einfo[key]
+# Any privacy text the engine has and Crystall lacks: iOS ends the app the moment it touches such a service
+# without one (Crystall NX's controller code opens Bluetooth: abort_with_payload in CoreBluetooth, 1.0b40-1.0b45)
+for key, value in einfo.items():
+    if key.startswith('NS') and key.endswith('UsageDescription') and key not in info:
+        info[key] = value
+        print('privacy text from the engine: ' + key)
 open(info_path, 'wb').write(plistlib.dumps(info, fmt=fmt, sort_keys=False))
 
 # ---- Mach-O files for ldid -----------------------------------------------------------------------
