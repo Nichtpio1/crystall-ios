@@ -636,4 +636,4 @@
 "crystall.switch.restart.pc" = "Crystall NX (the Switch version) was opened since Crystall started. Close Crystall and open it again, then start the PC version.";
 "crystall.switch.restart.switch" = "The PC game engine was opened since Crystall started. Close Crystall and open it again, then start the Switch version.";
 "crystall.switch.stopped.title" = "Crystall NX stopped last time";
-"crystall.switch.stopped" = "Crystall closed while opening the Switch version, at step "%@". Please tell the developer this step. Tap Play again to try once more.";
+"crystall.switch.stopped" = "Crystall closed while opening the Switch version, at step \"%@\". Please tell the developer this step. Tap Play again to try once more.";

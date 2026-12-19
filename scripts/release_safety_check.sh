@@ -31,5 +31,8 @@ if git grep -n -I -E '"accessToken"\s*:\s*"[A-Za-z0-9._-]{40,}"|eyJ[A-Za-z0-9_-]
     problem "an account access token is in the code"
 fi
 
+# A Localizable.strings line iOS cannot read drops the whole language (every label shows its key)
+bad=$(python3 scripts/check_strings.py Natives/resources/*.lproj/Localizable.strings 2>&1) || problem "a Localizable.strings line is broken: $(echo "$bad" | head -c 300)"
+
 [ $fail -eq 0 ] && echo "Release safety check passed"
 exit $fail
