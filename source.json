@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b50",
-          "buildVersion": "50",
-          "date": "2026-12-19T14:05:15Z",
-          "localizedDescription": "**Switch: games start instead of waiting for JIT (untested).**\n\nFixed:\n- **Switch version:** starting a game stayed on \"Waiting for JIT\" although JIT was on. Inside Crystall, Crystall NX could not find its JIT and graphics libraries, so it could not set up JIT memory. It now loads them from where they are inside Crystall.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b50/Crystall.ipa",
-          "size": 289018530,
+          "version": "1.0b51",
+          "buildVersion": "51",
+          "date": "2026-12-19T14:46:43Z",
+          "localizedDescription": "**Switch: more memory address space for the games (untested).**\n\nFixed:\n- **Switch version:** games stopped while loading with \"Code -1\": Crystall ran out of memory address space. Settings > More RAM now also turns on Apple's Extended Virtual Addressing for Crystall. Run it again, then refresh Crystall in SideStore. Apple may not allow it for every account.\n- **Switch version:** after a failed start, every next Play failed at once. The memory is now given back.\n- **Switch version:** when the address space runs out, Crystall now says what to do instead of \"Code -1\".",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b51/Crystall.ipa",
+          "size": 289019735,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b50",
-      "versionDate": "2026-12-19T14:05:15Z",
-      "versionDescription": "**Switch: games start instead of waiting for JIT (untested).**\n\nFixed:\n- **Switch version:** starting a game stayed on \"Waiting for JIT\" although JIT was on. Inside Crystall, Crystall NX could not find its JIT and graphics libraries, so it could not set up JIT memory. It now loads them from where they are inside Crystall.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b50/Crystall.ipa",
-      "size": 289018530,
+      "version": "1.0b51",
+      "versionDate": "2026-12-19T14:46:43Z",
+      "versionDescription": "**Switch: more memory address space for the games (untested).**\n\nFixed:\n- **Switch version:** games stopped while loading with \"Code -1\": Crystall ran out of memory address space. Settings > More RAM now also turns on Apple's Extended Virtual Addressing for Crystall. Run it again, then refresh Crystall in SideStore. Apple may not allow it for every account.\n- **Switch version:** after a failed start, every next Play failed at once. The memory is now given back.\n- **Switch version:** when the address space runs out, Crystall now says what to do instead of \"Code -1\".",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b51/Crystall.ipa",
+      "size": 289019735,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
