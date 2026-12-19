@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b48",
-          "buildVersion": "48",
-          "date": "2026-12-19T12:48:16Z",
-          "localizedDescription": "**Switch: the firmware is found after importing it (untested).**\n\nFixed:\n- **Switch version:** the firmware installed, but Crystall NX then said none of its files holds the firmware version. Reading the version used a check that can fail inside Crystall even on a good firmware. If it does, Crystall NX now reads the version without it.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b48/Crystall.ipa",
-          "size": 289015006,
+          "version": "1.0b49",
+          "buildVersion": "49",
+          "date": "2026-12-19T13:30:39Z",
+          "localizedDescription": "**Switch: keys and firmware work inside Crystall (untested).**\n\nFixed:\n- **Switch version:** the firmware installed but was never found. Inside Crystall, Crystall NX looked for your keys in the wrong folder, so it could not read any firmware file. It now uses Files › Crystall › Switch for everything. A firmware you already imported is moved there, so it may just show up without importing it again.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b49/Crystall.ipa",
+          "size": 289014717,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b48",
-      "versionDate": "2026-12-19T12:48:16Z",
-      "versionDescription": "**Switch: the firmware is found after importing it (untested).**\n\nFixed:\n- **Switch version:** the firmware installed, but Crystall NX then said none of its files holds the firmware version. Reading the version used a check that can fail inside Crystall even on a good firmware. If it does, Crystall NX now reads the version without it.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b48/Crystall.ipa",
-      "size": 289015006,
+      "version": "1.0b49",
+      "versionDate": "2026-12-19T13:30:39Z",
+      "versionDescription": "**Switch: keys and firmware work inside Crystall (untested).**\n\nFixed:\n- **Switch version:** the firmware installed but was never found. Inside Crystall, Crystall NX looked for your keys in the wrong folder, so it could not read any firmware file. It now uses Files › Crystall › Switch for everything. A firmware you already imported is moved there, so it may just show up without importing it again.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b49/Crystall.ipa",
+      "size": 289014717,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
