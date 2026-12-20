@@ -3,13 +3,13 @@
 # Crystall (iOS)
 [![Build Crystall](https://github.com/Nichtpio1/crystall-ios/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Nichtpio1/crystall-ios/actions/workflows/build.yml)
 
-Crystall is a fast Minecraft launcher for iPhone and iPad: Minecraft: Java Edition, and soon
+Crystall (offline-account build) is a fast Minecraft launcher for iPhone and iPad: Minecraft: Java Edition, and soon
 Minecraft Legends, Minecraft Dungeons and Minecraft Dungeons II.
 
 * Plays most versions of Minecraft: Java Edition, from old betas to the newest snapshots.
 * Supports Forge, Fabric, OptiFine and Quilt, so you can play with mods.
 * On-screen controls you can customize, plus keyboard, mouse and game controller support.
-* Microsoft account login.
+* Offline/local account login only: enter a 3–16 character username (letters, numbers and underscores). No Microsoft or Xbox sign-in is used.
 * **Faster game start:** game files that were already checked are remembered, so pressing Play
   doesn't re-check thousands of files every time, and the rest are checked on all CPU cores at once.
 * **Faster downloads:** more files download at the same time when installing a version.
@@ -29,6 +29,9 @@ FEX for the x86 code and DXMT for DirectX on Metal. It's built into Crystall, so
   A device with an M-series chip is strongly recommended.
 * **How well it runs:** not tested on a device yet for Legends and Dungeons; Minecraft Dungeons II reached
   its main menu in tests, with graphics glitches and a low frame rate.
+
+## Account support
+This fork is configured for offline/local accounts only. Add an account by entering a local username; Microsoft/Xbox authentication is not offered. Offline accounts cannot authenticate to online-mode multiplayer servers and do not verify ownership of Minecraft.
 
 ## Requirements
 - An iPhone or iPad on **iOS 14.0** or later. Newer devices (iPhone XS or newer, recent iPads) run the game much smoother.
