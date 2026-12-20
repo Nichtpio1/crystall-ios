@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b61",
-          "buildVersion": "61",
-          "date": "2026-12-20T14:14:32Z",
-          "localizedDescription": "**Built-in JIT keeps its pairing (untested).**\n\nFixed:\n- **Built-in JIT:** sometimes, after Crystall was closed, it went straight to StikDebug as if the device had never been paired. Crystall now also keeps the pairing file in the iOS Keychain, and puts it back whenever the file in Documents is missing, so you don't have to pair again. The pairing you already have is copied to the Keychain the next time you open Crystall.\n- When a game still asks StikDebug instead of built-in JIT, the log now says why.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b61/Crystall.ipa",
-          "size": 289030853,
+          "version": "1.0b62",
+          "buildVersion": "62",
+          "date": "2026-12-20T17:59:20Z",
+          "localizedDescription": "**Switch version: JIT memory below 64 GB, with any JIT method (untested).**\n\nFixed:\n- **Switch version (Crystall NX):** the game crashed right away (SIGBUS at 0x7e4ccdc000) when JIT came from the StikDebug app. Crystall now reserves the emulator's JIT memory below 64 GB at launch, before anything else takes that room, so StikDebug and built-in JIT both prepare the right memory. The engine is updated too.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b62/Crystall.ipa",
+          "size": 289031315,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b61",
-      "versionDate": "2026-12-20T14:14:32Z",
-      "versionDescription": "**Built-in JIT keeps its pairing (untested).**\n\nFixed:\n- **Built-in JIT:** sometimes, after Crystall was closed, it went straight to StikDebug as if the device had never been paired. Crystall now also keeps the pairing file in the iOS Keychain, and puts it back whenever the file in Documents is missing, so you don't have to pair again. The pairing you already have is copied to the Keychain the next time you open Crystall.\n- When a game still asks StikDebug instead of built-in JIT, the log now says why.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b61/Crystall.ipa",
-      "size": 289030853,
+      "version": "1.0b62",
+      "versionDate": "2026-12-20T17:59:20Z",
+      "versionDescription": "**Switch version: JIT memory below 64 GB, with any JIT method (untested).**\n\nFixed:\n- **Switch version (Crystall NX):** the game crashed right away (SIGBUS at 0x7e4ccdc000) when JIT came from the StikDebug app. Crystall now reserves the emulator's JIT memory below 64 GB at launch, before anything else takes that room, so StikDebug and built-in JIT both prepare the right memory. The engine is updated too.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b62/Crystall.ipa",
+      "size": 289031315,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
