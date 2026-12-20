@@ -94,3 +94,8 @@ Dungeons, [Crystall Games](https://github.com/Nichtpio1/crystall-games), is a mo
 - [UnzipKit](https://github.com/abbeycode/UnzipKit): [BSD-2 License](https://github.com/abbeycode/UnzipKit/blob/master/LICENSE).
 - [DyldDeNeuralyzer](https://github.com/xpn/DyldDeNeuralyzer): bypasses Library Validation for loading external runtime
 - Thanks to [MCHeads](https://mc-heads.net) for providing Minecraft avatars.
+
+
+## Offline account build
+
+This branch is configured for local offline Minecraft accounts. Use the GitHub Actions **Build Crystall** workflow to produce an unsigned iOS IPA for sideloading. Offline accounts are intended for single-player and servers configured for offline authentication.
