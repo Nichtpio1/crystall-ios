@@ -44,7 +44,8 @@ echo "== libffi (static: Zero calls native methods through it)"
 (
     cd "libffi-$ffiver"
     ./configure --host=aarch64-apple-darwin --prefix="$work/ffi" --enable-static --disable-shared \
-        --disable-docs --disable-multi-os-directory CC="$CC" CFLAGS="-O3"
+        --disable-docs --disable-multi-os-directory CC="$CC" CFLAGS="-O3" \
+        gcc_cv_as_cfi_pseudo_op=no  # new Apple assemblers reject the CFI lines of its aarch64 code (sysv.S)
     make -j"$jobs"
     make install
 )
