@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b60",
-          "buildVersion": "60",
-          "date": "2026-12-20T13:45:18Z",
-          "localizedDescription": "**Built-in JIT after Minecraft Dungeons or Legends (untested).**\n\nFixed:\n- **Built-in JIT:** after playing Dungeons or Legends (PC or Switch), Play for Minecraft Java often opened StikDebug instead of using built-in JIT. The game's JIT request was still ending when Java asked, and Crystall gave up after three quick tries. It now waits for the game's request to finish first, and tries five times, three seconds apart, before StikDebug.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b60/Crystall.ipa",
-          "size": 289028334,
+          "version": "1.0b61",
+          "buildVersion": "61",
+          "date": "2026-12-20T14:14:32Z",
+          "localizedDescription": "**Built-in JIT keeps its pairing (untested).**\n\nFixed:\n- **Built-in JIT:** sometimes, after Crystall was closed, it went straight to StikDebug as if the device had never been paired. Crystall now also keeps the pairing file in the iOS Keychain, and puts it back whenever the file in Documents is missing, so you don't have to pair again. The pairing you already have is copied to the Keychain the next time you open Crystall.\n- When a game still asks StikDebug instead of built-in JIT, the log now says why.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b61/Crystall.ipa",
+          "size": 289030853,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b60",
-      "versionDate": "2026-12-20T13:45:18Z",
-      "versionDescription": "**Built-in JIT after Minecraft Dungeons or Legends (untested).**\n\nFixed:\n- **Built-in JIT:** after playing Dungeons or Legends (PC or Switch), Play for Minecraft Java often opened StikDebug instead of using built-in JIT. The game's JIT request was still ending when Java asked, and Crystall gave up after three quick tries. It now waits for the game's request to finish first, and tries five times, three seconds apart, before StikDebug.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b60/Crystall.ipa",
-      "size": 289028334,
+      "version": "1.0b61",
+      "versionDate": "2026-12-20T14:14:32Z",
+      "versionDescription": "**Built-in JIT keeps its pairing (untested).**\n\nFixed:\n- **Built-in JIT:** sometimes, after Crystall was closed, it went straight to StikDebug as if the device had never been paired. Crystall now also keeps the pairing file in the iOS Keychain, and puts it back whenever the file in Documents is missing, so you don't have to pair again. The pairing you already have is copied to the Keychain the next time you open Crystall.\n- When a game still asks StikDebug instead of built-in JIT, the log now says why.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b61/Crystall.ipa",
+      "size": 289030853,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
