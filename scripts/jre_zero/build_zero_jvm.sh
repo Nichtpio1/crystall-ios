@@ -68,6 +68,9 @@ rep("--with-jvm-features=-dtrace,-zero,-vm-structs,-epsilongc", "--with-jvm-feat
 rep("--with-jvm-variants=$JVM_VARIANTS \\", f"--with-jvm-variants=$JVM_VARIANTS \\\n    --with-libffi={ffi} \\")
 rep("$(/usr/libexec/java_home -v $TARGET_VERSION)", "$JAVA_HOME")
 rep("make JOBS=$jobs images", "make JOBS=$jobs hotspot", 2)
+# After their iOS patches: Zero makes no machine code, so it needs no W^X switch (macOS only, not on iOS)
+mv_line = "  mv ${desktop_mac}_NOTIOS/native/libjsound ${desktop_mac}/native/\n"
+rep(mv_line, mv_line + "  perl -pi -e 's/^(\\s*)pthread_jit_write_protect_np\\(mode == WXExec\\);/$1(void)mode;/' src/hotspot/os_cpu/bsd_zero/os_bsd_zero.cpp\n")
 open(path, "w").write(s)
 EOF
 bash "$script"
