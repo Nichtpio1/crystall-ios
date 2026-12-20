@@ -91,14 +91,15 @@ public final class Tools {
         varArgMap.put("auth_access_token", profile.accessToken);
         varArgMap.put("auth_player_name", username);
         varArgMap.put("auth_uuid", profile.profileId.replace("-", ""));
-        varArgMap.put("auth_xuid", profile.xuid);
+        boolean offlineAccount = profile.xuid == null || profile.xuid.isEmpty();
+        varArgMap.put("auth_xuid", offlineAccount ? "" : profile.xuid);
         varArgMap.put("assets_root", Tools.ASSETS_PATH);
         varArgMap.put("assets_index_name", versionInfo.assets);
         varArgMap.put("clientid", profile.clientToken);
         varArgMap.put("game_assets", Tools.ASSETS_PATH);
         varArgMap.put("game_directory", gameDir.getAbsolutePath());
         varArgMap.put("user_properties", "{}");
-        varArgMap.put("user_type", "mojang");
+        varArgMap.put("user_type", offlineAccount ? "legacy" : "msa");
         varArgMap.put("version_name", versionName);
         varArgMap.put("version_type", versionInfo.type);
         varArgMap.put("natives_directory", System.getProperty("java.library.path"));
@@ -109,7 +110,7 @@ public final class Tools {
             for (Object arg : versionInfo.arguments.game) {
                 if (arg instanceof String) {
                     minecraftArgs.add((String) arg);
-                    if (arg.equals("--xuid")) {
+                    if (arg.equals("--xuid") && !offlineAccount) {
                         varArgMap.put("user_type", "msa");
                     }
                 } else {
