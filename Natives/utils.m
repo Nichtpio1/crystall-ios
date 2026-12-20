@@ -324,7 +324,8 @@ static const char *CrystallSwitchJITPoolName = "CRYSTALLNX_JIT_POOL";
 void CrystallReserveSwitchJITPool(void) {
     const size_t size = 544ull << 20;
     const uintptr_t limit = 0x1000000000ull;
-    for (uintptr_t hint = 0x100000000ull; hint + size <= limit; hint += 0x40000000ull) {
+    // From the top down, right under the limit: the room below stays in one piece (the game needs 4 GB of it)
+    for (uintptr_t hint = limit - size; hint >= 0x100000000ull; hint -= 0x40000000ull) {
         void *map = mmap((void *)hint, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
         if (map == MAP_FAILED) continue;
         uintptr_t at = (uintptr_t)map;
@@ -335,7 +336,6 @@ void CrystallReserveSwitchJITPool(void) {
             return;
         }
         munmap(map, size);
-        if (at < hint) break;
     }
     NSLog(@"[Switch] No room below 64 GB for the JIT memory");
 }
