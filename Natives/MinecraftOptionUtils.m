@@ -74,6 +74,31 @@
     [self.lineList addObject:[NSString stringWithFormat:@"%@:%@", key, value]];
 }
 
++ (void)applyNoJITLimits {
+    MinecraftOptionUtils *options = [MinecraftOptionUtils sharedInstance];
+    // Caps, not values: lower settings the player chose stay
+    NSDictionary<NSString *, NSNumber *> *caps = @{
+        @"renderDistance": @4,      // fewer chunks to build into meshes, all in Java
+        @"simulationDistance": @5,  // fewer chunks with mobs and blocks ticking
+        @"biomeBlendRadius": @0,    // blending colours costs every chunk mesh a lot
+        @"mipmapLevels": @0,
+        @"entityDistanceScaling": @0, // read as 0.5 below
+    };
+    for (NSString *key in caps) {
+        NSString *current = [options getValueForKey:key];
+        if ([key isEqualToString:@"entityDistanceScaling"]) {
+            if (!current || current.doubleValue > 0.5) [options setKey:key value:@"0.5"];
+        } else if (!current || current.intValue > caps[key].intValue) {
+            [options setKey:key value:caps[key].stringValue];
+        }
+    }
+    [options setKey:@"particles" value:@"2"];          // minimal
+    [options setKey:@"renderClouds" value:@"\"false\""];
+    [options setKey:@"graphicsMode" value:@"0"];       // fast
+    [options setKey:@"ao" value:@"false"];             // smooth lighting off: cheaper chunk meshes
+    [options save];
+}
+
 - (void)setDefaultForKey:(NSString *)key value:(NSString *)value {
     if ([self getValueForKey:key] == nil) {
         [self.lineList addObject:[NSString stringWithFormat:@"%@:%@", key, value]];

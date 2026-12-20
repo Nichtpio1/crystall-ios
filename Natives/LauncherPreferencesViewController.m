@@ -499,12 +499,13 @@
                 @"icon": @"bolt.fill",
                 @"type": self.typePickField,
                 @"enableCondition": ^BOOL(){
-                    return CrystallBuiltInJIT.helperInstalled && whenNotInGame();
+                    return whenNotInGame();
                 },
-                @"pickKeys": @[@"builtin", @"stikdebug"],
+                @"pickKeys": @[@"builtin", @"stikdebug", @"nojit"],
                 @"pickList": @[
                     localize(@"preference.title.jit_method-builtin", nil),
-                    localize(@"preference.title.jit_method-stikdebug", nil)
+                    localize(@"preference.title.jit_method-stikdebug", nil),
+                    localize(@"preference.title.jit_method-nojit", nil)
                 ]
             },
             @{@"key": @"builtin_jit_pair",

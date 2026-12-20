@@ -16,6 +16,7 @@
 #include "utils.h"
 
 #import "ios_uikit_bridge.h"
+#import "CrystallBuiltInJIT.h"
 #import "JavaLauncher.h"
 #import "LauncherPreferences.h"
 #import "MinecraftOptionUtils.h"
@@ -341,7 +342,9 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     init_loadCustomEnv();
 
     DeviceGetJITFlags(YES); // refresh JIT flags right after loading env
-    BOOL requiresTXMWorkaround = DeviceHasJITFlags(JIT_FLAG_FORCE_MIRRORED | JIT_FLAG_HAS_TXM);
+    // No JIT (Settings > Debug): Java 21's Zero VM. Nothing below may ask a debugger for anything (no one answers)
+    NSString *noJITHome = isJITEnabled(false) ? nil : CrystallBuiltInJIT.noJITJavaHome;
+    BOOL requiresTXMWorkaround = !noJITHome && DeviceHasJITFlags(JIT_FLAG_FORCE_MIRRORED | JIT_FLAG_HAS_TXM);
     BOOL jit26AlwaysAttached = getPrefBool(@"debug.debug_always_attached_jit");
     if (requiresTXMWorkaround && !jit26AlwaysAttached && instanceHasMods(launchTarget)) {
         NSLog(@"[JavaLauncher] This instance has mods: staying attached to StikDebug so that their native libraries can load.");
@@ -379,7 +382,9 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
         // make sure we don't get stuck in EXC_BAD_ACCESS
         task_set_exception_ports(mach_task_self(), EXC_MASK_BAD_ACCESS, 0, EXCEPTION_DEFAULT, MACHINE_THREAD_STATE);
     }
-    if (!requiresTXMWorkaround || jit26AlwaysAttached) {
+    if (noJITHome) {
+        NSLog(@"[JavaLauncher] No JIT: unsigned libraries (some mods' natives) can't load");
+    } else if (!requiresTXMWorkaround || jit26AlwaysAttached) {
         if (jit26AlwaysAttached) {
             // Only allow StikDebug to catch our breakpoints to prevent any stutters
             task_set_exception_ports(mach_task_self(), EXC_MASK_ALL & ~EXC_MASK_BREAKPOINT, 0,
@@ -442,6 +447,16 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     }
     NSLog(@"[JavaLauncher] Looking for Java %d or later", minVersion);
     NSString *javaHome = getSelectedJavaHome(defaultJRETag, minVersion);
+    // No JIT: Java 21 with its Zero VM, for every version that runs on Java 21
+    if (noJITHome) {
+        if (minVersion > 21 || minVersion < 16) {
+            UIKit_returnToSplitView();
+            showDialog(localize(@"Error", nil), [NSString stringWithFormat:localize(@"crystall.nojit.unsupported", nil), minVersion]);
+            return 1;
+        }
+        javaHome = noJITHome;
+        NSLog(@"[JavaLauncher] No JIT: Java 21's Zero VM");
+    }
 
     if (javaHome == nil) {
         UIKit_returnToSplitView();
@@ -523,11 +538,18 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
 
     // Setup options.txt
     [MinecraftOptionUtils setupOptionsAtGameDir:gameDir];
+    if (noJITHome && !launchJar) [MinecraftOptionUtils applyNoJITLimits];
     
     int margc = -1;
     const char *margv[1000];
 
     margv[++margc] = [NSString stringWithFormat:@"%@/bin/java", javaHome].UTF8String;
+    if (noJITHome) {
+        // Java 21's Zero VM (lib/zero, listed in lib/jvm.cfg): an interpreter that makes no machine code, so no JIT
+        margv[++margc] = "-zero";
+        // Flags only the JIT compilers know (from profiles or Crystall) must not stop it from starting
+        margv[++margc] = "-XX:+IgnoreUnrecognizedVMOptions";
+    }
     margv[++margc] = "-XstartOnFirstThread";
     if (!launchJar) {
         margv[++margc] = "-Djava.system.class.loader=net.kdt.pojavlaunch.PojavClassLoader";
@@ -591,7 +613,7 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
 
     // On iOS 26, use mirror mapped JIT by default
     if (@available(iOS 26.0, *)) {
-        margv[++margc] = "-XX:+MirrorMappedCodeCache";
+        if (!noJITHome) margv[++margc] = "-XX:+MirrorMappedCodeCache";
     }
 
     // Garbage collector settings of Mojang's own launcher: G1 with short pauses and large
@@ -601,11 +623,17 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     NSString *customJvmArgs = [PLProfiles resolveKeyForCurrentProfile:@"javaArgs"];
     if (![customJvmArgs isKindOfClass:NSString.class] ||
         [customJvmArgs rangeOfString:@"-XX:\\+Use[A-Za-z0-9]*GC\\b" options:NSRegularExpressionSearch].location == NSNotFound) {
+      if (noJITHome) {
+        // Interpreted, every reference store runs the collector's write barrier in C++: Parallel's is a single
+        // card mark, G1's several steps
+        margv[++margc] = "-XX:+UseParallelGC";
+      } else {
         margv[++margc] = "-XX:+UseG1GC";
         margv[++margc] = "-XX:G1NewSizePercent=20";
         margv[++margc] = "-XX:G1ReservePercent=20";
         margv[++margc] = "-XX:MaxGCPauseMillis=50";
         margv[++margc] = "-XX:G1HeapRegionSize=32M";
+      }
     }
     // No hsperfdata file: only tools like jstat read it, which do not exist on iOS, and
     // the JVM would otherwise keep a file-backed mapping in tmp that it writes to all the time.

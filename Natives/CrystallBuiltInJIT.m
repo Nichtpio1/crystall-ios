@@ -143,6 +143,12 @@ typedef NSData *(*CBJPairingRun)(NSString *name, void (^ready)(void), void (^pin
     return restored;
 }
 
++ (NSString *)noJITJavaHome {
+    if (![getPrefObject(@"debug.jit_method") isEqual:@"nojit"]) return nil;
+    NSString *home = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"java_runtimes/java-21-openjdk"];
+    return [NSFileManager.defaultManager fileExistsAtPath:[home stringByAppendingPathComponent:@"lib/zero/libjvm.dylib"]] ? home : nil;
+}
+
 + (BOOL)shouldUse {
     // "stikdebug": the user wants StikDebug (for example for Crystall inside LiveContainer)
     return ![getPrefObject(@"debug.jit_method") isEqual:@"stikdebug"] && self.helperInstalled && self.hasPairingFile;

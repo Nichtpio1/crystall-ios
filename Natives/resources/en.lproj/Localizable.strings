@@ -295,9 +295,11 @@
 "preference.detail.custom_env" = "This option is under construction. Create and edit custom_env.txt in the meantime.";
 
 "preference.title.jit_method" = "JIT method";
-"preference.detail.jit_method" = "Built-in: Crystall enables JIT by itself, without StikDebug; needs LocalDevVPN connected and a pairing file (pair below, or import one), and if it fails Crystall asks StikDebug. StikDebug: always ask StikDebug, like before. Inside LiveContainer Crystall always uses StikDebug.";
+"preference.detail.jit_method" = "Built-in: Crystall enables JIT by itself, without StikDebug; needs LocalDevVPN connected and a pairing file (pair below, or import one), and if it fails Crystall asks StikDebug. StikDebug: always ask StikDebug, like before. No JIT: Minecraft Java starts without JIT, StikDebug or pairing, on an interpreter-only Java 21 (Minecraft 1.17 to 1.21); it is many times slower, and mods that bring their own native libraries don't load. Inside LiveContainer Crystall always uses StikDebug.";
 "preference.title.jit_method-builtin" = "Built-in";
 "preference.title.jit_method-stikdebug" = "StikDebug";
+"preference.title.jit_method-nojit" = "No JIT (slow)";
+"crystall.nojit.unsupported" = "No JIT only works for Minecraft versions that run on Java 21 (1.17 to 1.21); this one needs Java %d. Pick Built-in or StikDebug in Settings › JIT method.";
 "preference.title.builtin_jit_pair" = "Pair this device";
 "preference.detail.builtin_jit_pair" = "iOS 27 and newer: makes the pairing file on this device, no computer needed. Crystall shows a code; in Settings > Privacy & Security > Developer Mode, pair with Crystall and type it.";
 "preference.title.builtin_jit_import" = "Import pairing file";

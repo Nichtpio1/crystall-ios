@@ -359,9 +359,11 @@
 "preference.detail.env_variables" = "Eigene Umgebungsvariablen beim Start von Minecraft setzen. Vorsicht: Falsche Werte können das Spiel abstürzen lassen.";
 "preference.placeholder.env_variables" = "Variablen angeben...";
 "preference.title.jit_method" = "JIT-Methode";
-"preference.detail.jit_method" = "Eingebaut: Crystall schaltet JIT selbst ein, ohne StikDebug; braucht ein verbundenes LocalDevVPN und eine Pairing-Datei (unten koppeln oder importieren), und klappt es nicht, fragt Crystall StikDebug. StikDebug: immer StikDebug fragen, wie bisher. In LiveContainer nutzt Crystall immer StikDebug.";
+"preference.detail.jit_method" = "Eingebaut: Crystall schaltet JIT selbst ein, ohne StikDebug; braucht ein verbundenes LocalDevVPN und eine Pairing-Datei (unten koppeln oder importieren), und klappt es nicht, fragt Crystall StikDebug. StikDebug: immer StikDebug fragen, wie bisher. Ohne JIT: Minecraft Java startet ohne JIT, StikDebug und Pairing, mit einem reinen Interpreter-Java 21 (Minecraft 1.17 bis 1.21); das ist um ein Vielfaches langsamer, und Mods mit eigenen nativen Bibliotheken laden nicht. In LiveContainer nutzt Crystall immer StikDebug.";
 "preference.title.jit_method-builtin" = "Eingebaut";
 "preference.title.jit_method-stikdebug" = "StikDebug";
+"preference.title.jit_method-nojit" = "Ohne JIT (langsam)";
+"crystall.nojit.unsupported" = "Ohne JIT geht nur mit Minecraft-Versionen, die mit Java 21 laufen (1.17 bis 1.21); diese braucht Java %d. Wähle in Einstellungen › JIT-Methode Eingebaut oder StikDebug.";
 "preference.title.builtin_jit_pair" = "Dieses Gerät koppeln";
 "preference.detail.builtin_jit_pair" = "Ab iOS 27: erstellt die Pairing-Datei auf diesem Gerät, ohne Computer. Crystall zeigt einen Code; unter Einstellungen > Datenschutz & Sicherheit > Entwicklermodus mit Crystall koppeln und ihn eingeben.";
 "preference.title.builtin_jit_import" = "Pairing-Datei importieren";

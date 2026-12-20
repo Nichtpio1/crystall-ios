@@ -13,6 +13,10 @@
 // JIT method is Built-in (Settings > Debug), it is installed and has a pairing file: Play uses it
 // instead of StikDebug
 + (BOOL)shouldUse;
+// JIT method is "No JIT": Minecraft Java runs on Java 21's Zero VM (lib/zero, an interpreter that makes no machine
+// code), which needs neither StikDebug nor built-in JIT, only much slower. The Java 21 home to use, or nil when the
+// setting is off or this build has no Zero VM.
++ (NSString *)noJITJavaHome;
 
 // Asks the helper to enable JIT for Crystall. failed(reason) runs on the main queue if it could not
 // (the caller then falls back to StikDebug); on success nothing is called: Crystall notices JIT itself.

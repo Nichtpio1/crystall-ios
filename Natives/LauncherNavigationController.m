@@ -558,7 +558,8 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         signal(SIGTRAP, SIG_DFL);
     }
 
-    if (isJITEnabled(false)) {
+    // No JIT (Settings > Debug): Java's Zero VM needs none
+    if (isJITEnabled(false) || CrystallBuiltInJIT.noJITJavaHome) {
         [ALTServerManager.sharedManager stopDiscovering];
         handler();
         return;

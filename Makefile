@@ -319,6 +319,17 @@ jre: native
 	cp $(WORKINGDIR)/libawt_xawt.dylib $(OUTPUTDIR)/java_runtimes/java-17-openjdk/lib;
 	cp $(WORKINGDIR)/libawt_xawt.dylib $(OUTPUTDIR)/java_runtimes/java-21-openjdk/lib;
 	cp $(WORKINGDIR)/libawt_xawt.dylib $(OUTPUTDIR)/java_runtimes/java-25-openjdk/lib
+	# Java 21's Zero VM for the No JIT setting (scripts/jre_zero, the zero-jvm release); left out if it isn't there
+	if curl -fsSL --retry 3 --connect-timeout 30 -o $(WORKINGDIR)/libjvm-zero.zip https://github.com/Nichtpio1/crystall-ios/releases/download/zero-jvm/libjvm-zero.zip; then \
+		unzip -oq $(WORKINGDIR)/libjvm-zero.zip -d $(OUTPUTDIR)/java_runtimes/java-21-openjdk/lib && \
+		rm -f $(OUTPUTDIR)/java_runtimes/java-21-openjdk/lib/zero/VERSION && \
+		awk 1 $(OUTPUTDIR)/java_runtimes/java-21-openjdk/lib/jvm.cfg > $(WORKINGDIR)/jvm.cfg && \
+		echo '-zero KNOWN' >> $(WORKINGDIR)/jvm.cfg && \
+		mv $(WORKINGDIR)/jvm.cfg $(OUTPUTDIR)/java_runtimes/java-21-openjdk/lib/jvm.cfg && \
+		echo 'Zero VM added (No JIT)'; \
+	else \
+		echo 'No Zero VM release: the No JIT setting is left out'; \
+	fi
 	echo '[Crystall v$(VERSION)] jre - end'
 
 # Crystall's fixes to the pinned MobileGlues submodule (Natives/patches/mobileglues),
