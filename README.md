@@ -61,7 +61,12 @@ Crystall is a modified version of [Amethyst-iOS](https://github.com/AngelAuraMC/
 which itself grew out of PojavLauncher and zhuowei's [Boardwalk](https://github.com/zhuowei/Boardwalk).
 Like the original, Crystall is licensed under the [GNU GPL v3](LICENSE). The game engine for Minecraft Legends and
 Dungeons, [Crystall Games](https://github.com/Nichtpio1/crystall-games), is a modified fork of BCD and Madeira
-(GPL-3.0); its licences and credits are in that repository. Thanks to everyone who built the original:
+(GPL-3.0); its licences and credits are in that repository.
+
+**Forks:** Crystall needs a Minecraft account you own. Forks that add offline accounts or other piracy are not
+Crystall and get no support, and the name and icon may not be used for any fork: see [FORKS.md](FORKS.md).
+
+Thanks to everyone who built the original:
 
 @crystall1nedev - Project manager, iOS port developer  
 @khanhduytran0 - iOS port developer  
