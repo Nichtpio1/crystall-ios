@@ -43,9 +43,7 @@ jobs:
           distribution: zulu
           java-version: '8'
 
-      # ldid from Homebrew pulled in openssl and friends and built them from source, which took
-      # most of an hour on the Intel runner: use Procursus' prebuilt ldid instead. GNU make is a
-      # small bottle without dependencies; cmake ships with the runner image.
+      # Use Procursus' prebuilt ldid to avoid a long Homebrew source build.
       - name: Install build tools
         timeout-minutes: 10
         env:
@@ -65,8 +63,6 @@ jobs:
           gmake --version | head -1
           cmake --version | head -1
 
-      # The Java runtimes come from assets.angelauramc.dev, which is sometimes very slow and
-      # made builds hang in make: keep them between builds instead of downloading every time
       - name: Cache Java runtimes
         uses: actions/cache@v4
         with:
@@ -77,8 +73,6 @@ jobs:
             depends/java-25-openjdk
           key: ios-jre-8-17-21-25-v1
 
-      # imgui-java's native library for iOS, signed with the app (mods such as Anubis need it).
-      # It only changes with the imgui-java version, so it is built once and then kept.
       - name: Cache ImGui for iOS
         id: imgui-cache
         uses: actions/cache@v4
@@ -100,9 +94,6 @@ jobs:
             exit 1
           fi
 
-      # A small FFmpeg for iOS, so MKV/WebM videos can be turned into MP4 for the Home background.
-      # It only changes with its build script, so it is built once and then kept. If it can't be
-      # built, Crystall is built without it (MKV backgrounds are then refused with a message).
       - name: Cache FFmpeg for iOS
         id: ffmpeg-cache
         uses: actions/cache@v4
@@ -116,7 +107,6 @@ jobs:
         continue-on-error: true
         run: bash scripts/build_ffmpeg_ios.sh depends/ffmpeg-ios
 
-      # Every build of main (and every version tag) is released as the next beta: 1.0b1, 1.0b2, ...
       - name: Pick the release version
         id: release
         run: |
@@ -135,10 +125,8 @@ jobs:
         env:
           BETA_BASE: "1.0"
 
-      # The version goes into the app, so it matches the SideStore source exactly
       - name: Set the release version
         if: steps.release.outputs.publish == 'true'
-        # CFBundleVersion is the plain beta number (1.0b10 -> 10): SideStore compares it as the build
         run: |
           VERSION="${{ steps.release.outputs.version }}"
           BUILD="${VERSION##*b}"
@@ -152,35 +140,32 @@ jobs:
           export PATH="$(brew --prefix)/bin:$PATH"
           set -o pipefail
           if ! gmake -j$(sysctl -n hw.ncpu) dsym package PLATFORM=2 SLIMMED=1 BOOTJDK="$JAVA_HOME/bin" 2>&1 | tee build.log; then
-            # Job logs need a sign-in to read, annotations do not: publish the compiler errors as annotations
             grep -E "error:|Error [0-9]+|\*\*\* " build.log | head -40 | while IFS= read -r line; do
               echo "::error::${line//%/%25}"
             done
             exit 1
           fi
 
-      # The main download is small: Crystall fetches each Java once, the first time it is needed
       - name: Upload ipa
         uses: actions/upload-artifact@v4
         with:
           name: crystall-ios-ipa
           path: artifacts/Crystall.slimmed-*-ios.ipa
           if-no-files-found: error
+          retention-days: 14
 
-      # The same app with every Java built in, for playing without internet from the start
       - name: Upload ipa with Java
         uses: actions/upload-artifact@v4
         with:
           name: crystall-ios-ipa-with-java
           path: artifacts/Crystall-*-ios.ipa
           if-no-files-found: warn
+          retention-days: 14
 
-      # Nothing private or harmful may go out: logs, account files, keys, unexpected jars
       - name: Release safety check
         if: steps.release.outputs.publish == 'true'
         run: bash scripts/release_safety_check.sh
 
-      # A beta (pre-release) on GitHub with both ipa files
       - name: Publish the beta release
         if: steps.release.outputs.publish == 'true'
         env:
@@ -197,14 +182,12 @@ jobs:
           if [ -f "release-notes/$TAG.md" ]; then
             cp "release-notes/$TAG.md" notes.md
           else
-            # What changed since the previous release, from the commit titles
             PREV=$(git tag -l 'v*' --sort=-creatordate | grep -vx "$TAG" | head -1)
             {
               echo "Beta build of Crystall: expect bugs, and keep a backup of worlds you care about."
               echo
               echo "Changes:"
               git log --no-merges --format='- %s' ${PREV:+$PREV..}"$GITHUB_SHA" | grep -v '\[skip ci\]' | head -40
-              # Parts that are built only if they can be (scripts/app_intents.sh, scripts/ffmpeg_check.sh)
               if [ -s Natives/build/left-out.txt ]; then
                 echo
                 echo "Not in this build (could not be built this time): $(sort -u Natives/build/left-out.txt | paste -sd ',' - | sed 's/,/, /g')"
@@ -215,7 +198,6 @@ jobs:
           gh release create "$TAG" $FILES --prerelease "${TARGET[@]}" \
             --title "Crystall $VERSION (Beta)" --notes-file notes.md
 
-      # The SideStore / AltStore source lists every release; it lives on main as source.json
       - name: Update the SideStore source
         if: steps.release.outputs.publish == 'true'
         env:
@@ -229,7 +211,6 @@ jobs:
           git add source.json
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com \
             commit -m "SideStore source: Crystall $VERSION [skip ci]"
-          # main may have moved on meanwhile: put the source commit on top and try again
           for attempt in 1 2 3; do
             git push origin HEAD:main && exit 0
             git pull --rebase origin main
