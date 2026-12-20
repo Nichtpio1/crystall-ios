@@ -363,17 +363,10 @@ static NSDictionary *downloadEntry(NSString *url, NSUInteger size, NSString *sha
     [self finishDownloadWithErrorString:errorStr];
 }
 
-// Check if the account has permission to download
+// Offline/local accounts are supported. Downloading Minecraft files does not require
+// Microsoft/Xbox authentication; online-mode multiplayer still performs its own server checks.
 - (BOOL)checkAccessWithDialog:(BOOL)show {
-    // for now
-    BOOL accessible = [BaseAuthenticator.current.authData[@"username"] hasPrefix:@"Demo."] || BaseAuthenticator.current.authData[@"xboxGamertag"] != nil;
-    if (!accessible) {
-        [self.progress cancel];
-        if (show) {
-            [self finishDownloadWithErrorString:@"Minecraft can't be legally installed when logged in with a local account. Please switch to an online account to continue."];
-        }
-    }
-    return accessible;
+    return YES;
 }
 
 #pragma mark - File verification
