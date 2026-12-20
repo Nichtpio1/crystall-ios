@@ -316,6 +316,29 @@ BOOL DeviceHasJITFlags(JITFlags flags) {
 }
 
 static const char *CrystallSwitchReserveName = "CRYSTALLNX_RESERVE";
+static const char *CrystallSwitchJITPoolName = "CRYSTALLNX_JIT_POOL";
+
+// The emulator's JIT memory (512 MB) has to lie below 64 GB: StikDebug and StikJIT write a page's address with
+// 9 hex digits when they prepare it. Later in the launch the .NET runtime and the emulator take that room, so
+// it is reserved now (no access) and Crystall NX maps its JIT regions inside it.
+void CrystallReserveSwitchJITPool(void) {
+    const size_t size = 544ull << 20;
+    const uintptr_t limit = 0x1000000000ull;
+    for (uintptr_t hint = 0x100000000ull; hint + size <= limit; hint += 0x40000000ull) {
+        void *map = mmap((void *)hint, size, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+        if (map == MAP_FAILED) continue;
+        uintptr_t at = (uintptr_t)map;
+        if (at >= hint && at + size <= limit) {
+            char value[64];
+            snprintf(value, sizeof(value), "%llx:%llx", (unsigned long long)at, (unsigned long long)size);
+            setenv(CrystallSwitchJITPoolName, value, 1);
+            return;
+        }
+        munmap(map, size);
+        if (at < hint) break;
+    }
+    NSLog(@"[Switch] No room below 64 GB for the JIT memory");
+}
 
 void CrystallReserveSwitchAddressSpace(void) {
     // The Switch games' guest RAM (4 GB) and the page table of a 39-bit address space
@@ -333,10 +356,14 @@ void CrystallReserveSwitchAddressSpace(void) {
 
 void CrystallReleaseSwitchAddressSpace(void) {
     const char *value = getenv(CrystallSwitchReserveName);
-    if (!value) return;
     unsigned long long address = 0, size = 0;
-    if (sscanf(value, "%llx:%llx", &address, &size) == 2 && address && size) {
+    if (value && sscanf(value, "%llx:%llx", &address, &size) == 2 && address && size) {
         munmap((void *)(uintptr_t)address, (size_t)size);
     }
     unsetenv(CrystallSwitchReserveName);
+    value = getenv(CrystallSwitchJITPoolName);
+    if (value && sscanf(value, "%llx:%llx", &address, &size) == 2 && address && size) {
+        munmap((void *)(uintptr_t)address, (size_t)size);
+    }
+    unsetenv(CrystallSwitchJITPoolName);
 }

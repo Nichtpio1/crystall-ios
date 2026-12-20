@@ -295,6 +295,8 @@ int main(int argc, char *argv[]) {
         return ret;
     }
 
+    // First, while the room below 64 GB is still free: the Switch version's JIT memory (released when Java starts)
+    CrystallReserveSwitchJITPool();
     setenv("BUNDLE_PATH", dirname(argv[0]), 1);
     isJailbroken = init_checkForJailbreak();
     init_setupHomeDirectory();

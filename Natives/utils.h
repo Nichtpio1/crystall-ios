@@ -72,6 +72,7 @@ void JIT26DetachDebugger(void);
 // Crystall's own memory fills the room for it, and used by Crystall NX (CRYSTALLNX_RESERVE).
 // Minecraft Java and the PC game engine need the address space: they give it back first.
 void CrystallReserveSwitchAddressSpace(void);
+void CrystallReserveSwitchJITPool(void);
 void CrystallReleaseSwitchAddressSpace(void);
 BOOL JIT26IsLikelyDebuggerKeepAttached(void);
 
