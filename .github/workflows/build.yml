@@ -5,6 +5,10 @@ name: Build Crystall
 
 on:
   push:
+    # The No-JIT Java has its own build (zero-jvm.yml)
+    paths-ignore:
+      - 'scripts/jre_zero/**'
+      - '.github/workflows/zero-jvm.yml'
   workflow_dispatch:
 
 # A newer push replaces a build that is still running
