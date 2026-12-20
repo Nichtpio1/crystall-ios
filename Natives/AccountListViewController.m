@@ -36,7 +36,14 @@
         BOOL isDir = NO;
         [fm fileExistsAtPath:path isDirectory:(&isDir)];
         if(!isDir && [file hasSuffix:@".json"]) {
-            [self.accountList addObject:parseJSONFromFile(path)];
+            NSDictionary *account = parseJSONFromFile(path);
+            // This build exposes offline/local accounts only. Keep any existing Microsoft
+            // account files on disk, but do not offer them in the account picker.
+            if ([account isKindOfClass:NSDictionary.class] &&
+                [account[@"username"] isKindOfClass:NSString.class] &&
+                account[@"xuid"] == nil) {
+                [self.accountList addObject:account];
+            }
         }
     }
 
