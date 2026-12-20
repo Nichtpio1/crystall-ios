@@ -558,6 +558,15 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         signal(SIGTRAP, SIG_DFL);
     }
 
+    // No JIT with the small IPA: its Java is downloaded, and iOS loads those unsigned libraries only with JIT.
+    // Say so instead of quietly asking for JIT after all.
+    if (!isJITEnabled(false) && [getPrefObject(@"debug.jit_method") isEqual:@"nojit"] && !CrystallBuiltInJIT.noJITJavaHome) {
+        self.progressText.text = @"";
+        [self setInteractionEnabled:YES forDownloading:NO];
+        showDialog(localize(@"Error", nil), localize(@"crystall.nojit.needs_java_ipa", nil));
+        return;
+    }
+
     // No JIT (Settings > Debug): Java's Zero VM needs none
     if (isJITEnabled(false) || CrystallBuiltInJIT.noJITJavaHome) {
         [ALTServerManager.sharedManager stopDiscovering];
