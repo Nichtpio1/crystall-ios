@@ -35,6 +35,8 @@ mkdir -p ../unused-patches
 mv patches/jre_21/ios/2_mirror_mapping.diff ../unused-patches/ 2>/dev/null || true
 
 export CI=1 BUILD_IOS=1 J316SAP=1 TARGET_VERSION=21 TARGET_JDK=aarch64 TARGET=aarch64-apple-ios JVM_VARIANTS=zero
+# Their scripts read variables that may be unset (they fill in defaults), so no -u from here on
+set +u
 . ./setdevkitpath.sh
 chmod +x ios-arm64-clang ios-arm64-clang++ macos-host-cc
 
