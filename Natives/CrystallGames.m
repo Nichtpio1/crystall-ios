@@ -905,8 +905,9 @@ static BOOL engineScriptAttached;
     } else if (stikURL) {
         [UIApplication.sharedApplication openURL:stikURL options:@{} completionHandler:nil];
     }
-    NSLog(@"[Games] Asking for JIT (%@, script %lu bytes)", CrystallBuiltInJIT.shouldUse ? @"built-in" : @"StikDebug",
-          (unsigned long)script.length);
+    NSLog(@"[Games] Asking for JIT (%@, script %lu bytes)", CrystallBuiltInJIT.shouldUse ? @"built-in" :
+          [NSString stringWithFormat:@"StikDebug: setting %@, helper %d, pairing file %d", getPrefObject(@"debug.jit_method"),
+           CrystallBuiltInJIT.helperInstalled, CrystallBuiltInJIT.hasPairingFile], (unsigned long)script.length);
 
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         while (waiting && !isJITEnabled(false)) usleep(200 * 1000);

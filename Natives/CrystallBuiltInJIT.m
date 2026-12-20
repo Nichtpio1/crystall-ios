@@ -1,5 +1,6 @@
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import <UserNotifications/UserNotifications.h>
+#import <Security/Security.h>
 #include <dlfcn.h>
 #import "CrystallBuiltInJIT.h"
 #import "LauncherPreferences.h"
@@ -100,8 +101,46 @@ typedef NSData *(*CBJPairingRun)(NSString *name, void (^ready)(void), void (^pin
     return NO;
 }
 
+// A copy of the pairing file in the Keychain: if the file in Documents goes missing, it comes back from there
++ (NSDictionary *)pairingKeychainQuery {
+    return @{(__bridge id)kSecClass: (__bridge id)kSecClassGenericPassword,
+             (__bridge id)kSecAttrService: @"com.crystall.jit.pairing",
+             (__bridge id)kSecAttrAccount: @"pairingFile"};
+}
+
++ (NSData *)keychainPairingData {
+    NSMutableDictionary *query = self.pairingKeychainQuery.mutableCopy;
+    query[(__bridge id)kSecReturnData] = @YES;
+    query[(__bridge id)kSecMatchLimit] = (__bridge id)kSecMatchLimitOne;
+    CFTypeRef result = NULL;
+    if (SecItemCopyMatching((__bridge CFDictionaryRef)query, &result) != errSecSuccess || !result) return nil;
+    return (__bridge_transfer NSData *)result;
+}
+
++ (void)keepPairingDataInKeychain:(NSData *)data {
+    if (!data.length || [self.keychainPairingData isEqualToData:data]) return;
+    SecItemDelete((__bridge CFDictionaryRef)self.pairingKeychainQuery);
+    NSMutableDictionary *item = self.pairingKeychainQuery.mutableCopy;
+    item[(__bridge id)kSecValueData] = data;
+    item[(__bridge id)kSecAttrAccessible] = (__bridge id)kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly;
+    OSStatus status = SecItemAdd((__bridge CFDictionaryRef)item, NULL);
+    if (status != errSecSuccess) NSLog(@"[BuiltInJIT] The pairing file could not be kept in the Keychain (%d)", (int)status);
+}
+
 + (BOOL)hasPairingFile {
-    return [NSFileManager.defaultManager fileExistsAtPath:self.pairingFilePath];
+    NSString *path = self.pairingFilePath;
+    NSFileManager *fm = NSFileManager.defaultManager;
+    if ([fm fileExistsAtPath:path]) {
+        static dispatch_once_t once;
+        dispatch_once(&once, ^{ [self keepPairingDataInKeychain:[NSData dataWithContentsOfFile:path]]; });
+        return YES;
+    }
+    NSData *kept = self.keychainPairingData;
+    if (!kept.length) return NO;
+    [fm createDirectoryAtPath:path.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+    BOOL restored = [kept writeToFile:path atomically:YES];
+    NSLog(@"[BuiltInJIT] The pairing file was missing; %@ from the Keychain", restored ? @"restored it" : @"could not restore it");
+    return restored;
 }
 
 + (BOOL)shouldUse {
@@ -187,7 +226,8 @@ typedef NSData *(*CBJPairingRun)(NSString *name, void (^ready)(void), void (^pin
 
 + (NSMutableDictionary *)requestFor:(NSString *)op {
     NSMutableDictionary *request = [NSMutableDictionary dictionaryWithObject:op forKey:@"op"];
-    NSData *pairing = [NSData dataWithContentsOfFile:self.pairingFilePath];
+    NSData *pairing = self.hasPairingFile ? [NSData dataWithContentsOfFile:self.pairingFilePath] : nil;
+    if (!pairing) pairing = self.keychainPairingData;
     if (pairing) request[@"pairing"] = pairing;
     request[@"txm"] = @(DeviceHasJITFlags(JIT_FLAG_HAS_TXM));
     return request;
@@ -286,6 +326,7 @@ typedef NSData *(*CBJPairingRun)(NSString *name, void (^ready)(void), void (^pin
         if (errorText) *errorText = error.localizedDescription;
         return NO;
     }
+    [self keepPairingDataInKeychain:data];
     return YES;
 }
 
