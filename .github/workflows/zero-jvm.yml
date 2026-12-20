@@ -17,7 +17,8 @@ concurrency:
 jobs:
   build:
     name: Build Zero VM for iOS
-    runs-on: macos-15-intel
+    # Apple Silicon: Homebrew has no ready-made packages for Intel Macs any more and builds them from source
+    runs-on: macos-15
     timeout-minutes: 150
     permissions:
       contents: write
