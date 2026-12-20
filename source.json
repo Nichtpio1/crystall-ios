@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b62",
-          "buildVersion": "62",
-          "date": "2026-12-20T17:59:20Z",
-          "localizedDescription": "**Switch version: JIT memory below 64 GB, with any JIT method (untested).**\n\nFixed:\n- **Switch version (Crystall NX):** the game crashed right away (SIGBUS at 0x7e4ccdc000) when JIT came from the StikDebug app. Crystall now reserves the emulator's JIT memory below 64 GB at launch, before anything else takes that room, so StikDebug and built-in JIT both prepare the right memory. The engine is updated too.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b62/Crystall.ipa",
-          "size": 289031315,
+          "version": "1.0b63",
+          "buildVersion": "63",
+          "date": "2026-12-20T20:28:15Z",
+          "localizedDescription": "**Minecraft Java and the Switch version start again (untested).**\n\nFixed:\n- **Minecraft Java crashed in every version.** WebKit's JavaScript engine inside Crystall (it runs for the Home wallpapers, the news and the controller in web pages) reserved a huge \"Gigacage\". Without Extended Virtual Addressing that left Java 2.5 GB of address space instead of about 60 GB: Minecraft only got 1 GB of RAM and crashed when its JIT started. Crystall now turns the Gigacage off; the web pages themselves are not affected.\n- **Switch version (Crystall NX):** v1.0b62 said \"Not enough memory … Extended Virtual Addressing entitlement\". Crystall's new room for the JIT memory split the free space the game needs. That room now sits right under 64 GB, and if 4 GB still doesn't fit, Crystall NX gives it back instead of stopping. You don't need a paid developer account.\n\nAlso new: [FORKS.md](https://github.com/Nichtpio1/crystall-ios/blob/main/FORKS.md). Forks with offline accounts or other piracy are not Crystall, get no support, and may not use the Crystall name or icon.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b63/Crystall.ipa",
+          "size": 289030933,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b62",
-      "versionDate": "2026-12-20T17:59:20Z",
-      "versionDescription": "**Switch version: JIT memory below 64 GB, with any JIT method (untested).**\n\nFixed:\n- **Switch version (Crystall NX):** the game crashed right away (SIGBUS at 0x7e4ccdc000) when JIT came from the StikDebug app. Crystall now reserves the emulator's JIT memory below 64 GB at launch, before anything else takes that room, so StikDebug and built-in JIT both prepare the right memory. The engine is updated too.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b62/Crystall.ipa",
-      "size": 289031315,
+      "version": "1.0b63",
+      "versionDate": "2026-12-20T20:28:15Z",
+      "versionDescription": "**Minecraft Java and the Switch version start again (untested).**\n\nFixed:\n- **Minecraft Java crashed in every version.** WebKit's JavaScript engine inside Crystall (it runs for the Home wallpapers, the news and the controller in web pages) reserved a huge \"Gigacage\". Without Extended Virtual Addressing that left Java 2.5 GB of address space instead of about 60 GB: Minecraft only got 1 GB of RAM and crashed when its JIT started. Crystall now turns the Gigacage off; the web pages themselves are not affected.\n- **Switch version (Crystall NX):** v1.0b62 said \"Not enough memory … Extended Virtual Addressing entitlement\". Crystall's new room for the JIT memory split the free space the game needs. That room now sits right under 64 GB, and if 4 GB still doesn't fit, Crystall NX gives it back instead of stopping. You don't need a paid developer account.\n\nAlso new: [FORKS.md](https://github.com/Nichtpio1/crystall-ios/blob/main/FORKS.md). Forks with offline accounts or other piracy are not Crystall, get no support, and may not use the Crystall name or icon.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b63/Crystall.ipa",
+      "size": 289030933,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
