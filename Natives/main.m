@@ -295,6 +295,10 @@ int main(int argc, char *argv[]) {
         return ret;
     }
 
+    // WebKit's JavaScript engine in the app (it runs when Crystall talks to a web view: the Home wallpapers,
+    // news, controller navigation) reserves a "Gigacage" of tens of GB. Without extended virtual addressing that
+    // left Java 2.5 GB instead of 60 GB, and Minecraft crashed. The pages themselves run in WebKit's own processes.
+    setenv("GIGACAGE_ENABLED", "0", 1);
     // First, while the room below 64 GB is still free: the Switch version's JIT memory (released when Java starts)
     CrystallReserveSwitchJITPool();
     setenv("BUNDLE_PATH", dirname(argv[0]), 1);
