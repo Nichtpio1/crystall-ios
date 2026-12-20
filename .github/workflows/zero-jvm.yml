@@ -38,13 +38,18 @@ jobs:
           HOMEBREW_NO_AUTO_UPDATE: 1
           HOMEBREW_NO_INSTALL_CLEANUP: 1
           HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -o pipefail
           report() {
-            grep -E "error:|Error |\*\*\*|FAILED|fatal|not as expected|No such file|not found|Permission denied" zero.log | grep -v "^ *#" | head -30 | while IFS= read -r line; do
+            # GitHub shows only 10 error lines, so the whole log goes on the zero-jvm release as build.log
+            gh release view zero-jvm >/dev/null 2>&1 || gh release create zero-jvm --prerelease --target "${{ github.sha }}" \
+              --title "No-JIT Java (Zero VM)" --notes "Interpreter-only Java 21 VM (HotSpot Zero) for Crystall's No JIT setting."
+            cp zero.log build.log && gh release upload zero-jvm build.log --clobber || true
+            grep -E "error:|Error [0-9]|\*\*\*|FAILED|fatal|not as expected|No such file|Permission denied|configure: error" zero.log | grep -v "^ *#" | head -6 | while IFS= read -r line; do
               echo "::error::${line//%/%25}"
             done
-            tail -25 zero.log | while IFS= read -r line; do echo "::error::${line//%/%25}"; done
+            tail -4 zero.log | while IFS= read -r line; do echo "::error::${line//%/%25}"; done
             exit 1
           }
           # A separate bash from a file, so -e stops at the first failing command and nothing reads the script as input
