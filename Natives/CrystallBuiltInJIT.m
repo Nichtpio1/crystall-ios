@@ -19,6 +19,15 @@
 
 static NSString *const CBJItemType = @"com.crystall.jit.request";
 
+// Requests the helper has not answered yet. With TXM a request only ends once its script lets go of Crystall
+// (a game's script when Java starts, for example): a new one sent before then finds the debugger still busy.
+static NSMutableSet *CBJRunning;
+static NSUInteger CBJRunningCount(void) {
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ CBJRunning = [NSMutableSet new]; });
+    @synchronized (CBJRunning) { return CBJRunning.count; }
+}
+
 // The pairing step lives in Frameworks/CrystallPairing.framework (see Natives/jithelper/CrystallPairing.m)
 typedef NSData *(*CBJPairingRun)(NSString *name, void (^ready)(void), void (^pin)(NSString *code),
                                  BOOL (^cancelled)(void), NSString **errorText);
@@ -128,11 +137,9 @@ typedef NSData *(*CBJPairingRun)(NSString *name, void (^ready)(void), void (^pin
     }
 
     // The helper answers with one item holding a plist: ok, message, log
-    static NSMutableSet *running;
-    static dispatch_once_t once;
-    dispatch_once(&once, ^{ running = [NSMutableSet new]; });
-    @synchronized (running) { [running addObject:extension]; }
-    void (^done)(void) = ^{ @synchronized (running) { [running removeObject:extension]; } };
+    CBJRunningCount();
+    @synchronized (CBJRunning) { [CBJRunning addObject:extension]; }
+    void (^done)(void) = ^{ @synchronized (CBJRunning) { [CBJRunning removeObject:extension]; } };
 
     [extension setRequestCompletionBlock:^(NSUUID *requestIdentifier, NSArray *items) {
         NSExtensionItem *item = [items.firstObject isKindOfClass:NSExtensionItem.class] ? items.firstObject : nil;
@@ -221,7 +228,7 @@ typedef NSData *(*CBJPairingRun)(NSString *name, void (^ready)(void), void (^pin
         }
     });
     // The helper's connection (LocalDevVPN's tunnel, the debug service) often fails once and works a moment later, or a
-    // helper that just ended is still letting go: try three times, two seconds apart, before StikDebug.
+    // helper that just ended is still letting go: try five times, three seconds apart, before StikDebug.
     __block void (^attempt)(int);
     attempt = ^(int tries) {
         [self runRequest:request completion:^(BOOL ok, NSString *message, NSString *log) {
@@ -229,10 +236,10 @@ typedef NSData *(*CBJPairingRun)(NSString *name, void (^ready)(void), void (^pin
             if (ok) { settled = YES; return; }
             NSString *last = [[log componentsSeparatedByString:@"\n"] lastObject];
             NSString *reason = last.length && ![message containsString:last] ? [NSString stringWithFormat:@"%@\n%@", message, last] : message;
-            NSLog(@"[BuiltInJIT] Try %d of 3 did not work: %@", tries, reason);
+            NSLog(@"[BuiltInJIT] Try %d of 5 did not work: %@", tries, reason);
             if (settled || isJITEnabled(false)) return;
-            if (tries < 3) {
-                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+            if (tries < 5) {
+                dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
                     if (!settled && !isJITEnabled(false) && attempt) attempt(tries + 1);
                 });
                 return;
@@ -240,7 +247,14 @@ typedef NSData *(*CBJPairingRun)(NSString *name, void (^ready)(void), void (^pin
             fail(reason);
         }];
     };
-    attempt(1);
+    // A game's request that is still ending (its script letting go) first: up to 20 seconds
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        for (int i = 0; i < 40 && CBJRunningCount() > 0 && !settled; i++) usleep(500 * 1000);
+        if (CBJRunningCount() > 0) NSLog(@"[BuiltInJIT] An earlier request is still running; asking anyway");
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (!settled && !isJITEnabled(false) && attempt) attempt(1);
+        });
+    });
     // The block refers to itself; this ends that once the two minutes are over
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 125 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ attempt = nil; });
     // Downloading the Developer Disk Image the first time takes a while; nothing in two minutes is too long
