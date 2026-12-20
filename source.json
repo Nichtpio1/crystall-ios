@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b59",
-          "buildVersion": "59",
-          "date": "2026-12-20T13:29:14Z",
-          "localizedDescription": "**Switch: built-in JIT prepares the emulator's JIT memory correctly (untested).**\n\nFixed:\n- **Switch version with built-in JIT:** Crystall still closed right after loading (SIGBUS at 0x7e4ccdc000). Built-in JIT, like StikDebug, wrote the address of each JIT page with too few digits, so it prepared the wrong pages when the emulator's JIT memory lay above 64 GB, which it does inside Crystall. Built-in JIT now writes the full address. StikDebug itself still has this limit, so use built-in JIT for the Switch version.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b59/Crystall.ipa",
-          "size": 289027694,
+          "version": "1.0b60",
+          "buildVersion": "60",
+          "date": "2026-12-20T13:45:18Z",
+          "localizedDescription": "**Built-in JIT after Minecraft Dungeons or Legends (untested).**\n\nFixed:\n- **Built-in JIT:** after playing Dungeons or Legends (PC or Switch), Play for Minecraft Java often opened StikDebug instead of using built-in JIT. The game's JIT request was still ending when Java asked, and Crystall gave up after three quick tries. It now waits for the game's request to finish first, and tries five times, three seconds apart, before StikDebug.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b60/Crystall.ipa",
+          "size": 289028334,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b59",
-      "versionDate": "2026-12-20T13:29:14Z",
-      "versionDescription": "**Switch: built-in JIT prepares the emulator's JIT memory correctly (untested).**\n\nFixed:\n- **Switch version with built-in JIT:** Crystall still closed right after loading (SIGBUS at 0x7e4ccdc000). Built-in JIT, like StikDebug, wrote the address of each JIT page with too few digits, so it prepared the wrong pages when the emulator's JIT memory lay above 64 GB, which it does inside Crystall. Built-in JIT now writes the full address. StikDebug itself still has this limit, so use built-in JIT for the Switch version.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b59/Crystall.ipa",
-      "size": 289027694,
+      "version": "1.0b60",
+      "versionDate": "2026-12-20T13:45:18Z",
+      "versionDescription": "**Built-in JIT after Minecraft Dungeons or Legends (untested).**\n\nFixed:\n- **Built-in JIT:** after playing Dungeons or Legends (PC or Switch), Play for Minecraft Java often opened StikDebug instead of using built-in JIT. The game's JIT request was still ending when Java asked, and Crystall gave up after three quick tries. It now waits for the game's request to finish first, and tries five times, three seconds apart, before StikDebug.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b60/Crystall.ipa",
+      "size": 289028334,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
