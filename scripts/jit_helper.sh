@@ -52,6 +52,10 @@ if ! out=$(git clone -q --depth 1 --branch "$STIKJIT_TAG" "$STIKJIT_REPO" "$work
 fi
 got=$(git -C "$work" rev-parse HEAD 2>/dev/null)
 [ "$got" = "$STIKJIT_COMMIT" ] || give_up "StikJIT $STIKJIT_TAG is commit $got, not $STIKJIT_COMMIT: not used"
+# JIT pages above 64 GB (Crystall NX's JIT region): StikJIT writes their address with too few digits
+if ! out=$(python3 "$(dirname "$0")/stikjit_wide_addresses.py" "$work/Sources/ScriptRunner.swift" 2>&1); then
+    warn "StikJIT's page blessing could not be widened ($out): built-in JIT can't prepare JIT memory above 64 GB (Switch)"
+fi
 lib="$work/idevice/libidevice_ffi.a"
 if [ "$(head -c 7 "$lib" 2>/dev/null)" != '!<arch>' ]; then
     give_up "StikJIT's idevice library is missing or not a static library"
