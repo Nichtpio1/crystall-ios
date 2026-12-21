@@ -1,4 +1,4 @@
-Darwin iad20-fj925-18cb0a1a-3244-4272-ad69-548c42577108-7611FF3FB465.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+Darwin iad20-fj919-f7c780a2-2115-4eaf-9d34-c0b270b8bfd0-C620DD2C5B38.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
 ProductName:		macOS
 ProductVersion:		15.8.3
 BuildVersion:		24H241
@@ -39,10 +39,4 @@ ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspir
 makeup-ultra-fast-shaders: https://cdn.modrinth.com/data/izsIPI7a/versions/lmC9ppNR/MakeUp-UltraFast-9.6b.zip
 bsl-shaders: https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
 complementary-reimagined: https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
-shaders: no picture after 120 s
-shaders: still running after 400 s
-1816 /Users/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.2.1/lib/gradle-gradle-cli-main-9.2.1.jar
-10698 jdk.jcmd/sun.tools.jps.Jps
-2203 net.fabricmc.devlaunchinjector.Main
-1838 org.gradle.launcher.daemon.bootstrap.GradleDaemon
 shaders ended with 1
