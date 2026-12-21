@@ -35,8 +35,8 @@ DISPLAY_RUN=
 LIMIT=400
 if [ "$PART" = opengl ]; then
   DISPLAY_RUN="xvfb-run -a"
-  # Drawn by the CPU: only the pictures count, and the world needs CPU time too
-  export LP_NUM_THREADS=2 CRYSTALL_NO_TIMES=1
+  # Drawn by the CPU: only the pictures count
+  export CRYSTALL_NO_TIMES=1
   LIMIT=800
 fi
 picture() {
@@ -45,7 +45,9 @@ picture() {
 
 # A game that hangs shows where it hangs, and does not take the other results with it
 play() {
-  ( $DISPLAY_RUN gradle runPictures --console=plain -PmetalLib="$2" -PrunDir="run-$1" -Ptimes="$R/times-$1.txt" $3 > "$R/game-$1.txt" 2>&1 ) &
+  # The same message about Metal is kept three times, not once per frame
+  ( set -o pipefail; $DISPLAY_RUN gradle runPictures --console=plain -PmetalLib="$2" -PrunDir="run-$1" -Ptimes="$R/times-$1.txt" $3 2>&1 \
+    | awk '/World loading finished/ {next} {k = $0; gsub(/0x[0-9a-f]+|[0-9]+/, "#", k)} !/MTL|Metal|validat/ || ++seen[k] <= 3 {print; fflush()}' > "$R/game-$1.txt" ) &
   local p=$! t=0
   while kill -0 $p 2>/dev/null; do
     sleep 5; t=$((t + 5))
@@ -73,6 +75,8 @@ play() {
 }
 set +e
 E=0
+# Metal's own checks: every mistake is written to the log, and the game goes on
+export MTL_DEBUG_LAYER=1 MTL_DEBUG_LAYER_ERROR_MODE=nslog MTL_DEBUG_LAYER_WARNING_MODE=ignore
 case "$PART" in
 metal) play metal "$LIB" || E=1 ;;
 opengl) play opengl off || E=1 ;;

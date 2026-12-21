@@ -77,6 +77,7 @@ struct View {
     Tex *tex;
     id<MTLTexture> t;
     int base, levels;
+    bool none;  // a level smaller than one pixel: nothing can be drawn there
 };
 
 struct Samp {
@@ -966,6 +967,11 @@ static void run(const uint8_t *data, size_t len) {
                 double z = r.d();
                 beginPass(d, 1);
                 ps.color[0] = c;
+                if (c->none) {
+                    ps.n = 0;
+                    ps.depth = nullptr;
+                    break;
+                }
                 if (a & 1) {
                     // Only a whole texture can be cleared later; a single mip level is cleared now
                     if (c->base == 0) setClear(c->tex, argb, 0);
@@ -1081,7 +1087,7 @@ static void run(const uint8_t *data, size_t len) {
                 uint64_t off = r.l();
                 int x = r.i(), y = r.i(), w = r.i(), h = r.i();
                 uint64_t row = r.l();
-                if (w <= 0 || h <= 0) break;
+                if (w <= 0 || h <= 0 || (a & 255) >= t->mips) break;
                 flushClear(t);
                 id<MTLBlitCommandEncoder> e = uploadBlit(t->lastUse);
                 [e copyFromBuffer:src->b sourceOffset:off sourceBytesPerRow:row sourceBytesPerImage:row * h
@@ -1095,6 +1101,7 @@ static void run(const uint8_t *data, size_t len) {
                 Buf *dst = r.o<Buf>();
                 uint64_t off = r.l();
                 int x = r.i(), y = r.i(), w = r.i(), h = r.i();
+                if (w <= 0 || h <= 0 || a >= t->mips) break;
                 flushClear(t);
                 [mainBlit() copyFromTexture:t->t sourceSlice:0 sourceLevel:a sourceOrigin:MTLOriginMake(x, y, 0)
                                  sourceSize:MTLSizeMake(w, h, 1) toBuffer:dst->b destinationOffset:off
@@ -1105,6 +1112,7 @@ static void run(const uint8_t *data, size_t len) {
             case OP_TEX_TO_TEX: {
                 Tex *src = r.o<Tex>(), *dst = r.o<Tex>();
                 int dx = r.i(), dy = r.i(), sx = r.i(), sy = r.i(), w = r.i(), h = r.i();
+                if (w <= 0 || h <= 0 || a >= src->mips || a >= dst->mips) break;
                 flushClear(src);
                 if (dx == 0 && dy == 0 && w == dst->w && h == dst->h && a == 0) dst->clearPending = false;
                 flushClear(dst);
@@ -1292,6 +1300,10 @@ JFN(jlong, newTexture)(JNIEnv *env, jclass, jint format, jint w, jint h, jint la
         d.pixelFormat = (MTLPixelFormat)format;
         d.width = w;
         d.height = h;
+        // OpenGL takes more levels than the size allows (16x16 with 6), Metal does not. The extra ones have no pixels.
+        int most = 1;
+        while (std::max(w, h) >> most) most++;
+        mips = std::min(mips, most);
         d.mipmapLevelCount = mips;
         d.storageMode = MTLStorageModePrivate;
         d.usage = MTLTextureUsageShaderRead | ((usage & 8) ? MTLTextureUsageRenderTarget : 0);
@@ -1321,6 +1333,9 @@ JFN(jlong, newView)(JNIEnv *, jclass, jlong tex, jint base, jint levels) {
         Tex *t = (Tex *)tex;
         View *v = new View();
         v->tex = t;
+        v->none = base >= t->mips;
+        base = std::min(base, t->mips - 1);
+        levels = std::min(levels, t->mips - base);
         v->base = base;
         v->levels = levels;
         v->t = base == 0 && levels == t->mips

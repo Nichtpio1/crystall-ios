@@ -9,14 +9,18 @@ import net.crystall.metal.Shaders;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.client.gui.screen.world.LevelLoadingScreen;
 import net.minecraft.client.gui.screen.world.WorldCreator;
 
 /** Plays the same scenes with OpenGL and with Metal: the pictures must match, the frame times are compared. */
 public class PictureTest implements FabricClientGameTest {
     private static final Path TIMES = Path.of(System.getProperty("crystall.test.times", "times.txt"));
+    /** The CPU draws (OpenGL on GitHub's Linux machines). */
+    private static final boolean SLOW = System.getenv("CRYSTALL_NO_TIMES") != null;
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -28,17 +32,25 @@ public class PictureTest implements FabricClientGameTest {
         context.waitForScreen(TitleScreen.class);
         context.waitTicks(40);
         context.takeScreenshot("title");
-        // The test counts one tick per frame while the world loads: slow frames leave the CPU time to generate it
-        context.runOnClient(client -> client.options.getMaxFps().setValue(10));
+        // Game and server take turns, and a server that is behind schedule does not generate chunks:
+        // nothing is drawn while the world loads, and where the CPU draws the server ticks slower
+        context.runOnClient(client -> ClientTickEvents.END_CLIENT_TICK.register(c -> {
+            if (c.currentScreen instanceof LevelLoadingScreen) {
+                c.skipGameRender = true;
+            }
+        }));
 
         try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
             s.setSeed("4242");
             s.setGameMode(WorldCreator.Mode.CREATIVE);
         }).create()) {
+            if (SLOW) {
+                run(world, "tick rate 4");
+            }
             run(world, "time set 1000", "weather clear", "gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false",
                 "kill @e[type=!player]", "execute at @p run tp @p ~ ~6 ~ 30 20");
             context.runOnClient(client -> {
-                client.options.getMaxFps().setValue(260);
+                client.skipGameRender = false;
                 client.player.getAbilities().flying = true;
                 client.player.sendAbilitiesUpdate();
             });
@@ -120,7 +132,7 @@ public class PictureTest implements FabricClientGameTest {
 
     /** Whole frames, one after another, as fast as they come. */
     private static void time(ClientGameTestContext context, String name) {
-        if (System.getenv("CRYSTALL_NO_TIMES") != null) {
+        if (SLOW) {
             return;
         }
         String line;
