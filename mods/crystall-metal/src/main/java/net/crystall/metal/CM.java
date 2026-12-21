@@ -36,7 +36,8 @@ public final class CM {
     }
 
     static long surface(long window) {
-        return GLFWNativeCocoa.glfwGetCocoaWindow(window);
+        // In Crystall the window is the layer itself
+        return limit(2) == 1 ? window : GLFWNativeCocoa.glfwGetCocoaWindow(window);
     }
 
     static native String init(long surface);

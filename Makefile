@@ -293,6 +293,8 @@ native: dep_mg
 	bash $(SOURCEDIR)/scripts/games_engine.sh "$(WORKINGDIR)"
 	# The Switch versions of those games: Crystall NX (CrystallNXEngine.dylib and its files), if it could be added
 	bash $(SOURCEDIR)/scripts/nx_engine.sh "$(WORKINGDIR)"
+	# Crystall Metal: libcrystallmetal.dylib, the engine of the mod in Natives/resources/metal
+	bash $(SOURCEDIR)/scripts/metal_engine.sh "$(WORKINGDIR)" "$(SDKPATH)"
 	echo '[Crystall v$(VERSION)] native - end'
 
 java:

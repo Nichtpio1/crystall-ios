@@ -15,8 +15,8 @@ bad=$(echo "$files" | grep -iE '(^|/)logs/|\.log$|latestlog|crash-reports/|(^|/)
 bad=$(echo "$files" | grep -iE '\.(p12|pfx|mobileprovision|pem|key|keystore|jks)$|(^|/)\.env(\.|$)|credentials' || true)
 [ -n "$bad" ] && problem "signing or secret files are tracked: $(echo $bad | head -c 300)"
 
-# Mod jars do not belong in the app or the repository (only Crystall's own mcef mod and the libraries)
-bad=$(echo "$files" | grep -iE '\.jar(\.disabled)?$' | grep -viE '^JavaApp/libs/|^Natives/resources/mcef/mcef-modern-crystall-ios\.jar$|^mods/crystall-mcef/libs/jcef-api\.jar$' || true)
+# Mod jars do not belong in the app or the repository (only Crystall's own mcef and Metal mods and the libraries)
+bad=$(echo "$files" | grep -iE '\.jar(\.disabled)?$' | grep -viE '^JavaApp/libs/|^Natives/resources/mcef/mcef-modern-crystall-ios\.jar$|^Natives/resources/metal/crystall-metal\.jar$|^mods/crystall-mcef/libs/jcef-api\.jar$' || true)
 [ -n "$bad" ] && problem "unexpected jar files: $(echo $bad | head -c 300)"
 bad=$(echo "$files" | grep -iE 'anubis[^/]*\.(jar|zip)' || true)
 [ -n "$bad" ] && problem "Anubis files are tracked: $bad"

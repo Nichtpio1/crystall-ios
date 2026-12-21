@@ -11,6 +11,7 @@
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 #import <QuartzCore/CAMetalLayer.h>
+#include <dlfcn.h>
 #include <TargetConditionals.h>
 #if TARGET_OS_OSX
 #import <AppKit/AppKit.h>
@@ -836,6 +837,15 @@ static void present(View *v) {
     [e endEncoding];
     v->tex->lastUse = cur;
     [cbMain presentDrawable:drawable];
+#if TARGET_OS_IPHONE
+    // Crystall's loading screen goes away with the first picture of the game
+    static bool shown;
+    if (!shown) {
+        shown = true;
+        void (*first)(void) = (void (*)(void))dlsym(RTLD_DEFAULT, "CrystallLoadingFirstFrame");
+        if (first) first();
+    }
+#endif
 }
 
 static void release(Garbage &g) {
@@ -1214,8 +1224,9 @@ static void attachLayer(void *surface) {
     if (surface) {
         NSWindow *w = (__bridge NSWindow *)surface;
         void (^attach)(void) = ^{
-            w.contentView.wantsLayer = YES;
+            // In this order the view uses this layer instead of managing one of its own
             w.contentView.layer = layer;
+            w.contentView.wantsLayer = YES;
         };
         if (NSThread.isMainThread) attach();
         else dispatch_sync(dispatch_get_main_queue(), attach);
@@ -1255,6 +1266,7 @@ JFN(jstring, init)(JNIEnv *env, jclass, jlong surface) {
 }
 
 JFN(jint, limit)(JNIEnv *, jclass, jint what) {
+    if (what == 2) return TARGET_OS_IPHONE;
     if (what == 0) return [dev supportsFamily:MTLGPUFamilyApple3] || [dev supportsFamily:MTLGPUFamilyMac2] ? 16384 : 8192;
 #if TARGET_OS_OSX
     return 256;

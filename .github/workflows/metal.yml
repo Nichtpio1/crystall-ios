@@ -9,6 +9,7 @@ on:
     paths:
       - 'mods/crystall-metal/**'
       - '.github/workflows/metal.yml'
+      - 'scripts/metal_engine.sh'
   workflow_dispatch:
 
 concurrency:

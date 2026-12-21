@@ -203,6 +203,10 @@ NSString *rendererForLaunch(id launchTarget) {
         // it sends any context hint, so the later GLFW-hint based switch would come too late.
         return @ RENDERER_NAME_MOBILEGLUES;
     }
+    if ([renderer isEqualToString:@ RENDERER_NAME_METAL]) {
+        // The Metal mod draws without OpenGL. MobileGlues stands by for versions the mod is not made for.
+        return @ RENDERER_NAME_MOBILEGLUES;
+    }
     if ([renderer hasPrefix:@"libOSMesa"] && versionRecompilesShadersWithSPIRVCross(launchTarget)) {
         // The bundled Mesa 21 Zink runs on MoltenVK, which has no transform feedback, so Mesa
         // reports 0 transform feedback buffers and then rejects every uniform block with
@@ -334,6 +338,54 @@ static void replaceMCEFForIOS(NSString *gameDir, NSDictionary *launchTarget) {
     }
 }
 
+// Crystall Metal (mods/crystall-metal) is a mod that replaces Minecraft's OpenGL drawing. It is put into the
+// instance while it is chosen as the renderer. Sodium, Iris and mods for them change the OpenGL drawing
+// it replaces, so they wait in mods/crystall-metal-off and come back when another renderer is chosen.
+static void useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
+    static NSString *const modName = @"crystall-metal.jar";
+    NSString *modsDir = [gameDir stringByAppendingPathComponent:@"mods"];
+    NSString *waitingDir = [modsDir stringByAppendingPathComponent:@"crystall-metal-off"];
+    NSString *installed = [modsDir stringByAppendingPathComponent:modName];
+    NSString *bundled = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:[@"metal" stringByAppendingPathComponent:modName]];
+    BOOL chosen = [[PLProfiles resolveKeyForCurrentProfile:@"renderer"] isEqual:@ RENDERER_NAME_METAL];
+    NSString *version = launchTarget[@"inheritsFrom"] ?: launchTarget[@"id"];
+    NSString *mainClass = launchTarget[@"mainClass"];
+    BOOL fits = [version isKindOfClass:NSString.class] && [version isEqualToString:@"1.21.11"]
+        && [mainClass isKindOfClass:NSString.class] && [mainClass containsString:@"fabricmc"];
+    if (chosen && (!fits || ![fm fileExistsAtPath:bundled])) {
+        NSLog(@"[JavaLauncher] Crystall Metal needs Fabric 1.21.11, using MobileGlues");
+        chosen = NO;
+    }
+
+    if (!chosen) {
+        [fm removeItemAtPath:installed error:nil];
+        for (NSString *file in [fm contentsOfDirectoryAtPath:waitingDir error:nil]) {
+            NSString *back = [modsDir stringByAppendingPathComponent:file];
+            if (![fm fileExistsAtPath:back]) [fm moveItemAtPath:[waitingDir stringByAppendingPathComponent:file] toPath:back error:nil];
+        }
+        return;
+    }
+    for (NSString *file in [fm contentsOfDirectoryAtPath:modsDir error:nil]) {
+        NSString *lower = file.lowercaseString;
+        if (![lower hasSuffix:@".jar"]) continue;
+        if (![lower containsString:@"sodium"] && ![lower hasPrefix:@"iris"] && ![lower containsString:@"vulkanmod"]
+            && ![lower containsString:@"nvidium"] && ![lower hasPrefix:@"indium"]) continue;
+        [fm createDirectoryAtPath:waitingDir withIntermediateDirectories:YES attributes:nil error:nil];
+        NSString *target = [waitingDir stringByAppendingPathComponent:file];
+        [fm removeItemAtPath:target error:nil];
+        if ([fm moveItemAtPath:[modsDir stringByAppendingPathComponent:file] toPath:target error:nil]) {
+            NSLog(@"[JavaLauncher] %@ waits in mods/crystall-metal-off while Crystall Metal draws", file);
+        }
+    }
+    if ([fm contentsEqualAtPath:bundled andPath:installed]) return;
+    [fm createDirectoryAtPath:modsDir withIntermediateDirectories:YES attributes:nil error:nil];
+    [fm removeItemAtPath:installed error:nil];
+    NSError *error;
+    if (![fm copyItemAtPath:bundled toPath:installed error:&error]) {
+        NSLog(@"[JavaLauncher] Could not install Crystall Metal: %@", error.localizedDescription);
+    }
+}
+
 int launchJVM(NSString *username, id launchTarget, int width, int height, int minVersion) {
     NSLog(@"[JavaLauncher] Beginning JVM launch");
     CrystallReleaseSwitchAddressSpace(); // Java reserves its heap: give it the room kept for Switch games
@@ -439,6 +491,7 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
             return 1;
         }
         replaceMCEFForIOS(gameDir, launchTarget);
+        useMetalMod(gameDir, launchTarget);
         disableForgeEarlyWindow(gameDir, launchTarget);
     } else {
         defaultJRETag = @"execute_jar";

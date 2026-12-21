@@ -7,7 +7,8 @@ PART="$2"
 cd "$(dirname "$0")"
 uname -a
 if [ "$PART" = opengl ]; then
-  sudo apt-get install -y -q xvfb libgl1-mesa-dri libglx-mesa0 imagemagick >/dev/null
+  sudo apt-get update -q >/dev/null
+  sudo apt-get install -y -q --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 imagemagick >/dev/null
 else
 sw_vers
 brew list shaderc >/dev/null 2>&1 || brew install -q shaderc
@@ -23,6 +24,12 @@ clang++ -std=c++17 -O2 -fobjc-arc -Wall -Wno-unguarded-availability-new -dynamic
   -framework Foundation -framework Metal -framework QuartzCore -framework AppKit
 fi
 LIB="$PWD/build/native/libcrystallmetal.dylib"
+
+if [ "$PART" = metal ]; then
+  mkdir -p build/ios
+  (bash ../../scripts/metal_engine.sh "$PWD/build/ios" "$(xcrun --sdk iphoneos --show-sdk-path)" && echo "the iOS engine builds" || echo "THE IOS ENGINE DOES NOT BUILD") > "$R/ios.txt" 2>&1
+  tail -1 "$R/ios.txt"
+fi
 
 DISPLAY_RUN=
 if [ "$PART" = opengl ]; then DISPLAY_RUN="xvfb-run -a"; fi

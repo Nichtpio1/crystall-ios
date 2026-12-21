@@ -38,6 +38,8 @@
 #define RENDERER_NAME_MTL_ANGLE "libtinygl4angle.dylib"
 #define RENDERER_NAME_MOBILEGLUES "libmobileglues.dylib"
 #define RENDERER_NAME_VK_ZINK "libOSMesa.8.dylib"
+// Not a library: Crystall's own Metal mod draws, see useMetalMod in JavaLauncher.m
+#define RENDERER_NAME_METAL "crystall_metal"
 
 #define SPECIALBTN_KEYBOARD -1
 #define SPECIALBTN_TOGGLECTRL -2
