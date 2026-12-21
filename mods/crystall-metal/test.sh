@@ -32,7 +32,9 @@ if [ "$PART" = metal ]; then
 fi
 
 DISPLAY_RUN=
-LIMIT=700
+LIMIT=540
+# A command that hangs is stopped after some seconds
+bounded() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 if [ "$PART" = opengl ]; then
   DISPLAY_RUN="xvfb-run -a"
   # Drawn by the CPU: only the pictures count
@@ -53,18 +55,20 @@ play() {
     sleep 5; t=$((t + 5))
     if [ $t = 120 ] && [ -x /usr/bin/sample ] && ! ls run-$1/screenshots/*.png >/dev/null 2>&1; then
       echo "$1: no picture after $t s"
-      for j in $(pgrep -f devlaunchinjector.Main); do sample $j 2 -file "$R/sample-$1-$j.txt" >/dev/null 2>&1 || true; done
+      for j in $(pgrep -f devlaunchinjector.Main); do bounded 40 sample $j 2 -file "$R/sample-$1-$j.txt" >/dev/null 2>&1 || true; done
     fi
     if [ -z "$profiled" ] && [ -x /usr/bin/sample ] && ls run-$1/screenshots/*title.png >/dev/null 2>&1; then
       profiled=1
-      for j in $(pgrep -f devlaunchinjector.Main); do sample $j 3 -file "$R/profile-$1-$j.txt" >/dev/null 2>&1 || true; done
+      for j in $(pgrep -f devlaunchinjector.Main); do bounded 40 sample $j 3 -file "$R/profile-$1-$j.txt" >/dev/null 2>&1 || true; done
     fi
     if [ $t -ge $LIMIT ]; then
       echo "$1: still running after $t s"
-      jps -l
-      for j in $(jps -q); do jstack $j > "$R/stack-$1-$j.txt" 2>/dev/null || true; done
-      pkill -f devlaunchinjector.Main || true
-      sleep 5; kill $p 2>/dev/null || true
+      for j in $(pgrep -f devlaunchinjector.Main); do
+        [ -x /usr/bin/sample ] && bounded 30 sample $j 2 -file "$R/sample-$1-$j.txt" >/dev/null 2>&1
+        bounded 20 jstack $j > "$R/stack-$1-$j.txt" 2>/dev/null || true
+      done
+      pkill -9 -f devlaunchinjector.Main || true
+      sleep 5; pkill -9 -f gradle; kill $p 2>/dev/null || true
       break
     fi
   done
