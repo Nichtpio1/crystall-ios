@@ -1268,6 +1268,10 @@ JFN(jstring, init)(JNIEnv *env, jclass, jlong surface) {
     @autoreleasepool {
         static bool ok = start();
         if (!ok) return nullptr;
+#if TARGET_OS_IPHONE
+        // The game's thread belongs on the fast cores (Crystall does the same for OpenGL)
+        pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
+#endif
         attachLayer((void *)surface);
         return env->NewStringUTF(dev.name.UTF8String);
     }

@@ -29,4 +29,8 @@ for p in $pids; do wait $p; done
 clang++ -arch arm64 -isysroot "$SDK" -miphoneos-version-min=14.0 -dynamiclib "$D"/o/*.o -o "$W/libcrystallmetal.dylib" \
   -install_name @rpath/libcrystallmetal.dylib -Wl,-rpath,@loader_path "$HERE/Natives/resources/Frameworks/libshaderc.dylib" \
   -framework Foundation -framework Metal -framework QuartzCore -framework UIKit
+# The library calls itself by another name than its file in the app
+NAME=$(otool -D "$HERE/Natives/resources/Frameworks/libshaderc.dylib" | tail -1)
+install_name_tool -change "$NAME" @rpath/libshaderc.dylib "$W/libcrystallmetal.dylib"
+otool -L "$W/libcrystallmetal.dylib"
 nm -gU "$W/libcrystallmetal.dylib" | grep -c Java_net_crystall_metal_CM_

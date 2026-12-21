@@ -420,7 +420,7 @@ public final class Transformer {
             fi.append("in vec4 cm_TexCoord[4];\n");
         }
         boolean overlay = f.uses("cm_EntityColor") || v.uses("cm_EntityColor");
-        boolean hasOverlay = format.attributes.contains("UV1") && !shadow;
+        boolean hasOverlay = format != null && format.attributes.contains("UV1") && !shadow;
         if (overlay) {
             vo.append("flat out vec4 cm_EntityColor;\n");
             fi.append("flat in vec4 cm_EntityColor;\n");

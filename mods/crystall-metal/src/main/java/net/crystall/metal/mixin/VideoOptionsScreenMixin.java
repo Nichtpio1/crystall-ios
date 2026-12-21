@@ -1,6 +1,7 @@
 package net.crystall.metal.mixin;
 
 import net.crystall.metal.CM;
+import net.crystall.metal.Shaders;
 import net.crystall.metal.gui.ShadersScreen;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
@@ -22,7 +23,7 @@ abstract class VideoOptionsScreenMixin extends GameOptionsScreen {
 
     @Inject(method = "addOptions", at = @At("HEAD"))
     private void crystall$shaders(CallbackInfo info) {
-        if (CM.usable()) {
+        if (CM.usable() && Shaders.READY) {
             this.body.addWidgetEntry(
                 ButtonWidget.builder(Text.literal("Shader Packs..."), b -> MinecraftClient.getInstance().setScreen(new ShadersScreen(this))).width(310).build(), null
             );

@@ -20,6 +20,8 @@ import org.jspecify.annotations.Nullable;
 
 /** Which shader pack is on, with which options. */
 public final class Shaders {
+    /** Shader packs do not work yet: the menu only shows up in the test. */
+    public static final boolean READY = Boolean.getBoolean("crystall.test.packs");
     private static final Path FOLDER = FabricLoader.getInstance().getGameDir().resolve("shaderpacks");
     private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve("crystall-metal.properties");
 
