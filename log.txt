@@ -1,0 +1,4 @@
+Linux ip-10-0-139-128 7.0.0-1018-aws #19~24.04.1-Ubuntu SMP PREEMPT Thu Nov 12 17:17:32 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+E: Failed to fetch mirror+file:/etc/apt/apt-mirrors.txt/pool/main/d/djvulibre/libdjvulibre-text_3.5.28-2ubuntu0.24.04.2_all.deb  404  Not Found [IP: 44.200.226.78 80]
+E: Failed to fetch mirror+file:/etc/apt/apt-mirrors.txt/pool/main/d/djvulibre/libdjvulibre21_3.5.28-2ubuntu0.24.04.2_amd64.deb  404  Not Found [IP: 44.200.226.78 80]
+E: Unable to fetch some archives, maybe run apt-get update or try with --fix-missing?
