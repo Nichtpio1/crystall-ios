@@ -32,7 +32,7 @@ if [ "$PART" = metal ]; then
 fi
 
 DISPLAY_RUN=
-LIMIT=400
+LIMIT=700
 if [ "$PART" = opengl ]; then
   DISPLAY_RUN="xvfb-run -a"
   # Drawn by the CPU: only the pictures count
@@ -48,12 +48,16 @@ play() {
   # The same message about Metal is kept three times, not once per frame
   ( set -o pipefail; $DISPLAY_RUN gradle runPictures --console=plain -PmetalLib="$2" -PrunDir="run-$1" -Ptimes="$R/times-$1.txt" $3 2>&1 \
     | awk '/World loading finished/ {next} {k = $0; gsub(/0x[0-9a-f]+|[0-9]+/, "#", k)} !/MTL|Metal|validat/ || ++seen[k] <= 3 {print; fflush()}' > "$R/game-$1.txt" ) &
-  local p=$! t=0
+  local p=$! t=0 profiled=
   while kill -0 $p 2>/dev/null; do
     sleep 5; t=$((t + 5))
     if [ $t = 120 ] && [ -x /usr/bin/sample ] && ! ls run-$1/screenshots/*.png >/dev/null 2>&1; then
       echo "$1: no picture after $t s"
       for j in $(pgrep -f devlaunchinjector.Main); do sample $j 2 -file "$R/sample-$1-$j.txt" >/dev/null 2>&1 || true; done
+    fi
+    if [ -z "$profiled" ] && [ -x /usr/bin/sample ] && ls run-$1/screenshots/*day.png >/dev/null 2>&1; then
+      profiled=1
+      for j in $(pgrep -f devlaunchinjector.Main); do sample $j 3 -file "$R/profile-$1-$j.txt" >/dev/null 2>&1 || true; done
     fi
     if [ $t -ge $LIMIT ]; then
       echo "$1: still running after $t s"

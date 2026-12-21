@@ -32,10 +32,11 @@ public class PictureTest implements FabricClientGameTest {
         context.waitForScreen(TitleScreen.class);
         context.waitTicks(40);
         context.takeScreenshot("title");
+        time(context, "title");
         // Game and server take turns, and a server that is behind schedule does not generate chunks:
-        // nothing is drawn while the world loads, and where the CPU draws the server ticks slower
+        // nothing is drawn while the world loads
         context.runOnClient(client -> ClientTickEvents.END_CLIENT_TICK.register(c -> {
-            if (c.currentScreen instanceof LevelLoadingScreen) {
+            if (onlyLoad || c.world == null && c.currentScreen instanceof LevelLoadingScreen) {
                 c.skipGameRender = true;
             }
         }));
@@ -44,9 +45,6 @@ public class PictureTest implements FabricClientGameTest {
             s.setSeed("4242");
             s.setGameMode(WorldCreator.Mode.CREATIVE);
         }).create()) {
-            if (SLOW) {
-                run(world, "tick rate 4");
-            }
             run(world, "time set 1000", "weather clear", "gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false",
                 "kill @e[type=!player]", "execute at @p run tp @p ~ ~6 ~ 30 20");
             context.runOnClient(client -> {
@@ -54,7 +52,7 @@ public class PictureTest implements FabricClientGameTest {
                 client.player.getAbilities().flying = true;
                 client.player.sendAbilitiesUpdate();
             });
-            world.getClientWorld().waitForChunksRender();
+            chunks(context, world);
             context.waitTicks(60);
             if (Boolean.getBoolean("crystall.test.packs")) {
                 packs(context, world);
@@ -86,12 +84,12 @@ public class PictureTest implements FabricClientGameTest {
 
             run(world, "weather clear", "execute in minecraft:the_nether run tp @p 0 70 0 0 10");
             context.waitTicks(100);
-            world.getClientWorld().waitForChunksRender();
+            chunks(context, world);
             context.waitTicks(40);
             context.takeScreenshot("nether");
             run(world, "execute in minecraft:the_end run tp @p 60 75 0 90 10");
             context.waitTicks(100);
-            world.getClientWorld().waitForChunksRender();
+            chunks(context, world);
             context.waitTicks(40);
             context.takeScreenshot("end");
         }
@@ -106,7 +104,7 @@ public class PictureTest implements FabricClientGameTest {
             run(world, "time set 1500");
             context.runOnClient(client -> Shaders.select(pack));
             context.waitTicks(10);
-            world.getClientWorld().waitForChunksRender();
+            chunks(context, world);
             context.waitTicks(80);
             context.takeScreenshot(name + "-day");
             time(context, name + " day");
@@ -119,9 +117,22 @@ public class PictureTest implements FabricClientGameTest {
         }
         context.runOnClient(client -> Shaders.select(null));
         context.waitTicks(10);
-        world.getClientWorld().waitForChunksRender();
+        chunks(context, world);
         context.waitTicks(20);
         context.takeScreenshot("off-again");
+    }
+
+    private static volatile boolean onlyLoad;
+
+    /** Waits until everything in view is there and drawn. */
+    private static void chunks(ClientGameTestContext context, TestSingleplayerContext world) {
+        run(world, "tick rate 20");
+        onlyLoad = true;
+        world.getClientWorld().waitForChunksDownload(6000);
+        onlyLoad = false;
+        context.runOnClient(client -> client.skipGameRender = false);
+        run(world, "tick rate 8");
+        world.getClientWorld().waitForChunksRender(6000);
     }
 
     private static void run(TestSingleplayerContext world, String... commands) {
@@ -140,16 +151,21 @@ public class PictureTest implements FabricClientGameTest {
             line = context.computeOnClient(client -> {
                 Method render = MinecraftClient.class.getDeclaredMethod("render", boolean.class);
                 render.setAccessible(true);
-                int n = 400;
-                long[] t = new long[n];
-                for (int i = 0; i < 200; i++) {
+                // Two seconds to get going, then six seconds are measured
+                long start = System.nanoTime();
+                while (System.nanoTime() - start < 2_000_000_000L) {
                     render.invoke(client, false);
                 }
-                for (int i = 0; i < n; i++) {
-                    long a = System.nanoTime();
+                long[] all = new long[20000];
+                int n = 0;
+                start = System.nanoTime();
+                for (long a = start; n < all.length && a - start < 6_000_000_000L; n++) {
                     render.invoke(client, false);
-                    t[i] = System.nanoTime() - a;
+                    long b = System.nanoTime();
+                    all[n] = b - a;
+                    a = b;
                 }
+                long[] t = Arrays.copyOf(all, n);
                 Arrays.sort(t);
                 double sum = Arrays.stream(t).sum();
                 return String.format("%s: %.0f fps, median %.2f ms, slowest 1%% %.2f ms%n", name, n * 1e9 / sum, t[n / 2] / 1e6, t[n * 99 / 100] / 1e6);
