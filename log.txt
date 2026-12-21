@@ -26,5 +26,26 @@ libspirv-cross-hlsl.a
 libspirv-cross-msl.a
 libspirv-cross-reflect.a
 libspirv-cross-util.a
-ld: library 'spirv-cross-c-shared' not found
-clang++: error: linker command failed with exit code 1 (use -v to see invocation)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-c.a[2](spirv_cross_c.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-msl.a[2](spirv_msl.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-hlsl.a[2](spirv_hlsl.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-cpp.a[2](spirv_cpp.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-reflect.a[2](spirv_reflect.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-glsl.a[2](spirv_glsl.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[2](spirv_cross.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[3](spirv_parser.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[4](spirv_cross_parsed_ir.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[5](spirv_cfg.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+metal: still running after 600 s
+1680 org.gradle.launcher.daemon.bootstrap.GradleDaemon
+13713 jdk.jcmd/sun.tools.jps.Jps
+1667 /Users/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.2.1/lib/gradle-gradle-cli-main-9.2.1.jar
+3748 net.fabricmc.devlaunchinjector.Main
+metal ended with 1
+opengl: still running after 600 s
+13968 /Users/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.2.1/lib/gradle-gradle-cli-main-9.2.1.jar
+13984 net.fabricmc.devlaunchinjector.Main
+1680 org.gradle.launcher.daemon.bootstrap.GradleDaemon
+28247 jdk.jcmd/sun.tools.jps.Jps
+opengl ended with 143
+cat: /Users/runner/work/_temp/results/times-*.txt: No such file or directory
