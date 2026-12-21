@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b65",
-          "buildVersion": "65",
-          "date": "2026-12-21T20:54:40Z",
-          "localizedDescription": "**No JIT works in the normal Crystall.ipa and no longer crashes on a new instance (untested, slow).**\n\nFixed:\n- **No JIT crashed at the start** (\"Unitialized MinecraftOptionUtils\"): Crystall set its speed settings on an options.txt it had already closed.\n\nChanged:\n- **Java 21 is now inside Crystall.ipa** (about 40 MB more), so No JIT works there too; you don't need Crystall-with-Java.ipa for it. Java 8, 17 and 25 are still downloaded when a version needs them.\n- No JIT no longer downloads another Java before it starts.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b65/Crystall.ipa",
-          "size": 332121180,
+          "version": "1.0b66",
+          "buildVersion": "66",
+          "date": "2026-12-21T21:50:34Z",
+          "localizedDescription": "**New: the World Viewer. Fly through your own worlds in 3D without starting Minecraft, so it needs no JIT (tested on a PC, untested on iPad and iPhone).**\n\nYou find it on Home, under Shortcuts. It only reads your worlds and never changes them.\n\n- **Fly** by touch, controller or keyboard, with the land around you in full detail and the distance beyond it.\n- **X-ray** shows only ores, chests and spawners. **Slice** takes away everything above a height, so you can look into houses and caves.\n- **Time of day**, **full bright**, a headlamp in caves, a map view, a camera flight, photos, and quick flights to where you left off and to the world spawn.\n- Tap a block to see what it is.\n- For worlds saved by Minecraft 1.13 or newer. The blocks come from a Minecraft version installed in Crystall; blocks from mods are not shown with their own look yet.\n\nChanged:\n- New installs of Crystall start in English. You can change the language in Settings > General; if you already use Crystall, your setting stays.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b66/Crystall.ipa",
+          "size": 332184792,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b65",
-      "versionDate": "2026-12-21T20:54:40Z",
-      "versionDescription": "**No JIT works in the normal Crystall.ipa and no longer crashes on a new instance (untested, slow).**\n\nFixed:\n- **No JIT crashed at the start** (\"Unitialized MinecraftOptionUtils\"): Crystall set its speed settings on an options.txt it had already closed.\n\nChanged:\n- **Java 21 is now inside Crystall.ipa** (about 40 MB more), so No JIT works there too; you don't need Crystall-with-Java.ipa for it. Java 8, 17 and 25 are still downloaded when a version needs them.\n- No JIT no longer downloads another Java before it starts.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b65/Crystall.ipa",
-      "size": 332121180,
+      "version": "1.0b66",
+      "versionDate": "2026-12-21T21:50:34Z",
+      "versionDescription": "**New: the World Viewer. Fly through your own worlds in 3D without starting Minecraft, so it needs no JIT (tested on a PC, untested on iPad and iPhone).**\n\nYou find it on Home, under Shortcuts. It only reads your worlds and never changes them.\n\n- **Fly** by touch, controller or keyboard, with the land around you in full detail and the distance beyond it.\n- **X-ray** shows only ores, chests and spawners. **Slice** takes away everything above a height, so you can look into houses and caves.\n- **Time of day**, **full bright**, a headlamp in caves, a map view, a camera flight, photos, and quick flights to where you left off and to the world spawn.\n- Tap a block to see what it is.\n- For worlds saved by Minecraft 1.13 or newer. The blocks come from a Minecraft version installed in Crystall; blocks from mods are not shown with their own look yet.\n\nChanged:\n- New installs of Crystall start in English. You can change the language in Settings > General; if you already use Crystall, your setting stays.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b66/Crystall.ipa",
+      "size": 332184792,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
