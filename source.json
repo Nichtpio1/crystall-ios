@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b64",
-          "buildVersion": "64",
-          "date": "2026-12-20T20:43:17Z",
-          "localizedDescription": "**No JIT mode for Minecraft Java (untested, slow).**\n\nNew:\n- **Settings › JIT method › No JIT (slow):** Minecraft Java starts without JIT, without StikDebug and without pairing. Crystall then runs Java 21's interpreter-only VM (HotSpot Zero), which iOS allows without JIT. It works for Minecraft 1.17 to 1.21.\n- It is many times slower than with JIT. To make up a bit, No JIT caps the render distance (4), simulation distance (5) and entity distance, turns off biome blending, smooth lighting and clouds, and uses a cheaper garbage collector.\n- Mods that bring their own native libraries don't load without JIT.\n- **No JIT needs Crystall-with-Java.ipa** (on the release page). In the smaller Crystall.ipa, Java is downloaded, and iOS only loads those files with JIT.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b64/Crystall.ipa",
-          "size": 289032758,
+          "version": "1.0b65",
+          "buildVersion": "65",
+          "date": "2026-12-21T20:54:40Z",
+          "localizedDescription": "**No JIT works in the normal Crystall.ipa and no longer crashes on a new instance (untested, slow).**\n\nFixed:\n- **No JIT crashed at the start** (\"Unitialized MinecraftOptionUtils\"): Crystall set its speed settings on an options.txt it had already closed.\n\nChanged:\n- **Java 21 is now inside Crystall.ipa** (about 40 MB more), so No JIT works there too; you don't need Crystall-with-Java.ipa for it. Java 8, 17 and 25 are still downloaded when a version needs them.\n- No JIT no longer downloads another Java before it starts.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b65/Crystall.ipa",
+          "size": 332121180,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b64",
-      "versionDate": "2026-12-20T20:43:17Z",
-      "versionDescription": "**No JIT mode for Minecraft Java (untested, slow).**\n\nNew:\n- **Settings › JIT method › No JIT (slow):** Minecraft Java starts without JIT, without StikDebug and without pairing. Crystall then runs Java 21's interpreter-only VM (HotSpot Zero), which iOS allows without JIT. It works for Minecraft 1.17 to 1.21.\n- It is many times slower than with JIT. To make up a bit, No JIT caps the render distance (4), simulation distance (5) and entity distance, turns off biome blending, smooth lighting and clouds, and uses a cheaper garbage collector.\n- Mods that bring their own native libraries don't load without JIT.\n- **No JIT needs Crystall-with-Java.ipa** (on the release page). In the smaller Crystall.ipa, Java is downloaded, and iOS only loads those files with JIT.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b64/Crystall.ipa",
-      "size": 289032758,
+      "version": "1.0b65",
+      "versionDate": "2026-12-21T20:54:40Z",
+      "versionDescription": "**No JIT works in the normal Crystall.ipa and no longer crashes on a new instance (untested, slow).**\n\nFixed:\n- **No JIT crashed at the start** (\"Unitialized MinecraftOptionUtils\"): Crystall set its speed settings on an options.txt it had already closed.\n\nChanged:\n- **Java 21 is now inside Crystall.ipa** (about 40 MB more), so No JIT works there too; you don't need Crystall-with-Java.ipa for it. Java 8, 17 and 25 are still downloaded when a version needs them.\n- No JIT no longer downloads another Java before it starts.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b65/Crystall.ipa",
+      "size": 332121180,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
