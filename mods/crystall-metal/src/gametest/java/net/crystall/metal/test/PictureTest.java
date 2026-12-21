@@ -28,6 +28,8 @@ public class PictureTest implements FabricClientGameTest {
         context.waitForScreen(TitleScreen.class);
         context.waitTicks(40);
         context.takeScreenshot("title");
+        // The test counts one tick per frame while the world loads: slow frames leave the CPU time to generate it
+        context.runOnClient(client -> client.options.getMaxFps().setValue(10));
 
         try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
             s.setSeed("4242");
@@ -36,6 +38,7 @@ public class PictureTest implements FabricClientGameTest {
             run(world, "time set 1000", "weather clear", "gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false",
                 "kill @e[type=!player]", "execute at @p run tp @p ~ ~6 ~ 30 20");
             context.runOnClient(client -> {
+                client.options.getMaxFps().setValue(260);
                 client.player.getAbilities().flying = true;
                 client.player.sendAbilitiesUpdate();
             });
@@ -117,6 +120,9 @@ public class PictureTest implements FabricClientGameTest {
 
     /** Whole frames, one after another, as fast as they come. */
     private static void time(ClientGameTestContext context, String name) {
+        if (System.getenv("CRYSTALL_NO_TIMES") != null) {
+            return;
+        }
         String line;
         try {
             line = context.computeOnClient(client -> {

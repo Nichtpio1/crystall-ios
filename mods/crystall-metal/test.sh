@@ -32,7 +32,13 @@ if [ "$PART" = metal ]; then
 fi
 
 DISPLAY_RUN=
-if [ "$PART" = opengl ]; then DISPLAY_RUN="xvfb-run -a"; fi
+LIMIT=400
+if [ "$PART" = opengl ]; then
+  DISPLAY_RUN="xvfb-run -a"
+  # Drawn by the CPU: only the pictures count, and the world needs CPU time too
+  export LP_NUM_THREADS=2 CRYSTALL_NO_TIMES=1
+  LIMIT=800
+fi
 picture() {
   if [ -x /usr/bin/sips ]; then sips -s format jpeg -s formatOptions 80 "$1" --out "$2" >/dev/null; else convert "$1" -quality 80 "$2"; fi
 }
@@ -47,7 +53,7 @@ play() {
       echo "$1: no picture after $t s"
       for j in $(pgrep -f devlaunchinjector.Main); do sample $j 2 -file "$R/sample-$1-$j.txt" >/dev/null 2>&1 || true; done
     fi
-    if [ $t -ge 400 ]; then
+    if [ $t -ge $LIMIT ]; then
       echo "$1: still running after $t s"
       jps -l
       for j in $(jps -q); do jstack $j > "$R/stack-$1-$j.txt" 2>/dev/null || true; done

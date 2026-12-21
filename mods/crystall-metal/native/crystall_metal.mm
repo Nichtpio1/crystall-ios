@@ -1412,7 +1412,8 @@ JFN(jlong, submit)(JNIEnv *, jclass, jlong block, jint len) {
 JFN(jlong, done)(JNIEnv *, jclass) { return (jlong)completed.load(); }
 
 JFN(jboolean, await)(JNIEnv *, jclass, jlong serial, jlong nanos) {
-    if (completed.load() >= (uint64_t)serial) return JNI_TRUE;
+    // The first frames ask for frames before the first one: those are done
+    if (serial <= 0 || completed.load() >= (uint64_t)serial) return JNI_TRUE;
     if (nanos <= 0) return JNI_FALSE;
     std::unique_lock<std::mutex> g(doneLock);
     auto ready = [&] { return completed.load() >= (uint64_t)serial; };
