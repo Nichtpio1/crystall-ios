@@ -1,0 +1,48 @@
+Darwin iad20-fj925-18cb0a1a-3244-4272-ad69-548c42577108-7611FF3FB465.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+[32m==>[0m [1mDownloading bottle manifests[0m
+✔︎ Bottle Manifest shaderc (2026.5)
+[32m==>[0m [1mFetching downloads for: [32mshaderc[39m[0m
+✔︎ Bottle shaderc (2026.5)
+[34m==>[0m [1mPouring shaderc--2026.5.arm64_sequoia.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/shaderc/2026.5: 21 files, 31.4MB
+[32m==>[0m [1mDownloading bottle manifests[0m
+✔︎ Bottle Manifest spirv-cross (1.4.363.0)
+[32m==>[0m [1mFetching downloads for: [32mspirv-cross[39m[0m
+✔︎ Bottle spirv-cross (1.4.363.0)
+[34m==>[0m [1mPouring spirv-cross--1.4.363.0.arm64_sequoia.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/spirv-cross/1.4.363.0: 61 files, 10.8MB
+libshaderc_combined.a
+libshaderc_shared.1.dylib
+libshaderc_shared.dylib
+libshaderc.a
+libspirv-cross-c.a
+libspirv-cross-core.a
+libspirv-cross-cpp.a
+libspirv-cross-glsl.a
+libspirv-cross-hlsl.a
+libspirv-cross-msl.a
+libspirv-cross-reflect.a
+libspirv-cross-util.a
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-c.a[2](spirv_cross_c.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-msl.a[2](spirv_msl.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-hlsl.a[2](spirv_hlsl.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-cpp.a[2](spirv_cpp.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-reflect.a[2](spirv_reflect.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-glsl.a[2](spirv_glsl.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[2](spirv_cross.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[3](spirv_parser.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[4](spirv_cross_parsed_ir.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[5](spirv_cfg.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+makeup-ultra-fast-shaders: https://cdn.modrinth.com/data/izsIPI7a/versions/lmC9ppNR/MakeUp-UltraFast-9.6b.zip
+bsl-shaders: https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
+complementary-reimagined: https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
+shaders: no picture after 120 s
+shaders: still running after 400 s
+1816 /Users/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.2.1/lib/gradle-gradle-cli-main-9.2.1.jar
+10698 jdk.jcmd/sun.tools.jps.Jps
+2203 net.fabricmc.devlaunchinjector.Main
+1838 org.gradle.launcher.daemon.bootstrap.GradleDaemon
+shaders ended with 1
