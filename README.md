@@ -45,7 +45,8 @@ https://raw.githubusercontent.com/Nichtpio1/crystall-ios/main/source.json
 
 **Or download it yourself:** take `Crystall.ipa` from the newest [release](https://github.com/Nichtpio1/crystall-ios/releases)
 and open it in SideStore, AltStore or TrollStore. `Crystall-with-Java.ipa` has every Java built in
-for playing offline from the start; the small one downloads each Java once, the first time it's needed.
+for playing offline from the start; the small one has Java 21 and downloads the others once, the first time
+they're needed.
 
 Every change to Crystall is released as a new beta (1.0b1, 1.0b2, ...), so the source always has the newest build.
 

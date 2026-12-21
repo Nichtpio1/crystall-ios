@@ -141,7 +141,8 @@ METHOD_CHANGE_PLAT = \
 		vtool -arch arm64 -set-build-version $(1) 1.0 1.0 -replace -output $(2) $(2); \
 	fi \
 	
-# Function to package the application
+# Function to package the application. The slimmed IPA keeps Java 21: the No JIT setting needs signed Java
+# libraries (iOS loads downloaded ones only with JIT). The other Java versions are downloaded.
 METHOD_PACKAGE = \
 	if [ '$(TROLLSTORE_JIT_ENT)' == '1' ]; then \
 		IPA_SUFFIX="-trollstore.tipa"; \
@@ -152,7 +153,7 @@ METHOD_PACKAGE = \
 		zip --symlinks -r $(OUTPUTDIR)/Crystall-$(VERSION)-$(PLATFORM_NAME)$$IPA_SUFFIX Payload; \
 	fi; \
 	if [ '$(SLIMMED)' = '1' ] || [ '$(SLIMMED_ONLY)' = '1' ]; then \
-		zip --symlinks -r $(OUTPUTDIR)/Crystall.slimmed-$(VERSION)-$(PLATFORM_NAME)$$IPA_SUFFIX Payload --exclude='Payload/Crystall.app/java_runtimes/*'; \
+		zip --symlinks -r $(OUTPUTDIR)/Crystall.slimmed-$(VERSION)-$(PLATFORM_NAME)$$IPA_SUFFIX Payload -x 'Payload/Crystall.app/java_runtimes/java-8-*' 'Payload/Crystall.app/java_runtimes/java-17-*' 'Payload/Crystall.app/java_runtimes/java-25-*'; \
 	fi
 
 # Function to download and unpack Java runtimes.

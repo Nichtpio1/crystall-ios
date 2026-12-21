@@ -76,6 +76,7 @@
 
 + (void)applyNoJITLimits {
     MinecraftOptionUtils *options = [MinecraftOptionUtils sharedInstance];
+    [options load]; // save (in setupOptionsAtGameDir:) let go of the lines
     // Caps, not values: lower settings the player chose stay
     NSDictionary<NSString *, NSNumber *> *caps = @{
         @"renderDistance": @4,      // fewer chunks to build into meshes, all in Java

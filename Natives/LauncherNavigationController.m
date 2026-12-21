@@ -558,7 +558,7 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         signal(SIGTRAP, SIG_DFL);
     }
 
-    // No JIT with the small IPA: its Java is downloaded, and iOS loads those unsigned libraries only with JIT.
+    // No JIT, but this build came without the Zero VM (the Makefile leaves it out if its download fails).
     // Say so instead of quietly asking for JIT after all.
     if (!isJITEnabled(false) && [getPrefObject(@"debug.jit_method") isEqual:@"nojit"] && !CrystallBuiltInJIT.noJITJavaHome) {
         self.progressText.text = @"";

@@ -299,7 +299,7 @@
 "preference.title.jit_method-builtin" = "Built-in";
 "preference.title.jit_method-stikdebug" = "StikDebug";
 "preference.title.jit_method-nojit" = "No JIT (slow)";
-"crystall.nojit.needs_java_ipa" = "No JIT needs Crystall-with-Java.ipa: there Java is built into the app and signed by SideStore. In Crystall.ipa Java is downloaded, and iOS loads it only with JIT. Install Crystall-with-Java.ipa from the release page, or pick Built-in or StikDebug in Settings › JIT method.";
+"crystall.nojit.needs_java_ipa" = "This build of Crystall came without the Java for No JIT. Install the newest version, or pick Built-in or StikDebug in Settings › JIT method.";
 "crystall.nojit.unsupported" = "No JIT only works for Minecraft versions that run on Java 21 (1.17 to 1.21); this one needs Java %d. Pick Built-in or StikDebug in Settings › JIT method.";
 "preference.title.builtin_jit_pair" = "Pair this device";
 "preference.detail.builtin_jit_pair" = "iOS 27 and newer: makes the pairing file on this device, no computer needed. Crystall shows a code; in Settings > Privacy & Security > Developer Mode, pair with Crystall and type it.";

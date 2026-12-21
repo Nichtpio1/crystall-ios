@@ -1,4 +1,5 @@
 #import "CrystallJavaDownloader.h"
+#import "CrystallBuiltInJIT.h"
 #import "LauncherPreferences.h"
 #import "LauncherPrefManageJREViewController.h"
 #import "PLProfiles.h"
@@ -64,6 +65,11 @@ static CrystallJavaDownloader *running;
 #pragma mark - Before a game starts
 
 + (void)ensureJavaForMetadata:(NSDictionary *)metadata from:(UIViewController *)presenter ready:(void (^)(void))ready {
+    // No JIT always runs the Java 21 inside the app (JavaLauncher says so if the version can't)
+    if (!isJITEnabled(false) && CrystallBuiltInJIT.noJITJavaHome) {
+        ready();
+        return;
+    }
     // The same choice the launcher makes (see SurfaceViewController and JavaLauncher)
     NSDictionary *javaVersion = [metadata[@"javaVersion"] isKindOfClass:NSDictionary.class] ? metadata[@"javaVersion"] : nil;
     int minVersion = [javaVersion[@"majorVersion"] intValue];

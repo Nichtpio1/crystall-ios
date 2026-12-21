@@ -363,7 +363,7 @@
 "preference.title.jit_method-builtin" = "Eingebaut";
 "preference.title.jit_method-stikdebug" = "StikDebug";
 "preference.title.jit_method-nojit" = "Ohne JIT (langsam)";
-"crystall.nojit.needs_java_ipa" = "Ohne JIT braucht Crystall-with-Java.ipa: Dort ist Java in der App und von SideStore signiert. In Crystall.ipa wird Java heruntergeladen, und iOS lädt es nur mit JIT. Installiere Crystall-with-Java.ipa von der Release-Seite, oder wähle in Einstellungen › JIT-Methode Eingebaut oder StikDebug.";
+"crystall.nojit.needs_java_ipa" = "In dieser Crystall-Version fehlt das Java für „Ohne JIT“. Installiere die neueste Version, oder wähle in Einstellungen › JIT-Methode Eingebaut oder StikDebug.";
 "crystall.nojit.unsupported" = "Ohne JIT geht nur mit Minecraft-Versionen, die mit Java 21 laufen (1.17 bis 1.21); diese braucht Java %d. Wähle in Einstellungen › JIT-Methode Eingebaut oder StikDebug.";
 "preference.title.builtin_jit_pair" = "Dieses Gerät koppeln";
 "preference.detail.builtin_jit_pair" = "Ab iOS 27: erstellt die Pairing-Datei auf diesem Gerät, ohne Computer. Crystall zeigt einen Code; unter Einstellungen > Datenschutz & Sicherheit > Entwicklermodus mit Crystall koppeln und ihn eingeben.";
