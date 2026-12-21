@@ -12,8 +12,9 @@ struct Attribute {
 };
 
 struct Texture {
+    enum Kind { FLAT, CUBE, VOLUME, DEPTH };
     std::string name;
-    bool cube;
+    Kind kind;
 };
 
 struct Shader {

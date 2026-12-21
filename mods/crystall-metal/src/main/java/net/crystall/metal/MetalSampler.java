@@ -21,7 +21,7 @@ final class MetalSampler extends GpuSampler {
         this.anisotropy = anisotropy;
         this.maxLod = maxLod;
         this.pointer = CM.newSampler(
-            u == AddressMode.CLAMP_TO_EDGE, v == AddressMode.CLAMP_TO_EDGE, min == FilterMode.LINEAR, mag == FilterMode.LINEAR, anisotropy, (float) maxLod.orElse(-1)
+            u == AddressMode.CLAMP_TO_EDGE, v == AddressMode.CLAMP_TO_EDGE, min == FilterMode.LINEAR, mag == FilterMode.LINEAR, anisotropy, (float) maxLod.orElse(-1), false
         );
     }
 

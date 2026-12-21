@@ -11,7 +11,7 @@ import org.lwjgl.system.MemoryUtil;
 final class Recorder {
     static final int BEGIN = 1, END = 2, PIPELINE = 3, UNIFORM = 4, TEXTURE = 5, SCISSOR = 6, VERTICES = 7, INDICES = 8, DRAW_INDEXED = 9, DRAW = 10,
         CLEAR = 11, WRITE_BUFFER = 12, COPY_BUFFER = 13, WRITE_TEXTURE = 14, TEXTURE_TO_BUFFER = 15, TEXTURE_TO_TEXTURE = 16, PRESENT = 17, DELETE = 18,
-        COMMIT = 19;
+        COMMIT = 19, BEGIN_MULTI = 20, MIPS = 21, CLEAR_FLOAT = 22;
     static final int BUFFER = 1, TEXTURE_KIND = 2, VIEW = 3, SAMPLER = 4, PIPELINE_KIND = 5;
 
     /** Frames the game may be ahead of the graphics chip. */

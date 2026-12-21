@@ -36,12 +36,13 @@ static const int VERTEX_SLOT = 30;   // vertex data
 static const int DEFAULT_SLOT = 29;  // zeros for attributes the vertex format does not have
 static const int MAX_BUFFERS = 31, MAX_TEXTURES = 31, MAX_SAMPLERS = 16;
 static const int MODE_FAN = 100;     // Metal has no triangle fans
+static const int MAX_COLORS = 8;
 
 static id<MTLDevice> dev;
 static id<MTLCommandQueue> queue;
 static CAMetalLayer *layer;
 static id<MTLBuffer> zeroBuffer;
-static id<MTLTexture> dummyTexture, dummyCube;
+static id<MTLTexture> dummyTexture, dummyCube, dummyVolume, dummyDepth;
 static id<MTLSamplerState> dummySampler;
 static id<MTLLibrary> builtins;
 static NSOperationQueue *compileQueue;
@@ -86,12 +87,19 @@ struct Bind {
     bool tex;
     int texelFormat;  // 0: not a texel buffer
     int vs = -1, fs = -1;
-    bool cube = false;
+    cm::Texture::Kind kind = cm::Texture::FLAT;
+};
+
+// How one color attachment is written
+struct Target {
+    int mask, blend, bf[4];
 };
 
 struct Pipe {
     std::string label, vs, fs;
-    int mode, cull, wire, blend, bf[4], mask, depthTest, compare, depthWrite, logic, wantsDepth;
+    int mode, cull, wire, depthTest, compare, depthWrite, logic, wantsDepth;
+    std::vector<Target> targets;
+    std::vector<int> formats;  // of the attachments it is compiled for in advance; empty: Minecraft's own
     float biasConst, biasSlope;
     std::vector<cm::Attribute> attrs;
     int stride;
@@ -208,7 +216,7 @@ static void addBinds(Pipe *p, const cm::Shader &s, bool vertex) {
     for (size_t i = 0; i < s.textures.size(); i++) {
         Bind &b = find(s.textures[i].name, true);
         (vertex ? b.vs : b.fs) = (int)i;
-        b.cube = s.textures[i].cube;
+        b.kind = s.textures[i].kind;
     }
 }
 
@@ -225,8 +233,19 @@ static id<MTLFunction> compileMSL(const std::string &src, const std::string &lab
     return [lib newFunctionWithName:@"main0"];
 }
 
-static id<MTLRenderPipelineState> variant(Pipe *p, MTLPixelFormat color, MTLPixelFormat depth) {
-    uint64_t key = (uint64_t)color << 32 | depth;
+// The pixel formats of a render pass
+struct Formats {
+    int n = 0;
+    MTLPixelFormat color[MAX_COLORS], depth = MTLPixelFormatInvalid;
+    uint64_t key = 0;
+    void finish() {
+        key = depth;
+        for (int i = 0; i < n; i++) key = key * 1099511628211ull + color[i] + 1;
+    }
+};
+
+static id<MTLRenderPipelineState> variant(Pipe *p, const Formats &f) {
+    uint64_t key = f.key;
     std::lock_guard<std::mutex> g(p->lock);
     auto it = p->variants.find(key);
     if (it != p->variants.end()) return it->second;
@@ -235,16 +254,20 @@ static id<MTLRenderPipelineState> variant(Pipe *p, MTLPixelFormat color, MTLPixe
     d.vertexFunction = p->vf;
     d.fragmentFunction = p->ff;
     d.vertexDescriptor = p->vd;
-    d.depthAttachmentPixelFormat = depth;
-    MTLRenderPipelineColorAttachmentDescriptor *c = d.colorAttachments[0];
-    c.pixelFormat = color;
-    c.writeMask = p->mask;
-    if (p->blend && !p->logic) {
-        c.blendingEnabled = YES;
-        c.sourceRGBBlendFactor = (MTLBlendFactor)p->bf[0];
-        c.destinationRGBBlendFactor = (MTLBlendFactor)p->bf[1];
-        c.sourceAlphaBlendFactor = (MTLBlendFactor)p->bf[2];
-        c.destinationAlphaBlendFactor = (MTLBlendFactor)p->bf[3];
+    d.depthAttachmentPixelFormat = f.depth;
+    for (int i = 0; i < f.n; i++) {
+        MTLRenderPipelineColorAttachmentDescriptor *c = d.colorAttachments[i];
+        c.pixelFormat = f.color[i];
+        // What the shader does not write stays as it is
+        Target t = i < (int)p->targets.size() ? p->targets[i] : Target{0, 0, {1, 0, 1, 0}};
+        c.writeMask = t.mask;
+        if (t.blend && t.mask && !p->logic) {
+            c.blendingEnabled = YES;
+            c.sourceRGBBlendFactor = (MTLBlendFactor)t.bf[0];
+            c.destinationRGBBlendFactor = (MTLBlendFactor)t.bf[1];
+            c.sourceAlphaBlendFactor = (MTLBlendFactor)t.bf[2];
+            c.destinationAlphaBlendFactor = (MTLBlendFactor)t.bf[3];
+        }
     }
     NSError *err = nil;
     id<MTLRenderPipelineState> s = [dev newRenderPipelineStateWithDescriptor:d error:&err];
@@ -291,8 +314,17 @@ static void compilePipe(Pipe *p) {
             p->vd = vd;
             p->vf = compileMSL(prog.vertex.msl, p->label, "vertex");
             p->ff = compileMSL(prog.fragment.msl, p->label, "fragment");
-            ok = p->vf && p->ff
-                && variant(p, MTLPixelFormatRGBA8Unorm, p->wantsDepth ? MTLPixelFormatDepth32Float : MTLPixelFormatInvalid);
+            Formats f;
+            if (p->formats.empty()) {
+                f.n = 1;
+                f.color[0] = MTLPixelFormatRGBA8Unorm;
+            } else {
+                f.n = std::min(MAX_COLORS, (int)p->formats.size());
+                for (int i = 0; i < f.n; i++) f.color[i] = (MTLPixelFormat)p->formats[i];
+            }
+            if (p->wantsDepth) f.depth = MTLPixelFormatDepth32Float;
+            f.finish();
+            ok = p->vf && p->ff && variant(p, f);
         }
         std::lock_guard<std::mutex> g(readyLock);
         p->state = ok ? 1 : 2;
@@ -312,7 +344,8 @@ static bool waitReady(Pipe *p) {
 
 enum Op {
     OP_BEGIN = 1, OP_END, OP_PIPELINE, OP_UNIFORM, OP_TEXTURE, OP_SCISSOR, OP_VB, OP_IB, OP_DRAWI, OP_DRAW, OP_CLEAR,
-    OP_WRITE_BUF, OP_COPY_BUF, OP_WRITE_TEX, OP_TEX_TO_BUF, OP_TEX_TO_TEX, OP_PRESENT, OP_DELETE, OP_COMMIT
+    OP_WRITE_BUF, OP_COPY_BUF, OP_WRITE_TEX, OP_TEX_TO_BUF, OP_TEX_TO_TEX, OP_PRESENT, OP_DELETE, OP_COMMIT, OP_BEGIN_MULTI,
+    OP_MIPS, OP_CLEAR_FLOAT
 };
 enum Kind { K_BUF = 1, K_TEX, K_VIEW, K_SAMP, K_PIPE, K_MEMORY };
 
@@ -337,7 +370,9 @@ struct Bound {
 
 // What the open encoder has set, so nothing is set twice
 static struct {
-    Tex *color, *depth;
+    Tex *color[MAX_COLORS], *depth;
+    int n;
+    Formats formats;
     int level, w, h;
     void *pso, *ds, *index;
     int cull, wire;
@@ -348,7 +383,8 @@ static struct {
 
 // What Minecraft asked for in this pass
 static struct {
-    View *color, *depth;
+    View *color[MAX_COLORS], *depth;
+    int n;
     Pipe *pipe;
     bool scissor;
     int sx, sy, sw, sh;
@@ -368,6 +404,7 @@ static struct {
     Samp *s = nullptr;
 } textures[MAX_NAMES];
 static uint64_t passNo = 1;
+static int vertexName = -1;
 
 static id<MTLDepthStencilState> depthStates[8][2];
 
@@ -426,17 +463,17 @@ static id<MTLBlitCommandEncoder> uploadBlit(uint64_t lastUse) {
     return preBlit;
 }
 
-static id<MTLTexture> attachment(Tex *t) {
-    return t->t;
-}
-
-static void beginRender(Tex *color, int level, Tex *depth) {
+static void beginRender(Tex *const *colors, int n, int level, Tex *depth) {
     endRender();
     endBlit();
     MTLRenderPassDescriptor *d = [MTLRenderPassDescriptor renderPassDescriptor];
-    if (color) {
-        MTLRenderPassColorAttachmentDescriptor *c = d.colorAttachments[0];
-        c.texture = attachment(color);
+    Formats f;
+    f.n = n;
+    for (int i = 0; i < n; i++) {
+        Tex *color = colors[i];
+        f.color[i] = color->pf;
+        MTLRenderPassColorAttachmentDescriptor *c = d.colorAttachments[i];
+        c.texture = color->t;
         c.level = level;
         c.storeAction = MTLStoreActionStore;
         c.loadAction = MTLLoadActionLoad;
@@ -448,8 +485,9 @@ static void beginRender(Tex *color, int level, Tex *depth) {
         color->lastUse = cur;
     }
     if (depth) {
-        d.depthAttachment.texture = attachment(depth);
-        d.depthAttachment.level = color ? level : 0;
+        f.depth = depth->pf;
+        d.depthAttachment.texture = depth->t;
+        d.depthAttachment.level = n ? level : 0;
         d.depthAttachment.storeAction = MTLStoreActionStore;
         d.depthAttachment.loadAction = MTLLoadActionLoad;
         if (depth->clearPending) {
@@ -459,12 +497,15 @@ static void beginRender(Tex *color, int level, Tex *depth) {
         }
         depth->lastUse = cur;
     }
+    f.finish();
     enc = [mainCommands() renderCommandEncoderWithDescriptor:d];
     es = {};
-    es.color = color;
+    for (int i = 0; i < n; i++) es.color[i] = colors[i];
+    es.n = n;
+    es.formats = f;
     es.depth = depth;
     es.level = level;
-    Tex *any = color ? color : depth;
+    Tex *any = n ? colors[0] : depth;
     es.w = std::max(1, any->w >> level);
     es.h = std::max(1, any->h >> level);
     es.sc = {0, 0, (NSUInteger)es.w, (NSUInteger)es.h};
@@ -474,7 +515,7 @@ static void beginRender(Tex *color, int level, Tex *depth) {
 
 static void flushClear(Tex *t) {
     if (!t->clearPending) return;
-    beginRender(t->depth ? nullptr : t, 0, t->depth ? t : nullptr);
+    beginRender(&t, t->depth ? 0 : 1, 0, t->depth ? t : nullptr);
     endRender();
 }
 
@@ -509,7 +550,7 @@ static void setScissor(int x, int y, int w, int h) {
 }
 
 static void clearQuad(const float *color, const float *depth, int x, int y, int w, int h) {
-    id<MTLRenderPipelineState> s = clearPipe(es.color ? es.color->pf : MTLPixelFormatInvalid,
+    id<MTLRenderPipelineState> s = clearPipe(es.n ? es.color[0]->pf : MTLPixelFormatInvalid,
                                              es.depth ? es.depth->pf : MTLPixelFormatInvalid, color != nullptr);
     if (!s) return;
     setScissor(x, y, w, h);
@@ -533,9 +574,16 @@ static void clearQuad(const float *color, const float *depth, int x, int y, int 
 // ---- drawing
 
 static void ensureRender() {
-    Tex *c = ps.color->tex, *d = ps.depth ? ps.depth->tex : nullptr;
-    int level = ps.color->base;
-    if (enc && es.color == c && es.level == level && (!d || es.depth == d)) {
+    Tex *colors[MAX_COLORS], *c = nullptr, *d = ps.depth ? ps.depth->tex : nullptr;
+    bool same = enc && es.n == ps.n && (!d || es.depth == d), clear = false;
+    for (int i = 0; i < ps.n; i++) {
+        c = colors[i] = ps.color[i]->tex;
+        same = same && es.color[i] == c;
+        clear = clear || c->clearPending;
+    }
+    int level = ps.n ? ps.color[0]->base : 0;
+    if (same && es.level == level && !(ps.n != 1 && (clear || (d && d->clearPending)))) {
+        if (ps.n != 1) return;
         bool cc = c->clearPending, cd = d && d->clearPending;
         if (cc || cd) {
             clearQuad(cc ? c->cc : nullptr, cd ? &d->cd : nullptr, 0, 0, es.w, es.h);
@@ -544,7 +592,7 @@ static void ensureRender() {
         }
         return;
     }
-    beginRender(c, level, d);
+    beginRender(colors, ps.n, level, d);
 }
 
 static id<MTLTexture> texelView(Buf *b, int format) {
@@ -564,12 +612,15 @@ static id<MTLTexture> texelView(Buf *b, int format) {
 }
 
 static bool passAttachment(Tex *t) {
-    return t == ps.color->tex || (ps.depth && t == ps.depth->tex);
+    for (int i = 0; i < ps.n; i++) {
+        if (t == ps.color[i]->tex) return true;
+    }
+    return ps.depth && t == ps.depth->tex;
 }
 
 static bool prepare() {
     Pipe *p = ps.pipe;
-    if (!p || !ps.color || !waitReady(p)) return false;
+    if (!p || (!ps.n && !ps.depth) || !waitReady(p)) return false;
     if (ps.scissor && (ps.sw <= 0 || ps.sh <= 0)) return false;
     if (ps.texDirty || !enc) {
         for (auto &b : p->binds) {
@@ -577,12 +628,14 @@ static bool prepare() {
             Tex *t = textures[b.name].v->tex;
             if (passAttachment(t)) continue;
             if (t->clearPending) flushClear(t);
-            if (enc && (t == es.color || t == es.depth)) endRender();
+            bool open = enc && t == es.depth;
+            for (int i = 0; enc && i < es.n; i++) open = open || t == es.color[i];
+            if (open) endRender();
         }
         ps.texDirty = false;
     }
     ensureRender();
-    id<MTLRenderPipelineState> s = variant(p, es.color->pf, es.depth ? es.depth->pf : MTLPixelFormatInvalid);
+    id<MTLRenderPipelineState> s = variant(p, es.formats);
     if (!s) return false;
     if (es.pso != (__bridge void *)s) {
         es.pso = (__bridge void *)s;
@@ -627,7 +680,7 @@ static bool prepare() {
                 t = v->t;
                 sm = textures[b.name].s ? textures[b.name].s->s : nil;
             }
-            if (!t) t = b.cube ? dummyCube : dummyTexture;
+            if (!t) t = b.kind == cm::Texture::CUBE ? dummyCube : b.kind == cm::Texture::VOLUME ? dummyVolume : b.kind == cm::Texture::DEPTH ? dummyDepth : dummyTexture;
             void *tp = (__bridge void *)t;
             if (b.vs >= 0 && es.vt[b.vs].a != tp) {
                 es.vt[b.vs].a = tp;
@@ -651,7 +704,10 @@ static bool prepare() {
         } else {
             id<MTLBuffer> u = zeroBuffer;
             uint64_t off = 0;
-            if (uniforms[b.name].pass == passNo) {
+            if (b.name == vertexName) {
+                // Shaders that look at the other corners of their quad read the vertices as plain memory
+                if (ps.vb) u = ps.vb->b;
+            } else if (uniforms[b.name].pass == passNo) {
                 Buf *x = uniforms[b.name].b;
                 x->lastUse = cur;
                 u = x->b;
@@ -858,8 +914,22 @@ struct Reader {
         p += 8;
         return v;
     }
+    float f() {
+        float v;
+        memcpy(&v, p, 4);
+        p += 4;
+        return v;
+    }
     template <class T> T *o() { return (T *)l(); }
 };
+
+static void beginPass(View *d, int n) {
+    passNo++;
+    ps = {};
+    ps.n = n;
+    ps.depth = d;
+    ps.texDirty = true;
+}
 
 static void setClear(Tex *t, uint32_t argb, double depth) {
     if (t->depth) {
@@ -884,17 +954,14 @@ static void run(const uint8_t *data, size_t len) {
                 uint32_t argb = r.i();
                 r.i();
                 double z = r.d();
-                passNo++;
-                ps = {};
-                ps.color = c;
-                ps.depth = d;
-                ps.texDirty = true;
+                beginPass(d, 1);
+                ps.color[0] = c;
                 if (a & 1) {
                     // Only a whole texture can be cleared later; a single mip level is cleared now
                     if (c->base == 0) setClear(c->tex, argb, 0);
                     else {
                         Tex *t = c->tex;
-                        beginRender(t, c->base, nullptr);
+                        beginRender(&t, 1, c->base, nullptr);
                         float col[4] = {(argb >> 16 & 255) / 255.f, (argb >> 8 & 255) / 255.f, (argb & 255) / 255.f, (argb >> 24) / 255.f};
                         clearQuad(col, nullptr, 0, 0, es.w, es.h);
                     }
@@ -902,7 +969,29 @@ static void run(const uint8_t *data, size_t len) {
                 if ((a & 2) && d) setClear(d->tex, 0, z);
                 break;
             }
-            case OP_END: ps.color = ps.depth = nullptr; break;
+            case OP_BEGIN_MULTI: {
+                View *d = r.o<View>();
+                beginPass(d, a);
+                for (int i = 0; i < a; i++) ps.color[i] = r.o<View>();
+                break;
+            }
+            case OP_MIPS: {
+                Tex *t = r.o<Tex>();
+                flushClear(t);
+                if (t->mips > 1) [mainBlit() generateMipmapsForTexture:t->t];
+                t->lastUse = cur;
+                break;
+            }
+            case OP_CLEAR_FLOAT: {
+                Tex *t = r.o<Tex>();
+                for (int i = 0; i < 4; i++) t->cc[i] = r.f();
+                t->clearPending = true;
+                break;
+            }
+            case OP_END:
+                ps.n = 0;
+                ps.depth = nullptr;
+                break;
             case OP_PIPELINE:
                 ps.pipe = r.o<Pipe>();
                 ps.texDirty = true;
@@ -953,7 +1042,7 @@ static void run(const uint8_t *data, size_t len) {
                     if (d) setClear(d, 0, z);
                     break;
                 }
-                if (!(enc && es.color == c && es.depth == d && es.level == 0) || c->clearPending || d->clearPending) beginRender(c, 0, d);
+                if (!(enc && es.n == 1 && es.color[0] == c && es.depth == d && es.level == 0) || c->clearPending || d->clearPending) beginRender(&c, 1, 0, d);
                 float col[4] = {(argb >> 16 & 255) / 255.f, (argb >> 8 & 255) / 255.f, (argb & 255) / 255.f, (argb >> 24) / 255.f};
                 float zf = (float)z;
                 clearQuad(col, &zf, x, y, w, h);
@@ -1098,6 +1187,15 @@ static bool start() {
     MTLTextureDescriptor *c = [MTLTextureDescriptor textureCubeDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm size:1 mipmapped:NO];
     c.storageMode = MTLStorageModeShared;
     dummyCube = [dev newTextureWithDescriptor:c];
+    MTLTextureDescriptor *v = [MTLTextureDescriptor new];
+    v.textureType = MTLTextureType3D;
+    v.pixelFormat = MTLPixelFormatRGBA8Unorm;
+    v.storageMode = MTLStorageModeShared;
+    dummyVolume = [dev newTextureWithDescriptor:v];
+    MTLTextureDescriptor *z = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatDepth32Float width:1 height:1 mipmapped:NO];
+    z.storageMode = MTLStorageModePrivate;
+    dummyDepth = [dev newTextureWithDescriptor:z];
+    vertexName = nameId("CmVertices");
     dummySampler = [dev newSamplerStateWithDescriptor:[MTLSamplerDescriptor new]];
     compileQueue = [NSOperationQueue new];
     compileQueue.maxConcurrentOperationCount = std::max(2, (int)NSProcessInfo.processInfo.activeProcessorCount - 1);
@@ -1196,7 +1294,7 @@ JFN(jlong, newTexture)(JNIEnv *env, jclass, jint format, jint w, jint h, jint la
         o->layers = layers;
         o->mips = mips;
         o->depth = d.pixelFormat == MTLPixelFormatDepth32Float;
-        o->bpp = d.pixelFormat == MTLPixelFormatR8Unorm || d.pixelFormat == MTLPixelFormatR8Sint ? 1 : 4;
+        o->bpp = format == MTLPixelFormatR8Unorm || format == MTLPixelFormatR8Sint ? 1 : 4;  // of Minecraft's own formats
         // New memory can hold anything: start with nothing in it, as drivers do for OpenGL
         if (usage & 8) {
             o->clearPending = true;
@@ -1222,7 +1320,8 @@ JFN(jlong, newView)(JNIEnv *, jclass, jlong tex, jint base, jint levels) {
     }
 }
 
-JFN(jlong, newSampler)(JNIEnv *, jclass, jboolean clampU, jboolean clampV, jboolean linearMin, jboolean linearMag, jint aniso, jfloat maxLod) {
+JFN(jlong, newSampler)(JNIEnv *, jclass, jboolean clampU, jboolean clampV, jboolean linearMin, jboolean linearMag, jint aniso, jfloat maxLod,
+                       jboolean compare) {
     @autoreleasepool {
         MTLSamplerDescriptor *d = [MTLSamplerDescriptor new];
         d.sAddressMode = clampU ? MTLSamplerAddressModeClampToEdge : MTLSamplerAddressModeRepeat;
@@ -1232,34 +1331,39 @@ JFN(jlong, newSampler)(JNIEnv *, jclass, jboolean clampU, jboolean clampV, jbool
         d.mipFilter = MTLSamplerMipFilterLinear;
         d.maxAnisotropy = std::min(16, std::max(1, (int)aniso));
         if (maxLod >= 0) d.lodMaxClamp = maxLod;
+        if (compare) d.compareFunction = MTLCompareFunctionLessEqual;
         Samp *s = new Samp();
         s->s = [dev newSamplerStateWithDescriptor:d];
         return (jlong)s;
     }
 }
 
-// state: mode, cull, wireframe, blend, srcRGB, dstRGB, srcA, dstA, write mask, depth test, compare, depth write, logic op, wants depth, stride
+// state: mode, cull, wireframe, depth test, compare, depth write, logic op, wants depth, stride
+// targets: for every color attachment its write mask, whether it blends, srcRGB, dstRGB, srcA, dstA
+// formats: of the attachments, or empty for Minecraft's single RGBA8
 JFN(jlong, newPipeline)(JNIEnv *env, jclass, jstring label, jstring vs, jstring fs, jintArray state, jfloat biasConst, jfloat biasSlope,
-                        jobjectArray attrNames, jintArray attrInfo, jobjectArray texelNames, jintArray texelFormats) {
+                        jobjectArray attrNames, jintArray attrInfo, jobjectArray texelNames, jintArray texelFormats,
+                        jintArray targets, jintArray formats) {
     @autoreleasepool {
         Pipe *p = new Pipe();
         p->label = str(env, label);
         p->vs = str(env, vs);
         p->fs = str(env, fs);
-        jint s[15];
-        env->GetIntArrayRegion(state, 0, 15, s);
+        jint s[9];
+        env->GetIntArrayRegion(state, 0, 9, s);
         p->mode = s[0];
         p->cull = s[1];
         p->wire = s[2];
-        p->blend = s[3];
-        for (int i = 0; i < 4; i++) p->bf[i] = s[4 + i];
-        p->mask = s[8];
-        p->depthTest = s[9];
-        p->compare = s[10];
-        p->depthWrite = s[11];
-        p->logic = s[12];
-        p->wantsDepth = s[13];
-        p->stride = s[14];
+        p->depthTest = s[3];
+        p->compare = s[4];
+        p->depthWrite = s[5];
+        p->logic = s[6];
+        p->wantsDepth = s[7];
+        p->stride = s[8];
+        p->targets.resize(env->GetArrayLength(targets) / 6);
+        env->GetIntArrayRegion(targets, 0, (jsize)p->targets.size() * 6, (jint *)p->targets.data());
+        p->formats.resize(env->GetArrayLength(formats));
+        env->GetIntArrayRegion(formats, 0, (jsize)p->formats.size(), (jint *)p->formats.data());
         p->biasConst = biasConst;
         p->biasSlope = biasSlope;
         jint *info = env->GetIntArrayElements(attrInfo, nullptr);

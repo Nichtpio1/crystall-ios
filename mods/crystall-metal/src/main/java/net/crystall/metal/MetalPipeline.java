@@ -16,6 +16,7 @@ import net.minecraft.client.gl.ShaderSourceGetter;
 import net.minecraft.client.gl.UniformType;
 import net.minecraft.client.gl.ShaderLoader;
 import com.mojang.blaze3d.shaders.ShaderType;
+import org.jspecify.annotations.Nullable;
 
 /** Shaders and drawing state. The native side compiles them on other threads; drawing waits only for what it needs. */
 record MetalPipeline(long pointer) implements CompiledRenderPipeline {
@@ -40,12 +41,6 @@ record MetalPipeline(long pointer) implements CompiledRenderPipeline {
             mode(p.getVertexFormatMode()),
             p.isCull() ? 1 : 0,
             p.getPolygonMode() == PolygonMode.WIREFRAME ? 1 : 0,
-            blend != null ? 1 : 0,
-            blend == null ? 0 : source(blend.sourceColor()),
-            blend == null ? 0 : dest(blend.destColor()),
-            blend == null ? 0 : source(blend.sourceAlpha()),
-            blend == null ? 0 : dest(blend.destAlpha()),
-            (p.isWriteColor() ? 14 : 0) | (p.isWriteAlpha() ? 1 : 0),
             test ? 1 : 0,
             compare(p.getDepthTestFunction()),
             p.isWriteDepth() ? 1 : 0,
@@ -53,6 +48,7 @@ record MetalPipeline(long pointer) implements CompiledRenderPipeline {
             p.wantsDepthTexture() ? 1 : 0,
             format.getVertexSize()
         };
+        int[] target = target(p, blend);
         List<VertexFormatElement> elements = format.getElements();
         int[] attributes = new int[elements.size() * 2];
         for (int i = 0; i < elements.size(); i++) {
@@ -67,8 +63,21 @@ record MetalPipeline(long pointer) implements CompiledRenderPipeline {
             state, p.getDepthBiasConstant(), p.getDepthBiasScaleFactor(),
             format.getElementAttributeNames().toArray(new String[0]), attributes,
             texel.stream().map(RenderPipeline.UniformDescription::name).toArray(String[]::new),
-            texel.stream().mapToInt(u -> MetalTexture.format(u.textureFormat())).toArray()
+            texel.stream().mapToInt(u -> MetalTexture.format(u.textureFormat())).toArray(),
+            target, new int[0]
         ));
+    }
+
+    /** Write mask (red 8, green 4, blue 2, alpha 1) and blending of a color attachment */
+    static int[] target(RenderPipeline p, @Nullable BlendFunction blend) {
+        return new int[]{
+            (p.isWriteColor() ? 14 : 0) | (p.isWriteAlpha() ? 1 : 0),
+            blend != null ? 1 : 0,
+            blend == null ? 1 : source(blend.sourceColor()),
+            blend == null ? 0 : dest(blend.destColor()),
+            blend == null ? 1 : source(blend.sourceAlpha()),
+            blend == null ? 0 : dest(blend.destAlpha())
+        };
     }
 
     /** MTLPrimitiveType; quads and thick lines arrive as indexed triangles */

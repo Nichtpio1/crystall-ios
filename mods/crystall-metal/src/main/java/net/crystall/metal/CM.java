@@ -53,11 +53,11 @@ public final class CM {
 
     static native long newView(long texture, int base, int levels);
 
-    static native long newSampler(boolean clampU, boolean clampV, boolean linearMin, boolean linearMag, int anisotropy, float maxLod);
+    static native long newSampler(boolean clampU, boolean clampV, boolean linearMin, boolean linearMag, int anisotropy, float maxLod, boolean compare);
 
     static native long newPipeline(
         String label, String vertex, String fragment, int[] state, float biasConstant, float biasSlope,
-        String[] attributeNames, int[] attributes, String[] texelNames, int[] texelFormats
+        String[] attributeNames, int[] attributes, String[] texelNames, int[] texelFormats, int[] targets, int[] formats
     );
 
     static native boolean pipelineOk(long pipeline);

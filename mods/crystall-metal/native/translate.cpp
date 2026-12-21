@@ -101,7 +101,9 @@ static bool open(Session &s, const std::vector<uint32_t> &spirv, bool vertex, co
 
 static bool finish(Session &s, bool vertex, Shader &out, std::string &error) {
     SpvExecutionModel stage = vertex ? SpvExecutionModelVertex : SpvExecutionModelFragment;
-    for (auto &r : list(s, SPVC_RESOURCE_TYPE_UNIFORM_BUFFER)) {
+    std::vector<spvc_reflected_resource> buffers = list(s, SPVC_RESOURCE_TYPE_UNIFORM_BUFFER);
+    for (auto &r : list(s, SPVC_RESOURCE_TYPE_STORAGE_BUFFER)) buffers.push_back(r);
+    for (auto &r : buffers) {
         unsigned slot = (unsigned)out.buffers.size();
         out.buffers.push_back(r.name);
         spvc_compiler_set_decoration(s.c, r.id, SpvDecorationDescriptorSet, 0);
@@ -117,7 +119,9 @@ static bool finish(Session &s, bool vertex, Shader &out, std::string &error) {
     for (auto &r : list(s, SPVC_RESOURCE_TYPE_SAMPLED_IMAGE)) {
         unsigned slot = (unsigned)out.textures.size();
         spvc_type t = spvc_compiler_get_type_handle(s.c, r.type_id);
-        out.textures.push_back({r.name, spvc_type_get_image_dimension(t) == SpvDimCube});
+        SpvDim dim = spvc_type_get_image_dimension(t);
+        out.textures.push_back({r.name, dim == SpvDimCube ? Texture::CUBE : dim == SpvDim3D ? Texture::VOLUME
+                                        : spvc_type_get_image_is_depth(t) ? Texture::DEPTH : Texture::FLAT});
         spvc_compiler_set_decoration(s.c, r.id, SpvDecorationDescriptorSet, 0);
         spvc_compiler_set_decoration(s.c, r.id, SpvDecorationBinding, TEXTURE_BINDING + slot);
         spvc_msl_resource_binding b;

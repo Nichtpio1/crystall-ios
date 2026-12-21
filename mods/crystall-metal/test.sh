@@ -12,7 +12,8 @@ mkdir -p build/native
 clang++ -std=c++17 -O2 -fobjc-arc -Wall -Wno-unguarded-availability-new -dynamiclib -arch arm64 -mmacosx-version-min=13.0 \
   -I"$B/include" -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/darwin" \
   native/crystall_metal.mm native/translate.cpp -o build/native/libcrystallmetal.dylib \
-  -L"$B/lib" -Wl,-rpath,"$B/lib" -lshaderc_shared -lspirv-cross-c-shared \
+  -L"$B/lib" -Wl,-rpath,"$B/lib" -lshaderc_shared \
+  -lspirv-cross-c -lspirv-cross-msl -lspirv-cross-hlsl -lspirv-cross-cpp -lspirv-cross-reflect -lspirv-cross-glsl -lspirv-cross-util -lspirv-cross-core \
   -framework Foundation -framework Metal -framework QuartzCore -framework AppKit
 LIB="$PWD/build/native/libcrystallmetal.dylib"
 
