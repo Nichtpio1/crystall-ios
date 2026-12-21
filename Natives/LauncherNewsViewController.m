@@ -10,6 +10,7 @@
 #import "CrystallBackdrop.h"
 #import "CrystallRemux.h"
 #import "CrystallShortcuts.h"
+#import "CrystallWorldViewer.h"
 #import "authenticator/BaseAuthenticator.h"
 #import "config.h"
 #import "installer/FabricInstallViewController.h"
@@ -482,6 +483,8 @@ enum {
         [self showNewProfileMenuFromRect:[self rectFromMessage:body]];
     } else if ([action isEqualToString:@"installMod"]) {
         [self openSidebarRow:CrystallSidebarRowBrowse];
+    } else if ([action isEqualToString:@"worldViewer"]) {
+        [CrystallWorldViewer presentFrom:self];
     } else if ([action isEqualToString:@"controls"]) {
         [nav enterCustomControls];
     } else if ([action isEqualToString:@"profiles"]) {

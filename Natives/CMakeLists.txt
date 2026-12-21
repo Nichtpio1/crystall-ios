@@ -166,6 +166,7 @@ add_executable(Crystall
   CrystallGames.m
   CrystallRemux.m
   CrystallShortcuts.m
+  CrystallWorldViewer.m
   CrystallLoadingView.m
   CustomControlsViewController.m
   CustomControlsViewController+UndoManager.m

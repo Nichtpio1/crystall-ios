@@ -81,7 +81,7 @@
             @"game_directory": @"default",
             @"hidden_sidebar": @(realUIIdiom == UIUserInterfaceIdiomPhone),
             @"appicon": @"AppIcon-Light",
-            @"language": @"system",
+            @"language": @"en",
             @"loading_style": @"white",
             @"wallpaper": @"none",
             // The controller focus ring (Settings > General > Focus ring)

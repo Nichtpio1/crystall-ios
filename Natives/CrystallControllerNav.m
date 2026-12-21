@@ -6,6 +6,7 @@
 #import "CrystallControllerNav.h"
 #import "CrystallPadKeyboard.h"
 #import "CrystallFocusStyle.h"
+#import "CrystallWorldViewer.h"
 #import "JavaGUIViewController.h"
 #import "LauncherNavigationController.h"
 #import "LauncherNewsViewController.h"
@@ -405,6 +406,12 @@ static CrystallControllerNav *sharedNav;
 
     UIViewController *top = [self topIn:scene split:split];
     if (!top.isBeingPresented && !top.isBeingDismissed) self.transitionSince = 0;
+    if ([top isKindOfClass:CrystallWorldViewer.class]) {
+        // It takes the controller itself. A button still held when it closes does nothing here (as after the game)
+        _inLauncher = NO;
+        [self hideRing];
+        return;
+    }
     BOOL java = [top isKindOfClass:JavaGUIViewController.class] ||
         ([top isKindOfClass:UINavigationController.class] && [((UINavigationController *)top).topViewController isKindOfClass:JavaGUIViewController.class]);
     JavaGUIViewController *javaVC = java ? ([top isKindOfClass:JavaGUIViewController.class] ? (id)top : (id)((UINavigationController *)top).topViewController) : nil;
