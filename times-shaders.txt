@@ -1,1 +1,4 @@
-title: 16 fps, median 70.96 ms, slowest 1% 92.44 ms
+title: 400 fps, median 1.31 ms, slowest 1% 14.30 ms, graphics chip 1.43 ms
+bsl day: 472 fps, median 1.00 ms, slowest 1% 10.28 ms, graphics chip 0.65 ms
+complementary day: 505 fps, median 0.78 ms, slowest 1% 10.34 ms, graphics chip 0.80 ms
+makeup day: 626 fps, median 0.77 ms, slowest 1% 7.11 ms, graphics chip 0.75 ms

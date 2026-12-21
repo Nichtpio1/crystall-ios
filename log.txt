@@ -1,4 +1,4 @@
-Darwin iad20-fj919-168b6d9b-ea54-4b48-852d-e0c490b6a115-CA318A174245.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+Darwin sjc20-bb711-2899df0b-6d13-467e-8f49-71fd1a2dcca5-2A65AF088B19.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
 ProductName:		macOS
 ProductVersion:		15.8.3
 BuildVersion:		24H241
@@ -39,8 +39,8 @@ ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspir
 makeup-ultra-fast-shaders: https://cdn.modrinth.com/data/izsIPI7a/versions/lmC9ppNR/MakeUp-UltraFast-9.6b.zip
 bsl-shaders: https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
 complementary-reimagined: https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
-shaders: still running after 700 s
-16382 jdk.jcmd/sun.tools.jps.Jps
-1711 org.gradle.launcher.daemon.bootstrap.GradleDaemon
-shaders ended with 1
-title: 16 fps, median 70.96 ms, slowest 1% 92.44 ms
+shaders ended with 0
+title: 400 fps, median 1.31 ms, slowest 1% 14.30 ms, graphics chip 1.43 ms
+bsl day: 472 fps, median 1.00 ms, slowest 1% 10.28 ms, graphics chip 0.65 ms
+complementary day: 505 fps, median 0.78 ms, slowest 1% 10.34 ms, graphics chip 0.80 ms
+makeup day: 626 fps, median 0.77 ms, slowest 1% 7.11 ms, graphics chip 0.75 ms
