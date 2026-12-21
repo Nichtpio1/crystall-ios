@@ -5,6 +5,8 @@ name: Build Crystall
 
 on:
   push:
+    # The Metal mod is worked on in its own branch with its own test (metal.yml)
+    branches-ignore: ['crystall-metal*']
     # The No-JIT Java has its own build (zero-jvm.yml)
     paths-ignore:
       - 'scripts/jre_zero/**'

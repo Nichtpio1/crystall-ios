@@ -1,0 +1,78 @@
+package net.crystall.metal;
+
+import com.mojang.logging.LogUtils;
+import org.lwjgl.glfw.GLFWNativeCocoa;
+import org.slf4j.Logger;
+
+/** The native side (native/crystall_metal.mm). */
+public final class CM {
+    public static final Logger LOGGER = LogUtils.getLogger();
+    private static Boolean usable;
+
+    private CM() {
+    }
+
+    /** Whether this device draws with Metal. Otherwise the mod does nothing and Minecraft uses OpenGL. */
+    public static synchronized boolean usable() {
+        if (usable == null) {
+            usable = false;
+            String file = System.getProperty("crystall.metal.lib");
+            boolean apple = System.getProperty("os.name", "").toLowerCase().contains("mac") || System.getProperty("os.name", "").toLowerCase().contains("ios");
+            if (file == null && !apple || "off".equals(file)) {
+                return false;
+            }
+            try {
+                if (file != null) {
+                    System.load(file);
+                } else {
+                    System.loadLibrary("crystallmetal");
+                }
+                usable = true;
+            } catch (UnsatisfiedLinkError e) {
+                LOGGER.warn("Crystall Metal is not available: {}", e.getMessage());
+            }
+        }
+        return usable;
+    }
+
+    static long surface(long window) {
+        return GLFWNativeCocoa.glfwGetCocoaWindow(window);
+    }
+
+    static native String init(long surface);
+
+    static native int limit(int what);
+
+    static native int name(String name);
+
+    static native long newBuffer(long size, int usage);
+
+    static native long contents(long buffer);
+
+    static native long newTexture(int format, int width, int height, int layers, int mips, int usage, String label);
+
+    static native long newView(long texture, int base, int levels);
+
+    static native long newSampler(boolean clampU, boolean clampV, boolean linearMin, boolean linearMag, int anisotropy, float maxLod);
+
+    static native long newPipeline(
+        String label, String vertex, String fragment, int[] state, float biasConstant, float biasSlope,
+        String[] attributeNames, int[] attributes, String[] texelNames, int[] texelFormats
+    );
+
+    static native boolean pipelineOk(long pipeline);
+
+    static native int blockSize();
+
+    static native long submit(long block, int length);
+
+    static native long done();
+
+    static native boolean await(long serial, long nanos);
+
+    static native long gpuTime();
+
+    static native void vsync(boolean on);
+
+    static native void copyPixels(long source, long sourceRow, int sourceChannels, long target, long targetRow, int targetChannels, int width, int height);
+}

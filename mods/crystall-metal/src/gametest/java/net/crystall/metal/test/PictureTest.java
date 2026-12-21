@@ -1,0 +1,116 @@
+package net.crystall.metal.test;
+
+import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.Arrays;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.client.gui.screen.world.WorldCreator;
+
+/** Plays the same scenes with OpenGL and with Metal: the pictures must match, the frame times are compared. */
+public class PictureTest implements FabricClientGameTest {
+    private static final Path TIMES = Path.of(System.getProperty("crystall.test.times", "times.txt"));
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        context.runOnClient(client -> {
+            client.options.getMaxFps().setValue(260);
+            client.options.getEnableVsync().setValue(false);
+            client.options.getViewDistance().setValue(8);
+        });
+        context.waitForScreen(TitleScreen.class);
+        context.waitTicks(40);
+        context.takeScreenshot("title");
+
+        try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(s -> {
+            s.setSeed("4242");
+            s.setGameMode(WorldCreator.Mode.CREATIVE);
+        }).create()) {
+            run(world, "time set 1000", "weather clear", "gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false",
+                "kill @e[type=!player]", "execute at @p run tp @p ~ ~6 ~ 30 20");
+            context.runOnClient(client -> {
+                client.player.getAbilities().flying = true;
+                client.player.sendAbilitiesUpdate();
+            });
+            world.getClientWorld().waitForChunksRender();
+            context.waitTicks(60);
+            context.takeScreenshot("day");
+            time(context, "day");
+
+            run(world, "execute at @p rotated ~ 0 run summon cow ^ ^-1 ^5 {NoAI:1b,NoGravity:1b}", "execute at @p rotated ~ 0 run summon ghast ^-6 ^2 ^14 {NoAI:1b}",
+                "item replace entity @p weapon.mainhand with diamond_sword[enchantments={sharpness:5}]",
+                "execute at @p rotated ~ 0 run setblock ^3 ^-1 ^5 chest", "execute at @p rotated ~ 0 run setblock ^2 ^1 ^5 red_stained_glass",
+                "execute at @p rotated ~ 0 run setblock ^-2 ^ ^4 enchanting_table", "effect give @p glowing 1 0 true");
+            context.waitTicks(40);
+            context.takeScreenshot("things");
+
+            context.setScreen(() -> new InventoryScreen(MinecraftClient.getInstance().player));
+            context.waitTicks(20);
+            context.takeScreenshot("inventory");
+            context.setScreen(() -> null);
+
+            run(world, "time set 18000", "execute at @p run tp @p ~ ~ ~ 90 -20");
+            context.waitTicks(40);
+            context.takeScreenshot("night");
+
+            run(world, "time set 12800", "execute at @p run tp @p ~ ~60 ~ 90 5", "weather rain");
+            context.waitTicks(120);
+            context.takeScreenshot("rain");
+            time(context, "rain");
+
+            run(world, "weather clear", "execute in minecraft:the_nether run tp @p 0 70 0 0 10");
+            context.waitTicks(100);
+            world.getClientWorld().waitForChunksRender();
+            context.waitTicks(40);
+            context.takeScreenshot("nether");
+            run(world, "execute in minecraft:the_end run tp @p 60 75 0 90 10");
+            context.waitTicks(100);
+            world.getClientWorld().waitForChunksRender();
+            context.waitTicks(40);
+            context.takeScreenshot("end");
+        }
+    }
+
+    private static void run(TestSingleplayerContext world, String... commands) {
+        for (String c : commands) {
+            world.getServer().runCommand(c);
+        }
+    }
+
+    /** Whole frames, one after another, as fast as they come. */
+    private static void time(ClientGameTestContext context, String name) {
+        String line;
+        try {
+            line = context.computeOnClient(client -> {
+                Method render = MinecraftClient.class.getDeclaredMethod("render", boolean.class);
+                render.setAccessible(true);
+                int n = 400;
+                long[] t = new long[n];
+                for (int i = 0; i < 200; i++) {
+                    render.invoke(client, false);
+                }
+                for (int i = 0; i < n; i++) {
+                    long a = System.nanoTime();
+                    render.invoke(client, false);
+                    t[i] = System.nanoTime() - a;
+                }
+                Arrays.sort(t);
+                double sum = Arrays.stream(t).sum();
+                return String.format("%s: %.0f fps, median %.2f ms, slowest 1%% %.2f ms%n", name, n * 1e9 / sum, t[n / 2] / 1e6, t[n * 99 / 100] / 1e6);
+            });
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+        try {
+            Files.writeString(TIMES, line, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+}

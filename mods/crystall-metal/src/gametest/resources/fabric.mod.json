@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "crystall-metal-test",
+  "version": "1.0.0",
+  "name": "Crystall Metal test",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "net.crystall.metal.test.PictureTest"
+    ]
+  }
+}
