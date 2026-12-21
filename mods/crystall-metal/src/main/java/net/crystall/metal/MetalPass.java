@@ -23,10 +23,14 @@ final class MetalPass implements RenderPass {
     private @Nullable GpuBuffer vertices, indices;
     private VertexFormat.@Nullable IndexType indexType;
     private boolean closed;
+    /** Drawn with a shader pack */
+    private final boolean pack;
+    private boolean skip;
 
-    MetalPass(MetalDevice device, MetalEncoder encoder) {
+    MetalPass(MetalDevice device, MetalEncoder encoder, boolean pack) {
         this.device = device;
         this.encoder = encoder;
+        this.pack = pack;
     }
 
     @Override
@@ -41,13 +45,23 @@ final class MetalPass implements RenderPass {
     public void setPipeline(RenderPipeline pipeline) {
         if (this.pipeline != pipeline) {
             this.pipeline = pipeline;
+            long p = this.pack ? ShaderRenderer.pipeline(pipeline, this.device) : this.device.pipeline(pipeline).pointer();
+            this.skip = p == 0;
             op(Recorder.PIPELINE, 0, 8);
-            l(this.device.pipeline(pipeline).pointer());
+            l(p);
         }
     }
 
     @Override
     public void bindTexture(String name, @Nullable GpuTextureView view, @Nullable GpuSampler sampler) {
+        String alias = this.pack ? ShaderRenderer.alias(name) : null;
+        if (alias != null) {
+            this.texture(alias, view, sampler);
+        }
+        this.texture(name, view, sampler);
+    }
+
+    private void texture(String name, @Nullable GpuTextureView view, @Nullable GpuSampler sampler) {
         op(Recorder.TEXTURE, Recorder.name(name), 16);
         l(view == null || sampler == null ? 0 : ((MetalTextureView) view).pointer);
         l(sampler == null ? 0 : ((MetalSampler) sampler).pointer);
@@ -110,6 +124,9 @@ final class MetalPass implements RenderPass {
     @Override
     public void drawIndexed(int baseVertex, int firstIndex, int count, int instances) {
         this.open();
+        if (this.skip) {
+            return;
+        }
         op(Recorder.DRAW_INDEXED, instances, 16);
         i(baseVertex);
         i(firstIndex);
@@ -146,6 +163,9 @@ final class MetalPass implements RenderPass {
     @Override
     public void draw(int offset, int count) {
         this.open();
+        if (this.skip) {
+            return;
+        }
         op(Recorder.DRAW, 1, 8);
         i(offset);
         i(count);

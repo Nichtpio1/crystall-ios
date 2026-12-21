@@ -69,6 +69,10 @@ public final class MetalDevice implements GpuDevice {
         return p;
     }
 
+    String @Nullable [] sources(RenderPipeline pipeline) {
+        return MetalPipeline.sources(pipeline, this.sources);
+    }
+
     @Override
     public CommandEncoder createCommandEncoder() {
         return this.encoder;

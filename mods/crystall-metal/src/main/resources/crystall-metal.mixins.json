@@ -4,9 +4,16 @@
   "package": "net.crystall.metal.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "BufferBuilderAccessor",
+    "ClientWorldMixin",
+    "GameRendererMixin",
     "GpuDeviceInfoMixin",
     "RenderSystemMixin",
-    "WindowMixin"
+    "SectionBuilderMixin",
+    "SectionRenderStateMixin",
+    "VideoOptionsScreenMixin",
+    "WindowMixin",
+    "WorldRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

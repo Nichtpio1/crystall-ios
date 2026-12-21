@@ -14,7 +14,7 @@ repositories {
 
 // Real Minecraft, played by a script, for the test build (.github/workflows/metal.yml)
 val gametest: SourceSet by sourceSets.creating {
-    compileClasspath += sourceSets.main.get().compileClasspath
+    compileClasspath += sourceSets.main.get().compileClasspath + sourceSets.main.get().output
     runtimeClasspath += sourceSets.main.get().runtimeClasspath
 }
 
@@ -30,6 +30,7 @@ loom {
             source(gametest)
             property("fabric.client.gametest")
             property("crystall.metal.lib", providers.gradleProperty("metalLib").getOrElse("off"))
+            property("crystall.test.packs", providers.gradleProperty("packs").getOrElse("false"))
             property("crystall.test.times", providers.gradleProperty("times").getOrElse("times.txt"))
             programArgs("--width", "1280", "--height", "720")
             runDir(providers.gradleProperty("runDir").getOrElse("run"))

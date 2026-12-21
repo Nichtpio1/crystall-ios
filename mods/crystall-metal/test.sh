@@ -1,9 +1,15 @@
 #!/bin/bash
-# Used by .github/workflows/metal.yml: builds the engine and plays the scenes with OpenGL and with Metal.
+# Used by .github/workflows/metal.yml: builds the engine and plays the scenes.
+# test.sh <folder for the results> metal|opengl|shaders
 set -e
 R="$1"
+PART="$2"
 cd "$(dirname "$0")"
-sw_vers; uname -m
+uname -a
+if [ "$PART" = opengl ]; then
+  sudo apt-get install -y -q xvfb libgl1-mesa-dri libglx-mesa0 imagemagick >/dev/null
+else
+sw_vers
 brew list shaderc >/dev/null 2>&1 || brew install -q shaderc
 brew list spirv-cross >/dev/null 2>&1 || brew install -q spirv-cross
 B="$(brew --prefix)"
@@ -15,26 +21,37 @@ clang++ -std=c++17 -O2 -fobjc-arc -Wall -Wno-unguarded-availability-new -dynamic
   -L"$B/lib" -Wl,-rpath,"$B/lib" -lshaderc_shared \
   -lspirv-cross-c -lspirv-cross-msl -lspirv-cross-hlsl -lspirv-cross-cpp -lspirv-cross-reflect -lspirv-cross-glsl -lspirv-cross-util -lspirv-cross-core \
   -framework Foundation -framework Metal -framework QuartzCore -framework AppKit
+fi
 LIB="$PWD/build/native/libcrystallmetal.dylib"
+
+DISPLAY_RUN=
+if [ "$PART" = opengl ]; then DISPLAY_RUN="xvfb-run -a"; fi
+picture() {
+  if [ -x /usr/bin/sips ]; then sips -s format jpeg -s formatOptions 80 "$1" --out "$2" >/dev/null; else convert "$1" -quality 80 "$2"; fi
+}
 
 # A game that hangs shows where it hangs, and does not take the other results with it
 play() {
-  ( gradle runPictures --console=plain -PmetalLib="$2" -PrunDir="run-$1" -Ptimes="$R/times-$1.txt" > "$R/game-$1.txt" 2>&1 ) &
+  ( $DISPLAY_RUN gradle runPictures --console=plain -PmetalLib="$2" -PrunDir="run-$1" -Ptimes="$R/times-$1.txt" $3 > "$R/game-$1.txt" 2>&1 ) &
   local p=$! t=0
   while kill -0 $p 2>/dev/null; do
     sleep 5; t=$((t + 5))
-    if [ $t -ge 600 ]; then
+    if [ $t = 120 ] && [ -x /usr/bin/sample ] && ! ls run-$1/screenshots/*.png >/dev/null 2>&1; then
+      echo "$1: no picture after $t s"
+      for j in $(pgrep -f devlaunchinjector.Main); do sample $j 2 -file "$R/sample-$1-$j.txt" >/dev/null 2>&1 || true; done
+    fi
+    if [ $t -ge 400 ]; then
       echo "$1: still running after $t s"
       jps -l
       for j in $(jps -q); do jstack $j > "$R/stack-$1-$j.txt" 2>/dev/null || true; done
-      pkill -f KnotClient || true
+      pkill -f devlaunchinjector.Main || true
       sleep 5; kill $p 2>/dev/null || true
       break
     fi
   done
   wait $p; local e=$?
   mkdir -p "$R/$1"
-  for f in run-$1/screenshots/*.png; do [ -f "$f" ] && sips -s format jpeg -s formatOptions 80 "$f" --out "$R/$1/$(basename "$f" .png).jpg" >/dev/null; done
+  for f in run-$1/screenshots/*.png; do [ -f "$f" ] && picture "$f" "$R/$1/$(basename "$f" .png).jpg"; done
   cp run-$1/crash-reports/* "$R/" 2>/dev/null || true
   cp ~/Library/Logs/DiagnosticReports/java* "$R/" 2>/dev/null || true
   cp hs_err* run-$1/hs_err* "$R/" 2>/dev/null || true
@@ -43,7 +60,19 @@ play() {
 }
 set +e
 E=0
-play metal "$LIB" || E=1
-play opengl off || true
-cat "$R"/times-*.txt
+case "$PART" in
+metal) play metal "$LIB" || E=1 ;;
+opengl) play opengl off || E=1 ;;
+shaders)
+# Shader packs come straight from where their authors publish them and are not kept
+mkdir -p run-shaders/shaderpacks
+for slug in makeup-ultra-fast-shaders bsl-shaders complementary-reimagined; do
+  url=$(curl -s -A crystall-test "https://api.modrinth.com/v2/project/$slug/version" | python3 -c 'import json,sys; v=json.load(sys.stdin); print(next(f["url"] for x in v if x["version_type"]=="release" for f in x["files"] if f["primary"]))')
+  echo "$slug: $url"
+  curl -sL -A crystall-test "$url" -o "run-shaders/shaderpacks/$slug.zip" || true
+done
+play shaders "$LIB" -Ppacks=true || E=1
+;;
+esac
+cat "$R"/times-*.txt 2>/dev/null
 exit $E

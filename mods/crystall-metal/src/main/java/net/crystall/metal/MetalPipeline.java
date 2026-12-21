@@ -28,27 +28,39 @@ record MetalPipeline(long pointer) implements CompiledRenderPipeline {
     }
 
     static MetalPipeline create(RenderPipeline p, ShaderSourceGetter sources) {
+        String[] code = sources(p, sources);
+        if (code == null) {
+            return INVALID;
+        }
+        return new MetalPipeline(build(p, p.getLocation().toString(), code[0], code[1], target(p, p.getBlendFunction().orElse(null)), new int[0], p.isCull()));
+    }
+
+    /** Minecraft's own shaders of a pipeline, or null */
+    static String @Nullable [] sources(RenderPipeline p, ShaderSourceGetter sources) {
         String vertex = sources.get(p.getVertexShader(), ShaderType.VERTEX);
         String fragment = sources.get(p.getFragmentShader(), ShaderType.FRAGMENT);
         if (vertex == null || fragment == null) {
             CM.LOGGER.error("Couldn't find the shaders of pipeline {}", p.getLocation());
-            return INVALID;
+            return null;
         }
-        BlendFunction blend = p.getBlendFunction().orElse(null);
+        return new String[]{GlImportProcessor.addDefines(vertex, p.getShaderDefines()), GlImportProcessor.addDefines(fragment, p.getShaderDefines())};
+    }
+
+    /** The drawing state of a pipeline of Minecraft with any shaders and color attachments */
+    static long build(RenderPipeline p, String label, String vertex, String fragment, int[] targets, int[] formats, boolean cull) {
         boolean test = p.getDepthTestFunction() != DepthTestFunction.NO_DEPTH_TEST;
         VertexFormat format = p.getVertexFormat();
         int[] state = {
             mode(p.getVertexFormatMode()),
-            p.isCull() ? 1 : 0,
+            cull ? 1 : 0,
             p.getPolygonMode() == PolygonMode.WIREFRAME ? 1 : 0,
             test ? 1 : 0,
             compare(p.getDepthTestFunction()),
             p.isWriteDepth() ? 1 : 0,
             p.getColorLogic() == LogicOp.OR_REVERSE ? 1 : 0,
-            p.wantsDepthTexture() ? 1 : 0,
+            p.wantsDepthTexture() || formats.length > 0 ? 1 : 0,
             format.getVertexSize()
         };
-        int[] target = target(p, blend);
         List<VertexFormatElement> elements = format.getElements();
         int[] attributes = new int[elements.size() * 2];
         for (int i = 0; i < elements.size(); i++) {
@@ -56,16 +68,20 @@ record MetalPipeline(long pointer) implements CompiledRenderPipeline {
             attributes[i * 2 + 1] = format.getOffset(elements.get(i));
         }
         List<RenderPipeline.UniformDescription> texel = p.getUniforms().stream().filter(u -> u.type() == UniformType.TEXEL_BUFFER).toList();
-        return new MetalPipeline(CM.newPipeline(
-            p.getLocation().toString(),
-            GlImportProcessor.addDefines(vertex, p.getShaderDefines()),
-            GlImportProcessor.addDefines(fragment, p.getShaderDefines()),
-            state, p.getDepthBiasConstant(), p.getDepthBiasScaleFactor(),
+        return CM.newPipeline(
+            label, vertex, fragment, state, p.getDepthBiasConstant(), p.getDepthBiasScaleFactor(),
             format.getElementAttributeNames().toArray(new String[0]), attributes,
             texel.stream().map(RenderPipeline.UniformDescription::name).toArray(String[]::new),
             texel.stream().mapToInt(u -> MetalTexture.format(u.textureFormat())).toArray(),
-            target, new int[0]
-        ));
+            targets, formats
+        );
+    }
+
+    /** A triangle over the whole picture */
+    static long fullscreen(String label, String vertex, String fragment, int[] targets, int[] formats) {
+        return CM.newPipeline(
+            label, vertex, fragment, new int[]{3, 0, 0, 0, 7, 0, 0, 0, 0}, 0, 0, new String[0], new int[0], new String[0], new int[0], targets, formats
+        );
     }
 
     /** Write mask (red 8, green 4, blue 2, alpha 1) and blending of a color attachment */

@@ -1,7 +1,7 @@
 name: Test Crystall Metal
 
 # Builds the Metal engine (mods/crystall-metal) and plays real Minecraft with it on a Mac. The pictures,
-# the frame times and the log go to the branch crystall-metal-results.
+# the frame times and the log go to the branches crystall-metal-results-metal, -opengl and -shaders.
 
 on:
   push:
@@ -17,9 +17,14 @@ concurrency:
 
 jobs:
   test:
-    name: Pictures with OpenGL and Metal
-    runs-on: macos-15
-    timeout-minutes: 40
+    name: Pictures (${{ matrix.part }})
+    # The Macs of GitHub have Metal but no OpenGL
+    runs-on: ${{ matrix.part == 'opengl' && 'ubuntu-24.04' || 'macos-15' }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [metal, opengl, shaders]
     permissions:
       contents: write
     steps:
@@ -43,7 +48,7 @@ jobs:
         run: |
           R="$RUNNER_TEMP/results"
           mkdir -p "$R"
-          bash mods/crystall-metal/test.sh "$R" > "$R/log.txt" 2>&1 && echo ok > "$R/state.txt" || echo failed > "$R/state.txt"
+          bash mods/crystall-metal/test.sh "$R" ${{ matrix.part }} > "$R/log.txt" 2>&1 && echo ok > "$R/state.txt" || echo failed > "$R/state.txt"
           echo "$GITHUB_SHA" >> "$R/state.txt"
           tail -40 "$R/log.txt"
       - name: Publish the results
@@ -51,13 +56,13 @@ jobs:
         run: |
           R="$RUNNER_TEMP/results"
           cd "$RUNNER_TEMP"
-          git clone -q --depth 1 -b crystall-metal-results "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out \
+          git clone -q --depth 1 -b crystall-metal-results-${{ matrix.part }} "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" out \
             || { mkdir out; cd out; git init -q -b crystall-metal-results; git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"; cd ..; }
           cd out
           rm -rf ./*
           cp -R "$R"/* .
           git add -A
           git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Results of ${GITHUB_SHA::8}"
-          git push -q origin HEAD:crystall-metal-results
+          git push -q origin HEAD:crystall-metal-results-${{ matrix.part }}
       - name: State
         run: head -1 "$RUNNER_TEMP/results/state.txt" | grep -q ok

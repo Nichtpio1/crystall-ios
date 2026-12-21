@@ -56,13 +56,24 @@ final class MetalEncoder implements CommandEncoder {
             throw new IllegalStateException("A texture of this render pass is closed");
         }
         this.passOpen = true;
+        if (ShaderRenderer.redirects(color)) {
+            ShaderRenderer.beginPass(depth);
+            return new MetalPass(this.device, this, true);
+        }
         op(Recorder.BEGIN, (clearColor.isPresent() ? 1 : 0) | (clearDepth.isPresent() ? 2 : 0), 32);
         l(((MetalTextureView) color).pointer);
         l(depth == null ? 0 : ((MetalTextureView) depth).pointer);
         i(clearColor.orElse(0));
         i(0);
         d(clearDepth.orElse(1));
-        return new MetalPass(this.device, this);
+        return new MetalPass(this.device, this, false);
+    }
+
+    /** For the shadow map; its attachments are set already */
+    MetalPass shadowPass() {
+        this.noPass();
+        this.passOpen = true;
+        return new MetalPass(this.device, this, false);
     }
 
     private void clear(int flags, @Nullable GpuTexture color, int argb, @Nullable GpuTexture depth, double z, int x, int y, int width, int height) {
@@ -89,6 +100,10 @@ final class MetalEncoder implements CommandEncoder {
 
     @Override
     public void clearColorAndDepthTextures(GpuTexture color, int argb, GpuTexture depth, double z) {
+        if (ShaderRenderer.redirects(color)) {
+            this.clear(2, null, 0, depth, z, 0, 0, 0, 0);
+            return;
+        }
         this.clear(3, color, argb, depth, z, 0, 0, 0, 0);
     }
 

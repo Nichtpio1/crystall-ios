@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.Arrays;
+import net.crystall.metal.Shaders;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -40,6 +41,10 @@ public class PictureTest implements FabricClientGameTest {
             });
             world.getClientWorld().waitForChunksRender();
             context.waitTicks(60);
+            if (Boolean.getBoolean("crystall.test.packs")) {
+                packs(context, world);
+                return;
+            }
             context.takeScreenshot("day");
             time(context, "day");
 
@@ -75,6 +80,33 @@ public class PictureTest implements FabricClientGameTest {
             context.waitTicks(40);
             context.takeScreenshot("end");
         }
+    }
+
+    private static void packs(ClientGameTestContext context, TestSingleplayerContext world) {
+        run(world, "execute at @p rotated ~ 0 run summon cow ^ ^-1 ^5 {NoAI:1b,NoGravity:1b}", "execute at @p rotated ~ 0 run setblock ^2 ^1 ^5 red_stained_glass",
+            "execute at @p rotated ~ 0 run fill ^-6 ^-3 ^6 ^-2 ^-3 ^10 water", "execute at @p rotated ~ 0 run setblock ^3 ^ ^5 glowstone",
+            "item replace entity @p weapon.mainhand with diamond_sword");
+        for (String pack : Shaders.packs()) {
+            String name = pack.replaceAll("[^A-Za-z].*", "").toLowerCase();
+            run(world, "time set 1500");
+            context.runOnClient(client -> Shaders.select(pack));
+            context.waitTicks(10);
+            world.getClientWorld().waitForChunksRender();
+            context.waitTicks(80);
+            context.takeScreenshot(name + "-day");
+            time(context, name + " day");
+            run(world, "time set 13000");
+            context.waitTicks(40);
+            context.takeScreenshot(name + "-evening");
+            run(world, "time set 18000");
+            context.waitTicks(40);
+            context.takeScreenshot(name + "-night");
+        }
+        context.runOnClient(client -> Shaders.select(null));
+        context.waitTicks(10);
+        world.getClientWorld().waitForChunksRender();
+        context.waitTicks(20);
+        context.takeScreenshot("off-again");
     }
 
     private static void run(TestSingleplayerContext world, String... commands) {
