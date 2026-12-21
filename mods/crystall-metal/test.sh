@@ -55,7 +55,7 @@ play() {
       echo "$1: no picture after $t s"
       for j in $(pgrep -f devlaunchinjector.Main); do sample $j 2 -file "$R/sample-$1-$j.txt" >/dev/null 2>&1 || true; done
     fi
-    if [ -z "$profiled" ] && [ -x /usr/bin/sample ] && ls run-$1/screenshots/*day.png >/dev/null 2>&1; then
+    if [ -z "$profiled" ] && [ -x /usr/bin/sample ] && ls run-$1/screenshots/*title.png >/dev/null 2>&1; then
       profiled=1
       for j in $(pgrep -f devlaunchinjector.Main); do sample $j 3 -file "$R/profile-$1-$j.txt" >/dev/null 2>&1 || true; done
     fi
@@ -80,7 +80,8 @@ play() {
 set +e
 E=0
 # Metal's own checks: every mistake is written to the log, and the game goes on
-export MTL_DEBUG_LAYER=1 MTL_DEBUG_LAYER_ERROR_MODE=nslog MTL_DEBUG_LAYER_WARNING_MODE=ignore
+# Not where the speed is measured: the checks cost time
+[ "$PART" = shaders ] && export MTL_DEBUG_LAYER=1 MTL_DEBUG_LAYER_ERROR_MODE=nslog MTL_DEBUG_LAYER_WARNING_MODE=ignore
 case "$PART" in
 metal) play metal "$LIB" || E=1 ;;
 opengl) play opengl off || E=1 ;;

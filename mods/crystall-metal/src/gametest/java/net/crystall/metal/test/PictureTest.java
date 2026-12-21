@@ -27,7 +27,8 @@ public class PictureTest implements FabricClientGameTest {
         context.runOnClient(client -> {
             client.options.getMaxFps().setValue(260);
             client.options.getEnableVsync().setValue(false);
-            client.options.getViewDistance().setValue(8);
+            // The test waits for a square of chunks, the server sends a round area: with more than 6 the corners never come
+            client.options.getViewDistance().setValue(6);
         });
         context.waitForScreen(TitleScreen.class);
         context.waitTicks(40);
@@ -126,13 +127,12 @@ public class PictureTest implements FabricClientGameTest {
 
     /** Waits until everything in view is there and drawn. */
     private static void chunks(ClientGameTestContext context, TestSingleplayerContext world) {
-        run(world, "tick rate 20");
+        run(world, "tick rate 8");
         onlyLoad = true;
-        world.getClientWorld().waitForChunksDownload(6000);
+        world.getClientWorld().waitForChunksDownload(1500);
         onlyLoad = false;
         context.runOnClient(client -> client.skipGameRender = false);
-        run(world, "tick rate 8");
-        world.getClientWorld().waitForChunksRender(6000);
+        world.getClientWorld().waitForChunksRender(1500);
     }
 
     private static void run(TestSingleplayerContext world, String... commands) {
@@ -168,7 +168,13 @@ public class PictureTest implements FabricClientGameTest {
                 long[] t = Arrays.copyOf(all, n);
                 Arrays.sort(t);
                 double sum = Arrays.stream(t).sum();
-                return String.format("%s: %.0f fps, median %.2f ms, slowest 1%% %.2f ms%n", name, n * 1e9 / sum, t[n / 2] / 1e6, t[n * 99 / 100] / 1e6);
+                double gpu = 0;
+                if (!"off".equals(System.getProperty("crystall.metal.lib", "off"))) {
+                    Method g = Class.forName("net.crystall.metal.CM").getDeclaredMethod("gpuTime");
+                    g.setAccessible(true);
+                    gpu = (long) g.invoke(null) / 1e6;
+                }
+                return String.format("%s: %.0f fps, median %.2f ms, slowest 1%% %.2f ms, graphics chip %.2f ms%n", name, n * 1e9 / sum, t[n / 2] / 1e6, t[n * 99 / 100] / 1e6, gpu);
             });
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);

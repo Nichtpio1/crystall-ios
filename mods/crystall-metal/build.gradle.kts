@@ -29,6 +29,8 @@ loom {
             client()
             source(gametest)
             property("fabric.client.gametest")
+            // It takes a slow computer for a mistake and stops the server
+            property("fabric.client.gametest.disableNetworkSynchronizer")
             property("crystall.metal.lib", providers.gradleProperty("metalLib").getOrElse("off"))
             property("crystall.test.packs", providers.gradleProperty("packs").getOrElse("false"))
             property("crystall.test.times", providers.gradleProperty("times").getOrElse("times.txt"))
