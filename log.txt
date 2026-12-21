@@ -1,4 +1,4 @@
-Darwin sat12-bq166-82ea26ff-d08e-404a-95fc-5a73364d1f3d-860923E36628.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+Darwin sat12-dp149-33f74d40-ad9c-4d01-a07f-65478e0ec94d-1620BBC6286D.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
 ProductName:		macOS
 ProductVersion:		15.8.3
 BuildVersion:		24H241
@@ -37,10 +37,4 @@ ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspir
 ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[4](spirv_cross_parsed_ir.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
 ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[5](spirv_cfg.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
 the iOS engine builds
-metal: no picture after 120 s
-metal: still running after 400 s
-10258 jdk.jcmd/sun.tools.jps.Jps
-2038 org.gradle.launcher.daemon.bootstrap.GradleDaemon
-2024 /Users/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-9.2.1/lib/gradle-gradle-cli-main-9.2.1.jar
-2299 net.fabricmc.devlaunchinjector.Main
 metal ended with 1
