@@ -1,4 +1,4 @@
-Darwin sjc22-bm204-146d3506-5883-4dcc-81b1-b9d3c4f7c81e-3ED4CFE08ED3.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+Darwin sat12-dp153-eb805eb7-8e86-45a9-9e50-473713e9094d-029B7AD3CEA1.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
 ProductName:		macOS
 ProductVersion:		15.8.3
 BuildVersion:		24H241
@@ -38,6 +38,6 @@ ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspir
 ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[5](spirv_cfg.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
 the iOS engine builds
 metal ended with 0
-title: 412 fps, median 1.41 ms, slowest 1% 17.83 ms, graphics chip 0.88 ms
-day: 446 fps, median 0.83 ms, slowest 1% 14.07 ms, graphics chip 1.05 ms
-rain: 634 fps, median 0.68 ms, slowest 1% 5.91 ms, graphics chip 0.64 ms
+title: 296 fps, median 1.71 ms, slowest 1% 21.68 ms, graphics chip 9.03 ms
+day: 558 fps, median 0.98 ms, slowest 1% 7.26 ms, graphics chip 1.22 ms
+rain: 393 fps, median 0.96 ms, slowest 1% 14.40 ms, graphics chip 0.90 ms
