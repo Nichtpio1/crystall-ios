@@ -9,18 +9,12 @@ Note: Recompile with -Xlint:deprecation for details.
 26.4 javac 0 
 made build/agent.jar 271517
 cat: /Users/runner/work/_temp/results/pictures/times.txt: No such file or directory
-	Swap memory used (MiB): 0.00
-	Space in storage for jna.tmpdir (MiB): <path not set>
-	Space in storage for org.lwjgl.system.SharedLibraryExtractPath (MiB): <path not set>
-	Space in storage for io.netty.native.workdir (MiB): <path not set>
-	Space in storage for java.io.tmpdir (MiB): available: 106219.91, total: 332471.97
-	Space in storage for workdir (MiB): available: 106219.91, total: 332471.97
 	Operating System Version: Apple macOS 15.8.3 (Sequoia) build 24H241
 	Process Elevated: false
-	Process Loads: Uptime: 12s, user: 8s (70.07%), kernel: 1s (8.40%), total: 9s (78.47%)
-	Process Virtual Size (MiB): 38096.66
-	Process Resident Size (MiB): 250.51
-	Process Resident Private Size (MiB): 229.77
+	Process Loads: Uptime: 30s, user: 40s (132.22%), kernel: 3s (11.24%), total: 43s (143.47%)
+	Process Virtual Size (MiB): 38520.08
+	Process Resident Size (MiB): 580.54
+	Process Resident Private Size (MiB): 519.85
 	JVM Flags: 1 total; -Xmx3G
 	Debug Flags: 0 total; 
 	Launched Version: 26.4.1
@@ -28,8 +22,14 @@ cat: /Users/runner/work/_temp/results/pictures/times.txt: No such file or direct
 	Window size: <not initialized>
 	Surface Info: <no surface>
 	SDL Platform: macOS
-	Graphics Device: <none>
-	GFX debug messages: <no renderer available>
+	Graphics Device: Apple Paravirtual device
+	Graphics Backend: Metal
+	Graphics Vendor: Apple
+	Graphics Drivers: Crystall Metal
+	Graphics Device Extensions: 
+	Graphics Device Type: INTEGRATED
+	Graphics Device Features: DeviceFeatures[dxgiSurface=false, wireframeFillMode=true, shaderDrawParameters=false, multiDrawDirectInterleaved=true, multiDrawDirectSeparate=true, multiDrawIndirect=true, drawIndirect=true, nonZeroFirstInstance=true, persistentMapping=true]
+	GFX debug messages: <debugging unavailable>
 	Is Modded: Probably not. Client jar signature and brand is untouched
 	Universe: 404
 	Type: Client
@@ -37,5 +37,5 @@ cat: /Users/runner/work/_temp/results/pictures/times.txt: No such file or direct
 	System encoding: UTF-8
 	File encoding: UTF-8
 	CPU: 4x Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
-#@!@# Game crashed! Crash report saved to: #@!@# /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/run-26.4.1/crash-reports/crash-2026-12-22_19.22.23-client.txt
-the game ended with 253
+#@!@# Game crashed! Crash report saved to: #@!@# /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/run-26.4.1/crash-reports/crash-2026-12-22_19.41.01-client.txt
+the game ended with 255

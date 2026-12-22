@@ -3,74 +3,109 @@ WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
 WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.lwjgl.system.MemoryBackendUnsafeLegacy (file:/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/build/play/libraries/org/lwjgl/lwjgl/3.4.3-mojang/lwjgl-3.4.3-mojang.jar)
 WARNING: Please consider reporting this to the maintainers of class org.lwjgl.system.MemoryBackendUnsafeLegacy
 WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[19:40:44] [Datafixer Bootstrap #0/INFO]: 313 Datafixer optimizations took 1688 milliseconds
+[19:40:56] [Render thread/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[19:40:56] [Render thread/INFO]: Setting user: Test
+[19:40:57] [Render thread/INFO]: Backend library: LWJGL version 3.4.3+4
+[19:40:57] [Render thread/INFO]: SDL [SYSTEM]: App name: Minecraft
+[19:40:57] [Render thread/INFO]: SDL [SYSTEM]: App version: 26.4.1
+[19:40:57] [Render thread/INFO]: SDL [SYSTEM]: App ID: com.mojang.minecraft
+[19:40:57] [Render thread/INFO]: SDL [SYSTEM]: SDL revision: SDL-3.4.14-62f10da
+2026-12-22 19:40:57.706 java[1669:8184] Metal API Validation Enabled
+[19:40:58] [Download-2/ERROR]: Failed to fetch user properties
+com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
+	at com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:67)
+	at com.mojang.authlib.services.MinecraftServicesUserApiService.fetchProperties(MinecraftServicesUserApiService.java:165)
+	at net.minecraft.client.Minecraft.lambda$new$1(Minecraft.java:455)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+Caused by: MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/attributes, error=null, errorMessage=null, details=null]]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:186)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:163)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.getWithEtag(MinecraftClient.java:101)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:85)
+	at com.mojang.authlib.services.MinecraftServicesUserApiService.fetchProperties(MinecraftServicesUserApiService.java:115)
+	... 5 more
+2026-12-22 19:40:59.051 java[1669:8184] Texture Descriptor Validation
+MTLStorageModeShared not allowed for textures
+2026-12-22 19:40:59.051 java[1669:8184] Texture Descriptor Validation
+MTLStorageModeShared not allowed for textures
+2026-12-22 19:40:59.051 java[1669:8184] Texture Descriptor Validation
+MTLStorageModeShared not allowed for textures
+[19:40:59] [Render thread/INFO]: Drawing with Metal on Apple Paravirtual device
+[19:40:59] [Render thread/INFO]: Using graphics backend Metal, using drivers: Crystall Metal
+[19:40:59] [Render thread/INFO]: Using graphics device: Apple Paravirtual device (Apple)
+[19:40:59] [Render thread/INFO]: Using graphics device extensions: 
+[19:40:59] [Render thread/INFO]: Created window using SDL video driver: cocoa
+[19:41:00] [Download-1/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[19:41:00] [Download-1/ERROR]: Failed to fetch Realms feature flags
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: 0'
+	at com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:703)
+	at com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:674)
+	at com.mojang.realmsclient.client.RealmsClient.fetchFeatureFlags(RealmsClient.java:222)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
 ---- Minecraft Crash Report ----
-// Surprise! Haha. Well, this is awkward.
+// Oh - I know what I did wrong!
 
-Time: 2026-12-22 19:22:23
-Description: Loading library shaderc
+Time: 2026-12-22 19:41:01
+Description: Initializing game
 
-java.lang.UnsatisfiedLinkError: Failed to dynamically load library: /usr/local/lib/libshaderc_shared.dylib(error = null)
-	at org.lwjgl.system.macosx.MacOSXLibraryDL.loadLibrary(MacOSXLibraryDL.java:33)
-	at org.lwjgl.system.macosx.MacOSXLibraryDL.<init>(MacOSXLibraryDL.java:20)
-	at org.lwjgl.system.macosx.MacOSXLibrary.create(MacOSXLibrary.java:27)
-	at org.lwjgl.system.APIUtil.apiCreateLibrary(APIUtil.java:132)
-	at org.lwjgl.system.Library.loadNative(Library.java:254)
-	at org.lwjgl.system.Library.loadNative(Library.java:239)
-	at org.lwjgl.util.shaderc.Shaderc.<clinit>(Shaderc.java:22)
-	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadShaderc(NativeLibrariesBootstrap.java:338)
-	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadLWJGLLibrary(NativeLibrariesBootstrap.java:218)
-	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadLibraries(NativeLibrariesBootstrap.java:108)
-	at net.minecraft.client.main.Main.main(Main.java:141)
+java.lang.ExceptionInInitializerError
+	at org.lwjgl.util.shaderc.SPV.spvContextCreate(SPV.java:447)
+	at com.mojang.renderpearl.frontend.shaders.PipelineValidator.validateSPIRV(PipelineValidator.java:38)
+	at com.mojang.renderpearl.frontend.FrontendGpuDevice.createSpvModule(FrontendGpuDevice.java:179)
+	at com.mojang.blaze3d.pipeline.PipelineBuilder.generateBackendCreateInfo(PipelineBuilder.java:62)
+	at com.mojang.blaze3d.pipeline.PipelineBuilder.compilePipeline(PipelineBuilder.java:175)
+	at com.mojang.blaze3d.pipeline.PipelineCache.get(PipelineCache.java:34)
+	at com.mojang.blaze3d.pipeline.PipelineCache.get(PipelineCache.java:26)
+	at com.mojang.blaze3d.systems.RenderSystem.getCompiledPipelineNullable(RenderSystem.java:131)
+	at com.mojang.blaze3d.systems.RenderSystem.getCompiledPipeline(RenderSystem.java:135)
+	at net.minecraft.client.renderer.GameRenderer.preloadUiShader(GameRenderer.java:276)
+	at net.minecraft.client.Minecraft.loadCriticalShaders(Minecraft.java:905)
+	at net.minecraft.client.Minecraft.<init>(Minecraft.java:738)
+	at net.minecraft.client.main.Main.main(Main.java:276)
+Caused by: java.lang.NullPointerException: A required function is missing: spvSoftwareVersionString
+	at org.lwjgl.system.APIUtil.requiredFunctionMissing(APIUtil.java:149)
+	at org.lwjgl.system.APIUtil.apiGetFunctionAddress(APIUtil.java:143)
+	at org.lwjgl.util.shaderc.SPV$Functions.<clinit>(SPV.java:33)
+	... 13 more
 
 A detailed walkthrough of the error, its code path and all known details is as follows:
 ---------------------------------------------------------------------------------------
 -- Head --
-Thread: main
+Thread: Render thread
 Stacktrace:
-	at org.lwjgl.system.macosx.MacOSXLibraryDL.loadLibrary(MacOSXLibraryDL.java:33)
-	at org.lwjgl.system.macosx.MacOSXLibraryDL.<init>(MacOSXLibraryDL.java:20)
-	at org.lwjgl.system.macosx.MacOSXLibrary.create(MacOSXLibrary.java:27)
-	at org.lwjgl.system.APIUtil.apiCreateLibrary(APIUtil.java:132)
-	at org.lwjgl.system.Library.loadNative(Library.java:254)
-	at org.lwjgl.util.shaderc.Shaderc.<clinit>(Shaderc.java:22)
-	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadShaderc(NativeLibrariesBootstrap.java:338)
-	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadLWJGLLibrary(NativeLibrariesBootstrap.java:218)
-	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadLibraries(NativeLibrariesBootstrap.java:108)
--- Library directory contents --
-Details:
-	Contents of java.library.path : <not a directory>
-	Contents of org.lwjgl.librarypath: 
-		libfreetype.dylib: unknown type
-		libspirv-cross.dylib: unknown type
-		libMoltenVK.dylib: unknown type
-		libjemalloc.dylib: unknown type
-		liblwjgl.dylib: unknown type
-	LWJGL platform: MACOSX
-	LWJGL architecture: X64
-Stacktrace:
-	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadLWJGLLibrary(NativeLibrariesBootstrap.java:218)
-	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadLibraries(NativeLibrariesBootstrap.java:108)
-	at net.minecraft.client.main.Main.main(Main.java:141)
--- LWJGL debug log --
-Details:
-	Log: 
-Stacktrace:
-	at net.minecraft.client.main.Main.main(Main.java:141)
--- Libraries loaded --
-Details:
-	Loading order: spvc,freetype,shaderc,STB,OpenAL,vma,SDL,OpenGL
-	Loading index: 2
+	at org.lwjgl.util.shaderc.SPV.spvContextCreate(SPV.java:447)
+	at com.mojang.renderpearl.frontend.shaders.PipelineValidator.validateSPIRV(PipelineValidator.java:38)
+	at com.mojang.renderpearl.frontend.FrontendGpuDevice.createSpvModule(FrontendGpuDevice.java:179)
+	at com.mojang.blaze3d.pipeline.PipelineBuilder.generateBackendCreateInfo(PipelineBuilder.java:62)
+	at com.mojang.blaze3d.pipeline.PipelineBuilder.compilePipeline(PipelineBuilder.java:175)
+	at com.mojang.blaze3d.pipeline.PipelineCache.get(PipelineCache.java:34)
+	at com.mojang.blaze3d.systems.RenderSystem.getCompiledPipelineNullable(RenderSystem.java:131)
+	at com.mojang.blaze3d.systems.RenderSystem.getCompiledPipeline(RenderSystem.java:135)
+	at net.minecraft.client.renderer.GameRenderer.preloadUiShader(GameRenderer.java:276)
+	at net.minecraft.client.Minecraft.loadCriticalShaders(Minecraft.java:905)
+	at net.minecraft.client.Minecraft.<init>(Minecraft.java:738)
 -- Initialization --
+Details:
 	Modules: 
+Stacktrace:
+	at net.minecraft.client.main.Main.main(Main.java:276)
 -- System Details --
-	Minecraft Version: Unknown
-	Minecraft Version ID: Unknown
+Details:
+	Minecraft Version: 26.4.1
+	Minecraft Version ID: 26.4.1
 	Operating System: Mac OS X (x86_64) version 15.8.3
 	Java Version: 25.0.5.1, Eclipse Adoptium
 	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode), Eclipse Adoptium
-	Memory: 68198912 bytes (65 MiB) / 153092096 bytes (146 MiB) up to 3221225472 bytes (3072 MiB)
-	Memory (heap): init: 224MiB, used: 080MiB, committed: 146MiB, max: 3072MiB
-	Memory (non-heap): init: 007MiB, used: 046MiB, committed: 048MiB, max: 000MiB
+	Memory: 124780544 bytes (119 MiB) / 329252864 bytes (314 MiB) up to 3221225472 bytes (3072 MiB)
+	Memory (heap): init: 224MiB, used: 194MiB, committed: 314MiB, max: 3072MiB
+	Memory (non-heap): init: 007MiB, used: 140MiB, committed: 143MiB, max: 000MiB
 	CPUs: 4
 	Processor Vendor: GenuineIntel
 	Processor Name: Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
@@ -86,20 +121,20 @@ Details:
 	Graphics card #0 deviceId: 0xeeee
 	Graphics card #0 versionInfo: Revision ID: 0x0000
 	Virtual memory max (MiB): 14336.00
-	Virtual memory used (MiB): 4438.09
+	Virtual memory used (MiB): 4742.22
 	Swap memory total (MiB): 0.00
 	Swap memory used (MiB): 0.00
 	Space in storage for jna.tmpdir (MiB): <path not set>
 	Space in storage for org.lwjgl.system.SharedLibraryExtractPath (MiB): <path not set>
 	Space in storage for io.netty.native.workdir (MiB): <path not set>
-	Space in storage for java.io.tmpdir (MiB): available: 106219.91, total: 332471.97
-	Space in storage for workdir (MiB): available: 106219.91, total: 332471.97
+	Space in storage for java.io.tmpdir (MiB): available: 106308.39, total: 332471.97
+	Space in storage for workdir (MiB): available: 106308.39, total: 332471.97
 	Operating System Version: Apple macOS 15.8.3 (Sequoia) build 24H241
 	Process Elevated: false
-	Process Loads: Uptime: 12s, user: 8s (70.07%), kernel: 1s (8.40%), total: 9s (78.47%)
-	Process Virtual Size (MiB): 38096.66
-	Process Resident Size (MiB): 250.51
-	Process Resident Private Size (MiB): 229.77
+	Process Loads: Uptime: 30s, user: 40s (132.22%), kernel: 3s (11.24%), total: 43s (143.47%)
+	Process Virtual Size (MiB): 38520.08
+	Process Resident Size (MiB): 580.54
+	Process Resident Private Size (MiB): 519.85
 	JVM Flags: 1 total; -Xmx3G
 	Debug Flags: 0 total; 
 	Launched Version: 26.4.1
@@ -107,8 +142,14 @@ Details:
 	Window size: <not initialized>
 	Surface Info: <no surface>
 	SDL Platform: macOS
-	Graphics Device: <none>
-	GFX debug messages: <no renderer available>
+	Graphics Device: Apple Paravirtual device
+	Graphics Backend: Metal
+	Graphics Vendor: Apple
+	Graphics Drivers: Crystall Metal
+	Graphics Device Extensions: 
+	Graphics Device Type: INTEGRATED
+	Graphics Device Features: DeviceFeatures[dxgiSurface=false, wireframeFillMode=true, shaderDrawParameters=false, multiDrawDirectInterleaved=true, multiDrawDirectSeparate=true, multiDrawIndirect=true, drawIndirect=true, nonZeroFirstInstance=true, persistentMapping=true]
+	GFX debug messages: <debugging unavailable>
 	Is Modded: Probably not. Client jar signature and brand is untouched
 	Universe: 404
 	Type: Client
@@ -116,5 +157,5 @@ Details:
 	System encoding: UTF-8
 	File encoding: UTF-8
 	CPU: 4x Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
-#@!@# Game crashed! Crash report saved to: #@!@# /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/run-26.4.1/crash-reports/crash-2026-12-22_19.22.23-client.txt
-the game ended with 253
+#@!@# Game crashed! Crash report saved to: #@!@# /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/run-26.4.1/crash-reports/crash-2026-12-22_19.41.01-client.txt
+the game ended with 255
