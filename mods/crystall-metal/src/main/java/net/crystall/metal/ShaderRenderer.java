@@ -188,7 +188,25 @@ public final class ShaderRenderer {
     /** @throws RuntimeException with a text for the player when the pack can't be used */
     public static void load(ShaderPack pack, String dimension) {
         unload();
-        active = new ShaderRenderer(pack, dimension);
+        ShaderRenderer r = new ShaderRenderer(pack, dimension);
+        String broken = r.broken();
+        if (broken != null) {
+            r.delete();
+            throw new IllegalStateException("it needs something Crystall Metal can't do yet (" + broken + ")");
+        }
+        active = r;
+    }
+
+    /** The first pass over the whole picture that can't be drawn: without one of them the picture stays black. */
+    private @Nullable String broken() {
+        for (List<Pass> passes : List.of(this.prepare, this.deferred, this.composite, List.of(this.last))) {
+            for (Pass p : passes) {
+                if (p.pipeline != 0 && !CM.pipelineOk(p.pipeline)) {
+                    return p.name;
+                }
+            }
+        }
+        return null;
     }
 
     // ---------------------------------------------------------------- loading
