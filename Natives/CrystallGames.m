@@ -479,24 +479,26 @@ API_AVAILABLE(ios(15.0))
 @property(nonatomic) UIStackView *shotsRow;
 @property(nonatomic) UILabel *source;
 @property(nonatomic) NSArray<NSDictionary *> *shots;
-// PC (Steam or Microsoft, the games engine) or Switch (Crystall NX): what Play opens
+// PC (Steam or Microsoft, the games engine), Switch (Crystall NX) or streamed from the PC: what Play opens
 @property(nonatomic) UISegmentedControl *version;
 @property(nonatomic) UILabel *kind;
 @property(nonatomic) UIButton *steamButton;
-@property(nonatomic) UIView *howPC, *howSwitch, *statePC, *stateSwitch;
+@property(nonatomic) UIView *howPC, *howSwitch, *howStream, *statePC, *stateSwitch, *stateStream;
 @end
 
 @implementation CrystallGamePage
 
 - (NSString *)versionKey { return [@"crystall.version." stringByAppendingString:self.game[@"id"]]; }
 - (BOOL)switchChosen { return self.version.selectedSegmentIndex == 1; }
+- (BOOL)streamChosen { return self.version.selectedSegmentIndex == 2; }
 
 - (void)showVersion {
-    BOOL sw = self.switchChosen;
-    self.kind.text = localize(sw ? @"crystall.switch.kind" : @"crystall.games.kind", nil);
+    BOOL sw = self.switchChosen, stream = self.streamChosen;
+    self.kind.text = localize(sw ? @"crystall.switch.kind" : stream ? @"crystall.stream.kind" : @"crystall.games.kind", nil);
     self.steamButton.hidden = sw;
-    self.howPC.hidden = self.statePC.hidden = sw;
+    self.howPC.hidden = self.statePC.hidden = sw || stream;
     self.howSwitch.hidden = self.stateSwitch.hidden = !sw;
+    self.howStream.hidden = self.stateStream.hidden = !stream;
 }
 
 - (NSString *)imageName { return self.game[@"symbol"]; }
@@ -561,10 +563,11 @@ API_AVAILABLE(ios(15.0))
                          weight:UIFontWeightMedium color:UIColor.secondaryLabelColor];
     self.kind = kind;
 
-    // Which version Play opens: the PC game (Steam or Microsoft) or your own Switch copy
+    // Which version Play opens: the PC game (Steam or Microsoft), your own Switch copy or the game on your PC
     self.version = [[UISegmentedControl alloc] initWithItems:@[
-        localize(@"crystall.switch.picker.pc", nil), localize(@"crystall.switch.picker.switch", nil)]];
-    self.version.selectedSegmentIndex = [NSUserDefaults.standardUserDefaults boolForKey:self.versionKey] ? 1 : 0;
+        localize(@"crystall.switch.picker.pc", nil), localize(@"crystall.switch.picker.switch", nil), localize(@"crystall.stream.picker", nil)]];
+    self.version.apportionsSegmentWidthsByContent = YES;
+    self.version.selectedSegmentIndex = MAX(0, MIN(2, [NSUserDefaults.standardUserDefaults integerForKey:self.versionKey]));
     self.version.selectedSegmentTintColor = CGAccentFill();
     [self.version setTitleTextAttributes:@{NSForegroundColorAttributeName: UIColor.whiteColor} forState:UIControlStateSelected];
     [self.version.heightAnchor constraintGreaterThanOrEqualToConstant:36].active = YES;
@@ -583,12 +586,14 @@ API_AVAILABLE(ios(15.0))
         [UIAction actionWithHandler:^(UIAction *action) {
             if (weakSelf.switchChosen) {
                 [CrystallGames openSwitchGame:weakSelf.game[@"id"] from:weakSelf];
+            } else if (weakSelf.streamChosen) {
+                [CrystallGames openStream:weakSelf.game[@"id"] from:weakSelf];
             } else {
                 [CrystallGames openGame:weakSelf.game[@"id"] from:weakSelf];
             }
         }]];
     [self.version addAction:[UIAction actionWithHandler:^(UIAction *action) {
-        [NSUserDefaults.standardUserDefaults setBool:weakSelf.switchChosen forKey:weakSelf.versionKey];
+        [NSUserDefaults.standardUserDefaults setInteger:weakSelf.version.selectedSegmentIndex forKey:weakSelf.versionKey];
         [UIView animateWithDuration:0.2 animations:^{ [weakSelf showVersion]; }];
     }] forControlEvents:UIControlEventValueChanged];
     [play.heightAnchor constraintGreaterThanOrEqualToConstant:54].active = YES;
@@ -662,6 +667,18 @@ API_AVAILABLE(ios(15.0))
         [self stepRow:@"play.circle" text:[NSString stringWithFormat:localize(@"crystall.games.step.play", nil), title]],
     ]];
 
+    UIView *howStream = [self card:@[
+        [self label:localize(@"crystall.games.how", nil) style:UIFontTextStyleHeadline weight:UIFontWeightSemibold color:UIColor.labelColor],
+        [self stepRow:@"desktopcomputer" text:[NSString stringWithFormat:localize(@"crystall.stream.step.pc", nil), title]],
+        [self stepRow:@"wifi" text:localize(@"crystall.stream.step.network", nil)],
+        [self stepRow:@"play.circle" text:localize(@"crystall.stream.step.play", nil)],
+    ]];
+    UIView *stateStream = [self card:@[
+        [self label:localize(@"crystall.games.state", nil) style:UIFontTextStyleHeadline weight:UIFontWeightSemibold color:UIColor.labelColor],
+        [self label:localize(@"crystall.stream.note", nil) style:UIFontTextStyleBody weight:UIFontWeightRegular color:UIColor.labelColor],
+        [self label:localize(@"crystall.stream.library", nil) style:UIFontTextStyleFootnote weight:UIFontWeightRegular color:UIColor.secondaryLabelColor],
+    ]];
+
     NSString *engine = CrystallGames.engineVersion;
     NSString *status = engine
         ? [NSString stringWithFormat:localize(@"crystall.games.engine", nil), engine]
@@ -680,10 +697,12 @@ API_AVAILABLE(ios(15.0))
     self.statePC = state;
     self.howSwitch = howSwitch;
     self.stateSwitch = stateSwitch;
+    self.howStream = howStream;
+    self.stateStream = stateStream;
     [self showVersion];
 
     UIStackView *page = [[UIStackView alloc] initWithArrangedSubviews:@[self.banner, kind, self.version, buttons, self.about, shotsSection,
-        how, howSwitch, state, stateSwitch, self.source]];
+        how, howSwitch, howStream, state, stateSwitch, stateStream, self.source]];
     page.axis = UILayoutConstraintAxisVertical;
     page.spacing = 16;
     [page setCustomSpacing:10 afterView:self.banner];
@@ -1081,6 +1100,38 @@ static void CGNXStep(NSString *step) {
     NSDictionary *info = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
     id build = [info isKindOfClass:NSDictionary.class] ? info[@"build"] : nil;
     return build ? [NSString stringWithFormat:@"%@", build] : @"?";
+}
+
++ (NSString *)streamPath {
+    return [NSBundle.mainBundle.privateFrameworksPath stringByAppendingPathComponent:@"libcrystallstream.dylib"];
+}
+
++ (BOOL)streamInstalled { return [NSFileManager.defaultManager fileExistsAtPath:self.streamPath]; }
+
++ (void)openStream:(NSString *)gameID from:(UIViewController *)presenter {
+    if (!self.streamInstalled) {
+        [self tell:presenter title:localize(@"crystall.games.missing.title", nil) message:localize(@"crystall.stream.missing", nil)];
+        return;
+    }
+    static void *handle;
+    if (!handle) handle = dlopen(self.streamPath.fileSystemRepresentation, RTLD_NOW | RTLD_LOCAL);
+    const char *error = handle ? NULL : dlerror();
+    Class entry = NSClassFromString(@"CrystallStreamEntry");
+    SEL make = NSSelectorFromString(@"makeViewController:strings:");
+    if (!entry || ![entry respondsToSelector:make]) {
+        [self tell:presenter title:localize(@"crystall.games.failed.title", nil)
+           message:[NSString stringWithFormat:localize(@"crystall.stream.failed.load", nil), error ? @(error) : @"CrystallStreamEntry"]];
+        return;
+    }
+    NSString *steam = nil;
+    for (NSDictionary *game in self.games) {
+        if ([game[@"id"] isEqual:gameID]) steam = game[@"steam"];
+    }
+    NSString *(^strings)(NSString *) = ^(NSString *key) { return localize(key, nil); };
+    UIViewController *screen = ((UIViewController *(*)(id, SEL, NSString *, id))objc_msgSend)(entry, make, steam, strings);
+    UIViewController *top = presenter.view.window.rootViewController ?: presenter;
+    while (top.presentedViewController) top = top.presentedViewController;
+    [top presentViewController:screen animated:YES completion:nil];
 }
 
 + (void)openSwitchGame:(NSString *)gameID from:(UIViewController *)presenter {

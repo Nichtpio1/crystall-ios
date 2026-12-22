@@ -1,0 +1,1172 @@
+// Streams a game from the Steam on your PC into Crystall (Steam Remote Play), with IHSlib
+// (github.com/mariotaku/ihslib, LGPL 3). The PC runs the game: no JIT and no game files on this device.
+// Built as Crystall.app/Frameworks/libcrystallstream.dylib by scripts/steam_stream.sh and loaded by CrystallGames.m.
+#import <AVFoundation/AVFoundation.h>
+#import <GameController/GameController.h>
+#import <UIKit/UIKit.h>
+#import <arpa/inet.h>
+#import <ifaddrs.h>
+#import <net/if.h>
+#import "pad.h"
+
+// The game the PC starts with the stream: its Steam number (scripts/steam_stream.sh adds it to the library's request)
+uint64_t CrystallStreamGame;
+
+static NSString *(^translate)(NSString *key);
+static NSString *T(NSString *key) {
+    key = [@"crystall.stream." stringByAppendingString:key];
+    return translate ? translate(key) : key;
+}
+
+static void OnMain(dispatch_block_t block) { dispatch_async(dispatch_get_main_queue(), block); }
+static void InBackground(dispatch_block_t block) { dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), block); }
+
+#pragma mark - What Crystall remembers: its own identity and the PCs it is paired with
+
+@interface CSStore : NSObject
+@property(nonatomic) NSMutableDictionary *values;
+@end
+
+@implementation CSStore
+
++ (NSURL *)file {
+    NSURL *folder = [NSFileManager.defaultManager URLForDirectory:NSApplicationSupportDirectory inDomain:NSUserDomainMask
+                                                appropriateForURL:nil create:YES error:nil];
+    return [folder URLByAppendingPathComponent:@"steam-stream.plist"];
+}
+
+- (instancetype)init {
+    self = [super init];
+    NSData *data = [NSData dataWithContentsOfURL:CSStore.file];
+    id saved = data ? [NSPropertyListSerialization propertyListWithData:data options:NSPropertyListMutableContainers format:nil error:nil] : nil;
+    self.values = [saved isKindOfClass:NSMutableDictionary.class] ? saved : [NSMutableDictionary new];
+    if ([self.values[@"key"] length] != 32 || ![self.values[@"device"] isKindOfClass:NSString.class]) {
+        uint8_t key[32];
+        uint64_t device;
+        arc4random_buf(key, sizeof(key));
+        arc4random_buf(&device, sizeof(device));
+        self.values = [@{@"key": [NSData dataWithBytes:key length:32],
+                         @"device": [NSString stringWithFormat:@"%llu", device >> 1 | 1],
+                         @"pcs": [NSMutableDictionary new]} mutableCopy];
+        [self save];
+    }
+    return self;
+}
+
+- (void)save {
+    NSData *data = [NSPropertyListSerialization dataWithPropertyList:self.values format:NSPropertyListBinaryFormat_v1_0 options:0 error:nil];
+    NSURL *file = CSStore.file;
+    // The key lets this device stream from the PC: not into backups
+    [data writeToURL:file options:NSDataWritingAtomic | NSDataWritingFileProtectionCompleteUntilFirstUserAuthentication error:nil];
+    [file setResourceValue:@YES forKey:NSURLIsExcludedFromBackupKey error:nil];
+}
+
+- (NSMutableDictionary *)pcs {
+    if (![self.values[@"pcs"] isKindOfClass:NSMutableDictionary.class]) self.values[@"pcs"] = [NSMutableDictionary new];
+    return self.values[@"pcs"];
+}
+
+@end
+
+#pragma mark - Picture
+
+@interface CSVideoView : UIView {
+    NSData *sps, *pps;
+    CMVideoFormatDescriptionRef format;
+}
+@property(nonatomic) AVSampleBufferDisplayLayer *display;
+@end
+
+@implementation CSVideoView
+
++ (Class)layerClass { return AVSampleBufferDisplayLayer.class; }
+
+- (instancetype)initWithFrame:(CGRect)frame {
+    self = [super initWithFrame:frame];
+    self.display = (AVSampleBufferDisplayLayer *)self.layer;
+    self.display.videoGravity = AVLayerVideoGravityResizeAspect;
+    self.backgroundColor = UIColor.blackColor;
+    self.userInteractionEnabled = NO;
+    return self;
+}
+
+- (void)dealloc {
+    if (format) CFRelease(format);
+}
+
+// One picture in H.264 with start codes (00 00 01), as the PC sends it. Network thread.
+- (IHS_StreamVideoSubmitResult)submit:(const uint8_t *)data length:(size_t)length {
+    NSMutableData *units = [NSMutableData dataWithCapacity:length + 64];
+    BOOL changed = NO;
+    size_t at = 0;
+    while (at + 3 <= length && !(data[at] == 0 && data[at + 1] == 0 && data[at + 2] == 1)) at++;
+    while (at + 3 < length) {
+        size_t start = at + 3, end = start;
+        while (end + 3 <= length && !(data[end] == 0 && data[end + 1] == 0 && data[end + 2] == 1)) end++;
+        if (end + 3 > length) end = at = length;
+        else at = end;
+        while (end > start && data[end - 1] == 0) end--;
+        if (end == start) continue;
+        int type = data[start] & 0x1f;
+        if (type == 7 || type == 8) {
+            NSData *set = [NSData dataWithBytes:data + start length:end - start];
+            if (![set isEqual:type == 7 ? sps : pps]) {
+                if (type == 7) sps = set;
+                else pps = set;
+                changed = YES;
+            }
+        } else if (type != 9) {
+            uint32_t size = htonl((uint32_t)(end - start));
+            [units appendBytes:&size length:4];
+            [units appendBytes:data + start length:end - start];
+        }
+    }
+    if (changed && sps && pps) {
+        const uint8_t *sets[] = {sps.bytes, pps.bytes};
+        const size_t sizes[] = {sps.length, pps.length};
+        CMVideoFormatDescriptionRef made = NULL;
+        if (CMVideoFormatDescriptionCreateFromH264ParameterSets(NULL, 2, sets, sizes, 4, &made) == noErr) {
+            if (format) CFRelease(format);
+            format = made;
+        }
+    }
+    if (!format) return IHS_StreamVideoSubmitReportLost;
+    if (!units.length) return IHS_StreamVideoSubmitOK;
+    if (self.display.status == AVQueuedSampleBufferRenderingStatusFailed) {
+        [self.display flush];
+        return IHS_StreamVideoSubmitReportLost; // asks for a whole picture
+    }
+
+    CMBlockBufferRef block = NULL;
+    CMSampleBufferRef sample = NULL;
+    size_t size = units.length;
+    if (CMBlockBufferCreateWithMemoryBlock(NULL, NULL, size, NULL, NULL, 0, size, kCMBlockBufferAssureMemoryNowFlag, &block) != noErr) {
+        return IHS_StreamVideoSubmitReportLost;
+    }
+    CMBlockBufferReplaceDataBytes(units.bytes, block, 0, size);
+    if (CMSampleBufferCreateReady(NULL, block, format, 1, 0, NULL, 1, &size, &sample) == noErr) {
+        CFArrayRef attachments = CMSampleBufferGetSampleAttachmentsArray(sample, true);
+        CFDictionarySetValue((CFMutableDictionaryRef)CFArrayGetValueAtIndex(attachments, 0),
+                             kCMSampleAttachmentKey_DisplayImmediately, kCFBooleanTrue);
+        [self.display enqueueSampleBuffer:sample];
+        CFRelease(sample);
+    }
+    CFRelease(block);
+    return IHS_StreamVideoSubmitOK;
+}
+
+@end
+
+#pragma mark - Sound
+
+@interface CSSound : NSObject {
+    AVAudioEngine *engine;
+    AVAudioPlayerNode *player;
+    AVAudioFormat *output;
+    AVAudioConverter *converter;
+    uint32_t channels, packetFrames;
+    id observer;
+}
+@property(atomic) NSInteger waiting; // frames
+@end
+
+@implementation CSSound
+
+- (void)start:(const IHS_StreamAudioConfig *)config {
+    @synchronized(self) {
+        [self stop];
+        channels = MAX(1, MIN(2, config->channels));
+        packetFrames = 0;
+        self.waiting = 0;
+        output = [[AVAudioFormat alloc] initStandardFormatWithSampleRate:48000 channels:channels];
+        engine = [AVAudioEngine new];
+        player = [AVAudioPlayerNode new];
+        [engine attachNode:player];
+        [engine connect:player to:engine.mainMixerNode format:output];
+        [self play];
+        // Headphones in or out: the engine stops by itself
+        __weak CSSound *weakSelf = self;
+        observer = [NSNotificationCenter.defaultCenter addObserverForName:AVAudioEngineConfigurationChangeNotification object:engine
+                                                                    queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) {
+            [weakSelf play];
+        }];
+    }
+}
+
+- (void)play {
+    @synchronized(self) {
+        NSError *error;
+        if (!engine) return;
+        if (!engine.running && ![engine startAndReturnError:&error]) {
+            NSLog(@"[Stream] No sound: %@", error);
+            return;
+        }
+        [player play];
+    }
+}
+
+- (void)stop {
+    @synchronized(self) {
+        if (observer) [NSNotificationCenter.defaultCenter removeObserver:observer];
+        observer = nil;
+        [player stop];
+        [engine stop];
+        engine = nil;
+        player = nil;
+        converter = nil;
+    }
+}
+
+- (void)schedule:(AVAudioPCMBuffer *)buffer {
+    NSInteger frames = buffer.frameLength;
+    @synchronized(self) { self.waiting += frames; }
+    __weak CSSound *weakSelf = self;
+    [player scheduleBuffer:buffer completionHandler:^{
+        CSSound *sound = weakSelf;
+        if (!sound) return;
+        // Not on the player's own thread: stop waits for it with the lock held
+        InBackground(^{ @synchronized(sound) { sound.waiting = MAX(0, sound.waiting - frames); } });
+    }];
+}
+
+// One Opus packet
+- (void)submit:(const uint8_t *)data length:(size_t)length {
+    @synchronized(self) {
+        if (!engine.running || length < 1) return;
+        int kind = data[0] >> 3, count = data[0] & 3;
+        static const uint32_t silk[] = {480, 960, 1920, 2880}, celt[] = {120, 240, 480, 960};
+        uint32_t frames = kind < 12 ? silk[kind & 3] : kind < 16 ? (kind & 1 ? 960 : 480) : celt[kind & 3];
+        frames *= count == 0 ? 1 : count < 3 ? 2 : length > 1 ? data[1] & 0x3f : 1;
+        if (!frames || frames > 5760) return;
+        if (!converter || frames != packetFrames) {
+            packetFrames = frames;
+            AudioStreamBasicDescription opus = {.mSampleRate = 48000, .mFormatID = kAudioFormatOpus,
+                                                .mFramesPerPacket = frames, .mChannelsPerFrame = channels};
+            AVAudioFormat *input = [[AVAudioFormat alloc] initWithStreamDescription:&opus];
+            converter = input ? [[AVAudioConverter alloc] initFromFormat:input toFormat:output] : nil;
+        }
+        if (!converter) return;
+        AVAudioCompressedBuffer *packet = [[AVAudioCompressedBuffer alloc] initWithFormat:converter.inputFormat packetCapacity:1 maximumPacketSize:length];
+        memcpy(packet.data, data, length);
+        packet.byteLength = (AVAudioFrameCount)length;
+        packet.packetCount = 1;
+        packet.packetDescriptions[0] = (AudioStreamPacketDescription){.mStartOffset = 0, .mVariableFramesInPacket = 0, .mDataByteSize = (UInt32)length};
+        AVAudioPCMBuffer *pcm = [[AVAudioPCMBuffer alloc] initWithPCMFormat:output frameCapacity:frames];
+        __block BOOL given = NO;
+        AVAudioConverterOutputStatus status = [converter convertToBuffer:pcm error:nil
+            withInputFromBlock:^AVAudioBuffer *(AVAudioPacketCount wanted, AVAudioConverterInputStatus *inputStatus) {
+                *inputStatus = given ? AVAudioConverterInputStatus_NoDataNow : AVAudioConverterInputStatus_HaveData;
+                if (given) return nil;
+                given = YES;
+                return packet;
+            }];
+        if (status == AVAudioConverterOutputStatus_Error || !pcm.frameLength) return;
+        if (self.waiting > 48000 * 12 / 100) return; // too far behind the picture: left out
+        if (self.waiting == 0) {
+            // A little silence first, so that the next packets arrive in time
+            AVAudioPCMBuffer *silence = [[AVAudioPCMBuffer alloc] initWithPCMFormat:output frameCapacity:1440];
+            silence.frameLength = 1440;
+            for (uint32_t c = 0; c < channels; c++) memset(silence.floatChannelData[c], 0, 1440 * sizeof(float));
+            [self schedule:silence];
+        }
+        [self schedule:pcm];
+    }
+}
+
+@end
+
+#pragma mark - Touch controls
+
+enum { CSLeftTrigger = 100, CSRightTrigger, CSLeftStick, CSRightStick };
+
+@interface CSButton : UIView
+@property(nonatomic) NSInteger what;
+@property(nonatomic) BOOL pressed;
+@end
+
+@implementation CSButton
+
+- (instancetype)initWithWhat:(NSInteger)what text:(NSString *)text color:(UIColor *)color {
+    self = [super initWithFrame:CGRectZero];
+    self.what = what;
+    self.userInteractionEnabled = NO;
+    self.backgroundColor = [UIColor colorWithWhite:0 alpha:0.35];
+    self.layer.borderWidth = 1.5;
+    self.layer.borderColor = [UIColor colorWithWhite:1 alpha:0.45].CGColor;
+    UILabel *label = [UILabel new];
+    label.text = text;
+    label.textColor = color;
+    label.textAlignment = NSTextAlignmentCenter;
+    label.adjustsFontSizeToFitWidth = YES;
+    label.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    [self addSubview:label];
+    return self;
+}
+
+- (void)place:(CGPoint)center radius:(CGFloat)radius {
+    self.bounds = CGRectMake(0, 0, radius * 2, radius * 2);
+    self.center = center;
+    self.layer.cornerRadius = radius;
+    UILabel *label = self.subviews.firstObject;
+    label.frame = CGRectInset(self.bounds, radius * 0.3, radius * 0.3);
+    label.font = [UIFont systemFontOfSize:radius * 0.8 weight:UIFontWeightBold];
+}
+
+- (void)setPressed:(BOOL)pressed {
+    _pressed = pressed;
+    self.backgroundColor = pressed ? [UIColor colorWithWhite:1 alpha:0.45] : [UIColor colorWithWhite:0 alpha:0.35];
+}
+
+@end
+
+@interface CSPadView : UIView {
+    NSArray<CSButton *> *buttons;
+    CSButton *leftBase, *rightBase, *leftKnob, *rightKnob;
+    CGPoint leftRest, rightRest;
+    CGFloat unit;
+    NSMapTable<UITouch *, NSNumber *> *touches;
+}
+@property(nonatomic) PadState state;
+@end
+
+@implementation CSPadView
+
+- (instancetype)initWithFrame:(CGRect)frame {
+    self = [super initWithFrame:frame];
+    self.multipleTouchEnabled = YES;
+    touches = [NSMapTable weakToStrongObjectsMapTable];
+    UIColor *white = [UIColor colorWithWhite:1 alpha:0.85];
+    CSButton *(^make)(NSInteger, NSString *, UIColor *) = ^(NSInteger what, NSString *text, UIColor *color) {
+        CSButton *button = [[CSButton alloc] initWithWhat:what text:text color:color];
+        [self addSubview:button];
+        return button;
+    };
+    leftBase = make(CSLeftStick, @"", white);
+    rightBase = make(CSRightStick, @"", white);
+    leftKnob = make(CSLeftStick, @"", white);
+    rightKnob = make(CSRightStick, @"", white);
+    leftKnob.backgroundColor = rightKnob.backgroundColor = [UIColor colorWithWhite:1 alpha:0.35];
+    buttons = @[
+        make(PAD_A, @"A", UIColor.systemGreenColor), make(PAD_B, @"B", UIColor.systemRedColor),
+        make(PAD_X, @"X", UIColor.systemBlueColor), make(PAD_Y, @"Y", UIColor.systemYellowColor),
+        make(PAD_UP, @"▲", white), make(PAD_DOWN, @"▼", white), make(PAD_LEFT, @"◀", white), make(PAD_RIGHT, @"▶", white),
+        make(CSLeftTrigger, @"LT", white), make(PAD_LB, @"LB", white), make(PAD_LS, @"L3", white),
+        make(CSRightTrigger, @"RT", white), make(PAD_RB, @"RB", white), make(PAD_RS, @"R3", white),
+        make(PAD_BACK, @"⧉", white), make(PAD_START, @"☰", white),
+    ];
+    return self;
+}
+
+- (void)layoutSubviews {
+    [super layoutSubviews];
+    CGRect area = UIEdgeInsetsInsetRect(self.bounds, self.safeAreaInsets);
+    CGFloat r = unit = MAX(20, MIN(34, MIN(area.size.width, area.size.height) * 0.055));
+    CGFloat left = CGRectGetMinX(area) + r * 0.6, right = CGRectGetMaxX(area) - r * 0.6;
+    CGFloat top = CGRectGetMinY(area) + r * 0.6, bottom = CGRectGetMaxY(area) - r * 0.6, middle = CGRectGetMidX(area);
+    leftRest = CGPointMake(left + r * 3.4, bottom - r * 3.6);
+    rightRest = CGPointMake(right - r * 10.2, bottom - r * 2.4);
+    CGPoint face = CGPointMake(right - r * 3.4, bottom - r * 3.6), cross = CGPointMake(left + r * 10.2, bottom - r * 2.4);
+    CGFloat f = r * 2.1, d = r * 1.5;
+    CGPoint places[] = {
+        {face.x, face.y + f}, {face.x + f, face.y}, {face.x - f, face.y}, {face.x, face.y - f},
+        {cross.x, cross.y - d}, {cross.x, cross.y + d}, {cross.x - d, cross.y}, {cross.x + d, cross.y},
+        {left + r, top + r}, {left + r * 3.6, top + r}, {left + r * 6.2, top + r},
+        {right - r, top + r}, {right - r * 3.6, top + r}, {right - r * 6.2, top + r},
+        {middle - r * 1.4, bottom - r * 0.8}, {middle + r * 1.4, bottom - r * 0.8},
+    };
+    [buttons enumerateObjectsUsingBlock:^(CSButton *button, NSUInteger i, BOOL *stop) {
+        [button place:places[i] radius:i >= 4 && i < 8 ? r * 0.85 : i >= 14 ? r * 0.8 : r * 1.1];
+    }];
+    [leftBase place:leftRest radius:r * 2.3];
+    [rightBase place:rightRest radius:r * 2.3];
+    [leftKnob place:leftRest radius:r];
+    [rightKnob place:rightRest radius:r];
+}
+
+- (CSButton *)buttonAt:(CGPoint)point {
+    CSButton *best = nil;
+    CGFloat nearest = CGFLOAT_MAX;
+    for (CSButton *button in buttons) {
+        CGFloat distance = hypot(point.x - button.center.x, point.y - button.center.y);
+        if (distance < button.bounds.size.width / 2 + unit * 0.35 && distance < nearest) {
+            nearest = distance;
+            best = button;
+        }
+    }
+    return best;
+}
+
+- (void)press:(NSInteger)what down:(BOOL)down {
+    PadState state = self.state;
+    if (what == CSLeftTrigger) state.lt = down;
+    else if (what == CSRightTrigger) state.rt = down;
+    else if (down) state.buttons |= 1u << what;
+    else state.buttons &= ~(1u << what);
+    self.state = state;
+    for (CSButton *button in buttons) {
+        if (button.what == what) button.pressed = down;
+    }
+}
+
+- (void)stick:(NSInteger)what to:(CGPoint)point {
+    BOOL isLeft = what == CSLeftStick;
+    CSButton *base = isLeft ? leftBase : rightBase, *knob = isLeft ? leftKnob : rightKnob;
+    CGFloat reach = unit * 2, x = (point.x - base.center.x) / reach, y = (point.y - base.center.y) / reach, length = hypot(x, y);
+    if (length > 1) {
+        x /= length;
+        y /= length;
+    }
+    knob.center = CGPointMake(base.center.x + x * reach, base.center.y + y * reach);
+    PadState state = self.state;
+    if (isLeft) {
+        state.lx = x;
+        state.ly = -y;
+    } else {
+        state.rx = x;
+        state.ry = -y;
+    }
+    self.state = state;
+}
+
+- (void)touchesBegan:(NSSet<UITouch *> *)began withEvent:(UIEvent *)event {
+    for (UITouch *touch in began) {
+        CGPoint point = [touch locationInView:self];
+        CSButton *button = [self buttonAt:point];
+        if (button) {
+            [touches setObject:@(button.what) forKey:touch];
+            [self press:button.what down:YES];
+            continue;
+        }
+        // The sticks come to the finger: the left one anywhere on the left, the right one anywhere on the right
+        NSInteger stick = point.x < CGRectGetMidX(self.bounds) ? CSLeftStick : CSRightStick;
+        BOOL used = NO;
+        for (UITouch *other in touches.keyEnumerator) used |= [touches objectForKey:other].integerValue == stick;
+        if (used) continue;
+        [touches setObject:@(stick) forKey:touch];
+        (stick == CSLeftStick ? leftBase : rightBase).center = point;
+        [self stick:stick to:point];
+    }
+}
+
+- (void)touchesMoved:(NSSet<UITouch *> *)moved withEvent:(UIEvent *)event {
+    for (UITouch *touch in moved) {
+        NSInteger what = [touches objectForKey:touch].integerValue;
+        if ([touches objectForKey:touch] && what >= CSLeftStick) [self stick:what to:[touch locationInView:self]];
+    }
+}
+
+- (void)touchesEnded:(NSSet<UITouch *> *)ended withEvent:(UIEvent *)event {
+    for (UITouch *touch in ended) {
+        NSNumber *what = [touches objectForKey:touch];
+        if (!what) continue;
+        [touches removeObjectForKey:touch];
+        if (what.integerValue < CSLeftStick) {
+            [self press:what.integerValue down:NO];
+        } else {
+            BOOL isLeft = what.integerValue == CSLeftStick;
+            (isLeft ? leftBase : rightBase).center = isLeft ? leftRest : rightRest;
+            [self stick:what.integerValue to:isLeft ? leftRest : rightRest];
+        }
+    }
+}
+
+- (void)touchesCancelled:(NSSet<UITouch *> *)cancelled withEvent:(UIEvent *)event {
+    [self touchesEnded:cancelled withEvent:event];
+}
+
+- (void)setHidden:(BOOL)hidden {
+    if (hidden && !self.hidden) {
+        for (UITouch *touch in touches.keyEnumerator.allObjects) [self touchesEnded:[NSSet setWithObject:touch] withEvent:nil];
+        self.state = (PadState){0};
+    }
+    [super setHidden:hidden];
+}
+
+@end
+
+#pragma mark - The screen
+
+typedef NS_ENUM(NSInteger, CSTouch) { CSTouchAutomatic, CSTouchPad, CSTouchMouse, CSTouchOff };
+
+@interface CrystallStreamController : UIViewController {
+    IHS_Client *client;
+    IHS_Session *session;
+    IHS_HIDProvider *provider;
+    IHS_HostInfo host;          // the chosen PC
+    NSMutableArray<NSValue *> *hosts;
+    NSMutableSet<NSString *> *known;
+    uint64_t steamID;
+    BOOL connected, leaving, busy, ending;
+    NSTimer *searchTimer, *padTimer, *connectTimer;
+    CADisplayLink *link;
+    CGSize pictureSize;
+    NSString *oldCategory;
+    AVAudioSessionCategoryOptions oldOptions;
+}
+@property(nonatomic) NSString *game;
+@property(nonatomic) CSStore *store;
+@property(nonatomic) CSVideoView *video;
+@property(nonatomic) CSSound *sound;
+@property(nonatomic) CSPadView *pad;
+@property(nonatomic) UIButton *menuButton;
+@property(nonatomic) UIView *card;
+@property(nonatomic) UILabel *heading, *message, *pin;
+@property(nonatomic) UIActivityIndicatorView *spinner;
+@property(nonatomic) UIStackView *list;
+@property(nonatomic) UIButton *addressButton, *againButton;
+@property(nonatomic) CSTouch touch;
+- (void)found:(IHS_HostInfo)info;
+- (void)paired:(IHS_HostInfo)info steam:(uint64_t)steam;
+- (void)notPaired:(IHS_AuthorizationResult)result;
+- (void)ready:(IHS_SessionInfo)info;
+- (void)notReady:(IHS_StreamingResult)result;
+- (void)sessionConnected;
+- (void)sessionFinished;
+- (void)picture:(CGSize)size;
+@end
+
+#define SELF ((__bridge CrystallStreamController *)context)
+
+static void Log(IHS_LogLevel level, const char *tag, const char *message) {
+    if (level <= IHS_LogLevelInfo) NSLog(@"[Stream] %s: %s", tag, message);
+}
+
+static void Discovered(IHS_Client *client, const IHS_HostInfo *host, void *context) {
+    CrystallStreamController *me = SELF;
+    IHS_HostInfo info = *host;
+    OnMain(^{ [me found:info]; });
+}
+static void AuthProgress(IHS_Client *client, const IHS_HostInfo *host, void *context) {}
+static void AuthSuccess(IHS_Client *client, const IHS_HostInfo *host, uint64_t steam, void *context) {
+    CrystallStreamController *me = SELF;
+    IHS_HostInfo info = *host;
+    OnMain(^{ [me paired:info steam:steam]; });
+}
+static void AuthFailed(IHS_Client *client, const IHS_HostInfo *host, IHS_AuthorizationResult result, void *context) {
+    CrystallStreamController *me = SELF;
+    OnMain(^{ [me notPaired:result]; });
+}
+static void RequestProgress(IHS_Client *client, const IHS_HostInfo *host, void *context) {}
+static void RequestSuccess(IHS_Client *client, const IHS_HostInfo *host, const IHS_SocketAddress *address,
+                           const uint8_t *key, size_t length, void *context) {
+    CrystallStreamController *me = SELF;
+    IHS_SessionInfo info = {.address = *address};
+    info.sessionKeyLen = MIN(length, sizeof(info.sessionKey));
+    memcpy(info.sessionKey, key, info.sessionKeyLen);
+    OnMain(^{ [me ready:info]; });
+}
+static void RequestFailed(IHS_Client *client, const IHS_HostInfo *host, IHS_StreamingResult result, void *context) {
+    CrystallStreamController *me = SELF;
+    OnMain(^{ [me notReady:result]; });
+}
+static const IHS_ClientDiscoveryCallbacks discoveryCallbacks = {.discovered = Discovered};
+static const IHS_ClientAuthorizationCallbacks authorizationCallbacks = {.progress = AuthProgress, .success = AuthSuccess, .failed = AuthFailed};
+static const IHS_ClientStreamingCallbacks requestCallbacks = {.progress = RequestProgress, .success = RequestSuccess, .failed = RequestFailed};
+
+static void Configuring(IHS_Session *session, IHS_SessionConfig *config, void *context) {
+    config->enableAudio = true;
+    config->enableHevc = false;
+}
+static void Connected(IHS_Session *session, void *context) {
+    CrystallStreamController *me = SELF;
+    OnMain(^{ [me sessionConnected]; });
+}
+static void Finalized(IHS_Session *session, void *context) {
+    CrystallStreamController *me = SELF;
+    OnMain(^{ [me sessionFinished]; });
+}
+static const IHS_StreamSessionCallbacks sessionCallbacks = {.configuring = Configuring, .connected = Connected, .finalized = Finalized};
+
+static int VideoStart(IHS_Session *session, const IHS_StreamVideoConfig *config, void *context) {
+    CrystallStreamController *me = SELF;
+    CGSize size = CGSizeMake(config->width, config->height);
+    OnMain(^{ [me picture:size]; });
+    return config->codec == IHS_StreamVideoCodecH264 ? 0 : -1;
+}
+static IHS_StreamVideoSubmitResult VideoSubmit(IHS_Session *session, IHS_Buffer *data, IHS_StreamVideoFrameFlag flags, void *context) {
+    @autoreleasepool { return [SELF.video submit:IHS_BufferPointer(data) length:data->size]; }
+}
+static void VideoStop(IHS_Session *session, void *context) {}
+static int VideoSize(IHS_Session *session, int width, int height, void *context) {
+    CrystallStreamController *me = SELF;
+    OnMain(^{ [me picture:CGSizeMake(width, height)]; });
+    return 0;
+}
+static const IHS_StreamVideoCallbacks videoCallbacks = {.start = VideoStart, .submit = VideoSubmit, .stop = VideoStop, .setCaptureSize = VideoSize};
+
+static int AudioStart(IHS_Session *session, const IHS_StreamAudioConfig *config, void *context) {
+    @autoreleasepool { [SELF.sound start:config]; }
+    return 0;
+}
+static int AudioSubmit(IHS_Session *session, IHS_Buffer *data, void *context) {
+    @autoreleasepool { [SELF.sound submit:IHS_BufferPointer(data) length:data->size]; }
+    return 0;
+}
+static void AudioStop(IHS_Session *session, void *context) {
+    @autoreleasepool { [SELF.sound stop]; }
+}
+static const IHS_StreamAudioCallbacks audioCallbacks = {.start = AudioStart, .submit = AudioSubmit, .stop = AudioStop};
+
+// The PC sends pictures of its mouse pointer: not needed, a finger is where it is
+static bool Cursor(IHS_Session *session, uint64_t cursor, void *context) { return true; }
+static const IHS_StreamInputCallbacks inputCallbacks = {.setCursor = Cursor, .deleteCursor = Cursor};
+
+@implementation CrystallStreamController
+
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations { return UIInterfaceOrientationMaskAllButUpsideDown; }
+- (BOOL)prefersStatusBarHidden { return YES; }
+- (BOOL)prefersHomeIndicatorAutoHidden { return connected; }
+- (UIRectEdge)preferredScreenEdgesDeferringSystemGestures { return connected ? UIRectEdgeAll : UIRectEdgeNone; }
+
+- (UILabel *)label:(UIFontTextStyle)style weight:(UIFontWeight)weight color:(UIColor *)color {
+    UILabel *label = [UILabel new];
+    label.font = [UIFont systemFontOfSize:[UIFontDescriptor preferredFontDescriptorWithTextStyle:style].pointSize weight:weight];
+    label.adjustsFontForContentSizeCategory = YES;
+    label.textColor = color;
+    label.textAlignment = NSTextAlignmentCenter;
+    label.numberOfLines = 0;
+    return label;
+}
+
+- (UIButton *)button:(NSString *)title image:(NSString *)image filled:(BOOL)filled action:(void (^)(void))action {
+    UIButtonConfiguration *configuration = filled ? [UIButtonConfiguration filledButtonConfiguration] : [UIButtonConfiguration grayButtonConfiguration];
+    configuration.title = title;
+    configuration.image = [UIImage systemImageNamed:image];
+    configuration.imagePadding = 8;
+    configuration.buttonSize = UIButtonConfigurationSizeLarge;
+    configuration.cornerStyle = UIButtonConfigurationCornerStyleLarge;
+    return [UIButton buttonWithConfiguration:configuration primaryAction:[UIAction actionWithHandler:^(UIAction *a) { action(); }]];
+}
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
+    self.view.backgroundColor = UIColor.blackColor;
+    self.view.multipleTouchEnabled = NO;
+    self.store = [CSStore new];
+    self.sound = [CSSound new];
+    hosts = [NSMutableArray new];
+    known = [NSMutableSet new];
+    AVAudioSession *audio = AVAudioSession.sharedInstance;
+    oldCategory = audio.category;
+    oldOptions = audio.categoryOptions;
+
+    self.video = [[CSVideoView alloc] initWithFrame:self.view.bounds];
+    self.pad = [[CSPadView alloc] initWithFrame:self.view.bounds];
+    for (UIView *view in @[self.video, self.pad]) {
+        view.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        view.hidden = YES;
+        [self.view addSubview:view];
+    }
+
+    __weak CrystallStreamController *weakSelf = self;
+    self.heading = [self label:UIFontTextStyleTitle2 weight:UIFontWeightBold color:UIColor.labelColor];
+    self.message = [self label:UIFontTextStyleBody weight:UIFontWeightRegular color:UIColor.secondaryLabelColor];
+    self.pin = [self label:UIFontTextStyleBody weight:UIFontWeightBold color:UIColor.labelColor];
+    self.pin.font = [UIFont monospacedDigitSystemFontOfSize:60 weight:UIFontWeightBold];
+    self.spinner = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleMedium];
+    self.list = [UIStackView new];
+    self.list.axis = UILayoutConstraintAxisVertical;
+    self.list.spacing = 10;
+    self.addressButton = [self button:T(@"address") image:@"network" filled:NO action:^{ [weakSelf askAddress]; }];
+    self.againButton = [self button:T(@"again") image:@"arrow.clockwise" filled:YES action:^{ [weakSelf search]; }];
+    UIButton *back = [self button:T(@"back") image:@"chevron.left" filled:NO action:^{ [weakSelf leave]; }];
+    UIImageView *icon = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"play.tv" withConfiguration:
+        [UIImageSymbolConfiguration configurationWithPointSize:44 weight:UIImageSymbolWeightRegular]]];
+    icon.contentMode = UIViewContentModeCenter;
+    UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[
+        icon, self.heading, self.message, self.pin, self.spinner, self.list, self.againButton, self.addressButton, back]];
+    stack.axis = UILayoutConstraintAxisVertical;
+    stack.spacing = 14;
+    stack.translatesAutoresizingMaskIntoConstraints = NO;
+    UIScrollView *scroll = [UIScrollView new];
+    scroll.translatesAutoresizingMaskIntoConstraints = NO;
+    [scroll addSubview:stack];
+    [self.view addSubview:scroll];
+    self.card = scroll;
+    UILayoutGuide *safe = self.view.safeAreaLayoutGuide;
+    NSLayoutConstraint *middle = [stack.centerYAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.centerYAnchor];
+    middle.priority = UILayoutPriorityDefaultLow;
+    NSLayoutConstraint *width = [stack.widthAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.widthAnchor constant:-48];
+    width.priority = UILayoutPriorityDefaultHigh;
+    [NSLayoutConstraint activateConstraints:@[
+        [scroll.topAnchor constraintEqualToAnchor:safe.topAnchor], [scroll.bottomAnchor constraintEqualToAnchor:safe.bottomAnchor],
+        [scroll.leadingAnchor constraintEqualToAnchor:safe.leadingAnchor], [scroll.trailingAnchor constraintEqualToAnchor:safe.trailingAnchor],
+        [stack.topAnchor constraintGreaterThanOrEqualToAnchor:scroll.contentLayoutGuide.topAnchor constant:20],
+        [stack.bottomAnchor constraintLessThanOrEqualToAnchor:scroll.contentLayoutGuide.bottomAnchor constant:-20],
+        [scroll.contentLayoutGuide.heightAnchor constraintGreaterThanOrEqualToAnchor:scroll.frameLayoutGuide.heightAnchor],
+        [scroll.contentLayoutGuide.widthAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.widthAnchor],
+        [stack.centerXAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.centerXAnchor],
+        [stack.widthAnchor constraintLessThanOrEqualToConstant:460], width, middle,
+    ]];
+
+    UIButtonConfiguration *menu = [UIButtonConfiguration grayButtonConfiguration];
+    menu.image = [UIImage systemImageNamed:@"ellipsis"];
+    menu.cornerStyle = UIButtonConfigurationCornerStyleCapsule;
+    self.menuButton = [UIButton buttonWithConfiguration:menu primaryAction:nil];
+    self.menuButton.accessibilityLabel = T(@"menu");
+    self.menuButton.showsMenuAsPrimaryAction = YES;
+    self.menuButton.alpha = 0.6;
+    self.menuButton.hidden = YES;
+    self.menuButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.view addSubview:self.menuButton];
+    [NSLayoutConstraint activateConstraints:@[
+        [self.menuButton.topAnchor constraintEqualToAnchor:safe.topAnchor constant:8],
+        [self.menuButton.centerXAnchor constraintEqualToAnchor:safe.centerXAnchor],
+        [self.menuButton.widthAnchor constraintEqualToConstant:52], [self.menuButton.heightAnchor constraintEqualToConstant:44],
+    ]];
+
+    [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(background) name:UIApplicationDidEnterBackgroundNotification object:nil];
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ IHS_Init(); });
+    [self search];
+}
+
+- (void)say:(NSString *)heading message:(NSString *)message busy:(BOOL)waiting {
+    self.heading.text = heading;
+    self.message.text = message;
+    self.message.hidden = !message.length;
+    self.pin.hidden = YES;
+    self.list.hidden = YES;
+    self.addressButton.hidden = YES;
+    self.againButton.hidden = waiting;
+    self.spinner.hidden = !waiting;
+    if (waiting) [self.spinner startAnimating];
+    else [self.spinner stopAnimating];
+    UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, self.heading);
+}
+
+#pragma mark Finding the PC
+
+- (void)search {
+    if (leaving || session) return;
+    busy = NO;
+    [hosts removeAllObjects];
+    [known removeAllObjects];
+    [self say:T(@"search") message:T(@"search.note") busy:YES];
+    self.list.hidden = NO;
+    self.addressButton.hidden = NO;
+    [self showHosts];
+    if (!client) {
+        NSString *name = [NSString stringWithFormat:@"Crystall (%@)", UIDevice.currentDevice.model];
+        IHS_ClientConfig config = {.deviceId = strtoull([self.store.values[@"device"] UTF8String], NULL, 10),
+                                   .secretKey = [self.store.values[@"key"] bytes], .deviceName = name.UTF8String};
+        client = IHS_ClientCreate(&config);
+        IHS_ClientSetLogFunction(client, Log);
+        IHS_ClientSetDiscoveryCallbacks(client, &discoveryCallbacks, (__bridge void *)self);
+        IHS_ClientSetAuthorizationCallbacks(client, &authorizationCallbacks, (__bridge void *)self);
+        IHS_ClientSetStreamingCallbacks(client, &requestCallbacks, (__bridge void *)self);
+    }
+    [searchTimer invalidate];
+    __weak CrystallStreamController *weakSelf = self;
+    searchTimer = [NSTimer scheduledTimerWithTimeInterval:4 repeats:YES block:^(NSTimer *timer) { [weakSelf askEverybody]; }];
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 4), dispatch_get_main_queue(), ^{ [weakSelf askEverybody]; });
+}
+
+static BOOL Address(NSString *text, IHS_SocketAddress *address) {
+    struct in_addr ip;
+    if (!text.length || inet_pton(AF_INET, text.UTF8String, &ip) != 1) return NO;
+    *address = (IHS_SocketAddress){.port = 27036};
+    address->ip.v4.family = IHS_IPAddressFamilyIPv4;
+    memcpy(address->ip.v4.data, &ip, 4);
+    return YES;
+}
+
+// A message to everybody in the network needs a permission of Apple's that sideloaded apps can't have.
+// So each address of the network is asked by itself, the PCs from before first.
+- (void)askEverybody {
+    IHS_Client *asking = client;
+    if (!asking || busy) return;
+    NSMutableArray<NSString *> *addresses = [NSMutableArray new];
+    for (NSDictionary *pc in self.store.pcs.allValues) if (pc[@"ip"]) [addresses addObject:pc[@"ip"]];
+    if (self.store.values[@"typed"]) [addresses addObject:self.store.values[@"typed"]];
+    struct ifaddrs *all = NULL;
+    if (getifaddrs(&all) == 0) {
+        for (struct ifaddrs *i = all; i; i = i->ifa_next) {
+            if (!i->ifa_addr || !i->ifa_netmask || i->ifa_addr->sa_family != AF_INET || !(i->ifa_flags & IFF_UP) ||
+                strncmp(i->ifa_name, "en", 2) != 0) continue; // Wi-Fi and cable
+            uint32_t own = ntohl(((struct sockaddr_in *)i->ifa_addr)->sin_addr.s_addr);
+            uint32_t mask = ntohl(((struct sockaddr_in *)i->ifa_netmask)->sin_addr.s_addr);
+            if (~mask > 1023) mask = 0xffffff00; // a very large network: only the part around this device
+            for (uint32_t n = 1; n < ~mask; n++) {
+                uint32_t ip = (own & mask) | n;
+                if (ip == own) continue;
+                [addresses addObject:[NSString stringWithFormat:@"%u.%u.%u.%u", ip >> 24, ip >> 16 & 255, ip >> 8 & 255, ip & 255]];
+            }
+        }
+        freeifaddrs(all);
+    }
+    // In small groups on the main thread, which is also the one that closes the client
+    [self ask:addresses from:0];
+}
+
+- (void)ask:(NSArray<NSString *> *)addresses from:(NSUInteger)first {
+    if (!client || busy || first >= addresses.count) return;
+    NSUInteger end = MIN(first + 32, addresses.count);
+    for (NSUInteger i = first; i < end; i++) {
+        IHS_SocketAddress address;
+        if (Address(addresses[i], &address)) AskHost(client, &address);
+    }
+    __weak CrystallStreamController *weakSelf = self;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 30 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ [weakSelf ask:addresses from:end]; });
+}
+
+- (void)found:(IHS_HostInfo)info {
+    if (busy || leaving || session || info.address.ip.family != IHS_IPAddressFamilyIPv4) return;
+    NSString *key = [NSString stringWithFormat:@"%llu", info.clientId];
+    if ([known containsObject:key]) return;
+    [known addObject:key];
+    [hosts addObject:[NSValue valueWithBytes:&info objCType:@encode(IHS_HostInfo)]];
+    // The PC of last time: straight on
+    if ([self.store.values[@"last"] isEqual:key] && self.store.pcs[key]) [self choose:info];
+    else [self showHosts];
+}
+
+- (void)showHosts {
+    for (UIView *view in self.list.arrangedSubviews) [view removeFromSuperview];
+    __weak CrystallStreamController *weakSelf = self;
+    for (NSValue *value in hosts) {
+        IHS_HostInfo info;
+        [value getValue:&info size:sizeof(info)];
+        [self.list addArrangedSubview:[self button:@(info.hostname) image:@"desktopcomputer" filled:YES action:^{ [weakSelf choose:info]; }]];
+    }
+    if (hosts.count) {
+        self.heading.text = T(@"choose");
+        self.message.text = T(@"choose.note");
+    }
+}
+
+- (void)askAddress {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:T(@"address") message:T(@"address.note") preferredStyle:UIAlertControllerStyleAlert];
+    [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
+        field.placeholder = @"192.168.0.10";
+        field.text = self.store.values[@"typed"];
+        field.keyboardType = UIKeyboardTypeNumbersAndPunctuation;
+        field.autocorrectionType = UITextAutocorrectionTypeNo;
+    }];
+    [alert addAction:[UIAlertAction actionWithTitle:T(@"cancel") style:UIAlertActionStyleCancel handler:nil]];
+    [alert addAction:[UIAlertAction actionWithTitle:T(@"connect") style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        NSString *text = [alert.textFields.firstObject.text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        IHS_SocketAddress address;
+        if (!Address(text, &address)) return;
+        self.store.values[@"typed"] = text;
+        [self.store save];
+        [self search];
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+#pragma mark Pairing and starting
+
+- (NSString *)hostKey { return [NSString stringWithFormat:@"%llu", host.clientId]; }
+
+- (void)choose:(IHS_HostInfo)info {
+    if (busy || leaving) return;
+    busy = YES;
+    [searchTimer invalidate];
+    host = info;
+    steamID = strtoull([self.store.pcs[self.hostKey][@"steam"] UTF8String] ?: "0", NULL, 10);
+    if (steamID) [self request:nil];
+    else [self pair];
+}
+
+- (void)pair {
+    NSString *code = [NSString stringWithFormat:@"%04u", arc4random_uniform(10000)];
+    [self say:T(@"pair") message:[NSString stringWithFormat:T(@"pair.note"), @(host.hostname)] busy:YES];
+    self.pin.text = code;
+    self.pin.hidden = NO;
+    if (!client || !IHS_ClientAuthorizationRequest(client, &host, code.UTF8String)) [self notPaired:IHS_AuthorizationFailed];
+}
+
+- (void)paired:(IHS_HostInfo)info steam:(uint64_t)steam {
+    if (leaving || session) return;
+    steamID = steam;
+    char ip[INET_ADDRSTRLEN] = "";
+    inet_ntop(AF_INET, info.address.ip.v4.data, ip, sizeof(ip));
+    self.store.pcs[self.hostKey] = [@{@"steam": [NSString stringWithFormat:@"%llu", steam], @"ip": @(ip)} mutableCopy];
+    [self.store save];
+    [self request:nil];
+}
+
+- (void)notPaired:(IHS_AuthorizationResult)result {
+    if (leaving || session) return;
+    NSString *why = result == IHS_AuthorizationDenied || result == IHS_AuthorizationCanceled ? T(@"error.denied")
+        : result == IHS_AuthorizationNotLoggedIn || result == IHS_AuthorizationOffline ? T(@"error.login")
+        : result == IHS_AuthorizationTimedOut ? T(@"error.timeout")
+        : [NSString stringWithFormat:T(@"error.other"), (int)result];
+    [self say:T(@"failed") message:why busy:NO];
+}
+
+- (void)request:(NSString *)code {
+    if (!client) return;
+    [self say:[NSString stringWithFormat:T(@"start"), @(host.hostname)] message:T(@"start.note") busy:YES];
+    CrystallStreamGame = strtoull(self.game.UTF8String, NULL, 10);
+    IHS_StreamingRequest request = {.streamingEnable = {true, true, true}, .maxResolution = {1920, 1080}, .audioChannelCount = 2,
+                                    .streamingInterface = IHS_StreamInterfaceDefault};
+    if (code) strlcpy(request.pin, code.UTF8String, sizeof(request.pin));
+    if (!IHS_ClientStreamingRequest(client, &host, &request)) {
+        // The request before is just ending
+        __weak CrystallStreamController *weakSelf = self;
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+            CrystallStreamController *me = weakSelf;
+            if (me && !me->leaving && !me->session && me->busy) [me request:code];
+        });
+    }
+}
+
+- (void)notReady:(IHS_StreamingResult)result {
+    if (leaving || session) return;
+    if (result == IHS_StreamingUnauthorized) { // the PC forgot this device
+        [self.store.pcs removeObjectForKey:self.hostKey];
+        [self.store save];
+        [self pair];
+        return;
+    }
+    if (result == IHS_StreamingPINRequired) {
+        UIAlertController *alert = [UIAlertController alertControllerWithTitle:T(@"code") message:T(@"code.note") preferredStyle:UIAlertControllerStyleAlert];
+        [alert addTextFieldWithConfigurationHandler:^(UITextField *field) {
+            field.keyboardType = UIKeyboardTypeNumberPad;
+            field.secureTextEntry = YES;
+        }];
+        [alert addAction:[UIAlertAction actionWithTitle:T(@"cancel") style:UIAlertActionStyleCancel handler:^(UIAlertAction *a) { [self search]; }]];
+        [alert addAction:[UIAlertAction actionWithTitle:T(@"connect") style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) {
+            [self request:alert.textFields.firstObject.text];
+        }]];
+        [self presentViewController:alert animated:YES completion:nil];
+        return;
+    }
+    NSString *why;
+    switch (result) {
+        case IHS_StreamingScreenLocked: why = T(@"error.locked"); break;
+        case IHS_StreamingBusy:
+        case IHS_StreamingInProgress: why = T(@"error.busy"); break;
+        case IHS_StreamingDisabled: why = T(@"error.disabled"); break;
+        case IHS_StreamingGameLaunchFailed: why = T(@"error.game"); break;
+        case IHS_StreamingTimeout: why = T(@"error.timeout"); break;
+        default: why = [NSString stringWithFormat:T(@"error.other"), (int)result];
+    }
+    // Next time ask which PC again
+    [self.store.values removeObjectForKey:@"last"];
+    [self.store save];
+    [self say:T(@"failed") message:why busy:NO];
+}
+
+#pragma mark Playing
+
+- (void)closeClient {
+    [searchTimer invalidate];
+    IHS_Client *closing = client;
+    client = NULL;
+    if (!closing) return;
+    InBackground(^{
+        IHS_ClientStop(closing);
+        IHS_ClientThreadedJoin(closing);
+        IHS_ClientDestroy(closing);
+        (void)self; // the client calls back into this screen until here
+    });
+}
+
+- (void)ready:(IHS_SessionInfo)info {
+    if (leaving || session) return;
+    self.store.values[@"last"] = self.hostKey;
+    [self.store save];
+    [self closeClient];
+    info.steamId = steamID;
+    AVAudioSession *audio = AVAudioSession.sharedInstance;
+    [audio setCategory:AVAudioSessionCategoryPlayback error:nil];
+    [audio setActive:YES error:nil];
+
+    IHS_ClientConfig config = {.deviceId = strtoull([self.store.values[@"device"] UTF8String], NULL, 10),
+                               .secretKey = [self.store.values[@"key"] bytes], .deviceName = "Crystall"};
+    void *context = (__bridge void *)self;
+    connected = ending = NO;
+    session = IHS_SessionCreate(&config, &info);
+    IHS_SessionSetLogFunction(session, Log);
+    IHS_SessionSetSessionCallbacks(session, &sessionCallbacks, context);
+    IHS_SessionSetVideoCallbacks(session, &videoCallbacks, context);
+    IHS_SessionSetAudioCallbacks(session, &audioCallbacks, context);
+    IHS_SessionSetInputCallbacks(session, &inputCallbacks, context);
+    provider = PadProviderCreate();
+    IHS_SessionHIDAddProvider(session, provider);
+    IHS_SessionConnect(session);
+    __weak CrystallStreamController *weakSelf = self;
+    connectTimer = [NSTimer scheduledTimerWithTimeInterval:20 repeats:NO block:^(NSTimer *timer) { [weakSelf endSession]; }];
+}
+
+- (void)picture:(CGSize)size {
+    if (size.width > 0 && size.height > 0) pictureSize = size;
+}
+
+- (void)sessionConnected {
+    if (!session || ending) return;
+    connected = YES;
+    [connectTimer invalidate];
+    self.card.hidden = YES;
+    self.video.hidden = NO;
+    self.menuButton.hidden = NO;
+    self.touch = CSTouchAutomatic;
+    UIApplication.sharedApplication.idleTimerDisabled = YES;
+    [self setNeedsUpdateOfHomeIndicatorAutoHidden];
+    [self setNeedsUpdateOfScreenEdgesDeferringSystemGestures];
+    link = [CADisplayLink displayLinkWithTarget:self selector:@selector(tick)];
+    [link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
+    // The gamepad is offered until the PC takes it, also after it let go of it when a game starts
+    IHS_SessionHIDNotifyDeviceChange(session);
+    __weak CrystallStreamController *weakSelf = self;
+    padTimer = [NSTimer scheduledTimerWithTimeInterval:2 repeats:YES block:^(NSTimer *timer) {
+        CrystallStreamController *me = weakSelf;
+        if (me && me->session && !me->ending && !PadOpened()) IHS_SessionHIDNotifyDeviceChange(me->session);
+    }];
+}
+
+static float Stronger(float a, float b) { return fabsf(a) >= fabsf(b) ? a : b; }
+
+- (void)tick {
+    PadState state = self.pad.state;
+    BOOL any = NO;
+    for (GCController *controller in GCController.controllers) {
+        GCExtendedGamepad *g = controller.extendedGamepad;
+        if (!g) continue;
+        any = YES;
+        state.lx = Stronger(state.lx, g.leftThumbstick.xAxis.value);
+        state.ly = Stronger(state.ly, g.leftThumbstick.yAxis.value);
+        state.rx = Stronger(state.rx, g.rightThumbstick.xAxis.value);
+        state.ry = Stronger(state.ry, g.rightThumbstick.yAxis.value);
+        state.lt = MAX(state.lt, g.leftTrigger.value);
+        state.rt = MAX(state.rt, g.rightTrigger.value);
+        const BOOL down[] = {
+            g.buttonA.pressed, g.buttonB.pressed, g.buttonX.pressed, g.buttonY.pressed, g.buttonOptions.pressed, g.buttonHome.pressed,
+            g.buttonMenu.pressed, g.leftThumbstickButton.pressed, g.rightThumbstickButton.pressed, g.leftShoulder.pressed,
+            g.rightShoulder.pressed, g.dpad.up.pressed, g.dpad.down.pressed, g.dpad.left.pressed, g.dpad.right.pressed};
+        for (size_t i = 0; i < sizeof(down) / sizeof(*down); i++) if (down[i]) state.buttons |= 1u << i;
+    }
+    PadSet(state);
+    BOOL hidden = self.touch == CSTouchMouse || self.touch == CSTouchOff || (self.touch == CSTouchAutomatic && any);
+    if (self.pad.hidden != hidden) self.pad.hidden = hidden;
+}
+
+- (void)setTouch:(CSTouch)touch {
+    _touch = touch;
+    __weak CrystallStreamController *weakSelf = self;
+    UIAction *(^choice)(NSString *, NSString *, CSTouch) = ^(NSString *title, NSString *image, CSTouch to) {
+        UIAction *action = [UIAction actionWithTitle:T(title) image:[UIImage systemImageNamed:image] identifier:nil
+                                             handler:^(UIAction *a) { weakSelf.touch = to; }];
+        action.state = to == touch ? UIMenuElementStateOn : UIMenuElementStateOff;
+        return action;
+    };
+    UIAction *stop = [UIAction actionWithTitle:T(@"stop") image:[UIImage systemImageNamed:@"xmark"] identifier:nil
+                                       handler:^(UIAction *a) { [weakSelf leave]; }];
+    stop.attributes = UIMenuElementAttributesDestructive;
+    self.menuButton.menu = [UIMenu menuWithChildren:@[
+        [UIMenu menuWithTitle:T(@"touch") image:nil identifier:nil options:UIMenuOptionsDisplayInline children:@[
+            choice(@"touch.auto", @"wand.and.stars", CSTouchAutomatic), choice(@"touch.pad", @"gamecontroller", CSTouchPad),
+            choice(@"touch.mouse", @"cursorarrow", CSTouchMouse), choice(@"touch.off", @"eye.slash", CSTouchOff)]],
+        stop]];
+}
+
+// A finger as the PC's mouse
+- (void)mouse:(UITouch *)touch {
+    CGSize size = pictureSize.width > 0 ? pictureSize : CGSizeMake(16, 9);
+    CGRect picture = AVMakeRectWithAspectRatioInsideRect(size, self.view.bounds);
+    CGPoint point = [touch locationInView:self.view];
+    IHS_SessionSendMousePosition(session, MAX(0, MIN(1, (point.x - picture.origin.x) / picture.size.width)),
+                                 MAX(0, MIN(1, (point.y - picture.origin.y) / picture.size.height)));
+}
+
+- (BOOL)mouseOn { return session && connected && !ending && self.touch == CSTouchMouse; }
+
+- (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
+    if (!self.mouseOn) return;
+    [self mouse:touches.anyObject];
+    IHS_SessionSendMouseDown(session, IHS_MOUSE_BUTTON_LEFT);
+}
+
+- (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
+    if (self.mouseOn) [self mouse:touches.anyObject];
+}
+
+- (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
+    if (!self.mouseOn) return;
+    [self mouse:touches.anyObject];
+    IHS_SessionSendMouseUp(session, IHS_MOUSE_BUTTON_LEFT);
+}
+
+- (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event { [self touchesEnded:touches withEvent:event]; }
+
+#pragma mark The end
+
+- (void)endSession {
+    if (!session || ending) return;
+    ending = YES;
+    IHS_Session *closing = session;
+    IHS_SessionDisconnect(closing);
+    // The PC may not answer any more
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+        if (self->session == closing) StopSession(closing);
+    });
+}
+
+- (void)sessionFinished {
+    IHS_Session *closing = session;
+    if (!closing) return;
+    IHS_HIDProvider *pads = provider;
+    session = NULL;
+    provider = NULL;
+    [connectTimer invalidate];
+    [padTimer invalidate];
+    [link invalidate];
+    link = nil;
+    UIApplication.sharedApplication.idleTimerDisabled = NO;
+    BOOL played = connected;
+    connected = NO;
+    InBackground(^{
+        IHS_SessionThreadedJoin(closing);
+        IHS_SessionDestroy(closing);
+        PadProviderDestroy(pads);
+        [self.sound stop];
+        OnMain(^{ [self sessionClosed:played]; });
+    });
+}
+
+- (void)sessionClosed:(BOOL)played {
+    [AVAudioSession.sharedInstance setCategory:oldCategory withOptions:oldOptions error:nil];
+    [self setNeedsUpdateOfHomeIndicatorAutoHidden];
+    [self setNeedsUpdateOfScreenEdgesDeferringSystemGestures];
+    if (leaving) {
+        [self dismissViewControllerAnimated:YES completion:nil];
+        return;
+    }
+    self.pad.hidden = self.video.hidden = self.menuButton.hidden = YES;
+    self.card.hidden = NO;
+    [self say:T(played ? @"ended" : @"failed") message:T(played ? @"ended.note" : @"error.connect") busy:NO];
+}
+
+- (void)background { [self endSession]; }
+
+- (void)leave {
+    if (leaving) return;
+    leaving = YES;
+    if (client) IHS_ClientAuthorizationCancel(client);
+    [self closeClient];
+    if (session) [self endSession];
+    else [self dismissViewControllerAnimated:YES completion:nil];
+}
+
+- (void)dealloc { [NSNotificationCenter.defaultCenter removeObserver:self]; }
+
+@end
+
+@interface CrystallStreamEntry : NSObject
+@end
+
+@implementation CrystallStreamEntry
+
++ (UIViewController *)makeViewController:(NSString *)steamGame strings:(NSString *(^)(NSString *key))strings {
+    translate = [strings copy];
+    CrystallStreamController *screen = [CrystallStreamController new];
+    screen.game = steamGame;
+    screen.modalPresentationStyle = UIModalPresentationFullScreen;
+    return screen;
+}
+
+@end

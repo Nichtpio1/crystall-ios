@@ -29,6 +29,11 @@
 // The engine's version ("0.1.1012"), or nil without the engine
 + (NSString *)engineVersion;
 
+// Streams the game from the Steam on the player's PC (Natives/steamstream, built by scripts/steam_stream.sh as
+// Crystall.app/Frameworks/libcrystallstream.dylib): the PC runs it, so it needs neither JIT nor game files here
++ (BOOL)streamInstalled;
++ (void)openStream:(NSString *)gameID from:(UIViewController *)presenter;
+
 // Loads the engine (the first time) and shows its screens for this game over the launcher
 + (void)openGame:(NSString *)gameID from:(UIViewController *)presenter;
 

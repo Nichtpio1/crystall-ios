@@ -1,0 +1,24 @@
+name: Test Steam streaming
+on:
+  push:
+    branches: ['crystall-metal*']
+    paths: ['Natives/steamstream/**', 'scripts/steam_stream.sh', '.github/workflows/stream.yml']
+permissions:
+  contents: read
+concurrency:
+  group: stream-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test on the Mac
+        run: bash scripts/steam_stream.sh "$RUNNER_TEMP/mac" test 2>&1 | tee "$RUNNER_TEMP/log"; exit ${PIPESTATUS[0]}
+      - name: Build for iOS
+        if: always()
+        run: bash scripts/steam_stream.sh "$RUNNER_TEMP/ios" "$(xcrun --sdk iphoneos --show-sdk-path)" 2>&1 | tee -a "$RUNNER_TEMP/log"; exit ${PIPESTATUS[0]}
+      - name: Show what failed
+        if: failure()
+        run: grep -E 'error|FAILED|ERROR|runtime error|#[0-9]' "$RUNNER_TEMP/log" | head -9 | while read -r l; do echo "::error::$l"; done
