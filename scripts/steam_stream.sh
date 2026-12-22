@@ -67,6 +67,6 @@ F="$W/Crystall.app/Frameworks"
 mkdir -p "$F"
 clang -arch arm64 -isysroot "$2" -miphoneos-version-min=14.0 -dynamiclib "$D"/o/*.o -o "$F/libcrystallstream.dylib" \
   -install_name @rpath/libcrystallstream.dylib -Wl,-dead_strip -framework Foundation -framework UIKit -framework AVFoundation \
-  -framework AudioToolbox -framework CoreMedia -framework QuartzCore -framework GameController -framework Security
+  -framework AudioToolbox -framework CoreMedia -framework CoreFoundation -framework CoreGraphics -framework QuartzCore -framework GameController -framework Security
 nm -a "$F/libcrystallstream.dylib" | grep -q 'OBJC_CLASS_$_CrystallStreamEntry'
 echo "Steam streaming: $(stat -f %z "$F/libcrystallstream.dylib") bytes"

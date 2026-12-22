@@ -21,4 +21,4 @@ jobs:
         run: bash scripts/steam_stream.sh "$RUNNER_TEMP/ios" "$(xcrun --sdk iphoneos --show-sdk-path)" 2>&1 | tee -a "$RUNNER_TEMP/log"; exit ${PIPESTATUS[0]}
       - name: Show what failed
         if: failure()
-        run: grep -E 'error|FAILED|ERROR|runtime error|#[0-9]' "$RUNNER_TEMP/log" | head -9 | while read -r l; do echo "::error::$l"; done
+        run: grep -E 'referenced from|error|FAILED|ERROR|runtime error|#[0-9]' "$RUNNER_TEMP/log" | head -9 | while read -r l; do echo "::error::$l"; done
