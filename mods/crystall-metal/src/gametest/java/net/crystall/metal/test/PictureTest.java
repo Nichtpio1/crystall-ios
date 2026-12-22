@@ -21,6 +21,8 @@ public class PictureTest implements FabricClientGameTest {
     private static final Path TIMES = Path.of(System.getProperty("crystall.test.times", "times.txt"));
     /** The CPU draws (OpenGL on GitHub's Linux machines). */
     private static final boolean IRIS = System.getenv("CRYSTALL_IRIS") != null;
+    /** Two versions of the mod take turns on one computer: only the times count. */
+    private static final boolean COMPARE = System.getenv("CRYSTALL_COMPARE") != null;
     private static final boolean SLOW = System.getenv("CRYSTALL_NO_TIMES") != null;
 
     @Override
@@ -56,6 +58,17 @@ public class PictureTest implements FabricClientGameTest {
             });
             chunks(context, world);
             context.waitTicks(60);
+            if (COMPARE) {
+                time(context, "day");
+                for (String pack : Shaders.packs()) {
+                    context.runOnClient(client -> Shaders.select(pack));
+                    context.waitTicks(10);
+                    chunks(context, world);
+                    context.waitTicks(40);
+                    time(context, pack);
+                }
+                return;
+            }
             if (Boolean.getBoolean("crystall.test.packs")) {
                 packs(context, world);
                 return;

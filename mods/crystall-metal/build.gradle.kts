@@ -34,7 +34,7 @@ loom {
             property("crystall.metal.lib", providers.gradleProperty("metalLib").getOrElse("off"))
             property("crystall.test.packs", providers.gradleProperty("packs").getOrElse("false"))
             property("crystall.test.times", providers.gradleProperty("times").getOrElse("times.txt"))
-            programArgs("--width", "1280", "--height", "720")
+            programArgs("--width", providers.gradleProperty("w").getOrElse("1280"), "--height", providers.gradleProperty("h").getOrElse("720"))
             runDir(providers.gradleProperty("runDir").getOrElse("run"))
         }
     }

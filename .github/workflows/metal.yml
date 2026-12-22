@@ -22,12 +22,12 @@ jobs:
     name: Pictures (${{ matrix.part }})
     # The Macs of GitHub have Metal but no OpenGL
     runs-on: ${{ (matrix.part == 'opengl' || matrix.part == 'iris' || startsWith(matrix.part, 'gl')) && 'ubuntu-24.04' || 'macos-15' }}
-    timeout-minutes: 20
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
-        part: [metal, shaders]
+        part: [compare, shaders]
     permissions:
       contents: write
     steps:
@@ -50,6 +50,7 @@ jobs:
         env:
           HOMEBREW_NO_AUTO_UPDATE: 1
           HOMEBREW_NO_INSTALL_CLEANUP: 1
+          OLD: 225a603363c9dbe8c48551c34bf88c9fdf4497b3  # for the part compare: the version before
         run: |
           R="$RUNNER_TEMP/results"
           mkdir -p "$R"

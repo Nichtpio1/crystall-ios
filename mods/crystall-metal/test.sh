@@ -1,6 +1,6 @@
 #!/bin/bash
 # Used by .github/workflows/metal.yml: builds the engine and plays the scenes.
-# test.sh <folder for the results> metal|opengl|shaders
+# test.sh <folder for the results> metal|opengl|shaders|compare
 set -e
 R="$1"
 PART="$2"
@@ -89,6 +89,34 @@ E=0
 case "$PART" in
 metal) play metal "$LIB" || E=1 ;;
 opengl) play opengl off || E=1 ;;
+compare)
+# This version and an older one (OLD, a commit), in turns on the same computer: other computers have other speeds
+export CRYSTALL_COMPARE=1
+HERE="$PWD"
+( cd ../.. && git fetch -q --depth 1 origin "$OLD" && git worktree add -q "$HERE/../../../old-version" "$OLD" )
+THERE="$(cd ../../../old-version/mods/crystall-metal && pwd)"
+rm -rf "$THERE/src/gametest"; cp -R src/gametest "$THERE/src/"; cp build.gradle.kts "$THERE/"
+clang++ -std=c++17 -O2 -fobjc-arc -Wno-unguarded-availability-new -dynamiclib -arch arm64 -mmacosx-version-min=13.0 \
+  -I"$B/include" -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/darwin" \
+  "$THERE/native/crystall_metal.mm" "$THERE/native/translate.cpp" -o "$THERE/old.dylib" \
+  -L"$B/lib" -Wl,-rpath,"$B/lib" -lshaderc_shared \
+  -lspirv-cross-c -lspirv-cross-msl -lspirv-cross-hlsl -lspirv-cross-cpp -lspirv-cross-reflect -lspirv-cross-glsl -lspirv-cross-util -lspirv-cross-core \
+  -framework Foundation -framework Metal -framework QuartzCore -framework AppKit 2>/dev/null
+mkdir -p packs
+for slug in bsl-shaders complementary-reimagined makeup-ultra-fast-shaders; do
+  url=$(curl -s -A crystall-test "https://api.modrinth.com/v2/project/$slug/version" | python3 -c 'import json,sys; v=json.load(sys.stdin); print(next(f["url"] for x in v if x["version_type"]=="release" for f in x["files"] if f["primary"]))')
+  curl -sL -A crystall-test "$url" -o "packs/$slug.zip" || true
+done
+for n in 1 2; do
+  for v in old new; do
+    [ $v = old ] && { cd "$THERE"; L="$THERE/old.dylib"; } || { cd "$HERE"; L="$LIB"; }
+    mkdir -p run-$v$n/shaderpacks; cp "$HERE"/packs/*.zip run-$v$n/shaderpacks/
+    play $v$n "$L" "-Pw=1920 -Ph=1080" || E=1
+  done
+done
+cd "$HERE"
+for f in "$R"/times-*.txt; do echo "== $(basename $f .txt)"; cat $f; done > "$R/compare.txt"
+;;
 shaders|iris)
 # Shader packs come straight from where their authors publish them and are not kept
 mkdir -p run-shaders/shaderpacks

@@ -1115,7 +1115,7 @@ static void commitUploads() {
     cbPre = nil;
 }
 
-static std::atomic<uint64_t> earlyNanos{0};
+static id<MTLCommandBuffer> cbEarly;  // the part of this frame that was sent off before the rest
 
 static uint64_t nanos(id<MTLCommandBuffer> b) {
     if (b.error) {
@@ -1133,16 +1133,19 @@ static void present(View *v) {
     endRender(!(enc && es.depth && es.n == 1 && es.color[0] == v->tex && es.level == 0));
     endBlit();
     if (!layer) return;
-    // Getting the next picture of the screen can take a while. The graphics chip draws the frame meanwhile.
-    if (cbMain) {
+    // Getting the next picture of the screen can take a while. Then the graphics chip draws the frame meanwhile.
+    static double waited = 0;
+    if (cbMain && waited > 0.0003) {
         commitUploads();
-        [cbMain addCompletedHandler:^(id<MTLCommandBuffer> b) { earlyNanos.store(nanos(b)); }];
         [cbMain commit];
+        cbEarly = cbMain;
         cbMain = nil;
     }
     CGSize size = CGSizeMake(std::max(1, v->tex->w >> v->base), std::max(1, v->tex->h >> v->base));
     if (!CGSizeEqualToSize(layer.drawableSize, size)) layer.drawableSize = size;
+    double before = CACurrentMediaTime();
     id<CAMetalDrawable> drawable = [layer nextDrawable];
+    waited = CACurrentMediaTime() - before;
     if (!drawable) return;
     static id<MTLRenderPipelineState> pipe;
     if (!pipe) {
@@ -1212,9 +1215,10 @@ static void commit(uint64_t serial) {
     endRender();
     endBlit();
     commitUploads();
-    id<MTLCommandBuffer> c = mainCommands();
+    id<MTLCommandBuffer> c = mainCommands(), early = cbEarly;
+    cbEarly = nil;
     [c addCompletedHandler:^(id<MTLCommandBuffer> b) {
-        uint64_t t = nanos(b) + earlyNanos.exchange(0);
+        uint64_t t = nanos(b) + (early ? nanos(early) : 0);
         if (t) gpuNanos.store(t);
         markDone(serial);
     }];
