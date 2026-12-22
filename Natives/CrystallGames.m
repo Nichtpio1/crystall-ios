@@ -77,6 +77,13 @@ static void CGInstallVersionAnswer(void) {
     });
 }
 
+// Whether the engine has Valve's client files (MadeiraDock.clientInstalled in the engine)
+static BOOL CGSteamFilesReady(void) {
+    NSString *docs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+    return [NSFileManager.defaultManager fileExistsAtPath:
+        [docs stringByAppendingPathComponent:@"wine/drive_c/Program Files (x86)/Steam/steamclient64.dll"]];
+}
+
 #pragma mark - The screen the engine is shown in
 
 // Holds the engine's screens and puts a small button back to the launcher over them
@@ -969,13 +976,37 @@ static BOOL engineScriptAttached;
            message:[NSString stringWithFormat:localize(@"crystall.games.failed", nil), @"CrystallGamesEntry"]];
         return;
     }
+    // Steam games start through Valve's own client files. The engine only downloads them in its settings, which its
+    // page for one game does not have: without a game it opens its whole interface, settings included
+    static BOOL askedForSteamFiles;
+    if (gameID && !askedForSteamFiles && !CGSteamFilesReady()) {
+        askedForSteamFiles = YES;
+        UIAlertController *ask = [UIAlertController alertControllerWithTitle:localize(@"crystall.games.steamfiles.title", nil)
+            message:localize(@"crystall.games.steamfiles", nil) preferredStyle:UIAlertControllerStyleAlert];
+        UIAlertAction *get = [UIAlertAction actionWithTitle:localize(@"crystall.games.steamfiles.get", nil)
+            style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+                askedForSteamFiles = NO;
+                [self openGame:nil from:presenter];
+            }];
+        [ask addAction:get];
+        [ask addAction:[UIAlertAction actionWithTitle:localize(@"crystall.games.steamfiles.later", nil)
+            style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) {
+                [self openGame:gameID from:presenter];
+                askedForSteamFiles = NO;
+            }]];
+        ask.preferredAction = get;
+        UIViewController *over = presenter.view.window.rootViewController ?: presenter;
+        while (over.presentedViewController) over = over.presentedViewController;
+        [over presentViewController:ask animated:YES completion:nil];
+        return;
+    }
     UIViewController *engine = ((UIViewController *(*)(id, SEL, NSString *))objc_msgSend)(entry, make, gameID);
     if (![engine isKindOfClass:UIViewController.class]) return;
     if (@available(iOS 15.0, *)) {
         CrystallGamesContainer *container = [CrystallGamesContainer new];
         container.engine = engine;
         SEL ownBack = NSSelectorFromString(@"hasOwnBackButton");
-        container.engineHasBackButton = [entry respondsToSelector:ownBack]
+        container.engineHasBackButton = gameID && [entry respondsToSelector:ownBack]
             && ((BOOL (*)(id, SEL))objc_msgSend)(entry, ownBack);
         container.modalPresentationStyle = UIModalPresentationFullScreen;
         UIViewController *top = presenter.view.window.rootViewController ?: presenter;
