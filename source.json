@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b77",
-          "buildVersion": "77",
-          "date": "2026-12-22T19:11:09Z",
-          "localizedDescription": "**Beta.** Not tested on an iPad yet.\n\n### Legends and Dungeons: sound\n\n- When another app played music or a video while the game was loading or running, iOS turned the game's sound off and it never came back. Now the game and the other app are both heard.\n- The game's sound also comes back after a call, an alarm or a switch to another app.\n- Want only the game? Turn on \"Pause audio when game opens\" in the settings. It now works for Legends, Dungeons and the Switch versions too, not only for Java.\n- The wallpaper and its sound stop as soon as a game's screen opens.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b77/Crystall.ipa",
-          "size": 333468769,
+          "version": "1.0b78",
+          "buildVersion": "78",
+          "date": "2026-12-22T19:22:55Z",
+          "localizedDescription": "**Beta.** Not tested on an iPad yet.\n\n### New: play Legends and Dungeons from your PC with Steam\n\n- The pages of Minecraft Legends, Minecraft Dungeons and Minecraft Dungeons II have a third choice: **From my PC**. Your PC runs the game through Steam, and Crystall shows it. It needs neither JIT nor game files on this device.\n- Crystall finds the PC in your network, or you type its address. The first time, you type a code from Crystall into Steam.\n- Play with a controller or with buttons on the screen. The joysticks come to your finger. The menu at the top turns touch into a mouse, hides the buttons or stops the stream.\n- What you need: the game installed in Steam on your PC, Steam running, Remote Play turned on in Steam's settings, and both devices in the same network.\n- Up to 1080p with 60 pictures per second. The stream ends when you leave Crystall.\n- Made with [IHSlib](https://github.com/mariotaku/ihslib) by mariotaku. Not made by Valve.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b78/Crystall.ipa",
+          "size": 333586883,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b77",
-      "versionDate": "2026-12-22T19:11:09Z",
-      "versionDescription": "**Beta.** Not tested on an iPad yet.\n\n### Legends and Dungeons: sound\n\n- When another app played music or a video while the game was loading or running, iOS turned the game's sound off and it never came back. Now the game and the other app are both heard.\n- The game's sound also comes back after a call, an alarm or a switch to another app.\n- Want only the game? Turn on \"Pause audio when game opens\" in the settings. It now works for Legends, Dungeons and the Switch versions too, not only for Java.\n- The wallpaper and its sound stop as soon as a game's screen opens.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b77/Crystall.ipa",
-      "size": 333468769,
+      "version": "1.0b78",
+      "versionDate": "2026-12-22T19:22:55Z",
+      "versionDescription": "**Beta.** Not tested on an iPad yet.\n\n### New: play Legends and Dungeons from your PC with Steam\n\n- The pages of Minecraft Legends, Minecraft Dungeons and Minecraft Dungeons II have a third choice: **From my PC**. Your PC runs the game through Steam, and Crystall shows it. It needs neither JIT nor game files on this device.\n- Crystall finds the PC in your network, or you type its address. The first time, you type a code from Crystall into Steam.\n- Play with a controller or with buttons on the screen. The joysticks come to your finger. The menu at the top turns touch into a mouse, hides the buttons or stops the stream.\n- What you need: the game installed in Steam on your PC, Steam running, Remote Play turned on in Steam's settings, and both devices in the same network.\n- Up to 1080p with 60 pictures per second. The stream ends when you leave Crystall.\n- Made with [IHSlib](https://github.com/mariotaku/ihslib) by mariotaku. Not made by Valve.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b78/Crystall.ipa",
+      "size": 333586883,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
