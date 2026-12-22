@@ -56,6 +56,7 @@ if [ "$2" = test ]; then
   clang $FLAGS -fobjc-arc -Wall -Wno-unguarded-availability-new -c "$SRC/test_sender.m" -o "$D/o/test_sender.o" & pids="$pids $!"
 else
   clang $FLAGS -fobjc-arc -Wall -Wno-unguarded-availability-new -c "$SRC/CrystallStream.m" -o "$D/o/screen.o" & pids="$pids $!"
+  clang $FLAGS -fobjc-arc -Wall -Wno-unguarded-availability-new -c "$SRC/CrystallStreamHost.m" -o "$D/o/host_screen.o" & pids="$pids $!"
 fi
 clang $FLAGS -fobjc-arc -Wall -Wno-unguarded-availability-new -c "$SRC/sender.m" -o "$D/o/sender.o" & pids="$pids $!"
 for p in $pids; do wait $p; done
@@ -78,5 +79,7 @@ clang -arch arm64 -isysroot "$2" -miphoneos-version-min=14.0 -dynamiclib "$D"/o/
   -install_name @rpath/libcrystallstream.dylib -Wl,-dead_strip -framework Foundation -framework UIKit -framework AVFoundation \
   -framework AudioToolbox -framework CoreMedia -framework CoreFoundation -framework CoreGraphics -framework QuartzCore -framework GameController -framework Security \
   -framework Metal -framework CoreVideo -framework VideoToolbox
-nm -a "$F/libcrystallstream.dylib" | grep -q 'OBJC_CLASS_$_CrystallStreamEntry'
+nm -a "$F/libcrystallstream.dylib" > "$D/symbols" # to a file: grep -q ends early and nm then fails
+grep -q 'OBJC_CLASS_$_CrystallStreamEntry' "$D/symbols"
+grep -q 'OBJC_CLASS_$_CrystallStreamHost' "$D/symbols"
 echo "Steam streaming: $(stat -f %z "$F/libcrystallstream.dylib") bytes"

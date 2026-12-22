@@ -1146,6 +1146,7 @@ static BOOL CGShowsPicture(UIView *view, CGFloat area, int depth) {
     }
     UIViewController *engine = ((UIViewController *(*)(id, SEL, NSString *))objc_msgSend)(entry, make, gameID);
     if (![engine isKindOfClass:UIViewController.class]) return;
+    [self startStreamHost];
     if (@available(iOS 15.0, *)) {
         CrystallGamesContainer *container = [CrystallGamesContainer new];
         container.engine = engine;
@@ -1203,15 +1204,28 @@ static void CGNXStep(NSString *step) {
 
 + (BOOL)streamInstalled { return [NSFileManager.defaultManager fileExistsAtPath:self.streamPath]; }
 
+static void *streamHandle;
+
+// The other way round: Steam on the player's PC can connect to the game that runs here, as to any PC with Steam
++ (void)startStreamHost {
+    if (!self.streamInstalled) return;
+    if (!streamHandle) streamHandle = dlopen(self.streamPath.fileSystemRepresentation, RTLD_NOW | RTLD_LOCAL);
+    Class host = NSClassFromString(@"CrystallStreamHost");
+    SEL start = NSSelectorFromString(@"startInDrive:strings:");
+    if (![host respondsToSelector:start]) return;
+    NSString *docs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
+    NSString *(^strings)(NSString *) = ^(NSString *key) { return localize(key, nil); };
+    ((void (*)(id, SEL, NSString *, id))objc_msgSend)(host, start, [docs stringByAppendingPathComponent:@"wine/drive_c"], strings);
+}
+
 + (void)openStream:(NSString *)gameID from:(UIViewController *)presenter {
     if (!self.streamInstalled) {
         [self tell:presenter title:localize(@"crystall.games.missing.title", nil) message:localize(@"crystall.stream.missing", nil)];
         return;
     }
     CGPrepareSound();
-    static void *handle;
-    if (!handle) handle = dlopen(self.streamPath.fileSystemRepresentation, RTLD_NOW | RTLD_LOCAL);
-    const char *error = handle ? NULL : dlerror();
+    if (!streamHandle) streamHandle = dlopen(self.streamPath.fileSystemRepresentation, RTLD_NOW | RTLD_LOCAL);
+    const char *error = streamHandle ? NULL : dlerror();
     Class entry = NSClassFromString(@"CrystallStreamEntry");
     SEL make = NSSelectorFromString(@"makeViewController:strings:");
     if (!entry || ![entry respondsToSelector:make]) {

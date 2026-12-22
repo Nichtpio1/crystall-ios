@@ -695,3 +695,9 @@
 "crystall.stream.touch.mouse" = "Maus";
 "crystall.stream.touch.off" = "Nichts";
 "crystall.stream.stop" = "Streaming beenden";
+"crystall.stream.host.title" = "Auf deinem PC spielen";
+"crystall.stream.host.message" = "Steam auf deinem PC zeigt einen vierstelligen Code. Gib ihn hier ein, um dich zu verbinden.";
+"crystall.stream.host.connect" = "Verbinden";
+"crystall.stream.host.refuse" = "Nicht erlauben";
+"crystall.stream.host.playing" = "Du spielst auf deinem PC";
+"crystall.stream.host.ended" = "Du spielst nicht mehr auf deinem PC";
