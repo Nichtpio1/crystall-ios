@@ -19,21 +19,21 @@
     ]];
     inheritsFrom[@"arguments"] = json[@"arguments"];
 
+    // The same library in another version is replaced. Only the same: "a:asm" is not "a:asm-tree"
+    NSString *(^library)(NSDictionary *) = ^NSString *(NSDictionary *lib) {
+        NSArray<NSString *> *parts = [lib[@"name"] componentsSeparatedByString:@":"];
+        if (parts.count < 3) return lib[@"name"];
+        NSString *name = [NSString stringWithFormat:@"%@:%@", parts[0], parts[1]];
+        return parts.count > 3 ? [name stringByAppendingFormat:@":%@", parts[3]] : name;
+    };
     for (NSMutableDictionary *lib in json[@"libraries"]) {
-        NSString *libName = [lib[@"name"] substringToIndex:[lib[@"name"] rangeOfString:@":" options:NSBackwardsSearch].location];
-        int i;
-        for (i = 0; i < [inheritsFrom[@"libraries"] count]; i++) {
-            NSMutableDictionary *libAdded = inheritsFrom[@"libraries"][i];
-            NSString *libAddedName = [libAdded[@"name"] substringToIndex:[libAdded[@"name"] rangeOfString:@":" options:NSBackwardsSearch].location];
-
-            if ([libAdded[@"name"] hasPrefix:libName]) {
-                inheritsFrom[@"libraries"][i] = lib;
-                i = -1;
-                break;
-            }
-        }
-
-        if (i != -1) {
+        NSString *name = library(lib);
+        NSUInteger at = [inheritsFrom[@"libraries"] indexOfObjectPassingTest:^BOOL(NSDictionary *added, NSUInteger i, BOOL *stop) {
+            return [library(added) isEqualToString:name];
+        }];
+        if (at != NSNotFound) {
+            inheritsFrom[@"libraries"][at] = lib;
+        } else {
             [inheritsFrom[@"libraries"] addObject:lib];
         }
     }
