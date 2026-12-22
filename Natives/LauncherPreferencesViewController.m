@@ -34,7 +34,7 @@
 }
 
 - (NSString *)imageName {
-    return @"MenuSettings";
+    return @"slider.horizontal.3";
 }
 
 - (void)viewDidLoad

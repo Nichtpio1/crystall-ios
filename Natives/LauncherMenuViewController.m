@@ -84,14 +84,14 @@
     if (realUIIdiom != UIUserInterfaceIdiomTV) {
         [self.options addObject:(id)[LauncherMenuCustomItem
                                      title:localize(@"launcher.menu.custom_controls", nil)
-                                     imageName:@"MenuCustomControls" action:^{
+                                     imageName:@"gamecontroller" action:^{
             [contentNavigationController performSelector:@selector(enterCustomControls)];
         }]];
     }
     [self.options addObject:
      (id)[LauncherMenuCustomItem
           title:localize(@"launcher.menu.execute_jar", nil)
-          imageName:@"MenuInstallJar" action:^{
+          imageName:[UIImage systemImageNamed:@"cup.and.saucer"] ? @"cup.and.saucer" : @"shippingbox" action:^{
         [contentNavigationController performSelector:@selector(enterModInstaller)];
     }]];
     
@@ -218,6 +218,21 @@
     return self.options.count;
 }
 
+// A system symbol in the middle of 40x40 points. It is asked for in the size it is shown in:
+// enlarging the standard one (17 points) made it blurry.
+- (UIImage *)menuSymbol:(NSString *)name {
+    const CGFloat box = 36, points = 30;
+    UIImage *symbol = [UIImage systemImageNamed:name withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:points]];
+    if (!symbol) return nil;
+    CGFloat fit = MIN(box / symbol.size.width, box / symbol.size.height);
+    symbol = [UIImage systemImageNamed:name withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:points * fit]];
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(40, 40)];
+    UIImage *image = [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+        [symbol drawAtPoint:CGPointMake(20 - symbol.size.width / 2, 20 - symbol.size.height / 2)];
+    }];
+    return [image imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
+}
+
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
 {
     UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:@"cell"];
@@ -250,15 +265,8 @@
         }
         imageName = [CrystallGames symbolForGame:gameID];
     }
-    UIImage *origImage = [UIImage systemImageNamed:imageName];
-    if (origImage) {
-        UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(40, 40)];
-        UIImage *image = [renderer imageWithActions:^(UIGraphicsImageRendererContext*_Nonnull myContext) {
-            CGFloat scaleFactor = 40/origImage.size.height;
-            [origImage drawInRect:CGRectMake(20 - origImage.size.width*scaleFactor/2, 0, origImage.size.width*scaleFactor, 40)];
-        }];
-        cell.imageView.image = [image imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
-    }
+    UIImage *symbol = [self menuSymbol:imageName];
+    if (symbol) cell.imageView.image = symbol;
     
     if (cell.imageView.image == nil) {
         cell.imageView.layer.magnificationFilter = kCAFilterNearest;

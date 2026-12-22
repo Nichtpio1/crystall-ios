@@ -25,6 +25,8 @@ static const void *CBOriginalStyleKey = &CBOriginalStyleKey;
 // A live wallpaper: wallpaper.html from the app, drawn on the GPU
 @property(nonatomic) WKWebView *live;
 @property(nonatomic) BOOL livePlaying;
+// What the sound was set up for last: nil not yet, @YES a silent video
+@property(nonatomic) NSNumber *silent;
 @end
 
 @implementation CrystallBackdropView
@@ -52,6 +54,26 @@ static const void *CBOriginalStyleKey = &CBOriginalStyleKey;
     self.playerLayer.frame = self.bounds;
     self.dim.frame = self.bounds;
     [CATransaction commit];
+}
+
+// iOS stops the video or music of other apps as soon as this app plays a video, even a muted one.
+// Only the "ambient" kind of sound leaves them alone. With its sound on, the video takes over as before.
+- (void)startPlaying {
+    BOOL muted = [NSUserDefaults.standardUserDefaults boolForKey:CrystallBackdropMutedKey];
+    self.player.muted = muted;
+    if (self.player.rate != 0 && self.silent && self.silent.boolValue == muted) return;
+    AVAudioSession *session = AVAudioSession.sharedInstance;
+    AVAudioSessionCategory category = muted ? AVAudioSessionCategoryAmbient : AVAudioSessionCategorySoloAmbient;
+    if (![session.category isEqualToString:category]) {
+        [self.player pause];
+        if (muted && self.silent) {
+            // Its sound was just turned off: whatever it interrupted may go on
+            [session setActive:NO withOptions:AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation error:nil];
+        }
+        [session setCategory:category error:nil];
+    }
+    self.silent = @(muted);
+    [self.player play];
 }
 
 - (void)clear {
@@ -84,14 +106,13 @@ static const void *CBOriginalStyleKey = &CBOriginalStyleKey;
     if ([kind isEqualToString:@"video"]) {
         AVPlayerItem *item = [AVPlayerItem playerItemWithURL:url];
         self.player = [AVQueuePlayer queuePlayerWithItems:@[]];
-        self.player.muted = [NSUserDefaults.standardUserDefaults boolForKey:CrystallBackdropMutedKey];
         self.player.preventsDisplaySleepDuringVideoPlayback = NO;
         self.looper = [AVPlayerLooper playerLooperWithPlayer:self.player templateItem:item];
         self.playerLayer = [AVPlayerLayer playerLayerWithPlayer:self.player];
         self.playerLayer.videoGravity = AVLayerVideoGravityResizeAspectFill;
         self.playerLayer.frame = self.bounds;
         [self.layer insertSublayer:self.playerLayer above:self.imageView.layer];
-        [self.player play];
+        [self startPlaying];
         return;
     }
     __weak CrystallBackdropView *weakSelf = self;
@@ -172,12 +193,9 @@ static const void *CBOriginalStyleKey = &CBOriginalStyleKey;
         self.livePlaying = shown && playing;
         [self.live evaluateJavaScript:self.livePlaying ? @"window.wallpaper && wallpaper.resume()" : @"window.wallpaper && wallpaper.pause()" completionHandler:nil];
     }
-    self.player.muted = [NSUserDefaults.standardUserDefaults boolForKey:CrystallBackdropMutedKey];
-    if (!playing) {
-        if (self.player.rate != 0) [self.player pause];
-    } else if (self.player.rate == 0) {
-        [self.player play];
-    }
+    if (!self.player) return;
+    if (playing) [self startPlaying];
+    else if (self.player.rate != 0) [self.player pause];
 }
 
 @end
