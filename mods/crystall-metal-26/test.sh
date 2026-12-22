@@ -6,6 +6,9 @@ set -e
 R="$1"
 V="$2"
 cd "$(dirname "$0")"
+ALL="26.2 26.3 26.4.1"
+# Shader packs: only the version that is played, so that one does not hold up the others
+if [ "$3" = dry ] || [ "$4" = packs ]; then ALL="$V"; fi
 if [ "$3" = metal ]; then
   brew list shaderc >/dev/null 2>&1 || brew install -q shaderc
   brew list spirv-cross >/dev/null 2>&1 || brew install -q spirv-cross
@@ -17,9 +20,9 @@ if [ "$3" = metal ]; then
     -L"$B/lib" -Wl,-rpath,"$B/lib" -lshaderc_shared \
     -lspirv-cross-c -lspirv-cross-msl -lspirv-cross-hlsl -lspirv-cross-cpp -lspirv-cross-reflect -lspirv-cross-glsl -lspirv-cross-util -lspirv-cross-core \
     -framework Foundation -framework Metal -framework QuartzCore -framework AppKit
-  for v in 26.2 26.3 26.4.1 "$V"; do python3 test/play.py get $v; done
+  for v in $ALL "$V"; do python3 test/play.py get $v; done
   P=build/play
-  python3 build.py build/agent.jar "$JAVA_HOME" $P/libraries 26.2=$P/versions/26.2.jar 26.3=$P/versions/26.3.jar 26.4=$P/versions/26.4.1.jar
+  python3 build.py build/agent.jar "$JAVA_HOME" $P/libraries $(for v in $ALL; do echo $(echo $v | cut -d. -f1,2)=$P/versions/$v.jar; done)
   cp build/agent.jar "$R/"
   export MTL_DEBUG_LAYER=1 MTL_DEBUG_LAYER_ERROR_MODE=nslog MTL_DEBUG_LAYER_WARNING_MODE=ignore
   AGENT=build/agent.jar
@@ -36,12 +39,14 @@ else
       -o build/libcrystallmetal.dylib -Wl,-Bsymbolic -Wl,--exclude-libs,ALL -Wl,-Bstatic -lshaderc_combined -Wl,-Bdynamic -lspirv-cross-c-shared -lpthread
     AGENT=build/agent.jar
     mkdir -p "$R/shaders"
+    python3 test/play.py get "$V"
+    python3 test/api.py "build/play/versions/$V.jar" "$JAVA_HOME" > "$R/api.txt" || true
     export DRY_DRAWS="$R/draws.txt" DRY_SHADERS="$R/shaders" PACKS="bsl-shaders complementary-reimagined complementary-unbound makeup-ultra-fast-shaders solas-shader"
   fi
   # Quick answer whether the backend still compiles
-  for v in 26.2 26.3 26.4.1; do python3 test/play.py get $v; done
+  for v in $ALL "$V"; do python3 test/play.py get $v; done
   P=build/play
-  python3 build.py build/agent.jar "$JAVA_HOME" $P/libraries 26.2=$P/versions/26.2.jar 26.3=$P/versions/26.3.jar 26.4=$P/versions/26.4.1.jar
+  python3 build.py build/agent.jar "$JAVA_HOME" $P/libraries $(for v in $ALL; do echo $(echo $v | cut -d. -f1,2)=$P/versions/$v.jar; done)
   RUN=screen
   screen() { xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" "$@"; }
 fi
