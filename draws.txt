@@ -1,0 +1,194 @@
+74400 frames, 326445 passes
+       93 minecraft:pipeline/gui
+       93 minecraft:pipeline/mojang_logo
+      122 minecraft:pipeline/mojang_logo
+      797 minecraft:pipeline/gui_textured_premultiplied_alpha
+   127317 minecraft:pipeline/gui_text
+      543 minecraft:pipeline/crosshair
+    67336 minecraft:pipeline/clouds
+   134670 minecraft:pipeline/celestial
+    67301 minecraft:pipeline/translucent_terrain_multidraw
+     5022 minecraft:pipeline/lightmap
+    66423 minecraft:pipeline/armor_cutout_no_cull_glint
+    66422 minecraft:pipeline/entity_solid_offset_forward
+   513900 minecraft:pipeline/animate_sprite_blit
+   611915 minecraft:pipeline/animate_sprite_interpolate
+    67322 minecraft:pipeline/cutout_terrain_multidraw
+   126199 minecraft:pipeline/gui
+    67323 minecraft:pipeline/solid_terrain_multidraw
+     4805 minecraft:pipeline/solid_block
+     1011 minecraft:pipeline/panorama
+     4718 minecraft:pipeline/gui_textured
+    66422 minecraft:pipeline/entity_cutout_cull
+    66422 minecraft:pipeline/entity_solid
+    48042 minecraft:pipeline/opaque_particle
+      379 minecraft:pipeline/stars
+    39087 minecraft:pipeline/entity_shadow
+    73235 minecraft:pipeline/vignette
+       45 minecraft:pipeline/entity_translucent
+       51 minecraft:pipeline/sunrise_sunset
+    67335 minecraft:pipeline/sky
+   267278 minecraft:pipeline/entity_cutout
+      422 minecraft:blur/0
+      422 minecraft:blur/1
+      422 minecraft:blur/2
+      422 minecraft:blur/3
+      422 minecraft:blur/4
+      422 minecraft:blur/5
+   105715 minecraft:pipeline/item_cutout
+     1190 deferred
+     1190 deferred1
+     1190 composite
+     1190 composite1
+     1190 composite4
+     1190 composite5
+     1190 composite6
+     1190 composite7
+     1190 final
+      570 shadow for opaque_particle in bsl-shaders.zip
+     2380 gbuffers_skybasic for sky in bsl-shaders.zip
+     2380 gbuffers_skytextured for celestial in bsl-shaders.zip
+   137901 gbuffers_terrain for solid_terrain in bsl-shaders.zip
+   123488 gbuffers_terrain for cutout_terrain in bsl-shaders.zip
+     1141 gbuffers_textured for opaque_particle in bsl-shaders.zip
+    75523 gbuffers_water for translucent_terrain in bsl-shaders.zip
+     1190 clouds in bsl-shaders.zip
+    86253 shadow for solid_terrain in bsl-shaders.zip
+    75342 shadow for cutout_terrain in bsl-shaders.zip
+    50405 shadow for translucent_terrain in bsl-shaders.zip
+     1109 shadow for item_cutout in bsl-shaders.zip
+      589 shadow for entity_solid in bsl-shaders.zip
+     2355 shadow for entity_cutout in bsl-shaders.zip
+      589 shadow for entity_solid_offset_forward in bsl-shaders.zip
+      589 shadow for armor_cutout_no_cull_glint in bsl-shaders.zip
+     2218 gbuffers_entities for item_cutout in bsl-shaders.zip
+     1178 gbuffers_entities for entity_solid in bsl-shaders.zip
+     4711 gbuffers_entities for entity_cutout in bsl-shaders.zip
+     1178 gbuffers_entities for entity_solid_offset_forward in bsl-shaders.zip
+     1178 gbuffers_entities for armor_cutout_no_cull_glint in bsl-shaders.zip
+     1177 gbuffers_entities for entity_cutout_cull in bsl-shaders.zip
+      588 shadow for entity_cutout_cull in bsl-shaders.zip
+       79 gbuffers_hand for item_cutout in bsl-shaders.zip
+      108 gbuffers_skybasic for stars in bsl-shaders.zip
+     1155 deferred1
+     1155 composite
+     1155 composite1
+     1155 composite4
+     1155 composite5
+     1155 composite6
+     1155 composite7
+     1155 final
+      557 shadow for opaque_particle in complementary-reimagined.zip
+     2310 gbuffers_skybasic for sky in complementary-reimagined.zip
+     2310 gbuffers_skytextured for celestial in complementary-reimagined.zip
+      109 gbuffers_skybasic for stars in complementary-reimagined.zip
+   134073 gbuffers_terrain for solid_terrain in complementary-reimagined.zip
+   120129 gbuffers_terrain for cutout_terrain in complementary-reimagined.zip
+     1112 gbuffers_textured for opaque_particle in complementary-reimagined.zip
+    73518 gbuffers_water for translucent_terrain in complementary-reimagined.zip
+    83954 shadow for solid_terrain in complementary-reimagined.zip
+    73714 shadow for cutout_terrain in complementary-reimagined.zip
+    49056 shadow for translucent_terrain in complementary-reimagined.zip
+     1076 shadow for item_cutout in complementary-reimagined.zip
+      573 shadow for entity_solid in complementary-reimagined.zip
+     2291 shadow for entity_cutout in complementary-reimagined.zip
+      573 shadow for entity_solid_offset_forward in complementary-reimagined.zip
+      573 shadow for armor_cutout_no_cull_glint in complementary-reimagined.zip
+     2147 gbuffers_entities for item_cutout in complementary-reimagined.zip
+     1143 gbuffers_entities for entity_solid in complementary-reimagined.zip
+     4571 gbuffers_entities for entity_cutout in complementary-reimagined.zip
+     1143 gbuffers_entities for entity_solid_offset_forward in complementary-reimagined.zip
+     1143 gbuffers_entities for armor_cutout_no_cull_glint in complementary-reimagined.zip
+     1142 gbuffers_entities for entity_cutout_cull in complementary-reimagined.zip
+      572 shadow for entity_cutout_cull in complementary-reimagined.zip
+       15 shadow for solid_block in complementary-reimagined.zip
+       30 gbuffers_block for solid_block in complementary-reimagined.zip
+       78 gbuffers_hand for item_cutout in complementary-reimagined.zip
+     1180 deferred1
+     1180 composite
+     1180 composite1
+     1180 composite4
+     1180 composite5
+     1180 composite6
+     1180 composite7
+     1180 final
+      567 shadow for opaque_particle in complementary-unbound.zip
+     2360 gbuffers_skybasic for sky in complementary-unbound.zip
+     2360 gbuffers_skytextured for celestial in complementary-unbound.zip
+      110 gbuffers_skybasic for stars in complementary-unbound.zip
+   137076 gbuffers_terrain for solid_terrain in complementary-unbound.zip
+   122781 gbuffers_terrain for cutout_terrain in complementary-unbound.zip
+     1133 gbuffers_textured for opaque_particle in complementary-unbound.zip
+    75104 gbuffers_water for translucent_terrain in complementary-unbound.zip
+    85198 shadow for solid_terrain in complementary-unbound.zip
+    74983 shadow for cutout_terrain in complementary-unbound.zip
+    49626 shadow for translucent_terrain in complementary-unbound.zip
+     1100 shadow for item_cutout in complementary-unbound.zip
+      585 shadow for entity_solid in complementary-unbound.zip
+     2339 shadow for entity_cutout in complementary-unbound.zip
+      585 shadow for entity_solid_offset_forward in complementary-unbound.zip
+      585 shadow for armor_cutout_no_cull_glint in complementary-unbound.zip
+     2197 gbuffers_entities for item_cutout in complementary-unbound.zip
+     1168 gbuffers_entities for entity_solid in complementary-unbound.zip
+     4671 gbuffers_entities for entity_cutout in complementary-unbound.zip
+     1168 gbuffers_entities for entity_solid_offset_forward in complementary-unbound.zip
+     1168 gbuffers_entities for armor_cutout_no_cull_glint in complementary-unbound.zip
+     1167 gbuffers_entities for entity_cutout_cull in complementary-unbound.zip
+      584 shadow for entity_cutout_cull in complementary-unbound.zip
+       78 gbuffers_hand for item_cutout in complementary-unbound.zip
+     1213 prepare
+     1213 deferred
+     1213 composite
+     1213 composite1
+     1213 composite2
+     1213 final
+      583 shadow for opaque_particle in makeup-ultra-fast-shaders.zip
+     2426 gbuffers_skybasic for sky in makeup-ultra-fast-shaders.zip
+     2426 gbuffers_skytextured for celestial in makeup-ultra-fast-shaders.zip
+      110 gbuffers_skybasic for stars in makeup-ultra-fast-shaders.zip
+   141019 gbuffers_terrain for solid_terrain in makeup-ultra-fast-shaders.zip
+   126267 gbuffers_terrain for cutout_terrain in makeup-ultra-fast-shaders.zip
+     1165 gbuffers_textured for opaque_particle in makeup-ultra-fast-shaders.zip
+    77161 gbuffers_water for translucent_terrain in makeup-ultra-fast-shaders.zip
+     9568 shadow for solid_terrain in makeup-ultra-fast-shaders.zip
+     8372 shadow for cutout_terrain in makeup-ultra-fast-shaders.zip
+     9560 shadow for translucent_terrain in makeup-ultra-fast-shaders.zip
+     1132 shadow for item_cutout in makeup-ultra-fast-shaders.zip
+      601 shadow for entity_solid in makeup-ultra-fast-shaders.zip
+     2403 shadow for entity_cutout in makeup-ultra-fast-shaders.zip
+      601 shadow for entity_solid_offset_forward in makeup-ultra-fast-shaders.zip
+      601 shadow for armor_cutout_no_cull_glint in makeup-ultra-fast-shaders.zip
+     2263 gbuffers_entities for item_cutout in makeup-ultra-fast-shaders.zip
+     1201 gbuffers_entities for entity_solid in makeup-ultra-fast-shaders.zip
+     4803 gbuffers_entities for entity_cutout in makeup-ultra-fast-shaders.zip
+     1201 gbuffers_entities for entity_solid_offset_forward in makeup-ultra-fast-shaders.zip
+     1201 gbuffers_entities for armor_cutout_no_cull_glint in makeup-ultra-fast-shaders.zip
+     1200 gbuffers_entities for entity_cutout_cull in makeup-ultra-fast-shaders.zip
+      600 shadow for entity_cutout_cull in makeup-ultra-fast-shaders.zip
+       79 gbuffers_hand for item_cutout in makeup-ultra-fast-shaders.zip
+     1198 deferred
+     1198 deferred1
+     1198 composite
+     1198 composite1
+     1198 composite3
+     1198 composite13
+     1198 composite14
+     1198 composite15
+     1198 final
+     2396 gbuffers_basic for sky in solas-shader.zip
+     2396 gbuffers_textured for celestial in solas-shader.zip
+      111 gbuffers_basic for stars in solas-shader.zip
+   140869 gbuffers_terrain for solid_terrain in solas-shader.zip
+   124708 gbuffers_terrain for cutout_terrain in solas-shader.zip
+     1154 gbuffers_textured for opaque_particle in solas-shader.zip
+    77859 gbuffers_water for translucent_terrain in solas-shader.zip
+    87588 shadow for solid_terrain in solas-shader.zip
+    75953 shadow for cutout_terrain in solas-shader.zip
+    51492 shadow for translucent_terrain in solas-shader.zip
+     2233 gbuffers_entities for item_cutout in solas-shader.zip
+     1186 gbuffers_entities for entity_solid in solas-shader.zip
+     4743 gbuffers_entities for entity_cutout in solas-shader.zip
+     1186 gbuffers_entities for entity_solid_offset_forward in solas-shader.zip
+     1186 gbuffers_entities for armor_cutout_no_cull_glint in solas-shader.zip
+     1185 gbuffers_entities for entity_cutout_cull in solas-shader.zip
+       78 gbuffers_hand for item_cutout in solas-shader.zip

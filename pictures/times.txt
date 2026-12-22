@@ -1,0 +1,13 @@
+title: 59 fps
+day: 2833 fps
+far: 1531 fps
+pack bsl-shaders is on
+bsl-shaders-day: 30 fps
+pack complementary-reimagined is on
+complementary-reimagined-day: 30 fps
+pack complementary-unbound is on
+complementary-unbound-day: 30 fps
+pack makeup-ultra-fast-shaders is on
+makeup-ultra-fast-shaders-day: 30 fps
+pack solas-shader is on
+solas-shader-day: 30 fps
