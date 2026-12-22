@@ -2,7 +2,10 @@
 #include "translate.h"
 
 #include <TargetConditionals.h>
+#include <atomic>
+#include <cstdio>
 #include <cstdlib>
+#include <string>
 #include <map>
 #include <shaderc/shaderc.h>
 #include <spirv_cross/spirv_cross_c.h>
@@ -29,8 +32,20 @@ static bool toSpirv(shaderc_compiler_t compiler, const std::string &src, bool ve
     shaderc_compile_options_set_auto_map_locations(o, true);
     shaderc_compile_options_set_suppress_warnings(o);
     std::string text = atLeast330(src);
+    // The tests keep what is being compiled, to see it after a crash of the compiler
+    static const char *keep = getenv("CRYSTALL_METAL_KEEP");
+    std::string kept;
+    if (keep) {
+        static std::atomic<int> count{0};
+        kept = std::string(keep) + "/" + std::to_string(count++) + (vertex ? ".vert" : ".frag");
+        if (FILE *file = fopen(kept.c_str(), "w")) {
+            fwrite(text.data(), 1, text.size(), file);
+            fclose(file);
+        }
+    }
     shaderc_compilation_result_t r = shaderc_compile_into_spv(
         compiler, text.data(), text.size(), vertex ? shaderc_vertex_shader : shaderc_fragment_shader, vertex ? "vertex" : "fragment", "main", o);
+    if (keep) remove(kept.c_str());
     bool ok = shaderc_result_get_compilation_status(r) == shaderc_compilation_status_success;
     if (ok) {
         const uint32_t *w = (const uint32_t *)shaderc_result_get_bytes(r);
