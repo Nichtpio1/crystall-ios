@@ -244,11 +244,20 @@ public class PictureTest implements FabricClientGameTest {
                 while (System.nanoTime() - start < 2_000_000_000L) {
                     render.invoke(client, false);
                 }
+                Method g = null;
+                if (!"off".equals(System.getProperty("crystall.metal.lib", "off"))) {
+                    g = Class.forName("net.crystall.metal.CM").getDeclaredMethod("gpuTime");
+                    g.setAccessible(true);
+                }
+                double gpuSum = 0;  // of the newest frame that is done, looked up once per frame
                 long[] all = new long[20000];
                 int n = 0;
                 start = System.nanoTime();
                 for (long a = start; n < all.length && a - start < 6_000_000_000L; n++) {
                     render.invoke(client, false);
+                    if (g != null) {
+                        gpuSum += (long) g.invoke(null);
+                    }
                     long b = System.nanoTime();
                     all[n] = b - a;
                     a = b;
@@ -256,12 +265,7 @@ public class PictureTest implements FabricClientGameTest {
                 long[] t = Arrays.copyOf(all, n);
                 Arrays.sort(t);
                 double sum = Arrays.stream(t).sum();
-                double gpu = 0;
-                if (!"off".equals(System.getProperty("crystall.metal.lib", "off"))) {
-                    Method g = Class.forName("net.crystall.metal.CM").getDeclaredMethod("gpuTime");
-                    g.setAccessible(true);
-                    gpu = (long) g.invoke(null) / 1e6;
-                }
+                double gpu = gpuSum / 1e6 / Math.max(n, 1);
                 return String.format("%s: %.0f fps, median %.2f ms, slowest 1%% %.2f ms, graphics chip %.2f ms%n", name, n * 1e9 / sum, t[n / 2] / 1e6, t[n * 99 / 100] / 1e6, gpu);
             });
         } catch (ReflectiveOperationException e) {
