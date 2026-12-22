@@ -24,6 +24,8 @@ static void Discovered(IHS_Client *client, const IHS_HostInfo *host, void *conte
 }
 static void Finalized(IHS_Session *session, void *context) { finished = 1; }
 
+void TestHost(void);
+
 int main(void) {
     uint8_t key[32], iv[16], out[512], back[512], data[100];
     memset(key, 7, sizeof(key));
@@ -116,6 +118,7 @@ int main(void) {
     IHS_SessionThreadedJoin(session);
     IHS_SessionDestroy(session);
     PadProviderDestroy(pads);
+    TestHost();
     printf("All checks passed\n");
     return 0;
 }

@@ -42,11 +42,12 @@ for f in $FILES "$D/include/protobuf-c/protobuf-c.c"; do
   n=$((n+1))
   clang $FLAGS -std=gnu11 -w -c "$f" -o "$D/o/$n.o" & pids="$pids $!"
 done
-for f in platform pad; do
+for f in platform pad host; do
   clang $FLAGS -std=gnu11 -Wall -c "$SRC/$f.c" -o "$D/o/$f.o" & pids="$pids $!"
 done
 if [ "$2" = test ]; then
   clang $FLAGS -std=gnu11 -Wall -c "$SRC/test.c" -o "$D/o/test.o" & pids="$pids $!"
+  clang $FLAGS -std=gnu11 -Wall -c "$SRC/test_host.c" -o "$D/o/test_host.o" & pids="$pids $!"
 else
   clang $FLAGS -fobjc-arc -Wall -Wno-unguarded-availability-new -c "$SRC/CrystallStream.m" -o "$D/o/screen.o" & pids="$pids $!"
 fi
