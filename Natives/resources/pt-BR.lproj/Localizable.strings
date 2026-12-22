@@ -73,7 +73,7 @@
 
 "login.jit.checking" = "Verificando o JIT";
 "login.jit.enabled" = "O JIT foi ativado";
-"login.jit.fail" = "Usuário '%s' não pode ser habilitado.";
+"login.jit.fail" = "Não foi possível ativar o JIT.";
 
 // Login buttons
 "login.menu.sendlogs" = "Envie seus registros";

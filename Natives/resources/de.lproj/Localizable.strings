@@ -695,6 +695,11 @@
 "crystall.stream.touch.mouse" = "Maus";
 "crystall.stream.touch.off" = "Nichts";
 "crystall.stream.stop" = "Streaming beenden";
+"crystall.games.steamfiles.title" = "Dateien von Steam werden geladen";
+"crystall.games.steamfiles" = "%d %%\n\nSteam-Spiele brauchen ein paar eigene Dateien von Steam (etwa 73 MB). Crystall lädt sie von selbst, und das Spiel startet, sobald sie da sind.";
+"crystall.games.steamfiles.failed" = "Die Dateien von Steam konnten nicht geladen werden";
+"crystall.games.steamfiles.again" = "Erneut versuchen";
+"crystall.games.steamfiles.without" = "Ohne sie weiter";
 "crystall.stream.host.title" = "Auf deinem PC spielen";
 "crystall.stream.host.message" = "Steam auf deinem PC zeigt einen vierstelligen Code. Gib ihn hier ein, um dich zu verbinden.";
 "crystall.stream.host.connect" = "Verbinden";
