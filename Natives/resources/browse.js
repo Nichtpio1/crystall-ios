@@ -43,6 +43,8 @@
       cfKeySave: "Save", cfKeyOpen: "Open console.curseforge.com", cfKeyBad: "CurseForge did not accept this key.",
       cfKeyChecking: "Checking…", cfKeyChange: "Change CurseForge key", cfKeyRemove: "Remove key", cfKeySaved: "CurseForge key saved",
       data: "Data from {s}",
+      wrongLoader: "{k} mod(s) in {p} are for another mod loader and do not work: {l}", swap: "Get the {l} versions",
+      swapping: "Getting the right versions… {i} of {k}", swapped: "{k} mod(s) replaced.", swapLeft: "Not replaced: {l}",
       vanillaMods: "{p} has no mod loader. Mods need a Fabric, Quilt, Forge or NeoForge profile.",
       shaderHint: "Shader packs need Iris (Fabric) or Oculus (Forge) in the profile.", findIris: "Find Iris",
       datapackInfo: "Data packs are added to one of the profile’s worlds.",
@@ -84,6 +86,8 @@
       cfKeySave: "Speichern", cfKeyOpen: "console.curseforge.com öffnen", cfKeyBad: "CurseForge hat diesen Schlüssel nicht akzeptiert.",
       cfKeyChecking: "Wird geprüft…", cfKeyChange: "CurseForge-Schlüssel ändern", cfKeyRemove: "Schlüssel entfernen", cfKeySaved: "CurseForge-Schlüssel gespeichert",
       data: "Daten von {s}",
+      wrongLoader: "{k} Mod(s) in {p} sind für einen anderen Mod-Loader und laufen nicht: {l}", swap: "{l}-Versionen holen",
+      swapping: "Die richtigen Versionen werden geholt… {i} von {k}", swapped: "{k} Mod(s) ersetzt.", swapLeft: "Nicht ersetzt: {l}",
       vanillaMods: "{p} hat keinen Mod-Loader. Mods brauchen ein Fabric-, Quilt-, Forge- oder NeoForge-Profil.",
       shaderHint: "Shader brauchen Iris (Fabric) oder Oculus (Forge) im Profil.", findIris: "Iris suchen",
       datapackInfo: "Datenpakete kommen in eine der Welten des Profils.",
@@ -129,7 +133,7 @@
     lang: "en", source: "modrinth", type: "mod", query: "", sort: "relevance", compat: true,
     profiles: [], profile: null, latest: null, cfKey: false,
     items: [], total: 0, page: 0, loading: false, done: false, gen: 0,
-    installed: {}, files: {}, jobs: {}, detail: null
+    installed: {}, files: {}, jobs: {}, wrong: [], swap: "", noSwap: {}, detail: null
   };
 
   // ---------------- small helpers ----------------
@@ -397,6 +401,16 @@
     return !ls.length || ls.some(function (l) { return v.loaders.indexOf(l) >= 0; });
   }
 
+  // The start of a file name without its version: "sodium-fabric-0.8.15+mc1.21.11.jar" -> "sodium-fabric"
+  function nameStem(f) { return f.toLowerCase().replace(/\.jar$/, "").replace(/[-_+]v?[0-9].*$/, ""); }
+  // The profile has this mod already, maybe in another version: two of them stop the game from starting
+  function hasMod(filename, info) {
+    var stem = nameStem(filename), fabric = info.loader === "fabric" || info.loader === "quilt";
+    return (S.files.mods || []).some(function (f) {
+      return f === filename || (/\.jar$/i.test(f) && nameStem(f) === stem && !(fabric && /forge/i.test(f)));
+    });
+  }
+
   // Required mods of a version, and theirs, that the profile does not have yet.
   async function resolveDeps(it, v, info, seen, depth) {
     var out = [];
@@ -419,7 +433,7 @@
       }
       if (!dv) { try { dv = await bestVersion(dep); } catch (e) { dv = null; } }
       if (!dv || dv.blocked || !dv.file) { out.push({ item: dep, missing: true }); continue; }
-      if ((S.files.mods || []).indexOf(dv.file.filename) >= 0) continue;
+      if (hasMod(dv.file.filename, info)) continue;
       out.push({ item: dep, version: dv });
       out = out.concat(await resolveDeps(dep, dv, info, seen, depth + 1));
     }
@@ -429,11 +443,13 @@
   // ---------------- installing ----------------
   function setJob(key, job) { if (job) S.jobs[key] = job; else delete S.jobs[key]; repaintButtons(key); }
 
-  async function install(it, version) {
+  async function install(it, version, quiet) {
     var key = keyOf(it);
     if (S.jobs[key]) return;
     var prof = currentProfile();
     if (!prof && it.typeId !== "modpack") { toast(t("noProfile"), "warn"); return; }
+    // Without a mod loader there is no right file: the first one is often for NeoForge, and stays when Fabric is added
+    if (it.typeId === "mod" && !prof.info.loader) { toast(t("vanillaMods", { p: prof.name }), "warn"); return; }
     setJob(key, { step: 0, steps: 1, frac: -1 });
     try {
       if (it.typeId === "modpack") { await installModpack(it, version); return; }
@@ -464,7 +480,7 @@
         });
       }
       await loadInstalled();
-      toast(t("installedIn", { n: it.title, p: prof.name }) + (plan.length > 1 ? " " + t("plusDeps", { k: plan.length - 1 }) : ""), "ok");
+      if (!quiet) toast(t("installedIn", { n: it.title, p: prof.name }) + (plan.length > 1 ? " " + t("plusDeps", { k: plan.length - 1 }) : ""), "ok");
       if (missing.length) toast(t("depsMissing", { l: missing.join(", ") }), "warn");
     } catch (e) {
       toast(e && e.message ? e.message : String(e), "warn");
@@ -509,7 +525,7 @@
 
   async function loadInstalled() {
     var prof = currentProfile();
-    if (!prof) { S.installed = {}; S.files = {}; repaintButtons(); return; }
+    if (!prof) { S.installed = {}; S.files = {}; S.wrong = []; repaintButtons(); return; }
     try {
       var r = await call("installed", { profile: prof.key });
       S.installed = (r && r.index) || {};
@@ -517,6 +533,53 @@
     } catch (e) { S.installed = {}; S.files = {}; }
     repaintButtons();
     renderNotices();
+    if (!S.swap) findWrongLoader(prof);
+  }
+
+  // Mods in the profile that are for another mod loader, such as NeoForge files in a Fabric profile
+  async function findWrongLoader(prof) {
+    var allowed = loaderList(prof.info.loader), wrong = [], byVersion = {}, ids = [];
+    if (allowed.length) {
+      for (var k in S.installed) {
+        var e = S.installed[k];
+        if (e.source === "modrinth" && e.type === "mod" && e.version && e.id) { byVersion[e.version] = e; ids.push(e.version); }
+      }
+      try {
+        for (var i = 0; i < ids.length; i += 80) {
+          var list = await request("modrinth", MR + "/versions?" + qs({ ids: JSON.stringify(ids.slice(i, i + 80)) }));
+          (list || []).forEach(function (v) {
+            var loaders = v.loaders || [];
+            if (byVersion[v.id] && loaders.length && !loaders.some(function (l) { return allowed.indexOf(l) >= 0; })) wrong.push(byVersion[v.id]);
+          });
+        }
+      } catch (e2) { return; }
+    }
+    var cur = currentProfile();
+    if (S.swap || !cur || cur.key !== prof.key) return;
+    // No version for this loader: said once, the loader ignores the file
+    S.wrong = wrong.filter(function (e) { return !S.noSwap[prof.key + " " + e.version]; });
+    renderNotices();
+  }
+  async function swapWrongLoader() {
+    var list = S.wrong.slice(), prof = currentProfile(), left = [], done = 0, cur;
+    if (S.swap || !prof || !list.length) return;
+    for (var i = 0; i < list.length; i++) {
+      S.swap = t("swapping", { i: i + 1, k: list.length });
+      renderNotices();
+      try {
+        cur = currentProfile();
+        if (!cur || cur.key !== prof.key) break;
+        var it = await loadProject("modrinth", list[i].id, "mod"), v = await bestVersion(it);
+        if (v && v.file) await install(it, v, true);
+        var now = S.installed[keyOf(it)];
+        if (v && v.file && now && now.version === v.id) done++;
+        else { left.push(list[i].title); if (!v) S.noSwap[prof.key + " " + list[i].version] = true; }
+      } catch (e) { left.push(list[i].title); }
+    }
+    S.swap = "";
+    toast(t("swapped", { k: done }), done ? "ok" : "warn");
+    if (left.length) toast(t("swapLeft", { l: left.join(", ") }), "warn");
+    await loadInstalled();
   }
 
   // Native progress callback: received/expected bytes of the current file.
@@ -709,6 +772,11 @@
     var box = $("notices"), prof = currentProfile(), info = profileInfo();
     box.textContent = "";
     if (S.source === "curseforge" && !S.cfKey) return;
+    if (S.type === "mod" && prof && S.swap) box.appendChild(notice(S.swap, "info"));
+    else if (S.type === "mod" && prof && info.loader && S.wrong.length) {
+      box.appendChild(notice(t("wrongLoader", { k: S.wrong.length, p: prof.name, l: S.wrong.map(function (e) { return e.title; }).join(", ") }),
+        "warn", t("swap", { l: LOADER_NAME[info.loader] }), swapWrongLoader));
+    }
     if (S.type === "mod" && prof && !info.loader) box.appendChild(notice(t("vanillaMods", { p: prof.name }), "warn"));
     if (S.type === "shader") {
       var mods = S.files.mods || [];
