@@ -388,7 +388,7 @@ static NSArray<NSString *> *modsThatNeedOpenGL(NSString *modsDir) {
 // instance while it is chosen as the renderer. Sodium, Iris and mods for them change the OpenGL drawing
 // it replaces, so they and the mods that need them wait in mods/crystall-metal-off and come back when another renderer is chosen.
 //
-// Minecraft 26.2 and later need no mod and no mod loader: a Java agent (mods/crystall-metal-26) puts Metal into
+// Minecraft 26.3 and later (the agent knows 26.2 too, but that is not tested) need no mod and no mod loader: a Java agent (mods/crystall-metal-26) puts Metal into
 // Minecraft's own list of graphics backends. Returns the path of the agent when it is to be used.
 static NSString *useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
     static NSString *const modName = @"crystall-metal.jar";
@@ -403,10 +403,10 @@ static NSString *useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
         && [mainClass isKindOfClass:NSString.class] && [mainClass containsString:@"fabricmc"];
     NSString *agent = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"metal/crystall-metal-agent.jar"];
     NSArray<NSString *> *numbers = [version isKindOfClass:NSString.class] ? [version componentsSeparatedByString:@"."] : @[];
-    BOOL usesAgent = numbers.count >= 2 && numbers[0].intValue >= 26 && (numbers[0].intValue > 26 || numbers[1].intValue >= 2)
+    BOOL usesAgent = numbers.count >= 2 && numbers[0].intValue >= 26 && (numbers[0].intValue > 26 || numbers[1].intValue >= 3)
         && [fm fileExistsAtPath:agent];
     if (chosen && !usesAgent && (!fits || ![fm fileExistsAtPath:bundled])) {
-        NSLog(@"[JavaLauncher] Crystall Metal needs Minecraft 26.2 or later, or Fabric 1.21.11. Using MobileGlues");
+        NSLog(@"[JavaLauncher] Crystall Metal needs Minecraft 26.3 or later, or Fabric 1.21.11. Using MobileGlues");
         chosen = NO;
     }
 
