@@ -2,9 +2,14 @@ package net.crystall.metal.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import java.util.List;
+import java.util.Map;
 import net.crystall.metal.ShaderRenderer;
+import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
+import net.minecraft.client.render.BlockRenderLayer;
+import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.chunk.SectionBuilder;
@@ -62,5 +67,21 @@ abstract class SectionBuilderMixin {
         int before = crystall$count(vertices);
         original.call(m, state, pos, world, matrices, vertices, cull, parts);
         crystall$mark(vertices, before, state);
+    }
+
+    /**
+     * Fabric API draws the blocks itself: it does so while Minecraft asks how a block is drawn, and then answers "not at
+     * all". The method above is never called then, so what it has added to the layers is marked here.
+     */
+    @WrapOperation(method = "build", at = @At(value = "INVOKE", target = "Lnet/minecraft/block/BlockState;getRenderType()Lnet/minecraft/block/BlockRenderType;"))
+    private BlockRenderType crystall$fabric(BlockState state, Operation<BlockRenderType> original, @Local(ordinal = 0) Map<BlockRenderLayer, BufferBuilder> layers) {
+        if (!ShaderRenderer.isActive()) {
+            return original.call(state);
+        }
+        int[] before = new int[BlockRenderLayer.values().length];
+        layers.forEach((layer, b) -> before[layer.ordinal()] = crystall$count(b));
+        BlockRenderType type = original.call(state);
+        layers.forEach((layer, b) -> crystall$mark(b, before[layer.ordinal()], state));
+        return type;
     }
 }

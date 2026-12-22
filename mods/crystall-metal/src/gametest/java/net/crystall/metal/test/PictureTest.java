@@ -101,6 +101,7 @@ public class PictureTest implements FabricClientGameTest {
         run(world, "execute at @p rotated ~ 0 run summon cow ^-1 ^1 ^6 {NoAI:1b,NoGravity:1b}", "execute at @p rotated ~ 0 run setblock ^2 ^1 ^5 red_stained_glass",
             "execute at @p rotated ~ 0 run fill ^-5 ^-4 ^6 ^3 ^-4 ^12 water", "execute at @p rotated ~ 0 run setblock ^1 ^2 ^6 glowstone",
             "item replace entity @p weapon.mainhand with diamond_sword");
+        lake(world);
         for (String pack : IRIS ? irisPacks() : Shaders.packs()) {
             String name = pack.replaceAll("-shaders?|\\.zip", "").toLowerCase();
             run(world, "time set 3500");
@@ -110,6 +111,13 @@ public class PictureTest implements FabricClientGameTest {
             context.waitTicks(80);
             picture(context, name + "-day");
             time(context, name + " day");
+            // A lake with a shallow and a deep part, and plants: twice, to see them move
+            run(world, "execute at @p run summon marker ~ ~ ~ {Tags:[\"back\"]}", "execute at @e[tag=lake] run tp @p ~0.5 ~ ~-1.5 0 18");
+            context.waitTicks(60);
+            picture(context, name + "-lake");
+            context.waitTicks(25);
+            picture(context, name + "-lake-later");
+            run(world, "tp @p @e[tag=back,limit=1]", "execute at @p run tp @p ~ ~ ~ 30 20", "kill @e[tag=back]");
             run(world, "time set 13000");
             context.waitTicks(40);
             picture(context, name + "-evening");
@@ -131,6 +139,16 @@ public class PictureTest implements FabricClientGameTest {
         chunks(context, world);
         context.waitTicks(20);
         picture(context, "off-again");
+    }
+
+    private static void lake(TestSingleplayerContext world) {
+        String at = "execute at @e[tag=lake] run ";
+        run(world, "execute at @p align xyz run summon marker ~ ~40 ~ {Tags:[\"lake\"]}",
+            at + "fill ~-14 ~-7 ~-6 ~14 ~-2 ~26 dirt", at + "fill ~-14 ~-1 ~-6 ~14 ~-1 ~26 grass_block",
+            at + "fill ~-9 ~-2 ~3 ~9 ~-2 ~20 gravel", at + "fill ~-4 ~-6 ~8 ~9 ~-6 ~15 clay", at + "fill ~-4 ~-5 ~8 ~9 ~-2 ~15 water",
+            at + "fill ~-9 ~-1 ~3 ~9 ~-1 ~20 water", at + "fill ~-14 ~ ~22 ~14 ~5 ~24 spruce_leaves[persistent=true]",
+            at + "fill ~-6 ~ ~22 ~-5 ~9 ~22 spruce_log", at + "fill ~4 ~ ~22 ~5 ~9 ~22 spruce_log",
+            at + "fill ~-4 ~ ~0 ~-1 ~ ~2 short_grass", at + "fill ~2 ~ ~1 ~4 ~ ~2 poppy", at + "setblock ~7 ~ ~2 glowstone");
     }
 
     private static volatile boolean onlyLoad;
