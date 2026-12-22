@@ -13,7 +13,7 @@ on:
       - 'scripts/metal_engine.sh'
   workflow_dispatch:
 
-# try 2
+# try 3
 concurrency:
   group: metal-packs
   cancel-in-progress: true
