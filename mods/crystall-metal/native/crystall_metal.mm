@@ -16,6 +16,9 @@
 #include <TargetConditionals.h>
 #if TARGET_OS_OSX
 #import <AppKit/AppKit.h>
+#include <execinfo.h>
+#include <signal.h>
+#include <unistd.h>
 #endif
 #include <atomic>
 #include <condition_variable>
@@ -1622,7 +1625,23 @@ static NSString *const BUILTIN_SOURCE = @"#include <metal_stdlib>\n"
 "    return float4(t.sample(s, in.uv).rgb, 1);\n"
 "}\n";
 
+#if TARGET_OS_OSX
+// The test Macs write no crash report, so a test says itself where it ended
+static void ended(int sig) {
+    void *at[48];
+    int n = backtrace(at, 48);
+    static const char head[] = "[Crystall Metal] ended by a signal at\n";
+    write(2, head, sizeof(head) - 1);
+    backtrace_symbols_fd(at, n, 2);
+    signal(sig, SIG_DFL);
+    raise(sig);
+}
+#endif
+
 static bool start() {
+#if TARGET_OS_OSX
+    if (getenv("MTL_DEBUG_LAYER")) signal(SIGABRT, ended);
+#endif
     dev = MTLCreateSystemDefaultDevice();
     if (!dev) return false;
     MTLStorageMode written = MTLStorageModeShared; // textures filled from here
