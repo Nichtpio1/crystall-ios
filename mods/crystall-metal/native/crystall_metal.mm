@@ -36,8 +36,13 @@ static const int MAX_NAMES = 512;
 static const int VERTEX_SLOT = 30;   // vertex data
 static const int DEFAULT_SLOT = 29;  // zeros for attributes the vertex format does not have
 static const int MAX_BUFFERS = 31, MAX_TEXTURES = 31, MAX_SAMPLERS = 16;
+static const int PUSH_SLOT = 25;     // push constants (Minecraft 26.3 and later)
+static const int MAX_VERTEX_BUFFERS = 4;
 static const int MODE_FAN = 100;     // Metal has no triangle fans
 static const int MAX_COLORS = 8;
+
+// Metal's buffer index of a vertex buffer of Minecraft
+static int vertexSlot(int i) { return i == 0 ? VERTEX_SLOT : DEFAULT_SLOT - i; }
 
 static id<MTLDevice> dev;
 static id<MTLCommandQueue> queue;
@@ -57,7 +62,7 @@ struct Buf {
     uint32_t usage;
     uint64_t lastUse = 0;     // last frame that reads or writes it in its own order
     uint64_t lastUpload = 0;  // last frame with an upload in front of it
-    std::map<int, id<MTLTexture>> texel;
+    std::map<uint64_t, id<MTLTexture>> texel;
 };
 
 struct Tex {
@@ -95,6 +100,7 @@ struct Bind {
 // How one color attachment is written
 struct Target {
     int mask, blend, bf[4];
+    int op[2] = {0, 0};  // of color and alpha
 };
 
 struct Pipe {
@@ -105,7 +111,10 @@ struct Pipe {
     float biasConst, biasSlope;
     std::vector<cm::Attribute> attrs;
     int stride;
+    int strides[MAX_VERTEX_BUFFERS] = {0}, steps[MAX_VERTEX_BUFFERS] = {0};  // of the buffers after the first, and per-instance ones
     std::map<std::string, int> texelFormats;
+    cm::Options opt;
+    bool push = false;
 
     std::vector<Bind> binds;
     MTLVertexDescriptor *vd;
@@ -260,8 +269,9 @@ static id<MTLRenderPipelineState> variant(Pipe *p, const Formats &f) {
     for (int i = 0; i < f.n; i++) {
         MTLRenderPipelineColorAttachmentDescriptor *c = d.colorAttachments[i];
         c.pixelFormat = f.color[i];
+        if (f.color[i] == MTLPixelFormatInvalid) continue;
         // What the shader does not write stays as it is
-        Target t = i < (int)p->targets.size() ? p->targets[i] : Target{0, 0, {1, 0, 1, 0}};
+        Target t = i < (int)p->targets.size() ? p->targets[i] : Target{0, 0, {1, 0, 1, 0}, {0, 0}};
         c.writeMask = t.mask;
         if (t.blend && t.mask && !p->logic) {
             c.blendingEnabled = YES;
@@ -269,6 +279,8 @@ static id<MTLRenderPipelineState> variant(Pipe *p, const Formats &f) {
             c.destinationRGBBlendFactor = (MTLBlendFactor)t.bf[1];
             c.sourceAlphaBlendFactor = (MTLBlendFactor)t.bf[2];
             c.destinationAlphaBlendFactor = (MTLBlendFactor)t.bf[3];
+            c.rgbBlendOperation = (MTLBlendOperation)t.op[0];
+            c.alphaBlendOperation = (MTLBlendOperation)t.op[1];
         }
     }
     NSError *err = nil;
@@ -283,23 +295,31 @@ static void compilePipe(Pipe *p) {
         bool ok = false;
         cm::Program prog;
         std::string error;
-        cm::Options opt;
+        cm::Options &opt = p->opt;
+        opt.pushSlot = PUSH_SLOT;
         opt.points = p->mode == MTLPrimitiveTypePoint;
         opt.orReverse = p->logic == 1;
         if (!cm::translate(p->vs, p->fs, p->attrs, opt, prog, error)) {
             LOG(@"%s: %s", p->label.c_str(), error.c_str());
         } else {
+            p->push = prog.push;
             addBinds(p, prog.vertex, true);
             addBinds(p, prog.fragment, false);
             MTLVertexDescriptor *vd = [MTLVertexDescriptor vertexDescriptor];
-            bool any = false, defaults = false;
+            bool defaults = false;
             for (auto &in : prog.inputs) {
                 MTLVertexAttributeDescriptor *a = vd.attributes[in.location];
                 if (in.attribute >= 0) {
                     a.format = (MTLVertexFormat)p->attrs[in.attribute].format;
                     a.offset = p->attrs[in.attribute].offset;
-                    a.bufferIndex = VERTEX_SLOT;
-                    any = true;
+                    int slot = p->attrs[in.attribute].slot;
+                    a.bufferIndex = vertexSlot(slot);
+                    MTLVertexBufferLayoutDescriptor *l = vd.layouts[vertexSlot(slot)];
+                    l.stride = slot ? p->strides[slot] : p->stride;
+                    if (p->steps[slot]) {
+                        l.stepFunction = MTLVertexStepFunctionPerInstance;
+                        l.stepRate = p->steps[slot];
+                    }
                 } else {
                     a.format = in.isInt ? MTLVertexFormatInt4 : in.isUint ? MTLVertexFormatUInt4 : MTLVertexFormatFloat4;
                     a.offset = 0;
@@ -307,7 +327,6 @@ static void compilePipe(Pipe *p) {
                     defaults = true;
                 }
             }
-            if (any) vd.layouts[VERTEX_SLOT].stride = p->stride;
             if (defaults) {
                 vd.layouts[DEFAULT_SLOT].stride = 16;
                 vd.layouts[DEFAULT_SLOT].stepFunction = MTLVertexStepFunctionConstant;
@@ -347,7 +366,9 @@ static bool waitReady(Pipe *p) {
 enum Op {
     OP_BEGIN = 1, OP_END, OP_PIPELINE, OP_UNIFORM, OP_TEXTURE, OP_SCISSOR, OP_VB, OP_IB, OP_DRAWI, OP_DRAW, OP_CLEAR,
     OP_WRITE_BUF, OP_COPY_BUF, OP_WRITE_TEX, OP_TEX_TO_BUF, OP_TEX_TO_TEX, OP_PRESENT, OP_DELETE, OP_COMMIT, OP_BEGIN_MULTI,
-    OP_MIPS, OP_CLEAR_FLOAT
+    OP_MIPS, OP_CLEAR_FLOAT,
+    // Minecraft 26.2 and later
+    OP_BEGIN_PASS, OP_VERTICES_AT, OP_DRAWI_FULL, OP_DRAW_FULL, OP_DRAWI_INDIRECT, OP_DRAW_INDIRECT, OP_PUSH, OP_CLEAR_AREA
 };
 enum Kind { K_BUF = 1, K_TEX, K_VIEW, K_SAMP, K_PIPE, K_MEMORY };
 
@@ -357,6 +378,7 @@ struct Garbage {
     void *ptr;
     id<MTLBuffer> memory;
     uint64_t cap;
+    id<MTLTexture> texture = nil;
 };
 
 static uint64_t cur = 1;
@@ -380,6 +402,7 @@ static struct {
     int cull, wire;
     float biasC, biasS;
     MTLScissorRect sc;
+    int push;
     Bound vb[MAX_BUFFERS], fb[MAX_BUFFERS], vt[MAX_TEXTURES], ft[MAX_TEXTURES], vs[MAX_SAMPLERS], fs[MAX_SAMPLERS];
 } es;
 
@@ -391,6 +414,13 @@ static struct {
     bool scissor;
     int sx, sy, sw, sh;
     Buf *vb, *ib;
+    uint64_t vbOff;
+    Buf *more[MAX_VERTEX_BUFFERS];
+    uint64_t moreOff[MAX_VERTEX_BUFFERS];
+    bool area;  // draws only into a part of the picture
+    int ax, ay, aw, ah;
+    uint8_t push[256];
+    int pushLength, pushNumber;
     int ibType;
     bool texDirty;
 } ps;
@@ -473,6 +503,10 @@ static void beginRender(Tex *const *colors, int n, int level, Tex *depth) {
     f.n = n;
     for (int i = 0; i < n; i++) {
         Tex *color = colors[i];
+        if (!color) {
+            f.color[i] = MTLPixelFormatInvalid;
+            continue;
+        }
         f.color[i] = color->pf;
         MTLRenderPassColorAttachmentDescriptor *c = d.colorAttachments[i];
         c.texture = color->t;
@@ -507,7 +541,8 @@ static void beginRender(Tex *const *colors, int n, int level, Tex *depth) {
     es.formats = f;
     es.depth = depth;
     es.level = level;
-    Tex *any = n ? colors[0] : depth;
+    Tex *any = depth;
+    for (int i = 0; i < n && (i == 0 || !colors[i - 1]); i++) any = colors[i] ? colors[i] : any;
     es.w = std::max(1, any->w >> level);
     es.h = std::max(1, any->h >> level);
     es.sc = {0, 0, (NSUInteger)es.w, (NSUInteger)es.h};
@@ -579,13 +614,13 @@ static void ensureRender() {
     Tex *colors[MAX_COLORS], *c = nullptr, *d = ps.depth ? ps.depth->tex : nullptr;
     bool same = enc && es.n == ps.n && (!d || es.depth == d), clear = false;
     for (int i = 0; i < ps.n; i++) {
-        c = colors[i] = ps.color[i]->tex;
+        c = colors[i] = ps.color[i] ? ps.color[i]->tex : nullptr;
         same = same && es.color[i] == c;
-        clear = clear || c->clearPending;
+        clear = clear || (c && c->clearPending);
     }
-    int level = ps.n ? ps.color[0]->base : 0;
-    if (same && es.level == level && !(ps.n != 1 && (clear || (d && d->clearPending)))) {
-        if (ps.n != 1) return;
+    int level = ps.n && ps.color[0] ? ps.color[0]->base : 0;
+    if (same && es.level == level && !((ps.n != 1 || !c) && (clear || (d && d->clearPending)))) {
+        if (ps.n != 1 || !c) return;
         bool cc = c->clearPending, cd = d && d->clearPending;
         if (cc || cd) {
             clearQuad(cc ? c->cc : nullptr, cd ? &d->cd : nullptr, 0, 0, es.w, es.h);
@@ -597,25 +632,39 @@ static void ensureRender() {
     beginRender(colors, ps.n, level, d);
 }
 
-static id<MTLTexture> texelView(Buf *b, int format) {
-    id<MTLTexture> t = b->texel[format];
+// Bytes per pixel
+static int pixelSize(int f) {
+    if (f == 10 || f == 12 || f == 13 || f == 14 || f == 253) return 1;
+    if ((f >= 20 && f <= 34) || f == 250) return 2;
+    if (f >= 103 && f <= 115) return 8;
+    if (f >= 123 && f <= 125) return 16;
+    return 4;
+}
+
+static id<MTLTexture> texelView(Buf *b, int format, uint64_t off) {
+    if (b->texel.size() > 64) {
+        for (auto &x : b->texel) garbage.push_back({cur, K_MEMORY, nullptr, nil, 0, x.second});
+        b->texel.clear();
+    }
+    id<MTLTexture> t = b->texel[off << 10 | format];
     if (!t) {
         MTLPixelFormat pf = (MTLPixelFormat)format;
-        NSUInteger bpp = pf == MTLPixelFormatRGBA8Unorm || pf == MTLPixelFormatR32Float ? 4 : 1;
+        NSUInteger bpp = pixelSize(format);
         NSUInteger align = [dev minimumTextureBufferAlignmentForPixelFormat:pf];
-        NSUInteger row = b->cap / align * align;
+        off = off / align * align;
+        NSUInteger row = std::min<uint64_t>((b->cap - off) / align * align, (64ull << 20) * bpp);
         MTLTextureDescriptor *d = [MTLTextureDescriptor textureBufferDescriptorWithPixelFormat:pf
                                                                                          width:row / bpp
                                                                                resourceOptions:MTLResourceStorageModeShared
                                                                                          usage:MTLTextureUsageShaderRead];
-        t = b->texel[format] = [b->b newTextureWithDescriptor:d offset:0 bytesPerRow:row];
+        t = b->texel[off << 10 | format] = [b->b newTextureWithDescriptor:d offset:off bytesPerRow:row];
     }
     return t;
 }
 
 static bool passAttachment(Tex *t) {
     for (int i = 0; i < ps.n; i++) {
-        if (t == ps.color[i]->tex) return true;
+        if (ps.color[i] && t == ps.color[i]->tex) return true;
     }
     return ps.depth && t == ps.depth->tex;
 }
@@ -663,6 +712,7 @@ static bool prepare() {
         [enc setDepthBias:p->biasConst slopeScale:p->biasSlope clamp:0];
     }
     if (ps.scissor) setScissor(ps.sx, ps.sy, ps.sw, ps.sh);
+    else if (ps.area) setScissor(ps.ax, ps.ay, ps.aw, ps.ah);
     else setScissor(0, 0, es.w, es.h);
     if (!es.sc.width || !es.sc.height) return false;
 
@@ -674,7 +724,7 @@ static bool prepare() {
                 if (uniforms[b.name].pass == passNo) {
                     Buf *u = uniforms[b.name].b;
                     u->lastUse = cur;
-                    t = texelView(u, b.texelFormat);
+                    t = texelView(u, b.texelFormat, uniforms[b.name].off);
                 }
             } else if (textures[b.name].pass == passNo && textures[b.name].v) {
                 View *v = textures[b.name].v;
@@ -708,7 +758,7 @@ static bool prepare() {
             uint64_t off = 0;
             if (b.name == vertexName) {
                 // Shaders that look at the other corners of their quad read the vertices as plain memory
-                if (ps.vb) u = ps.vb->b;
+                if (ps.vb) u = ps.vb->b, off = ps.vbOff;
             } else if (uniforms[b.name].pass == passNo) {
                 Buf *x = uniforms[b.name].b;
                 x->lastUse = cur;
@@ -733,10 +783,24 @@ static bool prepare() {
     if (ps.vb) {
         ps.vb->lastUse = cur;
         void *v = (__bridge void *)ps.vb->b;
-        if (es.vb[VERTEX_SLOT].a != v) {
-            es.vb[VERTEX_SLOT].a = v;
-            [enc setVertexBuffer:ps.vb->b offset:0 atIndex:VERTEX_SLOT];
-        }
+        Bound &o = es.vb[VERTEX_SLOT];
+        if (o.a != v) [enc setVertexBuffer:ps.vb->b offset:ps.vbOff atIndex:VERTEX_SLOT];
+        else if (o.off != ps.vbOff) [enc setVertexBufferOffset:ps.vbOff atIndex:VERTEX_SLOT];
+        o = {v, ps.vbOff};
+    }
+    for (int i = 1; i < MAX_VERTEX_BUFFERS; i++) {
+        if (!p->strides[i] || !ps.more[i]) continue;
+        ps.more[i]->lastUse = cur;
+        void *v = (__bridge void *)ps.more[i]->b;
+        Bound &o = es.vb[vertexSlot(i)];
+        if (o.a == v && o.off == ps.moreOff[i]) continue;
+        [enc setVertexBuffer:ps.more[i]->b offset:ps.moreOff[i] atIndex:vertexSlot(i)];
+        o = {v, ps.moreOff[i]};
+    }
+    if (p->push && es.push != ps.pushNumber + 1) {
+        es.push = ps.pushNumber + 1;
+        [enc setVertexBytes:ps.push length:std::max(16, ps.pushLength) atIndex:PUSH_SLOT];
+        [enc setFragmentBytes:ps.push length:std::max(16, ps.pushLength) atIndex:PUSH_SLOT];
     }
     if (!es.vb[DEFAULT_SLOT].a) {
         es.vb[DEFAULT_SLOT].a = (__bridge void *)zeroBuffer;
@@ -748,7 +812,7 @@ static bool prepare() {
 static id<MTLBuffer> fanIndices;
 static int fanCount = 0;
 
-static void draw(int first, int count, int instances) {
+static void draw(int first, int count, int instances, int firstInstance = 0) {
     if (count <= 0 || !prepare()) return;
     if (ps.pipe->mode == MODE_FAN) {
         if (count < 3) return;
@@ -764,20 +828,36 @@ static void draw(int first, int count, int instances) {
             }
         }
         [enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:(count - 2) * 3 indexType:MTLIndexTypeUInt32
-                       indexBuffer:fanIndices indexBufferOffset:0 instanceCount:instances baseVertex:first baseInstance:0];
+                       indexBuffer:fanIndices indexBufferOffset:0 instanceCount:instances baseVertex:first baseInstance:firstInstance];
         return;
     }
-    [enc drawPrimitives:(MTLPrimitiveType)ps.pipe->mode vertexStart:first vertexCount:count instanceCount:instances];
+    [enc drawPrimitives:(MTLPrimitiveType)ps.pipe->mode vertexStart:first vertexCount:count instanceCount:instances
+          baseInstance:firstInstance];
 }
 
-static void drawIndexed(int baseVertex, int firstIndex, int count, int instances) {
+static void drawIndexed(int baseVertex, int firstIndex, int count, int instances, int firstInstance = 0) {
     if (count <= 0 || !ps.ib || !prepare()) return;
     if (ps.pipe->mode == MODE_FAN) return;
     ps.ib->lastUse = cur;
     int size = ps.ibType == MTLIndexTypeUInt32 ? 4 : 2;
     [enc drawIndexedPrimitives:(MTLPrimitiveType)ps.pipe->mode indexCount:count indexType:(MTLIndexType)ps.ibType
                    indexBuffer:ps.ib->b indexBufferOffset:(uint64_t)firstIndex * size
-                 instanceCount:instances baseVertex:baseVertex baseInstance:0];
+                 instanceCount:instances baseVertex:baseVertex baseInstance:firstInstance];
+}
+
+// The numbers of the draws are in a buffer
+static void drawIndirect(Buf *b, uint64_t off, int draws, bool indexed) {
+    if (draws <= 0 || (indexed && !ps.ib) || !prepare() || ps.pipe->mode == MODE_FAN) return;
+    b->lastUse = cur;
+    if (indexed) ps.ib->lastUse = cur;
+    for (int i = 0; i < draws; i++) {
+        if (indexed) {
+            [enc drawIndexedPrimitives:(MTLPrimitiveType)ps.pipe->mode indexType:(MTLIndexType)ps.ibType indexBuffer:ps.ib->b
+                     indexBufferOffset:0 indirectBuffer:b->b indirectBufferOffset:off + i * 20];
+        } else {
+            [enc drawPrimitives:(MTLPrimitiveType)ps.pipe->mode indirectBuffer:b->b indirectBufferOffset:off + i * 16];
+        }
+    }
 }
 
 // ---- copies
@@ -1031,7 +1111,97 @@ static void run(const uint8_t *data, size_t len) {
                 ps.sw = r.i();
                 ps.sh = r.i();
                 break;
-            case OP_VB: ps.vb = r.o<Buf>(); break;
+            case OP_VB:
+                ps.vb = r.o<Buf>();
+                ps.vbOff = 0;
+                break;
+            case OP_BEGIN_PASS: {
+                View *d = r.o<View>();
+                bool clearDepth = r.i();
+                r.i();
+                double z = r.d();
+                beginPass(d, a);
+                ps.ax = r.i();
+                ps.ay = r.i();
+                ps.aw = r.i();
+                ps.ah = r.i();
+                bool none = false;
+                View *first = d;
+                for (int i = 0; i < a; i++) {
+                    View *c = ps.color[i] = r.o<View>();
+                    bool clear = r.i();
+                    r.i();
+                    float col[4];
+                    for (float &x : col) x = r.f();
+                    if (!c) continue;
+                    none = none || c->none;
+                    first = c;
+                    if (!clear || c->none) continue;
+                    if (c->base == 0) {
+                        memcpy(c->tex->cc, col, 16);
+                        c->tex->clearPending = true;
+                    } else {
+                        Tex *t = c->tex;
+                        beginRender(&t, 1, c->base, nullptr);
+                        clearQuad(col, nullptr, 0, 0, es.w, es.h);
+                    }
+                }
+                if (none || !first) {
+                    ps.n = 0;
+                    ps.depth = nullptr;
+                    break;
+                }
+                if (clearDepth && d) setClear(d->tex, 0, z);
+                ps.area = ps.ax > 0 || ps.ay > 0 || ps.aw < first->tex->w >> first->base || ps.ah < first->tex->h >> first->base;
+                break;
+            }
+            case OP_VERTICES_AT: {
+                Buf *b = r.o<Buf>();
+                uint64_t off = r.l();
+                if (a == 0) {
+                    ps.vb = b;
+                    ps.vbOff = off;
+                } else if (a < MAX_VERTEX_BUFFERS) {
+                    ps.more[a] = b;
+                    ps.moreOff[a] = off;
+                }
+                break;
+            }
+            case OP_DRAWI_FULL: {
+                int first = r.i(), count = r.i(), base = r.i(), firstInstance = r.i();
+                if (a > 0) drawIndexed(base, first, count, a, firstInstance);
+                break;
+            }
+            case OP_DRAW_FULL: {
+                int first = r.i(), count = r.i(), firstInstance = r.i();
+                r.i();
+                if (a > 0) draw(first, count, a, firstInstance);
+                break;
+            }
+            case OP_DRAWI_INDIRECT:
+            case OP_DRAW_INDIRECT: {
+                Buf *b = r.o<Buf>();
+                uint64_t off = r.l();
+                drawIndirect(b, off, a, op == OP_DRAWI_INDIRECT);
+                break;
+            }
+            case OP_PUSH:
+                memcpy(ps.push, r.p, std::min(a, 256));
+                r.p += (a + 7) & ~7;
+                ps.pushLength = std::min((a + 15) & ~15, 256);
+                ps.pushNumber++;
+                break;
+            case OP_CLEAR_AREA: {
+                Tex *c = r.o<Tex>(), *d = r.o<Tex>();
+                float col[4];
+                for (float &x : col) x = r.f();
+                float z = (float)r.d();
+                int x = r.i(), y = r.i(), w = r.i(), h = r.i();
+                if (c && (enc == nil || es.n != 1 || es.color[0] != c || es.depth != d || es.level || c->clearPending || (d && d->clearPending)))
+                    beginRender(&c, 1, 0, d);
+                if (c) clearQuad(col, d ? &z : nullptr, x, y, w, h);
+                break;
+            }
             case OP_IB:
                 ps.ib = r.o<Buf>();
                 ps.ibType = a;
@@ -1225,11 +1395,13 @@ static bool start() {
 }
 
 static void attachLayer(void *surface) {
+    if (!surface && TARGET_OS_IPHONE) return;
     layer = nil;
 #if TARGET_OS_OSX
-    layer = [CAMetalLayer layer];
+    bool ready = surface && [(__bridge id)surface isKindOfClass:CAMetalLayer.class];
+    layer = ready ? (__bridge CAMetalLayer *)surface : [CAMetalLayer layer];
     layer.displaySyncEnabled = NO;
-    if (surface) {
+    if (surface && !ready) {
         NSWindow *w = (__bridge NSWindow *)surface;
         void (^attach)(void) = ^{
             // In this order the view uses this layer instead of managing one of its own
@@ -1321,8 +1493,8 @@ JFN(jlong, newTexture)(JNIEnv *env, jclass, jint format, jint w, jint h, jint la
         o->h = h;
         o->layers = layers;
         o->mips = mips;
-        o->depth = d.pixelFormat == MTLPixelFormatDepth32Float;
-        o->bpp = format == MTLPixelFormatR8Unorm || format == MTLPixelFormatR8Sint ? 1 : 4;  // of Minecraft's own formats
+        o->depth = d.pixelFormat == MTLPixelFormatDepth32Float || format == 260 || format == 250;
+        o->bpp = pixelSize(format);
         // New memory can hold anything: start with nothing in it, as drivers do for OpenGL
         if (usage & 8) {
             o->clearPending = true;
@@ -1392,7 +1564,7 @@ JFN(jlong, newPipeline)(JNIEnv *env, jclass, jstring label, jstring vs, jstring 
         p->wantsDepth = s[7];
         p->stride = s[8];
         p->targets.resize(env->GetArrayLength(targets) / 6);
-        env->GetIntArrayRegion(targets, 0, (jsize)p->targets.size() * 6, (jint *)p->targets.data());
+        for (size_t i = 0; i < p->targets.size(); i++) env->GetIntArrayRegion(targets, (jsize)i * 6, 6, (jint *)&p->targets[i]);
         p->formats.resize(env->GetArrayLength(formats));
         env->GetIntArrayRegion(formats, 0, (jsize)p->formats.size(), (jint *)p->formats.data());
         p->biasConst = biasConst;
@@ -1407,6 +1579,77 @@ JFN(jlong, newPipeline)(JNIEnv *env, jclass, jstring label, jstring vs, jstring 
             p->texelFormats[str(env, (jstring)env->GetObjectArrayElement(texelNames, i))] = tf[i];
         }
         env->ReleaseIntArrayElements(texelFormats, tf, JNI_ABORT);
+        [compileQueue addOperationWithBlock:^{ compilePipe(p); }];
+        return (jlong)p;
+    }
+}
+
+static std::vector<uint32_t> words(JNIEnv *env, jbyteArray a) {
+    std::vector<uint32_t> r;
+    if (!a) return r;
+    r.resize(env->GetArrayLength(a) / 4);
+    env->GetByteArrayRegion(a, 0, (jsize)r.size() * 4, (jbyte *)r.data());
+    return r;
+}
+
+static std::vector<std::string> strings(JNIEnv *env, jobjectArray a) {
+    std::vector<std::string> r;
+    for (int i = 0; i < env->GetArrayLength(a); i++) {
+        jstring s = (jstring)env->GetObjectArrayElement(a, i);
+        r.push_back(str(env, s));
+        env->DeleteLocalRef(s);
+    }
+    return r;
+}
+
+// For Minecraft 26.2 and later. The shaders are GLSL (vs, fs) or SPIR-V (vb, fb, connected by number).
+// state: mode, cull, wireframe, depth test, compare, depth write, wants depth
+// attributes: format, offset, buffer, location; buffers: stride, step rate
+// targets: write mask, blend, srcRGB, dstRGB, srcA, dstA, opRGB, opA
+JFN(jlong, newPipelineFull)(JNIEnv *env, jclass, jstring label, jstring vs, jstring fs, jbyteArray vb, jbyteArray fb, jintArray state,
+                            jfloat biasConst, jfloat biasSlope, jobjectArray attrNames, jintArray attrInfo, jintArray buffers,
+                            jobjectArray bindings, jintArray texelFormats, jintArray targets, jintArray formats) {
+    @autoreleasepool {
+        Pipe *p = new Pipe();
+        p->label = str(env, label);
+        p->vs = str(env, vs);
+        p->fs = str(env, fs);
+        p->opt.zeroToOne = true;
+        p->opt.spirv[0] = words(env, vb);
+        p->opt.spirv[1] = words(env, fb);
+        p->opt.bindings = strings(env, bindings);
+        jint s[7];
+        env->GetIntArrayRegion(state, 0, 7, s);
+        p->mode = s[0];
+        p->cull = s[1];
+        p->wire = s[2];
+        p->depthTest = s[3];
+        p->compare = s[4];
+        p->depthWrite = s[5];
+        p->logic = 0;
+        p->wantsDepth = s[6];
+        p->biasConst = biasConst;
+        p->biasSlope = biasSlope;
+        std::vector<jint> v(env->GetArrayLength(buffers));
+        env->GetIntArrayRegion(buffers, 0, (jsize)v.size(), v.data());
+        for (int i = 0; i < MAX_VERTEX_BUFFERS && i * 2 + 1 < (int)v.size(); i++) {
+            p->strides[i] = v[i * 2];
+            p->steps[i] = v[i * 2 + 1];
+        }
+        p->stride = p->strides[0];
+        std::vector<std::string> names = strings(env, attrNames);
+        v.resize(names.size() * 4);
+        env->GetIntArrayRegion(attrInfo, 0, (jsize)v.size(), v.data());
+        for (size_t i = 0; i < names.size(); i++) p->attrs.push_back({names[i], v[i * 4], v[i * 4 + 1], v[i * 4 + 2], v[i * 4 + 3]});
+        v.resize(p->opt.bindings.size());
+        env->GetIntArrayRegion(texelFormats, 0, (jsize)v.size(), v.data());
+        for (size_t i = 0; i < v.size(); i++) {
+            if (v[i]) p->texelFormats[p->opt.bindings[i]] = v[i];
+        }
+        p->targets.resize(env->GetArrayLength(targets) / 8);
+        for (size_t i = 0; i < p->targets.size(); i++) env->GetIntArrayRegion(targets, (jsize)i * 8, 8, (jint *)&p->targets[i]);
+        p->formats.resize(env->GetArrayLength(formats));
+        env->GetIntArrayRegion(formats, 0, (jsize)p->formats.size(), (jint *)p->formats.data());
         [compileQueue addOperationWithBlock:^{ compilePipe(p); }];
         return (jlong)p;
     }

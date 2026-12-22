@@ -1,0 +1,183 @@
+package net.crystall.metal;
+
+import java.nio.ByteBuffer;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import mc.BindGroupLayout;
+import mc.BlendFunction;
+import mc.ColorTargetState;
+import mc.DepthStencilState;
+import mc.PolygonMode;
+import mc.ShaderType;
+import org.jspecify.annotations.Nullable;
+//#if 26.3
+import mc.BackendRenderPipeline;
+//#else
+import com.mojang.blaze3d.preprocessor.GlslPreprocessor;
+import mc.CompiledRenderPipeline;
+import mc.RenderPipeline;
+import mc.ShaderSource;
+import mc.UniformType;
+import mc.VertexFormat;
+import mc.VertexFormatElement;
+//#end
+
+/** Shaders and drawing state. The native side compiles them on other threads; drawing waits only for what it needs. */
+//#if 26.3
+final class MetalPipeline implements BackendRenderPipeline {
+//#else
+final class MetalPipeline implements CompiledRenderPipeline {
+//#end
+    private static final boolean CHECK = Boolean.getBoolean("crystall.metal.check");
+    final long pointer;
+    private boolean closed;
+
+    private MetalPipeline(long pointer, String name) {
+        this.pointer = pointer;
+        if (CHECK && pointer != 0 && !CM.pipelineOk(pointer)) {
+            CM.LOGGER.error("Pipeline {} does not work", name);
+        }
+    }
+
+    public boolean isClosed() {
+        return this.closed;
+    }
+
+    public boolean isValid() {
+        return this.pointer != 0 && !this.closed;
+    }
+
+    public void close() {
+        if (!this.closed) {
+            this.closed = true;
+            if (this.pointer != 0) {
+                Recorder.delete(Recorder.PIPELINE_KIND, this.pointer);
+            }
+        }
+    }
+
+    private static int[] state(int mode, boolean cull, PolygonMode polygon, @Nullable DepthStencilState depth) {
+        return new int[]{
+            mode, cull ? 1 : 0, polygon == PolygonMode.WIREFRAME ? 1 : 0, depth != null ? 1 : 0,
+            depth == null ? 7 : Formats.compare(depth.depthTest()), depth != null && depth.writeDepth() ? 1 : 0, 1
+        };
+    }
+
+    private static int[] targets(List<ColorTargetState> states) {
+        int[] r = new int[Math.max(1, states.size()) * 8];
+        for (int i = 0; i < r.length / 8; i++) {
+            ColorTargetState s = i < states.size() ? states.get(i) : null;
+            Optional<BlendFunction> blend = s == null ? Optional.empty() : s.blendFunction();
+            int m = s == null ? 0 : s.writeMask();
+            r[i * 8] = (m & 1) << 3 | (m & 2) << 1 | (m & 4) >> 1 | (m & 8) >> 3;
+            r[i * 8 + 2] = r[i * 8 + 4] = 1;
+            if (blend.isPresent()) {
+                BlendFunction b = blend.get();
+                r[i * 8 + 1] = 1;
+                r[i * 8 + 2] = Formats.factor(b.color().sourceFactor());
+                r[i * 8 + 3] = Formats.factor(b.color().destFactor());
+                r[i * 8 + 4] = Formats.factor(b.alpha().sourceFactor());
+                r[i * 8 + 5] = Formats.factor(b.alpha().destFactor());
+                r[i * 8 + 6] = Formats.op(b.color().op());
+                r[i * 8 + 7] = Formats.op(b.alpha().op());
+            }
+        }
+        return r;
+    }
+
+    private static float constant(@Nullable DepthStencilState d) {
+        return d == null ? 0 : d.depthBiasConstant();
+    }
+
+    private static float slope(@Nullable DepthStencilState d) {
+        return d == null ? 0 : d.depthBiasScaleFactor();
+    }
+
+    //#if 26.3
+    static MetalPipeline create(BackendRenderPipeline.CreateInfo info) {
+        byte[] vertex = null, fragment = null;
+        for (BackendRenderPipeline.CreateInfo.Shader s : info.shaders()) {
+            ByteBuffer code = s.module().spv().duplicate();
+            byte[] bytes = new byte[code.remaining()];
+            code.get(bytes);
+            if (s.module().type() == ShaderType.VERTEX) {
+                vertex = bytes;
+            } else {
+                fragment = bytes;
+            }
+        }
+        List<BackendRenderPipeline.CreateInfo.AttribBinding> attributes = info.attribBindings();
+        String[] names = new String[attributes.size()];
+        int[] numbers = new int[names.length * 4];
+        for (int i = 0; i < names.length; i++) {
+            BackendRenderPipeline.CreateInfo.AttribBinding a = attributes.get(i);
+            names[i] = "";
+            numbers[i * 4] = Formats.vertex(a.format());
+            numbers[i * 4 + 1] = a.offset();
+            numbers[i * 4 + 2] = a.bufferSlot();
+            numbers[i * 4 + 3] = a.location();
+        }
+        int[] buffers = new int[8];
+        for (BackendRenderPipeline.CreateInfo.VertexBuffer b : info.vertexBuffers()) {
+            if (b.bufferSlot() >= 4) {
+                throw new IllegalArgumentException("Too many vertex buffers in " + info.name());
+            }
+            buffers[b.bufferSlot() * 2] = b.stride();
+            buffers[b.bufferSlot() * 2 + 1] = b.stepRate();
+        }
+        List<BindGroupLayout.UniformDescription> uniforms = info.uniforms();
+        String[] bindings = new String[uniforms.size()];
+        int[] texel = new int[bindings.length];
+        for (int i = 0; i < bindings.length; i++) {
+            bindings[i] = "#" + i;
+            texel[i] = uniforms.get(i).gpuFormat() == null ? 0 : Formats.pixel(uniforms.get(i).gpuFormat());
+        }
+        DepthStencilState depth = info.depthStencilState();
+        return new MetalPipeline(CM.newPipelineFull(
+            info.name(), "", "", vertex, fragment, state(Formats.mode(info.primitiveTopology()), info.cull(), info.polygonMode(), depth), constant(depth),
+            slope(depth), names, numbers, buffers, bindings, texel, targets(info.colorTargetStates()), new int[0]
+        ), info.name());
+    }
+    //#else
+    static MetalPipeline create(RenderPipeline p, ShaderSource shaders) {
+        String name = p.getLocation().toString();
+        String vertex = shaders.get(p.getVertexShader(), ShaderType.VERTEX), fragment = shaders.get(p.getFragmentShader(), ShaderType.FRAGMENT);
+        if (vertex == null || fragment == null) {
+            CM.LOGGER.error("Couldn't find the shaders of pipeline {}", name);
+            return new MetalPipeline(0, name);
+        }
+        List<String> names = new ArrayList<>();
+        List<Integer> numbers = new ArrayList<>();
+        int[] buffers = new int[8];
+        VertexFormat[] formats = p.getVertexFormatBindings();
+        for (int slot = 0; slot < formats.length; slot++) {
+            if (formats[slot] == null) {
+                continue;
+            }
+            buffers[slot * 2] = formats[slot].getVertexSize();
+            buffers[slot * 2 + 1] = formats[slot].getStepRate();
+            for (VertexFormatElement e : formats[slot].getElements()) {
+                names.add(e.name());
+                numbers.addAll(List.of(Formats.vertex(e.format()), e.offset(), slot, -1));
+            }
+        }
+        List<String> bindings = new ArrayList<>();
+        List<Integer> texel = new ArrayList<>();
+        for (BindGroupLayout.UniformDescription u : BindGroupLayout.flattenUniforms(p.getBindGroupLayouts())) {
+            if (u.type() == UniformType.TEXEL_BUFFER) {
+                bindings.add(u.name());
+                texel.add(Formats.pixel(u.gpuFormat()));
+            }
+        }
+        DepthStencilState depth = p.getDepthStencilState();
+        return new MetalPipeline(CM.newPipelineFull(
+            name, GlslPreprocessor.injectDefines(vertex, p.getShaderDefines()), GlslPreprocessor.injectDefines(fragment, p.getShaderDefines()), null, null,
+            state(Formats.mode(p.getPrimitiveTopology()), p.isCull(), p.getPolygonMode(), depth), constant(depth), slope(depth), names.toArray(new String[0]),
+            numbers.stream().mapToInt(Integer::intValue).toArray(), buffers, bindings.toArray(new String[0]), texel.stream().mapToInt(Integer::intValue).toArray(),
+            targets(Arrays.asList(p.getColorTargetStates())), new int[0]
+        ), name);
+    }
+    //#end
+}

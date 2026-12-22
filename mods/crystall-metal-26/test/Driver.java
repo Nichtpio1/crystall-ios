@@ -1,0 +1,174 @@
+import java.io.File;
+import java.lang.instrument.Instrumentation;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+
+/** Only for the test build: plays plain Minecraft by itself and takes pictures. */
+public final class Driver {
+    private static Minecraft mc;
+    private static final Path OUT = Path.of(System.getProperty("driver.out"));
+    private static final StringBuilder TIMES = new StringBuilder();
+
+    public static void premain(String args, Instrumentation i) {
+        Thread t = new Thread(() -> {
+            int code = 0;
+            try {
+                // Touching Minecraft's classes too early would start them in the wrong order
+                while (java.util.Arrays.stream(i.getAllLoadedClasses()).noneMatch(c -> c.getName().equals("net.minecraft.client.gui.screens.TitleScreen"))) {
+                    Thread.sleep(1000);
+                }
+                play();
+                System.out.println("[Driver] finished");
+            } catch (Throwable e) {
+                e.printStackTrace();
+                code = 3;
+            }
+            try {
+                Files.writeString(OUT.resolve("times.txt"), TIMES);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+            Runtime.getRuntime().halt(code);
+        }, "Driver");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private static <T> T game(java.util.function.Supplier<T> s) throws Exception {
+        CompletableFuture<T> f = new CompletableFuture<>();
+        mc.execute(() -> {
+            try {
+                f.complete(s.get());
+            } catch (Throwable e) {
+                f.completeExceptionally(e);
+            }
+        });
+        return f.get(120, TimeUnit.SECONDS);
+    }
+
+    private static void until(String what, java.util.function.BooleanSupplier ok) throws Exception {
+        long end = System.nanoTime() + 180_000_000_000L;
+        while (!game(ok::getAsBoolean)) {
+            if (System.nanoTime() > end) {
+                throw new IllegalStateException("Waited too long for " + what);
+            }
+            Thread.sleep(250);
+        }
+        System.out.println("[Driver] " + what);
+    }
+
+    private static void picture(String name) throws Exception {
+        File folder = new File(mc.gameDirectory, "screenshots");
+        java.util.Set<String> before = java.util.Set.of(folder.list() == null ? new String[0] : folder.list());
+        game(() -> {
+            Screenshot.grab(mc, false);
+            return 0;
+        });
+        for (int k = 0; k < 100; k++) {
+            Thread.sleep(200);
+            String[] now = folder.list();
+            for (String n : now == null ? new String[0] : now) {
+                if (!before.contains(n)) {
+                    Thread.sleep(400);
+                    Files.move(folder.toPath().resolve(n), OUT.resolve(name + ".png"));
+                    System.out.println("[Driver] picture " + name);
+                    return;
+                }
+            }
+        }
+        throw new IllegalStateException("No picture for " + name);
+    }
+
+    private static void command(String c) throws Exception {
+        var server = mc.getSingleplayerServer();
+        CompletableFuture<Void> f = new CompletableFuture<>();
+        server.execute(() -> {
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), c);
+            f.complete(null);
+        });
+        f.get(60, TimeUnit.SECONDS);
+    }
+
+    private static void speed(String name) throws Exception {
+        long sum = 0;
+        for (int k = 0; k < 5; k++) {
+            Thread.sleep(1000);
+            sum += game(mc::getFps);
+        }
+        String line = name + ": " + sum / 5 + " fps";
+        TIMES.append(line).append('\n');
+        System.out.println("[Driver] " + line);
+    }
+
+    private static void play() throws Exception {
+        for (int k = 0; (mc = Minecraft.getInstance()) == null; k++) {
+            if (k > 600) {
+                throw new IllegalStateException("Minecraft did not start");
+            }
+            Thread.sleep(200);
+        }
+        until("title screen", () -> mc.gui.screen() instanceof TitleScreen && mc.gui.overlay() == null);
+        Thread.sleep(3000);
+        picture("title");
+        speed("title");
+        game(() -> {
+            LevelSettings settings = new LevelSettings(
+                "test", GameType.CREATIVE, new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT
+            );
+            mc.createWorldOpenFlows().createFreshLevel("test", settings, new WorldOptions(26L, true, false), WorldPresets::createNormalWorldDimensions, new TitleScreen());
+            return 0;
+        });
+        until("in the world", () -> mc.player != null && mc.level != null && mc.gui.screen() == null);
+        for (String c : new String[]{
+            "time set 6000", "weather clear", "gamemode spectator @a", "forceload add -32 -32 32 32", "fill -12 150 -12 12 150 12 grass_block",
+            "fill -3 151 6 3 153 6 glass", "fill -8 151 4 -6 151 6 water", "setblock 5 151 4 glowstone", "setblock -4 151 3 chest", "setblock 4 151 2 red_stained_glass",
+            "setblock 6 151 1 oak_leaves", "setblock 2 151 3 torch", "setblock -2 151 3 poppy", "setblock 0 151 4 white_bed", "setblock 7 151 5 enchanting_table",
+            "summon cow -1 151 5 {NoAI:1b,Rotation:[150f,0f]}", "summon villager 2 151 5 {NoAI:1b,Rotation:[180f,0f]}", "summon armor_stand -3 151 5 {Rotation:[180f,0f]}",
+            "item replace entity @e[type=armor_stand] armor.head with diamond_helmet[enchantments={protection:1}]",
+            "summon item_frame 3 152 5 {Facing:2b,Invulnerable:1b,Item:{id:\"minecraft:compass\",count:1}}", "tp @a 0 152.5 -4 0 12"
+        }) {
+            command(c);
+        }
+        Thread.sleep(15000);
+        command("time set 6000");
+        Thread.sleep(500);
+        picture("day");
+        speed("day");
+        command("tp @a 0 152.5 -4 30 -10");
+        Thread.sleep(1500);
+        picture("sky");
+        command("tp @a 0 175 -30 0 35");
+        Thread.sleep(6000);
+        picture("far");
+        speed("far");
+        command("time set 18000");
+        command("tp @a 0 152.5 -4 0 12");
+        Thread.sleep(3000);
+        picture("night");
+        command("time set 6000");
+        command("gamemode creative @a");
+        command("give @a diamond_sword");
+        command("give @a grass_block 12");
+        command("tp @a 0 151 -2 0 8");
+        Thread.sleep(2000);
+        picture("hand");
+        game(() -> {
+            mc.gui.setScreen(new InventoryScreen(mc.player));
+            return 0;
+        });
+        Thread.sleep(1500);
+        picture("inventory");
+    }
+}

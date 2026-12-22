@@ -1,7 +1,6 @@
 package net.crystall.metal;
 
 import com.mojang.logging.LogUtils;
-import org.lwjgl.glfw.GLFWNativeCocoa;
 import org.slf4j.Logger;
 
 /** The native side (native/crystall_metal.mm). */
@@ -35,11 +34,7 @@ public final class CM {
         return usable;
     }
 
-    static long surface(long window) {
-        // In Crystall the window is the layer itself
-        return limit(2) == 1 ? window : GLFWNativeCocoa.glfwGetCocoaWindow(window);
-    }
-
+    /** A window or a CAMetalLayer; 0: only starts Metal */
     static native String init(long surface);
 
     static native int limit(int what);
@@ -59,6 +54,11 @@ public final class CM {
     static native long newPipeline(
         String label, String vertex, String fragment, int[] state, float biasConstant, float biasSlope,
         String[] attributeNames, int[] attributes, String[] texelNames, int[] texelFormats, int[] targets, int[] formats
+    );
+
+    static native long newPipelineFull(
+        String label, String vertex, String fragment, byte[] vertexCode, byte[] fragmentCode, int[] state, float biasConstant, float biasSlope,
+        String[] attributeNames, int[] attributes, int[] buffers, String[] bindings, int[] texelFormats, int[] targets, int[] formats
     );
 
     static native boolean pipelineOk(long pipeline);

@@ -19,6 +19,7 @@ import java.util.function.Supplier;
 import net.minecraft.client.gl.GpuSampler;
 import net.minecraft.client.gl.ShaderSourceGetter;
 import org.jspecify.annotations.Nullable;
+import org.lwjgl.glfw.GLFWNativeCocoa;
 import org.lwjgl.system.MemoryUtil;
 
 /** Minecraft's graphics device, drawn by Metal instead of OpenGL. */
@@ -37,7 +38,7 @@ public final class MetalDevice implements GpuDevice {
 
     /** Null when Metal cannot be used here. */
     public static @Nullable MetalDevice create(long window, ShaderSourceGetter sources) {
-        String name = CM.init(CM.surface(window));
+        String name = CM.init(CM.limit(2) == 1 ? window : GLFWNativeCocoa.glfwGetCocoaWindow(window));
         if (name == null) {
             CM.LOGGER.error("Metal did not start");
             return null;

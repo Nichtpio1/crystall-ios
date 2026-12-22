@@ -1,0 +1,118 @@
+package net.crystall.metal.agent;
+
+import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.instrument.ClassFileTransformer;
+import java.lang.instrument.Instrumentation;
+import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
+import java.security.ProtectionDomain;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Puts Crystall Metal into Minecraft 26.2 and later without a mod loader. Minecraft asks one class which graphics
+ * backends it may try (OpenGL, Vulkan). When that class is loaded, both names in it become the Metal backend, and the
+ * classes of the backend are added next to Minecraft's own. It is the same with Fabric or without it.
+ */
+public final class MetalAgent implements ClassFileTransformer {
+    private static final String LIST = "net/minecraft/client/PreferredGraphicsApi";
+    private static final String METAL = "net/crystall/metal/MetalBackend";
+    private final Instrumentation instrumentation;
+
+    private MetalAgent(Instrumentation instrumentation) {
+        this.instrumentation = instrumentation;
+    }
+
+    public static void premain(String args, Instrumentation instrumentation) {
+        instrumentation.addTransformer(new MetalAgent(instrumentation));
+    }
+
+    @Override
+    public byte[] transform(Module module, ClassLoader loader, String name, Class<?> redefined, ProtectionDomain domain, byte[] code) {
+        if (!LIST.equals(name) || loader == null) {
+            return null;
+        }
+        try {
+            String version = version(code);
+            if (version == null) {
+                System.err.println("[Crystall Metal] This Minecraft chooses its graphics in an unknown way, OpenGL stays");
+                return null;
+            }
+            byte[] changed = rename(code);
+            this.define(module, loader, domain, version);
+            System.out.println("[Crystall Metal] Metal takes the place of OpenGL (backend for " + version + ")");
+            return changed;
+        } catch (Throwable e) {
+            System.err.println("[Crystall Metal] Could not start, OpenGL stays: " + e);
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    /** Which build of the backend fits */
+    private static String version(byte[] code) {
+        String text = new String(code, StandardCharsets.ISO_8859_1);
+        return text.contains("com/mojang/renderpearl/backend/opengl/GlBackend") ? "26.3" : text.contains("com/mojang/blaze3d/opengl/GlBackend") ? "26.2" : null;
+    }
+
+    /** Changes the names in the constant pool; everything else in the class stays as it is. */
+    private static byte[] rename(byte[] code) throws IOException {
+        DataInputStream in = new DataInputStream(new ByteArrayInputStream(code));
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream(code.length + 64);
+        DataOutputStream out = new DataOutputStream(bytes);
+        out.writeInt(in.readInt());
+        out.writeInt(in.readInt());
+        int count = in.readUnsignedShort();
+        out.writeShort(count);
+        for (int i = 1; i < count; i++) {
+            int tag = in.readUnsignedByte();
+            out.writeByte(tag);
+            switch (tag) {
+                case 1 -> {
+                    String s = in.readUTF();
+                    out.writeUTF(s.endsWith("/opengl/GlBackend") || s.endsWith("/vulkan/VulkanBackend") ? METAL : s.replaceAll("Lcom/mojang/[a-z0-9/]+/(GlBackend|VulkanBackend);", "L" + METAL + ";"));
+                }
+                case 3, 4, 9, 10, 11, 12, 17, 18 -> out.writeInt(in.readInt());
+                case 5, 6 -> {
+                    out.writeLong(in.readLong());
+                    i++;
+                }
+                case 7, 8, 16, 19, 20 -> out.writeShort(in.readUnsignedShort());
+                case 15 -> {
+                    out.writeByte(in.readUnsignedByte());
+                    out.writeShort(in.readUnsignedShort());
+                }
+                default -> throw new IOException("Unknown constant " + tag);
+            }
+        }
+        in.transferTo(out);
+        return bytes.toByteArray();
+    }
+
+    private void define(Module minecraft, ClassLoader loader, ProtectionDomain domain, String version) throws Exception {
+        Module base = Object.class.getModule();
+        this.instrumentation.redefineModule(base, Set.of(), Map.of(), Map.of("java.lang", Set.of(MetalAgent.class.getModule())), Set.of(), Map.of());
+        if (minecraft.isNamed()) {
+            this.instrumentation.redefineModule(minecraft, Set.of(loader.getUnnamedModule()), Map.of(), Map.of(), Set.of(), Map.of());
+        }
+        Method define = ClassLoader.class.getDeclaredMethod("defineClass", String.class, byte[].class, int.class, int.class, ProtectionDomain.class);
+        define.setAccessible(true);
+        String folder = "/crystall/" + version + "/";
+        List<String> names;
+        try (InputStream list = MetalAgent.class.getResourceAsStream(folder + "classes.txt")) {
+            names = new String(list.readAllBytes(), StandardCharsets.UTF_8).lines().toList();
+        }
+        for (String name : names) {
+            try (InputStream in = MetalAgent.class.getResourceAsStream(folder + name + ".bin")) {
+                byte[] b = in.readAllBytes();
+                define.invoke(loader, name, b, 0, b.length, domain);
+            }
+        }
+    }
+}

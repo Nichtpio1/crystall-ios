@@ -96,7 +96,7 @@ static bool open(Session &s, const std::vector<uint32_t> &spirv, bool vertex, co
     spvc_compiler_options_set_bool(o, SPVC_COMPILER_OPTION_MSL_ENABLE_POINT_SIZE_BUILTIN, opt.points ? SPVC_TRUE : SPVC_FALSE);
     if (vertex) {
         // OpenGL's depth range is -1..1 and its pictures start at the bottom
-        spvc_compiler_options_set_bool(o, SPVC_COMPILER_OPTION_FIXUP_DEPTH_CONVENTION, SPVC_TRUE);
+        spvc_compiler_options_set_bool(o, SPVC_COMPILER_OPTION_FIXUP_DEPTH_CONVENTION, opt.zeroToOne ? SPVC_FALSE : SPVC_TRUE);
         spvc_compiler_options_set_bool(o, SPVC_COMPILER_OPTION_FLIP_VERTEX_Y, SPVC_TRUE);
         spvc_compiler_create_shader_resources(s.c, &s.res);
     } else {
@@ -109,13 +109,19 @@ static bool open(Session &s, const std::vector<uint32_t> &spirv, bool vertex, co
     return true;
 }
 
-static bool finish(Session &s, bool vertex, Shader &out, std::string &error) {
+static std::string nameOf(Session &s, const spvc_reflected_resource &r, const Options &opt) {
+    if (opt.spirv[0].empty()) return r.name;
+    unsigned b = spvc_compiler_get_decoration(s.c, r.id, SpvDecorationBinding);
+    return b < opt.bindings.size() ? opt.bindings[b] : r.name;
+}
+
+static bool finish(Session &s, bool vertex, const Options &opt, Program &prog, Shader &out, std::string &error) {
     SpvExecutionModel stage = vertex ? SpvExecutionModelVertex : SpvExecutionModelFragment;
     std::vector<spvc_reflected_resource> buffers = list(s, SPVC_RESOURCE_TYPE_UNIFORM_BUFFER);
     for (auto &r : list(s, SPVC_RESOURCE_TYPE_STORAGE_BUFFER)) buffers.push_back(r);
     for (auto &r : buffers) {
         unsigned slot = (unsigned)out.buffers.size();
-        out.buffers.push_back(r.name);
+        out.buffers.push_back(nameOf(s, r, opt));
         spvc_compiler_set_decoration(s.c, r.id, SpvDecorationDescriptorSet, 0);
         spvc_compiler_set_decoration(s.c, r.id, SpvDecorationBinding, slot);
         spvc_msl_resource_binding b;
@@ -130,7 +136,7 @@ static bool finish(Session &s, bool vertex, Shader &out, std::string &error) {
         unsigned slot = (unsigned)out.textures.size();
         spvc_type t = spvc_compiler_get_type_handle(s.c, r.type_id);
         SpvDim dim = spvc_type_get_image_dimension(t);
-        out.textures.push_back({r.name, dim == SpvDimCube ? Texture::CUBE : dim == SpvDim3D ? Texture::VOLUME
+        out.textures.push_back({nameOf(s, r, opt), dim == SpvDimCube ? Texture::CUBE : dim == SpvDim3D ? Texture::VOLUME
                                         : spvc_type_get_image_is_depth(t) ? Texture::DEPTH : Texture::FLAT});
         spvc_compiler_set_decoration(s.c, r.id, SpvDecorationDescriptorSet, 0);
         spvc_compiler_set_decoration(s.c, r.id, SpvDecorationBinding, TEXTURE_BINDING + slot);
@@ -142,6 +148,16 @@ static bool finish(Session &s, bool vertex, Shader &out, std::string &error) {
         b.msl_texture = slot;
         b.msl_sampler = slot;
         spvc_compiler_msl_add_resource_binding(s.c, &b);
+    }
+    if (!list(s, SPVC_RESOURCE_TYPE_PUSH_CONSTANT).empty()) {
+        spvc_msl_resource_binding b;
+        spvc_msl_resource_binding_init(&b);
+        b.stage = stage;
+        b.desc_set = SPVC_MSL_PUSH_CONSTANT_DESC_SET;
+        b.binding = SPVC_MSL_PUSH_CONSTANT_BINDING;
+        b.msl_buffer = opt.pushSlot;
+        spvc_compiler_msl_add_resource_binding(s.c, &b);
+        prog.push = true;
     }
     const char *src = nullptr;
     if (spvc_compiler_compile(s.c, &src) != SPVC_SUCCESS) {
@@ -170,8 +186,9 @@ static void orReverse(std::string &msl) {
 bool translate(const std::string &vs, const std::string &fs, const std::vector<Attribute> &attrs, const Options &opt,
                Program &out, std::string &error) {
     static thread_local shaderc_compiler_t compiler = shaderc_compiler_initialize();
-    std::vector<uint32_t> v, f;
-    if (!toSpirv(compiler, vs, true, v, error) || !toSpirv(compiler, fs, false, f, error)) return false;
+    bool ready = !opt.spirv[0].empty();
+    std::vector<uint32_t> v = opt.spirv[0], f = opt.spirv[1];
+    if (!ready && (!toSpirv(compiler, vs, true, v, error) || !toSpirv(compiler, fs, false, f, error))) return false;
     Session a, b;
     if (!open(a, v, true, opt, error) || !open(b, f, false, opt, error)) return false;
 
@@ -180,7 +197,8 @@ bool translate(const std::string &vs, const std::string &fs, const std::vector<A
     for (auto &r : list(a, SPVC_RESOURCE_TYPE_STAGE_INPUT)) {
         Input in = {0, -1, false, false};
         for (size_t i = 0; i < attrs.size(); i++) {
-            if (attrs[i].name == r.name) in.attribute = (int)i;
+            if (ready ? attrs[i].location == (int)spvc_compiler_get_decoration(a.c, r.id, SpvDecorationLocation) : attrs[i].name == r.name)
+                in.attribute = (int)i;
         }
         spvc_basetype t = spvc_type_get_basetype(spvc_compiler_get_type_handle(a.c, r.type_id));
         in.isInt = t == SPVC_BASETYPE_INT32;
@@ -194,12 +212,12 @@ bool translate(const std::string &vs, const std::string &fs, const std::vector<A
     // What the vertex shader hands to the fragment shader: OpenGL connects it by name, Metal by number
     std::map<std::string, int> places;
     int next = 0;
-    for (auto &r : list(a, SPVC_RESOURCE_TYPE_STAGE_OUTPUT)) {
+    for (auto &r : ready ? std::vector<spvc_reflected_resource>() : list(a, SPVC_RESOURCE_TYPE_STAGE_OUTPUT)) {
         places[r.name] = next;
         spvc_compiler_set_decoration(a.c, r.id, SpvDecorationLocation, next);
         next += locationsOf(a, r);
     }
-    for (auto &r : list(b, SPVC_RESOURCE_TYPE_STAGE_INPUT)) {
+    for (auto &r : ready ? std::vector<spvc_reflected_resource>() : list(b, SPVC_RESOURCE_TYPE_STAGE_INPUT)) {
         auto it = places.find(r.name);
         if (it == places.end()) {
             error = std::string("the vertex shader does not write ") + r.name;
@@ -208,7 +226,7 @@ bool translate(const std::string &vs, const std::string &fs, const std::vector<A
         spvc_compiler_set_decoration(b.c, r.id, SpvDecorationLocation, it->second);
     }
 
-    if (!finish(a, true, out.vertex, error) || !finish(b, false, out.fragment, error)) return false;
+    if (!finish(a, true, opt, out, out.vertex, error) || !finish(b, false, opt, out, out.fragment, error)) return false;
     // The same calculation in two shaders must give the same depth (enchantment glint, outlines)
     size_t p = out.vertex.msl.find("[[position]]");
     if (p != std::string::npos) out.vertex.msl.replace(p, 12, "[[position, invariant]]");

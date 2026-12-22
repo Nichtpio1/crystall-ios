@@ -9,6 +9,8 @@ struct Attribute {
     std::string name;
     int format;  // MTLVertexFormat
     int offset;
+    int slot = 0;       // which vertex buffer it comes from
+    int location = -1;  // for ready-made SPIR-V: its number in the shader
 };
 
 struct Texture {
@@ -32,11 +34,17 @@ struct Input {
 struct Program {
     Shader vertex, fragment;
     std::vector<Input> inputs;
+    bool push = false;  // it reads push constants
 };
 
 struct Options {
     bool points = false;
     bool orReverse = false;  // logic op of the text selection: Metal has none, so the shader does it
+    bool zeroToOne = false;  // the shaders write a depth of 0..1 already
+    int pushSlot = 0;        // buffer index of the push constants
+    // Minecraft 26.3 and later bring SPIR-V: everything is connected by number, these are the names of the bindings
+    std::vector<uint32_t> spirv[2];
+    std::vector<std::string> bindings;
 };
 
 bool translate(const std::string &vs, const std::string &fs, const std::vector<Attribute> &attrs, const Options &opt,
