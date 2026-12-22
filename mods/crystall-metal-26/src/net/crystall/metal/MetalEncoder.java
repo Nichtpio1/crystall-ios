@@ -17,6 +17,10 @@ import mc.GpuBufferSlice;
 import mc.GpuFence;
 import mc.GpuQueryPool;
 import mc.GpuTexture;
+import mc.GpuTextureView;
+//#if 26.4
+import mc.RenderPassLayout;
+//#end
 import mc.RenderPass;
 import mc.RenderPassBackend;
 import mc.RenderPassDescriptor;
@@ -63,32 +67,92 @@ final class MetalEncoder implements CommandEncoderBackend {
         f(c.w());
     }
 
+    /** keep: another step of the same pass, what is bound stays */
+    private static void begin(
+        boolean keep, RenderPass.@Nullable RenderArea area, @Nullable GpuTextureView depth, @Nullable Double clearDepth, @Nullable GpuTextureView[] colors, @Nullable Vector4fc[] clear
+    ) {
+        op(Recorder.BEGIN_PASS, colors.length, 40 + colors.length * 32);
+        l(depth == null ? 0 : ((MetalTextureView) depth).pointer);
+        i(clearDepth != null ? 1 : 0);
+        i(keep ? 1 : 0);
+        d(clearDepth == null ? 1 : clearDepth);
+        i(area == null ? 0 : area.x());
+        i(area == null ? 0 : area.y());
+        i(area == null ? 1 << 20 : area.width());
+        i(area == null ? 1 << 20 : area.height());
+        for (int k = 0; k < colors.length; k++) {
+            l(colors[k] == null ? 0 : ((MetalTextureView) colors[k]).pointer);
+            i(clear[k] != null ? 1 : 0);
+            i(0);
+            color(clear[k] == null ? NOTHING : clear[k]);
+        }
+    }
+
+    //#if 26.4
     @Override
     public RenderPassBackend createRenderPass(RenderPassDescriptor descriptor) {
-        List<RenderPassDescriptor.Attachment<Optional<Vector4fc>>> colors = descriptor.colorAttachments();
+        MetalPass pass = new MetalPass(this.device);
+        pass.descriptor = descriptor;
+        beginStep(descriptor, 0);
+        return pass;
+    }
+
+    static @Nullable GpuTextureView view(RenderPassDescriptor descriptor, int attachment) {
+        RenderPassDescriptor.Attachment a = attachment < 0 || attachment >= descriptor.attachments().size() ? null : descriptor.attachments().get(attachment);
+        return a == null ? null : a.textureView();
+    }
+
+    /** A picture is cleared by the first step that draws into it */
+    private static RenderPassDescriptor.Attachment.@Nullable ClearValue clearFor(RenderPassDescriptor descriptor, int attachment, int step) {
+        if (view(descriptor, attachment) == null) {
+            return null;
+        }
+        for (int k = 0; k < step; k++) {
+            RenderPassLayout.Subpass s = descriptor.layout().subpass(k);
+            if (s.depthStencilAttachment() == attachment || s.colorAttachments().contains((byte) attachment)) {
+                return null;
+            }
+        }
+        return descriptor.attachments().get(attachment).clearValue();
+    }
+
+    static void beginStep(RenderPassDescriptor descriptor, int step) {
+        RenderPassLayout.Subpass s = descriptor.layout().subpass(step);
+        int n = s.colorAttachments().size(), depth = s.depthStencilAttachment();
+        GpuTextureView[] colors = new GpuTextureView[n];
+        Vector4fc[] clear = new Vector4fc[n];
+        for (int k = 0; k < n; k++) {
+            int a = s.colorAttachments().getByte(k);
+            RenderPassDescriptor.Attachment.ClearValue c = clearFor(descriptor, a, step);
+            colors[k] = view(descriptor, a);
+            clear[k] = c == null ? null : c.color();
+        }
+        RenderPassDescriptor.Attachment.ClearValue c = clearFor(descriptor, depth, step);
+        begin(step > 0, descriptor.renderArea(), view(descriptor, depth), c == null ? null : (Double) (double) c.depth(), colors, clear);
+    }
+    //#else
+    @Override
+    public RenderPassBackend createRenderPass(RenderPassDescriptor descriptor) {
+        List<RenderPassDescriptor.Attachment<Optional<Vector4fc>>> attachments = descriptor.colorAttachments();
         RenderPassDescriptor.Attachment<OptionalDouble> depth = descriptor.depthAttachment();
         //#if 26.3
         RenderPass.RenderArea area = descriptor.renderArea();
         //#else
         RenderPass.RenderArea area = descriptor.renderArea;
         //#end
-        op(Recorder.BEGIN_PASS, colors.size(), 40 + colors.size() * 32);
-        l(depth == null ? 0 : ((MetalTextureView) depth.textureView()).pointer);
-        i(depth != null && depth.clearValue().isPresent() ? 1 : 0);
-        i(0);
-        d(depth == null ? 1 : depth.clearValue().orElse(1));
-        i(area == null ? 0 : area.x());
-        i(area == null ? 0 : area.y());
-        i(area == null ? 1 << 20 : area.width());
-        i(area == null ? 1 << 20 : area.height());
-        for (RenderPassDescriptor.Attachment<Optional<Vector4fc>> c : colors) {
-            l(c == null ? 0 : ((MetalTextureView) c.textureView()).pointer);
-            i(c != null && c.clearValue().isPresent() ? 1 : 0);
-            i(0);
-            color(c == null ? NOTHING : c.clearValue().orElse(NOTHING));
+        GpuTextureView[] colors = new GpuTextureView[attachments.size()];
+        Vector4fc[] clear = new Vector4fc[colors.length];
+        for (int k = 0; k < colors.length; k++) {
+            RenderPassDescriptor.Attachment<Optional<Vector4fc>> c = attachments.get(k);
+            colors[k] = c == null ? null : c.textureView();
+            clear[k] = c == null ? null : c.clearValue().orElse(null);
         }
+        begin(
+            false, area, depth == null ? null : depth.textureView(), depth == null || depth.clearValue().isEmpty() ? null : (Double) depth.clearValue().getAsDouble(), colors, clear
+        );
         return new MetalPass(this.device);
     }
+    //#end
 
     @Override
     public void submitRenderPass() {
@@ -122,6 +186,12 @@ final class MetalEncoder implements CommandEncoderBackend {
         clear(color, value, depth, z);
     }
 
+    //#if 26.4
+    @Override
+    public void clearStencilTexture(GpuTexture texture, byte value) {
+        // The depth pictures have no stencil part here
+    }
+    //#else
     @Override
     //#if 26.3
     public void clearColorAndDepthTextures(GpuTexture color, Vector4fc value, GpuTexture depth, double z, int x, int y, int width, int height, int mip) {
@@ -141,6 +211,7 @@ final class MetalEncoder implements CommandEncoderBackend {
         i(width);
         i(height);
     }
+    //#end
 
     @Override
     public void clearDepthTexture(GpuTexture depth, double z) {
@@ -205,6 +276,12 @@ final class MetalEncoder implements CommandEncoderBackend {
         write((MetalTexture) target, MetalBuffer.pointer(source), source.offset() + sourceY * row + sourceX * pixel, row, mip, layer, x, y, width, height);
     }
 
+    //#if 26.4
+    @Override
+    public void copyTextureToBuffer(GpuTexture source, GpuBuffer target, long offset, int mip, int x, int y, int width, int height) {
+        copyOut(source, target, offset, mip, x, y, width, height);
+    }
+    //#else
     @Override
     public void copyTextureToBuffer(GpuTexture source, GpuBuffer target, long offset, Runnable done, int mip) {
         this.copyTextureToBuffer(source, target, offset, done, mip, 0, 0, source.getWidth(mip), source.getHeight(mip));
@@ -212,6 +289,12 @@ final class MetalEncoder implements CommandEncoderBackend {
 
     @Override
     public void copyTextureToBuffer(GpuTexture source, GpuBuffer target, long offset, Runnable done, int mip, int x, int y, int width, int height) {
+        copyOut(source, target, offset, mip, x, y, width, height);
+        this.waiting.add(new Waiting(Recorder.serial(), done));
+    }
+    //#end
+
+    private static void copyOut(GpuTexture source, GpuBuffer target, long offset, int mip, int x, int y, int width, int height) {
         op(Recorder.TEXTURE_TO_BUFFER, mip, 40);
         l(((MetalTexture) source).pointer);
         l(((MetalBuffer) target).pointer);
@@ -220,7 +303,6 @@ final class MetalEncoder implements CommandEncoderBackend {
         i(y);
         i(width);
         i(height);
-        this.waiting.add(new Waiting(Recorder.serial(), done));
     }
 
     @Override

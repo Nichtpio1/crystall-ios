@@ -29,6 +29,9 @@ import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
 //#if 26.3
 import mc.BackendRenderPipeline;
+//#if 26.4
+import mc.CompiledRenderPipeline;
+//#end
 //#else
 import mc.CompiledRenderPipeline;
 import mc.RenderPipeline;
@@ -52,7 +55,11 @@ final class MetalDevice implements GpuDeviceBackend {
             name, "Apple", "Crystall Metal", true, "Metal", 1,
             //#if 26.3
             new DeviceLimits(16, CM.limit(1), CM.limit(0), 1L << 30, most, 8, most),
+            //#if 26.4
+            new DeviceFeatures(false, true, false, true, true, true, true, true, true),
+            //#else
             new DeviceFeatures(true, false, true, true, true, true, true, true),
+            //#end
             Set.of(), new HintsAndWorkarounds(false, false, false, false), DeviceType.INTEGRATED
             //#else
             new DeviceLimits(16, CM.limit(1), CM.limit(0), 1L << 30, most, 8),
@@ -63,6 +70,15 @@ final class MetalDevice implements GpuDeviceBackend {
     }
 
     //#if 26.3
+    //#if 26.4
+    @Override
+    public GpuSurfaceBackend createSurface(long window, BooleanSupplier hidden, boolean dxgi) {
+        return new MetalSurface(window);
+    }
+
+    @Override
+    public BackendRenderPipeline.Pending compilePipeline(CompiledRenderPipeline.CreateInfo info) {
+    //#else
     @Override
     public GpuSurfaceBackend createSurface(long window, BooleanSupplier hidden) {
         return new MetalSurface(window);
@@ -70,6 +86,7 @@ final class MetalDevice implements GpuDeviceBackend {
 
     @Override
     public BackendRenderPipeline.Pending compilePipeline(BackendRenderPipeline.CreateInfo info) {
+    //#end
         // The shaders are copied now, the native side compiles them on other threads
         MetalPipeline p = MetalPipeline.create(info);
         return () -> p;

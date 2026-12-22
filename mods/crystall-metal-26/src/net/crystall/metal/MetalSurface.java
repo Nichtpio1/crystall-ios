@@ -38,6 +38,13 @@ final class MetalSurface implements GpuSurfaceBackend {
         CM.vsync(mode.startsWith("FIFO"));
     }
 
+    //#if 26.4
+    @Override
+    public boolean isDXGI() {
+        return false;
+    }
+    //#end
+
     @Override
     public boolean isSuboptimal() {
         return false;

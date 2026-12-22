@@ -11,6 +11,7 @@ import java.lang.instrument.Instrumentation;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.security.ProtectionDomain;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -39,9 +40,14 @@ public final class MetalAgent implements ClassFileTransformer {
             return null;
         }
         try {
-            String version = version(code);
+            String version = version(code, loader);
             if (version == null) {
                 System.err.println("[Crystall Metal] This Minecraft chooses its graphics in an unknown way, OpenGL stays");
+                return null;
+            }
+            String unknown = unknown(loader, version);
+            if (unknown != null) {
+                System.err.println("[Crystall Metal] This Minecraft is newer than the Metal backend (" + unknown + "), OpenGL stays");
                 return null;
             }
             byte[] changed = rename(code);
@@ -56,9 +62,49 @@ public final class MetalAgent implements ClassFileTransformer {
     }
 
     /** Which build of the backend fits */
-    private static String version(byte[] code) {
+    private static String version(byte[] code, ClassLoader loader) {
         String text = new String(code, StandardCharsets.ISO_8859_1);
-        return text.contains("com/mojang/renderpearl/backend/opengl/GlBackend") ? "26.3" : text.contains("com/mojang/blaze3d/opengl/GlBackend") ? "26.2" : null;
+        return text.contains("com/mojang/renderpearl/backend/opengl/GlBackend") ? (loader.getResource("com/mojang/renderpearl/api/pipeline/RenderPassLayout.class") == null ? "26.3" : "26.4") : text.contains("com/mojang/blaze3d/opengl/GlBackend") ? "26.2" : null;
+    }
+
+    /** Something a backend has to do here that ours was not built for, or null. "known.txt": class, then its method types. */
+    private static String unknown(ClassLoader loader, String version) throws IOException {
+        try (InputStream list = MetalAgent.class.getResourceAsStream("/crystall/" + version + "/known.txt")) {
+            for (String line : new String(list.readAllBytes(), StandardCharsets.UTF_8).lines().toList()) {
+                String[] words = line.split(" ");
+                try (InputStream in = loader.getResourceAsStream(words[0] + ".class")) {
+                    if (in == null) {
+                        return words[0] + " is missing";
+                    }
+                    for (String type : types(in.readAllBytes())) {
+                        if (!Set.of(words).contains(type)) {
+                            return words[0] + " " + type;
+                        }
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static List<String> types(byte[] code) throws IOException {
+        List<String> found = new ArrayList<>();
+        DataInputStream in = new DataInputStream(new ByteArrayInputStream(code));
+        in.readLong();
+        int count = in.readUnsignedShort();
+        for (int i = 1; i < count; i++) {
+            int tag = in.readUnsignedByte();
+            if (tag == 1) {
+                String s = in.readUTF();
+                if (s.startsWith("(") && s.contains(")") && !s.contains("<") && !s.contains(" ")) {
+                    found.add(s);
+                }
+            } else {
+                in.skipBytes(tag == 5 || tag == 6 ? 8 : tag == 15 ? 3 : tag == 7 || tag == 8 || tag == 16 || tag == 19 || tag == 20 ? 2 : 4);
+                i += tag == 5 || tag == 6 ? 1 : 0;
+            }
+        }
+        return found;
     }
 
     /** Changes the names in the constant pool; everything else in the class stays as it is. */

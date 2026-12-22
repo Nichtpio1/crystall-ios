@@ -22,6 +22,9 @@ import org.lwjgl.PointerBuffer;
 //#if 26.3
 import mc.BackendRenderPipeline;
 import mc.TextureViewAndSampler;
+//#if 26.4
+import mc.RenderPassDescriptor;
+//#end
 //#else
 import mc.RenderPipeline;
 //#end
@@ -64,6 +67,33 @@ final class MetalPass implements RenderPassBackend {
         l(offset);
     }
 
+    //#if 26.4
+    RenderPassDescriptor descriptor;
+    private int step;
+
+    @Override
+    public void nextSubpass() {
+        this.pipeline = null;
+        MetalEncoder.beginStep(this.descriptor, ++this.step);
+    }
+
+    @Override
+    public void setViewport(int x, int y, int width, int height) {
+        op(Recorder.VIEWPORT, 0, 16);
+        i(x);
+        i(y);
+        i(width);
+        i(height);
+    }
+
+    /** A picture an earlier step has drawn, read without a sampler */
+    private static void input(int name, @Nullable GpuTextureView view) {
+        op(Recorder.TEXTURE, name, 16);
+        l(view == null ? 0 : ((MetalTextureView) view).pointer);
+        l(0);
+    }
+    //#end
+
     //#if 26.3
     private static int[] numbers = new int[0];
 
@@ -83,6 +113,12 @@ final class MetalPass implements RenderPassBackend {
     public void setPipeline(BackendRenderPipeline pipeline) {
         if (this.pipeline != pipeline) {
             this.use(pipeline, (MetalPipeline) pipeline);
+            //#if 26.4
+            int[] inputs = ((MetalPipeline) pipeline).inputs;
+            for (int k = 0; k < inputs.length; k += 2) {
+                input(number(inputs[k]), MetalEncoder.view(this.descriptor, this.descriptor.layout().subpass(this.step).inputAttachments().getByte(inputs[k + 1])));
+            }
+            //#end
         }
     }
 
@@ -92,6 +128,10 @@ final class MetalPass implements RenderPassBackend {
             uniform(number(index), MetalBuffer.pointer(slice), slice.offset());
         } else if (value instanceof TextureViewAndSampler t) {
             texture(number(index), t.view(), t.sampler());
+        //#if 26.4
+        } else if (value instanceof GpuTextureView view) {
+            input(number(index), view);
+        //#end
         }
     }
 

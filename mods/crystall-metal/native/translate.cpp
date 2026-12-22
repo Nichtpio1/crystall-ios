@@ -132,7 +132,10 @@ static bool finish(Session &s, bool vertex, const Options &opt, Program &prog, S
         b.msl_buffer = slot;
         spvc_compiler_msl_add_resource_binding(s.c, &b);
     }
-    for (auto &r : list(s, SPVC_RESOURCE_TYPE_SAMPLED_IMAGE)) {
+    std::vector<spvc_reflected_resource> images = list(s, SPVC_RESOURCE_TYPE_SAMPLED_IMAGE);
+    // What an earlier step of the same pass has drawn: read like any other picture
+    for (auto &r : list(s, SPVC_RESOURCE_TYPE_SUBPASS_INPUT)) images.push_back(r);
+    for (auto &r : images) {
         unsigned slot = (unsigned)out.textures.size();
         spvc_type t = spvc_compiler_get_type_handle(s.c, r.type_id);
         SpvDim dim = spvc_type_get_image_dimension(t);

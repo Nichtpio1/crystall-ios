@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Builds crystall-metal-agent.jar: the Metal backend for Minecraft 26.2 and later, with the agent that adds it.
 
-build.py <out.jar> <java home> <26.2 client.jar> <26.3 client.jar> <libraries folder>
+build.py <out.jar> <java home> <libraries folder> <version>=<client.jar>...
 
 The sources are written once. "import mc.X" finds the class X in the Minecraft jar at hand (Mojang moves them between
-versions), and //#if 26.3 ... //#else ... //#end separates what really differs.
+versions), and //#if 26.3 ... //#else ... //#end separates what really differs (26.3: that version or later, 26.2: only it).
 """
-import glob, os, re, shutil, subprocess, sys, tempfile, zipfile
+import glob, os, re, shutil, struct, subprocess, sys, tempfile, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SHARED = os.path.join(HERE, "..", "crystall-metal", "src", "main", "java", "net", "crystall", "metal")
@@ -21,7 +21,7 @@ def choose(text, version):
     for line in text.splitlines():
         s = line.strip()
         if s.startswith("//#if"):
-            on.append(s.split()[1] == version)
+            on.append(version == "26.2" if s.split()[1] == "26.2" else version >= s.split()[1])
         elif s == "//#else":
             on[-1] = not on[-1]
         elif s == "//#end":
@@ -62,8 +62,32 @@ def readable(jar, folder):
     return target
 
 
+def known(jar):
+    """What a backend has to do in this version: the method types of the classes it implements (see MetalAgent.unknown)"""
+    lines = []
+    with zipfile.ZipFile(jar) as z:
+        for n in sorted(z.namelist()):
+            if re.search(r"/(GpuBackend|GpuDeviceBackend|CommandEncoderBackend|RenderPassBackend|GpuSurfaceBackend|TransientMemory|GpuFence|GpuQueryPool|FrontendGpuDevice)\.class$", n):
+                b, i, types = z.read(n), 10, []
+                left = struct.unpack(">H", b[8:10])[0] - 1
+                while left > 0:
+                    tag, left = b[i], left - 1
+                    if tag == 1:
+                        size = struct.unpack(">H", b[i + 1:i + 3])[0]
+                        t = b[i + 3:i + 3 + size].decode("utf-8", "replace")
+                        if t.startswith("(") and ")" in t and "<" not in t and " " not in t:
+                            types.append(t)
+                        i += 3 + size
+                    elif tag in (5, 6):
+                        i, left = i + 9, left - 1
+                    else:
+                        i += 4 if tag == 15 else 3 if tag in (7, 8, 16, 19, 20) else 5
+                lines.append(" ".join([n[:-6]] + types))
+    return "\n".join(lines).encode()
+
+
 def main():
-    out, java, jars, libs = sys.argv[1], sys.argv[2], {"26.2": sys.argv[3], "26.3": sys.argv[4]}, sys.argv[5]
+    out, java, libs, jars = sys.argv[1], sys.argv[2], sys.argv[3], dict(a.split("=", 1) for a in sys.argv[4:])
     javac = os.path.join(java, "bin", "javac")
     work = tempfile.mkdtemp()
     want = re.compile(r"(joml|jspecify|fastutil|slf4j-api|logging-\d|lwjgl|tracy|datafixer|guava|authlib|brigadier)")
@@ -109,6 +133,7 @@ def main():
                 name = os.path.relpath(p, cls).replace(os.sep, "/")[:-6].replace("/", ".")
                 names.append(name)
                 entries.append(("crystall/%s/%s.bin" % (version, name), open(p, "rb").read()))
+            entries.append(("crystall/%s/known.txt" % version, known(jar)))
             entries.append(("crystall/%s/classes.txt" % version, "\n".join(names).encode()))
         cls = os.path.join(work, "agent")
         subprocess.run([javac, "--release", "21", "-encoding", "UTF-8", "-d", cls, os.path.join(HERE, "agent/net/crystall/metal/agent/MetalAgent.java")], check=True)

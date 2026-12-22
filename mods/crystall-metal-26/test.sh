@@ -16,15 +16,10 @@ if [ "$3" = metal ]; then
     -L"$B/lib" -Wl,-rpath,"$B/lib" -lshaderc_shared \
     -lspirv-cross-c -lspirv-cross-msl -lspirv-cross-hlsl -lspirv-cross-cpp -lspirv-cross-reflect -lspirv-cross-glsl -lspirv-cross-util -lspirv-cross-core \
     -framework Foundation -framework Metal -framework QuartzCore -framework AppKit
-  python3 test/play.py get 26.2
-  python3 test/play.py get 26.3
+  for v in 26.2 26.3 26.4.1 "$V"; do python3 test/play.py get $v; done
   P=build/play
-  # Built like for the app, and once against the version to test: that shows what Mojang changed
-  python3 build.py build/agent.jar "$JAVA_HOME" $P/versions/26.2.jar $P/versions/26.3.jar $P/libraries
-  if [ "$V" != 26.2 ] && [ "$V" != 26.3 ]; then
-    python3 test/play.py get "$V"
-    python3 build.py build/other.jar "$JAVA_HOME" $P/versions/26.2.jar "$P/versions/$V.jar" $P/libraries || echo "THE BACKEND DOES NOT COMPILE FOR $V"
-  fi
+  python3 build.py build/agent.jar "$JAVA_HOME" $P/libraries 26.2=$P/versions/26.2.jar 26.3=$P/versions/26.3.jar 26.4=$P/versions/26.4.1.jar
+  cp build/agent.jar "$R/"
   export MTL_DEBUG_LAYER=1 MTL_DEBUG_LAYER_ERROR_MODE=nslog MTL_DEBUG_LAYER_WARNING_MODE=ignore
   AGENT=build/agent.jar
   RUN=
@@ -32,10 +27,10 @@ else
   sudo apt-get update -q >/dev/null
   sudo apt-get install -y -q --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 imagemagick >/dev/null
   AGENT=off
-  # Which methods a backend has to have in this version
-  python3 test/play.py get "$V"
-  J=build/play/versions/$V.jar
-  "$JAVA_HOME/bin/javap" -protected -cp "$J" $(unzip -Z1 "$J" | grep -E '^com/mojang/renderpearl/(api|backend/api|backend/common|util|frontend/FrontendGpuDevice)' | grep -E '\.class$' | grep -vE '\$[0-9]|package-info' | sed 's/\.class//;s#/#.#g') > "$R/methods.txt" 2>&1 || true
+  # Quick answer whether the backend still compiles
+  for v in 26.2 26.3 26.4.1; do python3 test/play.py get $v; done
+  P=build/play
+  python3 build.py build/agent.jar "$JAVA_HOME" $P/libraries 26.2=$P/versions/26.2.jar 26.3=$P/versions/26.3.jar 26.4=$P/versions/26.4.1.jar
   RUN=screen
   screen() { xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" "$@"; }
 fi

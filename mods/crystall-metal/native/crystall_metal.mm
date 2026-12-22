@@ -368,7 +368,7 @@ enum Op {
     OP_WRITE_BUF, OP_COPY_BUF, OP_WRITE_TEX, OP_TEX_TO_BUF, OP_TEX_TO_TEX, OP_PRESENT, OP_DELETE, OP_COMMIT, OP_BEGIN_MULTI,
     OP_MIPS, OP_CLEAR_FLOAT,
     // Minecraft 26.2 and later
-    OP_BEGIN_PASS, OP_VERTICES_AT, OP_DRAWI_FULL, OP_DRAW_FULL, OP_DRAWI_INDIRECT, OP_DRAW_INDIRECT, OP_PUSH, OP_CLEAR_AREA
+    OP_BEGIN_PASS, OP_VERTICES_AT, OP_DRAWI_FULL, OP_DRAW_FULL, OP_DRAWI_INDIRECT, OP_DRAW_INDIRECT, OP_PUSH, OP_CLEAR_AREA, OP_VIEWPORT
 };
 enum Kind { K_BUF = 1, K_TEX, K_VIEW, K_SAMP, K_PIPE, K_MEMORY };
 
@@ -402,6 +402,7 @@ static struct {
     int cull, wire;
     float biasC, biasS;
     MTLScissorRect sc;
+    int view[4];
     int push;
     Bound vb[MAX_BUFFERS], fb[MAX_BUFFERS], vt[MAX_TEXTURES], ft[MAX_TEXTURES], vs[MAX_SAMPLERS], fs[MAX_SAMPLERS];
 } es;
@@ -419,6 +420,7 @@ static struct {
     uint64_t moreOff[MAX_VERTEX_BUFFERS];
     bool area;  // draws only into a part of the picture
     int ax, ay, aw, ah;
+    int view[4];  // where the picture goes; no width: everywhere
     uint8_t push[256];
     int pushLength, pushNumber;
     int ibType;
@@ -590,6 +592,10 @@ static void clearQuad(const float *color, const float *depth, int x, int y, int 
     id<MTLRenderPipelineState> s = clearPipe(es.n ? es.color[0]->pf : MTLPixelFormatInvalid,
                                              es.depth ? es.depth->pf : MTLPixelFormatInvalid, color != nullptr);
     if (!s) return;
+    if (es.view[2]) {
+        [enc setViewport:(MTLViewport){0, 0, (double)es.w, (double)es.h, 0, 1}];
+        es.view[2] = 0;
+    }
     setScissor(x, y, w, h);
     if (!es.sc.width || !es.sc.height) return;
     float z[4] = {depth ? *depth : 0, 0, 0, 0}, none[4] = {0, 0, 0, 0};
@@ -710,6 +716,12 @@ static bool prepare() {
         es.biasC = p->biasConst;
         es.biasS = p->biasSlope;
         [enc setDepthBias:p->biasConst slopeScale:p->biasSlope clamp:0];
+    }
+    int whole[4] = {0, 0, es.w, es.h};
+    const int *view = ps.view[2] > 0 && ps.view[3] > 0 ? ps.view : whole;
+    if (memcmp(view, es.view[2] ? es.view : whole, sizeof whole)) {
+        [enc setViewport:(MTLViewport){(double)view[0], (double)view[1], (double)view[2], (double)view[3], 0, 1}];
+        memcpy(es.view, view, sizeof whole);
     }
     if (ps.scissor) setScissor(ps.sx, ps.sy, ps.sw, ps.sh);
     else if (ps.area) setScissor(ps.ax, ps.ay, ps.aw, ps.ah);
@@ -1117,10 +1129,17 @@ static void run(const uint8_t *data, size_t len) {
                 break;
             case OP_BEGIN_PASS: {
                 View *d = r.o<View>();
-                bool clearDepth = r.i();
-                r.i();
+                bool clearDepth = r.i(), keep = r.i();
                 double z = r.d();
-                beginPass(d, a);
+                if (keep) {
+                    // The next step of a pass: other pictures, but everything bound stays
+                    for (View *&c : ps.color) c = nullptr;
+                    ps.n = a;
+                    ps.depth = d;
+                    ps.texDirty = true;
+                } else {
+                    beginPass(d, a);
+                }
                 ps.ax = r.i();
                 ps.ay = r.i();
                 ps.aw = r.i();
@@ -1202,6 +1221,9 @@ static void run(const uint8_t *data, size_t len) {
                 if (c) clearQuad(col, d ? &z : nullptr, x, y, w, h);
                 break;
             }
+            case OP_VIEWPORT:
+                for (int &x : ps.view) x = r.i();
+                break;
             case OP_IB:
                 ps.ib = r.o<Buf>();
                 ps.ibType = a;

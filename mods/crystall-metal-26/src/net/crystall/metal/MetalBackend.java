@@ -46,10 +46,17 @@ public final class MetalBackend implements GpuBackend {
         return SDLVideo.SDL_CreateWindow(title, width, height, SDLVideo.SDL_WINDOW_METAL | flags);
     }
 
+    //#if 26.4
+    @Override
+    public GpuDevice createDevice(String name, int version, GpuDebugOptions debug) throws BackendCreationException {
+        return new FrontendGpuDevice(new MetalDevice(start(0), null), debug);
+    }
+    //#else
     @Override
     public GpuDevice createDevice(GpuDebugOptions debug) throws BackendCreationException {
         return new FrontendGpuDevice(new MetalDevice(start(0), null));
     }
+    //#end
     //#else
     @Override
     public void setWindowHints() {

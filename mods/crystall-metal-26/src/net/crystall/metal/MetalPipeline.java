@@ -14,6 +14,10 @@ import mc.ShaderType;
 import org.jspecify.annotations.Nullable;
 //#if 26.3
 import mc.BackendRenderPipeline;
+//#if 26.4
+import mc.CompiledRenderPipeline;
+import mc.UniformType;
+//#end
 //#else
 import com.mojang.blaze3d.preprocessor.GlslPreprocessor;
 import mc.CompiledRenderPipeline;
@@ -96,23 +100,35 @@ final class MetalPipeline implements CompiledRenderPipeline {
     }
 
     //#if 26.3
+    //#if 26.4
+    /** Pairs: the number of a binding, and which input of its step it reads */
+    int[] inputs = {};
+
+    static MetalPipeline create(CompiledRenderPipeline.CreateInfo info) {
+    //#else
     static MetalPipeline create(BackendRenderPipeline.CreateInfo info) {
+    //#end
         byte[] vertex = null, fragment = null;
-        for (BackendRenderPipeline.CreateInfo.Shader s : info.shaders()) {
-            ByteBuffer code = s.module().spv().duplicate();
+        for (var s : info.shaders()) {
+            //#if 26.4
+            var module = s;
+            //#else
+            var module = s.module();
+            //#end
+            ByteBuffer code = module.spv().duplicate();
             byte[] bytes = new byte[code.remaining()];
             code.get(bytes);
-            if (s.module().type() == ShaderType.VERTEX) {
+            if (module.type() == ShaderType.VERTEX) {
                 vertex = bytes;
             } else {
                 fragment = bytes;
             }
         }
-        List<BackendRenderPipeline.CreateInfo.AttribBinding> attributes = info.attribBindings();
+        var attributes = info.attribBindings();
         String[] names = new String[attributes.size()];
         int[] numbers = new int[names.length * 4];
         for (int i = 0; i < names.length; i++) {
-            BackendRenderPipeline.CreateInfo.AttribBinding a = attributes.get(i);
+            var a = attributes.get(i);
             names[i] = "";
             numbers[i * 4] = Formats.vertex(a.format());
             numbers[i * 4 + 1] = a.offset();
@@ -120,25 +136,45 @@ final class MetalPipeline implements CompiledRenderPipeline {
             numbers[i * 4 + 3] = a.location();
         }
         int[] buffers = new int[8];
-        for (BackendRenderPipeline.CreateInfo.VertexBuffer b : info.vertexBuffers()) {
+        for (var b : info.vertexBuffers()) {
             if (b.bufferSlot() >= 4) {
                 throw new IllegalArgumentException("Too many vertex buffers in " + info.name());
             }
             buffers[b.bufferSlot() * 2] = b.stride();
             buffers[b.bufferSlot() * 2 + 1] = b.stepRate();
         }
-        List<BindGroupLayout.UniformDescription> uniforms = info.uniforms();
+        var uniforms = info.uniforms();
+        //#if 26.4
+        int most = uniforms.stream().mapToInt(u -> u.binding() + 1).max().orElse(0);
+        String[] bindings = new String[most];
+        int[] texel = new int[most];
+        List<Integer> inputs = new ArrayList<>();
+        Arrays.fill(bindings, "");
+        for (var u : uniforms) {
+            bindings[u.binding()] = "#" + u.binding();
+            texel[u.binding()] = u.gpuFormat() == null ? 0 : Formats.pixel(u.gpuFormat());
+            if (u.type() == UniformType.INPUT_ATTACHMENT) {
+                inputs.addAll(List.of(u.binding(), u.inputAttachmentIndex()));
+                texel[u.binding()] = 0;
+            }
+        }
+        //#else
         String[] bindings = new String[uniforms.size()];
         int[] texel = new int[bindings.length];
         for (int i = 0; i < bindings.length; i++) {
             bindings[i] = "#" + i;
             texel[i] = uniforms.get(i).gpuFormat() == null ? 0 : Formats.pixel(uniforms.get(i).gpuFormat());
         }
+        //#end
         DepthStencilState depth = info.depthStencilState();
-        return new MetalPipeline(CM.newPipelineFull(
+        MetalPipeline made = new MetalPipeline(CM.newPipelineFull(
             info.name(), "", "", vertex, fragment, state(Formats.mode(info.primitiveTopology()), info.cull(), info.polygonMode(), depth), constant(depth),
             slope(depth), names, numbers, buffers, bindings, texel, targets(info.colorTargetStates()), new int[0]
         ), info.name());
+        //#if 26.4
+        made.inputs = inputs.stream().mapToInt(Integer::intValue).toArray();
+        //#end
+        return made;
     }
     //#else
     static MetalPipeline create(RenderPipeline p, ShaderSource shaders) {
