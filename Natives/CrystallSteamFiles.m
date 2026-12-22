@@ -483,7 +483,38 @@ static NSArray *CLLayout(CGSize screen, UIEdgeInsets safe) {
     return out;
 }
 
-void CrystallUpdateLegendsLayout(void) {
+// Whether Legends' entry changed
+static BOOL CLUpdateLegends(NSMutableDictionary *entry, UIWindow *window) {
+    if ([entry[@"steamAppID"] intValue] != 1928870) return NO;
+    BOOL first = entry[@"controls"] == nil;
+    if (!first && !CLUntouched(entry[@"controls"])) return NO;
+    entry[@"controls"] = CLLayout(window.bounds.size, window.safeAreaInsets);
+    [entry removeObjectForKey:@"controlLayout"];
+    if (first) entry[@"touchControls"] = @(GCController.controllers.count == 0);
+    return YES;
+}
+
+// The sticks work in an area, as in most phone games: the ring comes to wherever the thumb lands and follows it. Buttons
+// in the area keep their own touches. Left and right 40 % of the screen, its lower 60 %; the middle stays for taps.
+static BOOL CLAddStickAreas(NSArray *controls) {
+    const double width = 0.4, height = 0.6;
+    BOOL changed = NO;
+    if (![controls isKindOfClass:NSArray.class]) return NO;
+    for (NSMutableDictionary *control in controls) {
+        NSString *name = [control isKindOfClass:NSDictionary.class] ? CLPad(control) : nil;
+        BOOL left = [name isEqualToString:@"LS"];
+        if ((!left && ![name isEqualToString:@"RS"]) || control[@"zone"]) continue;
+        double x = [control[@"nx"] doubleValue], y = [control[@"ny"] doubleValue];
+        // A stick the player keeps somewhere else stays as it is
+        if (y < 1 - height || (left ? x > width : x < 1 - width)) continue;
+        control[@"zone"] = @{@"w": @(width), @"h": @(height), @"follow": @YES,
+                             @"ox": @((left ? width / 2 : 1 - width / 2) - x), @"oy": @(1 - height / 2 - y)};
+        changed = YES;
+    }
+    return changed;
+}
+
+void CrystallUpdateTouchLayouts(void) {
     NSString *docs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
     NSString *path = [docs stringByAppendingPathComponent:@"bcd-library.json"];
     NSData *data = [NSData dataWithContentsOfFile:path];
@@ -496,16 +527,22 @@ void CrystallUpdateLegendsLayout(void) {
     }
     if (window.bounds.size.width <= 0) return;
     BOOL changed = NO;
+    // Once for each game, so an area the player removes stays removed
+    NSString *areasKey = @"crystall.games.stickareas";
+    NSMutableArray *areas = [NSUserDefaults.standardUserDefaults arrayForKey:areasKey].mutableCopy ?: [NSMutableArray new];
     for (NSMutableDictionary *entry in library[@"entries"]) {
-        if (![entry isKindOfClass:NSDictionary.class] || [entry[@"steamAppID"] intValue] != 1928870) continue;
-        BOOL first = entry[@"controls"] == nil;
-        if (!first && !CLUntouched(entry[@"controls"])) continue;
-        entry[@"controls"] = CLLayout(window.bounds.size, window.safeAreaInsets);
-        [entry removeObjectForKey:@"controlLayout"];
-        if (first) entry[@"touchControls"] = @(GCController.controllers.count == 0);
-        changed = YES;
+        if (![entry isKindOfClass:NSDictionary.class]) continue;
+        NSString *game = entry[@"id"];
+        if (![game isKindOfClass:NSString.class] || [areas containsObject:game]) continue;
+        if (CLUpdateLegends(entry, window)) changed = YES;
+        if (CLAddStickAreas(entry[@"controls"])) {
+            changed = YES;
+            [areas addObject:game];
+        }
     }
     if (!changed) return;
     data = [NSJSONSerialization dataWithJSONObject:library options:NSJSONWritingPrettyPrinted | NSJSONWritingSortedKeys error:nil];
-    if ([data writeToFile:path atomically:YES]) NSLog(@"[Games] Minecraft Legends has Crystall's button layout");
+    if (![data writeToFile:path atomically:YES]) return;
+    [NSUserDefaults.standardUserDefaults setObject:areas forKey:areasKey];
+    NSLog(@"[Games] The touch layouts are up to date");
 }
