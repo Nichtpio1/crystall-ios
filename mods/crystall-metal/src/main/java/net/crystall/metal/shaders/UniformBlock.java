@@ -26,6 +26,7 @@ public final class UniformBlock {
 
     private static final String STANDARD = """
         mat4 gbufferModelView, gbufferModelViewInverse, gbufferPreviousModelView, gbufferProjection, gbufferProjectionInverse, gbufferPreviousProjection;
+        mat4 viewBobbing, viewBobbingInverse;
         mat4 shadowModelView, shadowModelViewInverse, shadowProjection, shadowProjectionInverse;
         vec3 cameraPosition, previousCameraPosition, fogColor, skyColor, sunPosition, moonPosition, shadowLightPosition, upPosition;
         vec3 eyePosition, relativeEyePosition, playerLookVector, playerBodyVector, cameraPositionFract, previousCameraPositionFract;

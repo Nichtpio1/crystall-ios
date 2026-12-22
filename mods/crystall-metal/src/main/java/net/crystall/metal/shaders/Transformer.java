@@ -614,14 +614,19 @@ public final class Transformer {
                 #define cm_ModelViewMatrixInverse cm_u_shadowModelViewInverse
                 #define cm_ProjectionMatrix cm_u_shadowProjection
                 #define cm_ProjectionMatrixInverse cm_u_shadowProjectionInverse
+                """ : !hand ? """
+                #define cm_ModelViewMatrix (cm_u_viewBobbing * cm_ViewMat)
+                #define cm_ModelViewMatrixInverse inverse(cm_ModelViewMatrix)
+                #define cm_ProjectionMatrix (cm_ProjMat * cm_u_viewBobbingInverse)
+                #define cm_ProjectionMatrixInverse inverse(cm_ProjectionMatrix)
                 """ : """
                 #define cm_ModelViewMatrix cm_ViewMat
                 #define cm_ModelViewMatrixInverse inverse(cm_ViewMat)
                 #define cm_ProjectionMatrix cm_ProjMat
                 #define cm_ProjectionMatrixInverse inverse(cm_ProjMat)
                 """);
+            s.append("#define cm_ModelViewProjectionMatrix ").append(shadow ? "(cm_ProjectionMatrix * cm_ModelViewMatrix)\n" : "(cm_ProjMat * cm_ViewMat)\n");
             s.append("""
-                #define cm_ModelViewProjectionMatrix (cm_ProjectionMatrix * cm_ModelViewMatrix)
                 #define cm_NormalMatrix mat3(cm_ModelViewMatrix)
                 vec3 cm_LineOffset = vec3(0.0);
                 #define cm_VaPosition (Position + cm_LineOffset)

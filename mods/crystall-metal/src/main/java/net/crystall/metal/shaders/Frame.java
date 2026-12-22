@@ -103,6 +103,30 @@ public final class Frame {
         return Math.abs(sx) < r && Math.abs(sy) < r;
     }
 
+    /**
+     * Minecraft shakes the picture (walking, being hurt) in its projection matrix. Packs take single numbers out of that
+     * matrix to get from depth to distance, so it has to be a plain one; the movement belongs to the view matrix.
+     */
+    static Matrix4f withoutBobbing(Matrix4f p, Matrix4f bob) {
+        // p = plain * bob. The last row of a plain projection is 0, 0, -1, 0 and the first two have one number each
+        float a = (float) Math.sqrt(p.m00() * p.m00() + p.m10() * p.m10() + p.m20() * p.m20());
+        float b = (float) Math.sqrt(p.m01() * p.m01() + p.m11() * p.m11() + p.m21() * p.m21());
+        float l = p.m03() * p.m03() + p.m13() * p.m13() + p.m23() * p.m23();
+        if (Math.abs(l - 1) > 0.01F || a == 0 || b == 0) {
+            bob.identity();
+            return p;
+        }
+        bob.set(
+            p.m00() / a, p.m01() / b, -p.m03(), 0,
+            p.m10() / a, p.m11() / b, -p.m13(), 0,
+            p.m20() / a, p.m21() / b, -p.m23(), 0,
+            p.m30() / a, p.m31() / b, -p.m33(), 1
+        );
+        float c = -(p.m02() * p.m03() + p.m12() * p.m13() + p.m22() * p.m23()) / l;
+        float d = p.m32() + c * p.m33();
+        return new Matrix4f(a, 0, 0, 0, 0, b, 0, 0, 0, 0, c, -1, 0, 0, d, 0);
+    }
+
     public void fill(Input in, int width, int height, float centerDepth) {
         MinecraftClient mc = MinecraftClient.getInstance();
         ClientPlayerEntity player = mc.player;
@@ -112,14 +136,16 @@ public final class Frame {
         this.counter = (this.counter + dt) % 3600;
         this.frames = (this.frames + 1) % 720720;
         boolean first = this.previousCamera == null;
+        Matrix4f bob = new Matrix4f();
+        Matrix4f projection = withoutBobbing(in.projection, bob);
+        Matrix4f view = bob.mul(in.view, new Matrix4f());
         if (first) {
             this.previousCamera = in.camera;
-            this.previousView.set(in.view);
-            this.previousProjection.set(in.projection);
+            this.previousView.set(view);
+            this.previousProjection.set(projection);
         }
-
-        Matrix4f view = in.view;
-        Matrix4f projection = in.projection;
+        this.u.set("viewBobbing", bob);
+        this.u.set("viewBobbingInverse", bob.invert(new Matrix4f()));
         this.u.set("gbufferModelView", view);
         this.u.set("gbufferModelViewInverse", view.invert(new Matrix4f()));
         this.u.set("gbufferPreviousModelView", this.previousView);

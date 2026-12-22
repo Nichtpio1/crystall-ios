@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: metal-${{ github.sha }}
+  group: metal-packs
   cancel-in-progress: true
 
 jobs:

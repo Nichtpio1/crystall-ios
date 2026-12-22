@@ -117,6 +117,13 @@ public class PictureTest implements FabricClientGameTest {
             picture(context, name + "-lake");
             context.waitTicks(25);
             picture(context, name + "-lake-later");
+            // Walking shakes the view: distances have to stay right
+            fly(context, false);
+            context.getInput().holdKey(o -> o.backKey);
+            context.waitTicks(9);
+            context.takeScreenshot(name + "-lake-walking");
+            context.getInput().releaseKey(o -> o.backKey);
+            fly(context, true);
             run(world, "tp @p @e[tag=back,limit=1]", "execute at @p run tp @p ~ ~ ~ 30 20", "kill @e[tag=back]");
             run(world, "time set 13000");
             context.waitTicks(40);
@@ -139,6 +146,14 @@ public class PictureTest implements FabricClientGameTest {
         chunks(context, world);
         context.waitTicks(20);
         picture(context, "off-again");
+    }
+
+    private static void fly(ClientGameTestContext context, boolean on) {
+        context.runOnClient(client -> {
+            client.player.getAbilities().flying = on;
+            client.player.sendAbilitiesUpdate();
+        });
+        context.waitTicks(5);
     }
 
     private static void lake(TestSingleplayerContext world) {
