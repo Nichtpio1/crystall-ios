@@ -29,6 +29,12 @@ grep -q 'SetRecvTimeout(s, 250000)' "$D/ihslib/src/platforms/ihs_udp_posix.c"
 perl -0pi -e 's/(            \/\/ Wait till someone add item into the queue\n)/            if (session->base.interrupted) {\n                IHS_MutexUnlock(session->sendQueueMutex);\n                return;\n            }\n$1/; s/(    IHS_ThreadJoin\(session->sendThread\);)/    session->base.interrupted = true;\n    IHS_MutexLock(session->sendQueueMutex);\n    IHS_CondSignal(session->sendQueueCond);\n    IHS_MutexUnlock(session->sendQueueMutex);\n$1/' "$D/ihslib/src/session/session.c"
 [ "$(grep -c 'IHS_MutexUnlock(session->sendQueueMutex)' "$D/ihslib/src/session/session.c")" = 6 ] || { echo "The library's session looks different"; exit 1; }
 
+# After a lost packet the library waits for it until 2048 others have come (the picture stands still for seconds):
+# what is older than a fifth of a second is given up while it waits, too, and a new picture asked for
+C="$D/ihslib/src/session/channels/ch_data.c"
+perl -0pi -e 's/(            IHS_CondWait\(channel->windowCond, channel->windowLock\);\n)/$1            IHS_SessionPacketsWindowDiscard(channel->window, DISCARD_DIFF);\n/' "$C"
+[ "$(grep -c 'IHS_SessionPacketsWindowDiscard(channel->window, DISCARD_DIFF)' "$C")" = 2 ] || { echo "The library's data channel looks different"; exit 1; }
+
 if [ "$2" = test ]; then
   FLAGS="-arch $(uname -m) -g -fsanitize=address,undefined -fno-sanitize=function"
 else
@@ -47,14 +53,16 @@ for f in platform pad host; do
 done
 if [ "$2" = test ]; then
   clang $FLAGS -std=gnu11 -Wall -c "$SRC/test.c" -o "$D/o/test.o" & pids="$pids $!"
-  clang $FLAGS -std=gnu11 -Wall -c "$SRC/test_host.c" -o "$D/o/test_host.o" & pids="$pids $!"
+  clang $FLAGS -fobjc-arc -Wall -Wno-unguarded-availability-new -c "$SRC/test_sender.m" -o "$D/o/test_sender.o" & pids="$pids $!"
 else
   clang $FLAGS -fobjc-arc -Wall -Wno-unguarded-availability-new -c "$SRC/CrystallStream.m" -o "$D/o/screen.o" & pids="$pids $!"
 fi
+clang $FLAGS -fobjc-arc -Wall -Wno-unguarded-availability-new -c "$SRC/sender.m" -o "$D/o/sender.o" & pids="$pids $!"
 for p in $pids; do wait $p; done
 
 if [ "$2" = test ]; then
-  clang $FLAGS "$D"/o/*.o -o "$D/test" -framework Security -framework CoreFoundation
+  clang $FLAGS "$D"/o/*.o -o "$D/test" -framework Security -framework CoreFoundation \
+    -framework Foundation -framework Metal -framework QuartzCore -framework CoreVideo -framework CoreMedia -framework VideoToolbox -framework AudioToolbox
   openssl genrsa -out "$D/private.pem" 2048 2>/dev/null
   openssl rsa -in "$D/private.pem" -pubout -outform DER -out "$D/public.der" 2>/dev/null
   (cd "$D" && ./test)
@@ -68,6 +76,7 @@ F="$W/Crystall.app/Frameworks"
 mkdir -p "$F"
 clang -arch arm64 -isysroot "$2" -miphoneos-version-min=14.0 -dynamiclib "$D"/o/*.o -o "$F/libcrystallstream.dylib" \
   -install_name @rpath/libcrystallstream.dylib -Wl,-dead_strip -framework Foundation -framework UIKit -framework AVFoundation \
-  -framework AudioToolbox -framework CoreMedia -framework CoreFoundation -framework CoreGraphics -framework QuartzCore -framework GameController -framework Security
+  -framework AudioToolbox -framework CoreMedia -framework CoreFoundation -framework CoreGraphics -framework QuartzCore -framework GameController -framework Security \
+  -framework Metal -framework CoreVideo -framework VideoToolbox
 nm -a "$F/libcrystallstream.dylib" | grep -q 'OBJC_CLASS_$_CrystallStreamEntry'
 echo "Steam streaming: $(stat -f %z "$F/libcrystallstream.dylib") bytes"
