@@ -11,9 +11,8 @@ if [ "$PART" = opengl ] || [ "$PART" = iris ]; then
   sudo apt-get install -y -q --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 imagemagick >/dev/null
 else
 sw_vers
-brew list shaderc >/dev/null 2>&1 || brew install -q shaderc
-brew list spirv-cross >/dev/null 2>&1 || brew install -q spirv-cross
-B="$(brew --prefix)"
+bash test-tools.sh "$HOME/metal-tools"
+B="$HOME/metal-tools"
 ls "$B"/lib | grep -iE "shaderc|spirv-cross" || true
 mkdir -p build/native
 clang++ -std=c++17 -O2 -fobjc-arc -Wall -Wno-unguarded-availability-new -dynamiclib -arch "$(uname -m)" -mmacosx-version-min=13.0 \

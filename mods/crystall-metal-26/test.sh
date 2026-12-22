@@ -10,9 +10,8 @@ ALL="26.2 26.3 26.4.1"
 # Shader packs: only the version that is played, so that one does not hold up the others
 if [ "$3" = dry ] || [ "$4" = packs ]; then ALL="$V"; fi
 if [ "$3" = metal ]; then
-  brew list shaderc >/dev/null 2>&1 || brew install -q shaderc
-  brew list spirv-cross >/dev/null 2>&1 || brew install -q spirv-cross
-  B="$(brew --prefix)"
+  bash ../crystall-metal/test-tools.sh "$HOME/metal-tools"
+  B="$HOME/metal-tools"
   mkdir -p build
   N=../crystall-metal/native
   clang++ -std=c++17 -O2 -fobjc-arc -Wall -Wno-unguarded-availability-new -dynamiclib -arch "$(uname -m)" -mmacosx-version-min=13.0 \

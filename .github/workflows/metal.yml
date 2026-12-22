@@ -18,7 +18,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The shader tools take some minutes to compile: once, then they are kept
+  tools:
+    name: Shader tools
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: ~/metal-tools
+          key: metal-tools-intel-2026.5-1
+      - run: bash mods/crystall-metal/test-tools.sh "$HOME/metal-tools"
   test:
+    needs: tools
     name: Pictures (${{ matrix.part }})
     # The Macs of GitHub have Metal but no OpenGL. The ones with Apple silicon are often all in use, the Intel ones are not
     runs-on: ${{ (matrix.part == 'opengl' || matrix.part == 'iris' || startsWith(matrix.part, 'gl') || startsWith(matrix.part, 'dry')) && 'ubuntu-24.04' || 'macos-15-intel' }}
@@ -27,7 +40,7 @@ jobs:
       fail-fast: false
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
-        part: [v26.3-packs, v26.4.1]
+        part: [shaders, v26.3-packs, v26.4.1]
     permissions:
       contents: write
     steps:
@@ -46,6 +59,11 @@ jobs:
         with:
           path: ~/.gradle/caches/fabric-loom
           key: loom-1.21.11
+      - uses: actions/cache/restore@v4
+        if: ${{ runner.os == 'macOS' }}
+        with:
+          path: ~/metal-tools
+          key: metal-tools-intel-2026.5-1
       - name: Build and play
         env:
           HOMEBREW_NO_AUTO_UPDATE: 1
