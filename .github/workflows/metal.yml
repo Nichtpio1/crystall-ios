@@ -20,12 +20,12 @@ jobs:
   test:
     name: Pictures (${{ matrix.part }})
     # The Macs of GitHub have Metal but no OpenGL
-    runs-on: ${{ matrix.part == 'opengl' && 'ubuntu-24.04' || 'macos-15' }}
+    runs-on: ${{ (matrix.part == 'opengl' || matrix.part == 'iris') && 'ubuntu-24.04' || 'macos-15' }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        part: [metal, opengl, shaders]
+        part: [metal, opengl, shaders, iris]
     permissions:
       contents: write
     steps:

@@ -20,6 +20,7 @@ import net.minecraft.client.gui.screen.world.WorldCreator;
 public class PictureTest implements FabricClientGameTest {
     private static final Path TIMES = Path.of(System.getProperty("crystall.test.times", "times.txt"));
     /** The CPU draws (OpenGL on GitHub's Linux machines). */
+    private static final boolean IRIS = System.getenv("CRYSTALL_IRIS") != null;
     private static final boolean SLOW = System.getenv("CRYSTALL_NO_TIMES") != null;
 
     @Override
@@ -32,7 +33,7 @@ public class PictureTest implements FabricClientGameTest {
         });
         context.waitForScreen(TitleScreen.class);
         context.waitTicks(40);
-        context.takeScreenshot("title");
+        picture(context, "title");
         time(context, "title");
         // Game and server take turns, and a server that is behind schedule does not generate chunks:
         // nothing is drawn while the world loads
@@ -47,7 +48,7 @@ public class PictureTest implements FabricClientGameTest {
             s.setGameMode(WorldCreator.Mode.CREATIVE);
         }).create()) {
             run(world, "time set 1000", "weather clear", "gamerule advance_time false", "gamerule advance_weather false", "gamerule spawn_mobs false",
-                "kill @e[type=!player]", "execute at @p run tp @p ~ ~6 ~ 30 20");
+                "kill @e[type=!player]", "execute positioned 8 0 8 positioned over motion_blocking run tp @p ~ ~5 ~ 30 20");
             context.runOnClient(client -> {
                 client.skipGameRender = false;
                 client.player.getAbilities().flying = true;
@@ -59,7 +60,7 @@ public class PictureTest implements FabricClientGameTest {
                 packs(context, world);
                 return;
             }
-            context.takeScreenshot("day");
+            picture(context, "day");
             time(context, "day");
 
             run(world, "execute at @p rotated ~ 0 run summon cow ^ ^-1 ^5 {NoAI:1b,NoGravity:1b}", "execute at @p rotated ~ 0 run summon ghast ^-6 ^2 ^14 {NoAI:1b}",
@@ -67,60 +68,60 @@ public class PictureTest implements FabricClientGameTest {
                 "execute at @p rotated ~ 0 run setblock ^3 ^-1 ^5 chest", "execute at @p rotated ~ 0 run setblock ^2 ^1 ^5 red_stained_glass",
                 "execute at @p rotated ~ 0 run setblock ^-2 ^ ^4 enchanting_table", "effect give @p glowing 1 0 true");
             context.waitTicks(40);
-            context.takeScreenshot("things");
+            picture(context, "things");
 
             context.setScreen(() -> new InventoryScreen(MinecraftClient.getInstance().player));
             context.waitTicks(20);
-            context.takeScreenshot("inventory");
+            picture(context, "inventory");
             context.setScreen(() -> null);
 
             run(world, "time set 18000", "execute at @p run tp @p ~ ~ ~ 90 -20");
             context.waitTicks(40);
-            context.takeScreenshot("night");
+            picture(context, "night");
 
             run(world, "time set 12800", "execute at @p run tp @p ~ ~60 ~ 90 5", "weather rain");
             context.waitTicks(120);
-            context.takeScreenshot("rain");
+            picture(context, "rain");
             time(context, "rain");
 
             run(world, "weather clear", "execute in minecraft:the_nether run tp @p 0 70 0 0 10");
             context.waitTicks(100);
             chunks(context, world);
             context.waitTicks(40);
-            context.takeScreenshot("nether");
+            picture(context, "nether");
             run(world, "execute in minecraft:the_end run tp @p 60 75 0 90 10");
             context.waitTicks(100);
             chunks(context, world);
             context.waitTicks(40);
-            context.takeScreenshot("end");
+            picture(context, "end");
         }
     }
 
     private static void packs(ClientGameTestContext context, TestSingleplayerContext world) {
         run(world, "execute at @p rotated ~ 0 run summon cow ^ ^-1 ^5 {NoAI:1b,NoGravity:1b}", "execute at @p rotated ~ 0 run setblock ^2 ^1 ^5 red_stained_glass",
-            "execute at @p rotated ~ 0 run fill ^-6 ^-3 ^6 ^-2 ^-3 ^10 water", "execute at @p rotated ~ 0 run setblock ^3 ^ ^5 glowstone",
+            "execute at @p rotated ~ 0 run fill ^-5 ^-4 ^6 ^3 ^-4 ^12 water", "execute at @p rotated ~ 0 run setblock ^3 ^ ^5 glowstone",
             "item replace entity @p weapon.mainhand with diamond_sword");
-        for (String pack : Shaders.packs()) {
+        for (String pack : IRIS ? irisPacks() : Shaders.packs()) {
             String name = pack.replaceAll("[^A-Za-z].*", "").toLowerCase();
-            run(world, "time set 1500");
-            context.runOnClient(client -> Shaders.select(pack));
+            run(world, "time set 3500");
+            context.runOnClient(client -> select(pack));
             context.waitTicks(10);
             chunks(context, world);
             context.waitTicks(80);
-            context.takeScreenshot(name + "-day");
+            picture(context, name + "-day");
             time(context, name + " day");
             run(world, "time set 13000");
             context.waitTicks(40);
-            context.takeScreenshot(name + "-evening");
+            picture(context, name + "-evening");
             run(world, "time set 18000");
             context.waitTicks(40);
-            context.takeScreenshot(name + "-night");
+            picture(context, name + "-night");
         }
-        context.runOnClient(client -> Shaders.select(null));
+        context.runOnClient(client -> select(null));
         context.waitTicks(10);
         chunks(context, world);
         context.waitTicks(20);
-        context.takeScreenshot("off-again");
+        picture(context, "off-again");
     }
 
     private static volatile boolean onlyLoad;
@@ -133,6 +134,38 @@ public class PictureTest implements FabricClientGameTest {
         onlyLoad = false;
         context.runOnClient(client -> client.skipGameRender = false);
         world.getClientWorld().waitForChunksRender(1500);
+    }
+
+    private static void picture(ClientGameTestContext context, String name) {
+        context.runOnClient(client -> client.inGameHud.getChatHud().clear(false));
+        context.waitTick();
+        context.takeScreenshot(name);
+    }
+
+    private static java.util.List<String> irisPacks() {
+        String[] files = Path.of("shaderpacks").toFile().list((d, n) -> n.endsWith(".zip"));
+        Arrays.sort(files);
+        return java.util.List.of(files);
+    }
+
+    /** With Iris (only for the pictures to compare with) or with Crystall Metal. */
+    private static void select(String pack) {
+        if (!IRIS) {
+            Shaders.select(pack);
+            return;
+        }
+        try {
+            Class<?> iris = Class.forName("net.irisshaders.iris.Iris");
+            Object config = iris.getMethod("getIrisConfig").invoke(null);
+            config.getClass().getMethod("setShadersEnabled", boolean.class).invoke(config, pack != null);
+            if (pack != null) {
+                config.getClass().getMethod("setShaderPackName", String.class).invoke(config, pack);
+            }
+            config.getClass().getMethod("save").invoke(config);
+            iris.getMethod("reload").invoke(null);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static void run(TestSingleplayerContext world, String... commands) {

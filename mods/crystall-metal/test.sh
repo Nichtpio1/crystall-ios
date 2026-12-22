@@ -6,7 +6,7 @@ R="$1"
 PART="$2"
 cd "$(dirname "$0")"
 uname -a
-if [ "$PART" = opengl ]; then
+if [ "$PART" = opengl ] || [ "$PART" = iris ]; then
   sudo apt-get update -q >/dev/null
   sudo apt-get install -y -q --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 imagemagick >/dev/null
 else
@@ -35,7 +35,7 @@ DISPLAY_RUN=
 LIMIT=540
 # A command that hangs is stopped after some seconds
 bounded() { perl -e 'alarm shift; exec @ARGV' "$@"; }
-if [ "$PART" = opengl ]; then
+if [ "$PART" = opengl ] || [ "$PART" = iris ]; then
   DISPLAY_RUN="xvfb-run -a"
   # Drawn by the CPU: only the pictures count
   export CRYSTALL_NO_TIMES=1
@@ -89,7 +89,7 @@ E=0
 case "$PART" in
 metal) play metal "$LIB" || E=1 ;;
 opengl) play opengl off || E=1 ;;
-shaders)
+shaders|iris)
 # Shader packs come straight from where their authors publish them and are not kept
 mkdir -p run-shaders/shaderpacks
 for slug in makeup-ultra-fast-shaders bsl-shaders complementary-reimagined; do
@@ -97,7 +97,26 @@ for slug in makeup-ultra-fast-shaders bsl-shaders complementary-reimagined; do
   echo "$slug: $url"
   curl -sL -A crystall-test "$url" -o "run-shaders/shaderpacks/$slug.zip" || true
 done
-play shaders "$LIB" -Ppacks=true || E=1
+if [ "$PART" = shaders ]; then
+  play shaders "$LIB" -Ppacks=true || E=1
+else
+  # Iris itself, for pictures to compare with. The Metal mod stays out of the way.
+  mkdir -p run-iris/mods
+  mv run-shaders/shaderpacks run-iris/
+  for slug in sodium iris; do
+    url=$(curl -s -A crystall-test -G "https://api.modrinth.com/v2/project/$slug/version" --data-urlencode 'loaders=["fabric"]' --data-urlencode 'game_versions=["1.21.11"]' | python3 -c 'import json,sys; print(next(f["url"] for f in json.load(sys.stdin)[0]["files"] if f["primary"]))')
+    echo "$slug: $url"
+    curl -sL -A crystall-test "$url" -o "run-iris/mods/$slug.jar"
+  done
+  python3 - <<'PY'
+import json
+for f, change in (("fabric.mod.json", lambda d: d.pop("breaks")), ("crystall-metal.mixins.json", lambda d: d.update(client=[], mixins=[]))):
+    p = "src/main/resources/" + f
+    d = json.load(open(p)); change(d); json.dump(d, open(p, "w"))
+PY
+  export CRYSTALL_IRIS=1
+  play iris off -Ppacks=true || E=1
+fi
 ;;
 esac
 cat "$R"/times-*.txt 2>/dev/null

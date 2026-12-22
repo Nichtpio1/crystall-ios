@@ -108,10 +108,10 @@ public final class Transformer {
         Map.entry("textureMatrix", "cm_TextureMat"),
         Map.entry("chunkOffset", "cm_ChunkOffset"),
         Map.entry("entityColor", "cm_EntityColor"),
-        Map.entry("entityId", "0"),
-        Map.entry("blockEntityId", "0"),
-        Map.entry("currentRenderedItemId", "0"),
-        Map.entry("instanceId", "0")
+        Map.entry("entityId", "cm_c_entityId"),
+        Map.entry("blockEntityId", "cm_c_blockEntityId"),
+        Map.entry("currentRenderedItemId", "cm_c_currentRenderedItemId"),
+        Map.entry("instanceId", "cm_c_instanceId")
     );
 
     /** Attributes: the value, as a vec4 or something the declared type can be made from */
@@ -128,6 +128,9 @@ public final class Transformer {
         Map.entry("at_midBlock", "cm_MidBlock()"),
         Map.entry("at_velocity", "vec4(0.0)")
     );
+
+    /** Real names, not just a 0: packs have variables of their own with these names. */
+    private static final String ZEROS = "const int cm_c_entityId = 0, cm_c_blockEntityId = 0, cm_c_currentRenderedItemId = 0, cm_c_instanceId = 0;\n";
 
     private final UniformBlock block;
 
@@ -485,7 +488,7 @@ public final class Transformer {
         }
 
         r.vertex = this.vertexText(v, vo, kind, format, shadow, hand, overlay, hasOverlay);
-        r.fragment = "#version 450 core\n@BLOCK@" + FRAGMENT_COMMON + f.macros + fi + fo + f.body
+        r.fragment = "#version 450 core\n@BLOCK@" + ZEROS + FRAGMENT_COMMON + f.macros + fi + fo + f.body
             + "\nvoid main() {\n    cm_main();\n"
             + (alphaTest != null && first != null ? "    { float a = " + first + ".a; if (!(" + alphaTest + ")) discard; }\n" : "")
             + "}\n";
@@ -536,7 +539,7 @@ public final class Transformer {
         """;
 
     private String vertexText(Stage v, StringBuilder outs, Kind kind, Vertices format, boolean shadow, boolean hand, boolean overlay, boolean hasOverlay) {
-        StringBuilder s = new StringBuilder("#version 450 core\n@BLOCK@").append(SHADOW_FUNCTIONS);
+        StringBuilder s = new StringBuilder("#version 450 core\n@BLOCK@" + ZEROS).append(SHADOW_FUNCTIONS);
         boolean terrain = kind == Kind.TERRAIN;
         if (kind == Kind.FULLSCREEN) {
             s.append("""
