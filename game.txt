@@ -2,26 +2,20 @@ WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
 WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.lwjgl.system.MemoryBackendUnsafeLegacy (file:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/build/play/libraries/org/lwjgl/lwjgl/3.4.3-mojang/lwjgl-3.4.3-mojang.jar)
 WARNING: Please consider reporting this to the maintainers of class org.lwjgl.system.MemoryBackendUnsafeLegacy
 WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
-[11:43:57] [Datafixer Bootstrap #0/INFO]: 313 Datafixer optimizations took 404 milliseconds
-[11:44:01] [Render thread/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
-[11:44:01] [Render thread/INFO]: Setting user: Test
-[11:44:01] [Render thread/INFO]: Backend library: LWJGL version 3.4.3+4
-[11:44:01] [Render thread/INFO]: SDL [SYSTEM]: App name: Minecraft
-[11:44:01] [Render thread/INFO]: SDL [SYSTEM]: App version: 26.4.1
-[11:44:01] [Render thread/INFO]: SDL [SYSTEM]: App ID: com.mojang.minecraft
-[11:44:01] [Render thread/INFO]: SDL [SYSTEM]: SDL revision: SDL-3.4.14--128-NOTFOUND
-[11:44:02] [Render thread/ERROR]: Failed to create backend Vulkan
+[11:51:20] [Datafixer Bootstrap #0/INFO]: 313 Datafixer optimizations took 319 milliseconds
+[11:51:23] [Render thread/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[11:51:23] [Render thread/INFO]: Setting user: Test
+[11:51:23] [Render thread/INFO]: Backend library: LWJGL version 3.4.3+4
+[11:51:23] [Render thread/INFO]: SDL [SYSTEM]: App name: Minecraft
+[11:51:23] [Render thread/INFO]: SDL [SYSTEM]: App version: 26.4.1
+[11:51:23] [Render thread/INFO]: SDL [SYSTEM]: App ID: com.mojang.minecraft
+[11:51:23] [Render thread/INFO]: SDL [SYSTEM]: SDL revision: SDL-3.4.14--128-NOTFOUND
+[11:51:24] [Render thread/ERROR]: Failed to create backend Vulkan
 com.mojang.renderpearl.api.device.BackendCreationException: Vulkan is not supported: Installed Vulkan doesn't implement the VK_KHR_surface extension
 	at com.mojang.renderpearl.backend.vulkan.VulkanBackend.loadLibrary(VulkanBackend.java:77)
 	at net.minecraft.client.Minecraft.<init>(Minecraft.java:522)
 	at net.minecraft.client.main.Main.main(Main.java:276)
-[11:44:02] [Render thread/ERROR]: Failed to create backend OpenGL
-com.mojang.renderpearl.api.device.BackendCreationException: Failed to create window for OpenGL context: Couldn't find matching GLX visual
-	at com.mojang.renderpearl.backend.opengl.GlDevice.<init>(GlDevice.java:85)
-	at com.mojang.renderpearl.backend.opengl.GlBackend.createDevice(GlBackend.java:73)
-	at net.minecraft.client.Minecraft.<init>(Minecraft.java:525)
-	at net.minecraft.client.main.Main.main(Main.java:276)
-[11:44:03] [Download-2/ERROR]: Failed to fetch user properties
+[11:51:24] [Download-2/ERROR]: Failed to fetch user properties
 com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
 	at com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:67)
 	at com.mojang.authlib.services.MinecraftServicesUserApiService.fetchProperties(MinecraftServicesUserApiService.java:165)
@@ -37,12 +31,18 @@ Caused by: MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=Er
 	at com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:85)
 	at com.mojang.authlib.services.MinecraftServicesUserApiService.fetchProperties(MinecraftServicesUserApiService.java:115)
 	... 5 more
-[11:46:01] [Driver/INFO]: [STDERR]: java.util.concurrent.TimeoutException
-[11:46:01] [Driver/INFO]: [STDERR]: 	at java.base/java.util.concurrent.CompletableFuture.timedGet(CompletableFuture.java:1981)
-[11:46:01] [Driver/INFO]: [STDERR]: 	at java.base/java.util.concurrent.CompletableFuture.get(CompletableFuture.java:2116)
-[11:46:01] [Driver/INFO]: [STDERR]: 	at Driver.game(Driver.java:58)
-[11:46:01] [Driver/INFO]: [STDERR]: 	at Driver.until(Driver.java:63)
-[11:46:01] [Driver/INFO]: [STDERR]: 	at Driver.play(Driver.java:122)
-[11:46:01] [Driver/INFO]: [STDERR]: 	at Driver.lambda$premain$0(Driver.java:32)
-[11:46:01] [Driver/INFO]: [STDERR]: 	at java.base/java.lang.Thread.run(Thread.java:1474)
+[11:51:24] [Render thread/ERROR]: Failed to create backend OpenGL
+com.mojang.renderpearl.api.device.BackendCreationException: Failed to create window for OpenGL context: Couldn't find matching GLX visual
+	at com.mojang.renderpearl.backend.opengl.GlDevice.<init>(GlDevice.java:85)
+	at com.mojang.renderpearl.backend.opengl.GlBackend.createDevice(GlBackend.java:73)
+	at net.minecraft.client.Minecraft.<init>(Minecraft.java:525)
+	at net.minecraft.client.main.Main.main(Main.java:276)
+[11:53:23] [Driver/INFO]: [STDERR]: java.util.concurrent.TimeoutException
+[11:53:23] [Driver/INFO]: [STDERR]: 	at java.base/java.util.concurrent.CompletableFuture.timedGet(CompletableFuture.java:1981)
+[11:53:23] [Driver/INFO]: [STDERR]: 	at java.base/java.util.concurrent.CompletableFuture.get(CompletableFuture.java:2116)
+[11:53:23] [Driver/INFO]: [STDERR]: 	at Driver.game(Driver.java:58)
+[11:53:23] [Driver/INFO]: [STDERR]: 	at Driver.until(Driver.java:63)
+[11:53:23] [Driver/INFO]: [STDERR]: 	at Driver.play(Driver.java:122)
+[11:53:23] [Driver/INFO]: [STDERR]: 	at Driver.lambda$premain$0(Driver.java:32)
+[11:53:23] [Driver/INFO]: [STDERR]: 	at java.base/java.lang.Thread.run(Thread.java:1474)
 the game ended with 3
