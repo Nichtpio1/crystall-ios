@@ -1,0 +1,64 @@
+Darwin sjc22-be104-f59596f0-d473-45df-8d4d-5dadb025f1e5-06F479009CD7.local 25.6.0 Darwin Kernel Version 25.6.0: Mon Oct 12 00:39:04 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_VMAPPLE arm64
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+[32m==>[0m [1mDownloading bottle manifests[0m
+✔︎ Bottle Manifest shaderc (2026.5)
+[32m==>[0m [1mFetching downloads for: [32mshaderc[39m[0m
+✔︎ Bottle shaderc (2026.5)
+[34m==>[0m [1mPouring shaderc--2026.5.arm64_tahoe.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/shaderc/2026.5: 21 files, 31.1MB
+[32m==>[0m [1mDownloading bottle manifests[0m
+✔︎ Bottle Manifest spirv-cross (1.4.363.0)
+[32m==>[0m [1mFetching downloads for: [32mspirv-cross[39m[0m
+✔︎ Bottle spirv-cross (1.4.363.0)
+[34m==>[0m [1mPouring spirv-cross--1.4.363.0.arm64_tahoe.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/spirv-cross/1.4.363.0: 61 files, 11.3MB
+libshaderc_combined.a
+libshaderc_shared.1.dylib
+libshaderc_shared.dylib
+libshaderc.a
+libspirv-cross-c.a
+libspirv-cross-core.a
+libspirv-cross-cpp.a
+libspirv-cross-glsl.a
+libspirv-cross-hlsl.a
+libspirv-cross-msl.a
+libspirv-cross-reflect.a
+libspirv-cross-util.a
+ld: warning: building for macOS-13.0, but linking with dylib '/opt/homebrew/opt/shaderc/lib/libshaderc_shared.1.dylib' which was built for newer version 26.0
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-c.a[2](spirv_cross_c.cpp.o)) was built for newer 'macOS' version (26.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-msl.a[2](spirv_msl.cpp.o)) was built for newer 'macOS' version (26.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-hlsl.a[2](spirv_hlsl.cpp.o)) was built for newer 'macOS' version (26.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-cpp.a[2](spirv_cpp.cpp.o)) was built for newer 'macOS' version (26.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-reflect.a[2](spirv_reflect.cpp.o)) was built for newer 'macOS' version (26.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-glsl.a[2](spirv_glsl.cpp.o)) was built for newer 'macOS' version (26.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[2](spirv_cross.cpp.o)) was built for newer 'macOS' version (26.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[3](spirv_parser.cpp.o)) was built for newer 'macOS' version (26.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[4](spirv_cross_parsed_ir.cpp.o)) was built for newer 'macOS' version (26.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[5](spirv_cfg.cpp.o)) was built for newer 'macOS' version (26.0) than being linked (13.0)
+old1: no picture after 120 s
+old1 ended with 0
+new1 ended with 0
+old2 ended with 0
+new2 ended with 0
+title: 284 fps, median 2.17 ms, slowest 1% 21.70 ms, graphics chip 1.36 ms
+day: 311 fps, median 2.33 ms, slowest 1% 14.26 ms, graphics chip 0.51 ms
+bsl-shaders.zip: 372 fps, median 1.91 ms, slowest 1% 11.43 ms, graphics chip 1.04 ms
+complementary-reimagined.zip: 534 fps, median 1.54 ms, slowest 1% 6.67 ms, graphics chip 0.16 ms
+makeup-ultra-fast-shaders.zip: 229 fps, median 1.83 ms, slowest 1% 16.72 ms, graphics chip 0.23 ms
+title: 234 fps, median 2.94 ms, slowest 1% 22.54 ms, graphics chip 4.37 ms
+day: 480 fps, median 1.65 ms, slowest 1% 8.95 ms, graphics chip 2.56 ms
+bsl-shaders.zip: 561 fps, median 1.35 ms, slowest 1% 6.11 ms, graphics chip 0.18 ms
+complementary-reimagined.zip: 505 fps, median 1.44 ms, slowest 1% 8.25 ms, graphics chip 0.95 ms
+makeup-ultra-fast-shaders.zip: 553 fps, median 1.43 ms, slowest 1% 5.98 ms, graphics chip 0.30 ms
+title: 120 fps, median 3.20 ms, slowest 1% 78.63 ms, graphics chip 0.44 ms
+day: 333 fps, median 1.77 ms, slowest 1% 27.15 ms, graphics chip 2.99 ms
+bsl-shaders.zip: 262 fps, median 2.43 ms, slowest 1% 28.37 ms, graphics chip 2.80 ms
+complementary-reimagined.zip: 285 fps, median 2.69 ms, slowest 1% 15.70 ms, graphics chip 2.94 ms
+makeup-ultra-fast-shaders.zip: 276 fps, median 2.25 ms, slowest 1% 19.04 ms, graphics chip 1.37 ms
+title: 255 fps, median 2.77 ms, slowest 1% 23.47 ms, graphics chip 11.37 ms
+day: 401 fps, median 1.63 ms, slowest 1% 12.59 ms, graphics chip 0.98 ms
+bsl-shaders.zip: 575 fps, median 1.26 ms, slowest 1% 6.26 ms, graphics chip 3.25 ms
+complementary-reimagined.zip: 534 fps, median 1.44 ms, slowest 1% 6.86 ms, graphics chip 1.63 ms
+makeup-ultra-fast-shaders.zip: 506 fps, median 1.33 ms, slowest 1% 8.40 ms, graphics chip 1.86 ms

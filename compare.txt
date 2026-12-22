@@ -1,0 +1,24 @@
+== times-new1
+title: 284 fps, median 2.17 ms, slowest 1% 21.70 ms, graphics chip 1.36 ms
+day: 311 fps, median 2.33 ms, slowest 1% 14.26 ms, graphics chip 0.51 ms
+bsl-shaders.zip: 372 fps, median 1.91 ms, slowest 1% 11.43 ms, graphics chip 1.04 ms
+complementary-reimagined.zip: 534 fps, median 1.54 ms, slowest 1% 6.67 ms, graphics chip 0.16 ms
+makeup-ultra-fast-shaders.zip: 229 fps, median 1.83 ms, slowest 1% 16.72 ms, graphics chip 0.23 ms
+== times-new2
+title: 234 fps, median 2.94 ms, slowest 1% 22.54 ms, graphics chip 4.37 ms
+day: 480 fps, median 1.65 ms, slowest 1% 8.95 ms, graphics chip 2.56 ms
+bsl-shaders.zip: 561 fps, median 1.35 ms, slowest 1% 6.11 ms, graphics chip 0.18 ms
+complementary-reimagined.zip: 505 fps, median 1.44 ms, slowest 1% 8.25 ms, graphics chip 0.95 ms
+makeup-ultra-fast-shaders.zip: 553 fps, median 1.43 ms, slowest 1% 5.98 ms, graphics chip 0.30 ms
+== times-old1
+title: 120 fps, median 3.20 ms, slowest 1% 78.63 ms, graphics chip 0.44 ms
+day: 333 fps, median 1.77 ms, slowest 1% 27.15 ms, graphics chip 2.99 ms
+bsl-shaders.zip: 262 fps, median 2.43 ms, slowest 1% 28.37 ms, graphics chip 2.80 ms
+complementary-reimagined.zip: 285 fps, median 2.69 ms, slowest 1% 15.70 ms, graphics chip 2.94 ms
+makeup-ultra-fast-shaders.zip: 276 fps, median 2.25 ms, slowest 1% 19.04 ms, graphics chip 1.37 ms
+== times-old2
+title: 255 fps, median 2.77 ms, slowest 1% 23.47 ms, graphics chip 11.37 ms
+day: 401 fps, median 1.63 ms, slowest 1% 12.59 ms, graphics chip 0.98 ms
+bsl-shaders.zip: 575 fps, median 1.26 ms, slowest 1% 6.26 ms, graphics chip 3.25 ms
+complementary-reimagined.zip: 534 fps, median 1.44 ms, slowest 1% 6.86 ms, graphics chip 1.63 ms
+makeup-ultra-fast-shaders.zip: 506 fps, median 1.33 ms, slowest 1% 8.40 ms, graphics chip 1.86 ms

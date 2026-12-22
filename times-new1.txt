@@ -1,0 +1,5 @@
+title: 284 fps, median 2.17 ms, slowest 1% 21.70 ms, graphics chip 1.36 ms
+day: 311 fps, median 2.33 ms, slowest 1% 14.26 ms, graphics chip 0.51 ms
+bsl-shaders.zip: 372 fps, median 1.91 ms, slowest 1% 11.43 ms, graphics chip 1.04 ms
+complementary-reimagined.zip: 534 fps, median 1.54 ms, slowest 1% 6.67 ms, graphics chip 0.16 ms
+makeup-ultra-fast-shaders.zip: 229 fps, median 1.83 ms, slowest 1% 16.72 ms, graphics chip 0.23 ms
