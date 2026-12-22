@@ -199,7 +199,7 @@ void TestSender(void) { @autoreleasepool {
     layer.pixelFormat = MTLPixelFormatBGRA8Unorm_sRGB;
     layer.framebufferOnly = YES;
     layer.drawableSize = CGSizeMake(3840, 2160);
-    before = pictures;
+    int before = pictures;
     int shown = 0;
     for (int i = 0; i < 6; i++) @autoreleasepool {
         id<CAMetalDrawable> drawable = [layer nextDrawable];
