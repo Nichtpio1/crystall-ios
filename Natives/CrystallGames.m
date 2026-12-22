@@ -3,6 +3,7 @@
 #import "CrystallSteamFiles.h"
 #import "LauncherPreferences.h"
 #import "utils.h"
+#import <AVFoundation/AVFoundation.h>
 #import <dlfcn.h>
 #import <fcntl.h>
 #import <unistd.h>
@@ -60,6 +61,58 @@ static NSDictionary *CGInfoDictionary(NSBundle *self, SEL _cmd) {
         return merged;
     }
     return info;
+}
+
+#pragma mark - Sound
+
+// The engines ask for sound of their own ("playback"). iOS then stops the sound of other apps, and the other way round:
+// music or a video started while the game loads silenced the game for the rest of the session. As for Java, only the
+// setting "Pause audio when game opens" keeps it like that; without it both are heard and neither stops the other.
+static AVAudioSessionCategoryOptions CGSoundOptions(AVAudioSessionCategory category, AVAudioSessionCategoryOptions options) {
+    BOOL both = [category isEqualToString:AVAudioSessionCategoryPlayback] && !getPrefBool(@"video.silence_other_audio");
+    return both ? options | AVAudioSessionCategoryOptionMixWithOthers : options;
+}
+
+static IMP originalSetCategory, originalSetCategoryOptions, originalSetCategoryMode;
+
+static BOOL CGSetCategory(AVAudioSession *self, SEL _cmd, AVAudioSessionCategory category, NSError **error) {
+    AVAudioSessionCategoryOptions options = CGSoundOptions(category, 0);
+    if (options) {
+        return ((BOOL (*)(id, SEL, id, NSUInteger, NSError **))originalSetCategoryOptions)
+            (self, @selector(setCategory:withOptions:error:), category, options, error);
+    }
+    return ((BOOL (*)(id, SEL, id, NSError **))originalSetCategory)(self, _cmd, category, error);
+}
+
+static BOOL CGSetCategoryOptions(AVAudioSession *self, SEL _cmd, AVAudioSessionCategory category,
+                                 AVAudioSessionCategoryOptions options, NSError **error) {
+    return ((BOOL (*)(id, SEL, id, NSUInteger, NSError **))originalSetCategoryOptions)
+        (self, _cmd, category, CGSoundOptions(category, options), error);
+}
+
+static BOOL CGSetCategoryMode(AVAudioSession *self, SEL _cmd, AVAudioSessionCategory category, AVAudioSessionMode mode,
+                              AVAudioSessionCategoryOptions options, NSError **error) {
+    return ((BOOL (*)(id, SEL, id, id, NSUInteger, NSError **))originalSetCategoryMode)
+        (self, _cmd, category, mode, CGSoundOptions(category, options), error);
+}
+
+static void CGPrepareSound(void) {
+    // The engine starts its sound again after a call, an alarm or an app switch. Off in the engine unless asked for
+    setenv("MADEIRA_AUDIO_RESUME", "1", 1);
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        Class session = AVAudioSession.class;
+        Method simple = class_getInstanceMethod(session, @selector(setCategory:error:));
+        Method options = class_getInstanceMethod(session, @selector(setCategory:withOptions:error:));
+        Method mode = class_getInstanceMethod(session, @selector(setCategory:mode:options:error:));
+        // The originals first: the new functions use them at once
+        originalSetCategory = method_getImplementation(simple);
+        originalSetCategoryOptions = method_getImplementation(options);
+        originalSetCategoryMode = method_getImplementation(mode);
+        method_setImplementation(simple, (IMP)CGSetCategory);
+        method_setImplementation(options, (IMP)CGSetCategoryOptions);
+        method_setImplementation(mode, (IMP)CGSetCategoryMode);
+    });
 }
 
 static void CGInstallVersionAnswer(void) {
@@ -1005,6 +1058,7 @@ static BOOL engineScriptAttached;
         return;
     }
     CGInstallVersionAnswer();
+    CGPrepareSound();
     if (!engineHandle) {
         NSLog(@"[Games] Loading %@", CGEngineFile);
         CrystallReleaseSwitchAddressSpace(); // Wine needs the address space
@@ -1142,6 +1196,7 @@ static void CGNXStep(NSString *step) {
         return;
     }
     CGNXStep(@"5 starting Crystall NX");
+    CGPrepareSound();
     UIViewController *screen = ((UIViewController *(*)(id, SEL, NSString *))objc_msgSend)(entry, make, gameID);
     if (![screen isKindOfClass:UIViewController.class]) return;
     CGNXStep(@"6 showing the Switch screen");
