@@ -1,0 +1,132 @@
+---- Minecraft Crash Report ----
+// Ouch. That hurt :(
+
+Time: 2026-12-22 19:21:46
+Description: Loading library shaderc
+
+java.lang.UnsatisfiedLinkError: Failed to dynamically load library: /usr/local/lib/libshaderc_shared.dylib(error = null)
+	at org.lwjgl.system.macosx.MacOSXLibraryDL.loadLibrary(MacOSXLibraryDL.java:33)
+	at org.lwjgl.system.macosx.MacOSXLibraryDL.<init>(MacOSXLibraryDL.java:20)
+	at org.lwjgl.system.macosx.MacOSXLibrary.create(MacOSXLibrary.java:27)
+	at org.lwjgl.system.APIUtil.apiCreateLibrary(APIUtil.java:132)
+	at org.lwjgl.system.Library.loadNative(Library.java:254)
+	at org.lwjgl.system.Library.loadNative(Library.java:239)
+	at org.lwjgl.util.shaderc.Shaderc.<clinit>(Shaderc.java:22)
+	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadShaderc(NativeLibrariesBootstrap.java:324)
+	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadLibrary(NativeLibrariesBootstrap.java:200)
+	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadLibraries(NativeLibrariesBootstrap.java:104)
+	at net.minecraft.client.main.Main.main(Main.java:142)
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- Head --
+Thread: main
+Stacktrace:
+	at org.lwjgl.system.macosx.MacOSXLibraryDL.loadLibrary(MacOSXLibraryDL.java:33)
+	at org.lwjgl.system.macosx.MacOSXLibraryDL.<init>(MacOSXLibraryDL.java:20)
+	at org.lwjgl.system.macosx.MacOSXLibrary.create(MacOSXLibrary.java:27)
+	at org.lwjgl.system.APIUtil.apiCreateLibrary(APIUtil.java:132)
+	at org.lwjgl.system.Library.loadNative(Library.java:254)
+	at org.lwjgl.system.Library.loadNative(Library.java:239)
+	at org.lwjgl.util.shaderc.Shaderc.<clinit>(Shaderc.java:22)
+	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadShaderc(NativeLibrariesBootstrap.java:324)
+	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadLibrary(NativeLibrariesBootstrap.java:200)
+	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadLibraries(NativeLibrariesBootstrap.java:104)
+
+-- Library directory contents --
+Details:
+	Contents of java.library.path : <not a directory>
+	Contents of org.lwjgl.librarypath: 
+		libfreetype.dylib: unknown type
+		libspirv-cross.dylib: unknown type
+		libMoltenVK.dylib: unknown type
+		libjemalloc.dylib: unknown type
+		liblwjgl.dylib: unknown type
+	LWJGL platform: MACOSX
+	LWJGL architecture: X64
+Stacktrace:
+	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadLibrary(NativeLibrariesBootstrap.java:200)
+	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadLibraries(NativeLibrariesBootstrap.java:104)
+	at net.minecraft.client.main.Main.main(Main.java:142)
+
+-- LWJGL debug log --
+Details:
+	Log: 
+Stacktrace:
+	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadLibrary(NativeLibrariesBootstrap.java:200)
+	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadLibraries(NativeLibrariesBootstrap.java:104)
+	at net.minecraft.client.main.Main.main(Main.java:142)
+
+-- Libraries loaded --
+Details:
+	Loading order: spvc,freetype,shaderc,OpenGL,STB,vma,SDL,OpenAL
+	Loading index: 2
+Stacktrace:
+	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadLibraries(NativeLibrariesBootstrap.java:104)
+	at net.minecraft.client.main.Main.main(Main.java:142)
+
+-- Initialization --
+Details:
+	Modules: 
+Stacktrace:
+	at net.minecraft.client.main.Main.main(Main.java:142)
+
+-- System Details --
+Details:
+	Minecraft Version: 26.3
+	Minecraft Version ID: 26.3
+	Operating System: Mac OS X (x86_64) version 15.8.3
+	Java Version: 25.0.5.1, Eclipse Adoptium
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode), Eclipse Adoptium
+	Memory: 76254120 bytes (72 MiB) / 153092096 bytes (146 MiB) up to 3221225472 bytes (3072 MiB)
+	Memory (heap): init: 224MiB, used: 071MiB, committed: 146MiB, max: 3072MiB
+	Memory (non-heap): init: 007MiB, used: 041MiB, committed: 043MiB, max: 000MiB
+	CPUs: 4
+	Processor Vendor: GenuineIntel
+	Processor Name: Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+	Identifier: Intel64 Family 6 Model 58 Stepping 10
+	Microarchitecture: Ivy Bridge (Client)
+	Frequency (GHz): 3.19
+	Number of physical packages: 1
+	Number of physical CPUs: 4
+	Number of logical CPUs: 4
+	Graphics card #0 name: Apple Paravirtualized Graphics Device
+	Graphics card #0 vendor: Apple (0x106b)
+	Graphics card #0 VRAM (MiB): 64.00
+	Graphics card #0 deviceId: 0xeeee
+	Graphics card #0 versionInfo: Revision ID: 0x0000
+	Memory slot #0 capacity (MiB): 0.00
+	Memory slot #0 clockSpeed (GHz): 0.00
+	Memory slot #0 type: unknown
+	Virtual memory max (MiB): 14336.00
+	Virtual memory used (MiB): 4304.06
+	Swap memory total (MiB): 0.00
+	Swap memory used (MiB): 0.00
+	Space in storage for jna.tmpdir (MiB): <path not set>
+	Space in storage for org.lwjgl.system.SharedLibraryExtractPath (MiB): <path not set>
+	Space in storage for io.netty.native.workdir (MiB): <path not set>
+	Space in storage for java.io.tmpdir (MiB): available: 106567.34, total: 332471.97
+	Space in storage for workdir (MiB): available: 106567.34, total: 332471.97
+	Operating System Version: Apple macOS 15.8.3 (Sequoia) build 24H241
+	Process Elevated: false
+	Process Loads: Uptime: 10s, user: 7s (71.68%), kernel: 1s (10.69%), total: 8s (82.37%)
+	Process Virtual Size (MiB): 38105.88
+	Process Resident Size (MiB): 245.50
+	JVM Flags: 1 total; -Xmx3G
+	Debug Flags: 0 total; 
+	Launched Version: 26.3
+	Backend library: LWJGL version 3.4.3+4
+	Window size: <not initialized>
+	Surface Info: <no surface>
+	SDL Platform: macOS
+	Graphics Device: <none>
+	GL debug messages: <no renderer available>
+	Is Modded: Probably not. Client jar signature and brand is untouched
+	Universe: 404
+	Type: Client
+	Locale: en_US
+	System encoding: UTF-8
+	File encoding: UTF-8
+	CPU: 4x Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
