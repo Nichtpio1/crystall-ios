@@ -1,0 +1,20 @@
+::warning::You are using macOS on Intel x86_64.%0AWe do not provide support for this platform (as-of September 2026, announced August 2025).%0A%0AApple have dropped Intel x86_64 support in macOS Golden Gate (27).%0AGitHub Actions are dropping macOS Intel x86_64 runners in 2027.%0AHomebrew is a non-profit project run entirely by volunteers, not employees.%0AIf the biggest companies in the world cannot support macOS Intel x86_64%0Aany longer, sadly neither can we.%0A%0AHomebrew no longer builds bottles for this configuration.%0AConsider MacPorts, which provides binary packages for this macOS version:%0A  https://www.macports.org
+
+[34m==>[0m [1mWould install 1 formula:[0m
+shaderc 2026.5
+[34m==>[0m [1mWould upgrade 1 dependency for shaderc:[0m
+cmake 4.4.3 -> 4.5.1
+[34m==>[0m [1m2 homebrew/core formulae that would build from source[0m
+shaderc
+cmake
+[32m==>[0m [1mFetching downloads for: [32mshaderc[39m[0m
+✔︎ API Source shaderc.rb
+✔︎ API Source cmake.rb
+✔︎ Formula cmake (4.5.1)
+✔︎ Formula shaderc (2026.5)
+✔︎ Resource shaderc--spirv-headers
+✔︎ Resource shaderc--spirv-tools
+✔︎ Resource shaderc--glslang
+[32m==>[0m [1mUpgrading shaderc dependency: [32mcmake[39m (4.4.3 -> 4.5.1)[0m
+[34m==>[0m [1m./bootstrap --prefix=/usr/local/Cellar/cmake/4.5.1 --no-system-libs --parall[0m
+[34m==>[0m [1mmake[0m
