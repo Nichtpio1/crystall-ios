@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b66",
-          "buildVersion": "66",
-          "date": "2026-12-21T21:50:34Z",
-          "localizedDescription": "**New: the World Viewer. Fly through your own worlds in 3D without starting Minecraft, so it needs no JIT (tested on a PC, untested on iPad and iPhone).**\n\nYou find it on Home, under Shortcuts. It only reads your worlds and never changes them.\n\n- **Fly** by touch, controller or keyboard, with the land around you in full detail and the distance beyond it.\n- **X-ray** shows only ores, chests and spawners. **Slice** takes away everything above a height, so you can look into houses and caves.\n- **Time of day**, **full bright**, a headlamp in caves, a map view, a camera flight, photos, and quick flights to where you left off and to the world spawn.\n- Tap a block to see what it is.\n- For worlds saved by Minecraft 1.13 or newer. The blocks come from a Minecraft version installed in Crystall; blocks from mods are not shown with their own look yet.\n\nChanged:\n- New installs of Crystall start in English. You can change the language in Settings > General; if you already use Crystall, your setting stays.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b66/Crystall.ipa",
-          "size": 332184792,
+          "version": "1.0b67",
+          "buildVersion": "67",
+          "date": "2026-12-22T00:14:19Z",
+          "localizedDescription": "**New: Crystall Metal, Crystall's own renderer for Fabric 1.21.11. It draws Minecraft directly with Apple's Metal, without OpenGL in between (tested on a Mac, untested on iPad and iPhone).**\n\nTurn it on with Renderer > \"Crystall Metal\", in the settings or for one instance. Your current renderer stays the default.\n\n- Only for **Fabric 1.21.11**. Other versions keep using MobileGlues, even if you choose it.\n- Crystall adds the mod by itself while it is chosen.\n- Sodium, Iris and VulkanMod change the same part of the game, so Crystall moves them to `mods/crystall-metal-off` while Metal is on. They come back the next time you start with another renderer.\n- **Shader packs do not work with it yet.** That is what comes next.\n- If the game crashes or something looks wrong, choose your old renderer again. Reports with a screenshot or `latestlog.txt` help a lot.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b67/Crystall.ipa",
+          "size": 333308538,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b66",
-      "versionDate": "2026-12-21T21:50:34Z",
-      "versionDescription": "**New: the World Viewer. Fly through your own worlds in 3D without starting Minecraft, so it needs no JIT (tested on a PC, untested on iPad and iPhone).**\n\nYou find it on Home, under Shortcuts. It only reads your worlds and never changes them.\n\n- **Fly** by touch, controller or keyboard, with the land around you in full detail and the distance beyond it.\n- **X-ray** shows only ores, chests and spawners. **Slice** takes away everything above a height, so you can look into houses and caves.\n- **Time of day**, **full bright**, a headlamp in caves, a map view, a camera flight, photos, and quick flights to where you left off and to the world spawn.\n- Tap a block to see what it is.\n- For worlds saved by Minecraft 1.13 or newer. The blocks come from a Minecraft version installed in Crystall; blocks from mods are not shown with their own look yet.\n\nChanged:\n- New installs of Crystall start in English. You can change the language in Settings > General; if you already use Crystall, your setting stays.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b66/Crystall.ipa",
-      "size": 332184792,
+      "version": "1.0b67",
+      "versionDate": "2026-12-22T00:14:19Z",
+      "versionDescription": "**New: Crystall Metal, Crystall's own renderer for Fabric 1.21.11. It draws Minecraft directly with Apple's Metal, without OpenGL in between (tested on a Mac, untested on iPad and iPhone).**\n\nTurn it on with Renderer > \"Crystall Metal\", in the settings or for one instance. Your current renderer stays the default.\n\n- Only for **Fabric 1.21.11**. Other versions keep using MobileGlues, even if you choose it.\n- Crystall adds the mod by itself while it is chosen.\n- Sodium, Iris and VulkanMod change the same part of the game, so Crystall moves them to `mods/crystall-metal-off` while Metal is on. They come back the next time you start with another renderer.\n- **Shader packs do not work with it yet.** That is what comes next.\n- If the game crashes or something looks wrong, choose your old renderer again. Reports with a screenshot or `latestlog.txt` help a lot.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b67/Crystall.ipa",
+      "size": 333308538,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
