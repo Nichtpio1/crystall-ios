@@ -21,9 +21,9 @@ concurrency:
 jobs:
   build:
     name: Build iOS ipa
-    # Apple silicon: about twice as fast as the Intel runner. If GitHub ever has none again
-    # ("job was not acquired by Runner"), macos-15-intel works as well.
-    runs-on: macos-15
+    # Intel runner: the Apple silicon ones (macos-15) are faster, but GitHub often has none free
+    # ("job was not acquired by Runner"). The build only cross-compiles for iOS arm64, both work.
+    runs-on: macos-15-intel
     timeout-minutes: 90
     # A version tag (v1.0b1, ...) publishes a release and updates the SideStore source
     permissions:
