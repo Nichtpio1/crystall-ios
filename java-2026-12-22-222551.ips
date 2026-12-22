@@ -1,0 +1,432 @@
+{"app_name":"java","timestamp":"2026-12-22 22:25:51.00 +0000","app_version":"25.0.5.1","slice_uuid":"b1f589ed-ef0a-3180-a828-c871de020ce4","build_version":"2","platform":1,"share_with_app_devs":0,"is_first_party":1,"bug_type":"309","os_version":"macOS 15.8.3 (24H241)","roots_installed":0,"incident_id":"3A8368B6-ADF6-4198-A8DD-1659B67091BC","name":"java"}
+{
+  "uptime" : 200,
+  "procRole" : "Unspecified",
+  "version" : 2,
+  "userID" : 501,
+  "deployVersion" : 210,
+  "modelCode" : "Macmini6,2",
+  "coalitionID" : 834,
+  "osVersion" : {
+    "train" : "macOS 15.8.3",
+    "build" : "24H241",
+    "releaseType" : "User"
+  },
+  "captureTime" : "2026-12-22 22:25:16.4431 +0000",
+  "codeSigningMonitor" : 0,
+  "incident" : "3A8368B6-ADF6-4198-A8DD-1659B67091BC",
+  "pid" : 1509,
+  "cpuType" : "X86-64",
+  "roots_installed" : 0,
+  "bug_type" : "309",
+  "procLaunch" : "2026-12-22 22:24:46.2703 +0000",
+  "procStartAbsTime" : 172566566712,
+  "procExitAbsTime" : 202636837673,
+  "procName" : "java",
+  "procPath" : "\/Users\/USER\/*\/java",
+  "bundleInfo" : {"CFBundleVersion":"2","CFBundleShortVersionString":"25.0.5.1"},
+  "parentProc" : "Python",
+  "parentPid" : 1495,
+  "coalitionName" : "runner-provisioner",
+  "crashReporterKey" : "EBA2F0FF-0568-E2EF-C21A-33832E39C27C",
+  "appleIntelligenceStatus" : {"state":"unavailable","reasons":["countryBillingIneligible","countryLocationIneligible","deviceNotCapable","selectedSiriLanguageIneligible"]},
+  "responsiblePid" : 981,
+  "responsibleProc" : "hosted-compute-agent",
+  "codeSigningID" : "net.java.openjdk.java",
+  "codeSigningTeamID" : "JCDTMS22B4",
+  "codeSigningFlags" : 570490881,
+  "codeSigningValidationCategory" : 6,
+  "codeSigningTrustLevel" : 4294967295,
+  "codeSigningAuxiliaryInfo" : 0,
+  "bootSessionUUID" : "C2DAE40B-696B-487B-898B-68F9C82D9455",
+  "sip" : "disabled",
+  "vmRegionInfo" : "0xc is not in any region.  Bytes before following region: 4481351668\n      REGION TYPE                    START - END         [ VSIZE] PRT\/MAX SHRMOD  REGION DETAIL\n      UNUSED SPACE AT START\n--->  \n      __TEXT                      10b1c0000-10b1c4000    [   16K] r-x\/r-x SM=COW  \/Users\/USER\/*\/java",
+  "exception" : {"codes":"0x0000000000000001, 0x000000000000000c","rawCodes":[1,12],"type":"EXC_BAD_ACCESS","signal":"SIGABRT","subtype":"KERN_INVALID_ADDRESS at 0x000000000000000c"},
+  "termination" : {"flags":0,"code":6,"namespace":"SIGNAL","indicator":"Abort trap: 6","byProc":"java","byPid":1509},
+  "vmregioninfo" : "0xc is not in any region.  Bytes before following region: 4481351668\n      REGION TYPE                    START - END         [ VSIZE] PRT\/MAX SHRMOD  REGION DETAIL\n      UNUSED SPACE AT START\n--->  \n      __TEXT                      10b1c0000-10b1c4000    [   16K] r-x\/r-x SM=COW  \/Users\/USER\/*\/java",
+  "asi" : {"libsystem_c.dylib":["abort() called"]},
+  "extMods" : {"caller":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"system":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"targeted":{"thread_create":0,"thread_set_state":0,"task_for_pid":0},"warnings":0},
+  "faultingThread" : 0,
+  "threads" : [{"queue":"com.apple.main-thread","instructionState":{"instructionStream":{"bytes":[27,0,0,4,2,6,0,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,102,144,68,139,86,8,68,59,80,8,15,133,80,21,117,255,137,132,36,0,192,254,255,85,72,131,236,64,65,129,127,32,11,0,0,0,15,133,50,12,0,0,72,137,116,36,8,72,137,84,36,32,72,59,242,15,132,243,6,0,0,68,139,82,12,68,139,70,24,68,59,66,24,15,133,145,6,0,0,68,139,94,12,65,193,234,24,69,139,195,65,193,232,24,65,131,226,15,65,131,224,15,69,59,194,15,133,165,6,0,0,68,139,66,28,68,139,86,28,69,59,208,15,132,73,1,0,0,71,15,190,76,212,16,69,59,208,15,132,58,1,0,0,67,15,190,108,196,16,68,59,205,15,133,178,6,0],"offset":96}},"frames":[{"imageOffset":30790,"symbol":"__pthread_kill","symbolLocation":10,"imageIndex":27},{"imageOffset":23314,"symbol":"pthread_kill","symbolLocation":259,"imageIndex":28},{"imageOffset":525430,"symbol":"abort","symbolLocation":126,"imageIndex":29},{"imageOffset":1141384,"symbol":"-[MTLIOAccelDevice newIndirectArgumentEncoderWithLayout:]","symbolLocation":9,"imageIndex":30},{"imageOffset":1057972,"symbol":"-[_MTLDevice newArgumentEncoderWithArguments:structType:]","symbolLocation":176,"imageIndex":30},{"imageOffset":751278,"symbol":"-[MTLDebugDevice newArgumentEncoderWithArguments:]","symbolLocation":226,"imageIndex":31},{"imageOffset":540632,"imageIndex":13},{"imageOffset":537366,"imageIndex":13},{"imageOffset":174124,"imageIndex":13},{"imageOffset":64344,"imageIndex":13},{"imageOffset":4796377636,"imageIndex":32},{"imageOffset":4793365774,"imageIndex":32},{"imageOffset":4793365774,"imageIndex":32},{"imageOffset":4793365774,"imageIndex":32},{"imageOffset":4793365774,"imageIndex":32},{"imageOffset":4793365774,"imageIndex":32},{"imageOffset":4793365774,"imageIndex":32},{"imageOffset":4793365774,"imageIndex":32},{"imageOffset":4793367042,"imageIndex":32},{"imageOffset":4793365774,"imageIndex":32},{"imageOffset":4793365774,"imageIndex":32},{"imageOffset":4793365774,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793335718,"imageIndex":32},{"imageOffset":6345374,"symbol":"JavaCalls::call_helper(JavaValue*, methodHandle const&, JavaCallArguments*, JavaThread*)","symbolLocation":734,"imageIndex":2},{"imageOffset":6889134,"symbol":"jni_invoke_static(JNIEnv_*, JavaValue*, _jobject*, JNICallType, _jmethodID*, JNI_ArgumentPusher*, JavaThread*)","symbolLocation":366,"imageIndex":2},{"imageOffset":6904113,"symbol":"jni_CallStaticVoidMethod","symbolLocation":369,"imageIndex":2},{"imageOffset":36805,"symbol":"JavaMain","symbolLocation":2069,"imageIndex":1},{"imageOffset":48740,"symbol":"__JVMInit_block_invoke","symbolLocation":68,"imageIndex":1},{"imageOffset":255975,"symbol":"__NSBLOCKOPERATION_IS_CALLING_OUT_TO_A_BLOCK__","symbolLocation":7,"imageIndex":33},{"imageOffset":255717,"symbol":"-[NSBlockOperation main]","symbolLocation":94,"imageIndex":33},{"imageOffset":255620,"symbol":"__NSOPERATION_IS_INVOKING_MAIN__","symbolLocation":17,"imageIndex":33},{"imageOffset":252147,"symbol":"-[NSOperation start]","symbolLocation":726,"imageIndex":33},{"imageOffset":506897,"symbol":"__NSThreadPerformPerform","symbolLocation":178,"imageIndex":33},{"imageOffset":508784,"symbol":"__CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__","symbolLocation":17,"imageIndex":34},{"imageOffset":508690,"symbol":"__CFRunLoopDoSource0","symbolLocation":157,"imageIndex":34},{"imageOffset":508109,"symbol":"__CFRunLoopDoSources0","symbolLocation":203,"imageIndex":34},{"imageOffset":503094,"symbol":"__CFRunLoopRun","symbolLocation":973,"imageIndex":34},{"imageOffset":500530,"symbol":"CFRunLoopRunSpecific","symbolLocation":536,"imageIndex":34},{"imageOffset":46162,"symbol":"CreateExecutionEnvironment","symbolLocation":418,"imageIndex":1},{"imageOffset":27760,"symbol":"JLI_Launch","symbolLocation":624,"imageIndex":1},{"imageOffset":15361,"symbol":"main","symbolLocation":369,"imageIndex":0},{"imageOffset":25904,"symbol":"start","symbolLocation":3056,"imageIndex":35}],"id":7717,"triggered":true,"threadState":{"r13":{"value":140703425761472,"symbolLocation":0,"symbol":"objc_msgSend"},"rax":{"value":0},"rflags":{"value":582},"cpu":{"value":0},"r14":{"value":259},"rsi":{"value":6},"r8":{"value":140704530884928,"symbolLocation":448,"symbol":"__sFX"},"cr2":{"value":0},"rdx":{"value":0},"r10":{"value":140704533027264,"symbolLocation":0,"symbol":"_os_xbs_chrooted"},"r9":{"value":0},"r15":{"value":22},"rbx":{"value":6},"trap":{"value":133},"err":{"value":33554760},"r11":{"value":582},"rip":{"value":140703429630022,"matchesCrashFrame":1},"rbp":{"value":140701867404512},"rsp":{"value":140701867404472},"r12":{"value":105553150405360},"rcx":{"value":140701867404472},"flavor":"x86_THREAD_STATE","rdi":{"value":259}},"name":"Java: Render thread"},{"id":7720,"frames":[{"imageOffset":14070,"symbol":"__psynch_cvwait","symbolLocation":10,"imageIndex":27},{"imageOffset":25262,"symbol":"_pthread_cond_wait","symbolLocation":988,"imageIndex":28},{"imageOffset":9881216,"symbol":"-[_NSThreadPerformInfo wait]","symbolLocation":64,"imageIndex":33},{"imageOffset":305727,"symbol":"-[NSObject(NSThreadPerformAdditions) performSelector:onThread:withObject:waitUntilDone:modes:]","symbolLocation":899,"imageIndex":33},{"imageOffset":304476,"symbol":"-[NSObject(NSThreadPerformAdditions) performSelectorOnMainThread:withObject:waitUntilDone:]","symbolLocation":121,"imageIndex":33},{"imageOffset":48551,"symbol":"JVMInit","symbolLocation":247,"imageIndex":1},{"imageOffset":33335,"symbol":"JLI_Launch","symbolLocation":6199,"imageIndex":1},{"imageOffset":15361,"symbol":"main","symbolLocation":369,"imageIndex":0},{"imageOffset":50212,"symbol":"apple_main","symbolLocation":84,"imageIndex":1},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}],"threadState":{"r13":{"value":4294967552},"rax":{"value":260},"rflags":{"value":583},"cpu":{"value":0},"r14":{"value":105553117759816},"rsi":{"value":4294967552},"r8":{"value":0},"cr2":{"value":0},"rdx":{"value":0},"r10":{"value":0},"r9":{"value":160},"r15":{"value":0},"rbx":{"value":123145550131200},"trap":{"value":133},"err":{"value":33554737},"r11":{"value":582},"rip":{"value":140703429613302},"rbp":{"value":123145550126000},"rsp":{"value":123145550125848},"r12":{"value":123145550125872},"rcx":{"value":123145550125848},"flavor":"x86_THREAD_STATE","rdi":{"value":105553117759816}}},{"id":7724,"name":"Java: GC Thread#0","threadState":{"r13":{"value":0},"rax":{"value":14},"rflags":{"value":514},"cpu":{"value":0},"r14":{"value":105553177480192},"rsi":{"value":32},"r8":{"value":1},"cr2":{"value":0},"rdx":{"value":0},"r10":{"value":4294967295},"r9":{"value":1023},"r15":{"value":123145551191792},"rbx":{"value":105553177479864},"trap":{"value":133},"err":{"value":16777252},"r11":{"value":514},"rip":{"value":140703429601990},"rbp":{"value":123145551191776},"rsp":{"value":123145551191752},"r12":{"value":105553177479848},"rcx":{"value":123145551191752},"flavor":"x86_THREAD_STATE","rdi":{"value":11779}},"frames":[{"imageOffset":2758,"symbol":"semaphore_wait_trap","symbolLocation":10,"imageIndex":27},{"imageOffset":10935703,"symbol":"OSXSemaphore::wait()","symbolLocation":23,"imageIndex":2},{"imageOffset":13939897,"symbol":"WorkerThread::run()","symbolLocation":73,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":7725,"name":"Java: G1 Main Marker","threadState":{"r13":{"value":5501853107712},"rax":{"value":260},"rflags":{"value":583},"cpu":{"value":0},"r14":{"value":105553177531392},"rsi":{"value":5501853107712},"r8":{"value":0},"cr2":{"value":0},"rdx":{"value":1280},"r10":{"value":0},"r9":{"value":160},"r15":{"value":1280},"rbx":{"value":123145552252928},"trap":{"value":133},"err":{"value":33554737},"r11":{"value":582},"rip":{"value":140703429613302},"rbp":{"value":123145552252320},"rsp":{"value":123145552252168},"r12":{"value":123145552252192},"rcx":{"value":123145552252168},"flavor":"x86_THREAD_STATE","rdi":{"value":105553177531392}},"frames":[{"imageOffset":14070,"symbol":"__psynch_cvwait","symbolLocation":10,"imageIndex":27},{"imageOffset":25262,"symbol":"_pthread_cond_wait","symbolLocation":988,"imageIndex":28},{"imageOffset":10318682,"symbol":"PlatformMonitor::wait(unsigned long long)","symbolLocation":122,"imageIndex":2},{"imageOffset":10004646,"symbol":"Monitor::wait_without_safepoint_check(unsigned long long)","symbolLocation":38,"imageIndex":2},{"imageOffset":5335903,"symbol":"G1ConcurrentMarkThread::run_service()","symbolLocation":159,"imageIndex":2},{"imageOffset":4058875,"symbol":"ConcurrentGCThread::run()","symbolLocation":27,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":7726,"name":"Java: G1 Conc#0","threadState":{"r13":{"value":0},"rax":{"value":14},"rflags":{"value":514},"cpu":{"value":0},"r14":{"value":105553177497600},"rsi":{"value":1},"r8":{"value":18446744069414584320},"cr2":{"value":0},"rdx":{"value":3298534884096},"r10":{"value":4294967295},"r9":{"value":3298534884096},"r15":{"value":123145553313520},"rbx":{"value":105553177497272},"trap":{"value":133},"err":{"value":16777252},"r11":{"value":514},"rip":{"value":140703429601990},"rbp":{"value":123145553313504},"rsp":{"value":123145553313480},"r12":{"value":105553177497256},"rcx":{"value":123145553313480},"flavor":"x86_THREAD_STATE","rdi":{"value":13315}},"frames":[{"imageOffset":2758,"symbol":"semaphore_wait_trap","symbolLocation":10,"imageIndex":27},{"imageOffset":10935703,"symbol":"OSXSemaphore::wait()","symbolLocation":23,"imageIndex":2},{"imageOffset":13939897,"symbol":"WorkerThread::run()","symbolLocation":73,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":7727,"name":"Java: G1 Refine#0","threadState":{"r13":{"value":305668527560448},"rax":{"value":260},"rflags":{"value":583},"cpu":{"value":0},"r14":{"value":105553177505024},"rsi":{"value":305668527560448},"r8":{"value":0},"cr2":{"value":0},"rdx":{"value":41984},"r10":{"value":0},"r9":{"value":160},"r15":{"value":41984},"rbx":{"value":123145554374656},"trap":{"value":133},"err":{"value":33554737},"r11":{"value":582},"rip":{"value":140703429613302},"rbp":{"value":123145554374064},"rsp":{"value":123145554373912},"r12":{"value":123145554373936},"rcx":{"value":123145554373912},"flavor":"x86_THREAD_STATE","rdi":{"value":105553177505024}},"frames":[{"imageOffset":14070,"symbol":"__psynch_cvwait","symbolLocation":10,"imageIndex":27},{"imageOffset":25262,"symbol":"_pthread_cond_wait","symbolLocation":988,"imageIndex":28},{"imageOffset":10318774,"symbol":"PlatformMonitor::wait(unsigned long long)","symbolLocation":214,"imageIndex":2},{"imageOffset":10004646,"symbol":"Monitor::wait_without_safepoint_check(unsigned long long)","symbolLocation":38,"imageIndex":2},{"imageOffset":5369430,"symbol":"G1PrimaryConcurrentRefineThread::wait_for_completed_buffers()","symbolLocation":70,"imageIndex":2},{"imageOffset":5367981,"symbol":"G1ConcurrentRefineThread::run_service()","symbolLocation":109,"imageIndex":2},{"imageOffset":4058875,"symbol":"ConcurrentGCThread::run()","symbolLocation":27,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":7728,"name":"Java: G1 Service","threadState":{"r13":{"value":50581829857024},"rax":{"value":260},"rflags":{"value":583},"cpu":{"value":0},"r14":{"value":105553177505472},"rsi":{"value":50581829857024},"r8":{"value":0},"cr2":{"value":0},"rdx":{"value":11776},"r10":{"value":0},"r9":{"value":160},"r15":{"value":11776},"rbx":{"value":123145555435520},"trap":{"value":133},"err":{"value":33554737},"r11":{"value":582},"rip":{"value":140703429613302},"rbp":{"value":123145555435056},"rsp":{"value":123145555434904},"r12":{"value":123145555434928},"rcx":{"value":123145555434904},"flavor":"x86_THREAD_STATE","rdi":{"value":105553177505472}},"frames":[{"imageOffset":14070,"symbol":"__psynch_cvwait","symbolLocation":10,"imageIndex":27},{"imageOffset":25262,"symbol":"_pthread_cond_wait","symbolLocation":988,"imageIndex":28},{"imageOffset":10318774,"symbol":"PlatformMonitor::wait(unsigned long long)","symbolLocation":214,"imageIndex":2},{"imageOffset":10004646,"symbol":"Monitor::wait_without_safepoint_check(unsigned long long)","symbolLocation":38,"imageIndex":2},{"imageOffset":5713517,"symbol":"G1ServiceThread::wait_for_task()","symbolLocation":77,"imageIndex":2},{"imageOffset":5714419,"symbol":"G1ServiceThread::run_service()","symbolLocation":51,"imageIndex":2},{"imageOffset":4058875,"symbol":"ConcurrentGCThread::run()","symbolLocation":27,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":7729,"name":"Java: VM Periodic Task Thread","threadState":{"r13":{"value":17596481016064},"rax":{"value":260},"rflags":{"value":583},"cpu":{"value":0},"r14":{"value":105553177534400},"rsi":{"value":17596481016064},"r8":{"value":0},"cr2":{"value":0},"rdx":{"value":2560},"r10":{"value":0},"r9":{"value":160},"r15":{"value":2560},"rbx":{"value":123145556496384},"trap":{"value":133},"err":{"value":33554737},"r11":{"value":582},"rip":{"value":140703429613302},"rbp":{"value":123145556495872},"rsp":{"value":123145556495720},"r12":{"value":123145556495744},"rcx":{"value":123145556495720},"flavor":"x86_THREAD_STATE","rdi":{"value":105553177534400}},"frames":[{"imageOffset":14070,"symbol":"__psynch_cvwait","symbolLocation":10,"imageIndex":27},{"imageOffset":25262,"symbol":"_pthread_cond_wait","symbolLocation":988,"imageIndex":28},{"imageOffset":10318774,"symbol":"PlatformMonitor::wait(unsigned long long)","symbolLocation":214,"imageIndex":2},{"imageOffset":10004646,"symbol":"Monitor::wait_without_safepoint_check(unsigned long long)","symbolLocation":38,"imageIndex":2},{"imageOffset":10111470,"symbol":"WatcherThread::sleep() const","symbolLocation":142,"imageIndex":2},{"imageOffset":10111656,"symbol":"WatcherThread::run()","symbolLocation":24,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":7730,"name":"Java: VM Thread","threadState":{"r13":{"value":181423713592832},"rax":{"value":260},"rflags":{"value":583},"cpu":{"value":0},"r14":{"value":105553177536832},"rsi":{"value":181423713592832},"r8":{"value":0},"cr2":{"value":0},"rdx":{"value":42240},"r10":{"value":0},"r9":{"value":160},"r15":{"value":42240},"rbx":{"value":123145557557248},"trap":{"value":133},"err":{"value":33554737},"r11":{"value":582},"rip":{"value":140703429613302},"rbp":{"value":123145557556736},"rsp":{"value":123145557556584},"r12":{"value":123145557556608},"rcx":{"value":123145557556584},"flavor":"x86_THREAD_STATE","rdi":{"value":105553177536832}},"frames":[{"imageOffset":14070,"symbol":"__psynch_cvwait","symbolLocation":10,"imageIndex":27},{"imageOffset":25262,"symbol":"_pthread_cond_wait","symbolLocation":988,"imageIndex":28},{"imageOffset":10318682,"symbol":"PlatformMonitor::wait(unsigned long long)","symbolLocation":122,"imageIndex":2},{"imageOffset":10004646,"symbol":"Monitor::wait_without_safepoint_check(unsigned long long)","symbolLocation":38,"imageIndex":2},{"imageOffset":13726426,"symbol":"VMThread::wait_for_operation()","symbolLocation":154,"imageIndex":2},{"imageOffset":13722805,"symbol":"VMThread::run()","symbolLocation":165,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":7731,"frames":[{"imageOffset":6196,"symbol":"start_wqthread","symbolLocation":0,"imageIndex":28}],"threadState":{"r13":{"value":0},"rax":{"value":33554800},"rflags":{"value":512},"cpu":{"value":0},"r14":{"value":1},"rsi":{"value":22787},"r8":{"value":409602},"cr2":{"value":0},"rdx":{"value":123145557569536},"r10":{"value":0},"r9":{"value":18446744073709551615},"r15":{"value":123145558092672},"rbx":{"value":123145558093824},"trap":{"value":133},"err":{"value":33554800},"r11":{"value":582},"rip":{"value":140703429855284},"rbp":{"value":0},"rsp":{"value":123145558093824},"r12":{"value":1966080},"rcx":{"value":0},"flavor":"x86_THREAD_STATE","rdi":{"value":123145558093824}}},{"id":7733,"name":"Java: Reference Handler","threadState":{"r13":{"value":20895015900160},"rax":{"value":260},"rflags":{"value":583},"cpu":{"value":0},"r14":{"value":105553177536640},"rsi":{"value":20895015900160},"r8":{"value":0},"cr2":{"value":0},"rdx":{"value":4864},"r10":{"value":0},"r9":{"value":160},"r15":{"value":4864},"rbx":{"value":123145559691264},"trap":{"value":133},"err":{"value":33554737},"r11":{"value":582},"rip":{"value":140703429613302},"rbp":{"value":123145559689536},"rsp":{"value":123145559689384},"r12":{"value":123145559689408},"rcx":{"value":123145559689384},"flavor":"x86_THREAD_STATE","rdi":{"value":105553177536640}},"frames":[{"imageOffset":14070,"symbol":"__psynch_cvwait","symbolLocation":10,"imageIndex":27},{"imageOffset":25262,"symbol":"_pthread_cond_wait","symbolLocation":988,"imageIndex":28},{"imageOffset":10318682,"symbol":"PlatformMonitor::wait(unsigned long long)","symbolLocation":122,"imageIndex":2},{"imageOffset":10004790,"symbol":"Monitor::wait(unsigned long long)","symbolLocation":118,"imageIndex":2},{"imageOffset":7232650,"symbol":"JVM_WaitForReferencePendingList","symbolLocation":154,"imageIndex":2},{"imageOffset":4793384773,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793335718,"imageIndex":32},{"imageOffset":6345374,"symbol":"JavaCalls::call_helper(JavaValue*, methodHandle const&, JavaCallArguments*, JavaThread*)","symbolLocation":734,"imageIndex":2},{"imageOffset":6341438,"symbol":"JavaCalls::call_virtual(JavaValue*, Klass*, Symbol*, Symbol*, JavaCallArguments*, JavaThread*)","symbolLocation":334,"imageIndex":2},{"imageOffset":6341635,"symbol":"JavaCalls::call_virtual(JavaValue*, Handle, Klass*, Symbol*, Symbol*, JavaThread*)","symbolLocation":99,"imageIndex":2},{"imageOffset":7225061,"symbol":"thread_entry(JavaThread*, JavaThread*)","symbolLocation":149,"imageIndex":2},{"imageOffset":6423678,"symbol":"JavaThread::thread_main_inner()","symbolLocation":158,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":7734,"name":"Java: Finalizer","threadState":{"r13":{"value":4294967552},"rax":{"value":260},"rflags":{"value":583},"cpu":{"value":0},"r14":{"value":140447208999016},"rsi":{"value":4294967552},"r8":{"value":0},"cr2":{"value":0},"rdx":{"value":0},"r10":{"value":0},"r9":{"value":160},"r15":{"value":0},"rbx":{"value":123145560752128},"trap":{"value":133},"err":{"value":33554737},"r11":{"value":582},"rip":{"value":140703429613302},"rbp":{"value":123145560749696},"rsp":{"value":123145560749544},"r12":{"value":123145560749568},"rcx":{"value":123145560749544},"flavor":"x86_THREAD_STATE","rdi":{"value":140447208999016}},"frames":[{"imageOffset":14070,"symbol":"__psynch_cvwait","symbolLocation":10,"imageIndex":27},{"imageOffset":25262,"symbol":"_pthread_cond_wait","symbolLocation":988,"imageIndex":28},{"imageOffset":10315691,"symbol":"PlatformEvent::park()","symbolLocation":107,"imageIndex":2},{"imageOffset":10154478,"symbol":"ObjectMonitor::wait(long, bool, JavaThread*)","symbolLocation":1230,"imageIndex":2},{"imageOffset":12817065,"symbol":"ObjectSynchronizer::wait(Handle, long, JavaThread*)","symbolLocation":361,"imageIndex":2},{"imageOffset":7157902,"symbol":"JVM_MonitorWait","symbolLocation":334,"imageIndex":2},{"imageOffset":4793384773,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793335718,"imageIndex":32},{"imageOffset":6345374,"symbol":"JavaCalls::call_helper(JavaValue*, methodHandle const&, JavaCallArguments*, JavaThread*)","symbolLocation":734,"imageIndex":2},{"imageOffset":6341438,"symbol":"JavaCalls::call_virtual(JavaValue*, Klass*, Symbol*, Symbol*, JavaCallArguments*, JavaThread*)","symbolLocation":334,"imageIndex":2},{"imageOffset":6341635,"symbol":"JavaCalls::call_virtual(JavaValue*, Handle, Klass*, Symbol*, Symbol*, JavaThread*)","symbolLocation":99,"imageIndex":2},{"imageOffset":7225061,"symbol":"thread_entry(JavaThread*, JavaThread*)","symbolLocation":149,"imageIndex":2},{"imageOffset":6423678,"symbol":"JavaThread::thread_main_inner()","symbolLocation":158,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":7735,"name":"Java: Signal Dispatcher","threadState":{"r13":{"value":105553129253024},"rax":{"value":14},"rflags":{"value":582},"cpu":{"value":0},"r14":{"value":140447225901056},"rsi":{"value":35},"r8":{"value":123145561812528},"cr2":{"value":0},"rdx":{"value":0},"r10":{"value":33},"r9":{"value":23},"r15":{"value":105553163846320},"rbx":{"value":105553163846320},"trap":{"value":133},"err":{"value":16777252},"r11":{"value":582},"rip":{"value":140703429601990},"rbp":{"value":123145561812096},"rsp":{"value":123145561812072},"r12":{"value":4520579296,"symbolLocation":0,"symbol":"pending_signals"},"rcx":{"value":123145561812072},"flavor":"x86_THREAD_STATE","rdi":{"value":8195}},"frames":[{"imageOffset":2758,"symbol":"semaphore_wait_trap","symbolLocation":10,"imageIndex":27},{"imageOffset":10935703,"symbol":"OSXSemaphore::wait()","symbolLocation":23,"imageIndex":2},{"imageOffset":12006550,"symbol":"os::signal_wait()","symbolLocation":150,"imageIndex":2},{"imageOffset":10255001,"symbol":"signal_thread_entry(JavaThread*, JavaThread*)","symbolLocation":57,"imageIndex":2},{"imageOffset":6423678,"symbol":"JavaThread::thread_main_inner()","symbolLocation":158,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":7736,"name":"Java: Service Thread","threadState":{"r13":{"value":38487201948672},"rax":{"value":260},"rflags":{"value":583},"cpu":{"value":0},"r14":{"value":105553177532352},"rsi":{"value":38487201948672},"r8":{"value":0},"cr2":{"value":0},"rdx":{"value":8960},"r10":{"value":0},"r9":{"value":160},"r15":{"value":8960},"rbx":{"value":123145562873856},"trap":{"value":133},"err":{"value":33554737},"r11":{"value":582},"rip":{"value":140703429613302},"rbp":{"value":123145562873184},"rsp":{"value":123145562873032},"r12":{"value":123145562873056},"rcx":{"value":123145562873032},"flavor":"x86_THREAD_STATE","rdi":{"value":105553177532352}},"frames":[{"imageOffset":14070,"symbol":"__psynch_cvwait","symbolLocation":10,"imageIndex":27},{"imageOffset":25262,"symbol":"_pthread_cond_wait","symbolLocation":988,"imageIndex":28},{"imageOffset":10318774,"symbol":"PlatformMonitor::wait(unsigned long long)","symbolLocation":214,"imageIndex":2},{"imageOffset":10004646,"symbol":"Monitor::wait_without_safepoint_check(unsigned long long)","symbolLocation":38,"imageIndex":2},{"imageOffset":11001840,"symbol":"ServiceThread::service_thread_entry(JavaThread*, JavaThread*)","symbolLocation":384,"imageIndex":2},{"imageOffset":6423678,"symbol":"JavaThread::thread_main_inner()","symbolLocation":158,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":7737,"name":"Java: Monitor Deflation Thread","threadState":{"r13":{"value":116552527538944},"rax":{"value":260},"rflags":{"value":583},"cpu":{"value":0},"r14":{"value":105553177532288},"rsi":{"value":116552527538944},"r8":{"value":0},"cr2":{"value":0},"rdx":{"value":0},"r10":{"value":0},"r9":{"value":160},"r15":{"value":0},"rbx":{"value":123145563934720},"trap":{"value":133},"err":{"value":33554737},"r11":{"value":582},"rip":{"value":140703429613302},"rbp":{"value":123145563933984},"rsp":{"value":123145563933832},"r12":{"value":123145563933856},"rcx":{"value":123145563933832},"flavor":"x86_THREAD_STATE","rdi":{"value":105553177532288}},"frames":[{"imageOffset":14070,"symbol":"__psynch_cvwait","symbolLocation":10,"imageIndex":27},{"imageOffset":25262,"symbol":"_pthread_cond_wait","symbolLocation":988,"imageIndex":28},{"imageOffset":10318774,"symbol":"PlatformMonitor::wait(unsigned long long)","symbolLocation":214,"imageIndex":2},{"imageOffset":10004646,"symbol":"Monitor::wait_without_safepoint_check(unsigned long long)","symbolLocation":38,"imageIndex":2},{"imageOffset":9958235,"symbol":"MonitorDeflationThread::monitor_deflation_thread_entry(JavaThread*, JavaThread*)","symbolLocation":235,"imageIndex":2},{"imageOffset":6423678,"symbol":"JavaThread::thread_main_inner()","symbolLocation":158,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":7738,"name":"Java: C2 CompilerThread0","threadState":{"r13":{"value":1122072},"rax":{"value":140447309627416},"rflags":{"value":518},"cpu":{"value":0},"r14":{"value":123145564984880},"rsi":{"value":45},"r8":{"value":897},"cr2":{"value":0},"rdx":{"value":140447309627416},"r10":{"value":0},"r9":{"value":2015232},"r15":{"value":1920576},"rbx":{"value":11432},"trap":{"value":222},"err":{"value":0},"r11":{"value":7},"rip":{"value":4509633537},"rbp":{"value":123145564984432},"rsp":{"value":123145564984384},"r12":{"value":1175664},"rcx":{"value":47244640256},"flavor":"x86_THREAD_STATE","rdi":{"value":4520128928,"symbolLocation":0,"symbol":"Thread::_thr_current"}},"frames":[{"imageOffset":6106113,"symbol":"PhaseIFG::init(unsigned int)","symbolLocation":241,"imageIndex":2},{"imageOffset":3296980,"symbol":"PhaseChaitin::Register_Allocate()","symbolLocation":2228,"imageIndex":2},{"imageOffset":3904459,"symbol":"Compile::Code_Gen()","symbolLocation":1243,"imageIndex":2},{"imageOffset":3895062,"symbol":"Compile::Compile(ciEnv*, ciMethod*, int, Options, DirectiveSet*)","symbolLocation":4470,"imageIndex":2},{"imageOffset":3133558,"symbol":"C2Compiler::compile_method(ciEnv*, ciMethod*, int, bool, DirectiveSet*)","symbolLocation":374,"imageIndex":2},{"imageOffset":3973882,"symbol":"CompileBroker::invoke_compiler_on_method(CompileTask*)","symbolLocation":1370,"imageIndex":2},{"imageOffset":3971895,"symbol":"CompileBroker::compiler_thread_loop()","symbolLocation":1015,"imageIndex":2},{"imageOffset":6423678,"symbol":"JavaThread::thread_main_inner()","symbolLocation":158,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":7739,"name":"Java: C1 CompilerThread0","threadState":{"r13":{"value":105553151315568},"rax":{"value":1},"rflags":{"value":582},"cpu":{"value":0},"r14":{"value":105553133472840},"rsi":{"value":512},"r8":{"value":0},"cr2":{"value":0},"rdx":{"value":0},"r10":{"value":105553129250816},"r9":{"value":28},"r15":{"value":105553142401264},"rbx":{"value":140447225932288},"trap":{"value":133},"err":{"value":16777275},"r11":{"value":582},"rip":{"value":140703429602206},"rbp":{"value":123145566055072},"rsp":{"value":123145566055064},"r12":{"value":140447226660352},"rcx":{"value":123145566055064},"flavor":"x86_THREAD_STATE","rdi":{"value":0}},"frames":[{"imageOffset":2974,"symbol":"swtch_pri","symbolLocation":10,"imageIndex":27},{"imageOffset":13579,"symbol":"cthread_yield","symbolLocation":20,"imageIndex":28},{"imageOffset":3962450,"symbol":"CompileBroker::make_thread(CompileBroker::ThreadType, _jobject*, CompileQueue*, AbstractCompiler*, JavaThread*)","symbolLocation":530,"imageIndex":2},{"imageOffset":3963552,"symbol":"CompileBroker::possibly_add_compiler_threads(JavaThread*)","symbolLocation":672,"imageIndex":2},{"imageOffset":3972097,"symbol":"CompileBroker::compiler_thread_loop()","symbolLocation":1217,"imageIndex":2},{"imageOffset":6423678,"symbol":"JavaThread::thread_main_inner()","symbolLocation":158,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":7745,"name":"Java: Common-Cleaner","threadState":{"r13":{"value":1103806595584},"rax":{"value":260},"rflags":{"value":583},"cpu":{"value":0},"r14":{"value":140447212136808},"rsi":{"value":1103806595584},"r8":{"value":0},"cr2":{"value":0},"rdx":{"value":256},"r10":{"value":0},"r9":{"value":160},"r15":{"value":256},"rbx":{"value":123145567117312},"trap":{"value":133},"err":{"value":33554737},"r11":{"value":582},"rip":{"value":140703429613302},"rbp":{"value":123145567114528},"rsp":{"value":123145567114376},"r12":{"value":123145567114400},"rcx":{"value":123145567114376},"flavor":"x86_THREAD_STATE","rdi":{"value":140447212136808}},"frames":[{"imageOffset":14070,"symbol":"__psynch_cvwait","symbolLocation":10,"imageIndex":27},{"imageOffset":25262,"symbol":"_pthread_cond_wait","symbolLocation":988,"imageIndex":28},{"imageOffset":10316165,"symbol":"PlatformEvent::park_nanos(long)","symbolLocation":277,"imageIndex":2},{"imageOffset":10154259,"symbol":"ObjectMonitor::wait(long, bool, JavaThread*)","symbolLocation":1011,"imageIndex":2},{"imageOffset":12817065,"symbol":"ObjectSynchronizer::wait(Handle, long, JavaThread*)","symbolLocation":361,"imageIndex":2},{"imageOffset":7157902,"symbol":"JVM_MonitorWait","symbolLocation":334,"imageIndex":2},{"imageOffset":4793384773,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793367370,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793335718,"imageIndex":32},{"imageOffset":6345374,"symbol":"JavaCalls::call_helper(JavaValue*, methodHandle const&, JavaCallArguments*, JavaThread*)","symbolLocation":734,"imageIndex":2},{"imageOffset":6341438,"symbol":"JavaCalls::call_virtual(JavaValue*, Klass*, Symbol*, Symbol*, JavaCallArguments*, JavaThread*)","symbolLocation":334,"imageIndex":2},{"imageOffset":6341635,"symbol":"JavaCalls::call_virtual(JavaValue*, Handle, Klass*, Symbol*, Symbol*, JavaThread*)","symbolLocation":99,"imageIndex":2},{"imageOffset":7225061,"symbol":"thread_entry(JavaThread*, JavaThread*)","symbolLocation":149,"imageIndex":2},{"imageOffset":6423678,"symbol":"JavaThread::thread_main_inner()","symbolLocation":158,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":7750,"name":"Java: GC Thread#1","threadState":{"r13":{"value":1},"rax":{"value":14},"rflags":{"value":518},"cpu":{"value":0},"r14":{"value":105553177589056},"rsi":{"value":32},"r8":{"value":1},"cr2":{"value":0},"rdx":{"value":1},"r10":{"value":4294967295},"r9":{"value":1023},"r15":{"value":123145569238768},"rbx":{"value":105553177479864},"trap":{"value":133},"err":{"value":16777252},"r11":{"value":518},"rip":{"value":140703429601990},"rbp":{"value":123145569238752},"rsp":{"value":123145569238728},"r12":{"value":105553177479848},"rcx":{"value":123145569238728},"flavor":"x86_THREAD_STATE","rdi":{"value":11779}},"frames":[{"imageOffset":2758,"symbol":"semaphore_wait_trap","symbolLocation":10,"imageIndex":27},{"imageOffset":10935703,"symbol":"OSXSemaphore::wait()","symbolLocation":23,"imageIndex":2},{"imageOffset":13939897,"symbol":"WorkerThread::run()","symbolLocation":73,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":7751,"name":"Java: GC Thread#2","threadState":{"r13":{"value":3},"rax":{"value":14},"rflags":{"value":514},"cpu":{"value":0},"r14":{"value":105553177589440},"rsi":{"value":1},"r8":{"value":1},"cr2":{"value":0},"rdx":{"value":3},"r10":{"value":4294967295},"r9":{"value":3},"r15":{"value":123145570299632},"rbx":{"value":105553177479864},"trap":{"value":133},"err":{"value":16777252},"r11":{"value":514},"rip":{"value":140703429601990},"rbp":{"value":123145570299616},"rsp":{"value":123145570299592},"r12":{"value":105553177479848},"rcx":{"value":123145570299592},"flavor":"x86_THREAD_STATE","rdi":{"value":11779}},"frames":[{"imageOffset":2758,"symbol":"semaphore_wait_trap","symbolLocation":10,"imageIndex":27},{"imageOffset":10935703,"symbol":"OSXSemaphore::wait()","symbolLocation":23,"imageIndex":2},{"imageOffset":13939897,"symbol":"WorkerThread::run()","symbolLocation":73,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":7752,"name":"Java: GC Thread#3","threadState":{"r13":{"value":2},"rax":{"value":14},"rflags":{"value":518},"cpu":{"value":0},"r14":{"value":105553177589824},"rsi":{"value":32},"r8":{"value":1},"cr2":{"value":0},"rdx":{"value":2},"r10":{"value":4294967295},"r9":{"value":1023},"r15":{"value":123145571360496},"rbx":{"value":105553177479864},"trap":{"value":133},"err":{"value":16777252},"r11":{"value":518},"rip":{"value":140703429601990},"rbp":{"value":123145571360480},"rsp":{"value":123145571360456},"r12":{"value":105553177479848},"rcx":{"value":123145571360456},"flavor":"x86_THREAD_STATE","rdi":{"value":11779}},"frames":[{"imageOffset":2758,"symbol":"semaphore_wait_trap","symbolLocation":10,"imageIndex":27},{"imageOffset":10935703,"symbol":"OSXSemaphore::wait()","symbolLocation":23,"imageIndex":2},{"imageOffset":13939897,"symbol":"WorkerThread::run()","symbolLocation":73,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":7768,"name":"Java: Driver","threadState":{"r13":{"value":4294967552},"rax":{"value":260},"rflags":{"value":583},"cpu":{"value":0},"r14":{"value":140447219728536},"rsi":{"value":4294967552},"r8":{"value":0},"cr2":{"value":0},"rdx":{"value":0},"r10":{"value":0},"r9":{"value":160},"r15":{"value":0},"rbx":{"value":123145572421632},"trap":{"value":133},"err":{"value":33554737},"r11":{"value":582},"rip":{"value":140703429613302},"rbp":{"value":123145572418464},"rsp":{"value":123145572418312},"r12":{"value":123145572418336},"rcx":{"value":123145572418312},"flavor":"x86_THREAD_STATE","rdi":{"value":140447219728536}},"frames":[{"imageOffset":14070,"symbol":"__psynch_cvwait","symbolLocation":10,"imageIndex":27},{"imageOffset":25262,"symbol":"_pthread_cond_wait","symbolLocation":988,"imageIndex":28},{"imageOffset":10317104,"symbol":"Parker::park(bool, long)","symbolLocation":448,"imageIndex":2},{"imageOffset":13326024,"symbol":"Unsafe_Park(JNIEnv_*, _jobject*, unsigned char, long)","symbolLocation":328,"imageIndex":2},{"imageOffset":4793384773,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793367042,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793367370,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793335718,"imageIndex":32},{"imageOffset":6345374,"symbol":"JavaCalls::call_helper(JavaValue*, methodHandle const&, JavaCallArguments*, JavaThread*)","symbolLocation":734,"imageIndex":2},{"imageOffset":6341438,"symbol":"JavaCalls::call_virtual(JavaValue*, Klass*, Symbol*, Symbol*, JavaCallArguments*, JavaThread*)","symbolLocation":334,"imageIndex":2},{"imageOffset":6341635,"symbol":"JavaCalls::call_virtual(JavaValue*, Handle, Klass*, Symbol*, Symbol*, JavaThread*)","symbolLocation":99,"imageIndex":2},{"imageOffset":7225061,"symbol":"thread_entry(JavaThread*, JavaThread*)","symbolLocation":149,"imageIndex":2},{"imageOffset":6423678,"symbol":"JavaThread::thread_main_inner()","symbolLocation":158,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":7769,"name":"Java: Notification Thread","threadState":{"r13":{"value":4294967552},"rax":{"value":260},"rflags":{"value":583},"cpu":{"value":0},"r14":{"value":105553177532416},"rsi":{"value":4294967552},"r8":{"value":0},"cr2":{"value":0},"rdx":{"value":0},"r10":{"value":0},"r9":{"value":160},"r15":{"value":0},"rbx":{"value":123145573482496},"trap":{"value":133},"err":{"value":33554737},"r11":{"value":582},"rip":{"value":140703429613302},"rbp":{"value":123145573481904},"rsp":{"value":123145573481752},"r12":{"value":123145573481776},"rcx":{"value":123145573481752},"flavor":"x86_THREAD_STATE","rdi":{"value":105553177532416}},"frames":[{"imageOffset":14070,"symbol":"__psynch_cvwait","symbolLocation":10,"imageIndex":27},{"imageOffset":25262,"symbol":"_pthread_cond_wait","symbolLocation":988,"imageIndex":28},{"imageOffset":10318682,"symbol":"PlatformMonitor::wait(unsigned long long)","symbolLocation":122,"imageIndex":2},{"imageOffset":10004646,"symbol":"Monitor::wait_without_safepoint_check(unsigned long long)","symbolLocation":38,"imageIndex":2},{"imageOffset":10113047,"symbol":"NotificationThread::notification_thread_entry(JavaThread*, JavaThread*)","symbolLocation":167,"imageIndex":2},{"imageOffset":6423678,"symbol":"JavaThread::thread_main_inner()","symbolLocation":158,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":8084,"name":"Java: JNA Cleaner","threadState":{"r13":{"value":2203318223616},"rax":{"value":260},"rflags":{"value":583},"cpu":{"value":0},"r14":{"value":140447200144232},"rsi":{"value":2203318223616},"r8":{"value":0},"cr2":{"value":0},"rdx":{"value":512},"r10":{"value":0},"r9":{"value":160},"r15":{"value":512},"rbx":{"value":123145575604224},"trap":{"value":133},"err":{"value":33554737},"r11":{"value":582},"rip":{"value":140703429613302},"rbp":{"value":123145575601744},"rsp":{"value":123145575601592},"r12":{"value":123145575601616},"rcx":{"value":123145575601592},"flavor":"x86_THREAD_STATE","rdi":{"value":140447200144232}},"frames":[{"imageOffset":14070,"symbol":"__psynch_cvwait","symbolLocation":10,"imageIndex":27},{"imageOffset":25262,"symbol":"_pthread_cond_wait","symbolLocation":988,"imageIndex":28},{"imageOffset":10316165,"symbol":"PlatformEvent::park_nanos(long)","symbolLocation":277,"imageIndex":2},{"imageOffset":10154259,"symbol":"ObjectMonitor::wait(long, bool, JavaThread*)","symbolLocation":1011,"imageIndex":2},{"imageOffset":12817065,"symbol":"ObjectSynchronizer::wait(Handle, long, JavaThread*)","symbolLocation":361,"imageIndex":2},{"imageOffset":7157902,"symbol":"JVM_MonitorWait","symbolLocation":334,"imageIndex":2},{"imageOffset":4793384773,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793335718,"imageIndex":32},{"imageOffset":6345374,"symbol":"JavaCalls::call_helper(JavaValue*, methodHandle const&, JavaCallArguments*, JavaThread*)","symbolLocation":734,"imageIndex":2},{"imageOffset":6341438,"symbol":"JavaCalls::call_virtual(JavaValue*, Klass*, Symbol*, Symbol*, JavaCallArguments*, JavaThread*)","symbolLocation":334,"imageIndex":2},{"imageOffset":6341635,"symbol":"JavaCalls::call_virtual(JavaValue*, Handle, Klass*, Symbol*, Symbol*, JavaThread*)","symbolLocation":99,"imageIndex":2},{"imageOffset":7225061,"symbol":"thread_entry(JavaThread*, JavaThread*)","symbolLocation":149,"imageIndex":2},{"imageOffset":6423678,"symbol":"JavaThread::thread_main_inner()","symbolLocation":158,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":8104,"name":"Java: process reaper","threadState":{"r13":{"value":3302829851648},"rax":{"value":260},"rflags":{"value":583},"cpu":{"value":0},"r14":{"value":140447231670936},"rsi":{"value":3302829851648},"r8":{"value":0},"cr2":{"value":0},"rdx":{"value":768},"r10":{"value":0},"r9":{"value":160},"r15":{"value":768},"rbx":{"value":123145558253568},"trap":{"value":133},"err":{"value":33554737},"r11":{"value":582},"rip":{"value":140703429613302},"rbp":{"value":123145558250480},"rsp":{"value":123145558250328},"r12":{"value":123145558250352},"rcx":{"value":123145558250328},"flavor":"x86_THREAD_STATE","rdi":{"value":140447231670936}},"frames":[{"imageOffset":14070,"symbol":"__psynch_cvwait","symbolLocation":10,"imageIndex":27},{"imageOffset":25262,"symbol":"_pthread_cond_wait","symbolLocation":988,"imageIndex":28},{"imageOffset":10317104,"symbol":"Parker::park(bool, long)","symbolLocation":448,"imageIndex":2},{"imageOffset":13326024,"symbol":"Unsafe_Park(JNIEnv_*, _jobject*, unsigned char, long)","symbolLocation":328,"imageIndex":2},{"imageOffset":4793384773,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793366818,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793367370,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793335718,"imageIndex":32},{"imageOffset":6345374,"symbol":"JavaCalls::call_helper(JavaValue*, methodHandle const&, JavaCallArguments*, JavaThread*)","symbolLocation":734,"imageIndex":2},{"imageOffset":6341438,"symbol":"JavaCalls::call_virtual(JavaValue*, Klass*, Symbol*, Symbol*, JavaCallArguments*, JavaThread*)","symbolLocation":334,"imageIndex":2},{"imageOffset":6341635,"symbol":"JavaCalls::call_virtual(JavaValue*, Handle, Klass*, Symbol*, Symbol*, JavaThread*)","symbolLocation":99,"imageIndex":2},{"imageOffset":7225061,"symbol":"thread_entry(JavaThread*, JavaThread*)","symbolLocation":149,"imageIndex":2},{"imageOffset":6423678,"symbol":"JavaThread::thread_main_inner()","symbolLocation":158,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":8955,"name":"Java: Timer hack thread","threadState":{"r13":{"value":4294967552},"rax":{"value":260},"rflags":{"value":583},"cpu":{"value":0},"r14":{"value":140447211574888},"rsi":{"value":4294967552},"r8":{"value":0},"cr2":{"value":0},"rdx":{"value":0},"r10":{"value":0},"r9":{"value":160},"r15":{"value":0},"rbx":{"value":123145574543360},"trap":{"value":133},"err":{"value":33554737},"r11":{"value":582},"rip":{"value":140703429613302},"rbp":{"value":123145574541424},"rsp":{"value":123145574541272},"r12":{"value":123145574541296},"rcx":{"value":123145574541272},"flavor":"x86_THREAD_STATE","rdi":{"value":140447211574888}},"frames":[{"imageOffset":14070,"symbol":"__psynch_cvwait","symbolLocation":10,"imageIndex":27},{"imageOffset":25262,"symbol":"_pthread_cond_wait","symbolLocation":988,"imageIndex":28},{"imageOffset":10316165,"symbol":"PlatformEvent::park_nanos(long)","symbolLocation":277,"imageIndex":2},{"imageOffset":6437515,"symbol":"JavaThread::sleep_nanos(long)","symbolLocation":267,"imageIndex":2},{"imageOffset":7226091,"symbol":"JVM_SleepNanos","symbolLocation":363,"imageIndex":2},{"imageOffset":4793384773,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793335718,"imageIndex":32},{"imageOffset":6345374,"symbol":"JavaCalls::call_helper(JavaValue*, methodHandle const&, JavaCallArguments*, JavaThread*)","symbolLocation":734,"imageIndex":2},{"imageOffset":6341438,"symbol":"JavaCalls::call_virtual(JavaValue*, Klass*, Symbol*, Symbol*, JavaCallArguments*, JavaThread*)","symbolLocation":334,"imageIndex":2},{"imageOffset":6341635,"symbol":"JavaCalls::call_virtual(JavaValue*, Handle, Klass*, Symbol*, Symbol*, JavaThread*)","symbolLocation":99,"imageIndex":2},{"imageOffset":7225061,"symbol":"thread_entry(JavaThread*, JavaThread*)","symbolLocation":149,"imageIndex":2},{"imageOffset":6423678,"symbol":"JavaThread::thread_main_inner()","symbolLocation":158,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":8967,"name":"Java: Minecraft Services Discovery","threadState":{"r13":{"value":563660},"rax":{"value":14321},"rflags":{"value":514},"cpu":{"value":0},"r14":{"value":140447298146328},"rsi":{"value":140447298146328},"r8":{"value":14321},"cr2":{"value":0},"rdx":{"value":0},"r10":{"value":28723554},"r9":{"value":2},"r15":{"value":4481845680,"symbolLocation":0,"symbol":"JIMAGE_GetResource"},"rbx":{"value":14321},"trap":{"value":133},"err":{"value":33554585},"r11":{"value":514},"rip":{"value":140703429607442},"rbp":{"value":123145576657472},"rsp":{"value":123145576657400},"r12":{"value":105553150494544},"rcx":{"value":123145576657400},"flavor":"x86_THREAD_STATE","rdi":{"value":3}},"frames":[{"imageOffset":8210,"symbol":"pread","symbolLocation":10,"imageIndex":27},{"imageOffset":14320,"symbol":"ImageFileReader::get_resource(unsigned int, unsigned char*) const","symbolLocation":304,"imageIndex":3},{"imageOffset":14782,"symbol":"JIMAGE_GetResource","symbolLocation":14,"imageIndex":3},{"imageOffset":3625043,"symbol":"ClassPathImageEntry::open_stream_for_loader(JavaThread*, char const*, ClassLoaderData*)","symbolLocation":211,"imageIndex":2},{"imageOffset":3634634,"symbol":"ClassLoader::load_class(Symbol*, PackageEntry*, bool, JavaThread*)","symbolLocation":298,"imageIndex":2},{"imageOffset":12842764,"symbol":"SystemDictionary::load_instance_class_impl(Symbol*, Handle, JavaThread*)","symbolLocation":1004,"imageIndex":2},{"imageOffset":12836217,"symbol":"SystemDictionary::load_instance_class(Symbol*, Handle, JavaThread*)","symbolLocation":25,"imageIndex":2},{"imageOffset":12834584,"symbol":"SystemDictionary::resolve_instance_class_or_null(Symbol*, Handle, JavaThread*)","symbolLocation":1032,"imageIndex":2},{"imageOffset":12831948,"symbol":"SystemDictionary::resolve_or_fail(Symbol*, Handle, bool, JavaThread*)","symbolLocation":28,"imageIndex":2},{"imageOffset":4076585,"symbol":"ConstantPool::klass_at_impl(constantPoolHandle const&, int, JavaThread*)","symbolLocation":265,"imageIndex":2},{"imageOffset":6289229,"symbol":"InterpreterRuntime::_new(JavaThread*, ConstantPool*, int)","symbolLocation":141,"imageIndex":2},{"imageOffset":4793440070,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793367370,"imageIndex":32},{"imageOffset":4793367370,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365774,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365774,"imageIndex":32},{"imageOffset":4793365774,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793366818,"imageIndex":32},{"imageOffset":4793367370,"imageIndex":32},{"imageOffset":4793366818,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793367370,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793367370,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793335718,"imageIndex":32},{"imageOffset":6345374,"symbol":"JavaCalls::call_helper(JavaValue*, methodHandle const&, JavaCallArguments*, JavaThread*)","symbolLocation":734,"imageIndex":2},{"imageOffset":6341438,"symbol":"JavaCalls::call_virtual(JavaValue*, Klass*, Symbol*, Symbol*, JavaCallArguments*, JavaThread*)","symbolLocation":334,"imageIndex":2},{"imageOffset":6341635,"symbol":"JavaCalls::call_virtual(JavaValue*, Handle, Klass*, Symbol*, Symbol*, JavaThread*)","symbolLocation":99,"imageIndex":2},{"imageOffset":7225061,"symbol":"thread_entry(JavaThread*, JavaThread*)","symbolLocation":149,"imageIndex":2},{"imageOffset":6423678,"symbol":"JavaThread::thread_main_inner()","symbolLocation":158,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":8968,"name":"Java: Download-1","threadState":{"r13":{"value":4294967552},"rax":{"value":260},"rflags":{"value":583},"cpu":{"value":0},"r14":{"value":140447286999704},"rsi":{"value":4294967552},"r8":{"value":0},"cr2":{"value":0},"rdx":{"value":0},"r10":{"value":0},"r9":{"value":160},"r15":{"value":0},"rbx":{"value":123145577725952},"trap":{"value":133},"err":{"value":33554737},"r11":{"value":582},"rip":{"value":140703429613302},"rbp":{"value":123145577722144},"rsp":{"value":123145577721992},"r12":{"value":123145577722016},"rcx":{"value":123145577721992},"flavor":"x86_THREAD_STATE","rdi":{"value":140447286999704}},"frames":[{"imageOffset":14070,"symbol":"__psynch_cvwait","symbolLocation":10,"imageIndex":27},{"imageOffset":25262,"symbol":"_pthread_cond_wait","symbolLocation":988,"imageIndex":28},{"imageOffset":10317126,"symbol":"Parker::park(bool, long)","symbolLocation":470,"imageIndex":2},{"imageOffset":13326024,"symbol":"Unsafe_Park(JNIEnv_*, _jobject*, unsigned char, long)","symbolLocation":328,"imageIndex":2},{"imageOffset":4793384773,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793367042,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793366818,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793366818,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793366818,"imageIndex":32},{"imageOffset":4793367370,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793367370,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793335718,"imageIndex":32},{"imageOffset":6345374,"symbol":"JavaCalls::call_helper(JavaValue*, methodHandle const&, JavaCallArguments*, JavaThread*)","symbolLocation":734,"imageIndex":2},{"imageOffset":6341438,"symbol":"JavaCalls::call_virtual(JavaValue*, Klass*, Symbol*, Symbol*, JavaCallArguments*, JavaThread*)","symbolLocation":334,"imageIndex":2},{"imageOffset":6341635,"symbol":"JavaCalls::call_virtual(JavaValue*, Handle, Klass*, Symbol*, Symbol*, JavaThread*)","symbolLocation":99,"imageIndex":2},{"imageOffset":7225061,"symbol":"thread_entry(JavaThread*, JavaThread*)","symbolLocation":149,"imageIndex":2},{"imageOffset":6423678,"symbol":"JavaThread::thread_main_inner()","symbolLocation":158,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":8969,"name":"Java: Download-2","threadState":{"r13":{"value":4294967552},"rax":{"value":260},"rflags":{"value":583},"cpu":{"value":0},"r14":{"value":140447287001752},"rsi":{"value":4294967552},"r8":{"value":0},"cr2":{"value":0},"rdx":{"value":0},"r10":{"value":0},"r9":{"value":160},"r15":{"value":0},"rbx":{"value":123145578786816},"trap":{"value":133},"err":{"value":33554737},"r11":{"value":582},"rip":{"value":140703429613302},"rbp":{"value":123145578783104},"rsp":{"value":123145578782952},"r12":{"value":123145578782976},"rcx":{"value":123145578782952},"flavor":"x86_THREAD_STATE","rdi":{"value":140447287001752}},"frames":[{"imageOffset":14070,"symbol":"__psynch_cvwait","symbolLocation":10,"imageIndex":27},{"imageOffset":25262,"symbol":"_pthread_cond_wait","symbolLocation":988,"imageIndex":28},{"imageOffset":10317126,"symbol":"Parker::park(bool, long)","symbolLocation":470,"imageIndex":2},{"imageOffset":13326024,"symbol":"Unsafe_Park(JNIEnv_*, _jobject*, unsigned char, long)","symbolLocation":328,"imageIndex":2},{"imageOffset":4793384773,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793367042,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793366818,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793366818,"imageIndex":32},{"imageOffset":4793365550,"imageIndex":32},{"imageOffset":4793366818,"imageIndex":32},{"imageOffset":4793367370,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793367370,"imageIndex":32},{"imageOffset":4793366102,"imageIndex":32},{"imageOffset":4793335718,"imageIndex":32},{"imageOffset":6345374,"symbol":"JavaCalls::call_helper(JavaValue*, methodHandle const&, JavaCallArguments*, JavaThread*)","symbolLocation":734,"imageIndex":2},{"imageOffset":6341438,"symbol":"JavaCalls::call_virtual(JavaValue*, Klass*, Symbol*, Symbol*, JavaCallArguments*, JavaThread*)","symbolLocation":334,"imageIndex":2},{"imageOffset":6341635,"symbol":"JavaCalls::call_virtual(JavaValue*, Handle, Klass*, Symbol*, Symbol*, JavaThread*)","symbolLocation":99,"imageIndex":2},{"imageOffset":7225061,"symbol":"thread_entry(JavaThread*, JavaThread*)","symbolLocation":149,"imageIndex":2},{"imageOffset":6423678,"symbol":"JavaThread::thread_main_inner()","symbolLocation":158,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]},{"id":8980,"frames":[{"imageOffset":6196,"symbol":"start_wqthread","symbolLocation":0,"imageIndex":28}],"threadState":{"r13":{"value":0},"rax":{"value":33554800},"rflags":{"value":512},"cpu":{"value":0},"r14":{"value":0},"rsi":{"value":39171},"r8":{"value":409603},"cr2":{"value":0},"rdx":{"value":123145578799104},"r10":{"value":0},"r9":{"value":18446744073709551615},"r15":{"value":0},"rbx":{"value":123145579323392},"trap":{"value":133},"err":{"value":33554800},"r11":{"value":582},"rip":{"value":140703429855284},"rbp":{"value":0},"rsp":{"value":123145579323392},"r12":{"value":0},"rcx":{"value":0},"flavor":"x86_THREAD_STATE","rdi":{"value":123145579323392}}},{"id":9015,"name":"Java: C2 CompilerThread1","threadState":{"r13":{"value":105553129248176},"rax":{"value":4},"rflags":{"value":515},"cpu":{"value":0},"r14":{"value":2560},"rsi":{"value":2818},"r8":{"value":8352},"cr2":{"value":0},"rdx":{"value":2560},"r10":{"value":7739},"r9":{"value":10995116280578},"r15":{"value":2818},"rbx":{"value":105553129248144},"trap":{"value":133},"err":{"value":33554733},"r11":{"value":514},"rip":{"value":140703429611122},"rbp":{"value":123145568177296},"rsp":{"value":123145568177240},"r12":{"value":105553129248168},"rcx":{"value":123145568177240},"flavor":"x86_THREAD_STATE","rdi":{"value":105553129248144}},"frames":[{"imageOffset":11890,"symbol":"__psynch_mutexwait","symbolLocation":10,"imageIndex":27},{"imageOffset":14168,"symbol":"_pthread_mutex_firstfit_lock_wait","symbolLocation":78,"imageIndex":28},{"imageOffset":5537,"symbol":"_pthread_mutex_firstfit_lock_slow","symbolLocation":217,"imageIndex":28},{"imageOffset":10004091,"symbol":"Mutex::lock(Thread*)","symbolLocation":123,"imageIndex":2},{"imageOffset":3971024,"symbol":"CompileBroker::compiler_thread_loop()","symbolLocation":144,"imageIndex":2},{"imageOffset":6423678,"symbol":"JavaThread::thread_main_inner()","symbolLocation":158,"imageIndex":2},{"imageOffset":13082280,"symbol":"Thread::call_run()","symbolLocation":168,"imageIndex":2},{"imageOffset":10283615,"symbol":"thread_native_entry(Thread*)","symbolLocation":271,"imageIndex":2},{"imageOffset":24069,"symbol":"_pthread_start","symbolLocation":115,"imageIndex":28},{"imageOffset":6231,"symbol":"thread_start","symbolLocation":15,"imageIndex":28}]}],
+  "usedImages" : [
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 4481351680,
+    "size" : 16384,
+    "uuid" : "b1f589ed-ef0a-3180-a828-c871de020ce4",
+    "path" : "\/Users\/USER\/*\/java",
+    "name" : "java"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 4481589248,
+    "size" : 81920,
+    "uuid" : "a7c8853b-4200-3941-a6f7-46730889da3f",
+    "path" : "\/Users\/USER\/*\/libjli.dylib",
+    "name" : "libjli.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 4503527424,
+    "size" : 15400960,
+    "uuid" : "9af930de-b665-34aa-899d-45d34944fd07",
+    "path" : "\/Users\/USER\/*\/libjvm.dylib",
+    "name" : "libjvm.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 4481830912,
+    "size" : 16384,
+    "uuid" : "87e2fb40-9ea1-3dea-b6be-cea9f2f6f6c5",
+    "path" : "\/Users\/USER\/*\/libjimage.dylib",
+    "name" : "libjimage.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 4482007040,
+    "size" : 32768,
+    "uuid" : "aacc140f-7e9b-3b1c-8466-2d98d844a00a",
+    "path" : "\/Users\/USER\/*\/libinstrument.dylib",
+    "name" : "libinstrument.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 4482293760,
+    "size" : 81920,
+    "uuid" : "2069ccb6-1437-34b1-9374-f99380a30d24",
+    "path" : "\/Users\/USER\/*\/libjava.dylib",
+    "name" : "libjava.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 4497616896,
+    "size" : 81920,
+    "uuid" : "6ab65aa2-2db5-3270-b802-0d248555987e",
+    "path" : "\/Users\/USER\/*\/libzip.dylib",
+    "name" : "libzip.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 4497764352,
+    "size" : 49152,
+    "uuid" : "efe3c277-511d-343d-8418-1be71419dc2e",
+    "path" : "\/Users\/USER\/*\/libnio.dylib",
+    "name" : "libnio.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 4497895424,
+    "size" : 32768,
+    "uuid" : "9735e67a-961a-3ed2-b7b0-35374380c517",
+    "path" : "\/Users\/USER\/*\/libnet.dylib",
+    "name" : "libnet.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 4497993728,
+    "size" : 49152,
+    "uuid" : "f3a3edda-300a-3582-adc1-4779a7be155f",
+    "path" : "\/Users\/USER\/*\/libverify.dylib",
+    "name" : "libverify.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 4498108416,
+    "size" : 16384,
+    "uuid" : "44622210-6738-3b34-b4f1-35b52a4aa6a7",
+    "path" : "\/Users\/USER\/*\/libmanagement.dylib",
+    "name" : "libmanagement.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 4498190336,
+    "size" : 16384,
+    "uuid" : "be96d8c9-df8c-3458-bd92-32ea467993e5",
+    "path" : "\/Users\/USER\/*\/libmanagement_ext.dylib",
+    "name" : "libmanagement_ext.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 4498624512,
+    "size" : 299008,
+    "uuid" : "6bf1f9da-7704-303b-88f3-d730609871e1",
+    "path" : "\/private\/var\/folders\/*\/liblwjgl.dylib",
+    "name" : "liblwjgl.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 5005967360,
+    "size" : 3854336,
+    "uuid" : "d4f62e4f-4603-3421-84ea-2a8d3bda2414",
+    "path" : "\/private\/var\/folders\/*\/libMoltenVK.dylib",
+    "name" : "libMoltenVK.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 4498976768,
+    "size" : 294912,
+    "uuid" : "00c5c2a7-edf7-3d1c-9fcc-8de40d3d7e62",
+    "path" : "\/private\/var\/folders\/*\/libjemalloc.dylib",
+    "name" : "libjemalloc.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 5126164480,
+    "size" : 2772992,
+    "uuid" : "9aefd065-7626-3520-82a9-2f0d30b8f994",
+    "path" : "\/private\/var\/folders\/*\/libspirv-cross.dylib",
+    "name" : "libspirv-cross.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 4501471232,
+    "size" : 180224,
+    "uuid" : "4149179d-8082-3172-a50b-a0659797a7da",
+    "path" : "\/private\/var\/folders\/*\/liblwjgl_opengl.dylib",
+    "name" : "liblwjgl_opengl.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 5123342336,
+    "size" : 1130496,
+    "uuid" : "6e70f596-1fb9-362e-89b3-469b3c2e47bd",
+    "path" : "\/private\/var\/folders\/*\/libopenal.dylib",
+    "name" : "libopenal.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 5138399232,
+    "size" : 6270976,
+    "uuid" : "4720cb8e-dd52-3e57-8a4c-880fb85be7a1",
+    "path" : "\/Users\/USER\/*\/libshaderc_shared.1.dylib",
+    "name" : "libshaderc_shared.1.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 4501721088,
+    "size" : 151552,
+    "uuid" : "e0bf8b61-b6eb-3464-85c7-6605ef68204e",
+    "path" : "\/private\/var\/folders\/*\/liblwjgl_vma.dylib",
+    "name" : "liblwjgl_vma.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 5131874304,
+    "size" : 2691072,
+    "uuid" : "a31358b3-8b81-38ff-b461-a88bdecdccd3",
+    "path" : "\/private\/var\/folders\/*\/libSDL3.dylib",
+    "name" : "libSDL3.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 4502388736,
+    "size" : 462848,
+    "uuid" : "571d9d06-3add-309e-89c6-c411633d0510",
+    "path" : "\/private\/var\/folders\/*\/liblwjgl_stb.dylib",
+    "name" : "liblwjgl_stb.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 5134778368,
+    "size" : 2408448,
+    "uuid" : "8912d7e9-3dd7-3071-a279-3c2163f1effe",
+    "path" : "\/private\/var\/folders\/*\/libfreetype.dylib",
+    "name" : "libfreetype.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 4498272256,
+    "size" : 81920,
+    "uuid" : "52d255e2-288a-3e03-8844-11f6e4164f3f",
+    "path" : "\/Users\/USER\/Library\/Caches\/*\/jna15686855191333560608.tmp",
+    "name" : "jna15686855191333560608.tmp"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 4498382848,
+    "size" : 16384,
+    "uuid" : "8fdac00a-aa67-39b2-86c1-de59479be448",
+    "path" : "\/Users\/USER\/*\/libextnet.dylib",
+    "name" : "libextnet.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64h",
+    "base" : 5010362368,
+    "size" : 53248,
+    "uuid" : "030461fd-a024-364c-adf1-48145784cf32",
+    "path" : "\/usr\/lib\/libobjc-trampolines.dylib",
+    "name" : "libobjc-trampolines.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 5118607360,
+    "CFBundleShortVersionString" : "40.8",
+    "CFBundleIdentifier" : "com.apple.driver.AppleParavirtGPUMetal",
+    "size" : 241664,
+    "uuid" : "2199a8c5-854a-3c35-9269-1c51e3067aa8",
+    "path" : "\/System\/Library\/Extensions\/AppleParavirtGPUMetal.bundle\/Contents\/MacOS\/AppleParavirtGPUMetal",
+    "name" : "AppleParavirtGPUMetal",
+    "CFBundleVersion" : "40.8"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 140703429599232,
+    "size" : 248608,
+    "uuid" : "42669b25-d200-3f98-924a-47c1135d8bf4",
+    "path" : "\/usr\/lib\/system\/libsystem_kernel.dylib",
+    "name" : "libsystem_kernel.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 140703429849088,
+    "size" : 49112,
+    "uuid" : "2410dcd3-4d92-30b2-96ec-4bd6f78139d4",
+    "path" : "\/usr\/lib\/system\/libsystem_pthread.dylib",
+    "name" : "libsystem_pthread.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 140703428423680,
+    "size" : 559624,
+    "uuid" : "6b1481e5-a9c4-3315-8ade-be0eda06b6ec",
+    "path" : "\/usr\/lib\/system\/libsystem_c.dylib",
+    "name" : "libsystem_c.dylib"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 140703619100672,
+    "CFBundleShortVersionString" : "368.54",
+    "CFBundleIdentifier" : "com.apple.Metal",
+    "size" : 2633176,
+    "uuid" : "4a132d4e-fa43-3b46-a846-ca330057e205",
+    "path" : "\/System\/Library\/Frameworks\/Metal.framework\/Versions\/A\/Metal",
+    "name" : "Metal",
+    "CFBundleVersion" : "368.54"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 140703438381056,
+    "CFBundleShortVersionString" : "1.0",
+    "CFBundleIdentifier" : "com.apple.gpusw.MetalTools",
+    "size" : 1633989,
+    "uuid" : "4e977243-e2bc-3ce6-ba93-d76a60a93d60",
+    "path" : "\/System\/Library\/PrivateFrameworks\/MetalTools.framework\/Versions\/A\/MetalTools",
+    "name" : "MetalTools",
+    "CFBundleVersion" : "1"
+  },
+  {
+    "size" : 0,
+    "source" : "A",
+    "base" : 0,
+    "uuid" : "00000000-0000-0000-0000-000000000000"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 140703448563712,
+    "CFBundleShortVersionString" : "6.9",
+    "CFBundleIdentifier" : "com.apple.Foundation",
+    "size" : 14626702,
+    "uuid" : "851dad3f-b3c0-3690-a61f-b9cdf2e9dd09",
+    "path" : "\/System\/Library\/Frameworks\/Foundation.framework\/Versions\/C\/Foundation",
+    "name" : "Foundation",
+    "CFBundleVersion" : "3603.1.419"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64h",
+    "base" : 140703430324224,
+    "CFBundleShortVersionString" : "6.9",
+    "CFBundleIdentifier" : "com.apple.CoreFoundation",
+    "size" : 4939747,
+    "uuid" : "d23a9d3b-a476-3d45-a6ab-e4df1eeda35b",
+    "path" : "\/System\/Library\/Frameworks\/CoreFoundation.framework\/Versions\/A\/CoreFoundation",
+    "name" : "CoreFoundation",
+    "CFBundleVersion" : "3603.1.419"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64",
+    "base" : 140703426023424,
+    "size" : 632552,
+    "uuid" : "8b636e0c-5b59-33d2-8753-547c3a7fa74f",
+    "path" : "\/usr\/lib\/dyld",
+    "name" : "dyld"
+  },
+  {
+    "source" : "P",
+    "arch" : "x86_64h",
+    "base" : 140703425736704,
+    "size" : 282716,
+    "uuid" : "88aa23bf-f45d-3a23-960d-8c093783c3dc",
+    "path" : "\/usr\/lib\/libobjc.A.dylib",
+    "name" : "libobjc.A.dylib"
+  }
+],
+  "sharedCache" : {
+  "base" : 140703397548032,
+  "size" : 30064771072,
+  "uuid" : "0faee1e1-7a09-3a16-922e-d6e1663c715f"
+},
+  "vmSummary" : "ReadOnly portion of Libraries: Total=1.2G resident=0K(0%) swapped_out_or_unallocated=1.2G(100%)\nWritable regions: Total=1.1G written=0K(0%) resident=0K(0%) swapped_out=0K(0%) unallocated=1.1G(100%)\n\n                                VIRTUAL   REGION \nREGION TYPE                        SIZE    COUNT (non-coalesced) \n===========                     =======  ======= \nActivity Tracing                   256K        1 \nColorSync                          164K       24 \nCoreGraphics                         4K        1 \nFoundation                          16K        1 \nIOKit                             7940K        1 \nKernel Alloc Once                    8K        1 \nMALLOC                           612.2M      101 \nMALLOC guard page                   32K        8 \nMALLOC_LARGE (reserved)           2048K        1         reserved VM address space (unallocated)\nMemory Tag 254                    8192K        5 \nSTACK GUARD                        340K       31 \nStack                             35.6M       32 \nStack Guard                       56.1M       18 \nVM_ALLOCATE                        4.4G     1614 \nVM_ALLOCATE (reserved)            32.4M        6         reserved VM address space (unallocated)\n__CTF                               824        1 \n__DATA                            36.0M      936 \n__DATA_CONST                     101.4M      947 \n__DATA_DIRTY                      2575K      337 \n__FONT_DATA                        2352        1 \n__INFO_FILTER                         8        1 \n__LINKEDIT                       170.2M       29 \n__OBJC_RO                         61.3M        1 \n__OBJC_RW                         2396K        2 \n__TEXT                             1.1G      973 \n__TPRO_CONST                         16        2 \nmapped file                      338.3M       21 \nshared memory                      792K       16 \n===========                     =======  ======= \nTOTAL                              6.9G     5112 \nTOTAL, minus reserved VM space     6.9G     5112 \n",
+  "legacyInfo" : {
+  "threadTriggered" : {
+    "name" : "Java: Render thread",
+    "queue" : "com.apple.main-thread"
+  }
+},
+  "logWritingSignature" : "207ae34912e33a0f6beda84cfd58725f3a0ad1fa",
+  "trialInfo" : {
+  "rollouts" : [
+    {
+      "rolloutId" : "645eb1d0417dab722a215927",
+      "factorPackIds" : {
+
+      },
+      "deploymentId" : 240000005
+    },
+    {
+      "rolloutId" : "642da32dea3b2418c750f848",
+      "factorPackIds" : {
+
+      },
+      "deploymentId" : 240000011
+    }
+  ],
+  "experiments" : [
+
+  ]
+}
+}
