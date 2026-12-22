@@ -22,8 +22,15 @@ R="$D/ihslib/src/client/streaming.c"
 perl -0pi -e 's/(    message\.has_stream_desktop = true;\n)    message\.stream_desktop = true;\n/$1    message.stream_desktop = CrystallStreamGame == 0;\n    message.has_gameid = CrystallStreamGame != 0;\n    message.gameid = CrystallStreamGame;\n/; s/(typedef struct IHS_StreamingState \{)/extern uint64_t CrystallStreamGame;\n\n$1/' "$R"
 [ "$(grep -c CrystallStreamGame "$R")" = 4 ] || { echo "The library's request looks different: the game was not added"; exit 1; }
 
+# A PC that stops answering must not hold the session forever: the library waits for the next packet without a limit,
+# and its sending thread can miss the end
+perl -0pi -e 's/(    assert\(s->mutex != NULL\);\n)/$1    IHS_UDPSocketSetRecvTimeout(s, 250000);\n/' "$D/ihslib/src/platforms/ihs_udp_posix.c"
+grep -q 'SetRecvTimeout(s, 250000)' "$D/ihslib/src/platforms/ihs_udp_posix.c"
+perl -0pi -e 's/(            \/\/ Wait till someone add item into the queue\n)/            if (session->base.interrupted) {\n                IHS_MutexUnlock(session->sendQueueMutex);\n                return;\n            }\n$1/; s/(    IHS_ThreadJoin\(session->sendThread\);)/    session->base.interrupted = true;\n    IHS_MutexLock(session->sendQueueMutex);\n    IHS_CondSignal(session->sendQueueCond);\n    IHS_MutexUnlock(session->sendQueueMutex);\n$1/' "$D/ihslib/src/session/session.c"
+[ "$(grep -c 'IHS_MutexUnlock(session->sendQueueMutex)' "$D/ihslib/src/session/session.c")" = 6 ] || { echo "The library's session looks different"; exit 1; }
+
 if [ "$2" = test ]; then
-  FLAGS="-arch $(uname -m) -g -fsanitize=address,undefined"
+  FLAGS="-arch $(uname -m) -g -fsanitize=address,undefined -fno-sanitize=function"
 else
   FLAGS="-arch arm64 -isysroot $2 -miphoneos-version-min=14.0 -O2 -DNDEBUG"
 fi

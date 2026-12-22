@@ -165,7 +165,7 @@ static void InBackground(dispatch_block_t block) { dispatch_async(dispatch_get_g
     AVAudioFormat *output;
     AVAudioConverter *converter;
     uint32_t channels, packetFrames;
-    id observer;
+    id observer, interruption;
 }
 @property(atomic) NSInteger waiting; // frames
 @end
@@ -190,6 +190,13 @@ static void InBackground(dispatch_block_t block) { dispatch_async(dispatch_get_g
                                                                     queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) {
             [weakSelf play];
         }];
+        // After a call or an alarm
+        interruption = [NSNotificationCenter.defaultCenter addObserverForName:AVAudioSessionInterruptionNotification object:nil
+                                                                        queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) {
+            if ([note.userInfo[AVAudioSessionInterruptionTypeKey] integerValue] != AVAudioSessionInterruptionTypeEnded) return;
+            [AVAudioSession.sharedInstance setActive:YES error:nil];
+            [weakSelf play];
+        }];
     }
 }
 
@@ -208,7 +215,8 @@ static void InBackground(dispatch_block_t block) { dispatch_async(dispatch_get_g
 - (void)stop {
     @synchronized(self) {
         if (observer) [NSNotificationCenter.defaultCenter removeObserver:observer];
-        observer = nil;
+        if (interruption) [NSNotificationCenter.defaultCenter removeObserver:interruption];
+        observer = interruption = nil;
         [player stop];
         [engine stop];
         engine = nil;
@@ -367,13 +375,14 @@ enum { CSLeftTrigger = 100, CSRightTrigger, CSLeftStick, CSRightStick };
     rightRest = CGPointMake(right - r * 10.2, bottom - r * 2.4);
     CGPoint face = CGPointMake(right - r * 3.4, bottom - r * 3.6), cross = CGPointMake(left + r * 10.2, bottom - r * 2.4);
     CGFloat f = r * 2.1, d = r * 1.5;
-    CGPoint places[] = {
+    CGPoint all[] = {
         {face.x, face.y + f}, {face.x + f, face.y}, {face.x - f, face.y}, {face.x, face.y - f},
         {cross.x, cross.y - d}, {cross.x, cross.y + d}, {cross.x - d, cross.y}, {cross.x + d, cross.y},
         {left + r, top + r}, {left + r * 3.6, top + r}, {left + r * 6.2, top + r},
         {right - r, top + r}, {right - r * 3.6, top + r}, {right - r * 6.2, top + r},
         {middle - r * 1.4, bottom - r * 0.8}, {middle + r * 1.4, bottom - r * 0.8},
     };
+    const CGPoint *places = all; // a block cannot hold an array
     [buttons enumerateObjectsUsingBlock:^(CSButton *button, NSUInteger i, BOOL *stop) {
         [button place:places[i] radius:i >= 4 && i < 8 ? r * 0.85 : i >= 14 ? r * 0.8 : r * 1.1];
     }];
