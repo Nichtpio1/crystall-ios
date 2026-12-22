@@ -46,7 +46,7 @@ public final class MetalAgent implements ClassFileTransformer {
                 return null;
             }
             if (!LIST.equals(name)) {
-                return version.equals("26.2") ? null : Patches.apply(name, code, loader);
+                return !version.equals("26.3") ? null : Patches.apply(name, code, loader);
             }
             byte[] changed = rename(code);
             this.define(module, loader, domain, version);

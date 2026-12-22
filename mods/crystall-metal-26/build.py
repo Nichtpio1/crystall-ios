@@ -4,7 +4,8 @@
 build.py <out.jar> <java home> <libraries folder> <version>=<client.jar>...
 
 The sources are written once. "import mc.X" finds the class X in the Minecraft jar at hand (Mojang moves them between
-versions), and //#if 26.3 ... //#else ... //#end separates what really differs (26.3: that version or later, 26.2: only it).
+versions), and //#if 26.3 ... //#else ... //#end separates what really differs (26.3: that version or later, 26.2: only it,
+packs: the versions with shader packs).
 The code for shader packs is the one of crystall-metal: names.py translates it, packs/*.parts replaces what is different.
 """
 import glob, os, re, shutil, struct, subprocess, sys, tempfile, zipfile
@@ -13,6 +14,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
 import names
+
+# Where shader packs work. 26.4 draws the world and the sky in a new way
+PACKS = ["26.3"]
 SHARED = os.path.join(HERE, "..", "crystall-metal", "src", "main", "java", "net", "crystall", "metal")
 
 
@@ -25,7 +29,8 @@ def choose(text, version):
     for line in text.splitlines():
         s = line.strip()
         if s.startswith("//#if"):
-            on.append(version == "26.2" if s.split()[1] == "26.2" else version >= s.split()[1])
+            what = s.split()[1]
+            on.append(version in PACKS if what == "packs" else version == "26.2" if what == "26.2" else version >= what)
         elif s == "//#else":
             on[-1] = not on[-1]
         elif s == "//#end":
@@ -152,7 +157,7 @@ def main():
                     text = text.replace("WINDOW_ERROR", "com.mojang.blaze3d.GLFWErrorCapture.Error")
                 if text.strip():
                     open(os.path.join(src, os.path.basename(f)), "w", encoding="utf-8").write(text)
-            if version != "26.2":
+            if version in PACKS:
                 for f, text in packs(version, classes).items():
                     os.makedirs(os.path.dirname(os.path.join(src, f)), exist_ok=True)
                     open(os.path.join(src, f), "w", encoding="utf-8").write(text)

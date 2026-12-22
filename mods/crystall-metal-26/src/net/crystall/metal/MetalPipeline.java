@@ -228,12 +228,9 @@ final class MetalPipeline implements CompiledRenderPipeline {
     private boolean searched;
     private static @Nullable Map<String, List<RenderPipeline>> known;
 
+    //#if packs
     static MetalPipeline of(RenderPipeline p) {
-        //#if 26.4
-        return (MetalPipeline) RenderSystem.getCompiledPipeline(p);
-        //#else
         return (MetalPipeline) ((FrontendRenderPipeline) RenderSystem.getCompiledPipeline(p)).backendRenderPipeline();
-        //#end
     }
 
     /** The names of the vertex data are not passed on to a backend: look for the same pipeline in Minecraft. null: unknown or without vertices */
@@ -354,6 +351,7 @@ final class MetalPipeline implements CompiledRenderPipeline {
             label, vertex, fragment, new int[]{3, 0, 0, 0, 7, 0, 0, 0, 0}, 0, 0, new String[0], new int[0], new String[0], new int[0], targets, formats
         );
     }
+    //#end
     //#else
     static MetalPipeline create(RenderPipeline p, ShaderSource shaders) {
         String name = p.getLocation().toString();

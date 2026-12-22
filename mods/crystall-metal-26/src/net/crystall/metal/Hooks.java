@@ -1,4 +1,4 @@
-//#if 26.3
+//#if packs
 package net.crystall.metal;
 
 import java.lang.invoke.MethodHandles;

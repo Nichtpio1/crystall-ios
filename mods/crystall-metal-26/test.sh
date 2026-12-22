@@ -36,12 +36,11 @@ else
     sudo apt-get install -y -q --no-install-recommends libshaderc-dev libspirv-cross-c-shared-dev g++ >/dev/null
     mkdir -p build
     g++ -std=c++17 -O2 -shared -fPIC -Wall -Itest/dry -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/linux" test/dry/dry.cpp ../crystall-metal/native/translate.cpp \
-      -o build/libcrystallmetal.dylib -Wl,-Bsymbolic -Wl,--exclude-libs,ALL -Wl,-Bstatic -lshaderc_combined -Wl,-Bdynamic -lspirv-cross-c-shared -lpthread
+      -o build/libcrystallmetal.dylib -Wl,-Bsymbolic -Wl,-z,defs -lshaderc -lspirv-cross-c-shared -lpthread
     AGENT=build/agent.jar
-    mkdir -p "$R/shaders"
     python3 test/play.py get "$V"
     python3 test/api.py "build/play/versions/$V.jar" "$JAVA_HOME" > "$R/api.txt" || true
-    export DRY_DRAWS="$R/draws.txt" DRY_SHADERS="$R/shaders" PACKS="bsl-shaders complementary-reimagined complementary-unbound makeup-ultra-fast-shaders solas-shader"
+    export DRY_DRAWS="$R/draws.txt" PACKS="bsl-shaders complementary-reimagined complementary-unbound makeup-ultra-fast-shaders solas-shader"
   fi
   # Quick answer whether the backend still compiles
   for v in $ALL "$V"; do python3 test/play.py get $v; done
