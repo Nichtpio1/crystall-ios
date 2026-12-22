@@ -1,0 +1,58 @@
+[32m==>[0m [1mDownloading bottle manifests[0m
+✔︎ Bottle Manifest shaderc (2026.5)
+[32m==>[0m [1mFetching downloads for: [32mshaderc[39m[0m
+✔︎ Bottle shaderc (2026.5)
+[34m==>[0m [1mPouring shaderc--2026.5.arm64_sequoia.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/shaderc/2026.5: 21 files, 31.4MB
+[32m==>[0m [1mDownloading bottle manifests[0m
+✔︎ Bottle Manifest spirv-cross (1.4.363.0)
+[32m==>[0m [1mFetching downloads for: [32mspirv-cross[39m[0m
+✔︎ Bottle spirv-cross (1.4.363.0)
+[34m==>[0m [1mPouring spirv-cross--1.4.363.0.arm64_sequoia.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/spirv-cross/1.4.363.0: 61 files, 10.8MB
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-c.a[2](spirv_cross_c.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-msl.a[2](spirv_msl.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-hlsl.a[2](spirv_hlsl.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-cpp.a[2](spirv_cpp.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-reflect.a[2](spirv_reflect.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-glsl.a[2](spirv_glsl.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[2](spirv_cross.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[3](spirv_parser.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[4](spirv_cross_parsed_ir.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[5](spirv_cfg.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.2.jar
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.3.jar
+26.2 javac 0 
+26.3 javac 0 
+made build/agent.jar 76733
+cat: /Users/runner/work/_temp/results/pictures/times.txt: No such file or directory
+[11:49:14] [Render thread/INFO]: Using graphics device extensions: 
+[11:49:15] [Download-1/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[11:49:15] [Download-1/ERROR]: Failed to fetch Realms feature flags
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: 0'
+	at com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:528)
+	at com.mojang.realmsclient.client.RealmsClient.fetchFeatureFlags(RealmsClient.java:187)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[11:49:16] [Render thread/INFO]: Reloading ResourceManager: vanilla
+[11:49:16] [Render thread/ERROR]: Couldn't find the shaders of pipeline minecraft:pipeline/mojang_logo
+[11:49:17] [Worker-Main-2/INFO]: Found unifont_all_no_pua-17.0.01.hex, loading
+[11:49:17] [Worker-Main-1/INFO]: Found unifont_pua-17.0.01.hex, loading
+[11:49:17] [Worker-Main-2/INFO]: Found unifont_jp_patch-17.0.01.hex, loading
+#
+# A fatal error has been detected by the Java Runtime Environment:
+#
+#  SIGSEGV (0xb) at pc=0x000000012f0e3334, pid=1584, tid=92163
+#
+# JRE version: OpenJDK Runtime Environment Temurin-25.0.5.1+2 (25.0.5.1+2) (build 25.0.5.1+2-LTS)
+# Java VM: OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (25.0.5.1+2-LTS, mixed mode, sharing, tiered, compressed oops, compressed class ptrs, g1 gc, bsd-aarch64)
+# Problematic frame:
+# C  [libshaderc_shared.1.dylib+0x67334]  glslang::TParseContext::lValueErrorCheck(glslang::TSourceLoc const&, char const*, glslang::TIntermTyped*)+0x208
+# No core dump will be written. Core dumps have been disabled. To enable core dumping, try "ulimit -c unlimited" before starting Java again
+# An error report file with more information is saved as:
+# /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/build/play/run-26.2/hs_err_pid1584.log
+# If you would like to submit a bug report, please visit:
+#   https://github.com/adoptium/adoptium-support/issues
+the game ended with -6
