@@ -52,7 +52,9 @@ static UIWindow *Above(UIWindowScene *scene) {
     sender.codeWanted = ^{ [self askForCode]; };
     sender.codeOver = ^{ [self closeQuestion]; };
     sender.streaming = ^(BOOL streaming) {
-        UIApplication.sharedApplication.idleTimerDisabled = streaming;
+        static BOOL before; // the engine keeps the screen on too, and still wants it afterwards
+        if (streaming) before = UIApplication.sharedApplication.idleTimerDisabled;
+        UIApplication.sharedApplication.idleTimerDisabled = streaming || before;
         if (streaming) [self closeQuestion];
         [self show:H(streaming ? @"playing" : @"ended")];
     };

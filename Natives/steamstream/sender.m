@@ -472,6 +472,8 @@ static void Ended(void *context);
     SenderVideo *_video;
     SenderAudio *_audio;
     BOOL _asking;
+    BOOL _keys[256]; // held on the PC; only for the host's thread, and for endStream after that thread is over
+    unsigned _buttons;
 }
 
 - (instancetype)initWithDrive:(NSURL *)drive engine:(SenderEngine)engine {
@@ -605,6 +607,16 @@ static void Ended(void *context);
     _audio = nil;
     _host = NULL;
     HostDestroy(host);
+    // What the PC's player still held is let go
+    for (int i = 0; i < 256; i++) {
+        if (_keys[i] && _engine.key) _engine.key(i, 0);
+        _keys[i] = NO;
+    }
+    for (int i = 0; i < 5; i++) {
+        static const unsigned up[5][2] = {{4, 0}, {0x10, 0}, {0x40, 0}, {0x100, 1}, {0x100, 2}};
+        if (_buttons & 1u << i && _engine.pointer) _engine.pointer(0, 0, up[i][0], up[i][1]);
+    }
+    _buttons = 0;
     if (_engine.pad) for (int i = 0; i < 4; i++) _engine.pad(i, NULL);
     if (came) [self tell:LEFT a:_session b:0 text:nil];
     [self tell:SHUT a:_session b:0 text:nil];
@@ -649,7 +661,11 @@ static void Ended(void *context) {
 
 static SenderEngine *Engine(void *context) { return &((__bridge CrystallSender *) context)->_engine; }
 
-static void Key(void *context, int key, bool down) { if (Engine(context)->key) Engine(context)->key(key, down); }
+static void Key(void *context, int key, bool down) {
+    if (key < 0 || key > 255) return;
+    ((__bridge CrystallSender *) context)->_keys[key] = down;
+    if (Engine(context)->key) Engine(context)->key(key, down);
+}
 
 static void Place(void *context, float x, float y) {
     SenderEngine *engine = Engine(context);
@@ -660,7 +676,17 @@ static void Place(void *context, float x, float y) {
 
 static void Move(void *context, int dx, int dy) { if (Engine(context)->pointer) Engine(context)->pointer(dx, dy, 1, 0); }
 
-static void Mouse(void *context, unsigned flags, int data) { if (Engine(context)->pointer) Engine(context)->pointer(0, 0, flags, (unsigned) data); }
+static void Mouse(void *context, unsigned flags, int data) {
+    unsigned *held = &((__bridge CrystallSender *) context)->_buttons;
+    for (unsigned i = 0; i < 3; i++) {
+        if (flags & 2u << i * 2) *held |= 1u << i;
+        if (flags & 4u << i * 2) *held &= ~(1u << i);
+    }
+    unsigned extra = data == 2 ? 16 : 8;
+    if (flags & 0x80) *held |= extra;
+    if (flags & 0x100) *held &= ~extra;
+    if (Engine(context)->pointer) Engine(context)->pointer(0, 0, flags, (unsigned) data);
+}
 
 static void Pad(void *context, int index, const HostPad *pad) {
     SenderEngine *engine = Engine(context);

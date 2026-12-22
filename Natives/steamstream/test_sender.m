@@ -16,7 +16,7 @@ static void AskAgain(IHS_Session *session) {
 typedef void (*TapFunction)(const float *, uint32_t, uint32_t, uint32_t);
 static _Atomic(TapFunction) tap;
 static atomic_int enginePointer, enginePads;
-static void EngineKey(int key, int down) { if (down) keyDown = key; }
+static void EngineKey(int key, int down) { if (down) keyDown = key; else if (key == keyDown) keyDown = -1; }
 static void EnginePointer(int x, int y, unsigned flags, unsigned data) { if (flags == 0x8001) enginePointer = x * 10000 + y; }
 static void EnginePad(int index, const SenderPad *pad) { if (pad && index == 0) enginePads = pad->buttons; }
 static void EngineLook(int out[6]) { const int is[6] = {100, 50, 1, 3, 2001, 1001}; memcpy(out, is, sizeof(is)); }
@@ -228,6 +228,7 @@ void TestSender(void) { @autoreleasepool {
     CHECK(ReadCommand(&session, NULL, NULL) == 5 && session == 77);
     CHECK(ReadCommand(&session, NULL, NULL) == 6 && session == 77);
     WAIT(disconnected);
+    CHECK(keyDown == -1); // still held on the PC: let go here
     CHECK(!tap && streaming == 0 && over == 0 && (!shown || layer.framebufferOnly));
     Finish(receiver);
     [sender stop];
