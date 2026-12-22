@@ -29,35 +29,35 @@ ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspir
 26.4 javac 0 
 made build/agent.jar 119636
 title: 22 fps
-day: 235 fps
+day: 362 fps
 far: 14 fps
-[11:57:17] [Render thread/INFO]: [System] [CHAT] [Server: Replaced 1 slot(s) on Armor Stand with [Diamond Helmet]]
-[11:57:17] [Render thread/INFO]: [System] [CHAT] [Server: Summoned new Item Frame]
-[11:57:17] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
-[11:57:32] [Server thread/INFO]: System chat: Set minecraft:overworld to 6000 tick(s)
-[11:57:32] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 6000 tick(s)]
-[11:57:32] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-22_11.57.32.png
-[11:57:33] [Driver/INFO]: [STDOUT]: [Driver] picture day
-[11:57:38] [Driver/INFO]: [STDOUT]: [Driver] day: 235 fps
-[11:57:38] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 152.500000, -3.500000
-[11:57:38] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
-[11:57:40] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-22_11.57.40.png
-[11:57:40] [Driver/INFO]: [STDOUT]: [Driver] picture sky
-[11:57:40] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 175.000000, -29.500000
-[11:57:40] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 175.000000, -29.500000]
-[11:57:47] [Driver/INFO]: [STDOUT]: [Driver] picture far
-[11:57:52] [Driver/INFO]: [STDOUT]: [Driver] far: 14 fps
-[11:57:52] [Server thread/INFO]: System chat: Set minecraft:overworld to 18000 tick(s)
-[11:57:52] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 18000 tick(s)]
-[11:57:56] [Driver/INFO]: [STDOUT]: [Driver] picture night
-[11:57:56] [Server thread/INFO]: System chat: Set Test's game mode to Creative Mode
-[11:57:56] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to Test
-[11:57:56] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
-[11:57:56] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
-[11:57:56] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
-[11:57:56] [Server thread/INFO]: System chat: Gave 12 [Grass Block] to Test
-[11:57:56] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
-[11:57:59] [Driver/INFO]: [STDOUT]: [Driver] picture hand
-[11:58:01] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
-[11:58:01] [Driver/INFO]: [STDOUT]: [Driver] finished
+[12:40:19] [Render thread/INFO]: [System] [CHAT] [Server: Replaced 1 slot(s) on Armor Stand with [Diamond Helmet]]
+[12:40:19] [Render thread/INFO]: [System] [CHAT] [Server: Summoned new Item Frame]
+[12:40:19] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
+[12:40:34] [Server thread/INFO]: System chat: Set minecraft:overworld to 6000 tick(s)
+[12:40:34] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 6000 tick(s)]
+[12:40:35] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-22_12.40.35.png
+[12:40:36] [Driver/INFO]: [STDOUT]: [Driver] picture day
+[12:40:41] [Driver/INFO]: [STDOUT]: [Driver] day: 362 fps
+[12:40:41] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 152.500000, -3.500000
+[12:40:41] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
+[12:40:43] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-22_12.40.42.png
+[12:40:43] [Driver/INFO]: [STDOUT]: [Driver] picture sky
+[12:40:43] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 175.000000, -29.500000
+[12:40:43] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 175.000000, -29.500000]
+[12:40:50] [Driver/INFO]: [STDOUT]: [Driver] picture far
+[12:40:55] [Driver/INFO]: [STDOUT]: [Driver] far: 14 fps
+[12:40:55] [Server thread/INFO]: System chat: Set minecraft:overworld to 18000 tick(s)
+[12:40:55] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 18000 tick(s)]
+[12:40:59] [Driver/INFO]: [STDOUT]: [Driver] picture night
+[12:40:59] [Server thread/INFO]: System chat: Set Test's game mode to Creative Mode
+[12:40:59] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to Test
+[12:40:59] [Server thread/INFO]: System chat: Gave 12 [Grass Block] to Test
+[12:40:59] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[12:40:59] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
+[12:40:59] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
+[12:40:59] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
+[12:41:02] [Driver/INFO]: [STDOUT]: [Driver] picture hand
+[12:41:04] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
+[12:41:04] [Driver/INFO]: [STDOUT]: [Driver] finished
 the game ended with 0
