@@ -28,7 +28,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ~/metal-tools
-          key: metal-tools-intel-2026.5-1
+          key: metal-tools-intel-2026.5-2
       - run: bash mods/crystall-metal/test-tools.sh "$HOME/metal-tools"
   test:
     needs: tools
@@ -63,7 +63,7 @@ jobs:
         if: ${{ runner.os == 'macOS' }}
         with:
           path: ~/metal-tools
-          key: metal-tools-intel-2026.5-1
+          key: metal-tools-intel-2026.5-2
       - name: Build and play
         env:
           HOMEBREW_NO_AUTO_UPDATE: 1

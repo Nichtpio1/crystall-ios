@@ -1625,6 +1625,10 @@ static NSString *const BUILTIN_SOURCE = @"#include <metal_stdlib>\n"
 static bool start() {
     dev = MTLCreateSystemDefaultDevice();
     if (!dev) return false;
+    MTLStorageMode written = MTLStorageModeShared; // textures filled from here
+#if TARGET_OS_OSX
+    if (!dev.hasUnifiedMemory) written = MTLStorageModeManaged; // Intel Macs, where the tests run
+#endif
     queue = [dev newCommandQueueWithMaxCommandBufferCount:64];
     NSError *err = nil;
     builtins = [dev newLibraryWithSource:BUILTIN_SOURCE options:nil error:&err];
@@ -1635,17 +1639,17 @@ static bool start() {
     zeroBuffer = [dev newBufferWithLength:65536 options:MTLResourceStorageModeShared];
     memset(zeroBuffer.contents, 0, 65536);
     MTLTextureDescriptor *d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm width:1 height:1 mipmapped:NO];
-    d.storageMode = MTLStorageModeShared;
+    d.storageMode = written;
     dummyTexture = [dev newTextureWithDescriptor:d];
     uint32_t white = 0xffffffff;
     [dummyTexture replaceRegion:MTLRegionMake2D(0, 0, 1, 1) mipmapLevel:0 withBytes:&white bytesPerRow:4];
     MTLTextureDescriptor *c = [MTLTextureDescriptor textureCubeDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm size:1 mipmapped:NO];
-    c.storageMode = MTLStorageModeShared;
+    c.storageMode = written;
     dummyCube = [dev newTextureWithDescriptor:c];
     MTLTextureDescriptor *v = [MTLTextureDescriptor new];
     v.textureType = MTLTextureType3D;
     v.pixelFormat = MTLPixelFormatRGBA8Unorm;
-    v.storageMode = MTLStorageModeShared;
+    v.storageMode = written;
     dummyVolume = [dev newTextureWithDescriptor:v];
     MTLTextureDescriptor *z = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatDepth32Float width:1 height:1 mipmapped:NO];
     z.storageMode = MTLStorageModePrivate;

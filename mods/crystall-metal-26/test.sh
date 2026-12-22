@@ -60,6 +60,7 @@ for f in "$R"/pictures/*.png; do
 done
 cp build/play/run-*/crash-reports/* "$R/" 2>/dev/null
 cp build/play/run-*/hs_err* "$R/" 2>/dev/null
+if [ $E != 0 ] && [ -d ~/Library/Logs/DiagnosticReports ]; then sleep 15; cp ~/Library/Logs/DiagnosticReports/java* "$R/" 2>/dev/null; fi
 cat "$R/pictures/times.txt"
 grep -h '\[Dry\]' "$R/game.txt" | cut -c1-400 | head -60
 [ "$3" = dry ] && rm -f "$R"/pictures/*.jpg
