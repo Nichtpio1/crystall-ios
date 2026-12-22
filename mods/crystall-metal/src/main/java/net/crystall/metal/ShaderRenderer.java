@@ -80,8 +80,6 @@ public final class ShaderRenderer {
         final Set<Integer> mipmaps = new HashSet<>();
         final Map<Integer, Boolean> flips = new HashMap<>();
         long pipeline;
-        /** Targets it covers completely, one bit each: the old picture does not have to be loaded. The second ones get an alpha of 1. */
-        int whole, wholeOne;
     }
 
     private static final class Buffer {
@@ -93,8 +91,6 @@ public final class ShaderRenderer {
         final MetalTextureRef[] sides = new MetalTextureRef[2];
         int side;
         boolean fresh = true;
-        /** No pass writes it, so it needs no second side */
-        boolean single;
     }
 
     /** A texture in a format Minecraft does not know */
@@ -127,9 +123,6 @@ public final class ShaderRenderer {
     private final MetalTextureRef[] shadowDepth = new MetalTextureRef[2];
     private final MetalTextureRef[] shadowColor = new MetalTextureRef[SHADOW_COLORS];
     private int[] shadowTargets = new int[0];
-    /** Which depth stands for "without translucent things": the same one when there are none */
-    private int shadowSolid;
-    private boolean usesDepth1, usesDepth2, usesShadow1;
     private final long[] shadowPipelines = new long[BlockRenderLayer.values().length];
     private @Nullable MetalBuffer sections;
     private long[] sectionPositions = new long[0];
@@ -303,26 +296,6 @@ public final class ShaderRenderer {
                 }
             }
         }
-        for (int n = 0; n < COLORS; n++) {
-            this.colors[n].single = true;
-        }
-        for (List<Pass> l : List.of(this.prepare, this.deferred, this.composite)) {
-            for (Pass p : l) {
-                for (int b : p.targets) {
-                    this.colors[b].single = false;
-                }
-                p.flips.keySet().forEach(b -> this.colors[b].single = false);
-            }
-        }
-        for (Map.Entry<String, Code> e : this.codes.entrySet()) {
-            if (e.getValue() == null) {
-                continue;
-            }
-            String text = e.getValue().vertex.code() + e.getValue().fragment.code();
-            this.usesShadow1 |= text.contains("shadowtex1");
-            this.usesDepth2 |= text.contains("depthtex2");
-            this.usesDepth1 |= text.contains("depthtex1") || e.getKey().startsWith("gbuffers_") && (text.contains("depthtex0") || text.contains("gdepthtex"));
-        }
         if (this.last != null) {
             for (int b : this.last.mipmaps) {
                 this.colors[b].mips = true;
@@ -359,7 +332,6 @@ public final class ShaderRenderer {
         }
         String[] text = this.transformer.assemble(this.last.result, o -> o == 0 ? 0 : -1);
         this.last.pipeline = MetalPipeline.fullscreen("final", text[0], text[1], new int[]{15, 0, 1, 0, 1, 0}, new int[]{70});
-        this.last.whole = covers(this.last) && this.last.result.outputs.contains(0) ? 1 : 0;
         CM.LOGGER.info("Shader pack {}: {} programs, buffers {} then {}, {} passes", pack.name, gbuffers.size(), Arrays.toString(this.opaqueSet),
             Arrays.toString(this.translucentSet), this.prepare.size() + this.deferred.size() + this.composite.size() + 1);
     }
@@ -613,34 +585,8 @@ public final class ShaderRenderer {
             System.arraycopy(new int[]{this.colors[p.targets[n]].alpha ? 15 : 14, 0, 1, 0, 1, 0}, 0, targets, n * 6, 6);
         }
         this.blend(p.name, p.targets, targets);
-        if (covers(p)) {
-            for (int n = 0; n < p.targets.length; n++) {
-                int b = p.targets[n];
-                boolean written = p.result.outputs.stream().anyMatch(o -> o < p.code.buffers.length && p.code.buffers[o] == b);
-                if (written && targets[n * 6 + 1] == 0) {
-                    if (this.colors[b].alpha) {
-                        p.whole |= 1 << n;
-                    } else {
-                        p.wholeOne |= 1 << n;
-                    }
-                }
-            }
-        }
         String[] text = this.transformer.assemble(p.result, o -> o < p.code.buffers.length ? index(p.targets, p.code.buffers[o]) : -1);
         return MetalPipeline.fullscreen(p.name, text[0], text[1], targets, formats);
-    }
-
-    private static final Set<String> FULL = Set.of("ftransform()", "gl_ModelViewProjectionMatrix*gl_Vertex", "gl_ProjectionMatrix*gl_ModelViewMatrix*gl_Vertex",
-        "vec4(gl_Vertex.xy*2.0-1.0,0.0,1.0)", "vec4(gl_Vertex.xy*2.0-1.0,0.0,1.0).xyzw");
-    private static final Pattern POSITION = Pattern.compile("\\bgl_Position\\b\\s*(?:=([^;=]+);)?");
-
-    /** Whether a pass certainly draws every pixel. Some packs draw into a corner only or leave pixels out. */
-    private static boolean covers(Pass p) {
-        if (p.code.fragment.code().contains("discard")) {
-            return false;
-        }
-        Matcher m = POSITION.matcher(p.code.vertex.code());
-        return m.find() && m.group(1) != null && FULL.contains(m.group(1).replaceAll("\\s", "")) && !m.find();
     }
 
     private static int index(int[] a, int v) {
@@ -780,8 +726,9 @@ public final class ShaderRenderer {
                 }
             }
             int mips = b.mips && !whole(b.format) ? 32 - Integer.numberOfLeadingZeros(Math.max(bw, bh)) : 1;
-            b.sides[0] = MetalTextureRef.create(b.format, bw, bh, mips, "colortex" + n);
-            b.sides[1] = b.single ? b.sides[0] : MetalTextureRef.create(b.format, bw, bh, mips, "colortex" + n);
+            for (int s = 0; s < 2; s++) {
+                b.sides[s] = MetalTextureRef.create(b.format, bw, bh, mips, "colortex" + n);
+            }
             b.fresh = true;
         }
         this.depth1 = MetalTextureRef.create(252, w, h, 1, "depthtex1");
@@ -790,12 +737,11 @@ public final class ShaderRenderer {
 
     private void deleteBuffers() {
         for (Buffer b : this.colors) {
-            if (b.sides[0] != null) {
-                b.sides[0].delete();
-                if (b.sides[1] != b.sides[0]) {
-                    b.sides[1].delete();
+            for (int s = 0; s < 2; s++) {
+                if (b.sides[s] != null) {
+                    b.sides[s].delete();
+                    b.sides[s] = null;
                 }
-                b.sides[0] = b.sides[1] = null;
             }
         }
         if (this.depth1 != null) {
@@ -860,9 +806,9 @@ public final class ShaderRenderer {
         r.resize(main.textureWidth, main.textureHeight);
         float center = MemoryUtil.memGetFloat(CM.contents(r.depthReadback.pointer));
         r.block.begin();
-        boolean shadow = r.frame.fill(in, r.width, r.height, center, r.shadows && chunks != null);
+        r.frame.fill(in, r.width, r.height, center);
         r.writeUniforms();
-        if (shadow) {
+        if (r.shadows && chunks != null) {
             phase = Phase.SHADOW;
             r.drawShadows(chunks, in);
         }
@@ -873,7 +819,7 @@ public final class ShaderRenderer {
             }
             float[] c = b.clearColor != null ? b.clearColor : n == 0 ? new float[]{in.fogColor().x(), in.fogColor().y(), in.fogColor().z(), 1} : new float[]{0, 0, 0, b.alpha ? 0 : 1};
             // Without this the other side would show an old frame where nothing is drawn
-            for (int s = 0; s < (b.single ? 1 : 2); s++) {
+            for (int s = 0; s < 2; s++) {
                 op(Recorder.CLEAR_FLOAT, 0, 24);
                 l(b.sides[s].texture);
                 for (int k = 0; k < 4; k++) {
@@ -893,7 +839,7 @@ public final class ShaderRenderer {
 
     public static void hand(boolean on) {
         if (phase == Phase.OPAQUE || phase == Phase.HAND) {
-            if (on && active != null && active.usesDepth2) {
+            if (on && active != null) {
                 active.copyDepth(active.depth2);
             }
             phase = on ? Phase.HAND : Phase.OPAQUE;
@@ -906,9 +852,7 @@ public final class ShaderRenderer {
         if (r == null || phase != Phase.OPAQUE) {
             return;
         }
-        if (r.usesDepth1) {
-            r.copyDepth(r.depth1);
-        }
+        r.copyDepth(r.depth1);
         r.run(r.deferred, "deferred");
         phase = Phase.TRANSLUCENT;
     }
@@ -924,7 +868,7 @@ public final class ShaderRenderer {
         r.run(r.composite, "composite");
         Framebuffer main = MinecraftClient.getInstance().getFramebuffer();
         r.mipmaps(r.last);
-        op(Recorder.BEGIN_MULTI, 1 | r.last.whole << 8, 16);
+        op(Recorder.BEGIN_MULTI, 1, 16);
         l(0);
         l(((MetalTextureView) main.getColorAttachmentView()).pointer);
         r.bind("composite", new int[0], ((MetalTextureView) main.getDepthAttachmentView()).pointer, r.last.mipmaps);
@@ -980,12 +924,7 @@ public final class ShaderRenderer {
         long depth = ((MetalTextureView) MinecraftClient.getInstance().getFramebuffer().getDepthAttachmentView()).pointer;
         for (Pass p : passes) {
             this.mipmaps(p);
-            boolean same = true; // targets of different sizes are only covered in part
-            for (int n : p.targets) {
-                same &= this.colors[n].sides[0].width == this.colors[p.targets[0]].sides[0].width
-                    && this.colors[n].sides[0].height == this.colors[p.targets[0]].sides[0].height;
-            }
-            op(Recorder.BEGIN_MULTI, p.targets.length | (same ? p.whole << 8 | p.wholeOne << 16 : 0), 8 + 8 * p.targets.length);
+            op(Recorder.BEGIN_MULTI, p.targets.length, 8 + 8 * p.targets.length);
             l(0);
             for (int n : p.targets) {
                 l(this.colors[n].sides[1 - this.colors[n].side].view);
@@ -1025,9 +964,8 @@ public final class ShaderRenderer {
         texture("noisetex", this.noise.view, this.repeat);
         if (this.shadows) {
             for (int n = 0; n < 2; n++) {
-                long depthView = this.shadowDepth[n == 0 ? 0 : this.shadowSolid].view;
-                texture(n == 0 ? "shadowtex0" : "shadowtex1", depthView, this.nearest);
-                texture(n == 0 ? "cm_hw_shadowtex0" : "cm_hw_shadowtex1", depthView, this.compare);
+                texture(n == 0 ? "shadowtex0" : "shadowtex1", this.shadowDepth[n].view, this.nearest);
+                texture(n == 0 ? "cm_hw_shadowtex0" : "cm_hw_shadowtex1", this.shadowDepth[n].view, this.compare);
                 texture(n == 0 ? "shadowcolor0" : "shadowcolor1", this.shadowColor[n] == null ? this.black.view : this.shadowColor[n].view, this.linear);
             }
             texture("shadow", this.shadowDepth[0].view, this.nearest);
@@ -1292,8 +1230,6 @@ public final class ShaderRenderer {
                 c.name + " for " + base.getLocation().getPath() + " in " + this.pack.name, text[0], text[1], targets, formats, false);
     }
 
-    private final List<ChunkBuilder.BuiltChunk> shadowChunks = new ArrayList<>(512);
-
     private void drawShadows(ChunkBuilder.BuiltChunk[] chunks, Frame.Input in) {
         int align = MinecraftClient.getInstance() == null ? 256 : Math.max(112, RenderSystem.getDevice().getUniformOffsetAlignment() + 127 & -RenderSystem.getDevice().getUniformOffsetAlignment());
         if (this.sections == null || this.sectionPositions.length != chunks.length) {
@@ -1305,9 +1241,7 @@ public final class ShaderRenderer {
             Arrays.fill(this.sectionPositions, Long.MIN_VALUE);
         }
         long memory = CM.contents(this.sections.pointer);
-        List<ChunkBuilder.BuiltChunk> visible = this.shadowChunks;
-        visible.clear();
-        boolean water = false;
+        List<ChunkBuilder.BuiltChunk> visible = new ArrayList<>(512);
         int most = 0;
         BlockRenderLayer[] layers = BlockRenderLayer.values();
         for (ChunkBuilder.BuiltChunk c : chunks) {
@@ -1333,7 +1267,6 @@ public final class ShaderRenderer {
             for (BlockRenderLayer layer : layers) {
                 Buffers b = data.getBuffersForLayer(layer);
                 if (b != null) {
-                    water |= layer == BlockRenderLayer.TRANSLUCENT;
                     most = Math.max(most, b.getIndexCount());
                 }
             }
@@ -1358,15 +1291,12 @@ public final class ShaderRenderer {
                 i(Float.floatToRawIntBits(1));
             }
         }
-        boolean translucent = water && !"false".equals(this.pack.properties.get("shadowTranslucent"));
-        this.shadowSolid = translucent && this.usesShadow1 ? 1 : 0;
+        boolean translucent = !"false".equals(this.pack.properties.get("shadowTranslucent"));
         for (int half = 0; half < 2; half++) {
             if (half == 1) {
+                copy(this.shadowDepth[0].texture, this.shadowDepth[1].texture, this.shadowSize, this.shadowSize);
                 if (!translucent) {
                     break;
-                }
-                if (this.usesShadow1) {
-                    copy(this.shadowDepth[0].texture, this.shadowDepth[1].texture, this.shadowSize, this.shadowSize);
                 }
             }
             this.beginShadow();

@@ -8,7 +8,6 @@
 //
 // Copyright (C) 2026 Nichtpino1. GPL-3.0-or-later, see LICENSE in the repository.
 
-#import <CommonCrypto/CommonDigest.h>
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 #import <QuartzCore/CAMetalLayer.h>
@@ -116,7 +115,6 @@ struct Pipe {
     std::map<std::string, int> texelFormats;
     cm::Options opt;
     bool push = false;
-    bool depthOnly = false;  // its fragment shader does nothing but let the depth through
 
     std::vector<Bind> binds;
     MTLVertexDescriptor *vd;
@@ -124,9 +122,6 @@ struct Pipe {
     std::unordered_map<uint64_t, id<MTLRenderPipelineState>> variants;
     std::mutex lock;
     std::atomic<int> state{0};  // 0 compiling, 1 ready, 2 failed
-    // The version used last; only for the drawing thread
-    uint64_t lastKey = 0;
-    id<MTLRenderPipelineState> last;
 };
 
 static std::mutex readyLock;
@@ -268,8 +263,7 @@ static id<MTLRenderPipelineState> variant(Pipe *p, const Formats &f) {
     MTLRenderPipelineDescriptor *d = [MTLRenderPipelineDescriptor new];
     d.label = [NSString stringWithUTF8String:p->label.c_str()];
     d.vertexFunction = p->vf;
-    // Without colors to write the graphics chip can leave the fragment shader out
-    d.fragmentFunction = f.n == 0 && p->depthOnly ? nil : p->ff;
+    d.fragmentFunction = p->ff;
     d.vertexDescriptor = p->vd;
     d.depthAttachmentPixelFormat = f.depth;
     for (int i = 0; i < f.n; i++) {
@@ -296,131 +290,6 @@ static id<MTLRenderPipelineState> variant(Pipe *p, const Formats &f) {
     return s;
 }
 
-// ---- translated shaders are kept on disk: translating them takes much longer than reading them
-
-static const int CACHE_VERSION = 1;  // to be raised when the translator (translate.cpp) changes what it writes
-static NSString *cacheFolder;
-
-struct Packer {
-    std::string s;
-    void i(int64_t v) { s.append((const char *)&v, 8); }
-    void t(const std::string &v) {
-        i((int64_t)v.size());
-        s += v;
-    }
-};
-
-struct Unpacker {
-    const char *p, *end;
-    bool ok = true;
-    int64_t i() {
-        int64_t v = 0;
-        if (end - p < 8) return ok = false, 0;
-        memcpy(&v, p, 8);
-        p += 8;
-        return v;
-    }
-    int64_t count() {
-        int64_t n = i();
-        if (n < 0 || n > end - p) return ok = false, 0;
-        return n;
-    }
-    std::string t() {
-        int64_t n = count();
-        std::string v(p, (size_t)n);
-        p += n;
-        return v;
-    }
-};
-
-static std::string cacheKey(Pipe *p) {
-    if (!cacheFolder) return "";
-    Packer k;
-    k.i(CACHE_VERSION);
-    k.t(p->vs);
-    k.t(p->fs);
-    for (auto &a : p->attrs) {
-        k.t(a.name);
-        k.i(a.format), k.i(a.offset), k.i(a.slot), k.i(a.location);
-    }
-    const cm::Options &o = p->opt;
-    k.i(o.points), k.i(o.orReverse), k.i(o.zeroToOne), k.i(o.pushSlot), k.i(TARGET_OS_IPHONE);
-    for (auto &w : o.spirv) k.t(std::string((const char *)w.data(), w.size() * 4));
-    for (auto &b : o.bindings) k.t(b);
-    unsigned char h[CC_SHA256_DIGEST_LENGTH];
-    CC_SHA256(k.s.data(), (CC_LONG)k.s.size(), h);
-    char name[41];
-    for (int i = 0; i < 20; i++) snprintf(name + i * 2, 3, "%02x", h[i]);
-    return name;
-}
-
-static bool readCache(const std::string &key, cm::Program &out) {
-    if (key.empty()) return false;
-    NSData *d = [NSData dataWithContentsOfFile:[cacheFolder stringByAppendingPathComponent:@(key.c_str())]];
-    if (d.length < 40) return false;
-    // The end is a checksum: a damaged file is the same as none
-    NSUInteger n = d.length - CC_SHA256_DIGEST_LENGTH;
-    unsigned char h[CC_SHA256_DIGEST_LENGTH];
-    CC_SHA256(d.bytes, (CC_LONG)n, h);
-    if (memcmp(h, (const char *)d.bytes + n, sizeof h)) return false;
-    Unpacker u = {(const char *)d.bytes, (const char *)d.bytes + n};
-    cm::Program g;
-    for (cm::Shader *s : {&g.vertex, &g.fragment}) {
-        s->msl = u.t();
-        for (int64_t k = u.count(); k > 0 && u.ok; k--) s->buffers.push_back(u.t());
-        for (int64_t k = u.count(); k > 0 && u.ok; k--) {
-            cm::Texture t;
-            t.name = u.t();
-            t.kind = (cm::Texture::Kind)u.i();
-            s->textures.push_back(t);
-        }
-    }
-    for (int64_t k = u.count(); k > 0 && u.ok; k--) {
-        cm::Input in;
-        in.location = (int)u.i();
-        in.attribute = (int)u.i();
-        in.isInt = u.i();
-        in.isUint = u.i();
-        g.inputs.push_back(in);
-    }
-    g.push = u.i();
-    if (!u.ok) return false;
-    out = std::move(g);
-    return true;
-}
-
-static void writeCache(const std::string &key, const cm::Program &g) {
-    if (key.empty()) return;
-    Packer w;
-    for (const cm::Shader *s : {&g.vertex, &g.fragment}) {
-        w.t(s->msl);
-        w.i((int64_t)s->buffers.size());
-        for (auto &b : s->buffers) w.t(b);
-        w.i((int64_t)s->textures.size());
-        for (auto &t : s->textures) {
-            w.t(t.name);
-            w.i(t.kind);
-        }
-    }
-    w.i((int64_t)g.inputs.size());
-    for (auto &in : g.inputs) w.i(in.location), w.i(in.attribute), w.i(in.isInt), w.i(in.isUint);
-    w.i(g.push);
-    unsigned char h[CC_SHA256_DIGEST_LENGTH];
-    CC_SHA256(w.s.data(), (CC_LONG)w.s.size(), h);
-    w.s.append((const char *)h, sizeof h);
-    [[NSData dataWithBytes:w.s.data() length:w.s.size()] writeToFile:[cacheFolder stringByAppendingPathComponent:@(key.c_str())] atomically:YES];
-}
-
-static void openCache() {
-    NSString *caches = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject;
-    if (!caches) return;
-    NSString *f = [caches stringByAppendingPathComponent:@"crystall-metal"];
-    NSFileManager *m = NSFileManager.defaultManager;
-    // Trying many packs leaves many files: start again before they take much space
-    if ([m contentsOfDirectoryAtPath:f error:nil].count > 3000) [m removeItemAtPath:f error:nil];
-    if ([m createDirectoryAtPath:f withIntermediateDirectories:YES attributes:nil error:nil]) cacheFolder = f;
-}
-
 static void compilePipe(Pipe *p) {
     @autoreleasepool {
         bool ok = false;
@@ -430,9 +299,7 @@ static void compilePipe(Pipe *p) {
         opt.pushSlot = PUSH_SLOT;
         opt.points = p->mode == MTLPrimitiveTypePoint;
         opt.orReverse = p->logic == 1;
-        std::string key = cacheKey(p);
-        bool known = readCache(key, prog);
-        if (!known && !cm::translate(p->vs, p->fs, p->attrs, opt, prog, error)) {
+        if (!cm::translate(p->vs, p->fs, p->attrs, opt, prog, error)) {
             LOG(@"%s: %s", p->label.c_str(), error.c_str());
         } else {
             p->push = prog.push;
@@ -468,12 +335,6 @@ static void compilePipe(Pipe *p) {
             p->vd = vd;
             p->vf = compileMSL(prog.vertex.msl, p->label, "vertex");
             p->ff = compileMSL(prog.fragment.msl, p->label, "fragment");
-            const std::string &m = prog.fragment.msl;
-            p->depthOnly = m.find("discard_fragment") == std::string::npos && m.find("[[depth") == std::string::npos;
-            if (!known && p->vf && p->ff) writeCache(key, prog);
-            // Not needed any more, and with a shader pack it is a lot of text
-            std::string().swap(p->vs);
-            std::string().swap(p->fs);
             Formats f;
             if (p->formats.empty()) {
                 f.n = 1;
@@ -564,13 +425,6 @@ static struct {
     int pushLength, pushNumber;
     int ibType;
     bool texDirty;
-    // Color attachments this pass covers completely: what was in them does not have to be read first.
-    // The second ones have no alpha of their own, it has to become 1.
-    int whole, wholeOne;
-    // Since the last draw only the buffers changed
-    bool clean;
-    int changed[8], changes;
-    Buf *drawnVb;
 } ps;
 
 static struct {
@@ -613,12 +467,8 @@ static id<MTLCommandBuffer> mainCommands() {
     return cbMain;
 }
 
-static void endRender(bool keepDepth = true) {
+static void endRender() {
     if (enc) {
-        if (es.depth) {
-            [enc setDepthStoreAction:keepDepth ? MTLStoreActionStore : MTLStoreActionDontCare];
-            if (!keepDepth) es.depth->clearPending = true;
-        }
         [enc endEncoding];
         enc = nil;
     }
@@ -647,7 +497,7 @@ static id<MTLBlitCommandEncoder> uploadBlit(uint64_t lastUse) {
     return preBlit;
 }
 
-static void beginRender(Tex *const *colors, int n, int level, Tex *depth, int whole = 0, int wholeOne = 0) {
+static void beginRender(Tex *const *colors, int n, int level, Tex *depth) {
     endRender();
     endBlit();
     MTLRenderPassDescriptor *d = [MTLRenderPassDescriptor renderPassDescriptor];
@@ -665,12 +515,7 @@ static void beginRender(Tex *const *colors, int n, int level, Tex *depth, int wh
         c.level = level;
         c.storeAction = MTLStoreActionStore;
         c.loadAction = MTLLoadActionLoad;
-        if ((whole | wholeOne) >> i & 1) {
-            // Loading the old picture from memory is the most expensive part of a pass on Apple's chips
-            c.loadAction = wholeOne >> i & 1 ? MTLLoadActionClear : MTLLoadActionDontCare;
-            c.clearColor = MTLClearColorMake(0, 0, 0, 1);
-            if (level == 0) color->clearPending = false;
-        } else if (color->clearPending && level == 0) {
+        if (color->clearPending && level == 0) {
             c.loadAction = MTLLoadActionClear;
             c.clearColor = MTLClearColorMake(color->cc[0], color->cc[1], color->cc[2], color->cc[3]);
             color->clearPending = false;
@@ -681,7 +526,7 @@ static void beginRender(Tex *const *colors, int n, int level, Tex *depth, int wh
         f.depth = depth->pf;
         d.depthAttachment.texture = depth->t;
         d.depthAttachment.level = n ? level : 0;
-        d.depthAttachment.storeAction = MTLStoreActionUnknown;  // see endRender
+        d.depthAttachment.storeAction = MTLStoreActionStore;
         d.depthAttachment.loadAction = MTLLoadActionLoad;
         if (depth->clearPending) {
             d.depthAttachment.loadAction = MTLLoadActionClear;
@@ -781,7 +626,6 @@ static void ensureRender() {
     }
     int level = ps.n && ps.color[0] ? ps.color[0]->base : 0;
     if (same && es.level == level && !((ps.n != 1 || !c) && (clear || (d && d->clearPending)))) {
-        ps.whole = ps.wholeOne = 0;
         if (ps.n != 1 || !c) return;
         bool cc = c->clearPending, cd = d && d->clearPending;
         if (cc || cd) {
@@ -791,8 +635,7 @@ static void ensureRender() {
         }
         return;
     }
-    beginRender(colors, ps.n, level, d, ps.whole, ps.wholeOne);
-    ps.whole = ps.wholeOne = 0;  // if it has to start again, it goes on with what is drawn
+    beginRender(colors, ps.n, level, d);
 }
 
 // Bytes per pixel
@@ -832,57 +675,7 @@ static bool passAttachment(Tex *t) {
     return ps.depth && t == ps.depth->tex;
 }
 
-static void vertexBuffer(id<MTLBuffer> b, uint64_t off, int slot) {
-    void *v = (__bridge void *)b;
-    Bound &o = es.vb[slot];
-    if (o.a != v) [enc setVertexBuffer:b offset:off atIndex:slot];
-    else if (o.off != off) [enc setVertexBufferOffset:off atIndex:slot];
-    o = {v, off};
-}
-
-static void fragmentBuffer(id<MTLBuffer> b, uint64_t off, int slot) {
-    void *v = (__bridge void *)b;
-    Bound &o = es.fb[slot];
-    if (o.a != v) [enc setFragmentBuffer:b offset:off atIndex:slot];
-    else if (o.off != off) [enc setFragmentBufferOffset:off atIndex:slot];
-    o = {v, off};
-}
-
-// The world is thousands of draws that differ only in their buffers
-static bool prepareSame() {
-    if (!ps.clean || !enc) return false;
-    Pipe *p = ps.pipe;
-    for (int i = 0; i < ps.changes; i++) {
-        for (auto &b : p->binds) {
-            if (b.name == ps.changed[i] && b.tex && b.texelFormat) return false;
-        }
-    }
-    if (ps.vb != ps.drawnVb) {
-        for (auto &b : p->binds) {
-            if (b.name == vertexName) return false;
-        }
-        if (!ps.vb) return false;
-        ps.vb->lastUse = cur;
-        vertexBuffer(ps.vb->b, ps.vbOff, VERTEX_SLOT);
-        ps.drawnVb = ps.vb;
-    }
-    for (int i = 0; i < ps.changes; i++) {
-        int name = ps.changed[i];
-        for (auto &b : p->binds) {
-            if (b.name != name || b.tex) continue;
-            Buf *x = uniforms[name].b;
-            x->lastUse = cur;
-            if (b.vs >= 0) vertexBuffer(x->b, uniforms[name].off, b.vs);
-            if (b.fs >= 0) fragmentBuffer(x->b, uniforms[name].off, b.fs);
-        }
-    }
-    ps.changes = 0;
-    return true;
-}
-
 static bool prepare() {
-    if (prepareSame()) return true;
-    ps.clean = false;
     Pipe *p = ps.pipe;
     if (!p || (!ps.n && !ps.depth) || !waitReady(p)) return false;
     if (ps.scissor && (ps.sw <= 0 || ps.sh <= 0)) return false;
@@ -899,11 +692,7 @@ static bool prepare() {
         ps.texDirty = false;
     }
     ensureRender();
-    if (!p->last || p->lastKey != es.formats.key) {
-        p->last = variant(p, es.formats);
-        p->lastKey = es.formats.key;
-    }
-    id<MTLRenderPipelineState> s = p->last;
+    id<MTLRenderPipelineState> s = variant(p, es.formats);
     if (!s) return false;
     if (es.pso != (__bridge void *)s) {
         es.pso = (__bridge void *)s;
@@ -988,13 +777,28 @@ static bool prepare() {
                 u = x->b;
                 off = uniforms[b.name].off;
             }
-            if (b.vs >= 0) vertexBuffer(u, off, b.vs);
-            if (b.fs >= 0) fragmentBuffer(u, off, b.fs);
+            void *up = (__bridge void *)u;
+            if (b.vs >= 0) {
+                Bound &o = es.vb[b.vs];
+                if (o.a != up) [enc setVertexBuffer:u offset:off atIndex:b.vs];
+                else if (o.off != off) [enc setVertexBufferOffset:off atIndex:b.vs];
+                o = {up, off};
+            }
+            if (b.fs >= 0) {
+                Bound &o = es.fb[b.fs];
+                if (o.a != up) [enc setFragmentBuffer:u offset:off atIndex:b.fs];
+                else if (o.off != off) [enc setFragmentBufferOffset:off atIndex:b.fs];
+                o = {up, off};
+            }
         }
     }
     if (ps.vb) {
         ps.vb->lastUse = cur;
-        vertexBuffer(ps.vb->b, ps.vbOff, VERTEX_SLOT);
+        void *v = (__bridge void *)ps.vb->b;
+        Bound &o = es.vb[VERTEX_SLOT];
+        if (o.a != v) [enc setVertexBuffer:ps.vb->b offset:ps.vbOff atIndex:VERTEX_SLOT];
+        else if (o.off != ps.vbOff) [enc setVertexBufferOffset:ps.vbOff atIndex:VERTEX_SLOT];
+        o = {v, ps.vbOff};
     }
     for (int i = 1; i < MAX_VERTEX_BUFFERS; i++) {
         if (!p->strides[i] || !ps.more[i]) continue;
@@ -1014,9 +818,6 @@ static bool prepare() {
         es.vb[DEFAULT_SLOT].a = (__bridge void *)zeroBuffer;
         [enc setVertexBuffer:zeroBuffer offset:0 atIndex:DEFAULT_SLOT];
     }
-    ps.clean = true;
-    ps.changes = 0;
-    ps.drawnVb = ps.vb;
     return true;
 }
 
@@ -1047,13 +848,8 @@ static void draw(int first, int count, int instances, int firstInstance = 0) {
 }
 
 static void drawIndexed(int baseVertex, int firstIndex, int count, int instances, int firstInstance = 0) {
-    if (count <= 0 || !ps.ib || !ps.pipe) return;
-    if (ps.pipe->mode == MODE_FAN) {
-        // Minecraft's indices for fans just count up
-        draw(baseVertex + firstIndex, count, instances, firstInstance);
-        return;
-    }
-    if (!prepare()) return;
+    if (count <= 0 || !ps.ib || !prepare()) return;
+    if (ps.pipe->mode == MODE_FAN) return;
     ps.ib->lastUse = cur;
     int size = ps.ibType == MTLIndexTypeUInt32 ? 4 : 2;
     [enc drawIndexedPrimitives:(MTLPrimitiveType)ps.pipe->mode indexCount:count indexType:(MTLIndexType)ps.ibType
@@ -1090,8 +886,6 @@ static void writeBuffer(Buf *dst, uint64_t dstOff, Buf *src, uint64_t srcOff, ui
             garbage.push_back({cur, K_MEMORY, nullptr, dst->b, dst->cap});
             dst->b = b;
             dst->p = (uint8_t *)b.contents;
-            // The GPU may still read through these
-            for (auto &x : dst->texel) garbage.push_back({cur, K_MEMORY, nullptr, nil, 0, x.second});
             dst->texel.clear();
             dst->lastUse = dst->lastUpload = 0;
             memcpy(dst->p, src->p + srcOff, len);
@@ -1099,53 +893,19 @@ static void writeBuffer(Buf *dst, uint64_t dstOff, Buf *src, uint64_t srcOff, ui
         }
     }
     id<MTLBlitCommandEncoder> e = uploadBlit(dst->lastUse);
-#if TARGET_OS_OSX
-    len = (len + 3) & ~3ull;  // Macs only copy whole words
-#endif
-    [e copyFromBuffer:src->b sourceOffset:srcOff toBuffer:dst->b destinationOffset:dstOff size:len];
+    [e copyFromBuffer:src->b sourceOffset:srcOff toBuffer:dst->b destinationOffset:dstOff size:(len + 3) & ~3ull];
     if (e == blit) dst->lastUse = cur;
     else dst->lastUpload = cur;
 }
 
-static void commitUploads() {
-    if (!preBlit) return;
-    [preBlit endEncoding];
-    preBlit = nil;
-    [cbPre commit];
-    cbPre = nil;
-}
-
-static id<MTLCommandBuffer> cbEarly;  // the part of this frame that was sent off before the rest
-
-static uint64_t nanos(id<MTLCommandBuffer> b) {
-    if (b.error) {
-        // In the background every frame fails, one line is enough
-        static std::atomic<int> told{0};
-        if (told++ < 5) LOG(@"frame: %@", b.error);
-    }
-    double t = b.GPUEndTime - b.GPUStartTime;
-    return t > 0 ? (uint64_t)(t * 1e9) : 0;
-}
-
 static void present(View *v) {
     flushClear(v->tex);
-    // Minecraft clears the depth at the start of every frame: nobody needs it after the picture is done
-    endRender(!(enc && es.depth && es.n == 1 && es.color[0] == v->tex && es.level == 0));
+    endRender();
     endBlit();
     if (!layer) return;
-    // Getting the next picture of the screen can take a while. Then the graphics chip draws the frame meanwhile.
-    static double waited = 0;
-    if (cbMain && waited > 0.0003) {
-        commitUploads();
-        [cbMain commit];
-        cbEarly = cbMain;
-        cbMain = nil;
-    }
     CGSize size = CGSizeMake(std::max(1, v->tex->w >> v->base), std::max(1, v->tex->h >> v->base));
     if (!CGSizeEqualToSize(layer.drawableSize, size)) layer.drawableSize = size;
-    double before = CACurrentMediaTime();
     id<CAMetalDrawable> drawable = [layer nextDrawable];
-    waited = CACurrentMediaTime() - before;
     if (!drawable) return;
     static id<MTLRenderPipelineState> pipe;
     if (!pipe) {
@@ -1214,12 +974,17 @@ static void release(Garbage &g) {
 static void commit(uint64_t serial) {
     endRender();
     endBlit();
-    commitUploads();
-    id<MTLCommandBuffer> c = mainCommands(), early = cbEarly;
-    cbEarly = nil;
+    if (preBlit) {
+        [preBlit endEncoding];
+        preBlit = nil;
+        [cbPre commit];
+        cbPre = nil;
+    }
+    id<MTLCommandBuffer> c = mainCommands();
     [c addCompletedHandler:^(id<MTLCommandBuffer> b) {
-        uint64_t t = nanos(b) + (early ? nanos(early) : 0);
-        if (t) gpuNanos.store(t);
+        if (b.error) LOG(@"frame %llu: %@", serial, b.error);
+        double t = b.GPUEndTime - b.GPUStartTime;
+        if (t > 0) gpuNanos.store((uint64_t)(t * 1e9));
         markDone(serial);
     }];
     [c commit];
@@ -1286,7 +1051,6 @@ static void run(const uint8_t *data, size_t len) {
     const uint8_t *end = data + len;
     while (r.p < end) {
         int op = r.i(), a = r.i();
-        if (op != OP_DRAWI && op != OP_UNIFORM && op != OP_VB && op != OP_IB && op != OP_DRAW) ps.clean = false;
         switch (op) {
             case OP_BEGIN: {
                 View *c = r.o<View>(), *d = r.o<View>();
@@ -1315,11 +1079,8 @@ static void run(const uint8_t *data, size_t len) {
             }
             case OP_BEGIN_MULTI: {
                 View *d = r.o<View>();
-                int n = a & 255;
-                beginPass(d, n);
-                ps.whole = a >> 8 & 255;
-                ps.wholeOne = a >> 16 & 255;
-                for (int i = 0; i < n; i++) ps.color[i] = r.o<View>();
+                beginPass(d, a);
+                for (int i = 0; i < a; i++) ps.color[i] = r.o<View>();
                 break;
             }
             case OP_MIPS: {
@@ -1347,8 +1108,6 @@ static void run(const uint8_t *data, size_t len) {
                 uniforms[a].b = r.o<Buf>();
                 uniforms[a].off = r.l();
                 uniforms[a].pass = passNo;
-                if (ps.changes < 8) ps.changed[ps.changes++] = a;
-                else ps.clean = false;
                 break;
             }
             case OP_TEXTURE:
@@ -1491,13 +1250,10 @@ static void run(const uint8_t *data, size_t len) {
                     if (d) setClear(d, 0, z);
                     break;
                 }
-                if (!c && !d) break;
-                if (!(enc && es.n == (c ? 1 : 0) && es.color[0] == c && es.depth == d && es.level == 0) || (c && c->clearPending) || (d && d->clearPending)) {
-                    beginRender(&c, c ? 1 : 0, 0, d);
-                }
+                if (!(enc && es.n == 1 && es.color[0] == c && es.depth == d && es.level == 0) || c->clearPending || d->clearPending) beginRender(&c, 1, 0, d);
                 float col[4] = {(argb >> 16 & 255) / 255.f, (argb >> 8 & 255) / 255.f, (argb & 255) / 255.f, (argb >> 24) / 255.f};
                 float zf = (float)z;
-                clearQuad(c ? col : nullptr, d ? &zf : nullptr, x, y, w, h);
+                clearQuad(col, &zf, x, y, w, h);
                 break;
             }
             case OP_WRITE_BUF: {
@@ -1651,7 +1407,6 @@ static bool start() {
     dummyDepth = [dev newTextureWithDescriptor:z];
     vertexName = nameId("CmVertices");
     dummySampler = [dev newSamplerStateWithDescriptor:[MTLSamplerDescriptor new]];
-    openCache();
     compileQueue = [NSOperationQueue new];
     compileQueue.maxConcurrentOperationCount = std::max(2, (int)NSProcessInfo.processInfo.activeProcessorCount - 1);
     compileQueue.qualityOfService = NSQualityOfServiceUserInitiated;

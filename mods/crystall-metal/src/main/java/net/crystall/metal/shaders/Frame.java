@@ -35,10 +35,7 @@ public final class Frame {
     private final Map<String, double[]> variables = new HashMap<>();
     private final float sunPath, shadowDistance, shadowInterval, renderMultiplier;
     private final float wetTime, dryTime, eyeTime, centerTime, ambient;
-    private final Matrix4f shadowView = new Matrix4f(), drawnShadowView = new Matrix4f();
-    /** Where the camera was when the shadow map was drawn; null: there is none yet */
-    private @org.jspecify.annotations.Nullable Vec3d shadowCamera;
-    private boolean shadowOld;
+    private final Matrix4f shadowView = new Matrix4f();
     private final Matrix4f previousView = new Matrix4f(), previousProjection = new Matrix4f();
     private Vec3d previousCamera;
     private long lastNanos;
@@ -130,11 +127,7 @@ public final class Frame {
         return new Matrix4f(a, 0, 0, 0, 0, b, 0, 0, 0, 0, c, -1, 0, 0, d, 0);
     }
 
-    /**
-     * @param shadows whether a shadow map can be drawn in this frame
-     * @return whether it has to be. Every second frame uses the last one again: the sun hardly moves, and the camera's movement is added here.
-     */
-    public boolean fill(Input in, int width, int height, float centerDepth, boolean shadows) {
+    public void fill(Input in, int width, int height, float centerDepth) {
         MinecraftClient mc = MinecraftClient.getInstance();
         ClientPlayerEntity player = mc.player;
         long now = System.nanoTime();
@@ -193,15 +186,6 @@ public final class Frame {
             this.shadowView.translate((float) (in.camera.x % this.shadowInterval) - half, (float) (in.camera.y % this.shadowInterval) - half,
                 (float) (in.camera.z % this.shadowInterval) - half);
         }
-        boolean shadow = shadows && (this.shadowCamera == null || this.shadowOld || in.camera.squaredDistanceTo(this.shadowCamera) > 16);
-        if (shadow) {
-            this.drawnShadowView.set(this.shadowView);
-            this.shadowCamera = in.camera;
-        } else if (this.shadowCamera != null) {
-            this.shadowView.set(this.drawnShadowView).translate((float) (in.camera.x - this.shadowCamera.x), (float) (in.camera.y - this.shadowCamera.y),
-                (float) (in.camera.z - this.shadowCamera.z));
-        }
-        this.shadowOld = !shadow;
         float near = 0.05F;
         float far = 256;
         Matrix4f shadowProjection = new Matrix4f().identity().m00(1 / this.shadowDistance).m11(1 / this.shadowDistance).m22(2 / (near - far)).m32(-(far + near) / (far - near));
@@ -301,7 +285,6 @@ public final class Frame {
         this.u.set("atlasSize", atlas.getWidth(0), atlas.getHeight(0));
         this.u.set("terrainTextureSize", atlas.getWidth(0), atlas.getHeight(0));
         this.custom(dt);
-        return shadow;
     }
 
     private void position(String name, Vec3d p) {
