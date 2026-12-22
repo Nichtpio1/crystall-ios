@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b68",
-          "buildVersion": "68",
-          "date": "2026-12-22T01:55:20Z",
-          "localizedDescription": "**New: shader packs on Crystall Metal. Iris shader packs now run on Crystall's own Metal renderer (tested on a Mac, untested on iPad and iPhone).**\n\n1. Use **Fabric 1.21.11** and choose Renderer > \"Crystall Metal\".\n2. Put shader packs (`.zip`) into the `shaderpacks` folder of your instance.\n3. In the game: Options > Video Settings > **Shader Packs...**. Choose a pack there, and change its settings with \"Pack Settings...\".\n\n- Tested packs: **BSL, Complementary Reimagined, Complementary Unbound, MakeUp Ultra Fast and Solas**. They look very close to the real Iris.\n- **Photon does not work yet.** Packs that can't be drawn are turned off with a message in the chat.\n- Animals, players and chests cast shadows too.\n- On iPad and iPhone, start with MakeUp Ultra Fast or a low profile in the pack's settings. Shaders need a lot of power.\n- You don't need Iris or Sodium for this. Crystall moves them away while Metal is on.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b68/Crystall.ipa",
-          "size": 333311983,
+          "version": "1.0b69",
+          "buildVersion": "69",
+          "date": "2026-12-22T11:18:25Z",
+          "localizedDescription": "**Fixed: Crystall Metal did not start when a mod needed Sodium or Iris (for example Podium).**\n\n- Mods that need Sodium, Iris or VulkanMod now wait in `mods/crystall-metal-off` together with them. They all come back the next time you start with another renderer.\n- Crystall Metal and its shader packs are still only for **Fabric 1.21.11** and still untested on iPad and iPhone.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b69/Crystall.ipa",
+          "size": 333312362,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b68",
-      "versionDate": "2026-12-22T01:55:20Z",
-      "versionDescription": "**New: shader packs on Crystall Metal. Iris shader packs now run on Crystall's own Metal renderer (tested on a Mac, untested on iPad and iPhone).**\n\n1. Use **Fabric 1.21.11** and choose Renderer > \"Crystall Metal\".\n2. Put shader packs (`.zip`) into the `shaderpacks` folder of your instance.\n3. In the game: Options > Video Settings > **Shader Packs...**. Choose a pack there, and change its settings with \"Pack Settings...\".\n\n- Tested packs: **BSL, Complementary Reimagined, Complementary Unbound, MakeUp Ultra Fast and Solas**. They look very close to the real Iris.\n- **Photon does not work yet.** Packs that can't be drawn are turned off with a message in the chat.\n- Animals, players and chests cast shadows too.\n- On iPad and iPhone, start with MakeUp Ultra Fast or a low profile in the pack's settings. Shaders need a lot of power.\n- You don't need Iris or Sodium for this. Crystall moves them away while Metal is on.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b68/Crystall.ipa",
-      "size": 333311983,
+      "version": "1.0b69",
+      "versionDate": "2026-12-22T11:18:25Z",
+      "versionDescription": "**Fixed: Crystall Metal did not start when a mod needed Sodium or Iris (for example Podium).**\n\n- Mods that need Sodium, Iris or VulkanMod now wait in `mods/crystall-metal-off` together with them. They all come back the next time you start with another renderer.\n- Crystall Metal and its shader packs are still only for **Fabric 1.21.11** and still untested on iPad and iPhone.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b69/Crystall.ipa",
+      "size": 333312362,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
