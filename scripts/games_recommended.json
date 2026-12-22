@@ -1,0 +1,20 @@
+{
+  "minecraft-legends": {
+    "version": 2,
+    "config": [
+      "# Crystall's recommended settings for Minecraft Legends.",
+      "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
+      "env.MADEIRA_EC_HOOK_TRACE = 0",
+      "metalfx-upscale = fit",
+      "async-submit = 1",
+      "fence-chain = 6",
+      "pso-warm = 2",
+      "quiet-log = 1",
+      "env.MADEIRA_LEAN_DIAG = 1"
+    ],
+    "notes": [
+      "Crystall (2026-12-22): the game starts and loads on an iPad Air (M1). Speed settings of the Red Dead Redemption 2 recipe:",
+      "drawing is prepared on a thread of its own, shaders compile in the background, the GPU overlaps work, less logging. Not measured yet."
+    ]
+  }
+}

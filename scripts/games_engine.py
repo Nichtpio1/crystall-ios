@@ -66,6 +66,22 @@ if conflicts and SKIP_CONFLICTS:
 elif conflicts:
     raise SystemExit('names both apps use: ' + ', '.join(conflicts))
 
+# ---- Crystall's own settings for its games ---------------------------------------------------------
+# The engine takes a rule with a higher version over by itself, unless the player changed the game's settings
+recipes = os.path.join(app, 'recommendations.json')
+if 'recommendations.json' in added and not SKIP_CONFLICTS:
+    with open(recipes, encoding='utf-8') as f:
+        listed = json.load(f)
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'games_recommended.json'), encoding='utf-8') as f:
+        ours = json.load(f)
+    for rule in listed['rules']:
+        if rule['id'] in ours and ours[rule['id']]['version'] > rule['version']:
+            rule.update(ours[rule['id']])
+            print('settings of', rule['id'], 'version', rule['version'])
+    listed['version'] += 1
+    with open(recipes, 'w', encoding='utf-8') as f:
+        json.dump(listed, f, ensure_ascii=False, indent=2)
+
 frameworks = os.path.join(engine, 'Frameworks')
 if os.path.isdir(frameworks) and os.listdir(frameworks):
     shutil.copytree(frameworks, os.path.join(app, FRAMEWORKS), symlinks=True)
