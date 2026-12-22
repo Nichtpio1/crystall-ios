@@ -50,8 +50,17 @@ else
 fi
 mkdir -p "$R/pictures"
 set +e
+# The job's own time limit throws everything away: after 24 minutes the game says where it is, and the pictures so far are kept
+( sleep 1440
+  J=$(pgrep -x java | tail -1)
+  [ -n "$J" ] || exit
+  "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 &
+  [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" >/dev/null 2>&1
+  sleep 5
+  kill -9 "$J" ) & LIMIT=$!
 $RUN python3 test/play.py "$V" "$R/pictures" $AGENT build/libcrystallmetal.dylib > "$R/game.txt" 2>&1
 E=$?
+kill $LIMIT 2>/dev/null
 awk '{k = $0; gsub(/0x[0-9a-f]+|[0-9]+/, "#", k)} ++seen[k] <= 3' "$R/game.txt" > "$R/short.txt"; mv "$R/short.txt" "$R/game.txt"
 for f in "$R"/pictures/*.png; do
   [ -f "$f" ] || continue
@@ -61,7 +70,7 @@ done
 cp build/play/run-*/crash-reports/* "$R/" 2>/dev/null
 cp build/play/run-*/hs_err* "$R/" 2>/dev/null
 if [ $E != 0 ] && [ -d ~/Library/Logs/DiagnosticReports ]; then sleep 15; cp ~/Library/Logs/DiagnosticReports/java* "$R/" 2>/dev/null; fi
-cat "$R/pictures/times.txt"
+cat "$R/pictures/times.txt" 2>/dev/null
 grep -h '\[Dry\]' "$R/game.txt" | cut -c1-400 | head -60
 [ "$3" = dry ] && rm -f "$R"/pictures/*.jpg
 tail -30 "$R/game.txt"
