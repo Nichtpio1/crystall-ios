@@ -153,6 +153,16 @@ public final class ShaderRenderer {
 
     // ---------------------------------------------------------------- which pack
 
+    private static long crispSampler;
+
+    /** Sharp pixels up close, smooth between the mipmap levels far away. */
+    static long crisp() {
+        if (crispSampler == 0) {
+            crispSampler = CM.newSampler(true, true, false, false, 1, -1, false);
+        }
+        return crispSampler;
+    }
+
     public static boolean isActive() {
         return active != null;
     }
@@ -1245,7 +1255,7 @@ public final class ShaderRenderer {
             MetalPass pass = encoder.shadowPass();
             this.bindShadow();
             RenderSystem.bindDefaultUniforms(pass);
-            texture("gtexture", ((MetalTextureView) atlas.getGlTextureView()).pointer, ((MetalSampler) atlas.getSampler()).pointer);
+            texture("gtexture", ((MetalTextureView) atlas.getGlTextureView()).pointer, crisp());
             for (BlockRenderLayer layer : layers) {
                 if ((layer == BlockRenderLayer.TRANSLUCENT) != (half == 1)) {
                     continue;

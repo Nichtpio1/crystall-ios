@@ -98,7 +98,7 @@ public final class PackScreen extends GameOptionsScreen {
         this.page = page;
     }
 
-    static Screen open(Screen parent, String file) {
+    public static Screen open(Screen parent, String file) {
         try {
             return new PackScreen(parent, new State(file), "");
         } catch (Exception e) {

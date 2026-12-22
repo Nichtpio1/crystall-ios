@@ -4,6 +4,7 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderPass;
+import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.Collection;
@@ -56,7 +57,14 @@ final class MetalPass implements RenderPass {
     public void bindTexture(String name, @Nullable GpuTextureView view, @Nullable GpuSampler sampler) {
         String alias = this.pack ? ShaderRenderer.alias(name) : null;
         if (alias != null) {
-            this.texture(alias, view, sampler);
+            if (alias.equals("gtexture") && view != null && sampler instanceof MetalSampler s && s.getMagFilterMode() == FilterMode.LINEAR) {
+                // Minecraft's own shader makes the blocks crisp again, packs expect them to be
+                op(Recorder.TEXTURE, Recorder.name(alias), 16);
+                l(((MetalTextureView) view).pointer);
+                l(ShaderRenderer.crisp());
+            } else {
+                this.texture(alias, view, sampler);
+            }
         }
         this.texture(name, view, sampler);
     }

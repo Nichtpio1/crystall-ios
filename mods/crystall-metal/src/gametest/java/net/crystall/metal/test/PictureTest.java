@@ -99,10 +99,10 @@ public class PictureTest implements FabricClientGameTest {
 
     private static void packs(ClientGameTestContext context, TestSingleplayerContext world) {
         run(world, "execute at @p rotated ~ 0 run summon cow ^ ^-1 ^5 {NoAI:1b,NoGravity:1b}", "execute at @p rotated ~ 0 run setblock ^2 ^1 ^5 red_stained_glass",
-            "execute at @p rotated ~ 0 run fill ^-5 ^-4 ^6 ^3 ^-4 ^12 water", "execute at @p rotated ~ 0 run setblock ^3 ^ ^5 glowstone",
+            "execute at @p rotated ~ 0 run fill ^-5 ^-4 ^6 ^3 ^-4 ^12 water", "execute at @p rotated ~ 0 run setblock ^1 ^2 ^6 glowstone",
             "item replace entity @p weapon.mainhand with diamond_sword");
         for (String pack : IRIS ? irisPacks() : Shaders.packs()) {
-            String name = pack.replaceAll("[^A-Za-z].*", "").toLowerCase();
+            String name = pack.replaceAll("-shaders?|\\.zip", "").toLowerCase();
             run(world, "time set 3500");
             context.runOnClient(client -> select(pack));
             context.waitTicks(10);
@@ -116,6 +116,15 @@ public class PictureTest implements FabricClientGameTest {
             run(world, "time set 18000");
             context.waitTicks(40);
             picture(context, name + "-night");
+        }
+        if (!IRIS) {
+            context.setScreen(() -> new net.crystall.metal.gui.ShadersScreen(null));
+            context.waitTicks(5);
+            context.takeScreenshot("menu");
+            context.setScreen(() -> net.crystall.metal.gui.PackScreen.open(null, "bsl-shaders.zip"));
+            context.waitTicks(5);
+            context.takeScreenshot("menu-pack");
+            context.setScreen(() -> null);
         }
         context.runOnClient(client -> select(null));
         context.waitTicks(10);

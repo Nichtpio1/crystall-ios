@@ -39,7 +39,7 @@ if [ "$PART" = opengl ] || [ "$PART" = iris ]; then
   DISPLAY_RUN="xvfb-run -a"
   # Drawn by the CPU: only the pictures count
   export CRYSTALL_NO_TIMES=1
-  LIMIT=800
+  LIMIT=900
 fi
 picture() {
   if [ -x /usr/bin/sips ]; then sips -s format jpeg -s formatOptions 80 "$1" --out "$2" >/dev/null; else convert "$1" -quality 80 "$2"; fi
@@ -92,7 +92,7 @@ opengl) play opengl off || E=1 ;;
 shaders|iris)
 # Shader packs come straight from where their authors publish them and are not kept
 mkdir -p run-shaders/shaderpacks
-for slug in makeup-ultra-fast-shaders bsl-shaders complementary-reimagined; do
+for slug in makeup-ultra-fast-shaders bsl-shaders complementary-reimagined complementary-unbound photon-shader solas-shader; do
   url=$(curl -s -A crystall-test "https://api.modrinth.com/v2/project/$slug/version" | python3 -c 'import json,sys; v=json.load(sys.stdin); print(next(f["url"] for x in v if x["version_type"]=="release" for f in x["files"] if f["primary"]))')
   echo "$slug: $url"
   curl -sL -A crystall-test "$url" -o "run-shaders/shaderpacks/$slug.zip" || true
