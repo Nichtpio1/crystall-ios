@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b71",
-          "buildVersion": "71",
-          "date": "2026-12-22T13:22:10Z",
-          "localizedDescription": "**Beta.** Not tested on an iPad yet.\n\n### Fixed\n- `.jar` files (mod installers) and Minecraft versions without mods failed with \"code signature invalid\" when they needed a downloaded Java (8, 17 or 25). Crystall now stays attached to StikDebug for them (issue 3).\n- Crystall Metal with shader packs (Fabric 1.21.11):\n  - Grass, leaves and other plants move, and packs know the kind of every block, also with Fabric API installed.\n  - Walking with View Bobbing no longer disturbs reflections and distances.\n  - The sky has no hard edge at the horizon anymore.\n\n### New\n- Crystall Metal for Minecraft 26.3, 26.4 and 26.4.1, without Fabric or any mods: choose \"Crystall Metal\" as the renderer of the profile. Shader packs still need Fabric 1.21.11.\n\nThe Metal changes were tested on a Mac (1.21.11, 26.3 and 26.4.1).",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b71/Crystall.ipa",
-          "size": 333434357,
+          "version": "1.0b72",
+          "buildVersion": "72",
+          "date": "2026-12-22T13:59:27Z",
+          "localizedDescription": "**Beta.** Not tested on an iPad yet.\n\n### Minecraft Legends (Steam)\n\n- Aims to fix the crash \"The game quit with Windows error 0xC0000005\" while a world loads: the game's script engine stopped because memory it had given back was not cleared.\n- Faster loading and play: the game waits for the processor, not for graphics, so the processor work got lighter. New shaders also compile in the background, and far less is measured and logged while you play.\n- Legends gets these settings by itself at the next start, unless you changed its config: then use **Reset to Recommended** at the bottom of the game's settings.\n- If Legends becomes unstable, set **x86 memory order (FEX_TSOENABLED)** back to on in the game's config.\n- New touch buttons: symbols with a small label, Attack largest under the right thumb, the four hotbars in one row at the top left, and the hotbar arrows beside the game's hotbar. If you moved the buttons yourself, yours stay.\n\n### Steam games\n\n- **Steam's files now download by themselves** when you press Play (about 73 MB, with a progress display), and are replaced by themselves when they no longer fit. You no longer have to find the download in BCD's settings.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b72/Crystall.ipa",
+          "size": 333458258,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b71",
-      "versionDate": "2026-12-22T13:22:10Z",
-      "versionDescription": "**Beta.** Not tested on an iPad yet.\n\n### Fixed\n- `.jar` files (mod installers) and Minecraft versions without mods failed with \"code signature invalid\" when they needed a downloaded Java (8, 17 or 25). Crystall now stays attached to StikDebug for them (issue 3).\n- Crystall Metal with shader packs (Fabric 1.21.11):\n  - Grass, leaves and other plants move, and packs know the kind of every block, also with Fabric API installed.\n  - Walking with View Bobbing no longer disturbs reflections and distances.\n  - The sky has no hard edge at the horizon anymore.\n\n### New\n- Crystall Metal for Minecraft 26.3, 26.4 and 26.4.1, without Fabric or any mods: choose \"Crystall Metal\" as the renderer of the profile. Shader packs still need Fabric 1.21.11.\n\nThe Metal changes were tested on a Mac (1.21.11, 26.3 and 26.4.1).",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b71/Crystall.ipa",
-      "size": 333434357,
+      "version": "1.0b72",
+      "versionDate": "2026-12-22T13:59:27Z",
+      "versionDescription": "**Beta.** Not tested on an iPad yet.\n\n### Minecraft Legends (Steam)\n\n- Aims to fix the crash \"The game quit with Windows error 0xC0000005\" while a world loads: the game's script engine stopped because memory it had given back was not cleared.\n- Faster loading and play: the game waits for the processor, not for graphics, so the processor work got lighter. New shaders also compile in the background, and far less is measured and logged while you play.\n- Legends gets these settings by itself at the next start, unless you changed its config: then use **Reset to Recommended** at the bottom of the game's settings.\n- If Legends becomes unstable, set **x86 memory order (FEX_TSOENABLED)** back to on in the game's config.\n- New touch buttons: symbols with a small label, Attack largest under the right thumb, the four hotbars in one row at the top left, and the hotbar arrows beside the game's hotbar. If you moved the buttons yourself, yours stay.\n\n### Steam games\n\n- **Steam's files now download by themselves** when you press Play (about 73 MB, with a progress display), and are replaced by themselves when they no longer fit. You no longer have to find the download in BCD's settings.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b72/Crystall.ipa",
+      "size": 333458258,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
