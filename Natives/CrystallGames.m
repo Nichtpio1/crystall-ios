@@ -4,6 +4,7 @@
 #import "LauncherPreferences.h"
 #import "utils.h"
 #import <AVFoundation/AVFoundation.h>
+#import <QuartzCore/QuartzCore.h>
 #import <dlfcn.h>
 #import <fcntl.h>
 #import <unistd.h>
@@ -964,6 +965,46 @@ static UIImage *CGSidebarPicture(UIImage *image, CGFloat side) {
 }
 
 static BOOL engineScriptAttached;
+
+// A picture drawn with Metal, or a video, that fills much of the screen
+static BOOL CGShowsPicture(UIView *view, CGFloat area, int depth) {
+    if (view.hidden || view.alpha < 0.01 || depth > 40) return NO;
+    BOOL picture = [view.layer isKindOfClass:CAMetalLayer.class] || [view.layer isKindOfClass:AVSampleBufferDisplayLayer.class];
+    if (picture && view.bounds.size.width * view.bounds.size.height > area) return YES;
+    for (UIView *child in view.subviews) {
+        if (CGShowsPicture(child, area, depth + 1)) return YES;
+    }
+    return NO;
+}
+
++ (BOOL)gameRunningIn:(UIWindowScene *)scene {
+    static int (*running)(void);
+    static void *asked;
+    if (engineHandle && asked != engineHandle) {
+        asked = engineHandle;
+        running = dlsym(engineHandle, "wine_process_is_running");
+    }
+    if (running && running()) return YES;
+    // Looked at four times a second: the controller code asks at every frame
+    static CFTimeInterval next;
+    static BOOL shown;
+    CFTimeInterval now = CACurrentMediaTime();
+    if (now < next) return shown;
+    next = now + 0.25;
+    shown = NO;
+    for (UIWindow *window in scene.windows) {
+        UIViewController *top = window.rootViewController;
+        while (top.presentedViewController) {
+            top = top.presentedViewController;
+            NSString *name = NSStringFromClass(top.class);
+            BOOL game = [name isEqualToString:@"CrystallGamesContainer"] || [name isEqualToString:@"CrystallStreamController"];
+            CGFloat area = window.bounds.size.width * window.bounds.size.height * 0.3;
+            // The engine puts its picture into the window itself
+            if (game && CGShowsPicture(engineHandle && !running ? window : top.view, area, 0)) shown = YES;
+        }
+    }
+    return shown;
+}
 
 + (BOOL)engineLoaded {
     return engineHandle != NULL || nxHandle != NULL;
