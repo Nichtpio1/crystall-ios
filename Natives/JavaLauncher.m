@@ -387,7 +387,10 @@ static NSArray<NSString *> *modsThatNeedOpenGL(NSString *modsDir) {
 // Crystall Metal (mods/crystall-metal) is a mod that replaces Minecraft's OpenGL drawing. It is put into the
 // instance while it is chosen as the renderer. Sodium, Iris and mods for them change the OpenGL drawing
 // it replaces, so they and the mods that need them wait in mods/crystall-metal-off and come back when another renderer is chosen.
-static void useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
+//
+// Minecraft 26.2 and later need no mod and no mod loader: a Java agent (mods/crystall-metal-26) puts Metal into
+// Minecraft's own list of graphics backends. Returns the path of the agent when it is to be used.
+static NSString *useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
     static NSString *const modName = @"crystall-metal.jar";
     NSString *modsDir = [gameDir stringByAppendingPathComponent:@"mods"];
     NSString *waitingDir = [modsDir stringByAppendingPathComponent:@"crystall-metal-off"];
@@ -398,8 +401,12 @@ static void useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
     NSString *mainClass = launchTarget[@"mainClass"];
     BOOL fits = [version isKindOfClass:NSString.class] && [version isEqualToString:@"1.21.11"]
         && [mainClass isKindOfClass:NSString.class] && [mainClass containsString:@"fabricmc"];
-    if (chosen && (!fits || ![fm fileExistsAtPath:bundled])) {
-        NSLog(@"[JavaLauncher] Crystall Metal needs Fabric 1.21.11, using MobileGlues");
+    NSString *agent = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"metal/crystall-metal-agent.jar"];
+    NSArray<NSString *> *numbers = [version isKindOfClass:NSString.class] ? [version componentsSeparatedByString:@"."] : @[];
+    BOOL usesAgent = numbers.count >= 2 && numbers[0].intValue >= 26 && (numbers[0].intValue > 26 || numbers[1].intValue >= 2)
+        && [fm fileExistsAtPath:agent];
+    if (chosen && !usesAgent && (!fits || ![fm fileExistsAtPath:bundled])) {
+        NSLog(@"[JavaLauncher] Crystall Metal needs Minecraft 26.2 or later, or Fabric 1.21.11. Using MobileGlues");
         chosen = NO;
     }
 
@@ -409,7 +416,7 @@ static void useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
             NSString *back = [modsDir stringByAppendingPathComponent:file];
             if (![fm fileExistsAtPath:back]) [fm moveItemAtPath:[waitingDir stringByAppendingPathComponent:file] toPath:back error:nil];
         }
-        return;
+        return nil;
     }
     for (NSString *file in modsThatNeedOpenGL(modsDir)) {
         [fm createDirectoryAtPath:waitingDir withIntermediateDirectories:YES attributes:nil error:nil];
@@ -419,13 +426,18 @@ static void useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
             NSLog(@"[JavaLauncher] %@ waits in mods/crystall-metal-off while Crystall Metal draws", file);
         }
     }
-    if ([fm contentsEqualAtPath:bundled andPath:installed]) return;
+    if (usesAgent) {
+        [fm removeItemAtPath:installed error:nil];
+        return agent;
+    }
+    if ([fm contentsEqualAtPath:bundled andPath:installed]) return nil;
     [fm createDirectoryAtPath:modsDir withIntermediateDirectories:YES attributes:nil error:nil];
     [fm removeItemAtPath:installed error:nil];
     NSError *error;
     if (![fm copyItemAtPath:bundled toPath:installed error:&error]) {
         NSLog(@"[JavaLauncher] Could not install Crystall Metal: %@", error.localizedDescription);
     }
+    return nil;
 }
 
 int launchJVM(NSString *username, id launchTarget, int width, int height, int minVersion) {
@@ -491,6 +503,7 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     }
 
     BOOL launchJar = NO;
+    NSString *metalAgent;
     NSString *gameDir;
     NSString *defaultJRETag;
     NSCAssert(launchTarget, @"Unexpected nil launchTarget");
@@ -535,7 +548,7 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
             return 1;
         }
         replaceMCEFForIOS(gameDir, launchTarget);
-        useMetalMod(gameDir, launchTarget);
+        metalAgent = useMetalMod(gameDir, launchTarget);
         disableForgeEarlyWindow(gameDir, launchTarget);
     } else {
         defaultJRETag = @"execute_jar";
@@ -700,6 +713,9 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
 
     NSString *librariesPath = [NSString stringWithFormat:@"%@/libs", NSBundle.mainBundle.bundlePath];
     margv[++margc] = [NSString stringWithFormat:@"-javaagent:%@/patchjna_agent.jar=", librariesPath].UTF8String;
+    if (metalAgent) {
+        margv[++margc] = [NSString stringWithFormat:@"-javaagent:%@", metalAgent].UTF8String;
+    }
     if(getPrefBool(@"general.cosmetica")) {
         margv[++margc] = [NSString stringWithFormat:@"-javaagent:%@/arc_dns_injector.jar=23.95.137.176", librariesPath].UTF8String;
     }

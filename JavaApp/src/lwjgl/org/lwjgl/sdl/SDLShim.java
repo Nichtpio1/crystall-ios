@@ -55,6 +55,7 @@ final class SDLShim {
     static final long WINDOW_MOUSE_FOCUS = 0x400L;
     static final long WINDOW_MOUSE_RELATIVE_MODE = 0x8000L;
     static final long WINDOW_VULKAN = 0x10000000L;
+    static final long WINDOW_METAL = 0x20000000L;
 
     static final int DISPLAY_ID = 1;
     static final int PIXELFORMAT_XRGB8888 = 0x16161804;
@@ -79,6 +80,8 @@ final class SDLShim {
      * surface can exist per view, so it is created once and never destroyed.
      */
     static long glfwWindow;
+    /** glfwWindow is the CAMetalLayer itself, without an OpenGL context. */
+    private static boolean metalWindow;
     /** The SDL window the game treats as its main window (events are reported for it). */
     static long window;
     /** The SDL window that was last made current with SDL_GL_MakeCurrent. */
@@ -197,13 +200,24 @@ final class SDLShim {
 
     // ---- window ----
 
+    static long metalLayer() {
+        return metalWindow ? glfwWindow : 0L;
+    }
+
     static long createWindow(CharSequence title, int w, int h, long flags) {
         if ((flags & WINDOW_VULKAN) != 0) {
             fail("Vulkan windows are not supported on Crystall, use OpenGL");
             return 0L;
         }
+        // Crystall Metal draws on the layer itself; OpenGL needs a context for it
+        boolean metal = (flags & WINDOW_METAL) != 0;
+        if (glfwWindow != 0 && metal != metalWindow) {
+            glfwWindow = 0;
+        }
         if (glfwWindow == 0) {
             GLFW.glfwInit();
+            GLFW.glfwWindowHint(GLFW.GLFW_CLIENT_API, metal ? GLFW.GLFW_NO_API : GLFW.GLFW_OPENGL_API);
+            metalWindow = metal;
             long real = GLFW.glfwCreateWindow(w, h, title == null ? "Minecraft" : title, 0L, 0L);
             if (real == 0L) {
                 fail("Could not create the OpenGL surface");

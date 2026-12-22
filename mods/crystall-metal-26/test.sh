@@ -32,7 +32,12 @@ else
   sudo apt-get update -q >/dev/null
   sudo apt-get install -y -q --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 imagemagick >/dev/null
   AGENT=off
-  RUN="xvfb-run -a"
+  # Which methods a backend has to have in this version
+  python3 test/play.py get "$V"
+  J=build/play/versions/$V.jar
+  "$JAVA_HOME/bin/javap" -protected -cp "$J" $(unzip -Z1 "$J" | grep -E '^com/mojang/renderpearl/(api|backend/api|backend/common|util|frontend/FrontendGpuDevice)' | grep -E '\.class$' | grep -vE '\$[0-9]|package-info' | sed 's/\.class//;s#/#.#g') > "$R/methods.txt" 2>&1 || true
+  RUN=screen
+  screen() { xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" "$@"; }
 fi
 mkdir -p "$R/pictures"
 set +e
