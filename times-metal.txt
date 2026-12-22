@@ -1,3 +1,3 @@
-title: 276 fps, median 1.73 ms, slowest 1% 22.77 ms, graphics chip 1.28 ms
-day: 478 fps, median 0.95 ms, slowest 1% 10.54 ms, graphics chip 0.89 ms
-rain: 398 fps, median 0.85 ms, slowest 1% 14.98 ms, graphics chip 0.17 ms
+title: 462 fps, median 1.38 ms, slowest 1% 10.65 ms, graphics chip 0.67 ms
+day: 391 fps, median 1.00 ms, slowest 1% 12.80 ms, graphics chip 0.97 ms
+rain: 553 fps, median 0.88 ms, slowest 1% 7.41 ms, graphics chip 0.58 ms
