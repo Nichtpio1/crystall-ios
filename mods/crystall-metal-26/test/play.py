@@ -102,8 +102,7 @@ def main():
         args += ["-javaagent:" + os.path.abspath(agent), "-Dcrystall.metal.lib=" + os.path.abspath(engine), "-Dcrystall.metal.check=true"]
         # Minecraft and the engine use one shaderc in Crystall. Two different ones in a process mix up their C++ and crash
         if MAC:
-            prefix = subprocess.run(["brew", "--prefix"], capture_output=True, text=True).stdout.strip()
-            args.append("-Dorg.lwjgl.shaderc.libname=" + prefix + "/lib/libshaderc_shared.dylib")
+            args.append("-Dorg.lwjgl.shaderc.libname=" + os.path.expanduser("~/metal-tools/lib/libshaderc_shared.dylib"))
         else:
             args.append("-Dcrystall.metal.dry=true")
     args += ["-javaagent:" + driver, "-cp", os.pathsep.join(paths), info["mainClass"], "--username", "Test", "--version", version, "--gameDir", game,
