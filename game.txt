@@ -1,0 +1,237 @@
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.lwjgl.system.MemoryUtil (file:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/build/play/libraries/org/lwjgl/lwjgl/3.4.1/lwjgl-3.4.1-unsafe.jar)
+WARNING: Please consider reporting this to the maintainers of class org.lwjgl.system.MemoryUtil
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[11:13:01] [Datafixer Bootstrap #0/INFO]: 295 Datafixer optimizations took 366 milliseconds
+[11:13:05] [Render thread/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[11:13:05] [Render thread/INFO]: Setting user: Test
+[11:13:05] [Render thread/INFO]: Backend library: LWJGL version 3.4.1+2
+[11:13:05] [Render thread/INFO]: Using graphics backend OpenGL, using drivers: 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
+[11:13:05] [Render thread/INFO]: Using graphics device: llvmpipe (LLVM 20.1.2, 256 bits) (Mesa)
+[11:13:05] [Render thread/INFO]: Using graphics device extensions: GL_ARB_multi_draw_indirect, GL_ARB_buffer_storage, GL_ARB_shader_draw_parameters, GL_ARB_base_instance, GL_KHR_debug, GL_ARB_draw_indirect, GL_ARB_clip_control, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[11:13:06] [Download-2/ERROR]: Failed to fetch user properties
+com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
+	at com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:70)
+	at com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:173)
+	at net.minecraft.client.Minecraft.lambda$new$1(Minecraft.java:438)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+Caused by: MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/attributes, error=null, errorMessage=null, details=null]]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:147)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.getWithEtag(MinecraftClient.java:81)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:65)
+	at com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:123)
+	... 5 more
+[11:13:06] [Render thread/ERROR]: Error while loading the narrator
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:82)
+	at com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:19)
+	at com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41)
+	at net.minecraft.client.GameNarrator.<init>(GameNarrator.java:20)
+	at net.minecraft.client.Minecraft.<init>(Minecraft.java:733)
+	at net.minecraft.client.main.Main.main(Main.java:278)
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.2.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/at/yawk/lz4/lz4-java/1.10.1/lz4-java-1.10.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/azure/azure-json/1.4.0/azure-json-1.4.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/github/oshi/oshi-core/6.9.0/oshi-core-6.9.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/google/guava/guava/33.6.0-jre/guava-33.6.0-jre.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/ibm/icu/icu4j/78.3/icu4j-78.3.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/microsoft/azure/msal4j/1.24.1/msal4j-1.24.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/authlib/9.0.75/authlib-9.0.75.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/datafixerupper/10.0.21/datafixerupper-10.0.21.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/jtracy/1.0.37/jtracy-1.0.37.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/jtracy/1.0.37/jtracy-1.0.37-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/logging/1.7.12/logging-1.7.12.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/text2speech/1.19.12/text2speech-1.19.12.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/commons-io/commons-io/2.20.0/commons-io-2.20.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-buffer/4.2.15.Final/netty-buffer-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-codec-base/4.2.15.Final/netty-codec-base-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-codec-compression/4.2.15.Final/netty-codec-compression-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-codec-http/4.2.15.Final/netty-codec-http-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-common/4.2.15.Final/netty-common-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-handler/4.2.15.Final/netty-handler-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-resolver/4.2.15.Final/netty-resolver-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport-classes-epoll/4.2.15.Final/netty-transport-classes-epoll-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport-classes-kqueue/4.2.15.Final/netty-transport-classes-kqueue-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport-native-epoll/4.2.15.Final/netty-transport-native-epoll-4.2.15.Final-linux-aarch_64.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport-native-epoll/4.2.15.Final/netty-transport-native-epoll-4.2.15.Final-linux-x86_64.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport-native-unix-common/4.2.15.Final/netty-transport-native-unix-common-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport/4.2.15.Final/netty-transport-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/it/unimi/dsi/fastutil/8.5.18/fastutil-8.5.18.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/net/java/dev/jna/jna-platform/5.17.0/jna-platform-5.17.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/apache/commons/commons-lang3/3.20.0/commons-lang3-3.20.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/apache/logging/log4j/log4j-api/2.26.0/log4j-api-2.26.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/apache/logging/log4j/log4j-core/2.26.0/log4j-core-2.26.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.26.0/log4j-slf4j2-impl-2.26.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/joml/joml/1.10.8/joml-1.10.8.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-freetype/3.4.1-mojang-2.15.0.3/lwjgl-freetype-3.4.1-mojang-2.15.0.3.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-freetype/3.4.1-mojang-2.15.0.3/lwjgl-freetype-3.4.1-mojang-2.15.0.3-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-glfw/3.4.1/lwjgl-glfw-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-glfw/3.4.1/lwjgl-glfw-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-jemalloc/3.4.1/lwjgl-jemalloc-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-jemalloc/3.4.1/lwjgl-jemalloc-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-openal/3.4.1/lwjgl-openal-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-openal/3.4.1/lwjgl-openal-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-opengl/3.4.1/lwjgl-opengl-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-opengl/3.4.1/lwjgl-opengl-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-shaderc/3.4.1/lwjgl-shaderc-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-shaderc/3.4.1/lwjgl-shaderc-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-spvc/3.4.1/lwjgl-spvc-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-spvc/3.4.1/lwjgl-spvc-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-stb/3.4.1/lwjgl-stb-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-stb/3.4.1/lwjgl-stb-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-tinyfd/3.4.1/lwjgl-tinyfd-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-tinyfd/3.4.1/lwjgl-tinyfd-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-vma/3.4.1/lwjgl-vma-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-vma/3.4.1/lwjgl-vma-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-vulkan/3.4.1/lwjgl-vulkan-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl/3.4.1/lwjgl-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl/3.4.1/lwjgl-3.4.1-unsafe.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar)
+	at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325)
+	at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481)
+	at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423)
+	at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:80)
+	... 5 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at com.sun.jna.Native.open(Native Method)
+		at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213)
+		... 8 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at com.sun.jna.Native.open(Native Method)
+		at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226)
+		... 8 more
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.2.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/at/yawk/lz4/lz4-java/1.10.1/lz4-java-1.10.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/azure/azure-json/1.4.0/azure-json-1.4.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/github/oshi/oshi-core/6.9.0/oshi-core-6.9.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/google/guava/guava/33.6.0-jre/guava-33.6.0-jre.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/ibm/icu/icu4j/78.3/icu4j-78.3.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/microsoft/azure/msal4j/1.24.1/msal4j-1.24.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/authlib/9.0.75/authlib-9.0.75.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/datafixerupper/10.0.21/datafixerupper-10.0.21.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/jtracy/1.0.37/jtracy-1.0.37.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/jtracy/1.0.37/jtracy-1.0.37-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/logging/1.7.12/logging-1.7.12.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/text2speech/1.19.12/text2speech-1.19.12.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/commons-io/commons-io/2.20.0/commons-io-2.20.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-buffer/4.2.15.Final/netty-buffer-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-codec-base/4.2.15.Final/netty-codec-base-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-codec-compression/4.2.15.Final/netty-codec-compression-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-codec-http/4.2.15.Final/netty-codec-http-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-common/4.2.15.Final/netty-common-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-handler/4.2.15.Final/netty-handler-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-resolver/4.2.15.Final/netty-resolver-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport-classes-epoll/4.2.15.Final/netty-transport-classes-epoll-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport-classes-kqueue/4.2.15.Final/netty-transport-classes-kqueue-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport-native-epoll/4.2.15.Final/netty-transport-native-epoll-4.2.15.Final-linux-aarch_64.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport-native-epoll/4.2.15.Final/netty-transport-native-epoll-4.2.15.Final-linux-x86_64.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport-native-unix-common/4.2.15.Final/netty-transport-native-unix-common-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport/4.2.15.Final/netty-transport-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/it/unimi/dsi/fastutil/8.5.18/fastutil-8.5.18.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/net/java/dev/jna/jna-platform/5.17.0/jna-platform-5.17.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/apache/commons/commons-lang3/3.20.0/commons-lang3-3.20.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/apache/logging/log4j/log4j-api/2.26.0/log4j-api-2.26.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/apache/logging/log4j/log4j-core/2.26.0/log4j-core-2.26.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.26.0/log4j-slf4j2-impl-2.26.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/joml/joml/1.10.8/joml-1.10.8.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-freetype/3.4.1-mojang-2.15.0.3/lwjgl-freetype-3.4.1-mojang-2.15.0.3.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-freetype/3.4.1-mojang-2.15.0.3/lwjgl-freetype-3.4.1-mojang-2.15.0.3-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-glfw/3.4.1/lwjgl-glfw-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-glfw/3.4.1/lwjgl-glfw-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-jemalloc/3.4.1/lwjgl-jemalloc-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-jemalloc/3.4.1/lwjgl-jemalloc-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-openal/3.4.1/lwjgl-openal-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-openal/3.4.1/lwjgl-openal-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-opengl/3.4.1/lwjgl-opengl-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-opengl/3.4.1/lwjgl-opengl-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-shaderc/3.4.1/lwjgl-shaderc-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-shaderc/3.4.1/lwjgl-shaderc-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-spvc/3.4.1/lwjgl-spvc-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-spvc/3.4.1/lwjgl-spvc-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-stb/3.4.1/lwjgl-stb-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-stb/3.4.1/lwjgl-stb-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-tinyfd/3.4.1/lwjgl-tinyfd-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-tinyfd/3.4.1/lwjgl-tinyfd-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-vma/3.4.1/lwjgl-vma-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-vma/3.4.1/lwjgl-vma-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-vulkan/3.4.1/lwjgl-vulkan-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl/3.4.1/lwjgl-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl/3.4.1/lwjgl-3.4.1-unsafe.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar)
+		at com.sun.jna.Native.extractFromResourcePath(Native.java:1141)
+		at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297)
+		... 8 more
+[11:13:06] [Render thread/INFO]: Reloading ResourceManager: vanilla
+[11:13:06] [Download-2/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[11:13:06] [Download-2/ERROR]: Failed to fetch Realms feature flags
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: 0'
+	at com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:528)
+	at com.mojang.realmsclient.client.RealmsClient.fetchFeatureFlags(RealmsClient.java:187)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[11:13:07] [Worker-Main-1/INFO]: Found unifont_all_no_pua-17.0.01.hex, loading
+[11:13:07] [Worker-Main-2/INFO]: Found unifont_pua-17.0.01.hex, loading
+[11:13:07] [Worker-Main-1/INFO]: Found unifont_jp_patch-17.0.01.hex, loading
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+[11:13:08] [Render thread/ERROR]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:275)
+	at com.mojang.blaze3d.audio.Library.init(Library.java:150)
+	at net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:120)
+	at net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:109)
+	at net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:122)
+	at net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:41)
+	at net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:15)
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:739)
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:503)
+	at net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$prepareTasks$3(SimpleReloadInstance.java:59)
+	at net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:173)
+	at net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23)
+	at net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:147)
+	at net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:127)
+	at net.minecraft.client.Minecraft.runTick(Minecraft.java:1235)
+	at net.minecraft.client.Minecraft.run(Minecraft.java:959)
+	at net.minecraft.client.main.Main.main(Main.java:292)
+[11:13:08] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[11:13:08] [Render thread/INFO]: Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[11:13:08] [Render thread/INFO]: Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[11:13:08] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[11:13:08] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[11:13:08] [Render thread/INFO]: Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[11:13:09] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[11:13:09] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[11:13:09] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[11:13:09] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[11:13:09] [Render thread/INFO]: Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[11:13:09] [Render thread/INFO]: Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[11:13:09] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[11:13:09] [Download-2/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[11:13:09] [Download-2/ERROR]: Couldn't connect to realms
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: 0'
+	at com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:528)
+	at com.mojang.realmsclient.client.RealmsClient.clientCompatible(RealmsClient.java:308)
+	at com.mojang.realmsclient.RealmsAvailability.lambda$check$0(RealmsAvailability.java:48)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[11:13:11] [Render thread/ERROR]: ########## GL ERROR ##########
+[11:13:11] [Render thread/ERROR]: @ Render
+[11:13:11] [Render thread/ERROR]: 65547: X11: Standard cursor shape unavailable
+[11:13:11] [Driver/INFO]: [STDOUT]: [Driver] title screen
+[11:13:14] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-22_11.13.14.png
+[11:13:15] [Driver/INFO]: [STDOUT]: [Driver] picture title
+[11:13:20] [Driver/INFO]: [STDOUT]: [Driver] title: 60 fps
+[11:13:21] [Render thread/INFO]: Loaded 1585 recipes
+[11:13:21] [Render thread/INFO]: Loaded 1688 advancements
+[11:13:21] [Server thread/INFO]: Starting integrated minecraft server version 26.2
+[11:13:21] [Server thread/INFO]: Generating keypair
+[11:13:22] [Server thread/INFO]: Selecting global world spawn...
+[11:13:27] [Server thread/INFO]: Loading 0 persistent chunks...
+[11:13:27] [Server thread/INFO]: Preparing spawn area: 16%
+[11:13:27] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:overworld
+[11:13:27] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_end
+[11:13:27] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_nether
+[11:13:27] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[11:13:27] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[11:13:27] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[11:13:27] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[11:13:28] [Server thread/INFO]: Loading 47 chunks for player spawn...
+[11:13:28] [Server thread/INFO]: Preparing spawn area: 16%
+[11:13:28] [Server thread/INFO]: Preparing spawn area: 16%
+[11:13:33] [Server thread/INFO]: Time elapsed: 10957 ms
+[11:13:33] [Server thread/INFO]: Test[local:E:9e153ae6] logged in with entity id 38 at (-103.5, 66.0, -7.5)
+[11:13:33] [Server thread/INFO]: Test joined the game
+[11:13:33] [Server thread/INFO]: Changing view distance to 8, from 10
+[11:13:33] [Server thread/INFO]: Changing simulation distance to 12, from 0
+[11:13:33] [Render thread/INFO]: Loaded 2 advancements
+[11:13:34] [Download-2/ERROR]: Failed to retrieve profile key pair
+MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/certificates, error=null, errorMessage=null, details=null]]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:147)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.post(MinecraftClient.java:89)
+	at com.mojang.authlib.yggdrasil.YggdrasilUserApiService.getKeyPair(YggdrasilUserApiService.java:62)
+	at net.minecraft.client.multiplayer.AccountProfileKeyPairManager.fetchProfileKeyPair(AccountProfileKeyPairManager.java:128)
+	at net.minecraft.client.multiplayer.AccountProfileKeyPairManager.lambda$readOrFetchProfileKeyPair$0(AccountProfileKeyPairManager.java:77)
+[11:13:34] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[11:13:34] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[11:13:35] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[11:13:35] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[11:13:36] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[11:13:36] [Driver/INFO]: [STDOUT]: [Driver] in the world
+[11:13:36] [Server thread/INFO]: Set minecraft:overworld to 6000 tick(s)
+[11:13:36] [Server thread/INFO]: Set the weather to clear
+[11:13:36] [Server thread/INFO]: Set Test's game mode to Spectator Mode
+[11:13:36] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[11:13:36] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 6000 tick(s)]
+[11:13:36] [Render thread/INFO]: [System] [CHAT] [Server: Set the weather to clear]
+[11:13:36] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[11:13:36] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Spectator Mode]
+[11:13:37] [Server thread/INFO]: Marked 25 chunks in minecraft:overworld from [-2, -2] to [2, 2] to be force loaded
+[11:13:37] [Server thread/INFO]: Successfully filled 625 block(s)
+[11:13:37] [Server thread/INFO]: Successfully filled 21 block(s)
+[11:13:37] [Server thread/INFO]: Successfully filled 9 block(s)
+[11:13:37] [Render thread/INFO]: [System] [CHAT] [Server: Marked 25 chunks in minecraft:overworld from [-2, -2] to [2, 2] to be force loaded]
+[11:13:37] [Server thread/INFO]: Changed the block at 5, 151, 4
+[11:13:37] [Server thread/INFO]: Changed the block at -4, 151, 3
+[11:13:37] [Server thread/INFO]: Changed the block at 4, 151, 2
+[11:13:37] [Render thread/INFO]: [System] [CHAT] [Server: Successfully filled 625 block(s)]
+[11:13:37] [Render thread/INFO]: [System] [CHAT] [Server: Successfully filled 21 block(s)]
+[11:13:37] [Server thread/INFO]: Changed the block at 6, 151, 1
+[11:13:37] [Render thread/INFO]: [System] [CHAT] [Server: Successfully filled 9 block(s)]
+[11:13:37] [Render thread/INFO]: [System] [CHAT] [Server: Changed the block at 5, 151, 4]
+[11:13:37] [Render thread/INFO]: [System] [CHAT] [Server: Changed the block at -4, 151, 3]
+[11:13:37] [Render thread/INFO]: [System] [CHAT] [Server: Changed the block at 4, 151, 2]
+[11:13:37] [Render thread/INFO]: [System] [CHAT] [Server: Changed the block at 6, 151, 1]
+[11:13:37] [Server thread/INFO]: Changed the block at -2, 151, 3
+[11:13:37] [Server thread/INFO]: Summoned new Cow
+[11:13:37] [Render thread/INFO]: [System] [CHAT] [Server: Changed the block at -2, 151, 3]
+[11:13:37] [Render thread/INFO]: [System] [CHAT] [Server: Summoned new Cow]
+[11:13:37] [Server thread/INFO]: Summoned new Villager
+[11:13:37] [Server thread/INFO]: Summoned new Armor Stand
+[11:13:37] [Server thread/INFO]: Replaced a slot on Armor Stand with [Diamond Helmet]
+[11:13:37] [Server thread/ERROR]: Block-attached entity at invalid position: null
+[11:13:37] [Server thread/INFO]: Summoned new Item Frame
+[11:13:37] [Server thread/INFO]: Teleported Test to 0.500000, 152.500000, -3.500000
+[11:13:37] [Render thread/INFO]: [System] [CHAT] [Server: Summoned new Villager]
+[11:13:37] [Render thread/INFO]: [System] [CHAT] [Server: Summoned new Armor Stand]
+[11:13:37] [Render thread/INFO]: [System] [CHAT] [Server: Replaced a slot on Armor Stand with [Diamond Helmet]]
+[11:13:37] [Render thread/INFO]: [System] [CHAT] [Server: Summoned new Item Frame]
+[11:13:37] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
+[11:13:52] [Server thread/INFO]: Set minecraft:overworld to 6000 tick(s)
+[11:13:52] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 6000 tick(s)]
+[11:13:53] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-22_11.13.53.png
+[11:13:54] [Driver/INFO]: [STDOUT]: [Driver] picture day
+[11:13:59] [Driver/INFO]: [STDOUT]: [Driver] day: 23 fps
+[11:13:59] [Server thread/INFO]: Teleported Test to 0.500000, 152.500000, -3.500000
+[11:13:59] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
+[11:14:00] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-22_11.14.00.png
+[11:14:01] [Driver/INFO]: [STDOUT]: [Driver] picture sky
+[11:14:01] [Server thread/INFO]: Teleported Test to 0.500000, 175.000000, -29.500000
+[11:14:01] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 175.000000, -29.500000]
+[11:14:07] [Driver/INFO]: [STDOUT]: [Driver] picture far
+[11:14:13] [Driver/INFO]: [STDOUT]: [Driver] far: 16 fps
+[11:14:13] [Server thread/INFO]: Set minecraft:overworld to 18000 tick(s)
+[11:14:13] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 18000 tick(s)]
+[11:14:16] [Driver/INFO]: [STDOUT]: [Driver] picture night
+[11:14:16] [Server thread/INFO]: Set Test's game mode to Creative Mode
+[11:14:16] [Server thread/INFO]: Gave 1 [Diamond Sword] to Test
+[11:14:16] [Server thread/INFO]: Gave 12 [Grass Block] to Test
+[11:14:16] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[11:14:16] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
+[11:14:16] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
+[11:14:16] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
+[11:14:19] [Driver/INFO]: [STDOUT]: [Driver] picture hand
+[11:14:21] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
+[11:14:21] [Driver/INFO]: [STDOUT]: [Driver] finished
+the game ended with 0
