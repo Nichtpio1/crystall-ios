@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b70",
-          "buildVersion": "70",
-          "date": "2026-12-22T12:13:06Z",
-          "localizedDescription": "**Beta.** Not tested on an iPad yet.\n\n### Minecraft Legends and Dungeons (Steam)\n\n- Fixed: Play stopped with \"can't start games without Valve's client components\", and there was no way to download them in Crystall. When those files are missing, Play now offers **Get files** and opens the place to download them (Settings > BCD Dock > Download, about 73 MB, only once). Then tap **Crystall** at the bottom left and press Play again.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b70/Crystall.ipa",
-          "size": 333311755,
+          "version": "1.0b71",
+          "buildVersion": "71",
+          "date": "2026-12-22T13:22:10Z",
+          "localizedDescription": "**Beta.** Not tested on an iPad yet.\n\n### Fixed\n- `.jar` files (mod installers) and Minecraft versions without mods failed with \"code signature invalid\" when they needed a downloaded Java (8, 17 or 25). Crystall now stays attached to StikDebug for them (issue 3).\n- Crystall Metal with shader packs (Fabric 1.21.11):\n  - Grass, leaves and other plants move, and packs know the kind of every block, also with Fabric API installed.\n  - Walking with View Bobbing no longer disturbs reflections and distances.\n  - The sky has no hard edge at the horizon anymore.\n\n### New\n- Crystall Metal for Minecraft 26.3, 26.4 and 26.4.1, without Fabric or any mods: choose \"Crystall Metal\" as the renderer of the profile. Shader packs still need Fabric 1.21.11.\n\nThe Metal changes were tested on a Mac (1.21.11, 26.3 and 26.4.1).",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b71/Crystall.ipa",
+          "size": 333434357,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b70",
-      "versionDate": "2026-12-22T12:13:06Z",
-      "versionDescription": "**Beta.** Not tested on an iPad yet.\n\n### Minecraft Legends and Dungeons (Steam)\n\n- Fixed: Play stopped with \"can't start games without Valve's client components\", and there was no way to download them in Crystall. When those files are missing, Play now offers **Get files** and opens the place to download them (Settings > BCD Dock > Download, about 73 MB, only once). Then tap **Crystall** at the bottom left and press Play again.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b70/Crystall.ipa",
-      "size": 333311755,
+      "version": "1.0b71",
+      "versionDate": "2026-12-22T13:22:10Z",
+      "versionDescription": "**Beta.** Not tested on an iPad yet.\n\n### Fixed\n- `.jar` files (mod installers) and Minecraft versions without mods failed with \"code signature invalid\" when they needed a downloaded Java (8, 17 or 25). Crystall now stays attached to StikDebug for them (issue 3).\n- Crystall Metal with shader packs (Fabric 1.21.11):\n  - Grass, leaves and other plants move, and packs know the kind of every block, also with Fabric API installed.\n  - Walking with View Bobbing no longer disturbs reflections and distances.\n  - The sky has no hard edge at the horizon anymore.\n\n### New\n- Crystall Metal for Minecraft 26.3, 26.4 and 26.4.1, without Fabric or any mods: choose \"Crystall Metal\" as the renderer of the profile. Shader packs still need Fabric 1.21.11.\n\nThe Metal changes were tested on a Mac (1.21.11, 26.3 and 26.4.1).",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b71/Crystall.ipa",
+      "size": 333434357,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
