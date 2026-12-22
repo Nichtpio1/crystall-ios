@@ -1,0 +1,3 @@
+title: 24 fps
+day: 221 fps
+far: 13 fps

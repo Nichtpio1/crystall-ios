@@ -22,123 +22,42 @@ ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspir
 ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[5](spirv_cfg.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
 /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.2.jar
 /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.3.jar
-26.2 javac 0 
-26.3 javac 0 
-made build/agent.jar 76733
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.4.1.jar
 /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.4.1.jar
 26.2 javac 0 
-26.3 javac 1  method copyTextureToBuffer(GpuTexture,GpuBuffer,long,int,int,int,int,int) in CommandEncoderBackend
-final class MetalEncoder implements CommandEncoderBackend {
-      ^
-/MetalEncoder.java:68: error: type Attachment does not take parameters
-        List<RenderPassDescriptor.Attachment<Optional<Vector4fc>>> colors = descriptor.colorAttachments();
-                                            ^
-/MetalEncoder.java:68: error: cannot find symbol
-        List<RenderPassDescriptor.Attachment<Optional<Vector4fc>>> colors = descriptor.colorAttachments();
-                                                                                      ^
-  symbol:   method colorAttachments()
-  location: variable descriptor of type RenderPassDescriptor
-/MetalEncoder.java:69: error: type Attachment does not take parameters
-        RenderPassDescriptor.Attachment<OptionalDouble> depth = descriptor.depthAttachment();
-                                       ^
-/MetalEncoder.java:69: error: cannot find symbol
-        RenderPassDescriptor.Attachment<OptionalDouble> depth = descriptor.depthAttachment();
-                                                                          ^
-  symbol:   method depthAttachment()
-  location: variable descriptor of type RenderPassDescriptor
-/MetalEncoder.java:80: error: type Attachment does not take parameters
-        for (RenderPassDescriptor.Attachment<Optional<Vector4fc>> c : colors) {
-                                            ^
-/MetalEncoder.java:121: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-/MetalEncoder.java:200: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-/MetalEncoder.java:205: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-/MetalDevice.java:33: error: MetalDevice is not abstract and does not override abstract method createSurface(long,BooleanSupplier,boolean) in GpuDeviceBackend
-final class MetalDevice implements GpuDeviceBackend {
-      ^
-/MetalDevice.java:42: error: constructor DeviceFeatures in record DeviceFeatures cannot be applied to given types;
-            new DeviceFeatures(true, false, true, true, true, true, true, true),
-            ^
-  required: boolean,boolean,boolean,boolean,boolean,boolean,boolean,boolean,boolean
-  found:    boolean,boolean,boolean,boolean,boolean,boolean,boolean,boolean
-  reason: actual and formal argument lists differ in length
-/MetalDevice.java:47: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-/MetalSurface.java:11: error: MetalSurface is not abstract and does not override abstract method isDXGI() in GpuSurfaceBackend
-final class MetalSurface implements GpuSurfaceBackend {
-      ^
-/MetalPass.java:25: error: MetalPass is not abstract and does not override abstract method setViewport(int,int,int,int) in RenderPassBackend
-final class MetalPass implements RenderPassBackend {
-      ^
-/MetalPipeline.java:86: error: cannot find symbol
-        for (BackendRenderPipeline.CreateInfo.Shader s : info.shaders()) {
-                                  ^
-  symbol:   class CreateInfo
-  location: interface BackendRenderPipeline
-/MetalPipeline.java:96: error: cannot find symbol
-        List<BackendRenderPipeline.CreateInfo.AttribBinding> attributes = info.attribBindings();
-                                  ^
-  symbol:   class CreateInfo
-  location: interface BackendRenderPipeline
-/MetalPipeline.java:100: error: cannot find symbol
-            BackendRenderPipeline.CreateInfo.AttribBinding a = attributes.get(i);
-                                 ^
-  symbol:   class CreateInfo
-  location: interface BackendRenderPipeline
-/MetalPipeline.java:108: error: cannot find symbol
-        for (BackendRenderPipeline.CreateInfo.VertexBuffer b : info.vertexBuffers()) {
-                                  ^
-  symbol:   class CreateInfo
-  location: interface BackendRenderPipeline
-/MetalBackend.java:12: error: MetalBackend is not abstract and does not override abstract method createDevice(String,int,GpuDebugOptions) in GpuBackend
-public final class MetalBackend implements GpuBackend {
-             ^
-/MetalBackend.java:43: error: method does not override or implement a method from a supertype
-    @Override
-    ^
-/MetalBackend.java:45: error: constructor FrontendGpuDevice in class FrontendGpuDevice cannot be applied to given types;
-        return new FrontendGpuDevice(new MetalDevice(start(0), null));
-               ^
-  required: GpuDeviceBackend,GpuDebugOptions
-  found:    MetalDevice
-  reason: actual and formal argument lists differ in length
-23 errors
-
-THE BACKEND DOES NOT COMPILE FOR 26.4.1
-cat: /Users/runner/work/_temp/results/pictures/times.txt: No such file or directory
-	Swap memory used (MiB): 0.00
-	Space in storage for jna.tmpdir (MiB): <path not set>
-	Space in storage for org.lwjgl.system.SharedLibraryExtractPath (MiB): <path not set>
-	Space in storage for io.netty.native.workdir (MiB): <path not set>
-	Space in storage for java.io.tmpdir (MiB): available: 44887.87, total: 327180.00
-	Space in storage for workdir (MiB): available: 44887.87, total: 327180.00
-	Operating System Version: Apple macOS 15.8.3 (Sequoia) build 24H241
-	Process Elevated: false
-	Process Loads: Uptime: 9s, user: 15s (165.49%), kernel: 1s (9.77%), total: 16s (175.26%)
-	Process Virtual Size (MiB): 406429.75
-	Process Resident Size (MiB): 752.83
-	Process Resident Private Size (MiB): 657.85
-	JVM Flags: 1 total; -Xmx3G
-	Debug Flags: 0 total; 
-	Launched Version: 26.4.1
-	Backend library: LWJGL version 3.4.3+4
-	Window size: <not initialized>
-	Surface Info: <no surface>
-	SDL Platform: macOS
-	Graphics Device: <none>
-	GFX debug messages: <no renderer available>
-	Is Modded: Probably not. Client jar signature and brand is untouched
-	Universe: 404
-	Type: Client
-	Locale: en_US
-	System encoding: UTF-8
-	File encoding: UTF-8
-	CPU: 3x Apple M1 (Virtual)
-#@!@# Game crashed! Crash report saved to: #@!@# /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/run-26.4.1/crash-reports/crash-2026-12-22_11.23.31-client.txt
-the game ended with 255
+26.3 javac 0 
+26.4 javac 0 
+made build/agent.jar 119636
+title: 24 fps
+day: 221 fps
+far: 13 fps
+[12:02:12] [Render thread/INFO]: [System] [CHAT] [Server: Replaced 1 slot(s) on Armor Stand with [Diamond Helmet]]
+[12:02:12] [Render thread/INFO]: [System] [CHAT] [Server: Summoned new Item Frame]
+[12:02:12] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
+[12:02:27] [Server thread/INFO]: System chat: Set minecraft:overworld to 6000 tick(s)
+[12:02:27] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 6000 tick(s)]
+[12:02:28] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-22_12.02.28.png
+[12:02:29] [Driver/INFO]: [STDOUT]: [Driver] picture day
+[12:02:34] [Driver/INFO]: [STDOUT]: [Driver] day: 221 fps
+[12:02:34] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 152.500000, -3.500000
+[12:02:34] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
+[12:02:35] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-22_12.02.35.png
+[12:02:36] [Driver/INFO]: [STDOUT]: [Driver] picture sky
+[12:02:36] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 175.000000, -29.500000
+[12:02:36] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 175.000000, -29.500000]
+[12:02:43] [Driver/INFO]: [STDOUT]: [Driver] picture far
+[12:02:48] [Driver/INFO]: [STDOUT]: [Driver] far: 13 fps
+[12:02:48] [Server thread/INFO]: System chat: Set minecraft:overworld to 18000 tick(s)
+[12:02:48] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 18000 tick(s)]
+[12:02:52] [Driver/INFO]: [STDOUT]: [Driver] picture night
+[12:02:52] [Server thread/INFO]: System chat: Set Test's game mode to Creative Mode
+[12:02:52] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to Test
+[12:02:52] [Server thread/INFO]: System chat: Gave 12 [Grass Block] to Test
+[12:02:52] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[12:02:52] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
+[12:02:52] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
+[12:02:52] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
+[12:02:55] [Driver/INFO]: [STDOUT]: [Driver] picture hand
+[12:02:57] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
+[12:02:57] [Driver/INFO]: [STDOUT]: [Driver] finished
+the game ended with 0
