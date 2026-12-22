@@ -143,17 +143,21 @@ METHOD_CHANGE_PLAT = \
 	
 # Function to package the application. The slimmed IPA keeps Java 21: the No JIT setting needs signed Java
 # libraries (iOS loads downloaded ones only with JIT). The other Java versions are downloaded.
+# The big IPA is the small one with those added, so nothing is compressed twice.
 METHOD_PACKAGE = \
 	if [ '$(TROLLSTORE_JIT_ENT)' == '1' ]; then \
 		IPA_SUFFIX="-trollstore.tipa"; \
 	else \
 		IPA_SUFFIX=".ipa"; \
 	fi; \
-	if [ '$(SLIMMED_ONLY)' = '0' ]; then \
-		zip --symlinks -r $(OUTPUTDIR)/Crystall-$(VERSION)-$(PLATFORM_NAME)$$IPA_SUFFIX Payload; \
-	fi; \
 	if [ '$(SLIMMED)' = '1' ] || [ '$(SLIMMED_ONLY)' = '1' ]; then \
-		zip --symlinks -r $(OUTPUTDIR)/Crystall.slimmed-$(VERSION)-$(PLATFORM_NAME)$$IPA_SUFFIX Payload -x 'Payload/Crystall.app/java_runtimes/java-8-*' 'Payload/Crystall.app/java_runtimes/java-17-*' 'Payload/Crystall.app/java_runtimes/java-25-*'; \
+		zip -q --symlinks -r $(OUTPUTDIR)/Crystall.slimmed-$(VERSION)-$(PLATFORM_NAME)$$IPA_SUFFIX Payload -x 'Payload/Crystall.app/java_runtimes/java-8-*' 'Payload/Crystall.app/java_runtimes/java-17-*' 'Payload/Crystall.app/java_runtimes/java-25-*' || exit 1; \
+	fi; \
+	if [ '$(SLIMMED_ONLY)' = '0' ] && [ '$(SLIMMED)' = '1' ]; then \
+		cp $(OUTPUTDIR)/Crystall.slimmed-$(VERSION)-$(PLATFORM_NAME)$$IPA_SUFFIX $(OUTPUTDIR)/Crystall-$(VERSION)-$(PLATFORM_NAME)$$IPA_SUFFIX && \
+		zip -q -g --symlinks -r $(OUTPUTDIR)/Crystall-$(VERSION)-$(PLATFORM_NAME)$$IPA_SUFFIX Payload/Crystall.app/java_runtimes/java-8-* Payload/Crystall.app/java_runtimes/java-17-* Payload/Crystall.app/java_runtimes/java-25-* || exit 1; \
+	elif [ '$(SLIMMED_ONLY)' = '0' ]; then \
+		zip -q --symlinks -r $(OUTPUTDIR)/Crystall-$(VERSION)-$(PLATFORM_NAME)$$IPA_SUFFIX Payload || exit 1; \
 	fi
 
 # Function to download and unpack Java runtimes.
@@ -285,16 +289,21 @@ native: dep_mg
 	bash $(SOURCEDIR)/scripts/app_intents.sh metadata "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/intents"
 	# Home Screen widget (iOS 17+): Crystall.app/PlugIns/CrystallWidgets.appex, if it could be built
 	bash $(SOURCEDIR)/scripts/app_intents.sh widgets "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/widgets"
-	# Built-in JIT (iOS 17.4+): Crystall.app/PlugIns/CrystallJITHelper.appex and Frameworks/CrystallPairing.framework, if they could be built
-	bash $(SOURCEDIR)/scripts/jit_helper.sh "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/jithelper"
-	# More RAM: Crystall.app/Frameworks/CrystallAccount.framework (Apple ID sign-in for Increased Memory Limit), if it could be built
-	bash $(SOURCEDIR)/scripts/ram_helper.sh "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/ramhelper"
-	# Minecraft Legends, Dungeons and Dungeons II: the Crystall Games engine (CrystallGamesEngine.dylib and its files), if it could be added
-	bash $(SOURCEDIR)/scripts/games_engine.sh "$(WORKINGDIR)"
-	# The Switch versions of those games: Crystall NX (CrystallNXEngine.dylib and its files), if it could be added
-	bash $(SOURCEDIR)/scripts/nx_engine.sh "$(WORKINGDIR)"
-	# Crystall Metal: libcrystallmetal.dylib, the engine of the mod in Natives/resources/metal
-	bash $(SOURCEDIR)/scripts/metal_engine.sh "$(WORKINGDIR)" "$(SDKPATH)"
+	# These do not depend on each other and run at the same time. All but the last are left out if they can't be built.
+	# - Built-in JIT (iOS 17.4+): Crystall.app/PlugIns/CrystallJITHelper.appex and Frameworks/CrystallPairing.framework
+	# - More RAM: Crystall.app/Frameworks/CrystallAccount.framework (Apple ID sign-in for Increased Memory Limit)
+	# - Minecraft Legends, Dungeons and Dungeons II: the Crystall Games engine (CrystallGamesEngine.dylib and its files)
+	# - The Switch versions of those games: Crystall NX (CrystallNXEngine.dylib and its files)
+	# - Crystall Metal: libcrystallmetal.dylib, the engine of the mod in Natives/resources/metal
+	mkdir -p "$(WORKINGDIR)/Crystall.app/Frameworks" "$(WORKINGDIR)/Crystall.app/PlugIns"
+	result=0; \
+	bash $(SOURCEDIR)/scripts/jit_helper.sh "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/jithelper" & \
+	bash $(SOURCEDIR)/scripts/ram_helper.sh "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/ramhelper" & \
+	bash $(SOURCEDIR)/scripts/games_engine.sh "$(WORKINGDIR)" & \
+	bash $(SOURCEDIR)/scripts/nx_engine.sh "$(WORKINGDIR)" & \
+	bash $(SOURCEDIR)/scripts/metal_engine.sh "$(WORKINGDIR)" "$(SDKPATH)" || result=$$?; \
+	wait; exit $$result
+	rmdir "$(WORKINGDIR)/Crystall.app/PlugIns" 2>/dev/null || true
 	echo '[Crystall v$(VERSION)] native - end'
 
 java:
@@ -337,6 +346,7 @@ jre: native
 
 # Crystall's fixes to the pinned MobileGlues submodule (Natives/patches/mobileglues),
 # applied before building; a patch that is already applied is skipped.
+PREBUILT_MG := $(SOURCEDIR)/depends/prebuilt/mobileglues
 dep_mg:
 	echo '[Crystall v$(VERSION)] dep_mg - start'
 	for p in $(SOURCEDIR)/Natives/patches/mobileglues/*.patch; do \
@@ -349,6 +359,12 @@ dep_mg:
 	done
 	mkdir -p $(WORKINGDIR)/mobileglues
 	echo '__Z*' > $(WORKINGDIR)/mobileglues-private.txt
+	# Its build is kept in depends/prebuilt and used again while the source, the fixes and Xcode are the same
+	{ xcodebuild -version; git -C $(SOURCEDIR)/Natives/external/MobileGlues rev-parse HEAD; cat $(SOURCEDIR)/Natives/patches/mobileglues/*.patch; \
+		sed -n '/^dep_mg:/,/dep_mg - en[d]/p' $(SOURCEDIR)/Makefile; } 2>/dev/null | shasum -a 256 > $(WORKINGDIR)/mobileglues.stamp
+	if cmp -s $(WORKINGDIR)/mobileglues.stamp $(PREBUILT_MG)/stamp && [ -f $(PREBUILT_MG)/libmobileglues.dylib ]; then \
+		cp $(PREBUILT_MG)/libmobileglues.dylib $(WORKINGDIR)/mobileglues/ && echo 'MobileGlues: unchanged, the one built before is used'; \
+	fi
 	# MobileGlues builds its C++ with -fvisibility=default and links its own glslang. Exported
 	# template code (weak symbols) gets merged with the same names in Minecraft 26.4's
 	# libshaderc, a different glslang, so MobileGlues ran shaderc's pool allocator and died
@@ -356,7 +372,7 @@ dep_mg:
 	# MobileGlues' CMakeLists sets no -O level for C++, and "cmake --build --config" is
 	# ignored by the Makefile generator, so without a build type every GL call of
 	# Minecraft 1.21.6+ went through unoptimized (-O0) code. Release builds it with -O3.
-	cd $(WORKINGDIR)/mobileglues && cmake \
+	[ -f $(WORKINGDIR)/mobileglues/libmobileglues.dylib ] || { cd $(WORKINGDIR)/mobileglues && cmake \
 		-DCMAKE_BUILD_TYPE=Release \
 		-DMACOS="1" \
 		-DCMAKE_CROSSCOMPILING=true \
@@ -367,13 +383,13 @@ dep_mg:
 		-DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 \
 		-DCMAKE_C_FLAGS="-arch arm64" \
 		-DCMAKE_SHARED_LINKER_FLAGS="-Wl,-unexported_symbols_list,$(WORKINGDIR)/mobileglues-private.txt" \
-		$(SOURCEDIR)/Natives/external/MobileGlues/src/main/cpp/
-
-	cmake --build $(WORKINGDIR)/mobileglues --config RelWithDebInfo -j$(JOBS) --target mobileglues
+		$(SOURCEDIR)/Natives/external/MobileGlues/src/main/cpp/ && \
+	cmake --build $(WORKINGDIR)/mobileglues --config RelWithDebInfo -j$(JOBS) --target mobileglues; }
 	cp $(WORKINGDIR)/mobileglues/libmobileglues.dylib $(WORKINGDIR)/libmobileglues.dylib
 	n=$$(nm -gU $(WORKINGDIR)/libmobileglues.dylib | grep -c ' __Z' || true); \
 		echo "MobileGlues: $$n exported C++ symbols"; [ "$$n" = 0 ] || exit 1
 	nm -gU $(WORKINGDIR)/libmobileglues.dylib | grep -q ' _glShaderSource$$' || { echo 'MobileGlues: GL API not exported'; exit 1; }
+	mkdir -p $(PREBUILT_MG) && cp $(WORKINGDIR)/libmobileglues.dylib $(PREBUILT_MG)/ && cp $(WORKINGDIR)/mobileglues.stamp $(PREBUILT_MG)/stamp
 	cp $(SOURCEDIR)/Natives/external/MobileGlues/src/main/cpp/libraries/ios/libspirv-cross-c-shared.0.dylib $(WORKINGDIR)/libspirv-cross-c-shared.0.dylib
 	echo '[Crystall v$(VERSION)] dep_mg - end'
 
@@ -489,14 +505,14 @@ package: payload
 	fi
 	cd $(OUTPUTDIR); \
 	$(call METHOD_PACKAGE); \
-	zip --symlinks -r $(OUTPUTDIR)/java_runtimes.zip java_runtimes; \
+	if [ '$(CI)' != 'true' ]; then zip -q --symlinks -r $(OUTPUTDIR)/java_runtimes.zip java_runtimes; fi; \
 	echo '[Crystall v$(VERSION)] package - end'
 	
 dsym: payload
 	echo '[Crystall v$(VERSION)] dsym - start'
-	dsymutil --arch arm64 $(OUTPUTDIR)/Payload/Crystall.app/Crystall; \
+	# Not next to the app's binary: the ipa is packed at the same time and must not contain it
 	rm -rf $(OUTPUTDIR)/Crystall.dSYM; \
-	mv $(OUTPUTDIR)/Payload/Crystall.app/Crystall.dSYM $(OUTPUTDIR)/Crystall.dSYM
+	dsymutil --arch arm64 $(OUTPUTDIR)/Payload/Crystall.app/Crystall -o $(OUTPUTDIR)/Crystall.dSYM
 	echo '[Crystall v$(VERSION)] dsym - end'
 	
 codesign:

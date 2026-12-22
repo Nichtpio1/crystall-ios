@@ -21,10 +21,9 @@ concurrency:
 jobs:
   build:
     name: Build iOS ipa
-    # Intel runner: the arm64 macOS runners (macos-latest) were often unavailable
-    # ("job was not acquired by Runner"). The build only cross-compiles for iOS
-    # arm64, so the host architecture does not matter.
-    runs-on: macos-15-intel
+    # Apple silicon: about twice as fast as the Intel runner. If GitHub ever has none again
+    # ("job was not acquired by Runner"), macos-15-intel works as well.
+    runs-on: macos-15
     timeout-minutes: 90
     # A version tag (v1.0b1, ...) publishes a release and updates the SideStore source
     permissions:
@@ -33,8 +32,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          submodules: recursive
-          fetch-depth: 0
+          fetch-depth: 0       # the version comes from the tags, the notes from the commits
+          filter: blob:none    # but old versions of files are not needed
+
+      - name: Checkout submodules
+        run: |
+          git submodule update --init --recursive --depth 1 --jobs 8 ||
+            git submodule update --init --recursive --jobs 8
 
       - name: Select newest Xcode
         run: |
@@ -82,6 +86,22 @@ jobs:
             depends/java-21-openjdk
             depends/java-25-openjdk
           key: ios-jre-8-17-21-25-v1
+
+      # Parts of the app that take long and hardly ever change: MobileGlues, the Apple sign-in, SPIRV-Cross.
+      # Each has a checksum of what it is made from and is built again when that changes (see Makefile).
+      - name: What the prebuilt parts are made from
+        id: prebuilt
+        run: |
+          KEY=$( { xcodebuild -version; git ls-files -s Natives/ramhelper Natives/patches/mobileglues Natives/external/MobileGlues \
+            scripts/ram_helper.sh scripts/metal_engine.sh; sed -n '/^dep_mg:/,/dep_mg - en[d]/p' Makefile; } | shasum -a 256 | cut -c1-20)
+          echo "key=$KEY" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the prebuilt parts
+        uses: actions/cache@v4
+        with:
+          path: depends/prebuilt
+          key: prebuilt-${{ steps.prebuilt.outputs.key }}
+          restore-keys: prebuilt-
 
       # imgui-java's native library for iOS, signed with the app (mods such as Anubis need it).
       # It only changes with the imgui-java version, so it is built once and then kept.
@@ -157,13 +177,16 @@ jobs:
         run: |
           export PATH="$(brew --prefix)/bin:$PATH"
           set -o pipefail
-          if ! gmake -j$(sysctl -n hw.ncpu) dsym package PLATFORM=2 SLIMMED=1 BOOTJDK="$JAVA_HOME/bin" 2>&1 | tee build.log; then
+          if ! gmake -j$(sysctl -n hw.ncpu) dsym package PLATFORM=2 SLIMMED=1 BOOTJDK="$JAVA_HOME/bin" 2>&1 |
+            perl -pe 'BEGIN { $| = 1; open T, ">>times.txt"; T->autoflush(1) } print T time, " $1 $2\n" if /^\[Crystall v.*\] (\S+) - (start|end)/' | tee build.log; then
             # Job logs need a sign-in to read, annotations do not: publish the compiler errors as annotations
             grep -E "error:|Error [0-9]+|\*\*\* " build.log | head -40 | while IFS= read -r line; do
               echo "::error::${line//%/%25}"
             done
             exit 1
           fi
+          # How long each part took, on the run page
+          echo "::notice title=Build times::$(awk '$3=="start" {s[$2]=$1} $3=="end" {printf "%s %ds  ", $2, $1-s[$2]}' times.txt)"
 
       # The main download is small: Crystall fetches each Java once, the first time it is needed
       - name: Upload ipa
@@ -171,6 +194,7 @@ jobs:
         with:
           name: crystall-ios-ipa
           path: artifacts/Crystall.slimmed-*-ios.ipa
+          compression-level: 0  # an ipa is compressed already
           if-no-files-found: error
 
       # The same app with every Java built in, for playing without internet from the start
@@ -179,6 +203,7 @@ jobs:
         with:
           name: crystall-ios-ipa-with-java
           path: artifacts/Crystall-*-ios.ipa
+          compression-level: 0
           if-no-files-found: warn
 
       # Nothing private or harmful may go out: logs, account files, keys, unexpected jars

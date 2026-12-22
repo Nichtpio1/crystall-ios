@@ -10,6 +10,9 @@
 # it; their paths inside Crystall.app/Frameworks are listed in <build dir>/account-frameworks.txt
 # for signing.
 #
+# It takes minutes and hardly ever changes, so the result is kept in depends/prebuilt/account together
+# with a checksum of everything it is made from, and used again as long as that stays the same.
+#
 # Never fails the build: if it cannot be built it is left out (Settings then says this build has
 # no built-in RAM sign-in), and the reason shows up as a "More RAM" annotation on the run.
 
@@ -34,6 +37,18 @@ rm -rf "$fw" "$work" "$list"
 if ! command -v xcodebuild >/dev/null 2>&1; then
     echo "More RAM: no Xcode here, skipped"
     exit 0
+fi
+
+root=$(cd "$(dirname "$0")/.." && pwd)
+kept="$root/depends/prebuilt/account"
+stamp=$( { xcodebuild -version; cat "$root/scripts/ram_helper.sh"; cd "$src" && git ls-files -s . ; git diff HEAD -- .; } 2>/dev/null | shasum -a 256 | cut -d' ' -f1)
+if [ "$(cat "$kept/stamp" 2>/dev/null)" = "$stamp" ] && [ -f "$kept/Frameworks/CrystallAccount.framework/CrystallAccount" ]; then
+    mkdir -p "$fwdir"
+    if cp -R "$kept/Frameworks/." "$fwdir/" && cp "$kept/account-frameworks.txt" "$list"; then
+        note "CrystallAccount: unchanged, the one built before is used"
+        exit 0
+    fi
+    rm -f "$list"
 fi
 # Takes out everything this script put into Crystall.app
 clean_up() {
@@ -160,5 +175,13 @@ while read -r rel; do
 done < "$list"
 minos=$(xcrun vtool -show-build "$bin" 2>/dev/null | awk '/minos/ {print $2; exit}')
 note "CrystallAccount built (${size} KB with $(tr '\n' ' ' < "$list"), minos ${minos:-?}, $(( $(date +%s) - start ))s)"
+# For the next build
+rm -rf "$kept"
+mkdir -p "$kept/Frameworks"
+if while read -r rel; do cp -R "$fwdir/${rel%%/*}" "$kept/Frameworks/" || exit 1; done < "$list" && cp "$list" "$kept/account-frameworks.txt"; then
+    echo "$stamp" > "$kept/stamp"
+else
+    rm -rf "$kept"
+fi
 rm -rf "$work"
 exit 0
