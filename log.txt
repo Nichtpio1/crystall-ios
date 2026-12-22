@@ -1,0 +1,69 @@
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+In file included from test/dry/dry.cpp:4:
+test/dry/../../../crystall-metal/native/translate.h:47:17: error: ‘uint32_t’ was not declared in this scope
+   47 |     std::vector<uint32_t> spirv[2];
+      |                 ^~~~~~~~
+test/dry/../../../crystall-metal/native/translate.h:5:1: note: ‘uint32_t’ is defined in header ‘<cstdint>’; did you forget to ‘#include <cstdint>’?
+    4 | #include <vector>
+  +++ |+#include <cstdint>
+    5 | 
+test/dry/../../../crystall-metal/native/translate.h:47:25: error: template argument 1 is invalid
+   47 |     std::vector<uint32_t> spirv[2];
+      |                         ^
+test/dry/../../../crystall-metal/native/translate.h:47:25: error: template argument 2 is invalid
+test/dry/dry.cpp: In function ‘jlong Java_net_crystall_metal_CM_newPipelineFull(JNIEnv*, jclass, jstring, jstring, jstring, jbyteArray, jbyteArray, jintArray, jfloat, jfloat, jobjectArray, jintArray, jintArray, jobjectArray, jintArray, jintArray, jintArray)’:
+test/dry/dry.cpp:263:25: error: cannot convert ‘std::vector<unsigned int>’ to ‘int’ in assignment
+  263 |     opt.spirv[0] = words(e, vb);
+      |                    ~~~~~^~~~~~~
+      |                         |
+      |                         std::vector<unsigned int>
+test/dry/dry.cpp:264:25: error: cannot convert ‘std::vector<unsigned int>’ to ‘int’ in assignment
+  264 |     opt.spirv[1] = words(e, fb);
+      |                    ~~~~~^~~~~~~
+      |                         |
+      |                         std::vector<unsigned int>
+In file included from ../crystall-metal/native/translate.cpp:2:
+../crystall-metal/native/translate.h:47:17: error: ‘uint32_t’ was not declared in this scope
+   47 |     std::vector<uint32_t> spirv[2];
+      |                 ^~~~~~~~
+../crystall-metal/native/translate.h:5:1: note: ‘uint32_t’ is defined in header ‘<cstdint>’; did you forget to ‘#include <cstdint>’?
+    4 | #include <vector>
+  +++ |+#include <cstdint>
+    5 | 
+../crystall-metal/native/translate.h:47:25: error: template argument 1 is invalid
+   47 |     std::vector<uint32_t> spirv[2];
+      |                         ^
+../crystall-metal/native/translate.h:47:25: error: template argument 2 is invalid
+../crystall-metal/native/translate.cpp: In function ‘std::string cm::nameOf(Session&, const spvc_reflected_resource&, const Options&)’:
+../crystall-metal/native/translate.cpp:115:22: error: request for member ‘empty’ in ‘opt.cm::Options::spirv[0]’, which is of non-class type ‘const int’
+  115 |     if (opt.spirv[0].empty()) return r.name;
+      |                      ^~~~~
+../crystall-metal/native/translate.cpp: In function ‘bool cm::translate(const std::string&, const std::string&, const std::vector<Attribute>&, const Options&, Program&, std::string&)’:
+../crystall-metal/native/translate.cpp:194:32: error: request for member ‘empty’ in ‘opt.cm::Options::spirv[0]’, which is of non-class type ‘const int’
+  194 |     bool ready = !opt.spirv[0].empty();
+      |                                ^~~~~
+../crystall-metal/native/translate.cpp:195:42: error: conversion from ‘const int’ to non-scalar type ‘std::vector<unsigned int>’ requested
+  195 |     std::vector<uint32_t> v = opt.spirv[0], f = opt.spirv[1];
+      |                               ~~~~~~~~~~~^
+../crystall-metal/native/translate.cpp:195:60: error: conversion from ‘const int’ to non-scalar type ‘std::vector<unsigned int>’ requested
+  195 |     std::vector<uint32_t> v = opt.spirv[0], f = opt.spirv[1];
+      |                                                 ~~~~~~~~~~~^
