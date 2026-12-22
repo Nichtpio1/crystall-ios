@@ -1,5 +1,6 @@
 #import "CrystallGames.h"
 #import "CrystallBuiltInJIT.h"
+#import "CrystallSteamFiles.h"
 #import "LauncherPreferences.h"
 #import "utils.h"
 #import <dlfcn.h>
@@ -75,13 +76,6 @@ static void CGInstallVersionAnswer(void) {
         originalObjectForKey = method_setImplementation(objectForKey, (IMP)CGObjectForInfoDictionaryKey);
         originalInfoDictionary = method_setImplementation(infoDictionary, (IMP)CGInfoDictionary);
     });
-}
-
-// Whether the engine has Valve's client files (MadeiraDock.clientInstalled in the engine)
-static BOOL CGSteamFilesReady(void) {
-    NSString *docs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
-    return [NSFileManager.defaultManager fileExistsAtPath:
-        [docs stringByAppendingPathComponent:@"wine/drive_c/Program Files (x86)/Steam/steamclient64.dll"]];
 }
 
 #pragma mark - The screen the engine is shown in
@@ -946,6 +940,16 @@ static BOOL engineScriptAttached;
            message:localize(@"crystall.games.old_ios", nil)];
         return;
     }
+    // Steam games start through Valve's own client files: Crystall gets them by itself. Before JIT, whose debugger
+    // must not wait minutes for the engine
+    static BOOL withoutSteamFiles;
+    if (gameID && !withoutSteamFiles && CrystallSteamFiles.needed) {
+        [CrystallSteamFiles downloadFrom:presenter then:^{
+            withoutSteamFiles = YES; // downloaded, or the player goes on without them
+            [self openGame:gameID from:presenter];
+        }];
+        return;
+    }
     // Wine and the x86 translator write their own code at run time, like Java does
     if (!isJITEnabled(false) && !getPrefBool(@"debug.debug_skip_wait_jit")) {
         [self enableJITFrom:presenter then:^{
@@ -957,6 +961,7 @@ static BOOL engineScriptAttached;
     if (!engineHandle) {
         NSLog(@"[Games] Loading %@", CGEngineFile);
         CrystallReleaseSwitchAddressSpace(); // Wine needs the address space
+        CrystallUpdateLegendsLayout(); // before the engine reads its library
         // RTLD_GLOBAL: DXMT finds the engine's macdrv functions with dlsym(RTLD_DEFAULT, ...), which in the engine's
         // own app searched the main program (madeira-exports.txt); here the engine is a library, so it must be global
         engineHandle = dlopen(self.enginePath.fileSystemRepresentation, RTLD_NOW | RTLD_GLOBAL);
@@ -969,35 +974,13 @@ static BOOL engineScriptAttached;
             return;
         }
     }
+    [CrystallSteamFiles installWithEngine:self.enginePath];
+    withoutSteamFiles = NO; // the next Play looks again
     Class entry = NSClassFromString(@"CrystallGamesEntry");
     SEL make = NSSelectorFromString(@"makeViewController:");
     if (!entry || ![entry respondsToSelector:make]) {
         [self tell:presenter title:localize(@"crystall.games.failed.title", nil)
            message:[NSString stringWithFormat:localize(@"crystall.games.failed", nil), @"CrystallGamesEntry"]];
-        return;
-    }
-    // Steam games start through Valve's own client files. The engine only downloads them in its settings, which its
-    // page for one game does not have: without a game it opens its whole interface, settings included
-    static BOOL askedForSteamFiles;
-    if (gameID && !askedForSteamFiles && !CGSteamFilesReady()) {
-        askedForSteamFiles = YES;
-        UIAlertController *ask = [UIAlertController alertControllerWithTitle:localize(@"crystall.games.steamfiles.title", nil)
-            message:localize(@"crystall.games.steamfiles", nil) preferredStyle:UIAlertControllerStyleAlert];
-        UIAlertAction *get = [UIAlertAction actionWithTitle:localize(@"crystall.games.steamfiles.get", nil)
-            style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
-                askedForSteamFiles = NO;
-                [self openGame:nil from:presenter];
-            }];
-        [ask addAction:get];
-        [ask addAction:[UIAlertAction actionWithTitle:localize(@"crystall.games.steamfiles.later", nil)
-            style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) {
-                [self openGame:gameID from:presenter];
-                askedForSteamFiles = NO;
-            }]];
-        ask.preferredAction = get;
-        UIViewController *over = presenter.view.window.rootViewController ?: presenter;
-        while (over.presentedViewController) over = over.presentedViewController;
-        [over presentViewController:ask animated:YES completion:nil];
         return;
     }
     UIViewController *engine = ((UIViewController *(*)(id, SEL, NSString *))objc_msgSend)(entry, make, gameID);

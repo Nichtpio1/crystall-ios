@@ -164,6 +164,7 @@ add_executable(Crystall
   CrystallMoreRAM.m
   CrystallUpdateCheck.m
   CrystallGames.m
+  CrystallSteamFiles.m
   CrystallRemux.m
   CrystallShortcuts.m
   CrystallWorldViewer.m
