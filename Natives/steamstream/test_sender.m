@@ -201,7 +201,8 @@ void TestSender(void) { @autoreleasepool {
     layer.drawableSize = CGSizeMake(3840, 2160);
     int before = pictures;
     int shown = 0;
-    for (int i = 0; i < 6; i++) @autoreleasepool {
+    // At least each way of showing twice; a busy Mac gets more time until the first one arrives
+    for (int i = 0; i < 6 || (i < 60 && pictures == before); i++) @autoreleasepool {
         id<CAMetalDrawable> drawable = [layer nextDrawable];
         if (!drawable) break;
         shown++;
@@ -217,9 +218,10 @@ void TestSender(void) { @autoreleasepool {
         [commands commit];
         usleep(40000);
     }
-    usleep(200000);
-    printf("%d drawables shown, %d of them sent\n", shown, pictures - before);
-    CHECK(!shown || (!layer.framebufferOnly && pictures > before));
+    for (int i = 0; i < 300 && shown > 1 && pictures == before; i++) usleep(10000);
+    bool sent = !shown || (!layer.framebufferOnly && (shown == 1 || pictures > before)); // the first one only opens the layer
+    printf("%s%d drawables shown, %d of them sent, readable %d\n", sent ? "" : "FAILED: ", shown, pictures - before, !layer.framebufferOnly);
+    CHECK(sent);
 
     // The game ends: so does the stream
     [NSFileManager.defaultManager removeItemAtURL:[drive URLByAppendingPathComponent:@"crystall-stream.bin"] error:nil];
