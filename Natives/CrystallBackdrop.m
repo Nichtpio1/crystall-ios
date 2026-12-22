@@ -333,12 +333,21 @@ static CrystallBackdrop *shared;
     }
 }
 
+// A game's screen lies over the launcher (it is there from the first moment, the launcher leaves a little later)
+- (BOOL)covered {
+    UIViewController *top = self.split.view.window.rootViewController;
+    while ((top = top.presentedViewController)) {
+        if (top.modalPresentationStyle == UIModalPresentationFullScreen && !top.isBeingDismissed) return YES;
+    }
+    return NO;
+}
+
 - (void)tick {
     UIViewController *split = self.split;
     if (!self.active) return;
     // While a game runs the launcher is gone: the video and its sound stop, and a live
     // wallpaper is let go entirely, so the game gets its memory and graphics power
-    if (!split.view.window) {
+    if (!split.view.window || self.covered) {
         if (self.view.live) { [self.view clear]; self.view.loadedKey = nil; }
         [self.view setShown:NO playing:NO];
         return;
