@@ -616,6 +616,10 @@
 "crystall.games.jit.waiting" = "Crystall is turning on JIT for the game engine. If StikDebug opens, come back to Crystall afterwards: the engine starts by itself.";
 "crystall.games.failed.title" = "The game engine didn't start";
 "crystall.games.failed" = "Please send this to the developer: %@";
+"crystall.games.steamfiles.title" = "One more step: Steam's files";
+"crystall.games.steamfiles" = "Steam games need a few of Steam's own files (about 73 MB, only once).\n\nTap Get files. In the screen that opens, go to Settings, then BCD Dock, and tap Download. If a setup guide opens first, its Steam files page does the same.\n\nWhen it is done, tap Crystall at the bottom left and press Play again.";
+"crystall.games.steamfiles.get" = "Get files";
+"crystall.games.steamfiles.later" = "Not now";
 "crystall.games.old_ios" = "The game engine needs iOS 18 or newer.";
 "crystall.games.java_after.title" = "Minecraft after a game";
 "crystall.games.java_after" = "Crystall still has the game engine for Legends and Dungeons loaded, and Minecraft can crash with it. Close Crystall, open it again and press Play: Minecraft then starts without it.";

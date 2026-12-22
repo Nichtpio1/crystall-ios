@@ -440,6 +440,19 @@ static NSString *useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
     return nil;
 }
 
+// Java 8, 17 and 25 are downloaded into Crystall's Documents (see CrystallJavaDownloader). Nothing there is signed, so
+// Java itself only loads while the dyld bypass is active. The choice is the same as in launchJVM below.
+static BOOL usesDownloadedJava(id launchTarget, int minVersion) {
+    NSString *tag = @"execute_jar";
+    if ([launchTarget isKindOfClass:NSDictionary.class]) {
+        int preferred = [PLProfiles resolveKeyForCurrentProfile:@"javaVersion"].intValue;
+        if (preferred > 0 && minVersion <= preferred) minVersion = preferred;
+        tag = minVersion <= 8 ? @"1_16_5_older" : @"1_17_newer";
+    }
+    NSString *home = getSelectedJavaHome(tag, minVersion);
+    return home && ![home hasPrefix:NSBundle.mainBundle.bundlePath];
+}
+
 int launchJVM(NSString *username, id launchTarget, int width, int height, int minVersion) {
     NSLog(@"[JavaLauncher] Beginning JVM launch");
     CrystallReleaseSwitchAddressSpace(); // Java reserves its heap: give it the room kept for Switch games
@@ -458,6 +471,10 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     }
     if (requiresTXMWorkaround && !jit26AlwaysAttached && versionNeedsNewerJNA(launchTarget)) {
         NSLog(@"[JavaLauncher] This Minecraft version needs a newer JNA than Crystall's iOS build: staying attached to StikDebug so that its native library can load.");
+        jit26AlwaysAttached = YES;
+    }
+    if (requiresTXMWorkaround && !jit26AlwaysAttached && usesDownloadedJava(launchTarget, minVersion)) {
+        NSLog(@"[JavaLauncher] This Java was downloaded: staying attached to StikDebug so that it can load.");
         jit26AlwaysAttached = YES;
     }
     if (requiresTXMWorkaround) {
