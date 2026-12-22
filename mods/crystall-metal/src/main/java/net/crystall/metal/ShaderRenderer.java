@@ -1113,13 +1113,13 @@ public final class ShaderRenderer {
         return "gbuffers_" + switch (p) {
             case "solid_terrain", "wireframe" -> "terrain_solid";
             case "cutout_terrain", "tripwire_terrain" -> "terrain_cutout";
-            case "translucent_terrain", "translucent_moving_block" -> "water";
+            case "translucent_terrain", "translucent_moving_block", "translucent_block" -> "water";
             case "solid_block", "cutout_block", "tripwire_block" -> late ? "block_translucent" : "block";
             case "glint" -> "armor_glint";
             case "eyes", "entity_translucent_emissive" -> "spidereyes";
             case "crumbling" -> "damagedblock";
             case "beacon_beam_opaque", "beacon_beam_translucent" -> "beaconbeam";
-            case "lines", "lines_translucent", "secondary_block_outline" -> "line";
+            case "lines", "lines_translucent", "lines_translucent_no_depth_write", "lines_depth_bias", "secondary_block_outline" -> "line";
             case "leash", "debug_filled_box", "debug_quads", "debug_points", "debug_triangle_fan", "dragon_rays", "dragon_rays_depth", "water_mask" -> "basic";
             case "lightning" -> "lightning";
             case "sky", "stars", "sunrise_sunset" -> "skybasic";
@@ -1127,12 +1127,13 @@ public final class ShaderRenderer {
             case "clouds", "flat_clouds" -> "clouds";
             case "opaque_particle" -> "particles";
             case "translucent_particle" -> "particles_translucent";
-            case "weather_depth_write", "weather_no_depth_write" -> "weather";
+            case "weather", "weather_depth_write", "weather_no_depth_write" -> "weather";
             case "world_border" -> "textured";
             default -> late || p.contains("translucent") || p.contains("shadow") ? "entities_translucent" : "entities";
         };
     }
 
+    //#part create
     private static Transformer.Vertices vertices(VertexFormat f, boolean quads) {
         Set<String> names = new HashSet<>(f.getElementAttributeNames());
         Map<String, Integer> offsets = new HashMap<>();
@@ -1202,6 +1203,7 @@ public final class ShaderRenderer {
         String[] text = this.transformer.assemble(r, o -> o < code.buffers.length ? index(set, code.buffers[o]) : -1);
         return MetalPipeline.build(p, code.name + " for " + location + " in " + this.pack.name, text[0], text[1], targets, formats, p.isCull());
     }
+    //#end part
 
     private @Nullable String alphaTest(String program, String location) {
         String v = this.pack.properties.get("alphaTest." + program);
@@ -1253,6 +1255,7 @@ public final class ShaderRenderer {
         this.shadowTargets = used.stream().mapToInt(Integer::intValue).toArray();
     }
 
+    //#part shadowPipeline
     private long shadowPipeline(BlockRenderLayer layer) {
         long p = this.shadowPipelines[layer.ordinal()];
         if (p == 0) {
@@ -1266,6 +1269,7 @@ public final class ShaderRenderer {
         }
         return p;
     }
+    //#end part
 
     private void beginShadow() {
         op(Recorder.BEGIN_MULTI, this.shadowTargets.length, 8 + 8 * this.shadowTargets.length);
@@ -1275,6 +1279,7 @@ public final class ShaderRenderer {
         }
     }
 
+    //#part buildShadow
     private long buildShadow(RenderPipeline base, Code c, Transformer.Kind kind, @Nullable String alpha) {
             Transformer.Result r = this.transformer.transform(c.vertex, c.fragment, kind, vertices(base.getVertexFormat(), base.getVertexFormatMode() == VertexFormat.DrawMode.QUADS), true, false, alpha);
             int[] buffers = c.buffers;
@@ -1291,9 +1296,11 @@ public final class ShaderRenderer {
             return MetalPipeline.build(kind == Transformer.Kind.TERRAIN ? net.minecraft.client.gl.RenderPipelines.SOLID_TERRAIN : base,
                 c.name + " for " + base.getLocation().getPath() + " in " + this.pack.name, text[0], text[1], targets, formats, false);
     }
+    //#end part
 
     private final List<ChunkBuilder.BuiltChunk> shadowChunks = new ArrayList<>(512);
 
+    //#part drawShadows
     private void drawShadows(ChunkBuilder.BuiltChunk[] chunks, Frame.Input in) {
         int align = MinecraftClient.getInstance() == null ? 256 : Math.max(112, RenderSystem.getDevice().getUniformOffsetAlignment() + 127 & -RenderSystem.getDevice().getUniformOffsetAlignment());
         if (this.sections == null || this.sectionPositions.length != chunks.length) {
@@ -1407,6 +1414,7 @@ public final class ShaderRenderer {
             }
         }
     }
+    //#end part
 
     private void bindShadow() {
         op(Recorder.UNIFORM, Recorder.name("CrystallUniforms"), 16);

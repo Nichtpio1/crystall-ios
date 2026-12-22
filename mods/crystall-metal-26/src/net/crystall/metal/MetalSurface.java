@@ -20,6 +20,10 @@ final class MetalSurface implements GpuSurfaceBackend {
 
     MetalSurface(long window) {
         //#if 26.3
+        if (MetalBackend.DRY) {
+            this.view = 0;
+            return;
+        }
         this.view = SDLMetal.SDL_Metal_CreateView(window);
         long layer = this.view == 0 ? 0 : SDLMetal.SDL_Metal_GetLayer(this.view);
         if (layer == 0) {
@@ -74,7 +78,9 @@ final class MetalSurface implements GpuSurfaceBackend {
     public void close() {
         Recorder.finish();
         //#if 26.3
-        SDLMetal.SDL_Metal_DestroyView(this.view);
+        if (this.view != 0) {
+            SDLMetal.SDL_Metal_DestroyView(this.view);
+        }
         //#end
     }
 }

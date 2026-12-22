@@ -345,6 +345,7 @@ static std::string cacheKey(Pipe *p) {
     }
     const cm::Options &o = p->opt;
     k.i(o.points), k.i(o.orReverse), k.i(o.zeroToOne), k.i(o.pushSlot), k.i(TARGET_OS_IPHONE);
+    if (o.mirrored) k.i(1);
     for (auto &w : o.spirv) k.t(std::string((const char *)w.data(), w.size() * 4));
     for (auto &b : o.bindings) k.t(b);
     unsigned char h[CC_SHA256_DIGEST_LENGTH];
@@ -1870,7 +1871,7 @@ static std::vector<std::string> strings(JNIEnv *env, jobjectArray a) {
 }
 
 // For Minecraft 26.2 and later. The shaders are GLSL (vs, fs) or SPIR-V (vb, fb, connected by number).
-// state: mode, cull, wireframe, depth test, compare, depth write, wants depth
+// state: mode, cull, wireframe, depth test, compare, depth write, wants depth, and maybe: turn the depth round
 // attributes: format, offset, buffer, location; buffers: stride, step rate
 // targets: write mask, blend, srcRGB, dstRGB, srcA, dstA, opRGB, opA
 JFN(jlong, newPipelineFull)(JNIEnv *env, jclass, jstring label, jstring vs, jstring fs, jbyteArray vb, jbyteArray fb, jintArray state,
@@ -1885,8 +1886,9 @@ JFN(jlong, newPipelineFull)(JNIEnv *env, jclass, jstring label, jstring vs, jstr
         p->opt.spirv[0] = words(env, vb);
         p->opt.spirv[1] = words(env, fb);
         p->opt.bindings = strings(env, bindings);
-        jint s[7];
-        env->GetIntArrayRegion(state, 0, 7, s);
+        jint s[8] = {0};
+        env->GetIntArrayRegion(state, 0, std::min<jsize>(8, env->GetArrayLength(state)), s);
+        p->opt.mirrored = s[7];
         p->mode = s[0];
         p->cull = s[1];
         p->wire = s[2];

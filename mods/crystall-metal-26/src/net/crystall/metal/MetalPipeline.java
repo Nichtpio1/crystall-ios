@@ -13,7 +13,15 @@ import mc.PolygonMode;
 import mc.ShaderType;
 import org.jspecify.annotations.Nullable;
 //#if 26.3
+import java.util.HashMap;
+import java.util.Map;
 import mc.BackendRenderPipeline;
+import mc.FrontendRenderPipeline;
+import mc.RenderSystem;
+import mc.PrimitiveTopology;
+import mc.RenderPipeline;
+import mc.VertexFormat;
+import mc.VertexFormatElement;
 //#if 26.4
 import mc.CompiledRenderPipeline;
 import mc.UniformType;
@@ -167,14 +175,184 @@ final class MetalPipeline implements CompiledRenderPipeline {
         }
         //#end
         DepthStencilState depth = info.depthStencilState();
+        int[] targets = targets(info.colorTargetStates());
         MetalPipeline made = new MetalPipeline(CM.newPipelineFull(
             info.name(), "", "", vertex, fragment, state(Formats.mode(info.primitiveTopology()), info.cull(), info.polygonMode(), depth), constant(depth),
-            slope(depth), names, numbers, buffers, bindings, texel, targets(info.colorTargetStates()), new int[0]
+            slope(depth), names, numbers, buffers, bindings, texel, targets, new int[0]
         ), info.name());
+        made.path = info.name().substring(info.name().indexOf(':') + 1).replace("pipeline/", "");
+        made.origin = new Origin(info.primitiveTopology(), info.cull(), info.polygonMode(), depth, vertex, fragment, names, numbers, buffers, bindings, texel, targets);
+        made.uniforms = new String[bindings.length];
+        for (int i = 0; i < bindings.length; i++) {
+            //#if 26.4
+            int k = i;
+            made.uniforms[i] = uniforms.stream().filter(u -> u.binding() == k).map(u -> u.name()).findFirst().orElse("");
+            //#else
+            made.uniforms[i] = uniforms.get(i).name();
+            //#end
+        }
         //#if 26.4
         made.inputs = inputs.stream().mapToInt(Integer::intValue).toArray();
         //#end
         return made;
+    }
+
+    // ---------------------------------------------------------------- for shader packs
+
+    private record Origin(
+        PrimitiveTopology mode, boolean cull, PolygonMode polygon, @Nullable DepthStencilState depth, byte[] vertex, byte[] fragment, String[] names, int[] numbers,
+        int[] buffers, String[] bindings, int[] texel, int[] targets
+    ) {
+    }
+
+    /** Its name without "minecraft:pipeline/" */
+    String path = "";
+    private String[] uniforms = {};
+    /** The names of the bindings, by their number; and what packs call them, or -1 */
+    int[] names, aliases;
+
+    void name() {
+        if (this.names == null) {
+            this.names = new int[this.uniforms.length];
+            this.aliases = new int[this.uniforms.length];
+            for (int i = 0; i < this.names.length; i++) {
+                String alias = ShaderRenderer.alias(this.uniforms[i]);
+                this.names[i] = Recorder.name(this.uniforms[i]);
+                this.aliases[i] = alias == null ? -1 : Recorder.name(alias);
+            }
+        }
+    }
+
+    private Origin origin;
+    private @Nullable VertexFormat format;
+    private boolean searched;
+    private static @Nullable Map<String, List<RenderPipeline>> known;
+
+    static MetalPipeline of(RenderPipeline p) {
+        //#if 26.4
+        return (MetalPipeline) RenderSystem.getCompiledPipeline(p);
+        //#else
+        return (MetalPipeline) ((FrontendRenderPipeline) RenderSystem.getCompiledPipeline(p)).backendRenderPipeline();
+        //#end
+    }
+
+    /** The names of the vertex data are not passed on to a backend: look for the same pipeline in Minecraft. null: unknown or without vertices */
+    @Nullable VertexFormat format() {
+        if (!this.searched) {
+            this.searched = true;
+            if (known == null) {
+                known = new HashMap<>();
+                List<RenderPipeline> all = new ArrayList<>(net.minecraft.client.renderer.RenderPipelines.requiredPipelines());
+                all.addAll(net.minecraft.client.renderer.RenderPipelines.optionalPipelines());
+                // Some have the same name, those lists have only one of them
+                for (var f : net.minecraft.client.renderer.RenderPipelines.class.getDeclaredFields()) {
+                    try {
+                        if (f.getType() == RenderPipeline.class) {
+                            f.setAccessible(true);
+                            all.add((RenderPipeline) f.get(null));
+                        }
+                    } catch (ReflectiveOperationException | RuntimeException e) {
+                        CM.LOGGER.warn("Can't look at {}", f, e);
+                    }
+                }
+                for (RenderPipeline p : all) {
+                    if (p != null) {
+                        known.computeIfAbsent(p.getLocation().getPath().replace("pipeline/", ""), k -> new ArrayList<>()).add(p);
+                    }
+                }
+            }
+            for (RenderPipeline p : known.getOrDefault(this.path, List.of())) {
+                VertexFormat f = p.getVertexFormatBindings().isEmpty() ? null : p.getVertexFormatBinding(0);
+                if (f != null && !f.getElements().isEmpty() && f.getVertexSize() == this.origin.buffers[0] && this.fits(f)) {
+                    this.format = f;
+                    break;
+                }
+            }
+        }
+        return this.format;
+    }
+
+    private boolean fits(VertexFormat f) {
+        int[] n = this.origin.numbers;
+        for (int i = 0; i < n.length; i += 4) {
+            int at = i;
+            if (n[i + 2] == 0 && f.getElements().stream().noneMatch(e -> Formats.vertex(e.format()) == n[at] && e.offset() == n[at + 1])) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    boolean quads() {
+        return this.origin.mode == PrimitiveTopology.QUADS;
+    }
+
+    boolean lines() {
+        return this.origin.mode == PrimitiveTopology.LINES;
+    }
+
+    boolean cull() {
+        return this.origin.cull;
+    }
+
+    boolean writesDepth() {
+        return this.origin.depth != null && this.origin.depth.writeDepth();
+    }
+
+    /** How it writes a color: mask, blend, factors for color and alpha */
+    int[] target() {
+        return Arrays.copyOf(this.origin.targets, 6);
+    }
+
+    /** With a pack the depth goes from 0 (near) to 1, in Minecraft the other way round */
+    private int[] mirrored(int size) {
+        int[] s = Arrays.copyOf(state(Formats.mode(this.origin.mode), this.origin.cull, this.origin.polygon, this.origin.depth), size);
+        s[4] = switch (s[4]) {
+            case 1 -> 4;
+            case 4 -> 1;
+            case 3 -> 6;
+            case 6 -> 3;
+            default -> s[4];
+        };
+        return s;
+    }
+
+    /** The drawing state of this pipeline with the shaders of a pack */
+    long build(String label, String vertex, String fragment, int[] targets, int[] formats, boolean cull) {
+        List<VertexFormatElement> elements = this.format().getElements();
+        String[] names = new String[elements.size()];
+        int[] attributes = new int[names.length * 2];
+        for (int i = 0; i < names.length; i++) {
+            names[i] = elements.get(i).name();
+            attributes[i * 2] = Formats.vertex(elements.get(i).format());
+            attributes[i * 2 + 1] = elements.get(i).offset();
+        }
+        int[] state = this.mirrored(9);
+        state[1] = cull ? 1 : 0;
+        state[6] = 0;
+        state[7] = 1;
+        state[8] = this.format().getVertexSize();
+        return CM.newPipeline(
+            label, vertex, fragment, state, -constant(this.origin.depth), -slope(this.origin.depth), names, attributes, new String[0], new int[0], targets, formats
+        );
+    }
+
+    /** Minecraft's own shaders for the buffers of a pack: they draw into the first one only */
+    long own(String label, int[] formats) {
+        Origin o = this.origin;
+        int[] state = this.mirrored(8);
+        state[7] = 1;
+        return CM.newPipelineFull(
+            label, "", "", o.vertex, o.fragment, state, -constant(o.depth), -slope(o.depth), o.names, o.numbers, o.buffers, o.bindings, o.texel,
+            Arrays.copyOf(Arrays.copyOf(o.targets, 8), Math.max(1, formats.length) * 8), formats
+        );
+    }
+
+    /** A triangle over the whole picture */
+    static long fullscreen(String label, String vertex, String fragment, int[] targets, int[] formats) {
+        return CM.newPipeline(
+            label, vertex, fragment, new int[]{3, 0, 0, 0, 7, 0, 0, 0, 0}, 0, 0, new String[0], new int[0], new String[0], new int[0], targets, formats
+        );
     }
     //#else
     static MetalPipeline create(RenderPipeline p, ShaderSource shaders) {

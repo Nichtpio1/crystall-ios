@@ -88,12 +88,26 @@ final class MetalEncoder implements CommandEncoderBackend {
         }
     }
 
+    //#if 26.3
+    /** The world with a shader pack: its buffers take the place of the main picture. Its depth goes the other way round. */
+    private static boolean pack(@Nullable GpuTextureView[] colors, @Nullable GpuTextureView depth, @Nullable Double clearDepth) {
+        if (colors.length == 0 || colors[0] == null || !ShaderRenderer.redirects(colors[0])) {
+            return false;
+        }
+        if (depth != null && clearDepth != null) {
+            clear(null, NOTHING, depth.texture(), 1 - clearDepth);
+        }
+        ShaderRenderer.beginPass(depth);
+        return true;
+    }
+    //#end
+
     //#if 26.4
     @Override
     public RenderPassBackend createRenderPass(RenderPassDescriptor descriptor) {
         MetalPass pass = new MetalPass(this.device);
         pass.descriptor = descriptor;
-        beginStep(descriptor, 0);
+        pass.pack = beginStep(descriptor, 0);
         return pass;
     }
 
@@ -116,7 +130,7 @@ final class MetalEncoder implements CommandEncoderBackend {
         return descriptor.attachments().get(attachment).clearValue();
     }
 
-    static void beginStep(RenderPassDescriptor descriptor, int step) {
+    static boolean beginStep(RenderPassDescriptor descriptor, int step) {
         RenderPassLayout.Subpass s = descriptor.layout().subpass(step);
         int n = s.colorAttachments().size(), depth = s.depthStencilAttachment();
         GpuTextureView[] colors = new GpuTextureView[n];
@@ -128,7 +142,12 @@ final class MetalEncoder implements CommandEncoderBackend {
             clear[k] = c == null ? null : c.color();
         }
         RenderPassDescriptor.Attachment.ClearValue c = clearFor(descriptor, depth, step);
-        begin(step > 0, descriptor.renderArea(), view(descriptor, depth), c == null ? null : (Double) (double) c.depth(), colors, clear);
+        Double clearDepth = c == null ? null : (Double) (double) c.depth();
+        if (pack(colors, view(descriptor, depth), clearDepth)) {
+            return true;
+        }
+        begin(step > 0, descriptor.renderArea(), view(descriptor, depth), clearDepth, colors, clear);
+        return false;
     }
     //#else
     @Override
@@ -147,10 +166,17 @@ final class MetalEncoder implements CommandEncoderBackend {
             colors[k] = c == null ? null : c.textureView();
             clear[k] = c == null ? null : c.clearValue().orElse(null);
         }
-        begin(
-            false, area, depth == null ? null : depth.textureView(), depth == null || depth.clearValue().isEmpty() ? null : (Double) depth.clearValue().getAsDouble(), colors, clear
-        );
-        return new MetalPass(this.device);
+        GpuTextureView depthView = depth == null ? null : depth.textureView();
+        Double clearDepth = depth == null || depth.clearValue().isEmpty() ? null : (Double) depth.clearValue().getAsDouble();
+        MetalPass pass = new MetalPass(this.device);
+        //#if 26.3
+        pass.pack = pack(colors, depthView, clearDepth);
+        if (pass.pack) {
+            return pass;
+        }
+        //#end
+        begin(false, area, depthView, clearDepth, colors, clear);
+        return pass;
     }
     //#end
 
@@ -183,6 +209,13 @@ final class MetalEncoder implements CommandEncoderBackend {
 
     @Override
     public void clearColorAndDepthTextures(GpuTexture color, Vector4fc value, GpuTexture depth, double z) {
+        //#if 26.3
+        if (ShaderRenderer.redirects(color)) {
+            // The pack's buffers are cleared already
+            clear(null, NOTHING, depth, 1 - z);
+            return;
+        }
+        //#end
         clear(color, value, depth, z);
     }
 
@@ -215,6 +248,11 @@ final class MetalEncoder implements CommandEncoderBackend {
 
     @Override
     public void clearDepthTexture(GpuTexture depth, double z) {
+        //#if 26.3
+        if (ShaderRenderer.drawing() && depth == net.minecraft.client.Minecraft.getInstance().gameRenderer.mainRenderTarget().getDepthTexture()) {
+            z = 1 - z;
+        }
+        //#end
         clear(null, NOTHING, depth, z);
     }
 

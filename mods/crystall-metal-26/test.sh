@@ -1,6 +1,7 @@
 #!/bin/bash
 # Used by .github/workflows/metal.yml: plays plain Minecraft with the Metal agent and takes pictures.
-# test.sh <folder for the results> <version> metal|opengl
+# test.sh <folder for the results> <version> metal|opengl|dry
+# dry: on Linux, with an engine that translates and checks everything but draws nothing (test/dry)
 set -e
 R="$1"
 V="$2"
@@ -23,10 +24,20 @@ if [ "$3" = metal ]; then
   export MTL_DEBUG_LAYER=1 MTL_DEBUG_LAYER_ERROR_MODE=nslog MTL_DEBUG_LAYER_WARNING_MODE=ignore
   AGENT=build/agent.jar
   RUN=
+  [ "$4" = packs ] && export PACKS="bsl-shaders complementary-reimagined complementary-unbound makeup-ultra-fast-shaders solas-shader"
 else
   sudo apt-get update -q >/dev/null
   sudo apt-get install -y -q --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 imagemagick >/dev/null
   AGENT=off
+  if [ "$3" = dry ]; then
+    sudo apt-get install -y -q --no-install-recommends libshaderc-dev libspirv-cross-c-shared-dev g++ >/dev/null
+    mkdir -p build
+    g++ -std=c++17 -O2 -shared -fPIC -Wall -Itest/dry -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/linux" test/dry/dry.cpp ../crystall-metal/native/translate.cpp \
+      -o build/libcrystallmetal.dylib -Wl,-Bsymbolic -Wl,--exclude-libs,ALL -Wl,-Bstatic -lshaderc_combined -Wl,-Bdynamic -lspirv-cross-c-shared -lpthread
+    AGENT=build/agent.jar
+    mkdir -p "$R/shaders"
+    export DRY_DRAWS="$R/draws.txt" DRY_SHADERS="$R/shaders" PACKS="bsl-shaders complementary-reimagined complementary-unbound makeup-ultra-fast-shaders solas-shader"
+  fi
   # Quick answer whether the backend still compiles
   for v in 26.2 26.3 26.4.1; do python3 test/play.py get $v; done
   P=build/play
@@ -47,5 +58,7 @@ done
 cp build/play/run-*/crash-reports/* "$R/" 2>/dev/null
 cp build/play/run-*/hs_err* "$R/" 2>/dev/null
 cat "$R/pictures/times.txt"
+grep -h '\[Dry\]' "$R/game.txt" | cut -c1-400 | head -60
+[ "$3" = dry ] && rm -f "$R"/pictures/*.jpg
 tail -30 "$R/game.txt"
 exit $E

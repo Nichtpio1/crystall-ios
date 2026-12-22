@@ -21,6 +21,7 @@ import org.jspecify.annotations.Nullable;
 import org.lwjgl.PointerBuffer;
 //#if 26.3
 import mc.BackendRenderPipeline;
+import mc.FilterMode;
 import mc.TextureViewAndSampler;
 //#if 26.4
 import mc.RenderPassDescriptor;
@@ -39,6 +40,39 @@ final class MetalPass implements RenderPassBackend {
     MetalPass(MetalDevice device) {
         this.device = device;
     }
+
+    //#if 26.3
+    /** Drawn with a shader pack */
+    boolean pack;
+
+    /** After something else was drawn in between: nothing is bound any more */
+    void again() {
+        this.pipeline = null;
+        this.indices = null;
+    }
+
+    private static void both(MetalPipeline p, int index, @Nullable Object value) {
+        if (index >= p.names.length) {
+            return;
+        }
+        if (value instanceof GpuBufferSlice slice) {
+            uniform(p.names[index], MetalBuffer.pointer(slice), slice.offset());
+        } else if (value instanceof TextureViewAndSampler t) {
+            texture(p.names[index], t.view(), t.sampler());
+            if (p.aliases[index] >= 0) {
+                texture(p.aliases[index], t.view(), t.sampler());
+                if (t.view() != null && t.sampler() != null && p.aliases[index] == GTEXTURE && t.sampler().getMagFilter() == FilterMode.LINEAR) {
+                    // Minecraft's own shader makes the blocks crisp again, packs expect them to be
+                    op(Recorder.TEXTURE, GTEXTURE, 16);
+                    l(((MetalTextureView) t.view()).pointer);
+                    l(ShaderRenderer.crisp());
+                }
+            }
+        }
+    }
+
+    private static final int GTEXTURE = Recorder.name("gtexture");
+    //#end
 
     @Override
     public void pushDebugGroup(Supplier<String> label) {
@@ -74,7 +108,7 @@ final class MetalPass implements RenderPassBackend {
     @Override
     public void nextSubpass() {
         this.pipeline = null;
-        MetalEncoder.beginStep(this.descriptor, ++this.step);
+        this.pack = MetalEncoder.beginStep(this.descriptor, ++this.step);
     }
 
     @Override
@@ -111,7 +145,14 @@ final class MetalPass implements RenderPassBackend {
 
     @Override
     public void setPipeline(BackendRenderPipeline pipeline) {
-        if (this.pipeline != pipeline) {
+        if (this.pipeline != pipeline && this.pack) {
+            this.pipeline = pipeline;
+            ((MetalPipeline) pipeline).name();
+            long p = ShaderRenderer.pipeline((MetalPipeline) pipeline, this.device);
+            this.works = p != 0;
+            op(Recorder.PIPELINE, 0, 8);
+            l(p);
+        } else if (this.pipeline != pipeline) {
             this.use(pipeline, (MetalPipeline) pipeline);
             //#if 26.4
             int[] inputs = ((MetalPipeline) pipeline).inputs;
@@ -124,6 +165,9 @@ final class MetalPass implements RenderPassBackend {
 
     @Override
     public void setUniform(int index, @Nullable Object value) {
+        if (this.pack && this.pipeline != null) {
+            both((MetalPipeline) this.pipeline, index, value);
+        }
         if (value instanceof GpuBufferSlice slice) {
             uniform(number(index), MetalBuffer.pointer(slice), slice.offset());
         } else if (value instanceof TextureViewAndSampler t) {

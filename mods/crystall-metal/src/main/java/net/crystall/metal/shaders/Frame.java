@@ -220,8 +220,10 @@ public final class Frame {
         this.u.set("frameTimeCounter", this.counter);
         this.u.set("frameCounter", this.frames);
         this.u.set("fogColor", in.fogColor.x, in.fogColor.y, in.fogColor.z);
+        //#part skyColor
         int c = in.sky.skyColor;
         this.u.set("skyColor", (c >> 16 & 255) / 255.0, (c >> 8 & 255) / 255.0, (c & 255) / 255.0);
+        //#end part
         this.u.set("fogStart", distance * 0.75);
         this.u.set("fogEnd", distance);
         this.u.set("fogDensity", 0);

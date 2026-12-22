@@ -82,6 +82,17 @@ def main():
             z.write(f, os.path.basename(f))
     game = os.path.join(WORK, "run-" + version)
     os.makedirs(game, exist_ok=True)
+    packs = os.environ.get("PACKS")
+    if packs:
+        # Straight from where their authors publish them, not kept
+        os.makedirs(os.path.join(game, "shaderpacks"), exist_ok=True)
+        for slug in packs.split():
+            q = urllib.request.Request("https://api.modrinth.com/v2/project/%s/version" % slug, headers={"User-Agent": "crystall-test"})
+            all = json.load(urllib.request.urlopen(q, timeout=60))
+            url = next(f["url"] for v in all if v["version_type"] == "release" for f in v["files"] if f["primary"])
+            q = urllib.request.Request(url, headers={"User-Agent": "crystall-test"})
+            open(os.path.join(game, "shaderpacks", slug + ".zip"), "wb").write(urllib.request.urlopen(q, timeout=120).read())
+            print(slug, url)
     open(os.path.join(game, "options.txt"), "w").write(
         "onboardAccessibility:false\ntutorialStep:none\nmaxFps:260\nenableVsync:false\nrenderDistance:8\npauseOnLostFocus:false\nguiScale:2\nskipMultiplayerWarning:true\nnarrator:0\n")
     args = [os.path.join(java, "java"), "-Xmx3G", "--enable-native-access=ALL-UNNAMED", "-Ddriver.out=" + out]
@@ -90,13 +101,16 @@ def main():
     if agent != "off":
         args += ["-javaagent:" + os.path.abspath(agent), "-Dcrystall.metal.lib=" + os.path.abspath(engine), "-Dcrystall.metal.check=true"]
         # Minecraft and the engine use one shaderc in Crystall. Two different ones in a process mix up their C++ and crash
-        prefix = subprocess.run(["brew", "--prefix"], capture_output=True, text=True).stdout.strip()
-        args.append("-Dorg.lwjgl.shaderc.libname=" + prefix + "/lib/libshaderc_shared.dylib")
+        if MAC:
+            prefix = subprocess.run(["brew", "--prefix"], capture_output=True, text=True).stdout.strip()
+            args.append("-Dorg.lwjgl.shaderc.libname=" + prefix + "/lib/libshaderc_shared.dylib")
+        else:
+            args.append("-Dcrystall.metal.dry=true")
     args += ["-javaagent:" + driver, "-cp", os.pathsep.join(paths), info["mainClass"], "--username", "Test", "--version", version, "--gameDir", game,
              "--assetsDir", os.path.join(WORK, "assets"), "--assetIndex", info["assetIndex"]["id"], "--uuid", "00000000000000000000000000000001",
              "--accessToken", "0", "--versionType", "release", "--width", "1280", "--height", "720"]
     try:
-        code = subprocess.run(args, cwd=game, timeout=600).returncode
+        code = subprocess.run(args, cwd=game, timeout=1100 if packs else 600).returncode
     except subprocess.TimeoutExpired:
         code = 9
     print("the game ended with", code)

@@ -1,0 +1,90 @@
+        //#part start
+        StringBuilder s = new StringBuilder("#version 450 core\n#extension GL_ARB_shader_draw_parameters : require\n@BLOCK@" + ZEROS).append(SHADOW_FUNCTIONS);
+        //#end part
+
+            //#part projection
+            // Minecraft's depth goes from 1 (near) to 0 here, packs expect OpenGL's -1 to 1
+            s.append("layout(std140) uniform Projection { mat4 cm_RealProjMat; };\n"
+                + "const mat4 cm_Flip = mat4(1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, -2.0, 0.0, 0.0, 0.0, 1.0, 1.0);\n#define cm_ProjMat (cm_Flip * cm_RealProjMat)\n");
+            //#end part
+
+            //#part blocks
+            s.append(terrain ? """
+                layout(std140) uniform ChunkSection { ivec3 cm_ChunkPosition; float cm_ChunkVisibility; };
+                layout(std140) uniform TerrainUniform { mat4 cm_ViewMat; ivec2 cm_TextureSize; };
+                layout(std140) uniform Globals { ivec3 cm_CameraBlockPos; float cm_GlintAlpha; vec3 cm_CameraOffset; };
+                #define cm_ChunkOffset (vec3(cm_ChunkPosition - cm_CameraBlockPos) + cm_CameraOffset)
+                const mat4 cm_TextureMat = mat4(1.0);
+                const vec4 cm_Tint = vec4(1.0);
+                """ : """
+                layout(std140) uniform DynamicTransforms { mat4 cm_ViewMat; mat4 cm_TextureMat; vec4 cm_Tint; vec3 cm_ModelOffset; };
+                #define cm_ChunkOffset cm_ModelOffset
+                """);
+            //#end part
+
+            //#part normal
+            s.append("#define cm_Normal ").append(a.contains("Normal") && kind != Kind.LINES ? "Normal" : terrain && format.quads ? "cm_quadNormal()" : "vec3(0.0, 1.0, 0.0)").append('\n');
+            //#end part
+
+    //#part quads
+    /** Middle of the sprite, tangent, normal of terrain and middle of the block come from the corners of the quad. */
+    private void quadFunctions(StringBuilder s, Stage v, Vertices format, boolean terrain) {
+        boolean tangent = v.uses("cm_Tangent");
+        boolean block = v.uses("cm_MidBlock");
+        boolean other = v.uses("cm_MidTexCoord") || tangent || block;
+        boolean normal = terrain && (v.uses("cm_Normal") || tangent || block);
+        s.append("vec4 cm_Block() { ").append(terrain
+            ? "int id = ((UV2.x >> 8) & 255) | (((UV2.y >> 8) & 255) << 8); return vec4(float(id - 1), 0.0, 0.0, 1.0); }\n"
+            : "return vec4(-1.0, -1.0, 0.0, 1.0); }\n");
+        if (!other && !normal) {
+            return;
+        }
+        if (!format.quads || !format.attributes.contains("UV0")) {
+            s.append("""
+                vec4 cm_MidTexCoord() { return cm_Tex0; }
+                vec4 cm_Tangent() { return vec4(1.0, 0.0, 0.0, 1.0); }
+                vec4 cm_MidBlock() { return vec4(0.0); }
+                """);
+            if (terrain) {
+                s.append("vec3 cm_quadNormal() { return vec3(0.0, 1.0, 0.0); }\n");
+            }
+            return;
+        }
+        // Many pieces of the world share a buffer: a quad starts at a multiple of 4 from the first vertex of its piece
+        s.append("layout(std430) readonly buffer CmVertices { float cm_v[]; };\n");
+        s.append("""
+            int cm_corner(int i) { return (gl_BaseVertexARB + ((gl_VertexID - gl_BaseVertexARB) & ~3) + i) * STRIDE; }
+            vec3 cm_quadPos(int i) { int o = cm_corner(i); return vec3(cm_v[o], cm_v[o + 1], cm_v[o + 2]); }
+            vec2 cm_quadUv(int i) { int o = cm_corner(i) + UV; return vec2(cm_v[o], cm_v[o + 1]); }
+            """.replace("STRIDE", Integer.toString(format.stride / 4)).replace("UV;", format.offsets.get("UV0") / 4 + ";"));
+        if (terrain) {
+            s.append("""
+                vec3 cm_quadNormal() {
+                    vec3 n = cross(cm_quadPos(2) - cm_quadPos(0), cm_quadPos(3) - cm_quadPos(1));
+                    float l = length(n);
+                    return l > 0.0 ? n / l : vec3(0.0, 1.0, 0.0);
+                }
+                """);
+        }
+        if (!other) {
+            return;
+        }
+        s.append("""
+            vec4 cm_MidTexCoord() { return vec4((cm_quadUv(0) + cm_quadUv(1) + cm_quadUv(2) + cm_quadUv(3)) * 0.25, 0.0, 1.0); }
+            vec4 cm_Tangent() {
+                vec3 e1 = cm_quadPos(1) - cm_quadPos(0), e2 = cm_quadPos(2) - cm_quadPos(0);
+                vec2 u0 = cm_quadUv(0), d1 = cm_quadUv(1) - u0, d2 = cm_quadUv(2) - u0;
+                float d = d1.x * d2.y - d2.x * d1.y;
+                float r = d == 0.0 ? 1.0 : 1.0 / d;
+                vec3 t = (e1 * d2.y - e2 * d1.y) * r, b = (e2 * d1.x - e1 * d2.x) * r;
+                float l = length(t);
+                if (!(l > 0.0)) return vec4(1.0, 0.0, 0.0, 1.0);
+                return vec4(t / l, dot(cross(t, cm_Normal), b) < 0.0 ? -1.0 : 1.0);
+            }
+            vec4 cm_MidBlock() {
+                vec3 m = (cm_quadPos(0) + cm_quadPos(1) + cm_quadPos(2) + cm_quadPos(3)) * 0.25 - cm_Normal * 0.01;
+                return vec4((floor(m) + 0.5 - Position) * 64.0, 0.0);
+            }
+            """);
+    }
+    //#end part

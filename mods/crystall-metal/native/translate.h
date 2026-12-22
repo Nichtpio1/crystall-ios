@@ -41,6 +41,7 @@ struct Options {
     bool points = false;
     bool orReverse = false;  // logic op of the text selection: Metal has none, so the shader does it
     bool zeroToOne = false;  // the shaders write a depth of 0..1 already
+    bool mirrored = false;   // turn that depth round: 1 becomes 0
     int pushSlot = 0;        // buffer index of the push constants
     // Minecraft 26.3 and later bring SPIR-V: everything is connected by number, these are the names of the bindings
     std::vector<uint32_t> spirv[2];

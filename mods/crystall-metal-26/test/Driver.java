@@ -112,6 +112,77 @@ public final class Driver {
         System.out.println("[Driver] " + line);
     }
 
+    /** Every pack in the folder, chosen as a player would, but without the menu */
+    private static void packs() throws Exception {
+        File[] files = new File(mc.gameDirectory, "shaderpacks").listFiles((d, n) -> n.endsWith(".zip"));
+        if (files == null || files.length == 0) {
+            return;
+        }
+        java.util.Arrays.sort(files);
+        Class<?> shaders = Class.forName("net.crystall.metal.Shaders", true, Minecraft.class.getClassLoader());
+        Class<?> renderer = Class.forName("net.crystall.metal.ShaderRenderer", true, Minecraft.class.getClassLoader());
+        game(() -> {
+            mc.gui.setScreen(null);
+            return 0;
+        });
+        // Something that moves and shines through: the shadows and the late passes have work
+        for (String c : new String[]{"weather clear", "effect give @a night_vision 1", "tp @a 0 152.5 -4 0 12", "gamemode spectator @a"}) {
+            command(c);
+        }
+        for (File f : files) {
+            String name = f.getName().replace(".zip", "");
+            command("time set 2000");
+            game(() -> {
+                try {
+                    shaders.getMethod("select", String.class).invoke(null, f.getName());
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+                return 0;
+            });
+            Thread.sleep(20000);
+            boolean on = (boolean) renderer.getMethod("isActive").invoke(null);
+            String line = "pack " + name + (on ? " is on" : " IS NOT ON");
+            TIMES.append(line).append('\n');
+            System.out.println("[Driver] " + line);
+            if (!on) {
+                continue;
+            }
+            command("tp @a 0 152.5 -4 0 12");
+            Thread.sleep(2000);
+            picture(name + "-day");
+            speed(name + "-day");
+            command("tp @a 0 175 -30 0 35");
+            Thread.sleep(4000);
+            picture(name + "-far");
+            command("tp @a 0 152.5 -4 30 -10");
+            Thread.sleep(1500);
+            picture(name + "-sky");
+            command("gamemode creative @a");
+            command("tp @a 0 151 -2 0 8");
+            Thread.sleep(2000);
+            picture(name + "-hand");
+            command("gamemode spectator @a");
+            command("tp @a 0 152.5 -4 0 12");
+            command("time set 18000");
+            Thread.sleep(3000);
+            picture(name + "-night");
+            if (!(boolean) renderer.getMethod("isActive").invoke(null)) {
+                TIMES.append("pack ").append(name).append(" WAS TURNED OFF\n");
+            }
+        }
+        game(() -> {
+            try {
+                shaders.getMethod("select", String.class).invoke(null, (Object) null);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+            return 0;
+        });
+        Thread.sleep(8000);
+        picture("after");
+    }
+
     private static void play() throws Exception {
         for (int k = 0; (mc = Minecraft.getInstance()) == null; k++) {
             if (k > 600) {
@@ -170,5 +241,6 @@ public final class Driver {
         });
         Thread.sleep(1500);
         picture("inventory");
+        packs();
     }
 }

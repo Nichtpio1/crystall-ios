@@ -5,10 +5,14 @@ build.py <out.jar> <java home> <libraries folder> <version>=<client.jar>...
 
 The sources are written once. "import mc.X" finds the class X in the Minecraft jar at hand (Mojang moves them between
 versions), and //#if 26.3 ... //#else ... //#end separates what really differs (26.3: that version or later, 26.2: only it).
+The code for shader packs is the one of crystall-metal: names.py translates it, packs/*.parts replaces what is different.
 """
 import glob, os, re, shutil, struct, subprocess, sys, tempfile, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True
+import names
 SHARED = os.path.join(HERE, "..", "crystall-metal", "src", "main", "java", "net", "crystall", "metal")
 
 
@@ -86,6 +90,35 @@ def known(jar):
     return "\n".join(lines).encode()
 
 
+def parents(b):
+    """The names of the class it extends and of its interfaces"""
+    i, left, text, classes, k = 10, struct.unpack(">H", b[8:10])[0], {}, {}, 1
+    while k < left:
+        tag = b[i]
+        if tag == 1:
+            size = struct.unpack(">H", b[i + 1:i + 3])[0]
+            text[k] = b[i + 3:i + 3 + size]
+            i += 3 + size
+        else:
+            if tag == 7:
+                classes[k] = struct.unpack(">H", b[i + 1:i + 3])[0]
+            i += {3: 5, 4: 5, 5: 9, 6: 9, 15: 4, 7: 3, 8: 3, 16: 3, 19: 3, 20: 3}.get(tag, 5)
+            k += tag in (5, 6)
+        k += 1
+    n = struct.unpack(">H", b[i + 6:i + 8])[0]
+    return [text[classes[c]].decode().replace("/", ".") for c in struct.unpack(">%dH" % (n + 1), b[i + 4:i + 6] + b[i + 8:i + 8 + n * 2]) if c]
+
+
+def packs(version, classes):
+    """The sources of the shader pack code for this version: {file: text}"""
+    out = {}
+    for f in ["ShaderRenderer.java", "Shaders.java"] + ["shaders/" + os.path.basename(p) for p in glob.glob(os.path.join(SHARED, "shaders", "*.java"))] + ["gui/PackScreen.java", "gui/ShadersScreen.java"]:
+        name = os.path.basename(f)[:-5]
+        parts = os.path.join(HERE, "packs", name + ".parts")
+        out[f] = names.translate(name, read(os.path.join(SHARED, f)), choose(read(parts), version) if os.path.exists(parts) else "", classes)
+    return out
+
+
 def main():
     out, java, libs, jars = sys.argv[1], sys.argv[2], sys.argv[3], dict(a.split("=", 1) for a in sys.argv[4:])
     javac = os.path.join(java, "bin", "javac")
@@ -117,27 +150,41 @@ def main():
                 text = text.replace("net.minecraft.client.util.TextureAllocationException", "IllegalStateException")
                 if "WINDOW_ERROR" in text:
                     text = text.replace("WINDOW_ERROR", "com.mojang.blaze3d.GLFWErrorCapture.Error")
-                open(os.path.join(src, os.path.basename(f)), "w", encoding="utf-8").write(text)
+                if text.strip():
+                    open(os.path.join(src, os.path.basename(f)), "w", encoding="utf-8").write(text)
+            if version != "26.2":
+                for f, text in packs(version, classes).items():
+                    os.makedirs(os.path.dirname(os.path.join(src, f)), exist_ok=True)
+                    open(os.path.join(src, f), "w", encoding="utf-8").write(text)
             cp = [readable(jar, w)]
             own = "3.4" if version == "26.3" else "3.3"
             cp += sorted(libraries, reverse=True)
             args = os.path.join(w, "args")
             open(args, "w", encoding="utf-8").write("\n".join('"%s"' % a.replace("\\", "/") for a in [
-                "--release", "21", "-encoding", "UTF-8", "-nowarn", "-proc:none", "-d", cls, "-cp", os.pathsep.join(cp)] + glob.glob(src + "/*.java")))
+                "--release", "21", "-encoding", "UTF-8", "-nowarn", "-proc:none", "-d", cls, "-cp", os.pathsep.join(cp)] + glob.glob(src + "/**/*.java", recursive=True)))
             r = subprocess.run([javac, "-J-Duser.language=en", "@" + args], capture_output=True, text=True)
-            print(version, "javac", r.returncode, r.stderr[-6000:].replace(src, ""))
+            print(version, "javac", r.returncode, r.stderr[:12000].replace(src, ""))
             if r.returncode:
                 sys.exit(1)
-            names = []
-            for p in sorted(glob.glob(cls + "/net/crystall/metal/*.class")):
-                name = os.path.relpath(p, cls).replace(os.sep, "/")[:-6].replace("/", ".")
-                names.append(name)
-                entries.append(("crystall/%s/%s.bin" % (version, name), open(p, "rb").read()))
+            made = {os.path.relpath(p, cls).replace(os.sep, "/")[:-6].replace("/", "."): open(p, "rb").read()
+                    for p in sorted(glob.glob(cls + "/net/crystall/metal/**/*.class", recursive=True))}
+            # A class can only be added when the ones it is made from are there
+            order = []
+
+            def add(name):
+                if name in made and name not in order:
+                    for q in parents(made[name]):
+                        add(q)
+                    order.append(name)
+            for name in made:
+                add(name)
+                entries.append(("crystall/%s/%s.bin" % (version, name), made[name]))
             entries.append(("crystall/%s/known.txt" % version, known(jar)))
-            entries.append(("crystall/%s/classes.txt" % version, "\n".join(names).encode()))
+            entries.append(("crystall/%s/classes.txt" % version, "\n".join(order).encode()))
         cls = os.path.join(work, "agent")
-        subprocess.run([javac, "--release", "21", "-encoding", "UTF-8", "-d", cls, os.path.join(HERE, "agent/net/crystall/metal/agent/MetalAgent.java")], check=True)
-        entries.append(("net/crystall/metal/agent/MetalAgent.class", open(os.path.join(cls, "net/crystall/metal/agent/MetalAgent.class"), "rb").read()))
+        subprocess.run([javac, "--release", "25", "-encoding", "UTF-8", "-d", cls] + glob.glob(os.path.join(HERE, "agent/net/crystall/metal/agent/*.java")), check=True)
+        for p in glob.glob(cls + "/net/crystall/metal/agent/*.class"):
+            entries.append(("net/crystall/metal/agent/" + os.path.basename(p), open(p, "rb").read()))
         with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
             z.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\nPremain-Class: net.crystall.metal.agent.MetalAgent\nCan-Redefine-Classes: true\n\n")
             for name, data in entries:

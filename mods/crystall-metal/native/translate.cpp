@@ -236,6 +236,7 @@ bool translate(const std::string &vs, const std::string &fs, const std::vector<A
     size_t p = out.vertex.msl.find("[[position]]");
     if (p != std::string::npos) out.vertex.msl.replace(p, 12, "[[position, invariant]]");
     if (opt.orReverse) orReverse(out.fragment.msl);
+    if (opt.mirrored) replaceAll(out.vertex.msl, "return out;", "out.gl_Position.z = out.gl_Position.w - out.gl_Position.z;\n    return out;");
     return true;
 }
 

@@ -15,6 +15,9 @@ import org.lwjgl.glfw.GLFW;
 
 /** Takes the place of OpenGL and Vulkan in Minecraft's list of graphics backends (see MetalAgent). */
 public final class MetalBackend implements GpuBackend {
+    /** Only for the test on computers without Metal (test/dry) */
+    static final boolean DRY = Boolean.getBoolean("crystall.metal.dry");
+
     @Override
     public String getName() {
         return "Metal";
@@ -43,7 +46,7 @@ public final class MetalBackend implements GpuBackend {
 
     @Override
     public long createWindow(@Nullable String title, int width, int height, long flags) {
-        return SDLVideo.SDL_CreateWindow(title, width, height, SDLVideo.SDL_WINDOW_METAL | flags);
+        return SDLVideo.SDL_CreateWindow(title, width, height, DRY ? flags : SDLVideo.SDL_WINDOW_METAL | flags);
     }
 
     //#if 26.4
