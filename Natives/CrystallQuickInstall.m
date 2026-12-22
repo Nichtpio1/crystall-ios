@@ -237,7 +237,7 @@ static NSString *nameStem(NSString *filename) {
 }
 
 // Installs a version's file and, first, the mods it needs. seen stops loops.
-+ (void)installProject:(NSString *)project loader:(NSString *)loader mc:(NSString *)mc seen:(NSMutableSet *)seen done:(void (^)(NSString *error))done {
++ (void)installProject:(NSString *)project loader:(NSString *)loader mc:(NSString *)mc folder:(NSString *)folder seen:(NSMutableSet *)seen done:(void (^)(NSString *error))done {
     if ([seen containsObject:project]) {
         done(nil);
         return;
@@ -255,31 +255,32 @@ static NSString *nameStem(NSString *filename) {
                 [needed addObject:dep[@"project_id"]];
             }
         }
-        [self installEach:needed loader:loader mc:mc seen:seen done:^(NSString *depError) {
+        [self installEach:needed loader:loader mc:mc folder:folder seen:seen done:^(NSString *depError) {
             if (depError) {
                 done(depError);
                 return;
             }
-            [self downloadFileOf:version done:done];
+            [self downloadFileOf:version folder:folder done:done];
         }];
     }];
 }
 
-+ (void)installEach:(NSArray<NSString *> *)projects loader:(NSString *)loader mc:(NSString *)mc seen:(NSMutableSet *)seen done:(void (^)(NSString *error))done {
++ (void)installEach:(NSArray<NSString *> *)projects loader:(NSString *)loader mc:(NSString *)mc folder:(NSString *)folder seen:(NSMutableSet *)seen done:(void (^)(NSString *error))done {
     if (projects.count == 0) {
         done(nil);
         return;
     }
-    [self installProject:projects.firstObject loader:loader mc:mc seen:seen done:^(NSString *error) {
+    [self installProject:projects.firstObject loader:loader mc:mc folder:folder seen:seen done:^(NSString *error) {
         if (error) {
             done(error);
             return;
         }
-        [self installEach:[projects subarrayWithRange:NSMakeRange(1, projects.count - 1)] loader:loader mc:mc seen:seen done:done];
+        [self installEach:[projects subarrayWithRange:NSMakeRange(1, projects.count - 1)] loader:loader mc:mc folder:folder seen:seen done:done];
     }];
 }
 
-+ (void)downloadFileOf:(NSDictionary *)version done:(void (^)(NSString *error))done {
+// folder: of the instance the installation began for, which may no longer be the chosen one
++ (void)downloadFileOf:(NSDictionary *)version folder:(NSString *)folder done:(void (^)(NSString *error))done {
     NSArray *files = version[@"files"];
     NSDictionary *file = nil;
     for (NSDictionary *f in files) {
@@ -296,7 +297,6 @@ static NSString *nameStem(NSString *filename) {
         done(localize(@"crystall.quick.bad_file", nil));
         return;
     }
-    NSString *folder = [self modsFolder];
     NSFileManager *fm = NSFileManager.defaultManager;
     // Already there (maybe an older version): keep what the player has
     NSString *stem = nameStem(filename);
@@ -335,8 +335,8 @@ static NSString *nameStem(NSString *filename) {
     if (!jobs) jobs = [NSMutableDictionary new];
     if ([jobs[slug] isEqualToString:@"installing"]) return;
     NSDictionary *target = [self profileTarget];
-    NSString *loader = target[@"loader"], *mc = target[@"mc"];
-    if (loader.length == 0 || mc.length == 0) return;
+    NSString *loader = target[@"loader"], *mc = target[@"mc"], *folder = [self modsFolder];
+    if (loader.length == 0 || mc.length == 0 || !folder) return;
 
     NSArray<NSString *> *slugs;
     if ([slug isEqualToString:@"pack"]) {
@@ -372,7 +372,7 @@ static NSString *nameStem(NSString *filename) {
             return;
         }
         NSString *current = slugs[index++];
-        [self installProject:current loader:loader mc:mc seen:seen done:^(NSString *error) {
+        [self installProject:current loader:loader mc:mc folder:folder seen:seen done:^(NSString *error) {
             dispatch_async(dispatch_get_main_queue(), ^{
                 if (error) jobs[current] = error;
                 else [jobs removeObjectForKey:current];
