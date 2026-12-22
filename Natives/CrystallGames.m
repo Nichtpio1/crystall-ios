@@ -86,9 +86,56 @@ API_AVAILABLE(ios(15.0))
 @property(nonatomic) UIViewController *engine;
 // The engine's screen has its own way back (CrystallGamesEntry.hasOwnBackButton): no button of Crystall's over it
 @property(nonatomic) BOOL engineHasBackButton;
+@property(nonatomic) NSTimer *controlsTimer;
 @end
 
+// The engine draws its starting screen, the menu button and the touch controls in one window above the game. It makes that
+// window once and gives it the scene's size only then and when the iPad turns: after Crystall's window changed its size, or
+// its scene was closed and opened again, a game could run without any button. nil until the engine made it.
+static UIWindow *CGControlsWindow(void) {
+    static __weak UIWindow *known; // the engine keeps it; a closed scene no longer lists it
+    if (known) return known;
+    for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+        if (![scene isKindOfClass:UIWindowScene.class]) continue;
+        for (UIWindow *window in ((UIWindowScene *)scene).windows) {
+            if ([NSStringFromClass(window.class) hasSuffix:@".ControlsWindow"]) known = window;
+        }
+    }
+    return known;
+}
+
+static void CGKeepControlsVisible(UIWindowScene *scene) {
+    UIWindow *controls = scene ? CGControlsWindow() : nil;
+    if (!controls) return;
+    CGRect bounds = scene.coordinateSpace.bounds;
+    BOOL moved = controls.windowScene != scene, resized = !CGRectEqualToRect(controls.frame, bounds);
+    if (!moved && !resized && !controls.hidden && controls.alpha > 0) return;
+    NSLog(@"[Games] Buttons back: other scene %d, frame %@ in %@, hidden %d", moved, NSStringFromCGRect(controls.frame),
+          NSStringFromCGRect(bounds), controls.hidden);
+    if (moved) controls.windowScene = scene;
+    controls.frame = bounds;
+    controls.alpha = 1;
+    controls.hidden = NO; // never the key window: the game keeps the keyboard
+}
+
 @implementation CrystallGamesContainer
+
+- (void)viewDidAppear:(BOOL)animated {
+    [super viewDidAppear:animated];
+    [self.controlsTimer invalidate];
+    __weak typeof(self) weakSelf = self;
+    self.controlsTimer = [NSTimer scheduledTimerWithTimeInterval:1 repeats:YES block:^(NSTimer *timer) {
+        CrystallGamesContainer *container = weakSelf;
+        if (!container) [timer invalidate];
+        else CGKeepControlsVisible(container.view.window.windowScene);
+    }];
+}
+
+- (void)viewDidDisappear:(BOOL)animated {
+    [super viewDidDisappear:animated];
+    [self.controlsTimer invalidate];
+    self.controlsTimer = nil;
+}
 
 - (void)viewDidLoad {
     [super viewDidLoad];
