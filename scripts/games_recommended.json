@@ -1,12 +1,13 @@
 {
   "minecraft-legends": {
-    "version": 2,
+    "version": 3,
     "config": [
       "# Crystall's recommended settings for Minecraft Legends.",
       "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
       "env.MADEIRA_EC_HOOK_TRACE = 0",
       "env.MADEIRA_X64_IMAGE_NOCOPY = 1",
       "env.MADEIRA_ALIAS_RELEASE = 1",
+      "env.MADEIRA_DIRCACHE = 1",
       "env.FEX_TSOENABLED = 0",
       "env.MADEIRA_LEAN_DIAG = 1",
       "env.MADEIRA_ECO_NATIVE = 1",
@@ -18,7 +19,9 @@
       "Crystall (2026-12-22), from a log of an iPad Air (M1): the game reached 60 FPS, then its script engine (V8) stopped at",
       "v8_libbase.dll+0x22d35 after refused decommits ([alias-tomb]), as in Marvel's Spider-Man 2: env.MADEIRA_ALIAS_RELEASE = 1.",
       "Loading waits for one processor thread (GPU 15-35 % busy, 11,300 [UNALIGNED-BACKPATCH] exceptions): env.FEX_TSOENABLED = 0,",
-      "as in the same recipe. If the game becomes unstable, set that line to 1 first. Not tried on a device yet."
+      "as in the same recipe. If the game becomes unstable, set that line to 1 first. Played for 25 minutes on the iPad without a crash.",
+      "The same session's [file-census]: while a world loads, 80-113 % of the time goes to file lookups, which read whole folders of",
+      "resource_packs/badger again for every name the game does not find: env.MADEIRA_DIRCACHE = 1."
     ]
   }
 }

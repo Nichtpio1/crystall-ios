@@ -78,7 +78,7 @@ if 'recommendations.json' in added and not SKIP_CONFLICTS:
         if rule['id'] in ours and ours[rule['id']]['version'] > rule['version']:
             rule.update(ours[rule['id']])
             print('settings of', rule['id'], 'version', rule['version'])
-    listed['version'] += 1
+    listed['version'] += sum(rule['version'] for rule in ours.values())
     with open(recipes, 'w', encoding='utf-8') as f:
         json.dump(listed, f, ensure_ascii=False, indent=2)
 

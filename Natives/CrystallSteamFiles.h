@@ -15,7 +15,7 @@ NS_ASSUME_NONNULL_BEGIN
 @end
 
 // Gives Minecraft Legends Crystall's current button layout, unless the player moved the buttons. Before the engine is
-// loaded, which reads its library once. Also gives every PC game's sticks an area to work in.
-void CrystallUpdateTouchLayouts(void);
+// loaded, which reads its library once. Also gives every PC game's sticks an area to work in, and Legends a resolution it runs well at.
+void CrystallUpdateGameEntries(void);
 
 NS_ASSUME_NONNULL_END

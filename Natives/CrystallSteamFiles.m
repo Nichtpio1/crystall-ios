@@ -514,7 +514,25 @@ static BOOL CLAddStickAreas(NSArray *controls) {
     return changed;
 }
 
-void CrystallUpdateTouchLayouts(void) {
+// Legends at the screen's every pixel keeps the M1's graphics chip 97-100 % busy at 22-24 FPS. Once, it gets the engine's
+// default size (1152 x 800 on an iPad Air), which MetalFX enlarges to the screen. A size chosen after that stays.
+static BOOL CLLowerLegendsResolution(NSMutableDictionary *entry) {
+    NSString *key = @"crystall.games.legends.resolution";
+    if ([entry[@"steamAppID"] intValue] != 1928870 || [NSUserDefaults.standardUserDefaults boolForKey:key]) return NO;
+    NSString *resolution = entry[@"resolution"];
+    NSArray<NSString *> *size = [resolution isKindOfClass:NSString.class] ? [resolution componentsSeparatedByString:@"x"] : nil;
+    if (size.count != 2) return NO;
+    [NSUserDefaults.standardUserDefaults setBool:YES forKey:key];
+    if (size[0].doubleValue * size[1].doubleValue < 1500000) return NO;
+    CGSize screen = UIScreen.mainScreen.bounds.size;
+    double aspect = MAX(screen.width, screen.height) / MIN(screen.width, screen.height);
+    int height = (int)round(sqrt(1280 * 720 / aspect) / 8) * 8;
+    entry[@"resolution"] = [NSString stringWithFormat:@"%dx%d", (int)round(height * aspect / 8) * 8, height];
+    NSLog(@"[Games] Minecraft Legends: %@ instead of %@", entry[@"resolution"], resolution);
+    return YES;
+}
+
+void CrystallUpdateGameEntries(void) {
     NSString *docs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
     NSString *path = [docs stringByAppendingPathComponent:@"bcd-library.json"];
     NSData *data = [NSData dataWithContentsOfFile:path];
@@ -532,6 +550,7 @@ void CrystallUpdateTouchLayouts(void) {
     NSMutableArray *areas = [NSUserDefaults.standardUserDefaults arrayForKey:areasKey].mutableCopy ?: [NSMutableArray new];
     for (NSMutableDictionary *entry in library[@"entries"]) {
         if (![entry isKindOfClass:NSDictionary.class]) continue;
+        if (CLLowerLegendsResolution(entry)) changed = YES;
         NSString *game = entry[@"id"];
         if (![game isKindOfClass:NSString.class] || [areas containsObject:game]) continue;
         if (CLUpdateLegends(entry, window)) changed = YES;
@@ -544,5 +563,5 @@ void CrystallUpdateTouchLayouts(void) {
     data = [NSJSONSerialization dataWithJSONObject:library options:NSJSONWritingPrettyPrinted | NSJSONWritingSortedKeys error:nil];
     if (![data writeToFile:path atomically:YES]) return;
     [NSUserDefaults.standardUserDefaults setObject:areas forKey:areasKey];
-    NSLog(@"[Games] The touch layouts are up to date");
+    NSLog(@"[Games] The games' entries are up to date");
 }
