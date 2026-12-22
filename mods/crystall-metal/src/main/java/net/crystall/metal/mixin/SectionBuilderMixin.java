@@ -32,13 +32,16 @@ abstract class SectionBuilderMixin {
         BufferBuilderAccessor b = (BufferBuilderAccessor) vertices;
         int count = b.crystall$count() - before;
         int id = r.blocks.get(state) + 1;
-        if (count <= 0 || id == 0) {
+        int light = state.getLuminance();
+        if (count <= 0) {
             return;
         }
         long p = b.crystall$last() + LIGHT;
         for (int i = 0; i < count; i++, p -= VERTEX) {
             MemoryUtil.memPutByte(p + 1, (byte) id);
             MemoryUtil.memPutByte(p + 3, (byte) (id >> 8));
+            // The unused byte after the normal
+            MemoryUtil.memPutByte(p + 7, (byte) light);
         }
     }
 

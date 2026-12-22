@@ -92,7 +92,7 @@ public final class Transformer {
         RENAMED.put("shadowcolor", "shadowcolor0");
         // Ordinary names in GLSL, but reserved in Metal's language
         for (String s : ("new delete explicit friend mutable operator private protected register signed try catch throw typename virtual char wchar_t"
-            + " xor and or bitand bitor compl decltype typeid alignas alignof nullptr constexpr auto kernel vertex fragment thread device constant"
+            + " xor and or bitand bitor compl decltype typeid alignas alignof nullptr constexpr length_squared distance_squared rint powr sincos median3 min3 max3 popcount rotate cospi sinpi tanpi auto kernel vertex fragment thread device constant"
             + " metal simd ushort uchar ulong size_t ptrdiff_t M_PI_F INFINITY NAN").split(" ")) {
             RENAMED.put(s, "cm_n_" + s);
         }
@@ -304,7 +304,8 @@ public final class Transformer {
                 if (qs.contains("invariant") && WORD.matcher(rest).replaceAll("").isBlank()) {
                     return;
                 }
-                this.body.append(s).append(";\n");
+                // Structs come first, values passed between the stages can be made of them
+                (rest.startsWith("struct") && brace >= 0 && s.indexOf('[') < 0 ? this.macros : this.body).append(s).append(";\n");
                 return;
             }
             Matcher m = WORD.matcher(rest);
@@ -718,8 +719,8 @@ public final class Transformer {
             }
             vec4 cm_MidBlock() {
                 vec3 m = (cm_quadPos(0) + cm_quadPos(1) + cm_quadPos(2) + cm_quadPos(3)) * 0.25 - cm_Normal * 0.01;
-                return vec4((floor(m) + 0.5 - Position) * 64.0, 0.0);
+                return vec4((floor(m) + 0.5 - Position) * 64.0, float(floatBitsToUint(cm_v[gl_VertexID * STRIDE + 7]) >> 24));
             }
-            """);
+            """.replace("STRIDE", Integer.toString(stride)));
     }
 }
