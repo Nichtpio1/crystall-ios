@@ -22,6 +22,7 @@
 #import "MinecraftOptionUtils.h"
 #import "PLLogOutputView.h"
 #import "PLProfiles.h"
+#import "UnzipKit.h"
 
 #define fm NSFileManager.defaultManager
 
@@ -338,9 +339,54 @@ static void replaceMCEFForIOS(NSString *gameDir, NSDictionary *launchTarget) {
     }
 }
 
+// A Fabric mod's own description, or nil
+static NSDictionary *fabricModInfo(NSString *path) {
+    UZKArchive *archive = [[UZKArchive alloc] initWithPath:path error:nil];
+    NSData *data = [archive extractDataFromFile:@"fabric.mod.json" error:nil];
+    id info = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
+    return [info isKindOfClass:NSDictionary.class] ? info : nil;
+}
+
+// The mods that cannot run with Crystall Metal: the ones that change the OpenGL drawing, and every mod that
+// depends on one of them (Podium needs Sodium, for example). Fabric does not start with a dependency missing.
+static NSArray<NSString *> *modsThatNeedOpenGL(NSString *modsDir) {
+    NSSet *openGLMods = [NSSet setWithObjects:@"sodium", @"iris", @"vulkanmod", @"nvidium", @"indium", nil];
+    NSMutableDictionary<NSString *, NSSet *> *names = [NSMutableDictionary new], *needs = [NSMutableDictionary new];
+    NSMutableArray<NSString *> *off = [NSMutableArray new];
+    NSMutableSet *gone = openGLMods.mutableCopy;
+    for (NSString *file in [fm contentsOfDirectoryAtPath:modsDir error:nil]) {
+        NSString *lower = file.lowercaseString;
+        if (![lower hasSuffix:@".jar"]) continue;
+        NSDictionary *info = fabricModInfo([modsDir stringByAppendingPathComponent:file]);
+        NSMutableSet *own = [NSMutableSet new];
+        if ([info[@"id"] isKindOfClass:NSString.class]) [own addObject:info[@"id"]];
+        if ([info[@"provides"] isKindOfClass:NSArray.class]) [own addObjectsFromArray:info[@"provides"]];
+        BOOL byName = [lower containsString:@"sodium"] || [lower hasPrefix:@"iris"] || [lower containsString:@"vulkanmod"]
+            || [lower containsString:@"nvidium"] || [lower hasPrefix:@"indium"];
+        if (byName || [own intersectsSet:openGLMods]) {
+            [off addObject:file];
+            [gone unionSet:own];
+            continue;
+        }
+        names[file] = own;
+        needs[file] = [info[@"depends"] isKindOfClass:NSDictionary.class] ? [NSSet setWithArray:[info[@"depends"] allKeys]] : [NSSet set];
+    }
+    for (BOOL again = YES; again;) {
+        again = NO;
+        for (NSString *file in names.allKeys) {
+            if (![needs[file] intersectsSet:gone]) continue;
+            [off addObject:file];
+            [gone unionSet:names[file]];
+            [names removeObjectForKey:file];
+            again = YES;
+        }
+    }
+    return off;
+}
+
 // Crystall Metal (mods/crystall-metal) is a mod that replaces Minecraft's OpenGL drawing. It is put into the
 // instance while it is chosen as the renderer. Sodium, Iris and mods for them change the OpenGL drawing
-// it replaces, so they wait in mods/crystall-metal-off and come back when another renderer is chosen.
+// it replaces, so they and the mods that need them wait in mods/crystall-metal-off and come back when another renderer is chosen.
 static void useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
     static NSString *const modName = @"crystall-metal.jar";
     NSString *modsDir = [gameDir stringByAppendingPathComponent:@"mods"];
@@ -365,11 +411,7 @@ static void useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
         }
         return;
     }
-    for (NSString *file in [fm contentsOfDirectoryAtPath:modsDir error:nil]) {
-        NSString *lower = file.lowercaseString;
-        if (![lower hasSuffix:@".jar"]) continue;
-        if (![lower containsString:@"sodium"] && ![lower hasPrefix:@"iris"] && ![lower containsString:@"vulkanmod"]
-            && ![lower containsString:@"nvidium"] && ![lower hasPrefix:@"indium"]) continue;
+    for (NSString *file in modsThatNeedOpenGL(modsDir)) {
         [fm createDirectoryAtPath:waitingDir withIntermediateDirectories:YES attributes:nil error:nil];
         NSString *target = [waitingDir stringByAppendingPathComponent:file];
         [fm removeItemAtPath:target error:nil];
@@ -472,7 +514,9 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
         // Setup RENDERER
         NSString *profileRenderer = [PLProfiles resolveKeyForCurrentProfile:@"renderer"];
         NSString *renderer = rendererForLaunch(launchTarget);
-        if (profileRenderer && ![renderer isEqualToString:profileRenderer]) {
+        if ([profileRenderer isEqualToString:@ RENDERER_NAME_METAL]) {
+            NSLog(@"[JavaLauncher] Crystall Metal is chosen, MobileGlues stands by");
+        } else if (profileRenderer && ![renderer isEqualToString:profileRenderer]) {
             NSLog(@"[JavaLauncher] %@ cannot run the shaders of this version, using MobileGlues", profileRenderer);
         }
         NSLog(@"[JavaLauncher] RENDERER is set to %@\n", renderer);
