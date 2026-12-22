@@ -18,29 +18,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # The shader tools take some minutes to compile: once, then they are kept
-  tools:
-    name: Shader tools
-    runs-on: macos-15-intel
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache@v4
-        with:
-          path: ~/metal-tools
-          key: metal-tools-intel-2026.5-2
-      - run: bash mods/crystall-metal/test-tools.sh "$HOME/metal-tools"
   test:
-    needs: tools
     name: Pictures (${{ matrix.part }})
-    # The Macs of GitHub have Metal but no OpenGL. The ones with Apple silicon are often all in use, the Intel ones are not
-    runs-on: ${{ (matrix.part == 'opengl' || matrix.part == 'iris' || startsWith(matrix.part, 'gl') || startsWith(matrix.part, 'dry')) && 'ubuntu-24.04' || 'macos-15-intel' }}
-    timeout-minutes: 40
+    # The Macs of GitHub have Metal but no OpenGL. Only the ones with Apple
+    # silicon: the Intel ones stand still a while after Minecraft starts to draw. Two kinds, as either may be all in use
+    runs-on: ${{ (matrix.part == 'opengl' || matrix.part == 'iris' || startsWith(matrix.part, 'gl') || startsWith(matrix.part, 'dry')) && 'ubuntu-24.04' || contains(matrix.part, 'packs') && 'macos-26' || 'macos-15' }}
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
-        part: [v26.3-packs, v26.4.1]
+        part: [v26.3-packs, v26.4.1, shaders]
     permissions:
       contents: write
     steps:
@@ -59,11 +47,21 @@ jobs:
         with:
           path: ~/.gradle/caches/fabric-loom
           key: loom-1.21.11
+      # The shader tools take some minutes to compile: once, then they are kept
       - uses: actions/cache/restore@v4
+        id: tools
         if: ${{ runner.os == 'macOS' }}
         with:
           path: ~/metal-tools
-          key: metal-tools-intel-2026.5-2
+          key: metal-tools-${{ runner.arch }}-2026.5-2
+      - if: ${{ runner.os == 'macOS' && steps.tools.outputs.cache-hit != 'true' }}
+        run: bash mods/crystall-metal/test-tools.sh "$HOME/metal-tools"
+      - uses: actions/cache/save@v4
+        if: ${{ runner.os == 'macOS' && steps.tools.outputs.cache-hit != 'true' }}
+        continue-on-error: true
+        with:
+          path: ~/metal-tools
+          key: metal-tools-${{ runner.arch }}-2026.5-2
       - name: Build and play
         env:
           HOMEBREW_NO_AUTO_UPDATE: 1
