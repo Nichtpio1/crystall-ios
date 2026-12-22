@@ -9,7 +9,7 @@ import concurrent.futures, glob, hashlib, json, os, platform, subprocess, sys, u
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORK = os.path.join(HERE, "..", "build", "play")
 MAC = platform.system() == "Darwin"
-NAME, ARCH = ("osx", "arm64") if MAC else ("linux", "x86_64")
+NAME, ARCH = ("osx", "arm64" if platform.machine() == "arm64" else "x86_64") if MAC else ("linux", "x86_64")
 
 
 def fetch(url, path, sha=None):
@@ -48,7 +48,7 @@ def get(version):
         if allowed(lib.get("rules")) and "artifact" in lib.get("downloads", {}):
             a = lib["downloads"]["artifact"]
             n = lib["name"]
-            if "natives-" in n and not (n.endswith("natives-macos-arm64") if MAC else n.endswith("natives-linux")):
+            if "natives-" in n and not (n.endswith("natives-macos-arm64" if ARCH == "arm64" else "natives-macos") if MAC else n.endswith("natives-linux")):
                 continue
             jobs.append((a, os.path.join(WORK, "libraries", a["path"])))
     with concurrent.futures.ThreadPoolExecutor(16) as pool:

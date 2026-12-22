@@ -1,5 +1,6 @@
 // GLSL → SPIR-V → Metal shading language, for a vertex and a fragment shader that belong together.
 #pragma once
+#include <cstdint>
 #include <string>
 #include <vector>
 

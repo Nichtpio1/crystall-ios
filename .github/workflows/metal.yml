@@ -18,25 +18,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  intel:
-    name: Which graphics the Intel Macs have
-    runs-on: macos-15-intel
-    timeout-minutes: 5
-    steps:
-      - run: |
-          printf 'import Metal\nfor d in MTLCopyAllDevices() { print(d.name, d.supportsFamily(.mac2), d.supportsFamily(.apple3), d.supportsFamily(.common3)) }\nprint("devices:", MTLCopyAllDevices().count)\n' > d.swift
-          swift d.swift 2>&1 | tee out.txt
-          echo "::notice title=Metal on the Intel Mac::$(tr '\n' ' ' < out.txt)"
   test:
     name: Pictures (${{ matrix.part }})
-    # The Macs of GitHub have Metal but no OpenGL
-    runs-on: ${{ (matrix.part == 'opengl' || matrix.part == 'iris' || startsWith(matrix.part, 'gl') || startsWith(matrix.part, 'dry')) && 'ubuntu-24.04' || matrix.part == 'compare' && 'macos-26' || 'macos-15' }}
+    # The Macs of GitHub have Metal but no OpenGL. The ones with Apple silicon are often all in use, the Intel ones are not
+    runs-on: ${{ (matrix.part == 'opengl' || matrix.part == 'iris' || startsWith(matrix.part, 'gl') || startsWith(matrix.part, 'dry')) && 'ubuntu-24.04' || 'macos-15-intel' }}
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
-        part: [dry26.3, dry26.4.1]
+        part: [dry26.3, dry26.4.1, v26.3-packs, shaders]
     permissions:
       contents: write
     steps:

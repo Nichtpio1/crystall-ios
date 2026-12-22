@@ -12,7 +12,7 @@ if [ "$3" = metal ]; then
   B="$(brew --prefix)"
   mkdir -p build
   N=../crystall-metal/native
-  clang++ -std=c++17 -O2 -fobjc-arc -Wall -Wno-unguarded-availability-new -dynamiclib -arch arm64 -mmacosx-version-min=13.0 \
+  clang++ -std=c++17 -O2 -fobjc-arc -Wall -Wno-unguarded-availability-new -dynamiclib -arch "$(uname -m)" -mmacosx-version-min=13.0 \
     -I"$B/include" -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/darwin" $N/crystall_metal.mm $N/translate.cpp -o build/libcrystallmetal.dylib \
     -L"$B/lib" -Wl,-rpath,"$B/lib" -lshaderc_shared \
     -lspirv-cross-c -lspirv-cross-msl -lspirv-cross-hlsl -lspirv-cross-cpp -lspirv-cross-reflect -lspirv-cross-glsl -lspirv-cross-util -lspirv-cross-core \

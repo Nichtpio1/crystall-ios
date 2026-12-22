@@ -16,7 +16,7 @@ brew list spirv-cross >/dev/null 2>&1 || brew install -q spirv-cross
 B="$(brew --prefix)"
 ls "$B"/lib | grep -iE "shaderc|spirv-cross" || true
 mkdir -p build/native
-clang++ -std=c++17 -O2 -fobjc-arc -Wall -Wno-unguarded-availability-new -dynamiclib -arch arm64 -mmacosx-version-min=13.0 \
+clang++ -std=c++17 -O2 -fobjc-arc -Wall -Wno-unguarded-availability-new -dynamiclib -arch "$(uname -m)" -mmacosx-version-min=13.0 \
   -I"$B/include" -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/darwin" \
   native/crystall_metal.mm native/translate.cpp -o build/native/libcrystallmetal.dylib \
   -L"$B/lib" -Wl,-rpath,"$B/lib" -lshaderc_shared \
@@ -96,7 +96,7 @@ HERE="$PWD"
 ( cd ../.. && git fetch -q --depth 1 origin "$OLD" && git worktree add -q "$HERE/../../../old-version" "$OLD" )
 THERE="$(cd ../../../old-version/mods/crystall-metal && pwd)"
 rm -rf "$THERE/src/gametest"; cp -R src/gametest "$THERE/src/"; cp build.gradle.kts "$THERE/"
-clang++ -std=c++17 -O2 -fobjc-arc -Wno-unguarded-availability-new -dynamiclib -arch arm64 -mmacosx-version-min=13.0 \
+clang++ -std=c++17 -O2 -fobjc-arc -Wno-unguarded-availability-new -dynamiclib -arch "$(uname -m)" -mmacosx-version-min=13.0 \
   -I"$B/include" -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/darwin" \
   "$THERE/native/crystall_metal.mm" "$THERE/native/translate.cpp" -o "$THERE/old.dylib" \
   -L"$B/lib" -Wl,-rpath,"$B/lib" -lshaderc_shared \
