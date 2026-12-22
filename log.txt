@@ -1,21 +1,41 @@
-::warning::You are using macOS on Intel x86_64.%0AWe do not provide support for this platform (as-of September 2026, announced August 2025).%0A%0AApple have dropped Intel x86_64 support in macOS Golden Gate (27).%0AGitHub Actions are dropping macOS Intel x86_64 runners in 2027.%0AHomebrew is a non-profit project run entirely by volunteers, not employees.%0AIf the biggest companies in the world cannot support macOS Intel x86_64%0Aany longer, sadly neither can we.%0A%0AHomebrew no longer builds bottles for this configuration.%0AConsider MacPorts, which provides binary packages for this macOS version:%0A  https://www.macports.org
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.2.jar
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.3.jar
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.4.1.jar
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.4.1.jar
+26.2 javac 0 
+26.3 javac 0 Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
 
-[34m==>[0m [1mWould install 1 formula:[0m
-shaderc 2026.5
-[34m==>[0m [1mWould upgrade 1 dependency for shaderc:[0m
-cmake 4.4.3 -> 4.5.1
-[34m==>[0m [1m2 homebrew/core formulae that would build from source[0m
-shaderc
-cmake
-[32m==>[0m [1mFetching downloads for: [32mshaderc[39m[0m
-✔︎ API Source shaderc.rb
-✔︎ API Source cmake.rb
-✔︎ Formula cmake (4.5.1)
-✔︎ Formula shaderc (2026.5)
-✔︎ Resource shaderc--spirv-headers
-✔︎ Resource shaderc--spirv-tools
-✔︎ Resource shaderc--glslang
-[32m==>[0m [1mUpgrading shaderc dependency: [32mcmake[39m (4.4.3 -> 4.5.1)[0m
-[34m==>[0m [1m./bootstrap --prefix=/usr/local/Cellar/cmake/4.5.1 --no-system-libs --parall[0m
-[34m==>[0m [1mmake[0m
-[34m==>[0m [1mmake install[0m
+26.4 javac 0 
+made build/agent.jar 271517
+cat: /Users/runner/work/_temp/results/pictures/times.txt: No such file or directory
+	Swap memory used (MiB): 0.00
+	Space in storage for jna.tmpdir (MiB): <path not set>
+	Space in storage for org.lwjgl.system.SharedLibraryExtractPath (MiB): <path not set>
+	Space in storage for io.netty.native.workdir (MiB): <path not set>
+	Space in storage for java.io.tmpdir (MiB): available: 106219.91, total: 332471.97
+	Space in storage for workdir (MiB): available: 106219.91, total: 332471.97
+	Operating System Version: Apple macOS 15.8.3 (Sequoia) build 24H241
+	Process Elevated: false
+	Process Loads: Uptime: 12s, user: 8s (70.07%), kernel: 1s (8.40%), total: 9s (78.47%)
+	Process Virtual Size (MiB): 38096.66
+	Process Resident Size (MiB): 250.51
+	Process Resident Private Size (MiB): 229.77
+	JVM Flags: 1 total; -Xmx3G
+	Debug Flags: 0 total; 
+	Launched Version: 26.4.1
+	Backend library: LWJGL version 3.4.3+4
+	Window size: <not initialized>
+	Surface Info: <no surface>
+	SDL Platform: macOS
+	Graphics Device: <none>
+	GFX debug messages: <no renderer available>
+	Is Modded: Probably not. Client jar signature and brand is untouched
+	Universe: 404
+	Type: Client
+	Locale: en_US
+	System encoding: UTF-8
+	File encoding: UTF-8
+	CPU: 4x Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+#@!@# Game crashed! Crash report saved to: #@!@# /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/run-26.4.1/crash-reports/crash-2026-12-22_19.22.23-client.txt
+the game ended with 253

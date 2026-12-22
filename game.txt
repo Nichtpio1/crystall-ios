@@ -1,0 +1,120 @@
+[Crystall Metal] Metal takes the place of OpenGL (backend for 26.4)
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.lwjgl.system.MemoryBackendUnsafeLegacy (file:/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/build/play/libraries/org/lwjgl/lwjgl/3.4.3-mojang/lwjgl-3.4.3-mojang.jar)
+WARNING: Please consider reporting this to the maintainers of class org.lwjgl.system.MemoryBackendUnsafeLegacy
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+---- Minecraft Crash Report ----
+// Surprise! Haha. Well, this is awkward.
+
+Time: 2026-12-22 19:22:23
+Description: Loading library shaderc
+
+java.lang.UnsatisfiedLinkError: Failed to dynamically load library: /usr/local/lib/libshaderc_shared.dylib(error = null)
+	at org.lwjgl.system.macosx.MacOSXLibraryDL.loadLibrary(MacOSXLibraryDL.java:33)
+	at org.lwjgl.system.macosx.MacOSXLibraryDL.<init>(MacOSXLibraryDL.java:20)
+	at org.lwjgl.system.macosx.MacOSXLibrary.create(MacOSXLibrary.java:27)
+	at org.lwjgl.system.APIUtil.apiCreateLibrary(APIUtil.java:132)
+	at org.lwjgl.system.Library.loadNative(Library.java:254)
+	at org.lwjgl.system.Library.loadNative(Library.java:239)
+	at org.lwjgl.util.shaderc.Shaderc.<clinit>(Shaderc.java:22)
+	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadShaderc(NativeLibrariesBootstrap.java:338)
+	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadLWJGLLibrary(NativeLibrariesBootstrap.java:218)
+	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadLibraries(NativeLibrariesBootstrap.java:108)
+	at net.minecraft.client.main.Main.main(Main.java:141)
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+-- Head --
+Thread: main
+Stacktrace:
+	at org.lwjgl.system.macosx.MacOSXLibraryDL.loadLibrary(MacOSXLibraryDL.java:33)
+	at org.lwjgl.system.macosx.MacOSXLibraryDL.<init>(MacOSXLibraryDL.java:20)
+	at org.lwjgl.system.macosx.MacOSXLibrary.create(MacOSXLibrary.java:27)
+	at org.lwjgl.system.APIUtil.apiCreateLibrary(APIUtil.java:132)
+	at org.lwjgl.system.Library.loadNative(Library.java:254)
+	at org.lwjgl.util.shaderc.Shaderc.<clinit>(Shaderc.java:22)
+	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadShaderc(NativeLibrariesBootstrap.java:338)
+	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadLWJGLLibrary(NativeLibrariesBootstrap.java:218)
+	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadLibraries(NativeLibrariesBootstrap.java:108)
+-- Library directory contents --
+Details:
+	Contents of java.library.path : <not a directory>
+	Contents of org.lwjgl.librarypath: 
+		libfreetype.dylib: unknown type
+		libspirv-cross.dylib: unknown type
+		libMoltenVK.dylib: unknown type
+		libjemalloc.dylib: unknown type
+		liblwjgl.dylib: unknown type
+	LWJGL platform: MACOSX
+	LWJGL architecture: X64
+Stacktrace:
+	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadLWJGLLibrary(NativeLibrariesBootstrap.java:218)
+	at com.mojang.blaze3d.platform.NativeLibrariesBootstrap.loadLibraries(NativeLibrariesBootstrap.java:108)
+	at net.minecraft.client.main.Main.main(Main.java:141)
+-- LWJGL debug log --
+Details:
+	Log: 
+Stacktrace:
+	at net.minecraft.client.main.Main.main(Main.java:141)
+-- Libraries loaded --
+Details:
+	Loading order: spvc,freetype,shaderc,STB,OpenAL,vma,SDL,OpenGL
+	Loading index: 2
+-- Initialization --
+	Modules: 
+-- System Details --
+	Minecraft Version: Unknown
+	Minecraft Version ID: Unknown
+	Operating System: Mac OS X (x86_64) version 15.8.3
+	Java Version: 25.0.5.1, Eclipse Adoptium
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode), Eclipse Adoptium
+	Memory: 68198912 bytes (65 MiB) / 153092096 bytes (146 MiB) up to 3221225472 bytes (3072 MiB)
+	Memory (heap): init: 224MiB, used: 080MiB, committed: 146MiB, max: 3072MiB
+	Memory (non-heap): init: 007MiB, used: 046MiB, committed: 048MiB, max: 000MiB
+	CPUs: 4
+	Processor Vendor: GenuineIntel
+	Processor Name: Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+	Identifier: Intel64 Family 6 Model 58 Stepping 10
+	Microarchitecture: Ivy Bridge (Client)
+	Frequency (GHz): 3.19
+	Number of physical packages: 1
+	Number of physical CPUs: 4
+	Number of logical CPUs: 4
+	Graphics card #0 name: Apple Paravirtualized Graphics Device
+	Graphics card #0 vendor: Apple (0x106b)
+	Graphics card #0 VRAM (MiB): 64.00
+	Graphics card #0 deviceId: 0xeeee
+	Graphics card #0 versionInfo: Revision ID: 0x0000
+	Virtual memory max (MiB): 14336.00
+	Virtual memory used (MiB): 4438.09
+	Swap memory total (MiB): 0.00
+	Swap memory used (MiB): 0.00
+	Space in storage for jna.tmpdir (MiB): <path not set>
+	Space in storage for org.lwjgl.system.SharedLibraryExtractPath (MiB): <path not set>
+	Space in storage for io.netty.native.workdir (MiB): <path not set>
+	Space in storage for java.io.tmpdir (MiB): available: 106219.91, total: 332471.97
+	Space in storage for workdir (MiB): available: 106219.91, total: 332471.97
+	Operating System Version: Apple macOS 15.8.3 (Sequoia) build 24H241
+	Process Elevated: false
+	Process Loads: Uptime: 12s, user: 8s (70.07%), kernel: 1s (8.40%), total: 9s (78.47%)
+	Process Virtual Size (MiB): 38096.66
+	Process Resident Size (MiB): 250.51
+	Process Resident Private Size (MiB): 229.77
+	JVM Flags: 1 total; -Xmx3G
+	Debug Flags: 0 total; 
+	Launched Version: 26.4.1
+	Backend library: LWJGL version 3.4.3+4
+	Window size: <not initialized>
+	Surface Info: <no surface>
+	SDL Platform: macOS
+	Graphics Device: <none>
+	GFX debug messages: <no renderer available>
+	Is Modded: Probably not. Client jar signature and brand is untouched
+	Universe: 404
+	Type: Client
+	Locale: en_US
+	System encoding: UTF-8
+	File encoding: UTF-8
+	CPU: 4x Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz
+#@!@# Game crashed! Crash report saved to: #@!@# /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/run-26.4.1/crash-reports/crash-2026-12-22_19.22.23-client.txt
+the game ended with 253
