@@ -114,7 +114,7 @@ void init_loadCustomEnv() {
     }
 }
 
-void init_loadCustomJvmFlags(int* argc, const char** argv) {
+void init_loadCustomJvmFlags(int* argc, const char** argv, BOOL withoutG1) {
     NSString *jvmargs = [PLProfiles resolveKeyForCurrentProfile:@"javaArgs"];
     if (jvmargs == nil) return;
     // Make the separator happy
@@ -123,6 +123,7 @@ void init_loadCustomJvmFlags(int* argc, const char** argv) {
 
     NSLog(@"[JavaLauncher] Reading custom JVM flags");
     NSArray *argsToPurge = @[@"Xms", @"Xmx", @"d32", @"d64"];
+    if (withoutG1) argsToPurge = [argsToPurge arrayByAddingObject:@"XX:+UseG1GC"];
     for (NSString *arg in [jvmargs componentsSeparatedByString:@" -"]) {
         NSString *jvmarg = [arg stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
         if (jvmarg.length == 0) continue;
@@ -742,8 +743,15 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     margv[++margc] = "-XX:+DisablePrimordialThreadGuardPages";
 
     // On iOS 26, use mirror mapped JIT by default
+    // Java 8's G1 does not know that mapping: it writes moved references straight into compiled code, which is read-only
+    // there, and the first collection ends Java with SIGBUS in G1ParCopyClosure (oopDesc::encode_store_heap_oop was not
+    // adapted; the other collectors use encode_store_heap_oop_not_null, which was). Newer Java versions are fine.
+    BOOL java8Mirrored = NO;
     if (@available(iOS 26.0, *)) {
-        if (!noJITHome) margv[++margc] = "-XX:+MirrorMappedCodeCache";
+        if (!noJITHome) {
+            margv[++margc] = "-XX:+MirrorMappedCodeCache";
+            java8Mirrored = [fm fileExistsAtPath:[javaHome stringByAppendingPathComponent:@"lib/jli/libjli.dylib"]];
+        }
     }
 
     // Garbage collector settings of Mojang's own launcher: G1 with short pauses and large
@@ -751,9 +759,15 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     // stay out of G1's slow "humongous" path). Skipped when the profile's custom JVM flags
     // pick a collector themselves, since a second collector would stop the JVM from starting.
     NSString *customJvmArgs = [PLProfiles resolveKeyForCurrentProfile:@"javaArgs"];
+    if (java8Mirrored && [customJvmArgs isKindOfClass:NSString.class]) {
+        customJvmArgs = [customJvmArgs stringByReplacingOccurrencesOfString:@"-XX:+UseG1GC" withString:@""];
+    }
     if (![customJvmArgs isKindOfClass:NSString.class] ||
         [customJvmArgs rangeOfString:@"-XX:\\+Use[A-Za-z0-9]*GC\\b" options:NSRegularExpressionSearch].location == NSNotFound) {
-      if (noJITHome) {
+      if (java8Mirrored) {
+        // An installer needs no threads for its small heap
+        margv[++margc] = launchJar ? "-XX:+UseSerialGC" : "-XX:+UseParallelGC";
+      } else if (noJITHome) {
         // Interpreted, every reference store runs the collector's write barrier in C++: Parallel's is a single
         // card mark, G1's several steps
         margv[++margc] = "-XX:+UseParallelGC";
@@ -851,7 +865,7 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
         }
     }
 
-    init_loadCustomJvmFlags(&margc, (const char **)margv);
+    init_loadCustomJvmFlags(&margc, (const char **)margv, java8Mirrored);
     NSLog(@"[Init] Found JLI lib");
 
     NSString *classpath = [NSString stringWithFormat:@"%@/*", librariesPath];
