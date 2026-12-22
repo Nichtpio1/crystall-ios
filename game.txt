@@ -1,0 +1,89 @@
+[Crystall Metal] Metal takes the place of OpenGL (backend for 26.3)
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.lwjgl.system.MemoryBackendUnsafeLegacy (file:/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/build/play/libraries/org/lwjgl/lwjgl/3.4.3-mojang/lwjgl-3.4.3-mojang.jar)
+WARNING: Please consider reporting this to the maintainers of class org.lwjgl.system.MemoryBackendUnsafeLegacy
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[11:23:25] [Datafixer Bootstrap #0/INFO]: 313 Datafixer optimizations took 378 milliseconds
+[11:23:29] [Render thread/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[11:23:29] [Render thread/INFO]: Setting user: Test
+[11:23:29] [Render thread/INFO]: Backend library: LWJGL version 3.4.3+4
+[11:23:29] [Render thread/INFO]: SDL [SYSTEM]: App name: Minecraft
+[11:23:29] [Render thread/INFO]: SDL [SYSTEM]: App version: 26.4.1
+[11:23:29] [Render thread/INFO]: SDL [SYSTEM]: App ID: com.mojang.minecraft
+[11:23:29] [Render thread/INFO]: SDL [SYSTEM]: SDL revision: SDL-3.4.14-62f10da
+---- Minecraft Crash Report ----
+// Hi. I'm Minecraft, and I'm a crashaholic.
+
+Time: 2026-12-22 11:23:31
+Description: Initializing game
+
+java.lang.AbstractMethodError: Receiver class net.crystall.metal.MetalBackend does not define or inherit an implementation of the resolved method 'abstract com.mojang.renderpearl.api.device.GpuDevice createDevice(java.lang.String, int, com.mojang.renderpearl.api.device.GpuDebugOptions)' of interface com.mojang.renderpearl.api.device.GpuBackend.
+	at net.minecraft.client.Minecraft.<init>(Minecraft.java:525)
+	at net.minecraft.client.main.Main.main(Main.java:276)
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+-- Head --
+Thread: Render thread
+Stacktrace:
+	at net.minecraft.client.Minecraft.<init>(Minecraft.java:525)
+-- Initialization --
+Details:
+	Modules: 
+Stacktrace:
+	at net.minecraft.client.main.Main.main(Main.java:276)
+-- System Details --
+Details:
+	Minecraft Version: 26.4.1
+	Minecraft Version ID: 26.4.1
+	Operating System: Mac OS X (aarch64) version 15.8.3
+	Java Version: 25.0.5.1, Eclipse Adoptium
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode, sharing), Eclipse Adoptium
+	Memory: 198288872 bytes (189 MiB) / 494927872 bytes (472 MiB) up to 3221225472 bytes (3072 MiB)
+	Memory (heap): init: 112MiB, used: 280MiB, committed: 472MiB, max: 3072MiB
+	Memory (non-heap): init: 007MiB, used: 117MiB, committed: 119MiB, max: 000MiB
+	CPUs: 3
+	Processor Vendor: Apple Inc.
+	Processor Name: Apple M1 (Virtual)
+	Identifier: Apple Inc. Family 0x00000000 Model 0 Stepping 0
+	Microarchitecture: unknown
+	Frequency (GHz): 2.40
+	Number of physical packages: 1
+	Number of physical CPUs: 3
+	Number of logical CPUs: 3
+	Memory slot #0 capacity (MiB): 7168.00
+	Memory slot #0 clockSpeed (GHz): 0.00
+	Memory slot #0 type: Unknown
+	Virtual memory max (MiB): 7168.00
+	Virtual memory used (MiB): 4040.06
+	Swap memory total (MiB): 0.00
+	Swap memory used (MiB): 0.00
+	Space in storage for jna.tmpdir (MiB): <path not set>
+	Space in storage for org.lwjgl.system.SharedLibraryExtractPath (MiB): <path not set>
+	Space in storage for io.netty.native.workdir (MiB): <path not set>
+	Space in storage for java.io.tmpdir (MiB): available: 44887.87, total: 327180.00
+	Space in storage for workdir (MiB): available: 44887.87, total: 327180.00
+	Operating System Version: Apple macOS 15.8.3 (Sequoia) build 24H241
+	Process Elevated: false
+	Process Loads: Uptime: 9s, user: 15s (165.49%), kernel: 1s (9.77%), total: 16s (175.26%)
+	Process Virtual Size (MiB): 406429.75
+	Process Resident Size (MiB): 752.83
+	Process Resident Private Size (MiB): 657.85
+	JVM Flags: 1 total; -Xmx3G
+	Debug Flags: 0 total; 
+	Launched Version: 26.4.1
+	Backend library: LWJGL version 3.4.3+4
+	Window size: <not initialized>
+	Surface Info: <no surface>
+	SDL Platform: macOS
+	Graphics Device: <none>
+	GFX debug messages: <no renderer available>
+	Is Modded: Probably not. Client jar signature and brand is untouched
+	Universe: 404
+	Type: Client
+	Locale: en_US
+	System encoding: UTF-8
+	File encoding: UTF-8
+	CPU: 3x Apple M1 (Virtual)
+#@!@# Game crashed! Crash report saved to: #@!@# /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/run-26.4.1/crash-reports/crash-2026-12-22_11.23.31-client.txt
+the game ended with 255
