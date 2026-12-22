@@ -8,6 +8,13 @@ No containers need to be restarted.
 No user sessions are running outdated binaries.
 
 No VM guests are running outdated hypervisor (qemu) binaries on this host.
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.4.1.jar
+com.mojang.renderpearl.api.device.BackendCreationException: Failed to create window for OpenGL context: Couldn't find matching GLX visual
+	at com.mojang.renderpearl.backend.opengl.GlDevice.<init>(GlDevice.java:85)
+	at com.mojang.renderpearl.backend.opengl.GlBackend.createDevice(GlBackend.java:73)
+	at net.minecraft.client.Minecraft.<init>(Minecraft.java:525)
+	at net.minecraft.client.main.Main.main(Main.java:276)
+[11:44:03] [Download-2/ERROR]: Failed to fetch user properties
 com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
 	at com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:67)
 	at com.mojang.authlib.services.MinecraftServicesUserApiService.fetchProperties(MinecraftServicesUserApiService.java:165)
@@ -23,18 +30,12 @@ Caused by: MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=Er
 	at com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:85)
 	at com.mojang.authlib.services.MinecraftServicesUserApiService.fetchProperties(MinecraftServicesUserApiService.java:115)
 	... 5 more
-[11:13:17] [Render thread/ERROR]: Failed to create backend OpenGL
-com.mojang.renderpearl.api.device.BackendCreationException: Failed to create window for OpenGL context: Couldn't find matching GLX visual
-	at com.mojang.renderpearl.backend.opengl.GlDevice.<init>(GlDevice.java:85)
-	at com.mojang.renderpearl.backend.opengl.GlBackend.createDevice(GlBackend.java:73)
-	at net.minecraft.client.Minecraft.<init>(Minecraft.java:525)
-	at net.minecraft.client.main.Main.main(Main.java:276)
-[11:15:15] [Driver/INFO]: [STDERR]: java.util.concurrent.TimeoutException
-[11:15:15] [Driver/INFO]: [STDERR]: 	at java.base/java.util.concurrent.CompletableFuture.timedGet(CompletableFuture.java:1981)
-[11:15:15] [Driver/INFO]: [STDERR]: 	at java.base/java.util.concurrent.CompletableFuture.get(CompletableFuture.java:2116)
-[11:15:15] [Driver/INFO]: [STDERR]: 	at Driver.game(Driver.java:58)
-[11:15:15] [Driver/INFO]: [STDERR]: 	at Driver.until(Driver.java:63)
-[11:15:15] [Driver/INFO]: [STDERR]: 	at Driver.play(Driver.java:122)
-[11:15:15] [Driver/INFO]: [STDERR]: 	at Driver.lambda$premain$0(Driver.java:32)
-[11:15:15] [Driver/INFO]: [STDERR]: 	at java.base/java.lang.Thread.run(Thread.java:1474)
+[11:46:01] [Driver/INFO]: [STDERR]: java.util.concurrent.TimeoutException
+[11:46:01] [Driver/INFO]: [STDERR]: 	at java.base/java.util.concurrent.CompletableFuture.timedGet(CompletableFuture.java:1981)
+[11:46:01] [Driver/INFO]: [STDERR]: 	at java.base/java.util.concurrent.CompletableFuture.get(CompletableFuture.java:2116)
+[11:46:01] [Driver/INFO]: [STDERR]: 	at Driver.game(Driver.java:58)
+[11:46:01] [Driver/INFO]: [STDERR]: 	at Driver.until(Driver.java:63)
+[11:46:01] [Driver/INFO]: [STDERR]: 	at Driver.play(Driver.java:122)
+[11:46:01] [Driver/INFO]: [STDERR]: 	at Driver.lambda$premain$0(Driver.java:32)
+[11:46:01] [Driver/INFO]: [STDERR]: 	at java.base/java.lang.Thread.run(Thread.java:1474)
 the game ended with 3
