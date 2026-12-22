@@ -406,7 +406,10 @@
       if (seen[key] || S.installed[key]) continue;
       seen[key] = true;
       var dep;
-      try { dep = await loadProject(it.source, d.project, "mod"); } catch (e) { continue; }
+      try { dep = await loadProject(it.source, d.project, "mod"); } catch (e) {
+        // Once more, then say so: the game does not start without it
+        try { dep = await loadProject(it.source, d.project, "mod"); } catch (again) { out.push({ item: { title: d.project }, missing: true }); continue; }
+      }
       var dv = null;
       if (d.version && it.source === "modrinth") {
         try {
