@@ -18,52 +18,80 @@ No containers need to be restarted.
 No user sessions are running outdated binaries.
 
 No VM guests are running outdated hypervisor (qemu) binaries on this host.
-In file included from test/dry/dry.cpp:4:
-test/dry/../../../crystall-metal/native/translate.h:47:17: error: ‘uint32_t’ was not declared in this scope
-   47 |     std::vector<uint32_t> spirv[2];
-      |                 ^~~~~~~~
-test/dry/../../../crystall-metal/native/translate.h:5:1: note: ‘uint32_t’ is defined in header ‘<cstdint>’; did you forget to ‘#include <cstdint>’?
-    4 | #include <vector>
-  +++ |+#include <cstdint>
-    5 | 
-test/dry/../../../crystall-metal/native/translate.h:47:25: error: template argument 1 is invalid
-   47 |     std::vector<uint32_t> spirv[2];
-      |                         ^
-test/dry/../../../crystall-metal/native/translate.h:47:25: error: template argument 2 is invalid
-test/dry/dry.cpp: In function ‘jlong Java_net_crystall_metal_CM_newPipelineFull(JNIEnv*, jclass, jstring, jstring, jstring, jbyteArray, jbyteArray, jintArray, jfloat, jfloat, jobjectArray, jintArray, jintArray, jobjectArray, jintArray, jintArray, jintArray)’:
-test/dry/dry.cpp:263:25: error: cannot convert ‘std::vector<unsigned int>’ to ‘int’ in assignment
-  263 |     opt.spirv[0] = words(e, vb);
-      |                    ~~~~~^~~~~~~
-      |                         |
-      |                         std::vector<unsigned int>
-test/dry/dry.cpp:264:25: error: cannot convert ‘std::vector<unsigned int>’ to ‘int’ in assignment
-  264 |     opt.spirv[1] = words(e, fb);
-      |                    ~~~~~^~~~~~~
-      |                         |
-      |                         std::vector<unsigned int>
-In file included from ../crystall-metal/native/translate.cpp:2:
-../crystall-metal/native/translate.h:47:17: error: ‘uint32_t’ was not declared in this scope
-   47 |     std::vector<uint32_t> spirv[2];
-      |                 ^~~~~~~~
-../crystall-metal/native/translate.h:5:1: note: ‘uint32_t’ is defined in header ‘<cstdint>’; did you forget to ‘#include <cstdint>’?
-    4 | #include <vector>
-  +++ |+#include <cstdint>
-    5 | 
-../crystall-metal/native/translate.h:47:25: error: template argument 1 is invalid
-   47 |     std::vector<uint32_t> spirv[2];
-      |                         ^
-../crystall-metal/native/translate.h:47:25: error: template argument 2 is invalid
-../crystall-metal/native/translate.cpp: In function ‘std::string cm::nameOf(Session&, const spvc_reflected_resource&, const Options&)’:
-../crystall-metal/native/translate.cpp:115:22: error: request for member ‘empty’ in ‘opt.cm::Options::spirv[0]’, which is of non-class type ‘const int’
-  115 |     if (opt.spirv[0].empty()) return r.name;
-      |                      ^~~~~
-../crystall-metal/native/translate.cpp: In function ‘bool cm::translate(const std::string&, const std::string&, const std::vector<Attribute>&, const Options&, Program&, std::string&)’:
-../crystall-metal/native/translate.cpp:194:32: error: request for member ‘empty’ in ‘opt.cm::Options::spirv[0]’, which is of non-class type ‘const int’
-  194 |     bool ready = !opt.spirv[0].empty();
-      |                                ^~~~~
-../crystall-metal/native/translate.cpp:195:42: error: conversion from ‘const int’ to non-scalar type ‘std::vector<unsigned int>’ requested
-  195 |     std::vector<uint32_t> v = opt.spirv[0], f = opt.spirv[1];
-      |                               ~~~~~~~~~~~^
-../crystall-metal/native/translate.cpp:195:60: error: conversion from ‘const int’ to non-scalar type ‘std::vector<unsigned int>’ requested
-  195 |     std::vector<uint32_t> v = opt.spirv[0], f = opt.spirv[1];
-      |                                                 ~~~~~~~~~~~^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.2.jar
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.3.jar
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.4.1.jar
+26.2 javac 0 
+26.3 javac 0 Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+26.4 javac 1 /Hooks.java:31: error: cannot find symbol
+import net.minecraft.client.renderer.RenderPipelines;
+                                    ^
+  symbol:   class RenderPipelines
+  location: package net.minecraft.client.renderer
+/ShaderRenderer.java:1256: error: method pipeline in enum ChunkSectionLayer cannot be applied to given types;
+            p = this.buildShadow(MetalPipeline.of(layer.pipeline(false)), c, Transformer.Kind.TERRAIN, layer == ChunkSectionLayer.SOLID ? null : "a > 0.1");
+                                                       ^
+  required: boolean,boolean,boolean,boolean,OitStage,boolean
+  found:    boolean
+  reason: actual and formal argument lists differ in length
+/ShaderRenderer.java:1283: error: cannot find symbol
+        MetalPipeline state = kind == Transformer.Kind.TERRAIN ? MetalPipeline.of(net.minecraft.client.renderer.RenderPipelines.SOLID_TERRAIN) : base;
+                                                                                                               ^
+  symbol:   class RenderPipelines
+  location: package net.minecraft.client.renderer
+/ShaderRenderer.java:1339: error: cannot find symbol
+                    int base = (int) (place.vertexBufferOffset() / layer.vertexFormat().getVertexSize());
+                                                                        ^
+  symbol:   method vertexFormat()
+  location: variable layer of type ChunkSectionLayer
+/ShaderRenderer.java:1354: error: cannot find symbol
+        long atlas = ((MetalTextureView) client.getTextureManager().getTexture(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getTextureView()).pointer;
+                                                                                                                                                  ^
+  symbol:   method getTextureView()
+  location: interface TextureHandle
+/shaders/Frame.java:255: error: cannot find symbol
+        this.u.set("isEyeInWater", switch (in.camera0.getFluidInCamera()) {
+                                                     ^
+  symbol:   method getFluidInCamera()
+  location: record component camera0 of type Camera
+/shaders/Frame.java:299: error: cannot find symbol
+        var atlas = mc.getTextureManager().getTexture(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getTexture();
+                                                                                                                         ^
+  symbol:   method getTexture()
+  location: interface TextureHandle
+/MetalPipeline.java:192: error: method getCompiledPipeline in class RenderSystem cannot be applied to given types;
+        return (MetalPipeline) RenderSystem.getCompiledPipeline(p);
+                                           ^
+  required: RenderPipeline,Subpass
+  found:    RenderPipeline
+  reason: actual and formal argument lists differ in length
+/MetalPipeline.java:201: error: cannot find symbol
+                List<RenderPipeline> all = new ArrayList<>(net.minecraft.client.renderer.RenderPipelines.requiredPipelines());
+                                                                                        ^
+  symbol:   class RenderPipelines
+  location: package net.minecraft.client.renderer
+/MetalPipeline.java:202: error: cannot find symbol
+                all.addAll(net.minecraft.client.renderer.RenderPipelines.optionalPipelines());
+                                                        ^
+  symbol:   class RenderPipelines
+  location: package net.minecraft.client.renderer
+/MetalPipeline.java:204: error: cannot find symbol
+                for (var f : net.minecraft.client.renderer.RenderPipelines.class.getDeclaredFields()) {
+                                                          ^
+  symbol:   class RenderPipelines
+  location: package net.minecraft.client.renderer
+/Hooks.java:142: error: incompatible types: GpuTextureView cannot be converted to RenderPassLayout
+            () -> name, main.getColorTextureView(), Optional.empty(), main.getDepthTextureView(), OptionalDouble.empty()
+                                                ^
+/Hooks.java:292: error: cannot find symbol
+            pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.SKY));
+                                                              ^
+  symbol:   variable RenderPipelines
+  location: class Hooks
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+13 errors
+
