@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b73",
-          "buildVersion": "73",
-          "date": "2026-12-22T14:28:21Z",
-          "localizedDescription": "**Beta.** Not tested on an iPad yet.\n\n### Touch controls in PC games\n\n- **The joysticks now work in an area**, like in other phone games: put your thumb anywhere on the lower left to walk, or on the lower right to look around. The joystick comes to your thumb and follows it. Buttons inside the area still work. It applies to controller layouts, in Minecraft Legends from the first start; in a game you haven't played with touch yet, from the second start.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b73/Crystall.ipa",
-          "size": 333459436,
+          "version": "1.0b74",
+          "buildVersion": "74",
+          "date": "2026-12-22T15:43:36Z",
+          "localizedDescription": "**Beta.** The changes come from a log of 25 minutes of play on an iPad Air (M1). They are not tested on an iPad yet.\n\n### Minecraft Legends (Steam)\n\n- **Aims at much shorter loading.** While a world loaded, almost all the time went to looking for files: the same folders, with thousands of files, were read again for every name the game asked for. The engine now remembers these folders.\n- **Aims at a higher frame rate in the open world.** At the screen's full resolution (2360 × 1640) the graphics chip was 97-100 % busy at 22-24 FPS. Legends is now set once to a lower resolution (1152 × 800 on an iPad Air), which MetalFX enlarges to the full screen. You can choose another one in the game's settings, and Crystall leaves it alone after that.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b74/Crystall.ipa",
+          "size": 333461181,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b73",
-      "versionDate": "2026-12-22T14:28:21Z",
-      "versionDescription": "**Beta.** Not tested on an iPad yet.\n\n### Touch controls in PC games\n\n- **The joysticks now work in an area**, like in other phone games: put your thumb anywhere on the lower left to walk, or on the lower right to look around. The joystick comes to your thumb and follows it. Buttons inside the area still work. It applies to controller layouts, in Minecraft Legends from the first start; in a game you haven't played with touch yet, from the second start.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b73/Crystall.ipa",
-      "size": 333459436,
+      "version": "1.0b74",
+      "versionDate": "2026-12-22T15:43:36Z",
+      "versionDescription": "**Beta.** The changes come from a log of 25 minutes of play on an iPad Air (M1). They are not tested on an iPad yet.\n\n### Minecraft Legends (Steam)\n\n- **Aims at much shorter loading.** While a world loaded, almost all the time went to looking for files: the same folders, with thousands of files, were read again for every name the game asked for. The engine now remembers these folders.\n- **Aims at a higher frame rate in the open world.** At the screen's full resolution (2360 × 1640) the graphics chip was 97-100 % busy at 22-24 FPS. Legends is now set once to a lower resolution (1152 × 800 on an iPad Air), which MetalFX enlarges to the full screen. You can choose another one in the game's settings, and Crystall leaves it alone after that.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b74/Crystall.ipa",
+      "size": 333461181,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
