@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b74",
-          "buildVersion": "74",
-          "date": "2026-12-22T15:43:36Z",
-          "localizedDescription": "**Beta.** The changes come from a log of 25 minutes of play on an iPad Air (M1). They are not tested on an iPad yet.\n\n### Minecraft Legends (Steam)\n\n- **Aims at much shorter loading.** While a world loaded, almost all the time went to looking for files: the same folders, with thousands of files, were read again for every name the game asked for. The engine now remembers these folders.\n- **Aims at a higher frame rate in the open world.** At the screen's full resolution (2360 × 1640) the graphics chip was 97-100 % busy at 22-24 FPS. Legends is now set once to a lower resolution (1152 × 800 on an iPad Air), which MetalFX enlarges to the full screen. You can choose another one in the game's settings, and Crystall leaves it alone after that.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b74/Crystall.ipa",
-          "size": 333461181,
+          "version": "1.0b75",
+          "buildVersion": "75",
+          "date": "2026-12-22T16:08:57Z",
+          "localizedDescription": "**Beta.** Not tested on an iPad yet.\n\n### Java 8: Fabric's installer and Minecraft 1.16.5 and older\n\n- **Fixed: Java 8 crashed on iOS and iPadOS 26 and newer (SIGBUS in `G1ParCopyClosure`)** when it cleaned up its memory for the first time. It hit `.jar` installers such as Fabric's, and could end Minecraft 1.16.5 and older while playing. Crystall now uses another memory cleaner there, also when a profile's own Java options ask for G1. Newer Java versions are not affected.\n\n### Mod browser\n\n- When a mod needs another mod and looking that one up fails, Crystall now tries again and then tells you that it is missing. Before, it was left out without a word, and the game did not start.\n- Crystall now sees mods from Modrinth that are for another mod loader, such as NeoForge files in a Fabric profile. The mod browser shows a message with a button that replaces them with the right versions.\n- Mods can no longer be added to a profile without a mod loader. There, the file for the wrong loader was often picked.\n- A required mod is not added a second time when the profile already has another version of it.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b75/Crystall.ipa",
+          "size": 333463216,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b74",
-      "versionDate": "2026-12-22T15:43:36Z",
-      "versionDescription": "**Beta.** The changes come from a log of 25 minutes of play on an iPad Air (M1). They are not tested on an iPad yet.\n\n### Minecraft Legends (Steam)\n\n- **Aims at much shorter loading.** While a world loaded, almost all the time went to looking for files: the same folders, with thousands of files, were read again for every name the game asked for. The engine now remembers these folders.\n- **Aims at a higher frame rate in the open world.** At the screen's full resolution (2360 × 1640) the graphics chip was 97-100 % busy at 22-24 FPS. Legends is now set once to a lower resolution (1152 × 800 on an iPad Air), which MetalFX enlarges to the full screen. You can choose another one in the game's settings, and Crystall leaves it alone after that.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b74/Crystall.ipa",
-      "size": 333461181,
+      "version": "1.0b75",
+      "versionDate": "2026-12-22T16:08:57Z",
+      "versionDescription": "**Beta.** Not tested on an iPad yet.\n\n### Java 8: Fabric's installer and Minecraft 1.16.5 and older\n\n- **Fixed: Java 8 crashed on iOS and iPadOS 26 and newer (SIGBUS in `G1ParCopyClosure`)** when it cleaned up its memory for the first time. It hit `.jar` installers such as Fabric's, and could end Minecraft 1.16.5 and older while playing. Crystall now uses another memory cleaner there, also when a profile's own Java options ask for G1. Newer Java versions are not affected.\n\n### Mod browser\n\n- When a mod needs another mod and looking that one up fails, Crystall now tries again and then tells you that it is missing. Before, it was left out without a word, and the game did not start.\n- Crystall now sees mods from Modrinth that are for another mod loader, such as NeoForge files in a Fabric profile. The mod browser shows a message with a button that replaces them with the right versions.\n- Mods can no longer be added to a profile without a mod loader. There, the file for the wrong loader was often picked.\n- A required mod is not added a second time when the profile already has another version of it.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b75/Crystall.ipa",
+      "size": 333463216,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
