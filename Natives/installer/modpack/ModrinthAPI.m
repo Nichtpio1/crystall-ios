@@ -40,7 +40,7 @@
             @"id": hit[@"project_id"],
             @"title": hit[@"title"],
             @"description": hit[@"description"],
-            @"imageUrl": hit[@"icon_url"]
+            @"imageUrl": [hit[@"icon_url"] isKindOfClass:NSString.class] ? hit[@"icon_url"] : @""
         }.mutableCopy];
     }
     self.reachedLastPage = result.count >= [response[@"total_hits"] unsignedLongValue];
@@ -83,8 +83,8 @@
     }
 
     NSData *indexData = [archive extractDataFromFile:@"modrinth.index.json" error:&error];
-    NSDictionary* indexDict = [NSJSONSerialization JSONObjectWithData:indexData options:kNilOptions error:&error];
-    if (error) {
+    NSDictionary* indexDict = indexData ? [NSJSONSerialization JSONObjectWithData:indexData options:kNilOptions error:&error] : nil;
+    if (![indexDict isKindOfClass:NSDictionary.class] || ![indexDict[@"name"] isKindOfClass:NSString.class]) {
         [downloader finishDownloadWithErrorString:[NSString stringWithFormat:@"Failed to parse modrinth.index.json: %@", error.localizedDescription]];
         return;
     }
@@ -94,6 +94,10 @@
     for (NSDictionary *indexFile in indexDict[@"files"]) {
         id env = indexFile[@"env"];
         if ([env isKindOfClass:NSDictionary.class] && [env[@"client"] isEqual:@"unsupported"]) continue;
+        if (![ModpackUtils isSafePath:indexFile[@"path"]]) {
+            [downloader finishDownloadWithErrorString:[NSString stringWithFormat:@"This modpack wants to write outside its folder: %@", indexFile[@"path"]]];
+            return;
+        }
         [files addObject:indexFile];
     }
 
@@ -164,7 +168,7 @@
     PLProfiles.current.profiles[indexDict[@"name"]] = @{
         @"gameDir": [NSString stringWithFormat:@"./custom_gamedir/%@", destPath.lastPathComponent],
         @"name": indexDict[@"name"],
-        @"lastVersionId": depInfo[@"id"],
+        @"lastVersionId": depInfo[@"id"] ?: @"latest-release",
         @"icon": [NSString stringWithFormat:@"data:image/png;base64,%@",
             [[NSData dataWithContentsOfFile:tmpIconPath]
             base64EncodedStringWithOptions:0]]
