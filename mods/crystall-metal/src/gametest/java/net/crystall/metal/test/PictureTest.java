@@ -98,7 +98,7 @@ public class PictureTest implements FabricClientGameTest {
     }
 
     private static void packs(ClientGameTestContext context, TestSingleplayerContext world) {
-        run(world, "execute at @p rotated ~ 0 run summon cow ^ ^-1 ^5 {NoAI:1b,NoGravity:1b}", "execute at @p rotated ~ 0 run setblock ^2 ^1 ^5 red_stained_glass",
+        run(world, "execute at @p rotated ~ 0 run summon cow ^-1 ^1 ^6 {NoAI:1b,NoGravity:1b}", "execute at @p rotated ~ 0 run setblock ^2 ^1 ^5 red_stained_glass",
             "execute at @p rotated ~ 0 run fill ^-5 ^-4 ^6 ^3 ^-4 ^12 water", "execute at @p rotated ~ 0 run setblock ^1 ^2 ^6 glowstone",
             "item replace entity @p weapon.mainhand with diamond_sword");
         for (String pack : IRIS ? irisPacks() : Shaders.packs()) {

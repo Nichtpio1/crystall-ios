@@ -54,7 +54,7 @@ public final class ShaderRenderer {
 
     /** What is being drawn; decides the programs and the attachments. */
     enum Phase {
-        OFF, OPAQUE, HAND, TRANSLUCENT, SHADOW
+        OFF, OPAQUE, HAND, TRANSLUCENT, SHADOW, SHADOW_ENTITIES
     }
 
     private static @Nullable ShaderRenderer active;
@@ -967,7 +967,7 @@ public final class ShaderRenderer {
 
     /** Whether a render pass of Minecraft goes to the pack's buffers. */
     static boolean redirects(GpuTextureView color) {
-        return active != null && (phase == Phase.OPAQUE || phase == Phase.HAND || phase == Phase.TRANSLUCENT)
+        return active != null && (phase == Phase.OPAQUE || phase == Phase.HAND || phase == Phase.TRANSLUCENT || phase == Phase.SHADOW_ENTITIES)
             && color.texture() == MinecraftClient.getInstance().getFramebuffer().getColorAttachment();
     }
 
@@ -978,6 +978,11 @@ public final class ShaderRenderer {
 
     static void beginPass(@Nullable GpuTextureView depth) {
         ShaderRenderer r = active;
+        if (phase == Phase.SHADOW_ENTITIES) {
+            r.beginShadow();
+            r.bindShadow();
+            return;
+        }
         int[] set = phase == Phase.TRANSLUCENT ? r.translucentSet : r.opaqueSet;
         op(Recorder.BEGIN_MULTI, set.length, 8 + 8 * set.length);
         l(depth == null ? 0 : ((MetalTextureView) depth).pointer);
@@ -1052,6 +1057,16 @@ public final class ShaderRenderer {
 
     private long create(RenderPipeline p, MetalDevice device) {
         String location = p.getLocation().getPath().replace("pipeline/", "");
+        if (phase == Phase.SHADOW_ENTITIES) {
+            if (!p.isWriteDepth() || p.getVertexFormatMode() == VertexFormat.DrawMode.LINES || p.getVertexFormat().getElements().isEmpty()
+                || location.contains("text") || location.contains("glint") || location.contains("shadow") || location.contains("portal")) {
+                return 0;
+            }
+            return this.buildShadow(p, this.resolve("shadow_entities"), Transformer.Kind.ENTITY, "a > 0.1");
+        }
+        if (this.shadows && location.contains("entity_shadow")) {
+            return 0; // the round spot under animals: they have real shadows
+        }
         int[] set = phase == Phase.TRANSLUCENT ? this.translucentSet : this.opaqueSet;
         int[] formats = Arrays.stream(set).map(n -> this.colors[n].format).toArray();
         BlendFunction blend = p.getBlendFunction().orElse(null);
@@ -1158,9 +1173,22 @@ public final class ShaderRenderer {
                 case TRANSLUCENT -> "shadow_water";
                 default -> "shadow_cutout";
             });
-            RenderPipeline base = layer.getPipeline();
-            Transformer.Result r = this.transformer.transform(c.vertex, c.fragment, Transformer.Kind.TERRAIN, vertices(base.getVertexFormat(), true), true, false,
-                layer == BlockRenderLayer.SOLID ? null : "a > 0.1");
+            p = this.buildShadow(layer.getPipeline(), c, Transformer.Kind.TERRAIN, layer == BlockRenderLayer.SOLID ? null : "a > 0.1");
+            this.shadowPipelines[layer.ordinal()] = p;
+        }
+        return p;
+    }
+
+    private void beginShadow() {
+        op(Recorder.BEGIN_MULTI, this.shadowTargets.length, 8 + 8 * this.shadowTargets.length);
+        l(this.shadowDepth[0].view);
+        for (int n : this.shadowTargets) {
+            l(this.shadowColor[n].view);
+        }
+    }
+
+    private long buildShadow(RenderPipeline base, Code c, Transformer.Kind kind, @Nullable String alpha) {
+            Transformer.Result r = this.transformer.transform(c.vertex, c.fragment, kind, vertices(base.getVertexFormat(), base.getVertexFormatMode() == VertexFormat.DrawMode.QUADS), true, false, alpha);
             int[] buffers = c.buffers;
             int[] targets = new int[this.shadowTargets.length * 6];
             for (int o : r.outputs) {
@@ -1172,10 +1200,8 @@ public final class ShaderRenderer {
             String[] text = this.transformer.assemble(r, o -> o < buffers.length ? index(this.shadowTargets, buffers[o]) : o < 2 && buffers.length == 1 ? index(this.shadowTargets, o) : -1);
             int[] formats = new int[this.shadowTargets.length];
             Arrays.fill(formats, 70);
-            p = MetalPipeline.build(net.minecraft.client.gl.RenderPipelines.SOLID_TERRAIN, c.name + " in " + this.pack.name, text[0], text[1], targets, formats, false);
-            this.shadowPipelines[layer.ordinal()] = p;
-        }
-        return p;
+            return MetalPipeline.build(kind == Transformer.Kind.TERRAIN ? net.minecraft.client.gl.RenderPipelines.SOLID_TERRAIN : base,
+                c.name + " for " + base.getLocation().getPath() + " in " + this.pack.name, text[0], text[1], targets, formats, false);
     }
 
     private void drawShadows(ChunkBuilder.BuiltChunk[] chunks, Frame.Input in) {
@@ -1247,11 +1273,7 @@ public final class ShaderRenderer {
                     break;
                 }
             }
-            op(Recorder.BEGIN_MULTI, this.shadowTargets.length, 8 + 8 * this.shadowTargets.length);
-            l(this.shadowDepth[0].view);
-            for (int n : this.shadowTargets) {
-                l(this.shadowColor[n].view);
-            }
+            this.beginShadow();
             MetalPass pass = encoder.shadowPass();
             this.bindShadow();
             RenderSystem.bindDefaultUniforms(pass);
@@ -1282,6 +1304,11 @@ public final class ShaderRenderer {
                 }
             }
             pass.close();
+            if (half == 0 && !"false".equals(this.pack.properties.get("shadowEntities"))) {
+                phase = Phase.SHADOW_ENTITIES;
+                ((ShadowEntities) client.worldRenderer).crystall$drawEntities();
+                phase = Phase.SHADOW;
+            }
         }
     }
 

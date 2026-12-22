@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(WorldRenderer.class)
-abstract class WorldRendererMixin {
+abstract class WorldRendererMixin implements net.crystall.metal.ShadowEntities {
     @Shadow
     @Final
     private WorldRenderState worldRenderState;
@@ -47,5 +47,34 @@ abstract class WorldRendererMixin {
         if (ShaderRenderer.isActive()) {
             info.setReturnValue(null);
         }
+    }
+
+    @Shadow
+    @Final
+    private net.minecraft.client.render.command.OrderedRenderCommandQueueImpl entityRenderCommandQueue;
+    @Shadow
+    @Final
+    private net.minecraft.client.render.command.RenderDispatcher entityRenderDispatcher;
+    @Shadow
+    @Final
+    private net.minecraft.client.render.BufferBuilderStorage bufferBuilders;
+
+    @Shadow
+    private void pushEntityRenders(net.minecraft.client.util.math.MatrixStack matrices, net.minecraft.client.render.state.WorldRenderState state, net.minecraft.client.render.command.OrderedRenderCommandQueue queue) {
+    }
+
+    @Shadow
+    private void renderBlockEntities(net.minecraft.client.util.math.MatrixStack matrices, net.minecraft.client.render.state.WorldRenderState state, net.minecraft.client.render.command.OrderedRenderCommandQueueImpl queue) {
+    }
+
+    @Override
+    public void crystall$drawEntities() {
+        var matrices = new net.minecraft.client.util.math.MatrixStack();
+        this.pushEntityRenders(matrices, this.worldRenderState, this.entityRenderCommandQueue);
+        this.renderBlockEntities(matrices, this.worldRenderState, this.entityRenderCommandQueue);
+        this.entityRenderDispatcher.render();
+        this.entityRenderDispatcher.endLayeredCustoms();
+        this.bufferBuilders.getEntityVertexConsumers().draw();
+        this.bufferBuilders.getOutlineVertexConsumers().draw();
     }
 }
