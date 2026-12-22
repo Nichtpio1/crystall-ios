@@ -3,12 +3,12 @@ WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
 WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.lwjgl.system.MemoryUtil (file:/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/build/play/libraries/org/lwjgl/lwjgl/3.4.1/lwjgl-3.4.1-unsafe.jar)
 WARNING: Please consider reporting this to the maintainers of class org.lwjgl.system.MemoryUtil
 WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
-[11:49:08] [Datafixer Bootstrap #0/INFO]: 295 Datafixer optimizations took 485 milliseconds
-[11:49:13] [Render thread/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
-[11:49:13] [Render thread/INFO]: Setting user: Test
-[11:49:13] [Render thread/INFO]: Backend library: LWJGL version 3.4.1+2
-2026-12-22 11:49:14.244 java[1584:7501] Metal API Validation Enabled
-[11:49:14] [Download-2/ERROR]: Failed to fetch user properties
+[12:17:00] [Datafixer Bootstrap #0/INFO]: 295 Datafixer optimizations took 271 milliseconds
+[12:17:03] [Render thread/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[12:17:03] [Render thread/INFO]: Setting user: Test
+[12:17:03] [Render thread/INFO]: Backend library: LWJGL version 3.4.1+2
+2026-12-22 12:17:04.001 java[1726:8007] Metal API Validation Enabled
+[12:17:04] [Download-2/ERROR]: Failed to fetch user properties
 com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
 	at com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:70)
 	at com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:173)
@@ -24,12 +24,12 @@ Caused by: MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=Er
 	at com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:65)
 	at com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:123)
 	... 5 more
-[11:49:14] [Render thread/INFO]: Drawing with Metal on Apple Paravirtual device
-[11:49:14] [Render thread/INFO]: Using graphics backend Metal, using drivers: Crystall Metal
-[11:49:14] [Render thread/INFO]: Using graphics device: Apple Paravirtual device (Apple)
-[11:49:14] [Render thread/INFO]: Using graphics device extensions: 
-[11:49:15] [Download-1/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
-[11:49:15] [Download-1/ERROR]: Failed to fetch Realms feature flags
+[12:17:04] [Render thread/INFO]: Drawing with Metal on Apple Paravirtual device
+[12:17:04] [Render thread/INFO]: Using graphics backend Metal, using drivers: Crystall Metal
+[12:17:04] [Render thread/INFO]: Using graphics device: Apple Paravirtual device (Apple)
+[12:17:04] [Render thread/INFO]: Using graphics device extensions: 
+[12:17:05] [Download-1/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[12:17:05] [Download-1/ERROR]: Failed to fetch Realms feature flags
 com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: 0'
 	at com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:528)
 	at com.mojang.realmsclient.client.RealmsClient.fetchFeatureFlags(RealmsClient.java:187)
@@ -37,15 +37,15 @@ com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication 
 	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
 	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
 	at java.base/java.lang.Thread.run(Thread.java:1474)
-[11:49:16] [Render thread/INFO]: Reloading ResourceManager: vanilla
-[11:49:16] [Render thread/ERROR]: Couldn't find the shaders of pipeline minecraft:pipeline/mojang_logo
-[11:49:17] [Worker-Main-2/INFO]: Found unifont_all_no_pua-17.0.01.hex, loading
-[11:49:17] [Worker-Main-1/INFO]: Found unifont_pua-17.0.01.hex, loading
-[11:49:17] [Worker-Main-2/INFO]: Found unifont_jp_patch-17.0.01.hex, loading
+[12:17:05] [Render thread/INFO]: Reloading ResourceManager: vanilla
+[12:17:05] [Render thread/ERROR]: Couldn't find the shaders of pipeline minecraft:pipeline/mojang_logo
+[12:17:06] [Worker-Main-1/INFO]: Found unifont_all_no_pua-17.0.01.hex, loading
+[12:17:06] [Worker-Main-2/INFO]: Found unifont_pua-17.0.01.hex, loading
+[12:17:06] [Worker-Main-1/INFO]: Found unifont_jp_patch-17.0.01.hex, loading
 #
 # A fatal error has been detected by the Java Runtime Environment:
 #
-#  SIGSEGV (0xb) at pc=0x000000012f0e3334, pid=1584, tid=92163
+#  SIGSEGV (0xb) at pc=0x0000000139ac3334, pid=1726, tid=127495
 #
 # JRE version: OpenJDK Runtime Environment Temurin-25.0.5.1+2 (25.0.5.1+2) (build 25.0.5.1+2-LTS)
 # Java VM: OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (25.0.5.1+2-LTS, mixed mode, sharing, tiered, compressed oops, compressed class ptrs, g1 gc, bsd-aarch64)
@@ -53,7 +53,7 @@ com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication 
 # C  [libshaderc_shared.1.dylib+0x67334]  glslang::TParseContext::lValueErrorCheck(glslang::TSourceLoc const&, char const*, glslang::TIntermTyped*)+0x208
 # No core dump will be written. Core dumps have been disabled. To enable core dumping, try "ulimit -c unlimited" before starting Java again
 # An error report file with more information is saved as:
-# /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/build/play/run-26.2/hs_err_pid1584.log
+# /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/build/play/run-26.2/hs_err_pid1726.log
 # If you would like to submit a bug report, please visit:
 #   https://github.com/adoptium/adoptium-support/issues
 the game ended with -6
