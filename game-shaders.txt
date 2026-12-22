@@ -22,8 +22,8 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :gametestClasses
 
 > Task :runPictures
-[00:36:36] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 1.21.11 with Fabric Loader 0.20.1
-[00:36:36] [main/INFO] (FabricLoader) Loading 52 mods:
+[00:44:24] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 1.21.11 with Fabric Loader 0.20.1
+[00:44:24] [main/INFO] (FabricLoader) Loading 52 mods:
 	- crystall-metal 0.1.0
 	- crystall-metal-test 1.0.0
 	- fabric-api 0.141.6+1.21.11
@@ -76,166 +76,1560 @@ Note: Recompile with -Xlint:deprecation for details.
 	- java 21
 	- minecraft 1.21.11
 	- mixinextras 0.5.5
-[00:36:36] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/Users/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
-[00:36:36] [main/INFO] (FabricLoader/Mixin) Loaded Fabric development mappings for mixin remapper!
-[00:36:39] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
-[00:36:40] [Datafixer Bootstrap/INFO] (Minecraft) 287 Datafixer optimizations took 892 milliseconds
-[00:36:47] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
-[00:36:47] [Render thread/INFO] (Minecraft) Setting user: Player300
-[00:36:47] [Render thread/INFO] (Indigo) [Indigo] Registering Indigo renderer!
-[00:36:48] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
-[00:36:48] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.3.3-snapshot
-2026-12-22 00:36:49.358 java[2251:9595] Metal API Validation Enabled
-[00:36:50] [Render thread/INFO] (CM) Drawing with Metal on Apple Paravirtual device
-[00:36:50] [Render thread/INFO] (Minecraft) Using optional rendering extensions: 
-[00:36:50] [Download-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
-[00:36:51] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader
-[00:36:51] [Render thread/ERROR] (CM) Couldn't find the shaders of pipeline minecraft:pipeline/mojang_logo
-[00:36:52] [Worker-Main-2/INFO] (Minecraft) Found unifont_all_no_pua-17.0.01.hex, loading
-[00:36:52] [Worker-Main-1/INFO] (Minecraft) Found unifont_pua-17.0.01.hex, loading
-[00:36:52] [Worker-Main-2/INFO] (Minecraft) Found unifont_jp_patch-17.0.01.hex, loading
-[00:36:54] [Render thread/INFO] (Minecraft) OpenAL initialized on device Apple Virtual Sound Device
-[00:36:54] [Render thread/INFO] (Minecraft) Sound engine started
-[00:36:54] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
-[00:36:54] [Render thread/INFO] (Minecraft) Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
-[00:36:54] [Render thread/INFO] (Minecraft) Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
-[00:36:54] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
-[00:36:54] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
-[00:36:54] [Render thread/INFO] (Minecraft) Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
-[00:36:54] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
-[00:36:54] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
-[00:36:54] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
-[00:36:54] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/beds.png-atlas
-[00:36:54] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
-[00:36:54] [Render thread/INFO] (Minecraft) Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
-[00:36:54] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
-[00:36:54] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/signs.png-atlas
-[00:36:54] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
-[00:36:56] [IO-Worker-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
-[00:37:00] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
-[00:37:10] [Render thread/INFO] (Minecraft) Loaded 1470 recipes
-[00:37:10] [Render thread/INFO] (Minecraft) Loaded 1584 advancements
-[00:37:10] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 65 new biomes in 1.057 ms
-[00:37:10] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.11
-[00:37:10] [Server thread/INFO] (Minecraft) Generating keypair
-[00:37:10] [Server thread/INFO] (Minecraft) Selecting global world spawn...
-[00:37:15] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
-[00:37:15] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[00:37:16] [Server thread/INFO] (Minecraft) Loading 47 chunks for player spawn...
-[00:37:16] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[00:37:16] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[00:37:16] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[00:37:16] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[00:37:16] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[00:37:16] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[00:37:17] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[00:37:17] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[00:37:17] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[00:37:17] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[00:37:17] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[00:37:17] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[00:37:17] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[00:37:17] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[00:37:18] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
-[00:37:18] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
-[00:37:19] [Server thread/INFO] (Minecraft) Preparing spawn area: 57%
-[00:37:19] [Server thread/INFO] (Minecraft) Preparing spawn area: 57%
-[00:37:20] [Server thread/INFO] (Minecraft) Preparing spawn area: 66%
-[00:37:20] [Server thread/INFO] (Minecraft) Time elapsed: 9585 ms
-[00:37:20] [Server thread/INFO] (Minecraft) Player300[local:E:427d642a] logged in with entity id 11 at (-2.5, 64.0, 10.5)
-[00:37:20] [Server thread/INFO] (Minecraft) Player300 joined the game
-[00:37:20] [Server thread/INFO] (Minecraft) Changing view distance to 6, from 10
-[00:37:20] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
-[00:37:20] [Render thread/INFO] (Minecraft) Loaded 2 advancements
-[00:37:50] [Render thread/WARN] (Minecraft) Timed out while waiting for the client to load chunks, letting the player into the world anyway
-[00:37:51] [Server thread/INFO] (Minecraft) Set the time to 1000
-[00:37:51] [Server thread/INFO] (Minecraft) Set the weather to clear
-[00:37:51] [Server thread/INFO] (Minecraft) Gamerule advance_time is now set to: false
-[00:37:51] [Server thread/INFO] (Minecraft) Gamerule advance_weather is now set to: false
-[00:37:51] [Server thread/INFO] (Minecraft) Gamerule spawn_mobs is now set to: false
-[00:37:51] [Server thread/INFO] (Minecraft) Killed 195 entities
-[00:37:51] [Server thread/INFO] (Minecraft) Teleported Player300 to 8.500000, 72.000000, 8.500000
-[00:37:51] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
-[00:37:51] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
-[00:37:51] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 1000]
-[00:37:51] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the weather to clear]
-[00:37:51] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gamerule advance_time is now set to: false]
-[00:37:51] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gamerule advance_weather is now set to: false]
-[00:37:51] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gamerule spawn_mobs is now set to: false]
-[00:37:51] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Killed 195 entities]
-[00:37:51] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player300 to 8.500000, 72.000000, 8.500000]
-[00:37:51] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
-[00:37:52] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
-[00:37:52] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
-[00:37:52] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
-[00:37:52] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
-[00:37:53] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
-[00:37:53] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
-[00:37:54] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 128 reached during a single frame. New capacity will be 256.
-[00:38:01] [Server thread/INFO] (Minecraft) Summoned new Cow
-[00:38:01] [Server thread/INFO] (Minecraft) Changed the block at 7, 68, 13
-[00:38:01] [Server thread/INFO] (Minecraft) Successfully filled 50 block(s)
-[00:38:01] [Server thread/INFO] (Minecraft) Changed the block at 8, 67, 14
-[00:38:01] [Server thread/INFO] (Minecraft) Replaced a slot on Player300 with [Diamond Sword]
-[00:38:01] [Server thread/INFO] (Minecraft) Set the time to 3500
-[00:38:02] [Render thread/INFO] (CM) Shader pack bsl-shaders.zip: 19 programs, buffers [0, 1, 3] then [0, 1, 3], 9 passes
-[00:38:02] [Render thread/INFO] (CM) Loaded bsl-shaders.zip in 535 ms
-[00:38:02] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Cow]
-[00:38:02] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 7, 68, 13]
-[00:38:02] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 50 block(s)]
-[00:38:02] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 8, 67, 14]
-[00:38:02] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Replaced a slot on Player300 with [Diamond Sword]]
-[00:38:02] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 3500]
-[00:38:04] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 3575ms or 28 ticks behind
-[00:38:05] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
-[00:38:05] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
-[00:38:15] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
-[00:38:15] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 256 reached during a single frame. New capacity will be 512.
-[00:38:24] [Server thread/INFO] (Minecraft) Set the time to 13000
-[00:38:24] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 13000]
-[00:38:29] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
-[00:38:29] [Server thread/INFO] (Minecraft) Set the time to 18000
-[00:38:29] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 18000]
-[00:38:34] [Server thread/INFO] (Minecraft) Set the time to 3500
-[00:38:35] [Render thread/INFO] (CM) Shader pack complementary-reimagined.zip: 21 programs, buffers [0, 3, 4, 6] then [0, 3, 4, 6, 13], 8 passes
-[00:38:35] [Render thread/INFO] (CM) Loaded complementary-reimagined.zip in 1007 ms
-[00:38:35] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 3500]
-[00:38:39] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 12075ms or 96 ticks behind
-[00:38:39] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
-[00:38:39] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
-[00:38:58] [Server thread/INFO] (Minecraft) Set the time to 13000
-[00:38:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 13000]
-[00:39:03] [Server thread/INFO] (Minecraft) Set the time to 18000
-[00:39:03] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 18000]
-[00:39:08] [Server thread/INFO] (Minecraft) Set the time to 3500
-[00:39:08] [Render thread/INFO] (CM) Shader pack makeup-ultra-fast-shaders.zip: 19 programs, buffers [0, 1, 2] then [0, 1, 2], 6 passes
-[00:39:09] [Render thread/INFO] (CM) Loaded makeup-ultra-fast-shaders.zip in 371 ms
-[00:39:09] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 3500]
-[00:39:11] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
-[00:39:11] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
-[00:39:11] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 9825ms or 78 ticks behind
-[00:39:29] [Server thread/INFO] (Minecraft) Set the time to 13000
-[00:39:29] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 13000]
-[00:39:34] [Server thread/INFO] (Minecraft) Set the time to 18000
-[00:39:34] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 18000]
-[00:39:41] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
-[00:39:41] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
-[00:39:42] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7946ms or 63 ticks behind
-[00:39:44] [Server thread/INFO] (Minecraft) Player300 lost connection: Disconnected
-[00:39:44] [Server thread/INFO] (Minecraft) Player300 left the game
-[00:39:44] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
-[00:39:44] [Server thread/INFO] (Minecraft) Stopping server
-[00:39:44] [Server thread/INFO] (Minecraft) Saving players
-[00:39:44] [Server thread/INFO] (Minecraft) Saving worlds
-[00:39:44] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
-[00:39:44] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
-[00:39:44] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
-[00:39:44] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (New World): All chunks are saved
-[00:39:44] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[00:39:44] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[00:39:44] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
-[00:39:45] [Render thread/INFO] (Minecraft) Stopping!
-gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/__run-1797899775195.json
+[00:44:24] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/Users/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[00:44:24] [main/INFO] (FabricLoader/Mixin) Loaded Fabric development mappings for mixin remapper!
+[00:44:26] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[00:44:27] [Datafixer Bootstrap/INFO] (Minecraft) 287 Datafixer optimizations took 438 milliseconds
+[00:44:33] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[00:44:33] [Render thread/INFO] (Minecraft) Setting user: Player632
+[00:44:33] [Render thread/INFO] (Indigo) [Indigo] Registering Indigo renderer!
+[00:44:34] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[00:44:34] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.3.3-snapshot
+2026-12-22 00:44:35.222 java[2093:9192] Metal API Validation Enabled
+[00:44:35] [Render thread/INFO] (CM) Drawing with Metal on Apple Paravirtual device
+[00:44:35] [Render thread/INFO] (Minecraft) Using optional rendering extensions: 
+[00:44:36] [Download-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[00:44:37] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader
+[00:44:37] [Render thread/ERROR] (CM) Couldn't find the shaders of pipeline minecraft:pipeline/mojang_logo
+[00:44:38] [Worker-Main-2/INFO] (Minecraft) Found unifont_all_no_pua-17.0.01.hex, loading
+[00:44:38] [Worker-Main-1/INFO] (Minecraft) Found unifont_pua-17.0.01.hex, loading
+[00:44:39] [Worker-Main-2/INFO] (Minecraft) Found unifont_jp_patch-17.0.01.hex, loading
+[00:44:40] [Render thread/INFO] (Minecraft) OpenAL initialized on device Apple Virtual Sound Device
+[00:44:40] [Render thread/INFO] (Minecraft) Sound engine started
+[00:44:40] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[00:44:40] [Render thread/INFO] (Minecraft) Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[00:44:40] [Render thread/INFO] (Minecraft) Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[00:44:41] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[00:44:41] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[00:44:41] [Render thread/INFO] (Minecraft) Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[00:44:41] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[00:44:41] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[00:44:41] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[00:44:41] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/beds.png-atlas
+[00:44:41] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[00:44:41] [Render thread/INFO] (Minecraft) Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[00:44:41] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[00:44:41] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/signs.png-atlas
+[00:44:41] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[00:44:43] [IO-Worker-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[00:44:47] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[00:44:57] [Render thread/INFO] (Minecraft) Loaded 1470 recipes
+[00:44:57] [Render thread/INFO] (Minecraft) Loaded 1584 advancements
+[00:44:57] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 65 new biomes in 819.3 μs
+[00:44:57] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.11
+[00:44:57] [Server thread/INFO] (Minecraft) Generating keypair
+[00:44:58] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[00:45:02] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[00:45:02] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[00:45:04] [Server thread/INFO] (Minecraft) Loading 47 chunks for player spawn...
+[00:45:04] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[00:45:04] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[00:45:04] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[00:45:04] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[00:45:04] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[00:45:04] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[00:45:04] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[00:45:04] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[00:45:04] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[00:45:04] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[00:45:04] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[00:45:04] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[00:45:04] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[00:45:05] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[00:45:05] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
+[00:45:06] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
+[00:45:06] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
+[00:45:07] [Server thread/INFO] (Minecraft) Preparing spawn area: 55%
+[00:45:07] [Server thread/INFO] (Minecraft) Preparing spawn area: 57%
+[00:45:08] [Server thread/INFO] (Minecraft) Time elapsed: 9990 ms
+[00:45:08] [Server thread/INFO] (Minecraft) Player632[local:E:e62a799d] logged in with entity id 11 at (-1.5, 64.0, 0.5)
+[00:45:08] [Server thread/INFO] (Minecraft) Player632 joined the game
+[00:45:08] [Server thread/INFO] (Minecraft) Changing view distance to 6, from 10
+[00:45:08] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[00:45:08] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[00:45:38] [Render thread/WARN] (Minecraft) Timed out while waiting for the client to load chunks, letting the player into the world anyway
+[00:45:39] [Server thread/INFO] (Minecraft) Set the time to 1000
+[00:45:39] [Server thread/INFO] (Minecraft) Set the weather to clear
+[00:45:39] [Server thread/INFO] (Minecraft) Gamerule advance_time is now set to: false
+[00:45:39] [Server thread/INFO] (Minecraft) Gamerule advance_weather is now set to: false
+[00:45:39] [Server thread/INFO] (Minecraft) Gamerule spawn_mobs is now set to: false
+[00:45:39] [Server thread/INFO] (Minecraft) Killed 204 entities
+[00:45:39] [Server thread/INFO] (Minecraft) Teleported Player632 to 8.500000, 72.000000, 8.500000
+[00:45:39] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
+[00:45:39] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[00:45:39] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 1000]
+[00:45:39] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the weather to clear]
+[00:45:39] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gamerule advance_time is now set to: false]
+[00:45:39] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gamerule advance_weather is now set to: false]
+[00:45:39] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gamerule spawn_mobs is now set to: false]
+[00:45:39] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Killed 204 entities]
+[00:45:39] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player632 to 8.500000, 72.000000, 8.500000]
+[00:45:39] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
+[00:45:39] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[00:45:39] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[00:45:39] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[00:45:39] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[00:45:40] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[00:45:40] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[00:45:41] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 128 reached during a single frame. New capacity will be 256.
+[00:45:48] [Server thread/INFO] (Minecraft) Summoned new Cow
+[00:45:48] [Server thread/INFO] (Minecraft) Changed the block at 7, 68, 13
+[00:45:48] [Server thread/INFO] (Minecraft) Successfully filled 50 block(s)
+[00:45:48] [Server thread/INFO] (Minecraft) Changed the block at 6, 69, 14
+[00:45:48] [Server thread/INFO] (Minecraft) Replaced a slot on Player632 with [Diamond Sword]
+[00:45:48] [Server thread/INFO] (Minecraft) Set the time to 3500
+[00:45:49] [Render thread/INFO] (CM) Shader pack bsl-shaders.zip: 19 programs, buffers [0, 1, 3] then [0, 1, 3], 9 passes
+[00:45:49] [Render thread/INFO] (CM) Loaded bsl-shaders.zip in 712 ms
+[00:45:49] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Cow]
+[00:45:49] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 7, 68, 13]
+[00:45:49] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 50 block(s)]
+[00:45:49] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 6, 69, 14]
+[00:45:49] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Replaced a slot on Player632 with [Diamond Sword]]
+[00:45:49] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 3500]
+[00:45:52] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4094ms or 32 ticks behind
+[00:45:53] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
+[00:45:53] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
+[00:46:04] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[00:46:04] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 256 reached during a single frame. New capacity will be 512.
+[00:46:13] [Server thread/INFO] (Minecraft) Set the time to 13000
+[00:46:13] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 13000]
+[00:46:18] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[00:46:18] [Server thread/INFO] (Minecraft) Set the time to 18000
+[00:46:18] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 18000]
+[00:46:23] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8221ms or 65 ticks behind
+[00:46:23] [Server thread/INFO] (Minecraft) Set the time to 3500
+[00:46:24] [Render thread/INFO] (CM) Shader pack complementary-reimagined.zip: 21 programs, buffers [0, 3, 4, 6] then [0, 3, 4, 6, 13], 8 passes
+[00:46:24] [Render thread/INFO] (CM) Loaded complementary-reimagined.zip in 1087 ms
+[00:46:24] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 3500]
+[00:46:28] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
+[00:46:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
+[00:46:47] [Server thread/INFO] (Minecraft) Set the time to 13000
+[00:46:47] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 13000]
+[00:46:52] [Server thread/INFO] (Minecraft) Set the time to 18000
+[00:46:52] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 18000]
+[00:46:57] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 12492ms or 99 ticks behind
+[00:46:58] [Server thread/INFO] (Minecraft) Set the time to 3500
+[00:46:59] [Render thread/INFO] (CM) Shader pack complementary-unbound.zip: 21 programs, buffers [0, 3, 4, 6] then [0, 3, 4, 6, 13], 8 passes
+[00:46:59] [Render thread/INFO] (CM) Loaded complementary-unbound.zip in 868 ms
+[00:46:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 3500]
+[00:47:02] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
+[00:47:02] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
+[00:47:21] [Server thread/INFO] (Minecraft) Set the time to 13000
+[00:47:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 13000]
+[00:47:26] [Server thread/INFO] (Minecraft) Set the time to 18000
+[00:47:26] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 18000]
+[00:47:31] [Server thread/INFO] (Minecraft) Set the time to 3500
+[00:47:32] [Render thread/INFO] (CM) Shader pack makeup-ultra-fast-shaders.zip: 19 programs, buffers [0, 1, 2] then [0, 1, 2], 6 passes
+[00:47:32] [Render thread/INFO] (CM) Loaded makeup-ultra-fast-shaders.zip in 436 ms
+[00:47:32] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 3500]
+[00:47:33] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 13220ms or 105 ticks behind
+[00:47:34] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
+[00:47:34] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
+[00:47:53] [Server thread/INFO] (Minecraft) Set the time to 13000
+[00:47:53] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 13000]
+[00:47:58] [Server thread/INFO] (Minecraft) Set the time to 18000
+[00:47:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 18000]
+[00:48:03] [Server thread/INFO] (Minecraft) Set the time to 3500
+[00:48:06] [Render thread/WARN] (CM) Texture texture.deferred.depthtex0 = image/atmosphere/scattering.dat TEXTURE_3D RGB16F 32 64 32 RGB HALF_FLOAT is not supported yet
+[00:48:06] [Render thread/WARN] (CM) Texture texture.composite.colortex0 = image/worley_swirley.dat TEXTURE_3D R8 64 64 64 RED UNSIGNED_BYTE is not supported yet
+2026-12-22 00:48:06.213 java[2093:14899] [CrystallMetal] prepare: vertex shader: vertex:221: error: '' :  syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
+
+> #define atmosphere_saturation_boost_amount cm_u_atmosphere_saturation_boost_amount
+> #define day_factor cm_u_day_factor
+> out vec2 uv;
+> flat out CloudsParameters clouds_params;
+> const int noiseTextureResolution = 512;
+2026-12-22 00:48:06.213 java[2093:9782] [CrystallMetal] deferred: vertex shader: vertex:234: error: '' :  syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
+
+> flat out vec3 moon_color;
+> flat out vec3 sky_color;
+> flat out mat2x4 aurora_data;
+> flat out CloudsParameters clouds_params;
+> flat out OverworldFogParameters fog_params;
+2026-12-22 00:48:06.214 java[2093:14899] [CrystallMetal] deferred1: vertex shader: vertex:229: error: '' :  syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
+
+> flat out vec3 sky_color;
+> flat out float aurora_amount;
+> flat out mat2x3 aurora_colors;
+> flat out CloudsParameters clouds_params;
+> const int noiseTextureResolution = 512;
+[00:48:06] [Render thread/INFO] (CM) Shader pack photon-shader.zip: 24 programs, buffers [0, 1, 2, 3, 13] then [0, 1, 2, 3, 13], 27 passes
+[00:48:06] [Render thread/INFO] (CM) Loaded photon-shader.zip in 2368 ms
+[00:48:06] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 3500]
+2026-12-22 00:48:06.405 java[2093:14899] [CrystallMetal] deferred3 fragment shader: program_source:401:24: error: call to 'length_squared' is ambiguous
+        float len_sq = length_squared(param_8);
+                       ^~~~~~~~~~~~~~
+/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/lib/clang/32023.622/include/metal/metal_geometric:108:18: note: candidate function
+METAL_FUNC float length_squared(float3 x)
+                 ^
+program_source:300:7: note: candidate function
+float length_squared(thread const float3& v)
+      ^
+program_source:433:70: error: call to 'length_squared' is ambiguous
+    float ao_radius = fast::max(0.25 + (0.75 * smoothstep(0.0, 81.0, length_squared(param))), 0.5);
+                                                                     ^~~~~~~~~~~~~~
+/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/lib/clang/32023.622/include/metal/metal_geometric:108:18: note: candidate function
+METAL_FUNC float length_squared(float3 x)
+                 ^
+program_source:300:7: note: candidate function
+float length_squared(thread const float3& v)
+      ^
+
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+struct ResType
+{
+    float _m0;
+    float _m1;
+};
+
+struct CrystallUniforms
+{
+    float4x4 cm_u_gbufferModelView;
+    float4x4 cm_u_gbufferModelViewInverse;
+    float4x4 cm_u_gbufferPreviousModelView;
+    float4x4 cm_u_gbufferProjection;
+    float4x4 cm_u_gbufferProjectionInverse;
+    float4x4 cm_u_gbufferPreviousProjection;
+    float4x4 cm_u_shadowModelView;
+    float4x4 cm_u_shadowModelViewInverse;
+    float4x4 cm_u_shadowProjection;
+    float4x4 cm_u_shadowProjectionInverse;
+    float3 cm_u_cameraPosition;
+    float3 cm_u_previousCameraPosition;
+    float3 cm_u_fogColor;
+    float3 cm_u_skyColor;
+    float3 cm_u_sunPosition;
+    float3 cm_u_moonPosition;
+    float3 cm_u_shadowLightPosition;
+    float3 cm_u_upPosition;
+    float3 cm_u_eyePosition;
+    float3 cm_u_relativeEyePosition;
+    float3 cm_u_playerLookVector;
+    float3 cm_u_playerBodyVector;
+    float3 cm_u_cameraPositionFract;
+    float3 cm_u_previousCameraPositionFract;
+    int3 cm_u_cameraPositionInt;
+    int3 cm_u_previousCameraPositionInt;
+    int3 cm_u_currentDate;
+    int3 cm_u_currentTime;
+    float4 cm_u_lightningBoltPosition;
+    float4 cm_u_spriteBounds;
+    int4 cm_u_blendFunc;
+    int2 cm_u_eyeBrightness;
+    int2 cm_u_eyeBrightnessSmooth;
+    int2 cm_u_atlasSize;
+    int2 cm_u_terrainTextureSize;
+    int2 cm_u_currentYearTime;
+    float cm_u_frameTime;
+    float cm_u_frameTimeCounter;
+    float cm_u_sunAngle;
+    float cm_u_shadowAngle;
+    float cm_u_rainStrength;
+    float cm_u_wetness;
+    float cm_u_thunderStrength;
+    float cm_u_aspectRatio;
+    float cm_u_viewWidth;
+    float cm_u_viewHeight;
+    float cm_u_near;
+    float cm_u_far;
+    float cm_u_eyeAltitude;
+    float cm_u_nightVision;
+    float cm_u_blindness;
+    float cm_u_darknessFactor;
+    float cm_u_darknessLightFactor;
+    float cm_u_screenBrightness;
+    float cm_u_centerDepthSmooth;
+    float cm_u_playerMood;
+    float cm_u_constantMood;
+    float cm_u_fogStart;
+    float cm_u_fogEnd;
+    float cm_u_fogDensity;
+    float cm_u_alphaTestRef;
+    float cm_u_ambientLight;
+    float cm_u_cloudHeight;
+    float cm_u_cloudTime;
+    float cm_u_temperature;
+    float cm_u_rainfall;
+    float cm_u_currentPlayerHealth;
+    float cm_u_maxPlayerHealth;
+    float cm_u_currentPlayerHunger;
+    float cm_u_maxPlayerHunger;
+    float cm_u_currentPlayerArmor;
+    float cm_u_maxPlayerArmor;
+    float cm_u_currentPlayerAir;
+    float cm_u_maxPlayerAir;
+    int cm_u_heldItemId;
+    int cm_u_heldItemId2;
+    int cm_u_heldBlockLightValue;
+    int cm_u_heldBlockLightValue2;
+    int cm_u_fogMode;
+    int cm_u_fogShape;
+    int cm_u_worldTime;
+    int cm_u_worldDay;
+    int cm_u_moonPhase;
+    int cm_u_frameCounter;
+    int cm_u_isEyeInWater;
+    int cm_u_hideGUI;
+    int cm_u_renderStage;
+    int cm_u_bossBattle;
+    int cm_u_terrainIconSize;
+    int cm_u_biome;
+    int cm_u_biome_category;
+    int cm_u_biome_precipitation;
+    int cm_u_heightLimit;
+    int cm_u_bedrockLevel;
+    int cm_u_logicalHeightLimit;
+    int cm_u_seaLevel;
+    int cm_u_currentColorSpace;
+    uint cm_u_is_sneaking;
+    uint cm_u_is_sprinting;
+    uint cm_u_is_hurt;
+    uint cm_u_is_invisible;
+    uint cm_u_is_burning;
+    uint cm_u_is_on_ground;
+    uint cm_u_firstPersonCamera;
+    uint cm_u_isSpectator;
+    uint cm_u_hasCeiling;
+    uint cm_u_hasSkylight;
+    uint cm_u_isRightHanded;
+    float2 cm_u_view_res;
+    float2 cm_u_view_pixel_size;
+    float2 cm_u_taa_offset;
+    float cm_u_eye_blocklight;
+    float cm_u_eye_skylight;
+    float3 cm_u_view_up_dir;
+    float3 cm_u_view_sun_dir;
+    float3 cm_u_sun_dir;
+    float3 cm_u_view_moon_dir;
+    float3 cm_u_moon_dir;
+    float3 cm_u_view_light_dir;
+    packed_float3 cm_u_light_dir;
+    float cm_u_me_fade;
+    float cm_u_me_weight;
+    float cm_u_time_sunrise;
+    float cm_u_time_noon;
+    float cm_u_time_midnight;
+    float cm_u_time_sunset;
+    float cm_u_world_age;
+    uint cm_u_daylight_cycle_enabled;
+    uint cm_u_world_age_changed;
+    float cm_u_lightning_flash_base;
+    float cm_u_lightning_flash_of;
+    float cm_u_lightning_flash_iris;
+    float cm_u_moon_phase_brightness;
+    float cm_u_atmosphere_saturation_boost_amount;
+    float cm_u_day_factor;
+    float cm_u_biome_pale_garden;
+    float cm_u_biome_cave;
+    float cm_u_biome_arid;
+    float cm_u_biome_snowy;
+    float cm_u_biome_taiga;
+    float cm_u_biome_jungle;
+    float cm_u_biome_swamp;
+    float cm_u_biome_temperate;
+    float cm_u_biome_may_rain;
+    float cm_u_biome_may_snow;
+    float cm_u_biome_temperature;
+    float cm_u_biome_humidity;
+    float cm_u_desert_sandstorm;
+    float cm_u_biome_may_sandstorm;
+    float2 cm_u_clouds_offset;
+};
+
+struct main0_out
+{
+    float4 ambient [[color(0)]];
+    float2 ambient_history_data [[color(1)]];
+};
+
+struct main0_in
+{
+    float2 uv [[user(locn0)]];
+};
+
+static inline __attribute__((always_inline))
+void fix_hand_depth(thread float& depth, thread bool& is_hand)
+{
+    is_hand = depth < 0.560000002384185791015625;
+    if (is_hand)
+    {
+        depth = (depth * 2.0) - 1.0;
+        depth *= 8.0;
+        depth = (depth * 0.5) + 0.5;
+    }
+}
+
+static inline __attribute__((always_inline))
+float4 project(thread const float4x4& m, thread const float3& pos)
+{
+    return (float4(m[0].x, m[1].y, m[2].zw) * pos.xyzz) + m[3];
+}
+
+static inline __attribute__((always_inline))
+float3 project_and_divide(thread const float4x4& m, thread const float3& pos)
+{
+    float4x4 param = m;
+    float3 param_1 = pos;
+    float4 homogenous = project(param, param_1);
+    return homogenous.xyz / float3(homogenous.w);
+}
+
+static inline __attribute__((always_inline))
+float3 screen_to_view_space(thread const float4x4& projection_matrix_inverse, thread const float3& screen_pos, thread const bool& handle_jitter, constant CrystallUniforms& _622)
+{
+    float3 ndc_pos = (screen_pos * 2.0) - float3(1.0);
+    float2 jitter_offset = _622.cm_u_taa_offset * 0.660000026226043701171875;
+    if (handle_jitter)
+    {
+        float3 _633 = ndc_pos;
+        float2 _635 = _633.xy - jitter_offset;
+        ndc_pos.x = _635.x;
+        ndc_pos.y = _635.y;
+    }
+    float4x4 param = projection_matrix_inverse;
+    float3 param_1 = ndc_pos;
+    return project_and_divide(param, param_1);
+}
+
+static inline __attribute__((always_inline))
+float3 transform(thread const float4x4& m, thread const float3& pos)
+{
+    return (float3x3(m[0].xyz, m[1].xyz, m[2].xyz) * pos) + m[3].xyz;
+}
+
+static inline __attribute__((always_inline))
+float3 view_to_scene_space(thread const float3& view_pos, constant CrystallUniforms& _622)
+{
+    float4x4 param = _622.cm_u_gbufferModelViewInverse;
+    float3 param_1 = view_pos;
+    return transform(param, param_1);
+}
+
+static inline __attribute__((always_inline))
+float3 reproject_scene_space(thread const float3& scene_pos, thread const bool& hand, thread const bool& is_lod_terrain, constant CrystallUniforms& _622)
+{
+    float4x4 previous_projection_matrix = _622.cm_u_gbufferPreviousProjection;
+    float3 _720;
+    if (hand)
+    {
+        _720 = float3(0.0);
+    }
+    else
+    {
+        _720 = _622.cm_u_cameraPosition - _622.cm_u_previousCameraPosition;
+    }
+    float3 camera_offset = _720;
+    float4x4 param = _622.cm_u_gbufferPreviousModelView;
+    float3 param_1 = scene_pos + camera_offset;
+    float3 previous_pos = transform(param, param_1);
+    float4x4 param_2 = previous_projection_matrix;
+    float3 param_3 = previous_pos;
+    previous_pos = project_and_divide(param_2, param_3);
+    return (previous_pos * 0.5) + float3(0.5);
+}
+
+static inline __attribute__((always_inline))
+float2 unpack_unorm_2x8(thread const float& pack)
+{
+    float2 xy;
+    ResType _504;
+    _504._m0 = modf(255.99609375 * pack, _504._m1);
+    xy.y = _504._m1;
+    xy.x = _504._m0;
+    return xy * float2(1.00392162799835205078125, 0.0039215688593685626983642578125);
+}
+
+static inline __attribute__((always_inline))
+float2 sign_non_zero(thread const float2& v)
+{
+    return float2((v.x >= 0.0) ? 1.0 : (-1.0), (v.y >= 0.0) ? 1.0 : (-1.0));
+}
+
+static inline __attribute__((always_inline))
+float3 decode_unit_vector(thread float2& e)
+{
+    e = (e * 2.0) - float2(1.0);
+    float3 v = float3(e, (1.0 - abs(e.x)) - abs(e.y));
+    if (v.z < 0.0)
+    {
+        float3 _480 = v;
+        float2 param = v.xy;
+        float2 _489 = (float2(1.0) - abs(_480.yx)) * sign_non_zero(param);
+        v.x = _489.x;
+        v.y = _489.y;
+    }
+    return fast::normalize(v);
+}
+
+static inline __attribute__((always_inline))
+float2 r2(thread const int& n, thread const float2& seed)
+{
+    return fract(seed + (float2(0.75487768650054931640625, 0.56984031200408935546875) * float(n)));
+}
+
+static inline __attribute__((always_inline))
+float length_squared(thread const float3& v)
+{
+    return dot(v, v);
+}
+
+static inline __attribute__((always_inline))
+float fast_acos(thread const float& x)
+{
+    float res = (((0.0464618988335132598876953125 * abs(x)) + (-0.20187699794769287109375)) * abs(x)) + 1.57018005847930908203125;
+    res *= sqrt(1.0 - abs(x));
+    float _535;
+    if (x >= 0.0)
+    {
+        _535 = res;
+    }
+    else
+    {
+        _535 = 3.1415927410125732421875 - res;
+    }
+    return _535;
+}
+
+static inline __attribute__((always_inline))
+float3 view_to_screen_space(thread const float4x4& projection_matrix, thread const float3& view_pos, thread const bool& handle_jitter, constant CrystallUniforms& _622)
+{
+    float4x4 param = projection_matrix;
+    float3 param_1 = view_pos;
+    float3 ndc_pos = project_and_divide(param, param_1);
+    float2 jitter_offset = _622.cm_u_taa_offset * 0.660000026226043701171875;
+    if (handle_jitter)
+    {
+        float3 _661 = ndc_pos;
+        float2 _663 = _661.xy + jitter_offset;
+        ndc_pos.x = _663.x;
+        ndc_pos.y = _663.y;
+    }
+    return (ndc_pos * 0.5) + float3(0.5);
+}
+
+static inline __attribute__((always_inline))
+float3 view_to_screen_space(thread const float3& view_pos, thread const bool& handle_jitter, thread const bool& is_lod_terrain, constant CrystallUniforms& _622)
+{
+    float4x4 param = _622.cm_u_gbufferProjection;
+    float3 param_1 = view_pos;
+    bool param_2 = handle_jitter;
+    return view_to_screen_space(param, param_1, param_2, _622);
+}
+
+static inline __attribute__((always_inline))
+float max_of(thread const float2& v)
+{
+    return fast::max(v.x, v.y);
+}
+
+static inline __attribute__((always_inline))
+float rcp_length(thread const float2& v)
+{
+    return rsqrt(dot(v, v));
+}
+
+static inline __attribute__((always_inline))
+float linear_step(thread const float& edge0, thread const float& edge1, thread const float& x)
+{
+    return fast::clamp((x - edge0) / (edge1 - edge0), 0.0, 1.0);
+}
+
+static inline __attribute__((always_inline))
+float compute_maximum_horizon_angle(thread const float3& view_slice_dir, thread const float3& viewer_dir, thread const float3& screen_pos, thread const float3& view_pos, thread const float& radius, thread const float& dither, thread const bool& is_lod, constant CrystallUniforms& _622, texture2d<float> depthtex1, sampler depthtex1Smplr)
+{
+    float step_size = 0.666666686534881591796875 * radius;
+    float max_cos_theta = -1.0;
+    float3 param = view_pos + (view_slice_dir * step_size);
+    bool param_1 = true;
+    bool param_2 = is_lod;
+    float2 ray_step = (view_to_screen_space(param, param_1, param_2, _622) - screen_pos).xy;
+    float2 param_3 = _622.cm_u_view_pixel_size;
+    float2 param_4 = ray_step;
+    float2 ray_pos = screen_pos.xy + (ray_step * (dither + (max_of(param_3) * rcp_length(param_4))));
+    for (int i = 0; i < 3; i++, ray_pos += ray_step)
+    {
+        int2 texel = int2(((fast::clamp(ray_pos, float2(0.0), float2(1.0)) * _622.cm_u_view_res) * 1.0) - float2(0.5));
+        float depth = depthtex1.read(uint2(texel), 0).x;
+        bool _849 = (depth == 1.0) || (depth < 0.560000002384185791015625);
+        bool _857;
+        if (!_849)
+        {
+            _857 = depth == screen_pos.z;
+        }
+        else
+        {
+            _857 = _849;
+        }
+        if (_857)
+        {
+            continue;
+        }
+        float4x4 param_5 = _622.cm_u_gbufferProjectionInverse;
+        float3 param_6 = float3(ray_pos, depth);
+        bool param_7 = true;
+        float3 offset = screen_to_view_space(param_5, param_6, param_7, _622) - view_pos;
+        float3 param_8 = offset;
+        float len_sq = length_squared(param_8);
+        float norm = rsqrt(len_sq);
+        float param_9 = 1.5;
+        float param_10 = 2.0;
+        float param_11 = (len_sq * norm) * (1.0 / radius);
+        float distance_falloff = linear_step(param_9, param_10, param_11);
+        float cos_theta = dot(viewer_dir, offset) * norm;
+        cos_theta = mix(cos_theta, -1.0, distance_falloff);
+        max_cos_theta = fast::max(cos_theta, max_cos_theta);
+    }
+    float param_12 = fast::clamp(max_cos_theta, -1.0, 1.0);
+    return fast_acos(param_12);
+}
+
+static inline __attribute__((always_inline))
+float integrate_arc(thread const float2& h, thread const float& n, thread const float& cos_n)
+{
+    float2 tmp = (float2(cos_n) + ((h * 2.0) * sin(n))) - cos((h * 2.0) - float2(n));
+    return 0.25 * (tmp.x + tmp.y);
+}
+
+static inline __attribute__((always_inline))
+float2 compute_gtao(thread const float3& screen_pos, thread const float3& view_pos, thread const float3& view_normal, thread const float2& dither, thread const bool& is_lod, thread float3& bent_normal, constant CrystallUniforms& _622, texture2d<float> depthtex1, sampler depthtex1Smplr)
+{
+    float ao = 0.0;
+    float ambient_sss = 0.0;
+    bent_normal = float3(0.0);
+    float3 viewer_dir = fast::normalize(-view_pos);
+    float3 viewer_right = fast::normalize(cross(float3(0.0, 1.0, 0.0), viewer_dir));
+    float3 viewer_up = cross(viewer_dir, viewer_right);
+    float3x3 local_to_view = float3x3(float3(viewer_right), float3(viewer_up), float3(viewer_dir));
+    float3 param = view_pos;
+    float ao_radius = fast::max(0.25 + (0.75 * smoothstep(0.0, 81.0, length_squared(param))), 0.5);
+    float2 max_horizon_angles;
+    for (int i = 0; i < 2; i++)
+    {
+        float slice_angle = (float(i) + dither.x) * 1.57079637050628662109375;
+        float3 slice_dir = float3(cos(slice_angle), sin(slice_angle), 0.0);
+        float3 view_slice_dir = local_to_view * slice_dir;
+        float3 ortho_dir = slice_dir - (viewer_dir * dot(slice_dir, viewer_dir));
+        float3 axis = cross(slice_dir, viewer_dir);
+        float3 projected_normal = view_normal - (axis * dot(view_normal, axis));
+        float len_sq = dot(projected_normal, projected_normal);
+        float norm = rsqrt(len_sq);
+        float sgn_gamma = sign(dot(ortho_dir, projected_normal));
+        float cos_gamma = fast::clamp(dot(projected_normal, viewer_dir) * norm, 0.0, 1.0);
+        float param_1 = cos_gamma;
+        float gamma = sgn_gamma * fast_acos(param_1);
+        float3 param_2 = -view_slice_dir;
+        float3 param_3 = viewer_dir;
+        float3 param_4 = screen_pos;
+        float3 param_5 = view_pos;
+        float param_6 = ao_radius;
+        float param_7 = dither.y;
+        bool param_8 = is_lod;
+        max_horizon_angles.x = compute_maximum_horizon_angle(param_2, param_3, param_4, param_5, param_6, param_7, param_8, _622, depthtex1, depthtex1Smplr);
+        float3 param_9 = view_slice_dir;
+        float3 param_10 = viewer_dir;
+        float3 param_11 = screen_pos;
+        float3 param_12 = view_pos;
+        float param_13 = ao_radius;
+        float param_14 = dither.y;
+        bool param_15 = is_lod;
+        max_horizon_angles.y = compute_maximum_horizon_angle(param_9, param_10, param_11, param_12, param_13, param_14, param_15, _622, depthtex1, depthtex1Smplr);
+        ambient_sss += (fast::max(max_horizon_angles.y - 1.57079637050628662109375, 0.0) * 0.3183098733425140380859375);
+        max_horizon_angles = float2(gamma) + fast::clamp((float2(-1.0, 1.0) * max_horizon_angles) - float2(gamma), float2(-1.57079637050628662109375), float2(1.57079637050628662109375));
+        float2 param_16 = max_horizon_angles;
+        float param_17 = gamma;
+        float param_18 = cos_gamma;
+        ao += ((integrate_arc(param_16, param_17, param_18) * len_sq) * norm);
+        float bent_angle = dot(max_horizon_angles, float2(0.5));
+        bent_normal += ((viewer_dir * cos(bent_angle)) + (ortho_dir * sin(bent_angle)));
+    }
+    ao *= 0.5;
+    ambient_sss *= 0.5;
+    ao /= ((0.20000000298023223876953125 * ao) + 0.800000011920928955078125);
+    bent_normal = fast::normalize(fast::normalize(bent_normal) - (viewer_dir * 0.5));
+    return fast::clamp(float2(ao, ambient_sss), float2(0.0), float2(1.0));
+}
+
+static inline __attribute__((always_inline))
+float4 catmull_rom_filter_fast(texture2d<float> sampler0, sampler sampler0Smplr, thread const float2& coord, float sharpness)
+{
+    float2 res = float2(int2(sampler0.get_width(), sampler0.get_height()));
+    float2 cm_u_view_pixel_size = float2(1.0) / res;
+    float2 position = res * coord;
+    float2 center_position = floor(position - float2(0.5)) + float2(0.5);
+    float2 f = position - center_position;
+    float2 f2 = f * f;
+    float2 f3 = f * f2;
+    float2 w0 = ((f3 * (-sharpness)) + (f2 * (2.0 * sharpness))) - (f * sharpness);
+    float2 w1 = ((f3 * (2.0 - sharpness)) - (f2 * (3.0 - sharpness))) + float2(1.0);
+    float2 w2 = ((f3 * (-(2.0 - sharpness))) + (f2 * (3.0 - (2.0 * sharpness)))) + (f * sharpness);
+    float2 w3 = (f3 * sharpness) - (f2 * sharpness);
+    float2 w12 = w1 + w2;
+    float2 tc12 = cm_u_view_pixel_size * (center_position + (w2 / w12));
+    float4 center_color = sampler0.sample(sampler0Smplr, float2(tc12.x, tc12.y));
+    float2 tc0 = cm_u_view_pixel_size * (center_position - float2(1.0));
+    float2 tc3 = cm_u_view_pixel_size * (center_position + float2(2.0));
+    float l0 = w12.x * w0.y;
+    float l1 = w0.x * w12.y;
+    float l2 = w12.x * w12.y;
+    float l3 = w3.x * w12.y;
+    float l4 = w12.x * w3.y;
+    float4 color = ((((sampler0.sample(sampler0Smplr, float2(tc12.x, tc0.y)) * l0) + (sampler0.sample(sampler0Smplr, float2(tc0.x, tc12.y)) * l1)) + (center_color * l2)) + (sampler0.sample(sampler0Smplr, float2(tc3.x, tc12.y)) * l3)) + (sampler0.sample(sampler0Smplr, float2(tc12.x, tc3.y)) * l4);
+    return color / float4((((l0 + l1) + l2) + l3) + l4);
+}
+
+static inline __attribute__((always_inline))
+float rcp_length(thread const float3& v)
+{
+    return rsqrt(dot(v, v));
+}
+
+static inline __attribute__((always_inline))
+float screen_to_view_space_depth(thread const float4x4& projection_matrix_inverse, thread float& depth)
+{
+    depth = (depth * 2.0) - 1.0;
+    float2 zw = (projection_matrix_inverse[2].zw * depth) + projection_matrix_inverse[3].zw;
+    return (-zw.x) / zw.y;
+}
+
+static inline __attribute__((always_inline))
+float3 slerp(thread const float3& v0, thread const float3& v1, thread const float& t)
+{
+    float cos_theta = dot(v0, v1);
+    if (cos_theta > 0.999000012874603271484375)
+    {
+        return v0;
+    }
+    float param = cos_theta;
+    float theta = fast_acos(param);
+    float rcp_sin_theta = 1.0 / sin(theta);
+    float w0 = rcp_sin_theta * sin((1.0 - t) * theta);
+    float w1 = rcp_sin_theta * sin(t * theta);
+    return (v0 * w0) + (v1 * w1);
+}
+
+static inline __attribute__((always_inline))
+void cm_main(constant CrystallUniforms& _622, texture2d<float> depthtex1, sampler depthtex1Smplr, thread float4& gl_FragCoord, texture2d<float> colortex1, sampler colortex1Smplr, texture2d<float> noisetex, sampler noisetexSmplr, thread float2& uv, thread float4& ambient, thread float2& ambient_history_data, texture2d<float> colortex6, sampler colortex6Smplr, texture2d<float> colortex14, sampler colortex14Smplr)
+{
+    int2 texel = int2(gl_FragCoord.xy);
+    int2 view_texel = int2(gl_FragCoord.xy * 2.0);
+    if (any(clamp(view_texel, int2(0), int2(_622.cm_u_view_res)) != view_texel))
+    {
+        return;
+    }
+    float depth = depthtex1.read(uint2(view_texel), 0).x;
+    float4 gbuffer_data = colortex1.read(uint2(view_texel), 0);
+    float2 dither = float2(noisetex.read(uint2((texel & int2(511))), 0).z, noisetex.read(uint2(((texel + int2(249)) & int2(511))), 0).z);
+    float param = depth;
+    bool param_1;
+    fix_hand_depth(param, param_1);
+    depth = param;
+    bool is_hand = param_1;
+    float3 screen_pos = float3(uv, depth);
+    float4x4 param_2 = _622.cm_u_gbufferProjectionInverse;
+    float3 param_3 = screen_pos;
+    bool param_4 = true;
+    float3 view_pos = screen_to_view_space(param_2, param_3, param_4, _622);
+    float3 param_5 = view_pos;
+    float3 scene_pos = view_to_scene_space(param_5, _622);
+    float3 param_6 = scene_pos;
+    bool param_7 = false;
+    bool param_8 = false;
+    float3 previous_screen_pos = reproject_scene_space(param_6, param_7, param_8, _622);
+    if (depth == 1.0)
+    {
+        ambient = float4(1.0, 0.0, 0.0, 0.0);
+        ambient_history_data = float2(0.0);
+        return;
+    }
+    float param_9 = gbuffer_data.z;
+    float2 param_10 = unpack_unorm_2x8(param_9);
+    float3 _1252 = decode_unit_vector(param_10);
+    float3 world_normal = _1252;
+    float3 view_normal = float3x3(_622.cm_u_gbufferModelView[0].xyz, _622.cm_u_gbufferModelView[1].xyz, _622.cm_u_gbufferModelView[2].xyz) * world_normal;
+    int param_11 = _622.cm_u_frameCounter;
+    float2 param_12 = dither;
+    dither = r2(param_11, param_12);
+    float3 param_13 = screen_pos;
+    float3 param_14 = view_pos;
+    float3 param_15 = view_normal;
+    float2 param_16 = dither;
+    bool param_17 = false;
+    float3 param_18;
+    float2 _1285 = compute_gtao(param_13, param_14, param_15, param_16, param_17, param_18, _622, depthtex1, depthtex1Smplr);
+    float3 bent_normal = param_18;
+    float2 ao = _1285;
+    float2 param_19 = previous_screen_pos.xy;
+    float4 history = fast::max(catmull_rom_filter_fast(colortex6, colortex6Smplr, param_19, 0.64999997615814208984375), float4(0.0));
+    float2 history_data = fast::max(colortex14.sample(colortex14Smplr, previous_screen_pos.xy).xy, float2(0.0));
+    if (all(fast::clamp(previous_screen_pos.xy, float2(0.0), float2(1.0)) == previous_screen_pos.xy))
+    {
+        float history_depth = 1.0 - history_data.x;
+        float pixel_age = fast::min(history_data.y, 10.0);
+        float2 _1330 = (history.zw * 2.0) - float2(1.0);
+        float3 history_bent_normal;
+        history_bent_normal.x = _1330.x;
+        history_bent_normal.y = _1330.y;
+        history_bent_normal.z = sqrt(fast::clamp(1.0 - dot(history_bent_normal.xy, history_bent_normal.xy), 0.0, 1.0));
+        history_bent_normal *= float3x3(_622.cm_u_gbufferPreviousModelView[0].xyz, _622.cm_u_gbufferPreviousModelView[1].xyz, _622.cm_u_gbufferPreviousModelView[2].xyz);
+        history_bent_normal = float3x3(_622.cm_u_gbufferModelView[0].xyz, _622.cm_u_gbufferModelView[1].xyz, _622.cm_u_gbufferModelView[2].xyz) * history_bent_normal;
+        float3 param_20 = view_pos;
+        float view_norm = rcp_length(param_20);
+        float NoV = abs(dot(view_normal, view_pos)) * view_norm;
+        float4x4 param_21 = _622.cm_u_gbufferProjectionInverse;
+        float param_22 = depth;
+        float _1383 = screen_to_view_space_depth(param_21, param_22);
+        float z0 = _1383;
+        float4x4 param_23 = _622.cm_u_gbufferProjectionInverse;
+        float param_24 = history_depth;
+        float _1390 = screen_to_view_space_depth(param_23, param_24);
+        float z1 = _1390;
+        float depth_weight = exp2((((-abs(z0 - z1)) * 16.0) * NoV) * view_norm);
+        float2 pixel_offset = float2(1.0) - abs((fract((_622.cm_u_view_res * 0.5) * previous_screen_pos.xy) * 2.0) - float2(1.0));
+        float offcenter_rejection = (sqrt(pixel_offset.x * pixel_offset.y) * 0.25) + 0.75;
+        pixel_age *= ((depth_weight * offcenter_rejection) * float(history_depth != 1.0));
+        float history_weight = pixel_age / (pixel_age + 1.0);
+        ao = mix(ao, history.xy, float2(history_weight));
+        float3 param_25 = bent_normal;
+        float3 param_26 = history_bent_normal;
+        float param_27 = history_weight;
+        bent_normal = slerp(param_25, param_26, param_27);
+        ambient = float4(ao, (bent_normal.xy * 0.5) + float2(0.5));
+        ambient_history_data = float2(1.0 - depth, pixel_age + 1.0);
+    }
+    else
+    {
+        ambient = float4(ao, (bent_normal.xy * 0.5) + float2(0.5));
+        ambient_history_data = float2(0.0);
+    }
+    if (is_hand)
+    {
+        ambient_history_data.x = 1.0;
+    }
+}
+
+fragment main0_out main0(main0_in in [[stage_in]], constant CrystallUniforms& _622 [[buffer(0)]], texture2d<float> depthtex1 [[texture(0)]], texture2d<float> colortex1 [[texture(1)]], texture2d<float> noisetex [[texture(2)]], texture2d<float> colortex6 [[texture(3)]], texture2d<float> colortex14 [[texture(4)]], sampler depthtex1Smplr [[sampler(0)]], sampler colortex1Smplr [[sampler(1)]], sampler noisetexSmplr [[sampler(2)]], sampler colortex6Smplr [[sampler(3)]], sampler colortex14Smplr [[sampler(4)]], float4 gl_FragCoord [[position]])
+{
+    main0_out out = {};
+    cm_main(_622, depthtex1, depthtex1Smplr, gl_FragCoord, colortex1, colortex1Smplr, noisetex, noisetexSmplr, in.uv, out.ambient, out.ambient_history_data, colortex6, colortex6Smplr, colortex14, colortex14Smplr);
+    return out;
+}
+
+2026-12-22 00:48:06.406 java[2093:14899] [CrystallMetal] deferred4: vertex shader: vertex:230: error: '' :  syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
+
+> flat out vec3 light_color;
+> flat out vec3 sun_color;
+> flat out vec3 moon_color;
+> flat out OverworldFogParameters fog_params;
+> flat out mat3 sky_sh_0;
+2026-12-22 00:48:06.407 java[2093:14899] [CrystallMetal] composite: vertex shader: vertex:217: error: '' :  syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
+
+> out vec2 uv;
+> flat out vec3 ambient_color;
+> flat out vec3 light_color;
+> flat out OverworldFogParameters fog_params;
+> const int noiseTextureResolution = 512;
+2026-12-22 00:48:06.408 java[2093:14899] [CrystallMetal] composite1: vertex shader: vertex:217: error: '' :  syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
+
+> out vec2 uv;
+> flat out vec3 ambient_color;
+> flat out vec3 light_color;
+> flat out OverworldFogParameters fog_params;
+> const int noiseTextureResolution = 512;
+2026-12-22 00:48:06.409 java[2093:9782] [CrystallMetal] deferred2 fragment shader: program_source:462:39: error: call to 'length_squared' is ambiguous
+        float view_distance_squared = length_squared(param_5);
+                                      ^~~~~~~~~~~~~~
+/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/lib/clang/32023.622/include/metal/metal_geometric:108:18: note: candidate function
+METAL_FUNC float length_squared(float3 x)
+                 ^
+program_source:301:7: note: candidate function
+float length_squared(thread const float3& v)
+      ^
+program_source:485:41: error: call to 'length_squared' is ambiguous
+    float distance_to_terrain_squared = length_squared(param_14);
+                                        ^~~~~~~~~~~~~~
+/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/lib/clang/32023.622/include/metal/metal_geometric:108:18: note: candidate function
+METAL_FUNC float length_squared(float3 x)
+                 ^
+program_source:301:7: note: candidate function
+float length_squared(thread const float3& v)
+      ^
+program_source:527:46: error: call to 'length_squared' is ambiguous
+    float velocity = (1.0 / sqr(param_16)) * length_squared(param_17);
+                                             ^~~~~~~~~~~~~~
+/System/Library/PrivateFrameworks/GPUCompiler.framework/Versions/32023/Libraries/lib/clang/32023.622/include/metal/metal_geometric:108:18: note: candidate function
+METAL_FUNC float length_squared(float3 x)
+                 ^
+program_source:301:7: note: candidate function
+float length_squared(thread const float3& v)
+      ^
+
+#pragma clang diagnostic ignored "-Wmissing-prototypes"
+#pragma clang diagnostic ignored "-Wmissing-braces"
+
+#include <metal_stdlib>
+#include <simd/simd.h>
+
+using namespace metal;
+
+template<typename T, size_t Num>
+struct spvUnsafeArray
+{
+    T elements[Num ? Num : 1];
+    
+    thread T& operator [] (size_t pos) thread
+    {
+        return elements[pos];
+    }
+    constexpr const thread T& operator [] (size_t pos) const thread
+    {
+        return elements[pos];
+    }
+    
+    device T& operator [] (size_t pos) device
+    {
+        return elements[pos];
+    }
+    constexpr const device T& operator [] (size_t pos) const device
+    {
+        return elements[pos];
+    }
+    
+    constexpr const constant T& operator [] (size_t pos) const constant
+    {
+        return elements[pos];
+    }
+    
+    threadgroup T& operator [] (size_t pos) threadgroup
+    {
+        return elements[pos];
+    }
+    constexpr const threadgroup T& operator [] (size_t pos) const threadgroup
+    {
+        return elements[pos];
+    }
+};
+
+// Implementation of signed integer mod accurate to SPIR-V specification
+template<typename Tx, typename Ty>
+inline Tx spvSMod(Tx x, Ty y)
+{
+    Tx remainder = x - y * (x / y);
+    return select(Tx(remainder + y), remainder, remainder == 0 || (x >= 0) == (y >= 0));
+}
+
+struct CrystallUniforms
+{
+    float4x4 cm_u_gbufferModelView;
+    float4x4 cm_u_gbufferModelViewInverse;
+    float4x4 cm_u_gbufferPreviousModelView;
+    float4x4 cm_u_gbufferProjection;
+    float4x4 cm_u_gbufferProjectionInverse;
+    float4x4 cm_u_gbufferPreviousProjection;
+    float4x4 cm_u_shadowModelView;
+    float4x4 cm_u_shadowModelViewInverse;
+    float4x4 cm_u_shadowProjection;
+    float4x4 cm_u_shadowProjectionInverse;
+    float3 cm_u_cameraPosition;
+    float3 cm_u_previousCameraPosition;
+    float3 cm_u_fogColor;
+    float3 cm_u_skyColor;
+    float3 cm_u_sunPosition;
+    float3 cm_u_moonPosition;
+    float3 cm_u_shadowLightPosition;
+    float3 cm_u_upPosition;
+    float3 cm_u_eyePosition;
+    float3 cm_u_relativeEyePosition;
+    float3 cm_u_playerLookVector;
+    float3 cm_u_playerBodyVector;
+    float3 cm_u_cameraPositionFract;
+    float3 cm_u_previousCameraPositionFract;
+    int3 cm_u_cameraPositionInt;
+    int3 cm_u_previousCameraPositionInt;
+    int3 cm_u_currentDate;
+    int3 cm_u_currentTime;
+    float4 cm_u_lightningBoltPosition;
+    float4 cm_u_spriteBounds;
+    int4 cm_u_blendFunc;
+    int2 cm_u_eyeBrightness;
+    int2 cm_u_eyeBrightnessSmooth;
+    int2 cm_u_atlasSize;
+    int2 cm_u_terrainTextureSize;
+    int2 cm_u_currentYearTime;
+    float cm_u_frameTime;
+    float cm_u_frameTimeCounter;
+    float cm_u_sunAngle;
+    float cm_u_shadowAngle;
+    float cm_u_rainStrength;
+    float cm_u_wetness;
+    float cm_u_thunderStrength;
+    float cm_u_aspectRatio;
+    float cm_u_viewWidth;
+    float cm_u_viewHeight;
+    float cm_u_near;
+    float cm_u_far;
+    float cm_u_eyeAltitude;
+    float cm_u_nightVision;
+    float cm_u_blindness;
+    float cm_u_darknessFactor;
+    float cm_u_darknessLightFactor;
+    float cm_u_screenBrightness;
+    float cm_u_centerDepthSmooth;
+    float cm_u_playerMood;
+    float cm_u_constantMood;
+    float cm_u_fogStart;
+    float cm_u_fogEnd;
+    float cm_u_fogDensity;
+    float cm_u_alphaTestRef;
+    float cm_u_ambientLight;
+    float cm_u_cloudHeight;
+    float cm_u_cloudTime;
+    float cm_u_temperature;
+    float cm_u_rainfall;
+    float cm_u_currentPlayerHealth;
+    float cm_u_maxPlayerHealth;
+    float cm_u_currentPlayerHunger;
+    float cm_u_maxPlayerHunger;
+    float cm_u_currentPlayerArmor;
+    float cm_u_maxPlayerArmor;
+    float cm_u_currentPlayerAir;
+    float cm_u_maxPlayerAir;
+    int cm_u_heldItemId;
+    int cm_u_heldItemId2;
+    int cm_u_heldBlockLightValue;
+    int cm_u_heldBlockLightValue2;
+    int cm_u_fogMode;
+    int cm_u_fogShape;
+    int cm_u_worldTime;
+    int cm_u_worldDay;
+    int cm_u_moonPhase;
+    int cm_u_frameCounter;
+    int cm_u_isEyeInWater;
+    int cm_u_hideGUI;
+    int cm_u_renderStage;
+    int cm_u_bossBattle;
+    int cm_u_terrainIconSize;
+    int cm_u_biome;
+    int cm_u_biome_category;
+    int cm_u_biome_precipitation;
+    int cm_u_heightLimit;
+    int cm_u_bedrockLevel;
+    int cm_u_logicalHeightLimit;
+    int cm_u_seaLevel;
+    int cm_u_currentColorSpace;
+    uint cm_u_is_sneaking;
+    uint cm_u_is_sprinting;
+    uint cm_u_is_hurt;
+    uint cm_u_is_invisible;
+    uint cm_u_is_burning;
+    uint cm_u_is_on_ground;
+    uint cm_u_firstPersonCamera;
+    uint cm_u_isSpectator;
+    uint cm_u_hasCeiling;
+    uint cm_u_hasSkylight;
+    uint cm_u_isRightHanded;
+    float2 cm_u_view_res;
+    float2 cm_u_view_pixel_size;
+    float2 cm_u_taa_offset;
+    float cm_u_eye_blocklight;
+    float cm_u_eye_skylight;
+    float3 cm_u_view_up_dir;
+    float3 cm_u_view_sun_dir;
+    float3 cm_u_sun_dir;
+    float3 cm_u_view_moon_dir;
+    float3 cm_u_moon_dir;
+    float3 cm_u_view_light_dir;
+    packed_float3 cm_u_light_dir;
+    float cm_u_me_fade;
+    float cm_u_me_weight;
+    float cm_u_time_sunrise;
+    float cm_u_time_noon;
+    float cm_u_time_midnight;
+    float cm_u_time_sunset;
+    float cm_u_world_age;
+    uint cm_u_daylight_cycle_enabled;
+    uint cm_u_world_age_changed;
+    float cm_u_lightning_flash_base;
+    float cm_u_lightning_flash_of;
+    float cm_u_lightning_flash_iris;
+    float cm_u_moon_phase_brightness;
+    float cm_u_atmosphere_saturation_boost_amount;
+    float cm_u_day_factor;
+    float cm_u_biome_pale_garden;
+    float cm_u_biome_cave;
+    float cm_u_biome_arid;
+    float cm_u_biome_snowy;
+    float cm_u_biome_taiga;
+    float cm_u_biome_jungle;
+    float cm_u_biome_swamp;
+    float cm_u_biome_temperate;
+    float cm_u_biome_may_rain;
+    float cm_u_biome_may_snow;
+    float cm_u_biome_temperature;
+    float cm_u_biome_humidity;
+    float cm_u_desert_sandstorm;
+    float cm_u_biome_may_sandstorm;
+    float2 cm_u_clouds_offset;
+};
+
+constant spvUnsafeArray<int2, 16> _1090 = spvUnsafeArray<int2, 16>({ int2(0), int2(2, 0), int2(0, 2), int2(2), int2(1), int2(3, 1), int2(1, 3), int2(3), int2(1, 0), int2(3, 0), int2(1, 2), int2(3, 2), int2(0, 1), int2(2, 1), int2(0, 3), int2(2, 3) });
+constant spvUnsafeArray<int2, 2> _1197 = spvUnsafeArray<int2, 2>({ int2(0), int2(1, 0) });
+constant spvUnsafeArray<int2, 4> _1200 = spvUnsafeArray<int2, 4>({ int2(0), int2(1), int2(1, 0), int2(0, 1) });
+constant spvUnsafeArray<int2, 8> _1203 = spvUnsafeArray<int2, 8>({ int2(0), int2(2, 0), int2(1), int2(3, 1), int2(1, 0), int2(3, 0), int2(0, 1), int2(2, 1) });
+constant spvUnsafeArray<int2, 9> _1206 = spvUnsafeArray<int2, 9>({ int2(0), int2(2, 0), int2(0, 2), int2(2), int2(1), int2(1, 0), int2(1, 2), int2(0, 1), int2(2, 1) });
+
+struct main0_out
+{
+    float4 clouds_history [[color(0)]];
+    float3 clouds_data [[color(1)]];
+};
+
+struct main0_in
+{
+    float2 uv [[user(locn0)]];
+};
+
+static inline __attribute__((always_inline))
+void fix_hand_depth(thread float& depth, thread bool& is_hand)
+{
+    is_hand = depth < 0.560000002384185791015625;
+    if (is_hand)
+    {
+        depth = (depth * 2.0) - 1.0;
+        depth *= 8.0;
+        depth = (depth * 0.5) + 0.5;
+    }
+}
+
+static inline __attribute__((always_inline))
+float min_of(thread const float4& v)
+{
+    return fast::min(v.x, fast::min(v.y, fast::min(v.z, v.w)));
+}
+
+static inline __attribute__((always_inline))
+float texture_min_4x4(texture2d<float> s, sampler sSmplr, thread const float2& coord)
+{
+    float2 pixel_size = float2(1.0) / float2(int2(s.get_width(), s.get_height()));
+    float4 samples_0 = s.gather(sSmplr, (coord + float2(2.0 * pixel_size.x, 2.0 * pixel_size.y)), int2(0), component::x);
+    float4 samples_1 = s.gather(sSmplr, (coord + float2((-2.0) * pixel_size.x, 2.0 * pixel_size.y)), int2(0), component::x);
+    float4 samples_2 = s.gather(sSmplr, (coord + float2(2.0 * pixel_size.x, (-2.0) * pixel_size.y)), int2(0), component::x);
+    float4 samples_3 = s.gather(sSmplr, (coord + float2((-2.0) * pixel_size.x, (-2.0) * pixel_size.y)), int2(0), component::x);
+    float4 param = samples_0;
+    float4 param_1 = samples_1;
+    float4 param_2 = samples_2;
+    float4 param_3 = samples_3;
+    return fast::min(fast::min(min_of(param), min_of(param_1)), fast::min(min_of(param_2), min_of(param_3)));
+}
+
+static inline __attribute__((always_inline))
+float4 project(thread const float4x4& m, thread const float3& pos)
+{
+    return (float4(m[0].x, m[1].y, m[2].zw) * pos.xyzz) + m[3];
+}
+
+static inline __attribute__((always_inline))
+float3 project_and_divide(thread const float4x4& m, thread const float3& pos)
+{
+    float4x4 param = m;
+    float3 param_1 = pos;
+    float4 homogenous = project(param, param_1);
+    return homogenous.xyz / float3(homogenous.w);
+}
+
+static inline __attribute__((always_inline))
+float3 screen_to_view_space(thread const float4x4& projection_matrix_inverse, thread const float3& screen_pos, thread const bool& handle_jitter, constant CrystallUniforms& _431)
+{
+    float3 ndc_pos = (screen_pos * 2.0) - float3(1.0);
+    float2 jitter_offset = _431.cm_u_taa_offset * 0.660000026226043701171875;
+    if (handle_jitter)
+    {
+        float3 _442 = ndc_pos;
+        float2 _444 = _442.xy - jitter_offset;
+        ndc_pos.x = _444.x;
+        ndc_pos.y = _444.y;
+    }
+    float4x4 param = projection_matrix_inverse;
+    float3 param_1 = ndc_pos;
+    return project_and_divide(param, param_1);
+}
+
+static inline __attribute__((always_inline))
+float3 screen_to_view_space(thread const float3& screen_pos, thread const bool& handle_jitter, constant CrystallUniforms& _431)
+{
+    float4x4 param = _431.cm_u_gbufferProjectionInverse;
+    float3 param_1 = screen_pos;
+    bool param_2 = handle_jitter;
+    return screen_to_view_space(param, param_1, param_2, _431);
+}
+
+static inline __attribute__((always_inline))
+float length_squared(thread const float3& v)
+{
+    return dot(v, v);
+}
+
+static inline __attribute__((always_inline))
+float sqr(thread const float& x)
+{
+    return x * x;
+}
+
+static inline __attribute__((always_inline))
+float3 screen_to_view_space(thread const float3& screen_pos, thread const bool& handle_jitter, thread const bool& is_lod_terrain, constant CrystallUniforms& _431)
+{
+    float4x4 param = _431.cm_u_gbufferProjectionInverse;
+    float3 param_1 = screen_pos;
+    bool param_2 = handle_jitter;
+    return screen_to_view_space(param, param_1, param_2, _431);
+}
+
+static inline __attribute__((always_inline))
+float3 transform(thread const float4x4& m, thread const float3& pos)
+{
+    return (float3x3(m[0].xyz, m[1].xyz, m[2].xyz) * pos) + m[3].xyz;
+}
+
+static inline __attribute__((always_inline))
+float3 view_to_scene_space(thread const float3& view_pos, constant CrystallUniforms& _431)
+{
+    float4x4 param = _431.cm_u_gbufferModelViewInverse;
+    float3 param_1 = view_pos;
+    return transform(param, param_1);
+}
+
+static inline __attribute__((always_inline))
+float3 reproject_scene_space(thread const float3& scene_pos, thread const bool& hand, thread const bool& is_lod_terrain, constant CrystallUniforms& _431)
+{
+    float4x4 previous_projection_matrix = _431.cm_u_gbufferPreviousProjection;
+    float3 _492;
+    if (hand)
+    {
+        _492 = float3(0.0);
+    }
+    else
+    {
+        _492 = _431.cm_u_cameraPosition - _431.cm_u_previousCameraPosition;
+    }
+    float3 camera_offset = _492;
+    float4x4 param = _431.cm_u_gbufferPreviousModelView;
+    float3 param_1 = scene_pos + camera_offset;
+    float3 previous_pos = transform(param, param_1);
+    float4x4 param_2 = previous_projection_matrix;
+    float3 param_3 = previous_pos;
+    previous_pos = project_and_divide(param_2, param_3);
+    return (previous_pos * 0.5) + float3(0.5);
+}
+
+static inline __attribute__((always_inline))
+float3 reproject_clouds(thread const float2& uv, thread const float& distance_to_cloud, constant CrystallUniforms& _431)
+{
+    float3 param = float3(uv, 1.0);
+    bool param_1 = false;
+    bool param_2 = false;
+    float3 view_pos = screen_to_view_space(param, param_1, param_2, _431);
+    float3 param_3 = view_pos;
+    float3 scene_pos = view_to_scene_space(param_3, _431);
+    float3 world_dir = fast::normalize(scene_pos - _431.cm_u_gbufferModelViewInverse[3].xyz);
+    float3 cloud_pos = (world_dir * distance_to_cloud) + _431.cm_u_gbufferModelViewInverse[3].xyz;
+    float3 air_cloud_pos = float3(0.0, (10.0 * (_431.cm_u_eyeAltitude - 63.0)) + 6371000.0, 0.0) + (cloud_pos * 10.0);
+    float r = length(air_cloud_pos);
+    float3 velocity;
+    if (r < 6374200.0)
+    {
+        velocity = float3(21.650634765625, 0.0, 12.5);
+    }
+    else
+    {
+        if (r < 6377000.0)
+        {
+            velocity = float3(12.5, 0.0, 21.650634765625);
+        }
+        else
+        {
+            velocity = float3(2.449293599291217302105216901964e-15, 0.0, 40.0);
+        }
+    }
+    cloud_pos += (((velocity * _431.cm_u_frameTime) * 0.100000001490116119384765625) * float(_431.cm_u_daylight_cycle_enabled != 0u));
+    float3 param_4 = cloud_pos;
+    bool param_5 = false;
+    bool param_6 = false;
+    return reproject_scene_space(param_4, param_5, param_6, _431);
+}
+
+static inline __attribute__((always_inline))
+float4 catmull_rom_filter_fast(texture2d<float> sampler0, sampler sampler0Smplr, thread const float2& coord, float sharpness)
+{
+    float2 res = float2(int2(sampler0.get_width(), sampler0.get_height()));
+    float2 cm_u_view_pixel_size = float2(1.0) / res;
+    float2 position = res * coord;
+    float2 center_position = floor(position - float2(0.5)) + float2(0.5);
+    float2 f = position - center_position;
+    float2 f2 = f * f;
+    float2 f3 = f * f2;
+    float2 w0 = ((f3 * (-sharpness)) + (f2 * (2.0 * sharpness))) - (f * sharpness);
+    float2 w1 = ((f3 * (2.0 - sharpness)) - (f2 * (3.0 - sharpness))) + float2(1.0);
+    float2 w2 = ((f3 * (-(2.0 - sharpness))) + (f2 * (3.0 - (2.0 * sharpness)))) + (f * sharpness);
+    float2 w3 = (f3 * sharpness) - (f2 * sharpness);
+    float2 w12 = w1 + w2;
+    float2 tc12 = cm_u_view_pixel_size * (center_position + (w2 / w12));
+    float4 center_color = sampler0.sample(sampler0Smplr, float2(tc12.x, tc12.y));
+    float2 tc0 = cm_u_view_pixel_size * (center_position - float2(1.0));
+    float2 tc3 = cm_u_view_pixel_size * (center_position + float2(2.0));
+    float l0 = w12.x * w0.y;
+    float l1 = w0.x * w12.y;
+    float l2 = w12.x * w12.y;
+    float l3 = w3.x * w12.y;
+    float l4 = w12.x * w3.y;
+    float4 color = ((((sampler0.sample(sampler0Smplr, float2(tc12.x, tc0.y)) * l0) + (sampler0.sample(sampler0Smplr, float2(tc0.x, tc12.y)) * l1)) + (center_color * l2)) + (sampler0.sample(sampler0Smplr, float2(tc3.x, tc12.y)) * l3)) + (sampler0.sample(sampler0Smplr, float2(tc12.x, tc3.y)) * l4);
+    return color / float4((((l0 + l1) + l2) + l3) + l4);
+}
+
+static inline __attribute__((always_inline))
+float max_of(thread const float4& v)
+{
+    return fast::max(v.x, fast::max(v.y, fast::max(v.z, v.w)));
+}
+
+static inline __attribute__((always_inline))
+float4 min_of(thread const float4& a, thread const float4& b, thread const float4& c, thread const float4& d, thread const float4& e)
+{
+    return fast::min(a, fast::min(b, fast::min(c, fast::min(d, e))));
+}
+
+static inline __attribute__((always_inline))
+float4 max_of(thread const float4& a, thread const float4& b, thread const float4& c, thread const float4& d, thread const float4& e)
+{
+    return fast::max(a, fast::max(b, fast::max(c, fast::max(d, e))));
+}
+
+static inline __attribute__((always_inline))
+void cm_main(constant CrystallUniforms& _431, thread float4& gl_FragCoord, texture2d<float> colortex9, sampler colortex9Smplr, texture2d<float> colortex10, sampler colortex10Smplr, texture2d<float> depthtex1, sampler depthtex1Smplr, texture2d<float> colortex12, sampler colortex12Smplr, thread float2& uv, thread float4& clouds_history, thread float3& clouds_data, texture2d<float> colortex11, sampler colortex11Smplr, texture2d<float> colortex14, sampler colortex14Smplr)
+{
+    int2 dst_texel = int2(gl_FragCoord.xy);
+    int2 src_texel = clamp(dst_texel / int2(4), int2(0), int2((float2(int2(colortex9.get_width(), colortex9.get_height())) * 1.0) - float2(1.0)));
+    float4 current = colortex9.read(uint2(src_texel), 0);
+    float2 current_data = colortex10.read(uint2(src_texel), 0).xy;
+    float depth = depthtex1.read(uint2(dst_texel), 0).x;
+    float param = depth;
+    bool param_1;
+    fix_hand_depth(param, param_1);
+    depth = param;
+    bool is_hand = param_1;
+    float apparent_distance = current_data.x;
+    float ambient_scattering = current_data.y;
+    float2 param_2 = uv * 1.0;
+    float closest_distance = fast::min(apparent_distance, texture_min_4x4(colortex12, colortex12Smplr, param_2));
+    if (depth != 1.0)
+    {
+        float3 param_3 = float3(uv, depth);
+        bool param_4 = true;
+        float3 param_5 = screen_to_view_space(param_3, param_4, _431);
+        float view_distance_squared = length_squared(param_5);
+        float param_6 = closest_distance;
+        if ((view_distance_squared < sqr(param_6)) || is_hand)
+        {
+            clouds_history = current;
+            clouds_data.x = 1000000.0;
+            clouds_data.y = 0.0;
+            clouds_data.z = 0.0;
+            return;
+        }
+    }
+    float2 param_7 = uv;
+    float param_8 = closest_distance;
+    float2 previous_uv = reproject_clouds(param_7, param_8, _431).xy;
+    float2 param_9 = previous_uv * 1.0;
+    float4 history = fast::max(catmull_rom_filter_fast(colortex11, colortex11Smplr, param_9, 0.5), float4(0.0));
+    float3 history_data = colortex12.sample(colortex12Smplr, (previous_uv * 1.0)).xyz;
+    float4 param_10 = colortex14.gather(colortex14Smplr, previous_uv, int2(0), component::x);
+    float history_depth = 1.0 - max_of(param_10);
+    float4x4 param_11 = _431.cm_u_gbufferProjectionInverse;
+    float3 param_12 = float3(previous_uv, history_depth);
+    bool param_13 = true;
+    float3 param_14 = screen_to_view_space(param_11, param_12, param_13, _431);
+    float distance_to_terrain_squared = length_squared(param_14);
+    bool disocclusion = any(fast::clamp(previous_uv, float2(0.0), float2(1.0)) != previous_uv);
+    bool _879;
+    if (!disocclusion)
+    {
+        bool _870 = history_depth < 1.0;
+        bool _878;
+        if (_870)
+        {
+            float param_15 = closest_distance;
+            _878 = distance_to_terrain_squared < sqr(param_15);
+        }
+        else
+        {
+            _878 = _870;
+        }
+        _879 = _878;
+    }
+    else
+    {
+        _879 = disocclusion;
+    }
+    disocclusion = _879;
+    disocclusion = disocclusion || (history_depth == 0.0);
+    bool _892;
+    if (!disocclusion)
+    {
+        _892 = any(isnan(history));
+    }
+    else
+    {
+        _892 = disocclusion;
+    }
+    disocclusion = _892;
+    disocclusion = disocclusion || (_431.cm_u_world_age_changed != 0u);
+    if (disocclusion)
+    {
+        history = current;
+        history.z = ambient_scattering;
+    }
+    float param_16 = _431.cm_u_frameTime;
+    float3 param_17 = _431.cm_u_cameraPosition - _431.cm_u_previousCameraPosition;
+    float velocity = (1.0 / sqr(param_16)) * length_squared(param_17);
+    float param_18 = closest_distance;
+    float velocity_factor = (75.0 * velocity) / fast::max(sqr(param_18), 9.9999999747524270787835121154785e-07);
+    velocity_factor /= (velocity_factor + 1.0);
+    if (velocity_factor > 0.100000001490116119384765625)
+    {
+        float4 a = colortex9.read(uint2((src_texel + int2(-1))), 0);
+        float4 b = colortex9.read(uint2((src_texel + int2(0, -1))), 0);
+        float4 c = colortex9.read(uint2((src_texel + int2(1, -1))), 0);
+        float4 d = colortex9.read(uint2((src_texel + int2(-1, 0))), 0);
+        float4 f = colortex9.read(uint2((src_texel + int2(1, 0))), 0);
+        float4 g = colortex9.read(uint2((src_texel + int2(-1, 1))), 0);
+        float4 h = colortex9.read(uint2((src_texel + int2(0, 1))), 0);
+        float4 i = colortex9.read(uint2((src_texel + int2(1))), 0);
+        float4 e = current;
+        float4 param_19 = b;
+        float4 param_20 = d;
+        float4 param_21 = e;
+        float4 param_22 = f;
+        float4 param_23 = h;
+        float4 aabb_min = min_of(param_19, param_20, param_21, param_22, param_23);
+        float4 param_24 = aabb_min;
+        float4 param_25 = a;
+        float4 param_26 = c;
+        float4 param_27 = g;
+        float4 param_28 = i;
+        aabb_min += min_of(param_24, param_25, param_26, param_27, param_28);
+        aabb_min *= 0.5;
+        aabb_min = fast::max(aabb_min, float4(0.0));
+        float4 param_29 = b;
+        float4 param_30 = d;
+        float4 param_31 = e;
+        float4 param_32 = f;
+        float4 param_33 = h;
+        float4 aabb_max = max_of(param_29, param_30, param_31, param_32, param_33);
+        float4 param_34 = aabb_max;
+        float4 param_35 = a;
+        float4 param_36 = c;
+        float4 param_37 = g;
+        float4 param_38 = i;
+        aabb_max += max_of(param_34, param_35, param_36, param_37, param_38);
+        aabb_max *= 0.5;
+        aabb_max = fast::max(aabb_max, float4(0.0));
+        history = mix(history, fast::clamp(history, aabb_min, aabb_max), float4(velocity_factor));
+    }
+    float apparent_distance_history = history_data.x;
+    apparent_distance_history = disocclusion ? apparent_distance : apparent_distance_history;
+    int2 offset_0 = spvSMod(dst_texel, int2(4));
+    int2 offset_1 = _1090[spvSMod(_431.cm_u_frameCounter, 16)];
+    if (any(offset_0 != offset_1) && (!disocclusion))
+    {
+        current = history;
+        apparent_distance = fast::min(apparent_distance, apparent_distance_history);
+        ambient_scattering = history_data.z;
+    }
+    float pixel_age = fast::max(history_data.y, 0.0) * float(!disocclusion);
+    float history_weight = 1.0 - (1.0 / fast::max(pixel_age - 16.0, 1.0));
+    float2 pixel_center_offset = float2(1.0) - abs((fract(previous_uv * _431.cm_u_view_res) * 2.0) - float2(1.0));
+    float offcenter_rejection = sqrt(pixel_center_offset.x * pixel_center_offset.y);
+    offcenter_rejection = mix(1.0, offcenter_rejection, history_weight);
+    history_weight *= offcenter_rejection;
+    clouds_history = fast::max(mix(current, history, float4(history_weight)), float4(0.0));
+    clouds_data.x = mix(apparent_distance, apparent_distance_history, history_weight);
+    float _1169 = pixel_age;
+    float _1170 = _1169 + 1.0;
+    pixel_age = _1170;
+    clouds_data.y = fast::min(_1170, 20.0);
+    clouds_data.z = mix(ambient_scattering, history_data.z, history_weight);
+}
+
+fragment main0_out main0(main0_in in [[stage_in]], constant CrystallUniforms& _431 [[buffer(0)]], texture2d<float> colortex9 [[texture(0)]], texture2d<float> colortex10 [[texture(1)]], texture2d<float> depthtex1 [[texture(2)]], texture2d<float> colortex12 [[texture(3)]], texture2d<float> colortex11 [[texture(4)]], texture2d<float> colortex14 [[texture(5)]], sampler colortex9Smplr [[sampler(0)]], sampler colortex10Smplr [[sampler(1)]], sampler depthtex1Smplr [[sampler(2)]], sampler colortex12Smplr [[sampler(3)]], sampler colortex11Smplr [[sampler(4)]], sampler colortex14Smplr [[sampler(5)]], float4 gl_FragCoord [[position]])
+{
+    main0_out out = {};
+    cm_main(_431, gl_FragCoord, colortex9, colortex9Smplr, colortex10, colortex10Smplr, depthtex1, depthtex1Smplr, colortex12, colortex12Smplr, in.uv, out.clouds_history, out.clouds_data, colortex11, colortex11Smplr, colortex14, colortex14Smplr);
+    return out;
+}
+
+2026-12-22 00:48:07.324 java[2093:14899] [CrystallMetal] pipeline final: fragment shader color output does not have enough components for the pixel format (MTLPixelFormatRGBA8Unorm)
+2026-12-22 00:48:07.539 java[2093:14899] [CrystallMetal] gbuffers_textured for opaque_particle in photon-shader.zip: vertex shader: vertex:259: error: '' :  syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
+
+> out vec2 light_levels;
+> flat out uint material_mask;
+> flat out mat3 tbn;
+> flat out OverworldFogParameters fog_params;
+> const int noiseTextureResolution = 512;
+2026-12-22 00:48:07.705 java[2093:9782] [CrystallMetal] pipeline shadow_cutout in photon-shader.zip: fragment shader color output does not have enough components for the pixel format (MTLPixelFormatRGBA8Unorm)
+2026-12-22 00:48:07.705 java[2093:14899] [CrystallMetal] pipeline shadow_solid in photon-shader.zip: fragment shader color output does not have enough components for the pixel format (MTLPixelFormatRGBA8Unorm)
+2026-12-22 00:48:07.849 java[2093:9782] [CrystallMetal] pipeline shadow_water in photon-shader.zip: fragment shader color output does not have enough components for the pixel format (MTLPixelFormatRGBA8Unorm)
+2026-12-22 00:48:08.505 java[2093:9782] [CrystallMetal] gbuffers_water for translucent_terrain in photon-shader.zip: vertex shader: vertex:267: error: '' :  syntax error, unexpected IDENTIFIER, expecting COMMA or SEMICOLON
+
+> out vec3 position_tangent;
+> flat out vec2 atlas_tile_offset;
+> flat out vec2 atlas_tile_scale;
+> flat out OverworldFogParameters fog_params;
+> const int noiseTextureResolution = 512;
+[00:48:08] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 12729ms or 101 ticks behind
+[00:48:09] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
+[00:48:09] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
+[00:48:27] [Server thread/INFO] (Minecraft) Set the time to 13000
+[00:48:27] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 13000]
+[00:48:32] [Server thread/INFO] (Minecraft) Set the time to 18000
+[00:48:32] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 18000]
+[00:48:37] [Server thread/INFO] (Minecraft) Set the time to 3500
+[00:48:38] [Render thread/INFO] (CM) Shader pack solas-shader.zip: 14 programs, buffers [0, 1, 3, 6, 7] then [0, 1, 3, 6, 7], 9 passes
+[00:48:38] [Render thread/INFO] (CM) Loaded solas-shader.zip in 777 ms
+[00:48:38] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 3500]
+[00:48:43] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 11977ms or 95 ticks behind
+[00:48:43] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
+[00:48:43] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
+[00:49:01] [Server thread/INFO] (Minecraft) Set the time to 13000
+[00:49:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 13000]
+[00:49:06] [Server thread/INFO] (Minecraft) Set the time to 18000
+[00:49:06] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 18000]
+[00:49:12] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[00:49:12] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[00:49:12] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[00:49:12] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[00:49:14] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8586ms or 68 ticks behind
+[00:49:15] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
+[00:49:15] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
+[00:49:18] [Server thread/INFO] (Minecraft) Player632 lost connection: Disconnected
+[00:49:18] [Server thread/INFO] (Minecraft) Player632 left the game
+[00:49:18] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[00:49:18] [Server thread/INFO] (Minecraft) Stopping server
+[00:49:18] [Server thread/INFO] (Minecraft) Saving players
+[00:49:18] [Server thread/INFO] (Minecraft) Saving worlds
+[00:49:18] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[00:49:19] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[00:49:19] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[00:49:19] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (New World): All chunks are saved
+[00:49:19] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[00:49:19] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[00:49:19] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[00:49:19] [Render thread/INFO] (Minecraft) Stopping!
+gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/__run-1797900244102.json
 
 [Incubating] Problems report is available at: file:///Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/reports/problems/problems-report.html
 
@@ -245,5 +1639,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 3m 33s
+BUILD SUCCESSFUL in 5m 20s
 9 actionable tasks: 9 executed
