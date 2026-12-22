@@ -1167,6 +1167,7 @@ static void CGNXStep(NSString *step) {
         [self tell:presenter title:localize(@"crystall.games.missing.title", nil) message:localize(@"crystall.stream.missing", nil)];
         return;
     }
+    CGPrepareSound();
     static void *handle;
     if (!handle) handle = dlopen(self.streamPath.fileSystemRepresentation, RTLD_NOW | RTLD_LOCAL);
     const char *error = handle ? NULL : dlerror();
