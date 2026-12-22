@@ -1,6 +1,6 @@
-title: 59 fps
-day: 2833 fps
-far: 1531 fps
+title: 60 fps
+day: 6501 fps
+far: 7030 fps
 pack bsl-shaders is on
 bsl-shaders-day: 30 fps
 pack complementary-reimagined is on

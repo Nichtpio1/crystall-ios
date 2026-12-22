@@ -25,9 +25,9 @@ No VM guests are running outdated hypervisor (qemu) binaries on this host.
 Note: Recompile with -Xlint:deprecation for details.
 
 made build/agent.jar 190096
-title: 59 fps
-day: 2833 fps
-far: 1531 fps
+title: 60 fps
+day: 6501 fps
+far: 7030 fps
 pack bsl-shaders is on
 bsl-shaders-day: 30 fps
 pack complementary-reimagined is on
@@ -38,37 +38,36 @@ pack makeup-ultra-fast-shaders is on
 makeup-ultra-fast-shaders-day: 30 fps
 pack solas-shader is on
 solas-shader-day: 30 fps
-[Dry] DOES NOT TRANSLATE shadow for opaque_particle in bsl-shaders.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
-[Dry] DOES NOT TRANSLATE gbuffers_terrain for solid_terrain in bsl-shaders.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
-[Dry] DOES NOT TRANSLATE gbuffers_terrain for cutout_terrain in bsl-shaders.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
-[Dry] DOES NOT TRANSLATE gbuffers_water for translucent_terrain in bsl-shaders.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
-[Dry] DOES NOT TRANSLATE shadow for solid_terrain in bsl-shaders.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
-[Dry] DOES NOT TRANSLATE shadow for cutout_terrain in bsl-shaders.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
-[Dry] DOES NOT TRANSLATE shadow for translucent_terrain in bsl-shaders.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
-[Dry] DOES NOT TRANSLATE shadow for item_cutout in bsl-shaders.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
-[Dry] DOES NOT TRANSLATE shadow for entity_solid in bsl-shaders.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
-[Dry] DOES NOT TRANSLATE shadow for entity_cutout in bsl-shaders.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
-[Dry] DOES NOT TRANSLATE shadow for entity_solid_offset_forward in bsl-shaders.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
-[Dry] DOES NOT TRANSLATE shadow for armor_cutout_no_cull_glint in bsl-shaders.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
-[Dry] DOES NOT TRANSLATE shadow for entity_cutout_cull in bsl-shaders.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
+[Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in bsl-shaders.zip
+[Dry] NOT BOUND: buffer TerrainUniform of shadow for solid_terrain in bsl-shaders.zip
+[Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in bsl-shaders.zip
+[Dry] NOT BOUND: buffer TerrainUniform of shadow for cutout_terrain in bsl-shaders.zip
+[Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in bsl-shaders.zip
+[Dry] NOT BOUND: buffer TerrainUniform of shadow for translucent_terrain in bsl-shaders.zip
 [Dry] more than 16 textures: deferred1 22
 [Dry] more than 16 textures: composite 22
 [Dry] more than 16 textures: composite1 22
 [Dry] more than 16 textures: composite4 22
 [Dry] more than 16 textures: composite5 22
 [Dry] more than 16 textures: final 22
-[Dry] DOES NOT TRANSLATE shadow for opaque_particle in complementary-reimagined.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
 [Dry] more than 16 textures: shadow for opaque_particle in complementary-reimagined.zip 22
 [Dry] more than 16 textures: gbuffers_skybasic for sky in complementary-reimagined.zip 22
 [Dry] more than 16 textures: gbuffers_skytextured for celestial in complementary-reimagined.zip 22
 [Dry] more than 16 textures: gbuffers_skybasic for stars in complementary-reimagined.zip 22
-[Dry] DOES NOT TRANSLATE gbuffers_terrain for solid_terrain in complementary-reimagined.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
 [Dry] more than 16 textures: gbuffers_terrain for solid_terrain in complementary-reimagined.zip 22
-[Dry] DOES NOT TRANSLATE gbuffers_terrain for cutout_terrain in complementary-reimagined.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
 [Dry] more than 16 textures: gbuffers_terrain for cutout_terrain in complementary-reimagined.zip 22
 [Dry] more than 16 textures: gbuffers_textured for opaque_particle in complementary-reimagined.zip 22
-[Dry] DOES NOT TRANSLATE gbuffers_water for translucent_terrain in complementary-reimagined.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
-[Dry] more than 16 textures: gbuffers_water for translucent_terrain in complementary-reimagined.zip 22
+[Dry] NOT BOUND: texture colortex0 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture normals of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture specular of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for opaque_particle in complementary-reimagined.zip
 [Dry] NOT BOUND: texture colortex0 of gbuffers_skybasic for sky in complementary-reimagined.zip
 [Dry] NOT BOUND: texture colortex3 of gbuffers_skybasic for sky in complementary-reimagined.zip
 [Dry] NOT BOUND: texture colortex4 of gbuffers_skybasic for sky in complementary-reimagined.zip
@@ -82,6 +81,7 @@ solas-shader-day: 30 fps
 [Dry] NOT BOUND: texture colortex0 of gbuffers_textured for opaque_particle in complementary-reimagined.zip
 [Dry] NOT BOUND: texture colortex3 of gbuffers_textured for opaque_particle in complementary-reimagined.zip
 [Dry] NOT BOUND: texture colortex4 of gbuffers_textured for opaque_particle in complementary-reimagined.zip
+[Dry] more than 16 textures: gbuffers_water for translucent_terrain in complementary-reimagined.zip 22
 [Dry] NOT BOUND: texture colortex8 of deferred1
 [Dry] NOT BOUND: texture colortex12 of deferred1
 [Dry] NOT BOUND: texture colortex14 of deferred1
@@ -99,30 +99,30 @@ solas-shader-day: 30 fps
 [Dry] NOT BOUND: texture colortex14 of composite1
 [Dry] NOT BOUND: texture normals of composite1
 cut: write error: Broken pipe
-[18:35:42] [Driver/INFO]: [STDOUT]: [Driver] pack makeup-ultra-fast-shaders is on
-[18:35:44] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-day
-[18:35:49] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day: 30 fps
-[18:35:54] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-far
-[18:35:56] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-sky
-[18:35:59] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-hand
-[18:36:02] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-night
-[18:36:03] [Render thread/INFO]: Shader pack solas-shader.zip: 14 programs, buffers [0, 1, 3, 6, 7] then [0, 1, 3, 6, 7], 9 passes
-[18:36:03] [Render thread/INFO]: Loaded solas-shader.zip in 581 ms
-[Dry] DOES NOT TRANSLATE gbuffers_terrain for solid_terrain in solas-shader.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
-[Dry] DOES NOT TRANSLATE gbuffers_terrain for cutout_terrain in solas-shader.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
-[Dry] DOES NOT TRANSLATE gbuffers_water for translucent_terrain in solas-shader.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
-[Dry] DOES NOT TRANSLATE shadow for solid_terrain in solas-shader.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
-[Dry] DOES NOT TRANSLATE shadow for cutout_terrain in solas-shader.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
-[Dry] DOES NOT TRANSLATE shadow for translucent_terrain in solas-shader.zip: vertex shader: BaseVertex requires Metal 1.1 and Mac or Apple A9+ hardware.
-[18:36:22] [Driver/INFO]: [STDOUT]: [Driver] pack solas-shader is on
-[18:36:25] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-day
-[18:36:30] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day: 30 fps
-[18:36:35] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-far
-[18:36:37] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-sky
-[18:36:40] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-hand
-[18:36:43] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-night
-[18:36:52] [Driver/INFO]: [STDOUT]: [Driver] picture after
-[18:36:52] [Driver/INFO]: [STDOUT]: [Driver] finished
+[18:44:15] [Driver/INFO]: [STDOUT]: [Driver] pack makeup-ultra-fast-shaders is on
+[18:44:17] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-day
+[18:44:23] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day: 30 fps
+[18:44:27] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-far
+[18:44:29] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-sky
+[18:44:32] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-hand
+[18:44:36] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-night
+[18:44:36] [Render thread/INFO]: Shader pack solas-shader.zip: 14 programs, buffers [0, 1, 3, 6, 7] then [0, 1, 3, 6, 7], 9 passes
+[18:44:36] [Render thread/INFO]: Loaded solas-shader.zip in 289 ms
+[Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in solas-shader.zip
+[Dry] NOT BOUND: buffer TerrainUniform of shadow for solid_terrain in solas-shader.zip
+[Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in solas-shader.zip
+[Dry] NOT BOUND: buffer TerrainUniform of shadow for cutout_terrain in solas-shader.zip
+[Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in solas-shader.zip
+[Dry] NOT BOUND: buffer TerrainUniform of shadow for translucent_terrain in solas-shader.zip
+[18:44:56] [Driver/INFO]: [STDOUT]: [Driver] pack solas-shader is on
+[18:44:58] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-day
+[18:45:03] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day: 30 fps
+[18:45:08] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-far
+[18:45:10] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-sky
+[18:45:13] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-hand
+[18:45:16] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-night
+[18:45:25] [Driver/INFO]: [STDOUT]: [Driver] picture after
+[18:45:25] [Driver/INFO]: [STDOUT]: [Driver] finished
 bsl-shaders https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
 complementary-reimagined https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
 complementary-unbound https://cdn.modrinth.com/data/R6NEzAwj/versions/6R8q1g3h/ComplementaryUnbound_r5.10.1.zip
