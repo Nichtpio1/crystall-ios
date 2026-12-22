@@ -61,10 +61,6 @@ set +e
 $RUN python3 test/play.py "$V" "$R/pictures" $AGENT build/libcrystallmetal.dylib > "$R/game.txt" 2>&1
 E=$?
 kill $LIMIT 2>/dev/null
-if grep -q 'ended with -6' "$R/game.txt" && [ "$(uname)" = Darwin ]; then
-  log show --last 3m --style compact --predicate 'eventMessage CONTAINS "java" AND (process == "tccd" OR process == "kernel" OR process == "java" OR process == "ReportCrash")' 2>&1 | tail -80 > "$R/system.txt"
-  DEBUGGER=1 python3 test/play.py "$V" "$R/pictures" $AGENT build/libcrystallmetal.dylib > "$R/debugger.txt" 2>&1
-fi
 awk '{k = $0; gsub(/0x[0-9a-f]+|[0-9]+/, "#", k)} ++seen[k] <= 3' "$R/game.txt" > "$R/short.txt"; mv "$R/short.txt" "$R/game.txt"
 for f in "$R"/pictures/*.png; do
   [ -f "$f" ] || continue

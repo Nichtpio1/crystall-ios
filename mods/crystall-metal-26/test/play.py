@@ -108,13 +108,6 @@ def main():
     args += ["-javaagent:" + driver, "-cp", os.pathsep.join(paths), info["mainClass"], "--username", "Test", "--version", version, "--gameDir", game,
              "--assetsDir", os.path.join(WORK, "assets"), "--assetIndex", info["assetIndex"]["id"], "--uuid", "00000000000000000000000000000001",
              "--accessToken", "0", "--versionType", "release", "--width", "1280", "--height", "720"]
-    if os.environ.get("DEBUGGER"):
-        # Java uses these signals itself. The debugger stops only where the game is ended
-        q = ["lldb", "--batch", "-o", "settings set target.env-vars MTL_DEBUG_LAYER=1 MTL_DEBUG_LAYER_ERROR_MODE=nslog",
-             "-o", "process launch --stop-at-entry", "-o", "process handle -n false -p true -s false SIGSEGV SIGBUS SIGILL SIGFPE SIGUSR1 SIGUSR2 SIGPIPE",
-             "-o", "process continue", "-o", "thread info", "-o", "bt 60", "-o", "image list -o -f -h", "-o", "process kill", "--"]
-        subprocess.run(q + args, cwd=game, timeout=420)
-        return
     try:
         code = subprocess.run(args, cwd=game, timeout=1100 if packs else 600).returncode
     except subprocess.TimeoutExpired:

@@ -37,13 +37,16 @@ public final class MetalAgent implements ClassFileTransformer {
 
     @Override
     public byte[] transform(Module module, ClassLoader loader, String name, Class<?> redefined, ProtectionDomain domain, byte[] code) {
-        if (name == null || loader == null || !LIST.equals(name) && !Patches.wants(name)) {
+        if (name == null || loader == null || !LIST.equals(name) && !name.endsWith("/vulkan/VulkanBackend") && !Patches.wants(name)) {
             return null;
         }
         try {
             String version = this.version(loader);
             if (version.isEmpty()) {
                 return null;
+            }
+            if (name.endsWith("/vulkan/VulkanBackend")) {
+                return Patches.noVulkan(code);
             }
             if (!LIST.equals(name)) {
                 return !version.equals("26.3") ? null : Patches.apply(name, code, loader);
@@ -53,7 +56,9 @@ public final class MetalAgent implements ClassFileTransformer {
             System.out.println("[Crystall Metal] Metal takes the place of OpenGL (backend for " + version + ")");
             return changed;
         } catch (Throwable e) {
-            if (!LIST.equals(name)) {
+            if (name.endsWith("/vulkan/VulkanBackend")) {
+                System.err.println("[Crystall Metal] Minecraft tries Vulkan too: " + e);
+            } else if (!LIST.equals(name)) {
                 Patches.missing(name + " (" + e + ")");
             } else {
                 System.err.println("[Crystall Metal] Could not start, OpenGL stays: " + e);

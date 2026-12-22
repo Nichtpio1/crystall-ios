@@ -85,6 +85,22 @@ final class Patches {
         }
     }
 
+    /**
+     * At every start Minecraft makes a whole Vulkan device only to know whether it could. That takes time, and MoltenVK ends
+     * the game on a GPU without argument buffers. The answer is only for a message: null, nothing is wrong.
+     */
+    static byte[] noVulkan(byte[] code) {
+        ClassFile file = ClassFile.of();
+        return file.transformClass(file.parse(code), (builder, element) -> {
+            if (element instanceof MethodModel m && m.methodName().equalsString("checkBackendAvailable") && (m.flags().flagsMask() & ClassFile.ACC_STATIC) != 0
+                && m.methodType().stringValue().endsWith(";")) {
+                builder.withMethodBody(m.methodName(), m.methodType(), m.flags().flagsMask(), c -> c.aconst_null().areturn());
+            } else {
+                builder.with(element);
+            }
+        });
+    }
+
     static byte[] apply(String name, byte[] code, ClassLoader loader) {
         ClassFile file = ClassFile.of(ClassFile.ClassHierarchyResolverOption.of(
             ClassHierarchyResolver.ofResourceParsing(loader).orElse(ClassHierarchyResolver.defaultResolver())
