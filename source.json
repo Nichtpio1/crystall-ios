@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b69",
-          "buildVersion": "69",
-          "date": "2026-12-22T11:18:25Z",
-          "localizedDescription": "**Fixed: Crystall Metal did not start when a mod needed Sodium or Iris (for example Podium).**\n\n- Mods that need Sodium, Iris or VulkanMod now wait in `mods/crystall-metal-off` together with them. They all come back the next time you start with another renderer.\n- Crystall Metal and its shader packs are still only for **Fabric 1.21.11** and still untested on iPad and iPhone.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b69/Crystall.ipa",
-          "size": 333312362,
+          "version": "1.0b70",
+          "buildVersion": "70",
+          "date": "2026-12-22T12:13:06Z",
+          "localizedDescription": "**Beta.** Not tested on an iPad yet.\n\n### Minecraft Legends and Dungeons (Steam)\n\n- Fixed: Play stopped with \"can't start games without Valve's client components\", and there was no way to download them in Crystall. When those files are missing, Play now offers **Get files** and opens the place to download them (Settings > BCD Dock > Download, about 73 MB, only once). Then tap **Crystall** at the bottom left and press Play again.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b70/Crystall.ipa",
+          "size": 333311755,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b69",
-      "versionDate": "2026-12-22T11:18:25Z",
-      "versionDescription": "**Fixed: Crystall Metal did not start when a mod needed Sodium or Iris (for example Podium).**\n\n- Mods that need Sodium, Iris or VulkanMod now wait in `mods/crystall-metal-off` together with them. They all come back the next time you start with another renderer.\n- Crystall Metal and its shader packs are still only for **Fabric 1.21.11** and still untested on iPad and iPhone.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b69/Crystall.ipa",
-      "size": 333312362,
+      "version": "1.0b70",
+      "versionDate": "2026-12-22T12:13:06Z",
+      "versionDescription": "**Beta.** Not tested on an iPad yet.\n\n### Minecraft Legends and Dungeons (Steam)\n\n- Fixed: Play stopped with \"can't start games without Valve's client components\", and there was no way to download them in Crystall. When those files are missing, Play now offers **Get files** and opens the place to download them (Settings > BCD Dock > Download, about 73 MB, only once). Then tap **Crystall** at the bottom left and press Play again.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b70/Crystall.ipa",
+      "size": 333311755,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
