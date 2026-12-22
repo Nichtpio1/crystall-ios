@@ -21,7 +21,7 @@ jobs:
   test:
     name: Pictures (${{ matrix.part }})
     # The Macs of GitHub have Metal but no OpenGL
-    runs-on: ${{ (matrix.part == 'opengl' || matrix.part == 'iris' || startsWith(matrix.part, 'gl')) && 'ubuntu-24.04' || 'macos-15' }}
+    runs-on: ${{ (matrix.part == 'opengl' || matrix.part == 'iris' || startsWith(matrix.part, 'gl')) && 'ubuntu-24.04' || matrix.part == 'compare' && 'macos-26' || 'macos-15' }}
     timeout-minutes: 40
     strategy:
       fail-fast: false
