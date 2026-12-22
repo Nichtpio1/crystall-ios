@@ -1,63 +1,21 @@
-[32m==>[0m [1mDownloading bottle manifests[0m
-✔︎ Bottle Manifest shaderc (2026.5)
+::warning::You are using macOS on Intel x86_64.%0AWe do not provide support for this platform (as-of September 2026, announced August 2025).%0A%0AApple have dropped Intel x86_64 support in macOS Golden Gate (27).%0AGitHub Actions are dropping macOS Intel x86_64 runners in 2027.%0AHomebrew is a non-profit project run entirely by volunteers, not employees.%0AIf the biggest companies in the world cannot support macOS Intel x86_64%0Aany longer, sadly neither can we.%0A%0AHomebrew no longer builds bottles for this configuration.%0AConsider MacPorts, which provides binary packages for this macOS version:%0A  https://www.macports.org
+
+[34m==>[0m [1mWould install 1 formula:[0m
+shaderc 2026.5
+[34m==>[0m [1mWould upgrade 1 dependency for shaderc:[0m
+cmake 4.4.3 -> 4.5.1
+[34m==>[0m [1m2 homebrew/core formulae that would build from source[0m
+shaderc
+cmake
 [32m==>[0m [1mFetching downloads for: [32mshaderc[39m[0m
-✔︎ Bottle shaderc (2026.5)
-[34m==>[0m [1mPouring shaderc--2026.5.arm64_sequoia.bottle.tar.gz[0m
-🍺  /opt/homebrew/Cellar/shaderc/2026.5: 21 files, 31.4MB
-[32m==>[0m [1mDownloading bottle manifests[0m
-✔︎ Bottle Manifest spirv-cross (1.4.363.0)
-[32m==>[0m [1mFetching downloads for: [32mspirv-cross[39m[0m
-✔︎ Bottle spirv-cross (1.4.363.0)
-[34m==>[0m [1mPouring spirv-cross--1.4.363.0.arm64_sequoia.bottle.tar.gz[0m
-🍺  /opt/homebrew/Cellar/spirv-cross/1.4.363.0: 61 files, 10.8MB
-ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-c.a[2](spirv_cross_c.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
-ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-msl.a[2](spirv_msl.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
-ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-hlsl.a[2](spirv_hlsl.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
-ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-cpp.a[2](spirv_cpp.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
-ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-reflect.a[2](spirv_reflect.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
-ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-glsl.a[2](spirv_glsl.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
-ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[2](spirv_cross.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
-ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[3](spirv_parser.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
-ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[4](spirv_cross_parsed_ir.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
-ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[5](spirv_cfg.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
-/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.2.jar
-/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.3.jar
-/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.4.1.jar
-/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.4.1.jar
-26.2 javac 0 
-26.3 javac 0 
-26.4 javac 0 
-made build/agent.jar 119636
-title: 22 fps
-day: 176 fps
-far: 14 fps
-[12:17:47] [Render thread/INFO]: [System] [CHAT] [Server: Replaced 1 slot(s) on Armor Stand with [Diamond Helmet]]
-[12:17:47] [Render thread/INFO]: [System] [CHAT] [Server: Summoned new Item Frame]
-[12:17:47] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
-[12:18:02] [Server thread/INFO]: System chat: Set minecraft:overworld to 6000 tick(s)
-[12:18:02] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 6000 tick(s)]
-[12:18:02] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-22_12.18.02.png
-[12:18:03] [Driver/INFO]: [STDOUT]: [Driver] picture day
-[12:18:08] [Driver/INFO]: [STDOUT]: [Driver] day: 176 fps
-[12:18:08] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 152.500000, -3.500000
-[12:18:08] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
-[12:18:10] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-22_12.18.10.png
-[12:18:10] [Driver/INFO]: [STDOUT]: [Driver] picture sky
-[12:18:10] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 175.000000, -29.500000
-[12:18:10] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 175.000000, -29.500000]
-[12:18:17] [Driver/INFO]: [STDOUT]: [Driver] picture far
-[12:18:22] [Driver/INFO]: [STDOUT]: [Driver] far: 14 fps
-[12:18:22] [Server thread/INFO]: System chat: Set minecraft:overworld to 18000 tick(s)
-[12:18:23] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 18000 tick(s)]
-[12:18:26] [Driver/INFO]: [STDOUT]: [Driver] picture night
-[12:18:26] [Server thread/INFO]: System chat: Set Test's game mode to Creative Mode
-[12:18:26] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to Test
-[12:18:26] [Server thread/INFO]: System chat: Gave 12 [Grass Block] to Test
-[12:18:26] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
-[12:18:26] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
-[12:18:26] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
-[12:18:26] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
-[12:18:29] [Driver/INFO]: [STDOUT]: [Driver] picture hand
-[12:18:31] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
-[12:18:31] [Driver/INFO]: [STDOUT]: [Driver] finished
-the game ended with 0
+✔︎ API Source shaderc.rb
+✔︎ API Source cmake.rb
+✔︎ Formula cmake (4.5.1)
+✔︎ Formula shaderc (2026.5)
+✔︎ Resource shaderc--spirv-headers
+✔︎ Resource shaderc--spirv-tools
+✔︎ Resource shaderc--glslang
+[32m==>[0m [1mUpgrading shaderc dependency: [32mcmake[39m (4.4.3 -> 4.5.1)[0m
+[34m==>[0m [1m./bootstrap --prefix=/usr/local/Cellar/cmake/4.5.1 --no-system-libs --parall[0m
+[34m==>[0m [1mmake[0m
+[34m==>[0m [1mmake install[0m
