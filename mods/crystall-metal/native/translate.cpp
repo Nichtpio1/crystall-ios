@@ -2,6 +2,7 @@
 #include "translate.h"
 
 #include <TargetConditionals.h>
+#include <cstdlib>
 #include <map>
 #include <shaderc/shaderc.h>
 #include <spirv_cross/spirv_cross_c.h>
@@ -36,6 +37,15 @@ static bool toSpirv(shaderc_compiler_t compiler, const std::string &src, bool ve
         out.assign(w, w + shaderc_result_get_length(r) / 4);
     } else {
         error = std::string(vertex ? "vertex shader: " : "fragment shader: ") + shaderc_result_get_error_message(r);
+        // The line it is about, and the ones around it
+        size_t a = error.find(vertex ? "vertex:" : "fragment:", error.find("shader:") + 7);
+        int line = a == std::string::npos ? 0 : atoi(error.c_str() + error.find(':', a) + 1);
+        size_t from = 0;
+        for (int i = 1; i < line + 2 && from < text.size(); i++) {
+            size_t to = std::min(text.find('\n', from), text.size());
+            if (i > line - 4) error += "\n> " + text.substr(from, std::min<size_t>(to - from, 300));
+            from = to + 1;
+        }
     }
     shaderc_result_release(r);
     shaderc_compile_options_release(o);

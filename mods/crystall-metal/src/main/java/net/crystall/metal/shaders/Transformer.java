@@ -90,6 +90,12 @@ public final class Transformer {
         }
         RENAMED.put("gdepthtex", "depthtex0");
         RENAMED.put("shadowcolor", "shadowcolor0");
+        // Ordinary names in GLSL, but reserved in Metal's language
+        for (String s : ("new delete explicit friend mutable operator private protected register signed try catch throw typename virtual char wchar_t"
+            + " xor and or bitand bitor compl decltype typeid alignas alignof nullptr constexpr auto kernel vertex fragment thread device constant"
+            + " metal simd ushort uchar ulong size_t ptrdiff_t M_PI_F INFINITY NAN").split(" ")) {
+            RENAMED.put(s, "cm_n_" + s);
+        }
     }
 
     /** Uniforms that are really vertex data or matrices of the current draw. */
@@ -147,6 +153,31 @@ public final class Transformer {
             this.vertex = vertex;
             this.version = s.version;
             this.globals(this.rename(s.code));
+            this.undeclared();
+        }
+
+        /** Some packs use the names of the game's own shaders without declaring them. */
+        private void undeclared() {
+            for (Map.Entry<String, String> e : CORE.entrySet()) {
+                if (this.missing(e.getKey())) {
+                    this.macros.append("#define ").append(e.getKey()).append(' ').append(e.getValue()).append('\n');
+                    this.words.add(e.getValue());
+                }
+            }
+            if (this.vertex) {
+                String[] own = {"vec3 vaPosition", "vec4 vaColor", "vec2 vaUV0", "ivec2 vaUV1", "ivec2 vaUV2", "vec3 vaNormal"};
+                for (String s : own) {
+                    int i = s.indexOf(' ');
+                    if (this.missing(s.substring(i + 1))) {
+                        this.in(new Var("", s.substring(0, i), s.substring(i + 1), "", null, -1));
+                    }
+                }
+            }
+        }
+
+        private boolean missing(String name) {
+            return this.words.contains(name) && this.macros.indexOf("#define " + name + " ") < 0
+                && !Pattern.compile("\\b(?!return\\b)[A-Za-z_]\\w*\\s+" + name + "\\b").matcher(this.body).find();
         }
 
         private String rename(String code) {
