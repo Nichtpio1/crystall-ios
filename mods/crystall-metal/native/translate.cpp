@@ -87,6 +87,8 @@ static bool open(Session &s, const std::vector<uint32_t> &spirv, bool vertex, co
     spvc_compiler_options o;
     spvc_compiler_create_compiler_options(s.c, &o);
     spvc_compiler_options_set_uint(o, SPVC_COMPILER_OPTION_MSL_VERSION, SPVC_MAKE_MSL_VERSION(2, 4, 0));
+    // Metal refuses a shader that writes fewer numbers than the picture has (the water mask of 26.4)
+    spvc_compiler_options_set_bool(o, SPVC_COMPILER_OPTION_MSL_PAD_FRAGMENT_OUTPUT_COMPONENTS, SPVC_TRUE);
 #if TARGET_OS_OSX
     spvc_compiler_options_set_uint(o, SPVC_COMPILER_OPTION_MSL_PLATFORM, SPVC_MSL_PLATFORM_MACOS);
 #else

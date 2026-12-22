@@ -11,6 +11,7 @@
     "RenderSystemMixin",
     "SectionBuilderMixin",
     "SectionRenderStateMixin",
+    "SkyRenderingMixin",
     "VideoOptionsScreenMixin",
     "WindowMixin",
     "WorldRendererMixin"

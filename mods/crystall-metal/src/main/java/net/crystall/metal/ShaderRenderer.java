@@ -167,6 +167,13 @@ public final class ShaderRenderer {
         return active != null;
     }
 
+    private static final org.joml.Vector4f FOG_COLOR = new org.joml.Vector4f(0, 0, 0, 1);
+
+    /** The color of the fog in this frame. */
+    public static org.joml.Vector4f fogColor(org.joml.Vector4f to) {
+        return to.set(FOG_COLOR.x, FOG_COLOR.y, FOG_COLOR.z, 1);
+    }
+
     public static @Nullable ShaderRenderer current() {
         return active;
     }
@@ -794,6 +801,7 @@ public final class ShaderRenderer {
         if (r == null) {
             return;
         }
+        FOG_COLOR.set(in.fogColor());
         Framebuffer main = MinecraftClient.getInstance().getFramebuffer();
         r.resize(main.textureWidth, main.textureHeight);
         float center = MemoryUtil.memGetFloat(CM.contents(r.depthReadback.pointer));
