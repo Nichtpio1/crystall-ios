@@ -273,6 +273,8 @@
     [controller addAction:[UIAlertAction actionWithTitle:localize(@"OK", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
         NSArray *textFields = controller.textFields;
         UITextField *field = textFields[0];
+        // Without a name it would become a hidden file that no list shows
+        if (field.text.length == 0) field.text = self.currentFileName;
         NSError *error;
         NSData *jsonData = [NSJSONSerialization dataWithJSONObject:self.ctrlView.layoutDictionary options:NSJSONWritingPrettyPrinted error:&error];
         if (jsonData == nil) {
@@ -325,6 +327,9 @@
         self.currentFileName = name;
         name = [NSString stringWithFormat:@"%@.json", name];
         [self loadControlFile:name];
+        // Undo would work on buttons of the layout before
+        [self.undoManager removeAllActions];
+        self.resizeView.hidden = YES;
         self.setDefaultCtrl(name);
     }];
 }

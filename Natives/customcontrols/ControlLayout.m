@@ -29,6 +29,19 @@
     self.layoutDictionary = parseJSONFromFile(controlFilePath);
     if (self.layoutDictionary[@"NSErrorObject"] != nil) {
         showDialog(localize(@"Error", nil), [NSString stringWithFormat:@"Could not open %@: %@", controlFilePath, [self.layoutDictionary[@"NSErrorObject"] localizedDescription]]);
+        if (!isControlModifiable && ![name isEqualToString:@"default.json"]) {
+            // Playing without any controls would be no way out: take the standard ones
+            [self loadControlFile:@"default.json"];
+            return;
+        }
+        // An empty layout that can be filled and saved, instead of one with an error in it
+        self.layoutDictionary = @{
+            @"mControlDataList": [NSMutableArray new],
+            @"mDrawerDataList": [NSMutableArray new],
+            @"mJoystickDataList": [NSMutableArray new],
+            @"scaledAt": @(getPrefFloat(@"control.button_scale")),
+            @"version": @6
+        }.mutableCopy;
         return;
     }
     [self loadControlLayout:self.layoutDictionary];
