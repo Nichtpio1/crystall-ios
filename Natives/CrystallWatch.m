@@ -221,13 +221,13 @@ static NSArray *Rows(id list) {
     self.title = Say(@"title");
     _services = [NSMutableArray new];
     _places = [NSMutableArray new];
-    __weak CrystallWatchList *weakSelf = self;
-    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithSystemItem:UIBarButtonSystemItemClose
-        primaryAction:[UIAction actionWithHandler:^(UIAction *action) { [weakSelf dismissViewControllerAnimated:YES completion:nil]; }]];
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemClose target:self action:@selector(leave)];
     _browser = [NSNetServiceBrowser new];
     _browser.delegate = self;
     [_browser searchForServicesOfType:@"_crystall._tcp" inDomain:@""];
 }
+
+- (void)leave { [self dismissViewControllerAnimated:YES completion:nil]; }
 
 - (void)dealloc {
     [_browser stop];
