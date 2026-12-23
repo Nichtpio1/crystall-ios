@@ -366,8 +366,13 @@ final class MetalEncoder implements CommandEncoderBackend {
 
             @Override
             public boolean awaitCompletion(long nanos) {
-                // Not Recorder.await: it would end the frame in the middle. Minecraft says "forever" with -1.
-                return serial < Recorder.serial() && (CM.done() >= serial || nanos != 0 && CM.await(serial, nanos < 0 ? Long.MAX_VALUE : nanos));
+                if (nanos < 0) {
+                    // Minecraft's "forever". While the world is built it uploads several times in one frame and then writes to
+                    // the same memory again: what was asked for so far has to be done by then, even in the middle of a frame.
+                    return Recorder.await(serial, nanos);
+                }
+                // Not Recorder.await: only to look, that would end the frame in the middle
+                return serial < Recorder.serial() && (CM.done() >= serial || nanos != 0 && CM.await(serial, nanos));
             }
         };
     }
