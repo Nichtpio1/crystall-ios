@@ -52,6 +52,8 @@ N="$D/ihslib/src/session/channels/ch_control_negotiation.c"
 perl -0pi -e 's/(#include "ch_control\.h"\n)/$1\nextern int CrystallStreamWidth, CrystallStreamHeight, CrystallStreamRate, CrystallStreamKbps;\n/; s/VideoMode\.width = 1920;/VideoMode.width = CrystallStreamWidth;/; s/VideoMode\.height = 1080;/VideoMode.height = CrystallStreamHeight;/; s/(maximum_resolution_x, )0\)/$1CrystallStreamWidth)/; s/(maximum_resolution_y, )0\)/$1CrystallStreamHeight)/; s/(refresh_rate_numerator|maximum_framerate_numerator), 5994\)/$1, CrystallStreamRate * 999 \/ 10)/g; s/(maximum_bitrate_kbps|maximum_decode_bitrate_kbps), 30000\)/$1, CrystallStreamKbps)/g; s/maximum_burst_bitrate_kbps, 90000\)/maximum_burst_bitrate_kbps, CrystallStreamKbps * 3)/; s/    clientCaps\.system_info = (.*?\}\\n");/my $i = $1; $i =~ s{\\"1920\\"}{\\"%d\\"}; $i =~ s{\\"1080\\"}{\\"%d\\"}; "    char info[1024];\n    snprintf(info, sizeof(info), $i, CrystallStreamWidth, CrystallStreamHeight);\n    clientCaps.system_info = info;"/se' "$N"
 [ "$(grep -o 'CrystallStream[A-Z][a-z]*' "$N" | wc -l | tr -d ' ')" = 15 ] && ! grep -qE '5994|1920|30000|90000' "$N" || { echo "The library's negotiation looks different"; exit 1; }
 
+python3 "$HERE/scripts/steam_stream_fix.py" "$D/ihslib"
+
 if [ "$2" = test ]; then
   FLAGS="-arch $(uname -m) -g -fsanitize=address,undefined -fno-sanitize=function"
 else

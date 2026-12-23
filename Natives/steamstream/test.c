@@ -9,6 +9,10 @@
 #include "hid/device.h"
 #include "hid/manager.h"
 #include "hid/report.h"
+#include "ihs_timer.h"
+#include "session/channels/ch_control.h"
+#include "session/session_pri.h"
+#include <pthread.h>
 
 uint64_t CrystallStreamGame = 1928870;
 
@@ -73,6 +77,66 @@ static void TestPad(void) {
     CHECK(message && message->n_reports == 1 && message->reports[0]->has_full_report);
     CHECK(message->reports[0]->full_report.data[16] == 1 << PAD_B);
     IHS_HIDReportHolderResetMessage(holder);
+}
+
+// The PC's answers arrive while the same messages are about to be repeated, four threads send, and searches for PCs end
+// while streams begin
+enum { MESSAGES = 6000 };
+static uint64_t sentAt[MESSAGES];
+static volatile int sent;
+
+static void *Answers(void *context) {
+    IHS_Session *session = context;
+    for (int i = 0; i < MESSAGES; i++) {
+        while (sent <= i) usleep(50);
+        uint64_t due = sentAt[i] + 9500000 + arc4random_uniform(2500000), now = clock_gettime_nsec_np(CLOCK_MONOTONIC);
+        if (due > now) usleep((useconds_t) ((due - now) / 1000));
+        IHS_SessionCancelRetransmission(session, IHS_SessionChannelIdDiscovery, (uint16_t) i, 0);
+    }
+    return NULL;
+}
+
+static void *Sends(void *context) {
+    IHS_Session *session = context;
+    CInputMouseWheelMsg wheel = CINPUT_MOUSE_WHEEL_MSG__INIT;
+    for (int i = 0; i < 500; i++) IHS_SessionSendControlMessage(session, k_EStreamControlInputMouseWheel, &wheel.base);
+    return NULL;
+}
+
+static void *Timers(void *context) {
+    for (int i = 0; i < 1500; i++) {
+        IHS_Timer *timer = IHS_TimerCreate();
+        usleep(arc4random_uniform(1500));
+        IHS_TimerDestroy(timer);
+    }
+    return NULL;
+}
+
+static void TestThreads(const IHS_ClientConfig *config, const IHS_SessionInfo *info) {
+    pthread_t answers, senders[4], timers[2];
+    IHS_Session *session = IHS_SessionCreate(config, info);
+    IHS_SessionChannel *control = IHS_SessionChannelFor(session, IHS_SessionChannelIdControl);
+    int first = control->nextPacketId;
+    for (int i = 0; i < 4; i++) pthread_create(&senders[i], NULL, Sends, session);
+    for (int i = 0; i < 4; i++) pthread_join(senders[i], NULL);
+    CHECK((uint16_t) (control->nextPacketId - first) == 2000);
+    CHECK(((IHS_SessionChannelControl *) control)->sendEncryptSequence == 2000);
+    pthread_create(&answers, NULL, Answers, session);
+    IHS_SessionChannel *channel = IHS_SessionChannelFor(session, IHS_SessionChannelIdDiscovery);
+    for (int i = 0; i < MESSAGES; i++) {
+        IHS_SessionPacket packet;
+        IHS_SessionChannelInitializePacket(channel, &packet, IHS_SessionPacketTypeReliable, true, i);
+        sentAt[i] = clock_gettime_nsec_np(CLOCK_MONOTONIC);
+        CHECK(IHS_RetransmissionQueue(&session->retransmission, &packet));
+        sent = i + 1;
+        usleep(100);
+    }
+    pthread_join(answers, NULL);
+    IHS_SessionDestroy(session);
+    printf("Answers while messages are repeated: passed\n");
+    for (int i = 0; i < 2; i++) pthread_create(&timers[i], NULL, Timers, NULL);
+    for (int i = 0; i < 2; i++) pthread_join(timers[i], NULL);
+    printf("Timers that begin and end at once: passed\n");
 }
 
 int main(void) {
@@ -146,6 +210,7 @@ int main(void) {
 
     // A session with a PC that never answers can be ended
     IHS_SessionInfo info = {.address = address, .sessionKeyLen = 32, .steamId = 1};
+    TestThreads(&config, &info);
     static const IHS_StreamSessionCallbacks callbacks = {.finalized = Finalized};
     IHS_Session *session = IHS_SessionCreate(&config, &info);
     IHS_SessionSetSessionCallbacks(session, &callbacks, NULL);

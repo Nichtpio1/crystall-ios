@@ -47,6 +47,12 @@ void IHS_ThreadJoin(IHS_Thread *thread) {
     free(thread);
 }
 
+// Called by the thread itself: nobody waits for it. See scripts/steam_stream_fix.py
+void CrystallThreadForget(IHS_Thread *thread) {
+    pthread_detach(thread->thread);
+    free(thread);
+}
+
 // Recursive, like the SDL mutexes the library is written for
 IHS_Mutex *IHS_MutexCreate() {
     pthread_mutex_t *mutex = malloc(sizeof(pthread_mutex_t));
