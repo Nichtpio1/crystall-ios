@@ -1,0 +1,60 @@
+UITEST tall-28-modpack-8 cut off: "Featuring guns, explosives, vehicles, and more, BlockFront is an action-packed Minecraft mod that lets players immerse themselves in realistic World War II combat." has 288 x 18, needs 1120 x 18
+UITEST tall-28-modpack-8 cut off: "A concise and ultimate optimization modpack! / with full cross-platform support across all versions." has 288 x 18, needs 316 x 18
+UITEST tall-28-modpack-8 cut off: "🪽 Maximum performance, eliminates stuttering, and speeds up anything while not breaking vanilla. Sodium, Vulkan, Embeddium and Celeritas." has 288 x 18, needs 981 x 18
+UITEST tall-28-modpack-8 cut off: "月亮工厂MCF 【Moon Create factory】" has 288 x 20, needs 298 x 20
+UITEST tall-28-modpack-8 cut off: "以机械动力和社交为核心的整合包，通过机械设备和你朋友一起创造快乐的世界。体验更加浓厚的科技机械之美。 /  / An integrated package centered on mechanical power and social interaction, creating a happy world with your friends through mechanical devices. Experience a stronger beauty of technology and machinery." has 288 x 18, needs 744 x 18
+UITEST tall-28-modpack-8 cut off: "Tailor-made list of popular mods to enhance your gameplay experience on MCC Island through Lunar Client." has 288 x 18, needs 737 x 18
+UITEST tall-28-modpack-8 cut off: "The only performance modpack you'll ever need." has 280 x 18, needs 334 x 18
+UITEST tall-28-modpack-8 cut off: "One of The Best optimization modpack for Minecraft designed to enhance performance and improve gameplay experience." has 280 x 18, needs 840 x 18
+UITEST tall-28-modpack-8 cut off: "A lightweight optimization pack with only essential mods, delivering up to 4x higher FPS while keeping Minecraft smooth and stable on Fabric." has 280 x 18, needs 968 x 18
+UITEST tall-30-version-editor cut off: ". -> /Documents/instances/default" has 164 x 17, needs 258 x 20
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+UITEST tall-31-version-chooser cut off: ". -> /Documents/instances/default" has 164 x 17, needs 258 x 20
+UITEST tall-33-touch-editor beside the screen: ControlButton "Inventory" {{-10.199999809265137, 0}, {100, 40}}
+UITEST tall-33-touch-editor beside the screen: ControlSubButton "Debug / Menu" {{294, 1.791259765625}, {96, 40}}
+UITEST tall-34-touch-button beside the screen: ControlButton "Inventory" {{-10.199999809265137, 0}, {100, 40}}
+UITEST tall-34-touch-button beside the screen: ControlSubButton "Debug / Menu" {{294, 1.791259765625}, {96, 40}}
+UITEST tall-34-touch-button-2 beside the screen: ControlButton "Inventory" {{-10.199999809265137, 0}, {100, 40}}
+UITEST tall-34-touch-button-2 beside the screen: ControlSubButton "Debug / Menu" {{294, 1.791259765625}, {96, 40}}
+UITEST tall-34-touch-button-3 beside the screen: ControlButton "Inventory" {{-10.199999809265137, 0}, {100, 40}}
+UITEST tall-34-touch-button-3 beside the screen: ControlSubButton "Debug / Menu" {{294, 1.791259765625}, {96, 40}}
+UITEST wide-28-modpack cut off: "Version 1.20 | A Proper Vanilla+ Modpack | Don't play Vanilla play this!" has 445 x 18, needs 474 x 18
+UITEST wide-28-modpack cut off: "Start a true Pokémon adventure in Minecraft: Cobblemon 1.8.4 | ALL 1025 Pokémon! | Mega Evolutions | Gyms & Badges | Starter Kit | Unique Structures | Custom Music | Shaders | Optimized | So much more! [1.21.1]" has 423 x 18, needs 1461 x 18
+UITEST wide-28-modpack cut off: "僵尸入侵 100 天（高版本惊变重制）—— Same as Forge Labs 100 Days Zombie Apocalypse in new Minecraft" has 445 x 18, needs 734 x 18
+UITEST wide-28-modpack cut off: "Beautiful graphics, speedy performance and familiar features in a simple package. Deep Freeze alpha!" has 437 x 18, needs 697 x 18
+UITEST wide-28-modpack-2 cut off: "A compilation of Vanilla Plus mods & packs to perfect the Minecraft experience without drifting too far from the feel of the base game!" has 437 x 18, needs 915 x 18
+UITEST wide-28-modpack-2 cut off: "Version 1.20 | A Proper Vanilla+ Modpack | Don't play Vanilla play this!" has 445 x 18, needs 474 x 18
+UITEST wide-28-modpack-2 cut off: "Start a true Pokémon adventure in Minecraft: Cobblemon 1.8.4 | ALL 1025 Pokémon! | Mega Evolutions | Gyms & Badges | Starter Kit | Unique Structures | Custom Music | Shaders | Optimized | So much more! [1.21.1]" has 423 x 18, needs 1461 x 18
+UITEST wide-28-modpack-2 cut off: "僵尸入侵 100 天（高版本惊变重制）—— Same as Forge Labs 100 Days Zombie Apocalypse in new Minecraft" has 445 x 18, needs 734 x 18
+UITEST wide-28-modpack-3 cut off: "Lore-rich RPG modpack built on custom content. Level up and get stronger with the Talent Tree, forge and upgrade your own artifact weapon, and fight powerful bosses to stop the Void’s invasion." has 445 x 18, needs 1336 x 18
+UITEST wide-28-modpack-3 cut off: "Version 1.20.1 | A Proper Vanilla+ Modpack | Don't play Vanilla play this!" has 445 x 18, needs 484 x 18
+UITEST wide-28-modpack-3 cut off: "This Modpack includes everything you need as a pre-built Pixelmon exerience - The Pixelmon Mod, The Pixelmon OST, Journeymap, BYG, Natures/Explorers Compass." has 445 x 18, needs 1139 x 18
+UITEST wide-28-modpack-3 cut off: "A compilation of Vanilla Plus mods & packs to perfect the Minecraft experience without drifting too far from the feel of the base game!" has 437 x 18, needs 915 x 18
+UITEST wide-28-modpack-3 cut off: "Version 1.20 | A Proper Vanilla+ Modpack | Don't play Vanilla play this!" has 445 x 18, needs 474 x 18
+UITEST wide-28-modpack-4 cut off: "Forge 1.20.1 | Chapter 6 is out! | Best horror modpack with quests and story! PLAY NOW!" has 445 x 18, needs 604 x 18
+UITEST wide-28-modpack-4 cut off: "Tensura: that time i got reincarnated as a slime modpack with many features" has 445 x 18, needs 521 x 18
+UITEST wide-28-modpack-4 cut off: "The only Hypixel SkyBlock modpack you need. Built for modern Minecraft — 60+ optimized mods, a guided setup wizard, and a config system no other pack comes close to match." has 437 x 18, needs 1226 x 18
+UITEST wide-28-modpack-4 cut off: "Lore-rich RPG modpack built on custom content. Level up and get stronger with the Talent Tree, forge and upgrade your own artifact weapon, and fight powerful bosses to stop the Void’s invasion." has 445 x 18, needs 1336 x 18
+UITEST wide-28-modpack-4 cut off: "Version 1.20.1 | A Proper Vanilla+ Modpack | Don't play Vanilla play this!" has 445 x 18, needs 484 x 18
+UITEST wide-28-modpack-4 cut off: "This Modpack includes everything you need as a pre-built Pixelmon exerience - The Pixelmon Mod, The Pixelmon OST, Journeymap, BYG, Natures/Explorers Compass." has 445 x 18, needs 1139 x 18
+UITEST wide-28-modpack-5 cut off: "Pokemon Cobblemon Pack - QoL and Performance mods! The server included in the pack has Mega Evolution, Paradox Pokemon, Area Zero, Real Player Gyms, Raids, Dungeons, Pokemon Fishing!" has 423 x 18, needs 1337 x 18
+UITEST wide-28-modpack-5 cut off: "Forge 1.20.1 | Chapter 6 is out! | Best horror modpack with quests and story! PLAY NOW!" has 445 x 18, needs 604 x 18
+UITEST wide-28-modpack-5 cut off: "Tensura: that time i got reincarnated as a slime modpack with many features" has 445 x 18, needs 521 x 18
+UITEST wide-28-modpack-5 cut off: "The only Hypixel SkyBlock modpack you need. Built for modern Minecraft — 60+ optimized mods, a guided setup wizard, and a config system no other pack comes close to match." has 437 x 18, needs 1226 x 18
+UITEST wide-28-modpack-5 cut off: "Lore-rich RPG modpack built on custom content. Level up and get stronger with the Talent Tree, forge and upgrade your own artifact weapon, and fight powerful bosses to stop the Void’s invasion." has 445 x 18, needs 1336 x 18
+UITEST wide-28-modpack-6 cut off: "A simple, optimized, Vanilla+ pack, with the special exception of Create (and its addons). Now with Create: Aeronautics!" has 445 x 18, needs 816 x 18
+UITEST wide-28-modpack-6 cut off: "Making Minecraft As Animated, and As Fresh As possible while remaining fully client-based (similar to Actions & Stuff pack)" has 437 x 18, needs 844 x 18
+UITEST wide-28-modpack-6 cut off: "Pokemon Cobblemon Pack - QoL and Performance mods! The server included in the pack has Mega Evolution, Paradox Pokemon, Area Zero, Real Player Gyms, Raids, Dungeons, Pokemon Fishing!" has 423 x 18, needs 1337 x 18
+UITEST wide-28-modpack-6 cut off: "Forge 1.20.1 | Chapter 6 is out! | Best horror modpack with quests and story! PLAY NOW!" has 445 x 18, needs 604 x 18
+UITEST wide-28-modpack-7 cut off: "一个红石玩家必备的整合包，轻，快，小，是他的特点！A must-have integration package for a Redstone player, light, fast, and small, are his characteristics!" has 445 x 18, needs 1056 x 18
+UITEST wide-28-modpack-7 cut off: "realistic / medieval / progression based modpack for Fabric 1.21.1" has 423 x 18, needs 442 x 18
+UITEST wide-28-modpack-7 cut off: "1.16.5-26.4.1 | A performance mod pack to save your computer from doubling as a starchy spud with a remarkably optimized collection of mods!" has 445 x 18, needs 983 x 18
+UITEST wide-28-modpack-7 cut off: "A simple, optimized, Vanilla+ pack, with the special exception of Create (and its addons). Now with Create: Aeronautics!" has 445 x 18, needs 816 x 18
+UITEST wide-28-modpack-7 cut off: "Making Minecraft As Animated, and As Fresh As possible while remaining fully client-based (similar to Actions & Stuff pack)" has 437 x 18, needs 844 x 18
+UITEST wide-28-modpack-7 cut off: "Pokemon Cobblemon Pack - QoL and Performance mods! The server included in the pack has Mega Evolution, Paradox Pokemon, Area Zero, Real Player Gyms, Raids, Dungeons, Pokemon Fishing!" has 423 x 18, needs 1337 x 18
+UITEST wide-28-modpack-8 cut off: "The modpack for the ArdaCraft server, a Lord of the Rings project re-creating J.R.R. Tolkien's Middle-earth in Minecraft." has 445 x 18, needs 818 x 18
+UITEST wide-28-modpack-8 cut off: "A Hypixel Skyblock Modpack with common client-side utilities, along with the Skyblocker mod." has 423 x 18, needs 646 x 18
+UITEST wide-28-modpack-8 cut off: "Modpack originally made for the Pokemon Elysium server, a Cobblemon-focused pack with hints of low-tech steampunk." has 469 x 18, needs 824 x 18
+UITEST wide-28-modpack-8 cut off: "一个红石玩家必备的整合包，轻，快，小，是他的特点！A must-have integration package for a Redstone player, light, fast, and small, are his characteristics!" has 445 x 18, needs 1056 x 18
+UITEST wide-28-modpack-8 cut off: "realistic / medieval / progression based modpack for Fabric 1.21.1" has 423 x 18, needs 442 x 18
+UITEST wide-28-modpack-8 cut off: "1.16.5-26.4.1 | A performance mod pack to save your computer from doubling as a starchy spud with a remarkably optimized collection of mods!" has 445 x 18, needs 983 x 18
