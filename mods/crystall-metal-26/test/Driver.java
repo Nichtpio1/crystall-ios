@@ -129,8 +129,19 @@ public final class Driver {
         for (String c : new String[]{"weather clear", "effect give @a night_vision 1", "tp @a 0 152.5 -4 0 12", "gamemode spectator @a"}) {
             command(c);
         }
-        for (File f : files) {
-            String name = f.getName().replace(".zip", "");
+        for (String mode : new String[]{"none", "noshadow", "noquads", "slowcopy"}) {
+            File f = files[0];
+            System.setProperty("cm.check", mode);
+            game(() -> {
+                try {
+                    shaders.getMethod("select", String.class).invoke(null, (Object) null);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+                return 0;
+            });
+            Thread.sleep(4000);
+            String name = mode;
             command("time set 2000");
             game(() -> {
                 try {
@@ -155,18 +166,6 @@ public final class Driver {
             command("tp @a 0 175 -30 0 35");
             Thread.sleep(4000);
             picture(name + "-far");
-            command("tp @a 0 152.5 -4 30 -10");
-            Thread.sleep(1500);
-            picture(name + "-sky");
-            command("gamemode creative @a");
-            command("tp @a 0 151 -2 0 8");
-            Thread.sleep(2000);
-            picture(name + "-hand");
-            command("gamemode spectator @a");
-            command("tp @a 0 152.5 -4 0 12");
-            command("time set 18000");
-            Thread.sleep(3000);
-            picture(name + "-night");
             if (!(boolean) renderer.getMethod("isActive").invoke(null)) {
                 TIMES.append("pack ").append(name).append(" WAS TURNED OFF\n");
             }

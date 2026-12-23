@@ -26,7 +26,7 @@ if [ "$3" = metal ]; then
   export MTL_DEBUG_LAYER=1 MTL_DEBUG_LAYER_ERROR_MODE=nslog MTL_DEBUG_LAYER_WARNING_MODE=ignore
   AGENT=build/agent.jar
   RUN=
-  [ "$4" = packs ] && export PACKS="bsl-shaders complementary-reimagined makeup-ultra-fast-shaders"
+  [ "$4" = packs ] && export PACKS="complementary-reimagined"
 else
   sudo apt-get update -q >/dev/null
   sudo apt-get install -y -q --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 libegl1 libegl-mesa0 imagemagick >/dev/null

@@ -44,9 +44,53 @@ final class MetalEncoder implements CommandEncoderBackend {
         this.device = device;
     }
 
+    private record Sent(MetalBuffer to, long at, byte[] data) {
+    }
+
+    private static final java.util.ArrayList<Sent> SENT = new java.util.ArrayList<>();
+    private static int frames, copies;
+
+    private static void check(GpuBufferSlice source, GpuBufferSlice target) {
+        copies++;
+        MetalBuffer to = (MetalBuffer) target.buffer();
+        byte[] d = new byte[(int) source.length()];
+        MemoryUtil.memByteBuffer(CM.contents(MetalBuffer.pointer(source)) + source.offset(), d.length).get(d);
+        long at = target.offset();
+        SENT.removeIf(s -> s.to.isClosed() || s.to == to && s.at < at + d.length && at < s.at + s.data.length);
+        SENT.add(new Sent(to, at, d));
+    }
+
+    private static void compare() {
+        if (++frames % 40 != 0 || SENT.isEmpty()) {
+            return;
+        }
+        Recorder.finish();
+        int bad = 0;
+        StringBuilder where = new StringBuilder();
+        for (Sent s : SENT) {
+            if (s.to.isClosed()) {
+                continue;
+            }
+            byte[] d = new byte[s.data.length];
+            MemoryUtil.memByteBuffer(CM.contents(s.to.pointer) + s.at, d.length).get(d);
+            int k = java.util.Arrays.mismatch(d, s.data);
+            if (k >= 0) {
+                int n = 0;
+                for (int i = 0; i < d.length; i++) {
+                    n += d[i] == s.data[i] ? 0 : 1;
+                }
+                if (bad++ < 4) {
+                    where.append(" [size ").append(d.length).append(" first ").append(k).append(" bytes ").append(n).append(" of ").append(s.to.size()).append(']');
+                }
+            }
+        }
+        System.out.println("[Driver] far check " + System.getProperty("cm.check") + ": " + copies + " copies, " + SENT.size() + " there, " + bad + " wrong" + where);
+    }
+
     /** The end of a frame */
     @Override
     public void submit() {
+        compare();
         this.memory.frameEnds();
         Recorder.endFrame();
         long done = CM.done();
@@ -280,7 +324,8 @@ final class MetalEncoder implements CommandEncoderBackend {
     @Override
     public void copyToBuffer(GpuBufferSlice source, GpuBufferSlice target) {
         copy(Recorder.COPY_BUFFER, MetalBuffer.pointer(target), target.offset(), MetalBuffer.pointer(source), source.offset(), source.length());
-        if ("slowcopy".equals(System.getenv("CHECK"))) {
+        check(source, target);
+        if ("slowcopy".equals(System.getProperty("cm.check"))) {
             Recorder.finish();
         }
     }

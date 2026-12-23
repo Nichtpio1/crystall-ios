@@ -39,7 +39,7 @@
         if (!other && !normal) {
             return;
         }
-        if (!format.quads || !format.attributes.contains("UV0")) {
+        if ("noquads".equals(System.getProperty("cm.check")) || !format.quads || !format.attributes.contains("UV0")) {
             s.append("""
                 vec4 cm_MidTexCoord() { return cm_Tex0; }
                 vec4 cm_Tangent() { return vec4(1.0, 0.0, 0.0, 1.0); }

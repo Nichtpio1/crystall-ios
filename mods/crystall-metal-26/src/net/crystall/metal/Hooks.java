@@ -322,7 +322,7 @@ public final class Hooks {
         int used, id, block;
 
         void flush() {
-            if ("nomarks".equals(System.getenv("CHECK"))) {
+            if ("nomarks".equals(System.getProperty("cm.check"))) {
                 java.util.Arrays.fill(this.builders, null);
                 this.used = 0;
                 return;

@@ -132,6 +132,9 @@ What is different in Minecraft 26.3 and later (see names.py). The names here are
         }
         var shape = RenderSystem.getSequentialBuffer(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS);
         int most = 6;
+        if ("noshadow".equals(System.getProperty("cm.check"))) {
+            return;
+        }
         dispatcher.lock();
         try {
             for (SectionRenderDispatcher.RenderSection c : Hooks.sections(area)) {
