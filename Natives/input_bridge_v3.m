@@ -12,6 +12,7 @@
 #import "SurfaceViewController.h"
 #import "MinecraftOptionUtils.h"
 
+#include <os/lock.h>
 #include <assert.h>
 #include <dlfcn.h>
 #include <libgen.h>
@@ -269,6 +270,11 @@ void handleFramebufferSizeJava(void* window, int w, int h) {
     (*runtimeJNIEnvPtr)->CallStaticVoidMethod(runtimeJNIEnvPtr, vmGlfwClass, method_internalWindowSizeChanged, (long)window, w, h);
 }
 
+// Input is added by the main thread while the game thread works through what is there. Only what the
+// game was given is taken out again, so a key released in between is not forgotten and stays pressed
+static os_unfair_lock eventLock = OS_UNFAIR_LOCK_INIT;
+static size_t pumpedEvents;
+
 void pojavPumpEvents(void* window) {
     static BOOL setInputReady = NO;
     if(!setInputReady) {
@@ -276,15 +282,25 @@ void pojavPumpEvents(void* window) {
         CallbackBridge_nativeSetInputReady(YES);
     }
     //__android_log_print(ANDROID_LOG_INFO, "input_bridge_v3", "pojavPumpevents %d", eventCounter);
-    size_t counter = atomic_load_explicit(&eventCounter, memory_order_acquire);
     if((cLastX != cursorX || cLastY != cursorY) && GLFW_invoke_CursorPos) {
         cLastX = cursorX;
         cLastY = cursorY;
         if (isUseStackQueueCall)
             GLFW_invoke_CursorPos(window, cursorX, cursorY);
     }
+    // Every window gets the same events until they are rewound
+    GLFWInputEvent *batch = NULL;
+    os_unfair_lock_lock(&eventLock);
+    if (pumpedEvents == 0) pumpedEvents = atomic_load_explicit(&eventCounter, memory_order_acquire);
+    size_t counter = pumpedEvents;
+    if (counter > 0 && (batch = malloc(counter * sizeof(GLFWInputEvent)))) {
+        memcpy(batch, events, counter * sizeof(GLFWInputEvent));
+    }
+    os_unfair_lock_unlock(&eventLock);
+    if (!batch) return;
+
     for(size_t i = 0; i < counter; i++) {
-        GLFWInputEvent event = events[i];
+        GLFWInputEvent event = batch[i];
         switch(event.type) {
             case EVENT_TYPE_CHAR:
                 if(GLFW_invoke_Char) GLFW_invoke_Char(window, event.i1);
@@ -311,10 +327,17 @@ void pojavPumpEvents(void* window) {
                 break;
         }
     }
-    atomic_store_explicit(&eventCounter, counter, memory_order_release);
+    free(batch);
 }
 void pojavRewindEvents() {
-    atomic_store_explicit(&eventCounter, 0, memory_order_release);
+    os_unfair_lock_lock(&eventLock);
+    size_t counter = atomic_load_explicit(&eventCounter, memory_order_acquire);
+    if (pumpedEvents > 0) {
+        memmove(events, events + pumpedEvents, (counter - pumpedEvents) * sizeof(GLFWInputEvent));
+        atomic_store_explicit(&eventCounter, counter - pumpedEvents, memory_order_release);
+        pumpedEvents = 0;
+    }
+    os_unfair_lock_unlock(&eventLock);
 }
 
 JNIEXPORT void JNICALL
@@ -339,6 +362,7 @@ Java_org_lwjgl_glfw_GLFW_glfwSetCursorPos(JNIEnv *env, jclass clazz, jlong windo
 }
 
 void sendData(short type, int i1, int i2, short i3, short i4) {
+    os_unfair_lock_lock(&eventLock);
     size_t counter = atomic_load_explicit(&eventCounter, memory_order_acquire);
     if (counter < 7999) {
         GLFWInputEvent *event = &events[counter++];
@@ -349,9 +373,11 @@ void sendData(short type, int i1, int i2, short i3, short i4) {
         event->i4 = i4;
     }
     atomic_store_explicit(&eventCounter, counter, memory_order_release);
+    os_unfair_lock_unlock(&eventLock);
 }
 
 void sendDataFloat(short type, float i1, float i2, short i3, short i4) {
+    os_unfair_lock_lock(&eventLock);
     size_t counter = atomic_load_explicit(&eventCounter, memory_order_acquire);
     if (counter < 7999) {
         GLFWInputEvent *event = &events[counter++];
@@ -362,6 +388,7 @@ void sendDataFloat(short type, float i1, float i2, short i3, short i4) {
         event->i4 = i4;
     }
     atomic_store_explicit(&eventCounter, counter, memory_order_release);
+    os_unfair_lock_unlock(&eventLock);
 }
 
 void closeGLFWWindow() {
@@ -513,12 +540,15 @@ char getKeyModifiers(int key, int action) {
     char mod;
     switch (key) {
         case GLFW_KEY_LEFT_SHIFT:
+        case GLFW_KEY_RIGHT_SHIFT:
             mod = GLFW_MOD_SHIFT;
             break;
         case GLFW_KEY_LEFT_CONTROL:
+        case GLFW_KEY_RIGHT_CONTROL:
             mod = GLFW_MOD_CONTROL;
             break;
         case GLFW_KEY_LEFT_ALT:
+        case GLFW_KEY_RIGHT_ALT:
             mod = GLFW_MOD_ALT;
             break;
         case GLFW_KEY_CAPS_LOCK:
@@ -544,6 +574,8 @@ void CallbackBridge_nativeSendKey(int key, int scancode, int action, int mods) {
         if (mods == 0) {
             mods = getKeyModifiers(key, action);
         }
+        // Minecraft 1.21.9 and later takes this for a Mac: copy, paste and select all ask for Command
+        if (mods & GLFW_MOD_CONTROL) mods |= GLFW_MOD_SUPER;
 
         if (isUseStackQueueCall) {
             sendData(EVENT_TYPE_KEY, key, scancode, action, mods);
