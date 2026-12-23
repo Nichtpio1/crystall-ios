@@ -36,7 +36,11 @@
         BOOL isDir = NO;
         [fm fileExistsAtPath:path isDirectory:(&isDir)];
         if(!isDir && [file hasSuffix:@".json"]) {
-            [self.accountList addObject:parseJSONFromFile(path)];
+            // Damaged ones have no name to show; signing in again makes a new file
+            NSDictionary *account = parseJSONFromFile(path);
+            if ([account[@"username"] isKindOfClass:NSString.class] && [account[@"username"] length] > 0) {
+                [self.accountList addObject:account];
+            }
         }
     }
 

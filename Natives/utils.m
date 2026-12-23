@@ -88,6 +88,11 @@ NSMutableDictionary* parseJSONFromFile(NSString *path) {
         NSLog(@"[ParseJSON] Error: could not parse JSON: %@", error.localizedDescription);
         return @{@"NSErrorObject": error}.mutableCopy;
     }
+    // A list or a single value is valid JSON too, but every caller asks it for keys
+    if (![dict isKindOfClass:NSMutableDictionary.class]) {
+        NSLog(@"[ParseJSON] Error: %@ does not contain an object", path);
+        return @{@"NSErrorObject": [NSError errorWithDomain:NSCocoaErrorDomain code:NSFileReadCorruptFileError userInfo:nil]}.mutableCopy;
+    }
     return dict;
 }
 
