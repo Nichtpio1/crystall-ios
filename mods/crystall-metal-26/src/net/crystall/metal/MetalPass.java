@@ -218,6 +218,7 @@ final class MetalPass implements RenderPassBackend {
     public <T> void drawMultipleIndexed(
         Collection<RenderPass.Draw<T>> draws, @Nullable GpuBuffer buffer, @Nullable IndexType type, Collection<String> dynamic, T argument
     ) {
+        MetalEncoder.draws(draws, buffer, type);
         for (RenderPass.Draw<T> draw : draws) {
             BiConsumer<T, RenderPass.UniformUploader> uniforms = draw.uniformUploaderConsumer();
             if (uniforms != null) {

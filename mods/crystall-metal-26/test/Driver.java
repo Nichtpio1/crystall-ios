@@ -129,7 +129,7 @@ public final class Driver {
         for (String c : new String[]{"weather clear", "effect give @a night_vision 1", "tp @a 0 152.5 -4 0 12", "gamemode spectator @a"}) {
             command(c);
         }
-        for (String mode : new String[]{"none", "noshadow", "noquads", "slowcopy"}) {
+        for (String mode : new String[]{"plainseparate", "none", "noindirect"}) {
             File f = files[0];
             System.setProperty("cm.check", mode);
             game(() -> {
@@ -142,10 +142,14 @@ public final class Driver {
             });
             Thread.sleep(4000);
             String name = mode;
+            game(() -> {
+                mc.levelExtractor.allChanged();
+                return 0;
+            });
             command("time set 2000");
             game(() -> {
                 try {
-                    shaders.getMethod("select", String.class).invoke(null, f.getName());
+                    shaders.getMethod("select", String.class).invoke(null, mode.startsWith("plain") ? null : (Object) f.getName());
                 } catch (ReflectiveOperationException e) {
                     throw new IllegalStateException(e);
                 }
@@ -156,9 +160,6 @@ public final class Driver {
             String line = "pack " + name + (on ? " is on" : " IS NOT ON");
             TIMES.append(line).append('\n');
             System.out.println("[Driver] " + line);
-            if (!on) {
-                continue;
-            }
             command("tp @a 0 152.5 -4 0 12");
             Thread.sleep(2000);
             picture(name + "-day");

@@ -50,6 +50,37 @@ final class MetalEncoder implements CommandEncoderBackend {
     private static final java.util.ArrayList<Sent> SENT = new java.util.ArrayList<>();
     private static int frames, copies;
 
+    static String drawn = "";
+
+    static void draws(java.util.Collection<? extends mc.RenderPass.Draw<?>> draws, GpuBuffer shared, mc.IndexType type) {
+        if (frames % 40 != 39) {
+            return;
+        }
+        int none = 0, small = 0, index = 0;
+        StringBuilder where = new StringBuilder();
+        for (var d : draws) {
+            long at = d.baseVertex() * 28L;
+            Sent s = null;
+            for (Sent x : SENT) {
+                if (x.to == d.vertexBuffer() && x.at == at) {
+                    s = x;
+                }
+            }
+            if (s == null) {
+                none++;
+            } else if (d.indexBuffer() == null && s.data.length / 28 * 6 / 4 != d.indexCount()) {
+                small++;
+                where.append(" [").append(s.data.length / 28).append(" corners, ").append(d.indexCount()).append(" indices]");
+            }
+            GpuBuffer b = d.indexBuffer() == null ? shared : d.indexBuffer();
+            int w = (d.indexType() == null ? type : d.indexType()) == mc.IndexType.INT ? 4 : 2;
+            if ((d.firstIndex() + (long) d.indexCount()) * w > b.size()) {
+                index++;
+            }
+        }
+        drawn += " | " + draws.size() + " draws, " + none + " of nothing sent, " + small + " other length, " + index + " past the indices" + (where.length() > 200 ? where.substring(0, 200) : where);
+    }
+
     private static void check(GpuBufferSlice source, GpuBufferSlice target) {
         copies++;
         MetalBuffer to = (MetalBuffer) target.buffer();
@@ -84,7 +115,8 @@ final class MetalEncoder implements CommandEncoderBackend {
                 }
             }
         }
-        System.out.println("[Driver] far check " + System.getProperty("cm.check") + ": " + copies + " copies, " + SENT.size() + " there, " + bad + " wrong" + where);
+        System.out.println("[Driver] far check " + System.getProperty("cm.check") + ": " + copies + " copies, " + SENT.size() + " there, " + bad + " wrong" + where + drawn);
+        drawn = "";
     }
 
     /** The end of a frame */
@@ -314,6 +346,14 @@ final class MetalEncoder implements CommandEncoderBackend {
         int size = data.remaining();
         if (size == 0) {
             return;
+        }
+        {
+            MetalBuffer to = (MetalBuffer) target.buffer();
+            byte[] d = new byte[size];
+            data.duplicate().get(d);
+            long at = target.offset();
+            SENT.removeIf(s -> s.to.isClosed() || s.to == to && s.at < at + d.length && at < s.at + s.data.length);
+            SENT.add(new Sent(to, at, d));
         }
         Recorder.upload(size);
         MemoryUtil.memCopy(MemoryUtil.memAddress(data), Recorder.upAddress, size);
