@@ -196,8 +196,10 @@ static PLLogOutputView* current;
         [current actionClearLogOutput];
         [self _appendToLog:@"... (latestlog.txt)"];
         NSString *latestlogPath = [NSString stringWithFormat:@"%s/latestlog.txt", getenv("AME_HOME")];
-        NSString *linesStr = [NSString stringWithContentsOfFile:latestlogPath
-            encoding:NSUTF8StringEncoding error:nil];
+        NSData *logData = [NSData dataWithContentsOfFile:latestlogPath] ?: [NSData data];
+        NSString *linesStr = [[NSString alloc] initWithData:logData encoding:NSUTF8StringEncoding];
+        // One byte that is not UTF-8 would leave the whole log empty
+        if (!linesStr) linesStr = [[NSString alloc] initWithData:logData encoding:NSISOLatin1StringEncoding];
         NSArray *lines = [linesStr componentsSeparatedByCharactersInSet:
             NSCharacterSet.newlineCharacterSet];
 
