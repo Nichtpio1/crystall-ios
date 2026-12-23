@@ -119,6 +119,7 @@ try { await pad2.PlayAsync("nothing"); Check(false, "an unknown version is refus
     stream.Place(0.5f, 0.25f);
     stream.Gamepad(0, new byte[12]);
     stream.Text("ä");
+    stream.Dark(true);
     // A Mac without a chip for video starts slowly
     var clock = System.Diagnostics.Stopwatch.StartNew();
     double Wait(Func<bool> done) { double from = clock.Elapsed.TotalSeconds; while (!done() && !over.IsSet && clock.Elapsed.TotalSeconds < from + 25) Thread.Sleep(10); return clock.Elapsed.TotalSeconds - from; }
@@ -142,13 +143,13 @@ try { await pad2.PlayAsync("nothing"); Check(false, "an unknown version is refus
     }
     Check(seen >= 40 && starts > before && before > 0, $"stream: {seen} pictures of {made[0]} made in {all:0.0} s, the first after {first:0.0} s, the next 39 in {more:0.0} s, a new start {fresh:0.0} s after asking, {received / 1024} KB{(why is { Length: > 0 } ? ", ended: " + why : "")}");
     Check(heard > made[1] * 1920 * 0.7, $"sound: {heard / 192000.0:0.0} s of {made[1] / 100.0:0.0} s made");
-    if (fake is not null) Check(fake.Got.SequenceEqual(new byte[] { 1, 3, 4, 2, 5, 8 }), "all input arrived in order: " + string.Join(" ", fake.Got));
+    if (fake is not null) Check(fake.Got.SequenceEqual(new byte[] { 1, 3, 4, 2, 5, 8, 10 }), "all input arrived in order: " + string.Join(" ", fake.Got));
     else
     {
         string arrived = Path.Combine(root, "input");
         for (int i = 0; i < 100 && !File.Exists(arrived); i++) Thread.Sleep(50);
         string got = File.Exists(arrived) ? File.ReadAllText(arrived).Trim().Replace("\n", ", ") : "nothing";
-        Check(got == "key 87 1, pointer 5 -3 1 0, pointer 0 0 2 0, pointer 500 250 8001 0, pad 0 0 0 0, text ä, key 87 0, pointer 0 0 4 0", "all input arrived, and what was held is let go: " + got);
+        Check(got == "key 87 1, pointer 5 -3 1 0, pointer 0 0 2 0, pointer 500 250 8001 0, pad 0 0 0 0, text ä, dark 1, key 87 0, pointer 0 0 4 0", "all input arrived, and what was held is let go: " + got);
         Check(small![0] == 0xFF && small[1] == 0xD8 && small.Length < shots[0].Size, "the screenshot came smaller");
     }
 }

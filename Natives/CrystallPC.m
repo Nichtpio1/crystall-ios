@@ -16,6 +16,8 @@
 #import "pclink/link_stream.h"
 #import "utils.h"
 
+void CrystallWantGameSize(int steamID, int width, int height); // CrystallSteamFiles.m
+
 @interface CrystallShortcuts (PC)
 + (NSString *)gameDirForProfile:(NSDictionary *)profile;
 + (NSString *)playLinkFor:(NSString *)profileName world:(NSString *)world;
@@ -114,6 +116,79 @@ static void JavaText(const char *utf8) {
     });
 }
 
+#pragma mark - The black screen while a PC shows the game
+
+@interface CrystallDarkController : UIViewController
+@end
+@implementation CrystallDarkController
+- (BOOL)prefersStatusBarHidden { return YES; }
+- (BOOL)prefersHomeIndicatorAutoHidden { return YES; }
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations { return UIInterfaceOrientationMaskAll; }
+@end
+
+static UIWindow *darkWindow;
+static CGSize darkSize; // the PC's, for Minecraft Java
+static NSString *const brightnessKey = @"crystall.pc.brightness"; // kept on disk: Crystall may end while the screen is dark
+
+static void Brightness(BOOL dark) {
+    NSUserDefaults *kept = NSUserDefaults.standardUserDefaults;
+    NSNumber *before = [kept objectForKey:brightnessKey];
+    if (dark && !before) {
+        [kept setObject:@(UIScreen.mainScreen.brightness) forKey:brightnessKey];
+        UIScreen.mainScreen.brightness = 0;
+    } else if (!dark && before) {
+        UIScreen.mainScreen.brightness = before.doubleValue;
+        [kept removeObjectForKey:brightnessKey];
+    }
+}
+
+static UIViewController *Top(void);
+
+// On the main thread
+static void Dark(BOOL on) {
+    UIViewController *game = UIWindow.mainWindow.rootViewController;
+    if (![game isKindOfClass:SurfaceViewController.class]) game = Top();
+    if ([game isKindOfClass:SurfaceViewController.class]) {
+        SurfaceViewController *java = (SurfaceViewController *) game;
+        CGSize size = on ? darkSize : CGSizeZero;
+        if (!CGSizeEqualToSize(java.pcSize, size)) {
+            java.pcSize = size;
+            [java updateSavedResolution];
+        }
+    }
+    Brightness(on);
+    if (!on) {
+        darkWindow.hidden = YES;
+        darkWindow = nil;
+        return;
+    }
+    UIWindowScene *scene = UIWindow.mainWindow.windowScene;
+    if (darkWindow || !scene) return;
+    // Over the game, whose pictures still go to the PC. Never the key window: the game keeps the keyboard
+    darkWindow = [[UIWindow alloc] initWithWindowScene:scene];
+    darkWindow.windowLevel = UIWindowLevelAlert - 1;
+    CrystallDarkController *screen = [CrystallDarkController new];
+    screen.view.backgroundColor = UIColor.blackColor;
+    UILabel *hint = [UILabel new];
+    hint.text = localize(@"crystall.pc.dark", nil);
+    hint.textColor = [UIColor colorWithWhite:0.75 alpha:1];
+    hint.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
+    hint.numberOfLines = 0;
+    hint.textAlignment = NSTextAlignmentCenter;
+    hint.translatesAutoresizingMaskIntoConstraints = NO;
+    [screen.view addSubview:hint];
+    [NSLayoutConstraint activateConstraints:@[
+        [hint.centerXAnchor constraintEqualToAnchor:screen.view.centerXAnchor], [hint.centerYAnchor constraintEqualToAnchor:screen.view.centerYAnchor],
+        [hint.widthAnchor constraintLessThanOrEqualToAnchor:screen.view.widthAnchor constant:-48],
+    ]];
+    [UIView animateWithDuration:1 delay:6 options:UIViewAnimationOptionAllowUserInteraction animations:^{ hint.alpha = 0; } completion:nil];
+    UITapGestureRecognizer *twice = [[UITapGestureRecognizer alloc] initWithTarget:CrystallPC.class action:@selector(lightAgain)];
+    twice.numberOfTapsRequired = 2;
+    [screen.view addGestureRecognizer:twice];
+    darkWindow.rootViewController = screen;
+    darkWindow.hidden = NO;
+}
+
 #pragma mark - What the PC finds here
 
 static NSString *const service = @"crystall.pc";
@@ -159,6 +234,14 @@ static UIViewController *Top(void) {
 }
 
 static BOOL JavaRuns(void) { return [UIWindow.mainWindow.rootViewController isKindOfClass:SurfaceViewController.class] || [Top() isKindOfClass:SurfaceViewController.class]; }
+
+// The size the PC wants for the game's picture
+static CGSize Size(NSDictionary *ask) {
+    id width = ask[@"gameWidth"], height = ask[@"gameHeight"];
+    if (![width isKindOfClass:NSNumber.class] || ![height isKindOfClass:NSNumber.class]) return CGSizeZero;
+    int w = [width intValue] & ~1, h = [height intValue] & ~1;
+    return w >= 640 && h >= 360 && w <= 2560 && h <= 1600 ? CGSizeMake(w, h) : CGSizeZero;
+}
 
 @interface CrystallPCHome : NSObject <CrystallLinkHome>
 @end
@@ -232,7 +315,7 @@ static BOOL JavaRuns(void) { return [UIWindow.mainWindow.rootViewController isKi
 - (NSArray<NSDictionary *> *)games {
     if (!CrystallGames.engineInstalled) return @[];
     NSMutableArray *out = [NSMutableArray new];
-    for (NSDictionary *game in CrystallGames.games) [out addObject:@{@"id": game[@"id"], @"title": game[@"title"]}];
+    for (NSDictionary *game in CrystallGames.games) [out addObject:@{@"id": game[@"id"], @"title": game[@"title"], @"steam": Text(game[@"steam"])}];
     return out;
 }
 
@@ -254,6 +337,8 @@ static BOOL JavaRuns(void) { return [UIWindow.mainWindow.rootViewController isKi
         if ([ask[@"game"] isKindOfClass:NSString.class]) {
             for (NSDictionary *game in CrystallGames.games) {
                 if (![game[@"id"] isEqual:ask[@"game"]]) continue;
+                CGSize size = Size(ask);
+                CrystallWantGameSize([game[@"steam"] intValue], (int) size.width, (int) size.height);
                 [CrystallGames openGame:game[@"id"] from:root];
                 return;
             }
@@ -358,14 +443,19 @@ static BOOL JavaRuns(void) { return [UIWindow.mainWindow.rootViewController isKi
     OnMain(^{
         awake = UIApplication.sharedApplication.idleTimerDisabled;
         UIApplication.sharedApplication.idleTimerDisabled = YES;
+        darkSize = java ? Size(wish) : CGSizeZero;
+        if ([wish[@"dark"] isKindOfClass:NSNumber.class] && [wish[@"dark"] boolValue]) Dark(YES);
     });
     // Asked between pictures: must not wait for the main thread
     __block BOOL there = YES;
     NSString *problem = CrystallLinkStream(peer, wish, engine, sender, ^{
         dispatch_async(dispatch_get_main_queue(), ^{ there = java ? JavaRuns() : CrystallGames.engineGameRunning; });
         return there;
+    }, ^(BOOL on) { dispatch_async(dispatch_get_main_queue(), ^{ Dark(on); }); });
+    OnMain(^{
+        Dark(NO);
+        UIApplication.sharedApplication.idleTimerDisabled = awake;
     });
-    OnMain(^{ UIApplication.sharedApplication.idleTimerDisabled = awake; });
     return problem;
 }
 
@@ -382,12 +472,15 @@ static CrystallLink *server; // "link" is a function of the system
 static NSNetService *bonjour;
 static uint16_t port;
 
++ (void)lightAgain { Dark(NO); }
+
 + (void)update {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
+        if (!darkWindow) Brightness(NO); // Crystall ended while the screen was dark
         // iPadOS ends an app's connections while it sleeps: a new start each time it comes back
         NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
-        [center addObserverForName:UIApplicationDidEnterBackgroundNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) { [self stop]; }];
+        [center addObserverForName:UIApplicationDidEnterBackgroundNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) { Dark(NO); [self stop]; }];
         [center addObserverForName:UIApplicationDidBecomeActiveNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) { [self update]; }];
     });
     if (!getPrefBool(@"general.pc_link")) {

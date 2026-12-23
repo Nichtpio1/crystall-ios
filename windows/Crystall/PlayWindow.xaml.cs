@@ -54,6 +54,8 @@ public partial class PlayWindow : Window
         _recordButton = Tool("\uE7C8", "Record", "Ctrl+Alt+R", ToggleRecording);
         Tool("\uE8A7", "Mini window", "Ctrl+Alt+M", ToggleMini);
         Tool("\uE740", "Full screen", "F11", ToggleFull);
+        _darkButton = Tool("\uE708", "iPad black", "Ctrl+Alt+B", ToggleDark);
+        ShowDark();
         Tool("\uE711", "Leave", "Ctrl+Alt+Q", Close);
         _second.Tick += (_, _) => Second();
         _hideTools.Tick += (_, _) => { if (Tools.IsMouseOver || _stream is null) return; _hideTools.Stop(); ShowTools(false); };
@@ -80,7 +82,24 @@ public partial class PlayWindow : Window
         _image.IsFrontBufferAvailableChanged += (_, _) => { if (_image.IsFrontBufferAvailable && _latest is { } target) Display(target); };
     }
 
-    readonly Button _recordButton;
+    readonly Button _recordButton, _darkButton;
+
+    /// <summary>This screen in pixels.</summary>
+    internal static (int Width, int Height) GamePixels(Visual on)
+    {
+        DpiScale dpi = VisualTreeHelper.GetDpi(on);
+        return Settings.Now.GamePixels(SystemParameters.PrimaryScreenWidth * dpi.DpiScaleX, SystemParameters.PrimaryScreenHeight * dpi.DpiScaleY);
+    }
+
+    void ToggleDark()
+    {
+        Settings.Now.Dark = !Settings.Now.Dark;
+        Settings.Save();
+        _stream?.Dark(Settings.Now.Dark);
+        ShowDark();
+        if (_stream is not null) Say(Settings.Now.Dark ? "The iPad's screen is black. Tap it twice to see the game there." : "The iPad shows the game again.");
+    }
+    void ShowDark() => ((TextBlock)((StackPanel)_darkButton.Content).Children[1]).Text = Settings.Now.Dark ? "iPad on" : "iPad black";
 
     Button Tool(string icon, string name, string keys, Action what)
     {
@@ -110,7 +129,9 @@ public partial class PlayWindow : Window
         {
             if (Session.Pad is not { } pad) throw new PadException("The iPad is not connected.");
             _java = Session.Info?.Java == true;
-            PadStream stream = await pad.StreamAsync(new StreamWish(s.Height * 16 / 9 / 2 * 2, s.Height, s.Framerate, s.Megabits * 1000, s.Sound != 1, s.Sound == 2));
+            var (width, height) = GamePixels(this);
+            // A picture that stands alone is big: often only when clips need it
+            PadStream stream = await pad.StreamAsync(new StreamWish(s.Height * 16 / 9 / 2 * 2, s.Height, s.Framerate, s.Megabits * 1000, s.Sound != 1, s.Sound == 2, s.KeepSeconds > 0 ? 5 : 600, s.Dark, width, height));
             if (_over || round != _round) { stream.Dispose(); return; }
             _stream = stream;
             Title = (Session.Info?.Game ?? "Game") + " – Crystall";
@@ -325,7 +346,7 @@ public partial class PlayWindow : Window
         }
         Topmost = _mini;
         for (int i = 0; i < 3; i++) ToolRow.Children[i].Visibility = _mini ? Visibility.Collapsed : Visibility.Visible;
-        ToolRow.Children[4].Visibility = _mini ? Visibility.Collapsed : Visibility.Visible;
+        ToolRow.Children[5].Visibility = ToolRow.Children[4].Visibility = _mini ? Visibility.Collapsed : Visibility.Visible;
     }
 
     // Only see-through, not gone: a screen reader still finds the buttons
@@ -363,7 +384,7 @@ public partial class PlayWindow : Window
             if (key == Key.F11) { ToggleFull(); e.Handled = true; return; }
             if (chord)
             {
-                Action? what = key switch { Key.S => TakePicture, Key.C => SaveClip, Key.R => ToggleRecording, Key.M => ToggleMini, Key.Q => Close, _ => null };
+                Action? what = key switch { Key.S => TakePicture, Key.C => SaveClip, Key.R => ToggleRecording, Key.M => ToggleMini, Key.B => ToggleDark, Key.Q => Close, _ => null };
                 if (what is not null || key is Key.LeftAlt or Key.LeftCtrl)
                 {
                     LetGo();

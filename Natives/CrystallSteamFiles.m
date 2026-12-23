@@ -516,9 +516,11 @@ static BOOL CLAddStickAreas(NSArray *controls) {
 
 // Legends at the screen's every pixel keeps the M1's graphics chip 97-100 % busy at 22-24 FPS. Once, it gets the engine's
 // default size (1152 x 800 on an iPad Air), which MetalFX enlarges to the screen. A size chosen after that stays.
-static BOOL CLLowerLegendsResolution(NSMutableDictionary *entry) {
-    NSString *key = @"crystall.games.legends.resolution";
-    if ([entry[@"steamAppID"] intValue] != 1928870 || [NSUserDefaults.standardUserDefaults boolForKey:key]) return NO;
+static BOOL CLLowerResolution(NSMutableDictionary *entry) {
+    int game = [entry[@"steamAppID"] intValue];
+    if (game != 1928870 && game != 1672970 && game != 1912410) return NO; // Legends, Dungeons, Dungeons II
+    NSString *key = game == 1928870 ? @"crystall.games.legends.resolution" : [NSString stringWithFormat:@"crystall.games.%d.resolution", game];
+    if ([NSUserDefaults.standardUserDefaults boolForKey:key]) return NO;
     NSString *resolution = entry[@"resolution"];
     NSArray<NSString *> *size = [resolution isKindOfClass:NSString.class] ? [resolution componentsSeparatedByString:@"x"] : nil;
     if (size.count != 2) return NO;
@@ -528,7 +530,37 @@ static BOOL CLLowerLegendsResolution(NSMutableDictionary *entry) {
     double aspect = MAX(screen.width, screen.height) / MIN(screen.width, screen.height);
     int height = (int)round(sqrt(1280 * 720 / aspect) / 8) * 8;
     entry[@"resolution"] = [NSString stringWithFormat:@"%dx%d", (int)round(height * aspect / 8) * 8, height];
-    NSLog(@"[Games] Minecraft Legends: %@ instead of %@", entry[@"resolution"], resolution);
+    NSLog(@"[Games] Game %d: %@ instead of %@", game, entry[@"resolution"], resolution);
+    return YES;
+}
+
+// The PC's own size for a game it starts; the size from before comes back at the next start on this device
+static int pcGame;
+static NSString *pcSize;
+
+void CrystallWantGameSize(int steamID, int width, int height) {
+    pcGame = steamID;
+    pcSize = width >= 640 && height >= 360 && width <= 2560 && height <= 1600 ? [NSString stringWithFormat:@"%dx%d", width, height] : nil;
+}
+
+static BOOL CLSizeForPC(NSMutableDictionary *entry) {
+    int game = [entry[@"steamAppID"] intValue];
+    NSString *key = [NSString stringWithFormat:@"crystall.pc.size.%d", game], *now = entry[@"resolution"];
+    if (!game || ![now isKindOfClass:NSString.class]) return NO;
+    NSUserDefaults *kept = NSUserDefaults.standardUserDefaults;
+    NSArray<NSString *> *before = [kept stringArrayForKey:key]; // the size from before and the PC's
+    if (before.count == 2) {
+        // Changed by the player since: that stays
+        if ([now isEqualToString:before[1]]) now = before[0];
+        [kept removeObjectForKey:key];
+    }
+    NSString *next = now;
+    if (game == pcGame && pcSize && ![pcSize isEqualToString:now]) {
+        next = pcSize;
+        [kept setObject:@[now, next] forKey:key];
+    }
+    if ([next isEqualToString:entry[@"resolution"]]) return NO;
+    entry[@"resolution"] = next;
     return YES;
 }
 
@@ -550,7 +582,8 @@ void CrystallUpdateGameEntries(void) {
     NSMutableArray *areas = [NSUserDefaults.standardUserDefaults arrayForKey:areasKey].mutableCopy ?: [NSMutableArray new];
     for (NSMutableDictionary *entry in library[@"entries"]) {
         if (![entry isKindOfClass:NSDictionary.class]) continue;
-        if (CLLowerLegendsResolution(entry)) changed = YES;
+        if (CLLowerResolution(entry)) changed = YES;
+        if (CLSizeForPC(entry)) changed = YES;
         NSString *game = entry[@"id"];
         if (![game isKindOfClass:NSString.class] || [areas containsObject:game]) continue;
         if (CLUpdateLegends(entry, window)) changed = YES;

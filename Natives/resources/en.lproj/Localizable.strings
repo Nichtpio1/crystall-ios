@@ -732,6 +732,7 @@
 "preference.detail.pc_address" = "If Crystall for Windows doesn't find this device by itself, type this address there. Paired PCs can also be removed here.";
 "crystall.pc.title" = "\"%@\" wants to connect";
 "crystall.pc.message" = "Crystall for Windows shows a 6-digit code. Type it here only if you are pairing your own PC: it can then see and change your worlds and mods, start games and stream them.";
+"crystall.pc.dark" = "The game is on your PC now.\nTap twice to show it here again.";
 "crystall.pc.no_address" = "No network";
 "crystall.pc.no_address.message" = "Connect this device to the same Wi-Fi as your PC and turn on \"Crystall for Windows\".";
 "crystall.pc.address" = "Type this address in Crystall for Windows. It changes when you use another network.";

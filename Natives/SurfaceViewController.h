@@ -24,6 +24,8 @@ CGPoint lastVirtualMousePoint;
 - (instancetype)initWithMetadata:(NSDictionary *)metadata;
 - (void)sendTouchPoint:(CGPoint)location withEvent:(int)event;
 - (void)updateSavedResolution;
+// While only a PC shows the game: its size in pixels instead of this screen's. Zero: this screen's
+@property(nonatomic) CGSize pcSize;
 - (void)updateGrabState;
 
 // Game controller

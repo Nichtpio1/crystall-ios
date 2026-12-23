@@ -740,6 +740,7 @@
 "preference.detail.pc_address" = "Falls Crystall für Windows dieses Gerät nicht selbst findet, gib dort diese Adresse ein. Gekoppelte PCs kannst du hier auch entfernen.";
 "crystall.pc.title" = "„%@“ möchte sich verbinden";
 "crystall.pc.message" = "Crystall für Windows zeigt einen sechsstelligen Code. Gib ihn hier nur ein, wenn du deinen eigenen PC koppelst: Er kann dann deine Welten und Mods sehen und ändern, Spiele starten und streamen.";
+"crystall.pc.dark" = "Das Spiel läuft jetzt auf deinem PC.\nTippe zweimal, um es wieder hier zu zeigen.";
 "crystall.pc.no_address" = "Kein Netzwerk";
 "crystall.pc.no_address.message" = "Verbinde dieses Gerät mit demselben WLAN wie deinen PC und schalte „Crystall für Windows“ ein.";
 "crystall.pc.address" = "Gib diese Adresse in Crystall für Windows ein. In einem anderen Netzwerk ändert sie sich.";

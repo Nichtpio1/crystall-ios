@@ -481,6 +481,13 @@ static void resumeAudio(int tries) {
     }
 
     resolutionScale = getPrefFloat(@"video.resolution") / 100.0;
+    if (self.pcSize.width > 0 && self.surfaceView.superview) {
+        CGRect whole = self.surfaceView.superview.bounds;
+        CGFloat fit = MIN(whole.size.width / self.pcSize.width, whole.size.height / self.pcSize.height);
+        CGSize size = CGSizeMake(self.pcSize.width * fit, self.pcSize.height * fit);
+        self.surfaceView.frame = CGRectMake((whole.size.width - size.width) / 2, (whole.size.height - size.height) / 2, size.width, size.height);
+        resolutionScale = 1 / (fit * self.screenScale);
+    }
     self.surfaceView.layer.contentsScale = self.screenScale * resolutionScale;
 
     physicalWidth = roundf(self.surfaceView.frame.size.width * self.screenScale);

@@ -105,7 +105,7 @@ static void Play(void) {
     LinkSender sender = {CrystallDirectStart, CrystallDirectInput, CrystallDirectStop};
     input = [NSMutableString new];
     int pictures = drawn, sounds = played;
-    NSString *problem = CrystallLinkStream(peer, wish, engine, sender, ^{ return YES; });
+    NSString *problem = CrystallLinkStream(peer, wish, engine, sender, ^{ return YES; }, ^(BOOL on) { Note([NSString stringWithFormat:@"dark %d", on]); });
     [[NSString stringWithFormat:@"%d %d", drawn - pictures, played - sounds] writeToFile:[root stringByAppendingPathComponent:@"made"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
     NSString *part = [root stringByAppendingPathComponent:@"input.tmp"];
     @synchronized (input) { [input writeToFile:part atomically:YES encoding:NSUTF8StringEncoding error:nil]; }

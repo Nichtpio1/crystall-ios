@@ -125,7 +125,7 @@ static void Encoded(void *context, void *frame, OSStatus status, VTEncodeInfoFla
     }
     if (!_encoder) return NO;
     NSDictionary *settings = @{
-        (id) kVTCompressionPropertyKey_RealTime: @YES, (id) kVTCompressionPropertyKey_AllowFrameReordering: @NO,
+        (id) kVTCompressionPropertyKey_RealTime: @YES, (id) kVTCompressionPropertyKey_AllowFrameReordering: @NO, (id) kVTCompressionPropertyKey_MaxFrameDelayCount: @0,
         (id) kVTCompressionPropertyKey_ProfileLevel: (id) kVTProfileLevel_H264_High_AutoLevel,
         (id) kVTCompressionPropertyKey_AverageBitRate: @(_kilobits * 1000), (id) kVTCompressionPropertyKey_ExpectedFrameRate: @(_framerate),
         (id) kVTCompressionPropertyKey_MaxKeyFrameInterval: @(_framerate * _anew),
@@ -238,6 +238,17 @@ static void Encoded(void *context, void *frame, OSStatus status, VTEncodeInfoFla
     if (!encoder) return;
     NSDictionary *options = key ? @{(id) kVTEncodeFrameOptionKey_ForceKeyFrame: @YES} : nil;
     VTCompressionSessionEncodeFrame(encoder, buffer, CMTimeMakeWithSeconds(time, 90000), kCMTimeInvalid, (__bridge CFDictionaryRef) options, NULL, NULL);
+    CFRelease(encoder);
+}
+
+// What the network takes right now
+- (void)kilobits:(int)kilobits {
+    os_unfair_lock_lock(&_lock);
+    _kilobits = kilobits;
+    VTCompressionSessionRef encoder = _encoder ? (VTCompressionSessionRef) CFRetain(_encoder) : NULL;
+    os_unfair_lock_unlock(&_lock);
+    if (!encoder) return;
+    VTSessionSetProperty(encoder, kVTCompressionPropertyKey_AverageBitRate, (__bridge CFTypeRef) @(kilobits * 1000));
     CFRelease(encoder);
 }
 
@@ -794,8 +805,8 @@ __attribute__((visibility("default"))) void *CrystallDirectStart(const SenderEng
     CrystallDirect *direct = [CrystallDirect new];
     direct->_player = [[CrystallSender alloc] initWithDrive:[NSURL fileURLWithPath:NSTemporaryDirectory() isDirectory:YES] engine:*engine];
     HostWish asked = {.width = wish->width, .height = wish->height, .framerate = wish->framerate, .kilobits = wish->kilobits};
-    // A new start every two seconds: the PC can save the last seconds as a clip
-    direct->_picture = [[SenderVideo alloc] initWithOut:*out wish:asked width:0 height:0 most:40000 anew:2];
+    // A new start now and then only when the PC keeps the last seconds for a clip: each one is several pictures big
+    direct->_picture = [[SenderVideo alloc] initWithOut:*out wish:asked width:0 height:0 most:40000 anew:wish->anew >= 2 ? wish->anew : 2];
     if (!direct->_picture) {
         taken = false;
         return NULL;
@@ -847,6 +858,7 @@ __attribute__((visibility("default"))) void CrystallDirectInput(void *stream, co
             break;
         }
         case 6: Keyframe(NULL); break;
+        case 9: if (length == 5) [direct->_picture kilobits:(int) MIN(MAX(Big(p), 500), 40000)]; break;
         case 8:
             if (length < 64 && direct->_player->_engine.text) {
                 char text[64] = {0};

@@ -10,4 +10,5 @@ typedef struct {
 } LinkSender; // libcrystallstream.dylib's CrystallDirect...
 
 // Until the PC leaves or `running` says NO. Returns what went wrong before it began, or nil
-NSString *CrystallLinkStream(CrystallLinkPeer *peer, NSDictionary *wish, SenderEngine engine, LinkSender sender, BOOL (^running)(void));
+// dark: the PC wants this device's screen black, or not any more; called on the connection's thread
+NSString *CrystallLinkStream(CrystallLinkPeer *peer, NSDictionary *wish, SenderEngine engine, LinkSender sender, BOOL (^running)(void), void (^dark)(BOOL on));

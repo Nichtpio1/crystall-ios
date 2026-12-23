@@ -16,6 +16,11 @@ public partial class StreamPage : PadPage
         Slide(Speed, SpeedText, "%", s.MouseSpeed, v => s.MouseSpeed = v);
         Sound.SelectedIndex = s.Sound;
         Sound.SelectionChanged += (_, _) => s.Sound = Sound.SelectedIndex;
+        // The order in the box: shape, size, as on the iPad
+        GameSize.SelectedIndex = (s.GameSize + 2) % 3;
+        GameSize.SelectionChanged += (_, _) => s.GameSize = (GameSize.SelectedIndex + 1) % 3;
+        DarkBox.IsChecked = s.Dark;
+        DarkBox.Click += (_, _) => s.Dark = DarkBox.IsChecked == true;
         Full.IsChecked = s.FullScreen;
         Full.Click += (_, _) => s.FullScreen = Full.IsChecked == true;
         StatsBox.IsChecked = s.Stats;

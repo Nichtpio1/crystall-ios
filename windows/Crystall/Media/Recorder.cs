@@ -42,7 +42,7 @@ sealed class Recorder : IDisposable
             if (Keep > 0)
             {
                 _last.Enqueue(piece);
-                while (_last.Peek().Time < piece.Time - (Keep + 3) * 10_000_000L) _last.Dequeue();
+                while (_last.Peek().Time < piece.Time - (Keep + 6) * 10_000_000L) _last.Dequeue();
             }
             else _last.Clear();
             if (_waiting is null) return;

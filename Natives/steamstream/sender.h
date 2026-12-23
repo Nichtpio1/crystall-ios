@@ -33,6 +33,7 @@ typedef struct {
 typedef struct {
     int width, height, framerate, kilobits;
     bool audio, both; // both: this device plays the sound too
+    int anew; // seconds between pictures that stand alone
 } SenderWish;
 
 // Without Steam, for Crystall for Windows (CrystallPC.m finds these with dlsym). NULL: the game is streamed already,

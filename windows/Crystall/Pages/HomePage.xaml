@@ -26,6 +26,7 @@
     <ItemsControl.ItemTemplate><DataTemplate>
       <Border Style="{StaticResource Row}"><DockPanel>
         <Button DockPanel.Dock="Right" Content="Start" Padding="18,6" Tag="{Binding}" Click="Start" IsEnabled="{Binding CanStart}" AutomationProperties.Name="{Binding StartName}"/>
+        <Button DockPanel.Dock="Right" Content="Without the iPad" Padding="14,6" Margin="0,0,10,0" Tag="{Binding}" Click="OnThisPC" Visibility="{Binding OnPC}" ToolTip="Steam runs the game on this PC. Your saves come along through the Steam Cloud."/>
         <Border Width="40" Height="40" CornerRadius="7" Background="#3A3044" Margin="0,0,14,0"><Grid>
           <TextBlock Text="{Binding Icon}" Style="{StaticResource IconText}" Foreground="{StaticResource AccentText}" HorizontalAlignment="Center"/>
           <p:PadImage Remote="{Binding Picture}" Width="40" Height="40" Stretch="UniformToFill"/>

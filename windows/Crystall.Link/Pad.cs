@@ -11,9 +11,9 @@ public sealed record World(string Folder, string Name, long Date, long Size);
 public sealed record Shot(string Instance, string File, long Date, long Size);
 /// <summary>A mod, resource pack or shader pack.</summary>
 public sealed record AddOn(string File, long Size, bool On);
-public sealed record Game(string Id, string Title);
+public sealed record Game(string Id, string Title, string? Steam = null);
 public sealed record Library(List<Instance> Instances, List<Game> Games);
-public sealed record StreamWish(int Width, int Height, int Framerate, int Kilobits, bool Sound, bool Both);
+public sealed record StreamWish(int Width, int Height, int Framerate, int Kilobits, bool Sound, bool Both, int Anew = 2, bool Dark = false, int GameWidth = 0, int GameHeight = 0);
 
 /// <summary>Crystall on the iPad said no; the message is for the player.</summary>
 public sealed class PadException(string message) : Exception(message);
@@ -114,7 +114,7 @@ public sealed class Pad(string address, int port, Guid me, byte[] key, string pc
     public Task SwitchAsync(string instance, string kind, string file, bool on) => DoAsync("switch", ("instance", instance), ("kind", kind), ("file", file), ("on", on));
     public Task RemoveAsync(string instance, string kind, string file) => DoAsync("remove", ("instance", instance), ("kind", kind), ("file", file));
     public Task PlayAsync(string instance, string? world = null) => world is null ? DoAsync("play", ("instance", instance)) : DoAsync("play", ("instance", instance), ("world", world));
-    public Task PlayGameAsync(string id) => DoAsync("play", ("game", id));
+    public Task PlayGameAsync(string id, int width = 0, int height = 0) => DoAsync("play", ("game", id), ("gameWidth", width), ("gameHeight", height));
 
     /// <summary>A small JPEG or PNG of a world's or version's icon or a screenshot; null: there is none.</summary>
     public async Task<byte[]?> PictureAsync(string instance, string kind, string file, int width, CancellationToken cancel = default)
@@ -232,7 +232,8 @@ public sealed class Pad(string address, int port, Guid me, byte[] key, string pc
         {
             await Task.Run(() =>
             {
-                link.Send(Kind.Json, Request("stream", ("width", wish.Width), ("height", wish.Height), ("framerate", wish.Framerate), ("kilobits", wish.Kilobits), ("sound", wish.Sound), ("both", wish.Both)));
+                link.Send(Kind.Json, Request("stream", ("width", wish.Width), ("height", wish.Height), ("framerate", wish.Framerate), ("kilobits", wish.Kilobits), ("sound", wish.Sound), ("both", wish.Both),
+                    ("anew", wish.Anew), ("dark", wish.Dark), ("gameWidth", wish.GameWidth), ("gameHeight", wish.GameHeight)));
                 Expect(link, Kind.Json);
             }, cancel).ConfigureAwait(false);
             return new PadStream(link);
@@ -346,6 +347,8 @@ public sealed class PadStream(SecureLink link) : IDisposable
     /// <summary>The twelve bytes of XInput's XINPUT_GAMEPAD; empty: it is gone.</summary>
     public void Gamepad(int index, ReadOnlySpan<byte> state) { Span<byte> m = stackalloc byte[2 + state.Length]; m[0] = 5; m[1] = (byte)index; state.CopyTo(m[2..]); Input(m); }
     public void Keyframe() => Input([6]);
+    /// <summary>The iPad's own screen goes black, or shows the game again.</summary>
+    public void Dark(bool on) => Input([10, (byte)(on ? 1 : 0)]);
     public void Text(string text) => Input([8, .. System.Text.Encoding.UTF8.GetBytes(text)]);
 
     public void Dispose()
