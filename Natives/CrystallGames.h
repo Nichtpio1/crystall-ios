@@ -55,6 +55,9 @@
 + (BOOL)engineJITAttached;
 // A game of the engine, of Crystall NX or streamed from a PC is on the screen right now (not only its page with Play)
 + (BOOL)gameRunningIn:(UIWindowScene *)scene;
+// The title of the engine's game whose screens are open, or nil; and whether it runs already (CrystallPC.m)
++ (NSString *)openedGame;
++ (BOOL)engineGameRunning;
 // The engine or Crystall NX was loaded in this app run (they cannot be unloaded again)
 + (BOOL)engineLoaded;
 /// Asks the engine's script to detach and waits for it (at most 3 s); JIT is then off and Java asks for it again

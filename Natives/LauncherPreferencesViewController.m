@@ -9,6 +9,7 @@
 #import "LauncherPreferencesViewController.h"
 #import "CrystallBuiltInJIT.h"
 #import "CrystallMoreRAM.h"
+#import "CrystallPC.h"
 #import "CrystallUpdateCheck.h"
 #import "LauncherPrefContCfgViewController.h"
 #import "LauncherPrefManageJREViewController.h"
@@ -124,6 +125,30 @@
               @"enableCondition": whenNotInGame,
               @"action": ^void(){
                   [CrystallUpdateCheck checkNowFrom:self];
+              }
+            },
+            // Crystall for Windows (CrystallPC.m)
+            @{@"key": @"pc_link",
+              @"hasDetail": @YES,
+              @"icon": @"desktopcomputer",
+              @"type": self.typeSwitch,
+              @"action": ^void(BOOL on) {
+                  [CrystallPC update];
+              }
+            },
+            @{@"key": @"pc_address",
+              @"hasDetail": @YES,
+              @"icon": @"network",
+              @"type": self.typeButton,
+              @"action": ^void(){
+                  NSString *address = [CrystallPC address];
+                  NSUInteger paired = [CrystallPC pairedCount];
+                  UIAlertController *alert = [UIAlertController alertControllerWithTitle:address ?: localize(@"crystall.pc.no_address", nil)
+                      message:localize(address ? @"crystall.pc.address" : @"crystall.pc.no_address.message", nil) preferredStyle:UIAlertControllerStyleAlert];
+                  if (paired) [alert addAction:[UIAlertAction actionWithTitle:[NSString stringWithFormat:localize(@"crystall.pc.forget", nil), (unsigned long)paired]
+                      style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) { [CrystallPC forgetAll]; }]];
+                  [alert addAction:[UIAlertAction actionWithTitle:localize(@"OK", nil) style:UIAlertActionStyleCancel handler:nil]];
+                  [self presentViewController:alert animated:YES completion:nil];
               }
             },
             @{@"key": @"language",

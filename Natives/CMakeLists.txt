@@ -167,6 +167,9 @@ add_executable(Crystall
   CrystallSteamFiles.m
   CrystallRemux.m
   CrystallShortcuts.m
+  CrystallPC.m
+  pclink/link.m
+  pclink/link_stream.m
   CrystallWorldViewer.m
   CrystallLoadingView.m
   CustomControlsViewController.m

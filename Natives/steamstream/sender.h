@@ -18,7 +18,28 @@ typedef struct {
     void (*pad)(int index, const SenderPad *pad);
     void (*look)(int out[6]); // x, y, shown, reports, width, height
     void (*tap)(void (*tap)(const float *samples, uint32_t frames, uint32_t channels, uint32_t rate));
+    void (*text)(const char *utf8); // only Minecraft Java takes letters
 } SenderEngine;
+
+// Where the picture and the sound go. Called on threads of the encoder and the sound; must not wait
+typedef struct {
+    void *context;
+    void (*size)(void *context, int width, int height);
+    // H.264 with start codes; a keyframe brings its parameter sets. The time is CACurrentMediaTime's
+    void (*video)(void *context, const uint8_t *data, size_t length, bool keyframe, double time);
+    void (*audio)(void *context, const uint8_t *data, size_t length); // Opus for Steam, 16-bit stereo at 48 kHz for Crystall's own app
+} SenderOut;
+
+typedef struct {
+    int width, height, framerate, kilobits;
+    bool audio, both; // both: this device plays the sound too
+} SenderWish;
+
+// Without Steam, for Crystall for Windows (CrystallPC.m finds these with dlsym). NULL: the game is streamed already,
+// or nothing here can encode. The input is as in windows/Crystall.Link/Pad.cs; Stop returns when nothing is called any more
+extern void *CrystallDirectStart(const SenderEngine *engine, const SenderWish *wish, const SenderOut *out);
+extern void CrystallDirectInput(void *stream, const uint8_t *data, size_t length);
+extern void CrystallDirectStop(void *stream);
 
 @interface CrystallSender : NSObject
 // drive: the folder that is C: for the game, where the helper beside Steam leaves its messages

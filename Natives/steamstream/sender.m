@@ -17,8 +17,8 @@
 @end
 
 @implementation SenderVideo {
-    Host *_host;
-    int _maxWidth, _maxHeight, _framerate, _kilobits;
+    SenderOut _out;
+    int _maxWidth, _maxHeight, _framerate, _kilobits, _anew;
     os_unfair_lock _lock;
     BOOL _over;
     id<MTLDevice> _device;
@@ -42,15 +42,17 @@ static NSString *const shader = @"#include <metal_stdlib>\n"
 "fragment float4 f(V in [[stage_in]], texture2d<float> t [[texture(0)]]) {\n"
 "    constexpr sampler s(filter::linear); return float4(saturate(t.sample(s, in.uv).rgb), 1); }\n";
 
-- (instancetype)initWithHost:(Host *)host wish:(HostWish)wish width:(int)width height:(int)height {
+// most: kilobits a second; anew: seconds between pictures that stand alone
+- (instancetype)initWithOut:(SenderOut)out wish:(HostWish)wish width:(int)width height:(int)height most:(int)most anew:(int)anew {
     self = [super init];
-    _host = host;
+    _out = out;
+    _anew = anew;
     _lock = OS_UNFAIR_LOCK_INIT;
     // Up to 1920 x 1200: more costs the game speed and Wi-Fi reliability
     _maxWidth = MIN(MIN(wish.width >= 320 ? wish.width : 1920, width >= 320 ? width : 1920), 1920);
     _maxHeight = MIN(MIN(wish.height >= 200 ? wish.height : 1200, height >= 200 ? height : 1200), 1200);
     _framerate = MIN(wish.framerate >= 24 ? wish.framerate : 60, 60);
-    _kilobits = MIN(wish.kilobits >= 1000 ? wish.kilobits : 15000, 20000);
+    _kilobits = MIN(wish.kilobits >= 1000 ? wish.kilobits : 15000, most);
     _device = MTLCreateSystemDefaultDevice();
     _library = [_device newLibraryWithSource:shader options:nil error:nil];
     _pipelines = [NSMutableDictionary new];
@@ -72,7 +74,7 @@ static void AppendUnit(NSMutableData *out, const uint8_t *unit, size_t length) {
 }
 
 // VideoToolbox has lengths before the units and the parameter sets beside them, a stream has start codes and all of it
-static void Encoded(void *host, void *frame, OSStatus status, VTEncodeInfoFlags flags, CMSampleBufferRef sample) {
+static void Encoded(void *context, void *frame, OSStatus status, VTEncodeInfoFlags flags, CMSampleBufferRef sample) {
     if (status != noErr || !sample || !CMSampleBufferDataIsReady(sample)) return;
     CFArrayRef attachments = CMSampleBufferGetSampleAttachmentsArray(sample, false);
     BOOL key = !attachments || !CFArrayGetCount(attachments)
@@ -100,7 +102,8 @@ static void Encoded(void *host, void *frame, OSStatus status, VTEncodeInfoFlags 
         AppendUnit(out, p + at, unit);
         at += unit;
     }
-    HostSendVideo(host, out.bytes, out.length, key);
+    const SenderOut *to = context;
+    to->video(to->context, out.bytes, out.length, key, CMTimeGetSeconds(CMSampleBufferGetPresentationTimeStamp(sample)));
 }
 
 // With the lock
@@ -117,7 +120,7 @@ static void Encoded(void *host, void *frame, OSStatus status, VTEncodeInfoFlags 
     if (@available(iOS 14.5, macOS 11.3, *)) low = @{(id) kVTVideoEncoderSpecification_EnableLowLatencyRateControl: @YES};
     for (NSDictionary *specification in @[low, @{}]) {
         if (VTCompressionSessionCreate(NULL, (int32_t) width, (int32_t) height, kCMVideoCodecType_H264, (__bridge CFDictionaryRef) specification,
-                                       (__bridge CFDictionaryRef) pixels, NULL, Encoded, _host, &_encoder) == noErr) break;
+                                       (__bridge CFDictionaryRef) pixels, NULL, Encoded, &_out, &_encoder) == noErr) break;
         _encoder = NULL;
     }
     if (!_encoder) return NO;
@@ -125,7 +128,7 @@ static void Encoded(void *host, void *frame, OSStatus status, VTEncodeInfoFlags 
         (id) kVTCompressionPropertyKey_RealTime: @YES, (id) kVTCompressionPropertyKey_AllowFrameReordering: @NO,
         (id) kVTCompressionPropertyKey_ProfileLevel: (id) kVTProfileLevel_H264_High_AutoLevel,
         (id) kVTCompressionPropertyKey_AverageBitRate: @(_kilobits * 1000), (id) kVTCompressionPropertyKey_ExpectedFrameRate: @(_framerate),
-        (id) kVTCompressionPropertyKey_MaxKeyFrameInterval: @(_framerate * 10),
+        (id) kVTCompressionPropertyKey_MaxKeyFrameInterval: @(_framerate * _anew),
         (id) kVTCompressionPropertyKey_ColorPrimaries: (id) kCVImageBufferColorPrimaries_ITU_R_709_2,
         (id) kVTCompressionPropertyKey_TransferFunction: (id) kCVImageBufferTransferFunction_ITU_R_709_2,
         (id) kVTCompressionPropertyKey_YCbCrMatrix: (id) kCVImageBufferYCbCrMatrix_ITU_R_709_2,
@@ -137,7 +140,7 @@ static void Encoded(void *host, void *frame, OSStatus status, VTEncodeInfoFlags 
     VTCompressionSessionPrepareToEncodeFrames(_encoder);
     _width = width;
     _height = height;
-    HostStartVideo(_host, (int) width, (int) height);
+    _out.size(_out.context, (int) width, (int) height);
     return YES;
 }
 
@@ -265,6 +268,7 @@ static void Encoded(void *host, void *frame, OSStatus status, VTEncodeInfoFlags 
 static os_unfair_lock videoLock = OS_UNFAIR_LOCK_INIT;
 static SenderVideo *video;
 static atomic_bool videoWanted;
+static atomic_bool taken; // one stream at a time, through Steam or without it
 
 void SenderPicture(id<MTLCommandBuffer> commands, id<MTLTexture> texture, id layer) {
     if (!atomic_load_explicit(&videoWanted, memory_order_relaxed)) return;
@@ -322,6 +326,7 @@ enum { RING = 1 << 16 }; // stereo frames, more than a second
 static float ring[RING][2];
 static atomic_uint_fast64_t ringEnd;
 static atomic_uint ringRate;
+static atomic_bool ringAloud; // this device plays it too
 
 // The engine's sound thread: no waiting, no memory. The PC plays it, so this device is quiet, as with Steam on a PC
 static void Tap(const float *samples, uint32_t frames, uint32_t channels, uint32_t rate) {
@@ -334,7 +339,7 @@ static void Tap(const float *samples, uint32_t frames, uint32_t channels, uint32
     }
     atomic_store_explicit(&ringRate, rate, memory_order_relaxed);
     atomic_store_explicit(&ringEnd, end + frames, memory_order_release);
-    memset((float *) samples, 0, sizeof(float) * frames * channels);
+    if (!ringAloud) memset((float *) samples, 0, sizeof(float) * frames * channels);
 }
 
 @interface SenderAudio : NSObject
@@ -450,6 +455,9 @@ typedef struct __attribute__((packed)) {
 } Command;
 _Static_assert(sizeof(Feed) == 280 && sizeof(Command) == 40, "");
 
+static void HostSize(void *host, int width, int height) { HostStartVideo(host, width, height); }
+static void HostVideo(void *host, const uint8_t *data, size_t length, bool keyframe, double time) { HostSendVideo(host, data, length, keyframe); }
+
 static void Started(void *context, const HostWish *wish);
 static void Keyframe(void *context);
 static void Key(void *context, int key, bool down);
@@ -460,6 +468,7 @@ static void Pad(void *context, int index, const HostPad *pad);
 static void Ended(void *context);
 
 @implementation CrystallSender {
+    @package
     NSURL *_feedFile, *_commandFile;
     SenderEngine _engine;
     dispatch_queue_t _queue;
@@ -607,7 +616,15 @@ static void Ended(void *context);
     _audio = nil;
     _host = NULL;
     HostDestroy(host);
-    // What the PC's player still held is let go
+    [self letGo];
+    if (came) taken = false;
+    if (came) [self tell:LEFT a:_session b:0 text:nil];
+    [self tell:SHUT a:_session b:0 text:nil];
+    if (came) [self onMain:^(CrystallSender *sender) { if (sender.streaming) sender.streaming(NO); }];
+}
+
+// What the PC's player still held
+- (void)letGo {
     for (int i = 0; i < 256; i++) {
         if (_keys[i] && _engine.key) _engine.key(i, 0);
         _keys[i] = NO;
@@ -618,9 +635,6 @@ static void Ended(void *context);
     }
     _buttons = 0;
     if (_engine.pad) for (int i = 0; i < 4; i++) _engine.pad(i, NULL);
-    if (came) [self tell:LEFT a:_session b:0 text:nil];
-    [self tell:SHUT a:_session b:0 text:nil];
-    if (came) [self onMain:^(CrystallSender *sender) { if (sender.streaming) sender.streaming(NO); }];
 }
 
 #pragma mark What the PC says, on the host's thread
@@ -630,7 +644,10 @@ static void Started(void *context, const HostWish *asked) {
     HostWish wish = *asked;
     dispatch_async(self->_queue, ^{
         if (!self->_host || self->_video) return;
-        self->_video = [[SenderVideo alloc] initWithHost:self->_host wish:wish width:(int) MIN(self->_start.width, 16384u) height:(int) MIN(self->_start.height, 16384u)];
+        self->_video = [[SenderVideo alloc] initWithOut:(SenderOut) {self->_host, HostSize, HostVideo, NULL} wish:wish
+            width:(int) MIN(self->_start.width, 16384u) height:(int) MIN(self->_start.height, 16384u) most:20000 anew:10];
+        bool free = false;
+        if (self->_video && !atomic_compare_exchange_strong(&taken, &free, true)) self->_video = nil;
         if (!self->_video) {
             [self endStream];
             return;
@@ -705,3 +722,147 @@ static void Pad(void *context, int index, const HostPad *pad) {
 }
 
 @end
+
+#pragma mark - Without Steam
+
+// The engine's sound as it is: 16 bits, 48 kHz. In a home network there is room for it, and it needs no decoder
+@interface SenderSound : NSObject
+@end
+
+@implementation SenderSound {
+    SenderOut _out;
+    dispatch_queue_t _queue;
+    dispatch_source_t _timer;
+    uint64_t _at;
+    double _between; // between two samples, if the engine has another rate
+}
+
+- (instancetype)initWithOut:(SenderOut)out {
+    self = [super init];
+    _out = out;
+    _at = ringEnd;
+    _queue = dispatch_queue_create("crystall.direct.sound", dispatch_queue_attr_make_with_qos_class(NULL, QOS_CLASS_USER_INTERACTIVE, 0));
+    _timer = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, _queue);
+    dispatch_source_set_timer(_timer, DISPATCH_TIME_NOW, 5 * NSEC_PER_MSEC, NSEC_PER_MSEC);
+    __weak SenderSound *weak = self;
+    dispatch_source_set_event_handler(_timer, ^{ [weak send]; });
+    dispatch_resume(_timer);
+    return self;
+}
+
+- (void)send {
+    uint32_t rate = ringRate;
+    if (!rate) return;
+    uint64_t end = atomic_load_explicit(&ringEnd, memory_order_acquire);
+    if (end - _at > rate / 10) _at = end - rate / 50;
+    double step = rate / 48000.0;
+    int16_t out[480][2];
+    while (end - _at > (uint64_t) (480 * step) + 2) {
+        for (int i = 0; i < 480; i++) {
+            const float *a = ring[_at % RING], *b = ring[(_at + 1) % RING];
+            for (int c = 0; c < 2; c++) {
+                float v = a[c] + (b[c] - a[c]) * (float) _between;
+                out[i][c] = (int16_t) lrintf(MAX(-1, MIN(1, v)) * 32767);
+            }
+            _between += step;
+            _at += (uint64_t) _between;
+            _between -= (uint64_t) _between;
+        }
+        _out.audio(_out.context, (const uint8_t *) out, sizeof(out));
+    }
+}
+
+- (void)finish {
+    dispatch_source_cancel(_timer);
+    dispatch_sync(_queue, ^{});
+}
+
+@end
+
+@interface CrystallDirect : NSObject {
+    @public CrystallSender *_player;
+    SenderVideo *_picture;
+    SenderSound *_sound;
+}
+@end
+@implementation CrystallDirect
+@end
+
+__attribute__((visibility("default"))) void *CrystallDirectStart(const SenderEngine *engine, const SenderWish *wish, const SenderOut *out) {
+    bool free = false;
+    if (!atomic_compare_exchange_strong(&taken, &free, true)) return NULL;
+    CrystallDirect *direct = [CrystallDirect new];
+    direct->_player = [[CrystallSender alloc] initWithDrive:[NSURL fileURLWithPath:NSTemporaryDirectory() isDirectory:YES] engine:*engine];
+    HostWish asked = {.width = wish->width, .height = wish->height, .framerate = wish->framerate, .kilobits = wish->kilobits};
+    // A new start every two seconds: the PC can save the last seconds as a clip
+    direct->_picture = [[SenderVideo alloc] initWithOut:*out wish:asked width:0 height:0 most:40000 anew:2];
+    if (!direct->_picture) {
+        taken = false;
+        return NULL;
+    }
+    WatchPictures();
+    SetVideo(direct->_picture);
+    if (wish->audio && engine->tap) {
+        direct->_sound = [[SenderSound alloc] initWithOut:*out];
+        ringAloud = wish->both;
+        engine->tap(Tap);
+    }
+    return (void *) CFBridgingRetain(direct);
+}
+
+static uint32_t Big(const uint8_t *p) { return (uint32_t) p[0] << 24 | (uint32_t) p[1] << 16 | (uint32_t) p[2] << 8 | p[3]; }
+static float BigFloat(const uint8_t *p) {
+    uint32_t bits = Big(p);
+    float value;
+    memcpy(&value, &bits, 4);
+    return value;
+}
+
+__attribute__((visibility("default"))) void CrystallDirectInput(void *stream, const uint8_t *data, size_t length) {
+    CrystallDirect *direct = (__bridge CrystallDirect *) stream;
+    void *player = (__bridge void *) direct->_player;
+    if (!length) return;
+    const uint8_t *p = data + 1;
+    switch (data[0]) {
+        case 1: if (length == 3) Key(player, p[0], p[1]); break;
+        case 2:
+            if (length == 9) {
+                float x = BigFloat(p), y = BigFloat(p + 4);
+                if (x >= 0 && x <= 1 && y >= 0 && y <= 1) Place(player, x, y);
+            }
+            break;
+        case 3: if (length == 9) Move(player, (int) Big(p), (int) Big(p + 4)); break;
+        case 4: if (length == 9) Mouse(player, Big(p) & 0x9FE, (int) Big(p + 4)); break;
+        case 5: {
+            if (length != 2 && length != 14) break;
+            if (p[0] > 3) break;
+            if (length == 2) { Pad(player, p[0], NULL); break; }
+            // XINPUT_GAMEPAD, little-endian as everything here
+            HostPad pad;
+            memcpy(&pad.buttons, p + 1, 2);
+            pad.lt = p[3];
+            pad.rt = p[4];
+            memcpy(&pad.lx, p + 5, 8);
+            Pad(player, p[0], &pad);
+            break;
+        }
+        case 6: Keyframe(NULL); break;
+        case 8:
+            if (length < 64 && direct->_player->_engine.text) {
+                char text[64] = {0};
+                memcpy(text, p, length - 1);
+                direct->_player->_engine.text(text);
+            }
+            break;
+    }
+}
+
+__attribute__((visibility("default"))) void CrystallDirectStop(void *stream) {
+    CrystallDirect *direct = CFBridgingRelease(stream);
+    if (direct->_player->_engine.tap) direct->_player->_engine.tap(NULL);
+    ringAloud = false;
+    SetVideo(nil);
+    [direct->_sound finish];
+    [direct->_player letGo];
+    taken = false;
+}

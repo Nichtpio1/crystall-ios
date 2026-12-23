@@ -1,0 +1,75 @@
+<Application x:Class="Crystall.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ThemeMode="Dark" ShutdownMode="OnMainWindowClose">
+  <Application.Resources>
+    <SolidColorBrush x:Key="Back" Color="#141216"/>
+    <SolidColorBrush x:Key="Card" Color="#232027"/>
+    <SolidColorBrush x:Key="CardOver" Color="#2C2931"/>
+    <SolidColorBrush x:Key="Edge" Color="#12FFFFFF"/>
+    <SolidColorBrush x:Key="Text1" Color="#F4F2F6"/>
+    <SolidColorBrush x:Key="Text2" Color="#A8A3AE"/>
+    <SolidColorBrush x:Key="Accent" Color="#8B46C8"/>
+    <SolidColorBrush x:Key="AccentText" Color="#C99AF2"/>
+    <SolidColorBrush x:Key="Good" Color="#30D158"/>
+    <SolidColorBrush x:Key="Bad" Color="#FF6961"/>
+    <!-- Crystall's colour in place of the one from Windows' settings -->
+    <Color x:Key="SystemAccentColor">#8B46C8</Color>
+    <Color x:Key="{x:Static SystemColors.AccentColorKey}">#8B46C8</Color>
+    <SolidColorBrush x:Key="{x:Static SystemColors.AccentColorBrushKey}" Color="#8B46C8"/>
+    <Color x:Key="{x:Static SystemColors.AccentColorLight1Key}">#9855D3</Color>
+    <SolidColorBrush x:Key="{x:Static SystemColors.AccentColorLight1BrushKey}" Color="#9855D3"/>
+    <Color x:Key="{x:Static SystemColors.AccentColorLight2Key}">#A468DC</Color>
+    <SolidColorBrush x:Key="{x:Static SystemColors.AccentColorLight2BrushKey}" Color="#A468DC"/>
+    <Color x:Key="{x:Static SystemColors.AccentColorLight3Key}">#C99AF2</Color>
+    <SolidColorBrush x:Key="{x:Static SystemColors.AccentColorLight3BrushKey}" Color="#C99AF2"/>
+    <Color x:Key="{x:Static SystemColors.AccentColorDark1Key}">#7A3CB2</Color>
+    <SolidColorBrush x:Key="{x:Static SystemColors.AccentColorDark1BrushKey}" Color="#7A3CB2"/>
+    <Color x:Key="{x:Static SystemColors.AccentColorDark2Key}">#6A3399</Color>
+    <SolidColorBrush x:Key="{x:Static SystemColors.AccentColorDark2BrushKey}" Color="#6A3399"/>
+    <Color x:Key="{x:Static SystemColors.AccentColorDark3Key}">#552A7B</Color>
+    <SolidColorBrush x:Key="{x:Static SystemColors.AccentColorDark3BrushKey}" Color="#552A7B"/>
+    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#8B46C8"/>
+    <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#9855D3"/>
+    <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#7A3CB2"/>
+    <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#C99AF2"/>
+    <SolidColorBrush x:Key="AccentButtonBackground" Color="#8B46C8"/>
+    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#9855D3"/>
+    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#7A3CB2"/>
+    <SolidColorBrush x:Key="AccentButtonForeground" Color="White"/>
+    <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="White"/>
+    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#D9C4EC"/>
+    <SolidColorBrush x:Key="ProgressBarForeground" Color="#A468DC"/>
+    <SolidColorBrush x:Key="SystemControlHighlightAccentBrush" Color="#8B46C8"/>
+    <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="White"/>
+    <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    <Style x:Key="Title" TargetType="TextBlock"><Setter Property="FontSize" Value="26"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{StaticResource Text1}"/><Setter Property="Margin" Value="0,0,0,18"/></Style>
+    <Style x:Key="Part" TargetType="TextBlock"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{StaticResource Text1}"/><Setter Property="Margin" Value="0,24,0,10"/></Style>
+    <Style x:Key="Quiet" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Text2}"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
+    <Style x:Key="Strong" TargetType="TextBlock"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{StaticResource Text1}"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
+    <Style x:Key="Box" TargetType="Border"><Setter Property="Background" Value="{StaticResource Card}"/><Setter Property="CornerRadius" Value="8"/></Style>
+    <Style x:Key="Row" TargetType="Border"><Setter Property="Background" Value="{StaticResource Card}"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="16,12"/><Setter Property="Margin" Value="0,0,0,4"/></Style>
+    <Style x:Key="IconText" TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource Icons}"/><Setter Property="FontSize" Value="16"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+    <!-- A flat button for rows, pictures and the sidebar -->
+    <Style x:Key="Plain" TargetType="Button">
+      <Setter Property="Foreground" Value="{StaticResource Text1}"/><Setter Property="Background" Value="Transparent"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="FocusVisualStyle"><Setter.Value><Style><Setter Property="Control.Template"><Setter.Value><ControlTemplate><Rectangle Margin="-2" RadiusX="9" RadiusY="9" Stroke="{StaticResource AccentText}" StrokeThickness="2"/></ControlTemplate></Setter.Value></Setter></Style></Setter.Value></Setter>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="B" Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource CardOver}"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".45"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <!-- An on/off switch as in Windows' settings -->
+    <Style x:Key="Switch" TargetType="CheckBox">
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+        <Border Background="Transparent" Padding="6"><Grid Width="40" Height="20">
+          <Border x:Name="Track" CornerRadius="10" BorderThickness="1.5" BorderBrush="#8D8894" Background="Transparent"/>
+          <Ellipse x:Name="Knob" Width="12" Height="12" Fill="#C9C4CF" HorizontalAlignment="Left" Margin="4,0,4,0"/>
+        </Grid></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="Track" Property="Background" Value="{StaticResource Accent}"/><Setter TargetName="Track" Property="BorderBrush" Value="{StaticResource Accent}"/><Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right"/><Setter TargetName="Knob" Property="Fill" Value="White"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".45"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </Application.Resources>
+</Application>

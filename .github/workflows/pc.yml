@@ -1,0 +1,56 @@
+name: Crystall for Windows
+on:
+  push:
+    branches: ['main', 'steam-stream', 'crystall-pc*']
+    paths: ['windows/**', 'Natives/pclink/**', 'Natives/steamstream/sender.*', 'scripts/pclink_test.sh', '.github/workflows/pc.yml']
+concurrency:
+  group: pc-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  # The PC's code against Crystall's own
+  check:
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+      - run: bash scripts/pclink_test.sh "$RUNNER_TEMP/pc" 2>&1 | tee "$RUNNER_TEMP/log"; exit ${PIPESTATUS[0]}
+      - name: Show what failed
+        if: failure()
+        run: grep -E 'error|FAILED|ERROR|Exception|#[0-9]|referenced from' "$RUNNER_TEMP/log" | head -9 | while read -r l; do echo "::error::$l"; done
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+      - run: dotnet run -c Release --project windows/Crystall.Check
+      # One file with .NET inside: nothing to install
+      - run: dotnet publish windows/Crystall -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Crystall-Windows
+          path: out/Crystall.exe
+  # Always the newest at the same address: releases/download/windows/Crystall-Windows.exe
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: [check, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: Crystall-Windows, path: . }
+      - run: |
+          mv Crystall.exe Crystall-Windows.exe
+          gh release view windows >/dev/null 2>&1 || gh release create windows --prerelease --target "$GITHUB_SHA" --title "Crystall for Windows (beta)" --notes-file release-notes/windows.md
+          gh release edit windows --prerelease --title "Crystall for Windows (beta)" --notes-file release-notes/windows.md
+          gh release upload windows Crystall-Windows.exe --clobber

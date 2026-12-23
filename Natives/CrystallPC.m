@@ -1,0 +1,442 @@
+#import "CrystallPC.h"
+#import <Security/Security.h>
+#import <arpa/inet.h>
+#import <dlfcn.h>
+#import <ifaddrs.h>
+#import <net/if.h>
+#import <sys/utsname.h>
+#import "CrystallGames.h"
+#import "CrystallShortcuts.h"
+#import "LauncherPreferences.h"
+#import "PLProfiles.h"
+#import "SurfaceViewController.h"
+#import "UIKit+hook.h"
+#import "environ.h"
+#import "glfw_keycodes.h"
+#import "pclink/link_stream.h"
+#import "utils.h"
+
+@interface CrystallShortcuts (PC)
++ (NSString *)gameDirForProfile:(NSDictionary *)profile;
++ (NSString *)playLinkFor:(NSString *)profileName world:(NSString *)world;
+@end
+
+static void OnMain(void (^block)(void)) {
+    if (NSThread.isMainThread) block();
+    else dispatch_sync(dispatch_get_main_queue(), block);
+}
+
+static NSString *Text(id value) { return [value isKindOfClass:NSString.class] ? value : @""; }
+
+#pragma mark - The PC's keyboard and mouse in Minecraft Java
+
+// The game takes keys as GLFW names them. Letters and digits have the same numbers as in Windows
+static int JavaKey(int key) {
+    if ((key >= '0' && key <= '9') || (key >= 'A' && key <= 'Z')) return key;
+    if (key >= 0x70 && key <= 0x7B) return GLFW_KEY_F1 + key - 0x70;
+    if (key >= 0x60 && key <= 0x69) return GLFW_KEY_NUMPAD_0 + key - 0x60;
+    switch (key) {
+        case 0x08: return GLFW_KEY_BACKSPACE;
+        case 0x09: return GLFW_KEY_TAB;
+        case 0x0D: return GLFW_KEY_ENTER;
+        case 0x10: case 0xA0: return GLFW_KEY_LEFT_SHIFT;
+        case 0xA1: return GLFW_KEY_RIGHT_SHIFT;
+        case 0x11: case 0xA2: return GLFW_KEY_LEFT_CONTROL;
+        case 0xA3: return GLFW_KEY_RIGHT_CONTROL;
+        case 0x12: case 0xA4: return GLFW_KEY_LEFT_ALT;
+        case 0xA5: return GLFW_KEY_RIGHT_ALT;
+        case 0x14: return GLFW_KEY_CAPS_LOCK;
+        case 0x1B: return GLFW_KEY_ESCAPE;
+        case 0x20: return GLFW_KEY_SPACE;
+        case 0x21: return GLFW_KEY_PAGE_UP;
+        case 0x22: return GLFW_KEY_PAGE_DOWN;
+        case 0x23: return GLFW_KEY_END;
+        case 0x24: return GLFW_KEY_HOME;
+        case 0x25: return GLFW_KEY_LEFT;
+        case 0x26: return GLFW_KEY_UP;
+        case 0x27: return GLFW_KEY_RIGHT;
+        case 0x28: return GLFW_KEY_DOWN;
+        case 0x2D: return GLFW_KEY_INSERT;
+        case 0x2E: return GLFW_KEY_DELETE;
+        case 0x6A: return GLFW_KEY_NUMPAD_MULTIPLY;
+        case 0x6B: return GLFW_KEY_NUMPAD_ADD;
+        case 0x6D: return GLFW_KEY_NUMPAD_SUBTRACT;
+        case 0x6E: return GLFW_KEY_NUMPAD_DECIMAL;
+        case 0x6F: return GLFW_KEY_NUMPAD_DIVIDE;
+        case 0xBA: return GLFW_KEY_SEMICOLON;
+        case 0xBB: return GLFW_KEY_EQUAL;
+        case 0xBC: return GLFW_KEY_COMMA;
+        case 0xBD: return GLFW_KEY_MINUS;
+        case 0xBE: return GLFW_KEY_PERIOD;
+        case 0xBF: return GLFW_KEY_SLASH;
+        case 0xC0: return GLFW_KEY_GRAVE_ACCENT;
+        case 0xDB: return GLFW_KEY_LEFT_BRACKET;
+        case 0xDC: return GLFW_KEY_BACKSLASH;
+        case 0xDD: return GLFW_KEY_RIGHT_BRACKET;
+        case 0xDE: return GLFW_KEY_APOSTROPHE;
+    }
+    return 0;
+}
+
+// The touches come from the main thread, so the PC's keys do too
+static void JavaOnKey(int key, int down) {
+    int code = JavaKey(key);
+    if (code) dispatch_async(dispatch_get_main_queue(), ^{ CallbackBridge_nativeSendKey(code, 0, down ? 1 : 0, 0); });
+}
+
+static void JavaOnPointer(int x, int y, unsigned flags, unsigned data) {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        if (flags & 0x8000) CallbackBridge_nativeSendCursorPos(ACTION_MOVE, x, y);
+        else if (flags & 1) CallbackBridge_nativeSendCursorPos(ACTION_MOVE_MOTION, x, y);
+        static const int buttons[3] = {GLFW_MOUSE_BUTTON_LEFT, GLFW_MOUSE_BUTTON_RIGHT, GLFW_MOUSE_BUTTON_MIDDLE};
+        for (int i = 0; i < 3; i++) {
+            if (flags & 2u << i * 2) CallbackBridge_nativeSendMouseButton(buttons[i], 1, 0);
+            if (flags & 4u << i * 2) CallbackBridge_nativeSendMouseButton(buttons[i], 0, 0);
+        }
+        if (flags & 0x180) CallbackBridge_nativeSendMouseButton(data == 2 ? GLFW_MOUSE_BUTTON_5 : GLFW_MOUSE_BUTTON_4, flags & 0x80 ? 1 : 0, 0);
+        // On both axes, as from a mouse at this device: Minecraft takes it for a Mac (MC-121772)
+        if (flags & 0x800) CallbackBridge_nativeSendScroll((int) data / 120.0, (int) data / 120.0);
+    });
+}
+
+static void JavaLook(int out[6]) {
+    out[2] = !isGrabbing;
+    out[3] = 1;
+    out[4] = windowWidth;
+    out[5] = windowHeight;
+}
+
+static void JavaText(const char *utf8) {
+    NSString *text = @(utf8);
+    if (!text) return;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        for (NSUInteger i = 0; i < text.length; i++) CallbackBridge_nativeSendChar([text characterAtIndex:i]);
+    });
+}
+
+#pragma mark - What the PC finds here
+
+static NSString *const service = @"crystall.pc";
+
+static NSMutableDictionary *Entry(NSString *account) {
+    return [@{(id) kSecClass: (id) kSecClassGenericPassword, (id) kSecAttrService: service, (id) kSecAttrAccount: account} mutableCopy];
+}
+
+static NSData *Secret(NSString *account) {
+    NSMutableDictionary *ask = Entry(account);
+    ask[(id) kSecReturnData] = @YES;
+    CFTypeRef found = NULL;
+    return SecItemCopyMatching((__bridge CFDictionaryRef) ask, &found) == errSecSuccess ? CFBridgingRelease(found) : nil;
+}
+
+static BOOL Keep(NSString *account, NSData *data) {
+    NSMutableDictionary *entry = Entry(account);
+    SecItemDelete((__bridge CFDictionaryRef) entry);
+    entry[(id) kSecValueData] = data;
+    entry[(id) kSecAttrAccessible] = (id) kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly;
+    return SecItemAdd((__bridge CFDictionaryRef) entry, NULL) == errSecSuccess;
+}
+
+static NSString *Hex(NSData *data) {
+    NSMutableString *out = [NSMutableString new];
+    for (NSUInteger i = 0; i < data.length; i++) [out appendFormat:@"%02x", ((const uint8_t *) data.bytes)[i]];
+    return out;
+}
+
+static UIWindowScene *Scene(void) {
+    UIWindowScene *found = nil;
+    for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) {
+        if (![scene isKindOfClass:UIWindowScene.class]) continue;
+        if (!found || scene.activationState == UISceneActivationStateForegroundActive) found = (UIWindowScene *) scene;
+    }
+    return found;
+}
+
+static UIViewController *Top(void) {
+    UIViewController *top = UIWindow.mainWindow.rootViewController;
+    while (top.presentedViewController) top = top.presentedViewController;
+    return top;
+}
+
+static BOOL JavaRuns(void) { return [UIWindow.mainWindow.rootViewController isKindOfClass:SurfaceViewController.class] || [Top() isKindOfClass:SurfaceViewController.class]; }
+
+@interface CrystallPCHome : NSObject <CrystallLinkHome>
+@end
+
+@implementation CrystallPCHome {
+    NSData *_me;
+}
+
+- (NSData *)ownIdentity {
+    @synchronized (self) {
+        if (!_me) _me = Secret(@"me");
+        if (_me.length != 16) {
+            uint8_t bytes[16];
+            [NSUUID.UUID getUUIDBytes:bytes];
+            _me = [NSData dataWithBytes:bytes length:16];
+            Keep(@"me", _me);
+        }
+        return _me;
+    }
+}
+
+- (NSData *)keyForPC:(NSData *)identity { return Secret([@"pc-" stringByAppendingString:Hex(identity)]); }
+
+- (void)rememberPC:(NSData *)identity name:(NSString *)name key:(NSData *)key {
+    NSString *account = [@"pc-" stringByAppendingString:Hex(identity)];
+    if (!Keep(account, key)) NSLog(@"[PC] The key could not be kept");
+    NSMutableDictionary *names = [[NSUserDefaults.standardUserDefaults dictionaryForKey:service] mutableCopy] ?: [NSMutableDictionary new];
+    names[account] = name;
+    [NSUserDefaults.standardUserDefaults setObject:names forKey:service];
+}
+
+- (NSDictionary *)state {
+    __block NSMutableDictionary *state = [NSMutableDictionary new];
+    OnMain(^{
+        UIDevice *device = UIDevice.currentDevice;
+        device.batteryMonitoringEnabled = YES;
+        state[@"name"] = device.name;
+        state[@"battery"] = @(device.batteryLevel < 0 ? 100 : (int) lrintf(device.batteryLevel * 100));
+        state[@"charging"] = @(device.batteryState == UIDeviceBatteryStateCharging || device.batteryState == UIDeviceBatteryStateFull);
+        BOOL java = JavaRuns();
+        NSString *opened = [CrystallGames openedGame];
+        BOOL plays = !java && [CrystallGames engineGameRunning];
+        if (java) state[@"game"] = Text(PLProfiles.current.selectedProfile[@"name"]).length ? PLProfiles.current.selectedProfile[@"name"] : @"Minecraft";
+        else if (opened) state[@"game"] = opened;
+        state[@"java"] = @(java);
+        state[@"streamable"] = @(java ? isInputReady : plays);
+    });
+    struct utsname machine;
+    uname(&machine);
+    state[@"model"] = @(machine.machine);
+    state[@"version"] = Text(NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"]);
+    NSDictionary *disk = [NSFileManager.defaultManager attributesOfFileSystemForPath:NSHomeDirectory() error:nil];
+    state[@"free"] = disk[NSFileSystemFreeSize] ?: @0;
+    return state;
+}
+
+- (NSArray<NSDictionary *> *)versions {
+    NSMutableArray *out = [NSMutableArray new];
+    OnMain(^{
+        NSDictionary *profiles = PLProfiles.current.profiles;
+        for (NSString *key in [profiles.allKeys sortedArrayUsingSelector:@selector(localizedStandardCompare:)]) {
+            NSDictionary *profile = profiles[key];
+            if (![profile isKindOfClass:NSDictionary.class]) continue;
+            [out addObject:@{@"key": key, @"name": Text(profile[@"name"]).length ? profile[@"name"] : key, @"version": Text(profile[@"lastVersionId"]),
+                             @"path": [CrystallShortcuts gameDirForProfile:profile]}];
+        }
+    });
+    return out;
+}
+
+- (NSArray<NSDictionary *> *)games {
+    if (!CrystallGames.engineInstalled) return @[];
+    NSMutableArray *out = [NSMutableArray new];
+    for (NSDictionary *game in CrystallGames.games) [out addObject:@{@"id": game[@"id"], @"title": game[@"title"]}];
+    return out;
+}
+
+- (NSData *)iconOfVersion:(NSString *)key {
+    __block NSString *icon;
+    OnMain(^{ icon = Text([PLProfiles.current.profiles[key] isKindOfClass:NSDictionary.class] ? PLProfiles.current.profiles[key][@"icon"] : nil); });
+    // Pictures inside the profile; one from the internet is not fetched for this
+    return [icon hasPrefix:@"data:"] ? [NSData dataWithContentsOfURL:[NSURL URLWithString:icon]] : nil;
+}
+
+- (NSString *)play:(NSDictionary *)ask {
+    __block NSString *problem = nil;
+    OnMain(^{
+        UIViewController *root = UIWindow.mainWindow.rootViewController;
+        if (JavaRuns() || root.presentedViewController || CrystallGames.openedGame) {
+            problem = @"Something is already open on the iPad. Close it there first.";
+            return;
+        }
+        if ([ask[@"game"] isKindOfClass:NSString.class]) {
+            for (NSDictionary *game in CrystallGames.games) {
+                if (![game[@"id"] isEqual:ask[@"game"]]) continue;
+                [CrystallGames openGame:game[@"id"] from:root];
+                return;
+            }
+            problem = @"This game is not in Crystall.";
+            return;
+        }
+        NSString *link = [CrystallShortcuts playLinkFor:Text(ask[@"instance"]) world:Text(ask[@"world"]).length ? ask[@"world"] : nil];
+        if (![CrystallShortcuts handleURL:[NSURL URLWithString:link]]) problem = @"This version could not be started.";
+    });
+    return problem;
+}
+
+- (NSString *)codeForPC:(NSString *)name gone:(BOOL (^)(void))gone {
+    dispatch_semaphore_t done = dispatch_semaphore_create(0);
+    __block NSString *typed = nil;
+    __block UIWindow *window = nil;
+    OnMain(^{
+        UIWindowScene *scene = Scene();
+        if (!scene || scene.activationState != UISceneActivationStateForegroundActive) {
+            dispatch_semaphore_signal(done);
+            return;
+        }
+        UIWindow *before = nil;
+        for (UIWindow *one in scene.windows) if (one.isKeyWindow) before = one;
+        window = [[UIWindow alloc] initWithWindowScene:scene];
+        window.windowLevel = UIWindowLevelAlert + 1;
+        window.backgroundColor = UIColor.clearColor;
+        window.tintColor = UIWindow.mainWindow.tintColor;
+        window.rootViewController = [UIViewController new];
+        UIAlertController *question = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:localize(@"crystall.pc.title", nil), name]
+            message:localize(@"crystall.pc.message", nil) preferredStyle:UIAlertControllerStyleAlert];
+        __weak UIAlertController *weak = question;
+        void (^answer)(NSString *) = ^(NSString *code) {
+            typed = code;
+            window.hidden = YES;
+            [before makeKeyWindow]; // a game has the keyboard again
+            dispatch_semaphore_signal(done);
+        };
+        UIAlertAction *connect = [UIAlertAction actionWithTitle:localize(@"crystall.stream.host.connect", nil) style:UIAlertActionStyleDefault
+            handler:^(UIAlertAction *action) { answer(weak.textFields.firstObject.text ?: @""); }];
+        connect.enabled = NO;
+        [question addTextFieldWithConfigurationHandler:^(UITextField *field) {
+            field.keyboardType = UIKeyboardTypeNumberPad;
+            field.textAlignment = NSTextAlignmentCenter;
+            field.font = [UIFont monospacedDigitSystemFontOfSize:22 weight:UIFontWeightMedium];
+            field.placeholder = @"000000";
+            field.accessibilityLabel = weak.title;
+            [field addAction:[UIAction actionWithHandler:^(UIAction *action) {
+                UITextField *box = action.sender;
+                NSMutableString *digits = [NSMutableString new];
+                for (NSUInteger i = 0; i < box.text.length && digits.length < 6; i++) {
+                    unichar c = [box.text characterAtIndex:i];
+                    if (c >= '0' && c <= '9') [digits appendFormat:@"%C", c];
+                }
+                if (![digits isEqualToString:box.text]) box.text = digits;
+                connect.enabled = digits.length == 6;
+            }] forControlEvents:UIControlEventEditingChanged];
+        }];
+        [question addAction:[UIAlertAction actionWithTitle:localize(@"crystall.stream.host.refuse", nil) style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) { answer(nil); }]];
+        [question addAction:connect];
+        question.preferredAction = connect;
+        [window makeKeyAndVisible];
+        [window.rootViewController presentViewController:question animated:YES completion:nil];
+    });
+    // Two minutes, or until the PC gives up
+    for (int i = 0; i < 240; i++) {
+        if (dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2)) == 0) break;
+        if (i < 239 && !gone()) continue;
+        OnMain(^{
+            [window.rootViewController dismissViewControllerAnimated:NO completion:nil];
+            window.hidden = YES;
+            [UIWindow.mainWindow makeKeyWindow];
+        });
+        break;
+    }
+    OnMain(^{ window = nil; });
+    return typed;
+}
+
+- (NSString *)stream:(NSDictionary *)wish to:(CrystallLinkPeer *)peer {
+    __block BOOL java = NO, plays = NO;
+    OnMain(^{
+        java = JavaRuns() && isInputReady;
+        plays = CrystallGames.engineGameRunning;
+    });
+    if (!java && !plays) return @"No game is running on the iPad.";
+    NSString *path = [NSBundle.mainBundle.privateFrameworksPath stringByAppendingPathComponent:@"libcrystallstream.dylib"];
+    void *library = dlopen(path.fileSystemRepresentation, RTLD_NOW | RTLD_LOCAL);
+    LinkSender sender = {0};
+    if (library) sender = (LinkSender) {dlsym(library, "CrystallDirectStart"), dlsym(library, "CrystallDirectInput"), dlsym(library, "CrystallDirectStop")};
+    if (!sender.start || !sender.input || !sender.stop) return @"This Crystall was built without streaming.";
+    SenderEngine engine = {JavaOnKey, JavaOnPointer, NULL, JavaLook, NULL, JavaText};
+    if (!java) {
+        engine = (SenderEngine) {
+            .key = dlsym(RTLD_DEFAULT, "winios_post_key"), .pointer = dlsym(RTLD_DEFAULT, "winios_pointer"),
+            .pad = dlsym(RTLD_DEFAULT, "crystall_gamepad_far"), .look = dlsym(RTLD_DEFAULT, "crystall_pointer_look"),
+            .tap = dlsym(RTLD_DEFAULT, "crystall_audio_set_tap"),
+        };
+        if (!engine.pad || !engine.look) return @"The game engine in this Crystall is too old for streaming.";
+    }
+    __block BOOL awake = NO;
+    OnMain(^{
+        awake = UIApplication.sharedApplication.idleTimerDisabled;
+        UIApplication.sharedApplication.idleTimerDisabled = YES;
+    });
+    NSString *problem = CrystallLinkStream(peer, wish, engine, sender, ^{
+        __block BOOL there = NO;
+        OnMain(^{ there = java ? JavaRuns() : CrystallGames.engineGameRunning; });
+        return there;
+    });
+    OnMain(^{ UIApplication.sharedApplication.idleTimerDisabled = awake; });
+    return problem;
+}
+
+@end
+
+#pragma mark -
+
+@interface CrystallPC () <NSNetServiceDelegate>
+@end
+
+@implementation CrystallPC
+
+static CrystallLink *link;
+static NSNetService *bonjour;
+static uint16_t port;
+
++ (void)update {
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        // iPadOS ends an app's connections while it sleeps: a new start each time it comes back
+        NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
+        [center addObserverForName:UIApplicationDidEnterBackgroundNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) { [self stop]; }];
+        [center addObserverForName:UIApplicationDidBecomeActiveNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) { [self update]; }];
+    });
+    if (!getPrefBool(@"general.pc_link")) {
+        [self stop];
+        return;
+    }
+    if (link || UIApplication.sharedApplication.applicationState == UIApplicationStateBackground) return;
+    static CrystallPCHome *home;
+    if (!home) home = [CrystallPCHome new];
+    link = [[CrystallLink alloc] initWithHome:home];
+    port = [link startOnPort:51515];
+    if (!port) {
+        link = nil;
+        return;
+    }
+    bonjour = [[NSNetService alloc] initWithDomain:@"" type:@"_crystall._tcp" name:@"" port:port];
+    [bonjour publish];
+}
+
++ (void)stop {
+    [bonjour stop];
+    bonjour = nil;
+    [link stop];
+    link = nil;
+}
+
++ (NSString *)address {
+    if (!link) return nil;
+    NSString *found = nil;
+    struct ifaddrs *all = NULL;
+    if (getifaddrs(&all) != 0) return nil;
+    for (struct ifaddrs *one = all; one; one = one->ifa_next) {
+        // en0 is the Wi-Fi, further ones are cables
+        if (!one->ifa_addr || one->ifa_addr->sa_family != AF_INET || strncmp(one->ifa_name, "en", 2) || !(one->ifa_flags & IFF_UP)) continue;
+        char text[INET_ADDRSTRLEN];
+        inet_ntop(AF_INET, &((struct sockaddr_in *) one->ifa_addr)->sin_addr, text, sizeof(text));
+        if (!strncmp(text, "169.254.", 8)) continue;
+        if (!found || !strcmp(one->ifa_name, "en0")) found = [NSString stringWithFormat:@"%s:%d", text, port];
+    }
+    freeifaddrs(all);
+    return found;
+}
+
++ (NSUInteger)pairedCount { return [NSUserDefaults.standardUserDefaults dictionaryForKey:service].count; }
+
++ (void)forgetAll {
+    for (NSString *account in [NSUserDefaults.standardUserDefaults dictionaryForKey:service]) SecItemDelete((__bridge CFDictionaryRef) Entry(account));
+    [NSUserDefaults.standardUserDefaults removeObjectForKey:service];
+    [self stop];
+    [self update];
+}
+
+@end

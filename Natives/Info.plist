@@ -176,13 +176,14 @@
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_altserver._tcp</string>
+		<string>_crystall._tcp</string>
 		<string>_remotepairing._tcp</string>
 		<string>_remotepairing-pairable-host._tcp</string>
 	</array>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Crystall uses Bluetooth to connect game controllers, also for the Switch versions of the games.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Crystall uses the local network to find LAN servers, AltServer and the PC you stream games from, and for built-in JIT: to reach this device through LocalDevVPN and to pair with it.</string>
+	<string>Crystall uses the local network to find LAN servers, AltServer and the PC you stream games from or that runs Crystall for Windows, and for built-in JIT: to reach this device through LocalDevVPN and to pair with it.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Crystall uses the microphone to enable support for voice chat mods.</string>
 	<key>UIApplicationSceneManifest</key>

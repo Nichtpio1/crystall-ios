@@ -734,3 +734,13 @@
 "crystall.stream.host.refuse" = "Nicht erlauben";
 "crystall.stream.host.playing" = "Du spielst auf deinem PC";
 "crystall.stream.host.ended" = "Du spielst nicht mehr auf deinem PC";
+"preference.title.pc_link" = "Crystall für Windows";
+"preference.detail.pc_link" = "Ein PC im selben Netzwerk, den du mit einem Code gekoppelt hast, sieht deine Welten, Screenshots und Mods, startet Spiele und streamt sie. Ohne Code sieht er nichts.";
+"preference.title.pc_address" = "Adresse für den PC";
+"preference.detail.pc_address" = "Falls Crystall für Windows dieses Gerät nicht selbst findet, gib dort diese Adresse ein. Gekoppelte PCs kannst du hier auch entfernen.";
+"crystall.pc.title" = "„%@“ möchte sich verbinden";
+"crystall.pc.message" = "Crystall für Windows zeigt einen sechsstelligen Code. Gib ihn hier nur ein, wenn du deinen eigenen PC koppelst: Er kann dann deine Welten und Mods sehen und ändern, Spiele starten und streamen.";
+"crystall.pc.no_address" = "Kein Netzwerk";
+"crystall.pc.no_address.message" = "Verbinde dieses Gerät mit demselben WLAN wie deinen PC und schalte „Crystall für Windows“ ein.";
+"crystall.pc.address" = "Gib diese Adresse in Crystall für Windows ein. In einem anderen Netzwerk ändert sie sich.";
+"crystall.pc.forget" = "Gekoppelte PCs entfernen (%lu)";

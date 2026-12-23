@@ -15,6 +15,7 @@
         @"general": @{
             @"check_sha": @YES,
             @"cosmetica": @YES,
+            @"pc_link": @YES,
             @"debug_logging": @(!CONFIG_RELEASE),
         }.mutableCopy,
         @"video": @{ // Video & Audio

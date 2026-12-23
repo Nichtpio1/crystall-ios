@@ -1,0 +1,13 @@
+// The game's picture and sound on a connection to Crystall for Windows, and its input back
+#pragma once
+#import "link.h"
+#import "../steamstream/sender.h"
+
+typedef struct {
+    void *(*start)(const SenderEngine *engine, const SenderWish *wish, const SenderOut *out);
+    void (*input)(void *stream, const uint8_t *data, size_t length);
+    void (*stop)(void *stream);
+} LinkSender; // libcrystallstream.dylib's CrystallDirect...
+
+// Until the PC leaves or `running` says NO. Returns what went wrong before it began, or nil
+NSString *CrystallLinkStream(CrystallLinkPeer *peer, NSDictionary *wish, SenderEngine engine, LinkSender sender, BOOL (^running)(void));

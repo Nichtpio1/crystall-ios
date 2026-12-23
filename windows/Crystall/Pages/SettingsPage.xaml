@@ -1,0 +1,19 @@
+<p:PadPage x:Class="Crystall.Pages.SettingsPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:Crystall" xmlns:p="clr-namespace:Crystall.Pages"><ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="24,16,28,28">
+<TextBlock Text="Settings" Style="{StaticResource Title}"/>
+<TextBlock Text="iPads" Style="{StaticResource Part}" Margin="0,0,0,10"/>
+<ItemsControl x:Name="Pads" Focusable="False"><ItemsControl.ItemTemplate><DataTemplate>
+  <Border Style="{StaticResource Row}"><DockPanel>
+    <Button DockPanel.Dock="Right" Content="Forget" Padding="14,6" Tag="{Binding}" Click="Forget"/>
+    <Button DockPanel.Dock="Right" Content="Use" Padding="14,6" Margin="0,0,8,0" Tag="{Binding}" Click="Use"/>
+    <StackPanel><TextBlock Text="{Binding Name}" Style="{StaticResource Strong}"/><TextBlock Text="{Binding Address}" Style="{StaticResource Quiet}" FontSize="13"/></StackPanel>
+  </DockPanel></Border>
+</DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+<Button x:Name="AddButton" Content="Connect another iPad" Padding="16,6" Margin="0,8,0,0" HorizontalAlignment="Left" Click="AddPad"/>
+<ContentControl x:Name="Pairing" Focusable="False" Margin="0,10,0,0"/>
+<TextBlock Text="Folders" Style="{StaticResource Part}"/>
+<Border Style="{StaticResource Row}"><DockPanel><Button DockPanel.Dock="Right" Content="Change…" Padding="14,6" Tag="Pictures" Click="Change"/><StackPanel><TextBlock Text="Screenshots" Style="{StaticResource Strong}"/><TextBlock x:Name="PicturesText" Style="{StaticResource Quiet}" FontSize="13"/></StackPanel></DockPanel></Border>
+<Border Style="{StaticResource Row}"><DockPanel><Button DockPanel.Dock="Right" Content="Change…" Padding="14,6" Tag="Clips" Click="Change"/><StackPanel><TextBlock Text="Clips" Style="{StaticResource Strong}"/><TextBlock x:Name="ClipsText" Style="{StaticResource Quiet}" FontSize="13"/></StackPanel></DockPanel></Border>
+<Border Style="{StaticResource Row}"><DockPanel><Button DockPanel.Dock="Right" Content="Change…" Padding="14,6" Tag="Backups" Click="Change"/><StackPanel><TextBlock Text="World backups" Style="{StaticResource Strong}"/><TextBlock x:Name="BackupsText" Style="{StaticResource Quiet}" FontSize="13"/></StackPanel></DockPanel></Border>
+<TextBlock Text="About" Style="{StaticResource Part}"/>
+<Border Style="{StaticResource Row}"><StackPanel><TextBlock x:Name="VersionText" Style="{StaticResource Strong}"/><TextBlock Style="{StaticResource Quiet}" FontSize="13" Text="Free software under the GPL 3. The connection to your iPad is encrypted and stays in your own network. Not affiliated with Mojang, Microsoft or Valve."/></StackPanel></Border>
+</StackPanel></ScrollViewer></p:PadPage>

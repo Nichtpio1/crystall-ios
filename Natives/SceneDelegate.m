@@ -1,4 +1,5 @@
 #import "SceneDelegate.h"
+#import "CrystallPC.h"
 #import "CrystallShortcuts.h"
 #import "ios_uikit_bridge.h"
 #import "utils.h"
@@ -30,6 +31,10 @@ extern UIWindow *mainWindow;
         [CrystallShortcuts handleURL:context.URL];
     }
     [CrystallShortcuts handleLaunchURLFromContainer];
+    // Crystall for Windows, once the launcher has settled
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        [CrystallPC update];
+    });
     // Once the launcher has settled, the widgets learn about the instances
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [CrystallShortcuts exportForWidgets];

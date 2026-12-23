@@ -1,0 +1,627 @@
+#import "link.h"
+#import <CommonCrypto/CommonCrypto.h>
+#import <ImageIO/ImageIO.h>
+#import <Security/Security.h>
+#import <arpa/inet.h>
+#import <libkern/OSByteOrder.h>
+#import <netinet/in.h>
+#import <netinet/tcp.h>
+#import <poll.h>
+#import <stdatomic.h>
+#import <sys/socket.h>
+#import <sys/stat.h>
+#import <pthread.h>
+
+enum { POINT = 65, NONCE = 32, IDENTITY = 16, TAG = 16, MAGIC = 8, MOST = 4 << 20, CHUNK = 256 << 10 };
+static const char magic[] = "CRYSPC01";
+
+static NSData *HMAC(NSData *key, NSData *what) {
+    NSMutableData *out = [NSMutableData dataWithLength:CC_SHA256_DIGEST_LENGTH];
+    CCHmac(kCCHmacAlgSHA256, key.bytes, key.length, what.bytes, what.length, out.mutableBytes);
+    return out;
+}
+
+static NSData *Hash(NSData *what) {
+    NSMutableData *out = [NSMutableData dataWithLength:CC_SHA256_DIGEST_LENGTH];
+    CC_SHA256(what.bytes, (CC_LONG) what.length, out.mutableBytes);
+    return out;
+}
+
+static BOOL Same(const uint8_t *a, const uint8_t *b, size_t length) {
+    uint8_t different = 0;
+    for (size_t i = 0; i < length; i++) different |= a[i] ^ b[i];
+    return !different;
+}
+
+#pragma mark - A connection
+
+@implementation CrystallLinkPeer {
+    int _socket;
+    pthread_mutex_t _sending;
+    NSData *_sendKey, *_receiveKey, *_sendMac, *_receiveMac;
+    uint64_t _sent, _received;
+    NSMutableData *_out, *_in;
+    @public NSData *_pairKey;
+    NSString *_code;
+    BOOL _pairing;
+}
+
+- (instancetype)initWithSocket:(int)socket {
+    self = [super init];
+    _socket = socket;
+    pthread_mutex_init(&_sending, NULL);
+    _out = [NSMutableData new];
+    _in = [NSMutableData new];
+    int on = 1;
+    setsockopt(socket, SOL_SOCKET, SO_NOSIGPIPE, &on, sizeof(on));
+    setsockopt(socket, IPPROTO_TCP, TCP_NODELAY, &on, sizeof(on));
+    setsockopt(socket, SOL_SOCKET, SO_KEEPALIVE, &on, sizeof(on));
+    [self patience:10];
+    struct timeval limit = {15, 0};
+    setsockopt(socket, SOL_SOCKET, SO_SNDTIMEO, &limit, sizeof(limit));
+    return self;
+}
+
+- (void)dealloc {
+    close(_socket);
+    pthread_mutex_destroy(&_sending);
+}
+
+// How long to wait for a message; 0: as long as it takes
+- (void)patience:(int)seconds {
+    struct timeval limit = {seconds, 0};
+    setsockopt(_socket, SOL_SOCKET, SO_RCVTIMEO, &limit, sizeof(limit));
+}
+
+- (int)socket { return _socket; }
+- (void)close { shutdown(_socket, SHUT_RDWR); }
+
+- (BOOL)gone {
+    struct pollfd p = {.fd = _socket, .events = POLLIN};
+    char c;
+    return poll(&p, 1, 0) > 0 && recv(_socket, &c, 1, MSG_PEEK | MSG_DONTWAIT) <= 0;
+}
+
+- (BOOL)write:(const void *)bytes length:(size_t)length {
+    for (size_t at = 0; at < length;) {
+        ssize_t n = send(_socket, (const char *) bytes + at, length - at, 0);
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) return NO;
+        at += (size_t) n;
+    }
+    return YES;
+}
+
+- (BOOL)read:(void *)bytes length:(size_t)length {
+    for (size_t at = 0; at < length;) {
+        ssize_t n = recv(_socket, (char *) bytes + at, length - at, 0);
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) return NO;
+        at += (size_t) n;
+    }
+    return YES;
+}
+
+- (BOOL)greet:(id<CrystallLinkHome>)home {
+    uint8_t first[MAGIC + 1 + IDENTITY + POINT + NONCE];
+    if (![self read:first length:sizeof(first)] || memcmp(first, magic, MAGIC)) return NO;
+    _pairing = first[MAGIC] == 1;
+    _identity = [NSData dataWithBytes:first + MAGIC + 1 length:IDENTITY];
+    NSData *known = _pairing ? nil : [home keyForPC:_identity];
+    if (known.length != 32) known = nil;
+
+    NSDictionary *kind = @{(id) kSecAttrKeyType: (id) kSecAttrKeyTypeECSECPrimeRandom, (id) kSecAttrKeySizeInBits: @256};
+    NSMutableDictionary *how = [kind mutableCopy];
+    how[(id) kSecPrivateKeyAttrs] = @{(id) kSecAttrIsPermanent: @NO};
+    SecKeyRef mine = SecKeyCreateRandomKey((__bridge CFDictionaryRef) how, NULL);
+    SecKeyRef open = mine ? SecKeyCopyPublicKey(mine) : NULL;
+    NSData *point = open ? CFBridgingRelease(SecKeyCopyExternalRepresentation(open, NULL)) : nil;
+    if (open) CFRelease(open);
+    NSMutableDictionary *theirs = [kind mutableCopy];
+    theirs[(id) kSecAttrKeyClass] = (id) kSecAttrKeyClassPublic;
+    SecKeyRef other = SecKeyCreateWithData((__bridge CFDataRef) [NSData dataWithBytes:first + MAGIC + 1 + IDENTITY length:POINT], (__bridge CFDictionaryRef) theirs, NULL);
+    NSData *shared = mine && other ? CFBridgingRelease(SecKeyCopyKeyExchangeResult(mine, kSecKeyAlgorithmECDHKeyExchangeStandard, other, (__bridge CFDictionaryRef) @{}, NULL)) : nil;
+    if (mine) CFRelease(mine);
+    if (other) CFRelease(other);
+    if (point.length != POINT || shared.length != 32) return NO;
+
+    uint8_t nonce[NONCE], theirNonce[NONCE], status = !_pairing && !known;
+    if (SecRandomCopyBytes(kSecRandomDefault, NONCE, nonce) != errSecSuccess) return NO;
+    NSData *me = [home ownIdentity];
+    if (me.length != IDENTITY) return NO;
+    NSMutableData *answer = [NSMutableData dataWithBytes:magic length:MAGIC];
+    [answer appendBytes:&status length:1];
+    [answer appendData:me];
+    [answer appendData:point];
+    [answer appendBytes:nonce length:NONCE];
+    if (![self write:answer.bytes length:answer.length] || status) return NO;
+    NSMutableData *transcript = [NSMutableData dataWithBytes:first length:sizeof(first)];
+    [transcript appendData:answer];
+    if (_pairing) {
+        // The number it had decided on before it saw ours
+        if (![self read:theirNonce length:NONCE]) return NO;
+        if (!Same(Hash([NSData dataWithBytes:theirNonce length:NONCE]).bytes, first + sizeof(first) - NONCE, NONCE)) return NO;
+        [transcript appendBytes:theirNonce length:NONCE];
+    }
+    NSMutableData *all = [shared mutableCopy];
+    [all appendData:Hash(transcript)];
+    NSData *root = HMAC(known ?: [NSMutableData dataWithLength:32], all);
+    NSData *(^derive)(const char *) = ^(const char *what) { return HMAC(root, [NSData dataWithBytes:what length:strlen(what)]); };
+    _sendKey = derive("pad enc");
+    _sendMac = derive("pad mac");
+    _receiveKey = derive("pc enc");
+    _receiveMac = derive("pc mac");
+    _pairKey = derive("pair key");
+    uint64_t number;
+    memcpy(&number, derive("code").bytes, 8);
+    _code = [NSString stringWithFormat:@"%06llu", OSSwapBigToHostInt64(number) % 1000000];
+    return YES;
+}
+
+- (BOOL)send:(uint8_t)kind bytes:(const void *)bytes length:(size_t)length {
+    if (length >= MOST) return NO;
+    size_t padded = ((length + 1) / 16 + 1) * 16, body = 16 + padded + TAG;
+    pthread_mutex_lock(&_sending);
+    // 8 bytes for the counter (checked, not sent), then length, IV, text, tag. The length goes where the counter ends
+    // once the tag is made. The plain text is laid at the back and encrypted to the front of it.
+    if (_out.length < 8 + body + length + 32) _out.length = 8 + body + length + 32;
+    uint8_t *out = _out.mutableBytes, *plain = out + 8 + body;
+    plain[0] = kind;
+    if (length) memcpy(plain + 1, bytes, length);
+    OSWriteBigInt64(out, 0, _sent++);
+    size_t made = 0;
+    BOOL good = SecRandomCopyBytes(kSecRandomDefault, 16, out + 8) == errSecSuccess
+        && CCCrypt(kCCEncrypt, kCCAlgorithmAES, kCCOptionPKCS7Padding, _sendKey.bytes, 32, out + 8, plain, length + 1, out + 24, padded, &made) == kCCSuccess && made == padded;
+    if (good) {
+        uint8_t tag[CC_SHA256_DIGEST_LENGTH];
+        CCHmac(kCCHmacAlgSHA256, _sendMac.bytes, 32, out, 24 + padded, tag);
+        memcpy(out + 24 + padded, tag, TAG);
+        OSWriteBigInt32(out, 4, (uint32_t) body);
+        good = [self write:out + 4 length:4 + body];
+    }
+    pthread_mutex_unlock(&_sending);
+    if (!good) [self close];
+    return good;
+}
+
+- (BOOL)sendJSON:(id)object {
+    NSData *data = [NSJSONSerialization dataWithJSONObject:object options:0 error:nil];
+    return data && [self send:LINK_JSON bytes:data.bytes length:data.length];
+}
+
+- (BOOL)sendError:(NSString *)text {
+    NSData *data = [text dataUsingEncoding:NSUTF8StringEncoding];
+    return [self send:LINK_ERROR bytes:data.bytes length:data.length];
+}
+
+- (NSData *)receive {
+    uint32_t big;
+    if (![self read:&big length:4]) return nil;
+    size_t length = OSSwapBigToHostInt32(big);
+    if (length < 16 + 16 + TAG || length > MOST + 64 || (length - 16 - TAG) % 16) return nil;
+    size_t cipher = length - 16 - TAG;
+    if (_in.length < 8 + length) _in.length = 8 + length;
+    uint8_t *in = _in.mutableBytes, tag[CC_SHA256_DIGEST_LENGTH];
+    OSWriteBigInt64(in, 0, _received++);
+    if (![self read:in + 8 length:length]) return nil;
+    CCHmac(kCCHmacAlgSHA256, _receiveMac.bytes, 32, in, 24 + cipher, tag);
+    if (!Same(tag, in + 24 + cipher, TAG)) return nil;
+    NSMutableData *plain = [NSMutableData dataWithLength:cipher];
+    size_t made = 0;
+    if (CCCrypt(kCCDecrypt, kCCAlgorithmAES, kCCOptionPKCS7Padding, _receiveKey.bytes, 32, in + 8, in + 24, cipher, plain.mutableBytes, cipher, &made) != kCCSuccess || !made) return nil;
+    plain.length = made;
+    return plain;
+}
+
+@end
+
+#pragma mark - The server
+
+@implementation CrystallLink {
+    id<CrystallLinkHome> _home;
+    int _listener;
+    atomic_int _count, _asking;
+    NSHashTable<CrystallLinkPeer *> *_peers;
+}
+
+- (instancetype)initWithHome:(id<CrystallLinkHome>)home {
+    self = [super init];
+    _home = home;
+    _listener = -1;
+    _peers = [NSHashTable weakObjectsHashTable];
+    return self;
+}
+
+- (uint16_t)startOnPort:(uint16_t)port {
+    @synchronized (self) {
+        if (_listener >= 0) return 0;
+        int s = -1;
+        for (int attempt = 0; attempt < 2; attempt++) {
+            s = socket(AF_INET, SOCK_STREAM, 0);
+            if (s < 0) return 0;
+            int on = 1;
+            setsockopt(s, SOL_SOCKET, SO_REUSEADDR, &on, sizeof(on));
+            struct sockaddr_in at = {.sin_len = sizeof(at), .sin_family = AF_INET, .sin_port = htons(attempt ? 0 : port), .sin_addr.s_addr = INADDR_ANY};
+            if (bind(s, (struct sockaddr *) &at, sizeof(at)) == 0 && listen(s, 8) == 0) break;
+            close(s);
+            s = -1;
+        }
+        if (s < 0) return 0;
+        struct sockaddr_in at;
+        socklen_t size = sizeof(at);
+        getsockname(s, (struct sockaddr *) &at, &size);
+        _listener = s;
+        [NSThread detachNewThreadWithBlock:^{ [self accept:s]; }];
+        return ntohs(at.sin_port);
+    }
+}
+
+- (void)stop {
+    @synchronized (self) {
+        // The thread closes it
+        if (_listener >= 0) shutdown(_listener, SHUT_RDWR), _listener = -1;
+        for (CrystallLinkPeer *peer in _peers) [peer close];
+    }
+}
+
+- (void)accept:(int)listener {
+    pthread_setname_np("Crystall PC link");
+    while (YES) {
+        // Not every system wakes accept() after a shutdown: look now and then
+        struct pollfd p = {.fd = listener, .events = POLLIN};
+        poll(&p, 1, 500);
+        @synchronized (self) { if (_listener != listener) break; }
+        if (!(p.revents & POLLIN)) {
+            if (p.revents) break;
+            continue;
+        }
+        int s = accept(listener, NULL, NULL);
+        if (s < 0) {
+            if (errno == EINTR || errno == ECONNABORTED || errno == EAGAIN) continue;
+            break;
+        }
+        if (_count >= 12) {
+            close(s);
+            continue;
+        }
+        _count++;
+        [NSThread detachNewThreadWithBlock:^{ @autoreleasepool {
+            CrystallLinkPeer *peer = [[CrystallLinkPeer alloc] initWithSocket:s];
+            BOOL over;
+            @synchronized (self) {
+                [self->_peers addObject:peer];
+                over = self->_listener != listener;
+            }
+            if (!over && [peer greet:self->_home]) [self serve:peer];
+            [peer close];
+            self->_count--;
+        } }];
+    }
+    close(listener);
+    @synchronized (self) { if (_listener == listener) _listener = -1; }
+}
+
+- (void)serve:(CrystallLinkPeer *)peer {
+    if (peer->_pairing) {
+        [self pair:peer];
+        return;
+    }
+    BOOL more = YES;
+    while (more) { @autoreleasepool {
+        // An open window on the PC asks every few seconds
+        [peer patience:60];
+        NSData *message = [peer receive];
+        if (!message || *(const uint8_t *) message.bytes != LINK_JSON) return;
+        NSDictionary *ask = [NSJSONSerialization JSONObjectWithData:[message subdataWithRange:NSMakeRange(1, message.length - 1)] options:0 error:nil];
+        if (![ask isKindOfClass:NSDictionary.class]) return;
+        more = [self answer:ask to:peer];
+    } }
+}
+
+- (void)pair:(CrystallLinkPeer *)peer {
+    NSData *message = [peer receive];
+    if (message.length < 2) return;
+    NSDictionary *ask = [NSJSONSerialization JSONObjectWithData:[message subdataWithRange:NSMakeRange(1, message.length - 1)] options:0 error:nil];
+    NSString *name = [ask isKindOfClass:NSDictionary.class] ? [self text:ask[@"name"]] : nil;
+    if (!name.length) return;
+    if (name.length > 40) name = [name substringToIndex:40];
+    int none = 0;
+    if (!atomic_compare_exchange_strong(&_asking, &none, 1)) {
+        [peer sendError:@"The iPad is asking for another code right now. Try again in a moment."];
+        return;
+    }
+    NSString *typed = [_home codeForPC:name gone:^{ return [peer gone]; }];
+    BOOL right = [typed isEqualToString:peer->_code];
+    if (right) [_home rememberPC:peer.identity name:name key:peer->_pairKey];
+    if (right) [peer sendJSON:@{}];
+    else [peer sendError:typed ? @"The code was not right. Try again with the new one." : @"The iPad did not allow it."];
+    // One guess every few seconds
+    if (!right) sleep(typed ? 1 : 3);
+    _asking = 0;
+}
+
+#pragma mark Files
+
+- (NSString *)text:(id)value { return [value isKindOfClass:NSString.class] ? value : nil; }
+
+static BOOL Safe(NSString *name) {
+    return name.length && name.length < 250 && ![name isEqualToString:@"."] && ![name isEqualToString:@".."] && ![name hasPrefix:@".crystall-in"]
+        && [name rangeOfCharacterFromSet:[NSCharacterSet characterSetWithCharactersInString:@"/\\"]].location == NSNotFound
+        && [name rangeOfCharacterFromSet:NSCharacterSet.controlCharacterSet].location == NSNotFound;
+}
+
+// What a PC may see of a version: these folders and nothing else
+static NSString *FolderOf(NSString *kind) {
+    return @{@"world": @"saves", @"shot": @"screenshots", @"mods": @"mods", @"resourcepacks": @"resourcepacks", @"shaderpacks": @"shaderpacks"}[kind ?: @""];
+}
+
+static BOOL IsShot(NSString *name) { return [@[@"png", @"jpg", @"jpeg"] containsObject:name.pathExtension.lowercaseString]; }
+
+- (NSDictionary *)version:(NSString *)key {
+    for (NSDictionary *version in [_home versions]) if ([version[@"key"] isEqual:key]) return version;
+    return nil;
+}
+
+// Files in a folder, without links and without the lock a running game holds: {path from there: size}
+static NSDictionary<NSString *, NSNumber *> *FilesIn(NSString *folder) {
+    NSMutableDictionary *out = [NSMutableDictionary new];
+    NSDirectoryEnumerator *all = [NSFileManager.defaultManager enumeratorAtPath:folder];
+    for (NSString *path in all) {
+        if (![all.fileAttributes.fileType isEqual:NSFileTypeRegular] || [path.lastPathComponent isEqualToString:@"session.lock"]) continue;
+        out[path] = @(all.fileAttributes.fileSize);
+    }
+    return out;
+}
+
+static NSArray<NSString *> *Names(NSString *folder) {
+    NSMutableArray *names = [NSMutableArray new];
+    for (NSString *name in [NSFileManager.defaultManager contentsOfDirectoryAtPath:folder error:nil]) if (![name hasPrefix:@"."]) [names addObject:name];
+    return [names sortedArrayUsingSelector:@selector(localizedStandardCompare:)];
+}
+
+static NSDictionary *About(NSString *path) { return [NSFileManager.defaultManager attributesOfItemAtPath:path error:nil]; }
+static NSNumber *When(NSDictionary *about) { return @((long long) about.fileModificationDate.timeIntervalSince1970); }
+
+- (NSArray *)worldsIn:(NSString *)home {
+    NSString *saves = [home stringByAppendingPathComponent:@"saves"];
+    NSMutableArray *worlds = [NSMutableArray new];
+    for (NSString *name in Names(saves)) { @autoreleasepool {
+        NSString *path = [saves stringByAppendingPathComponent:name];
+        NSDictionary *level = About([path stringByAppendingPathComponent:@"level.dat"]);
+        if (!level) continue;
+        unsigned long long size = 0;
+        for (NSNumber *one in FilesIn(path).allValues) size += one.unsignedLongLongValue;
+        [worlds addObject:@{@"folder": name, @"name": name, @"date": When(level), @"size": @(size)}];
+    } }
+    return worlds;
+}
+
+// NO: this connection is used up
+- (BOOL)answer:(NSDictionary *)ask to:(CrystallLinkPeer *)peer {
+    NSString *what = [self text:ask[@"do"]], *kind = [self text:ask[@"kind"]], *file = [self text:ask[@"file"]] ?: @"";
+    if ([what isEqualToString:@"hello"]) return [peer sendJSON:@{}];
+    if ([what isEqualToString:@"state"]) return [peer sendJSON:[_home state]];
+    if ([what isEqualToString:@"library"]) {
+        NSMutableArray *versions = [NSMutableArray new];
+        for (NSDictionary *version in [_home versions]) {
+            NSString *path = version[@"path"];
+            NSUInteger worlds = 0;
+            for (NSString *name in Names([path stringByAppendingPathComponent:@"saves"]))
+                worlds += [NSFileManager.defaultManager fileExistsAtPath:[NSString pathWithComponents:@[path, @"saves", name, @"level.dat"]]];
+            [versions addObject:@{@"key": version[@"key"], @"name": version[@"name"], @"version": version[@"version"], @"folder": path.lastPathComponent,
+                                  @"worlds": @(worlds), @"mods": @(Names([path stringByAppendingPathComponent:@"mods"]).count)}];
+        }
+        return [peer sendJSON:@{@"instances": versions, @"games": [_home games]}];
+    }
+    if ([what isEqualToString:@"play"]) {
+        NSString *key = [self text:ask[@"instance"]], *world = [self text:ask[@"world"]];
+        if (!ask[@"game"] && ![self version:key]) return [peer sendError:@"This version is not on the iPad any more."];
+        if (world && !Safe(world)) return [peer sendError:@"This name is not allowed."];
+        NSString *problem = [_home play:ask];
+        return problem ? [peer sendError:problem] : [peer sendJSON:@{}];
+    }
+    if ([what isEqualToString:@"stream"]) {
+        NSString *problem = [_home stream:ask to:peer];
+        if (problem) [peer sendError:problem];
+        else [peer send:LINK_END bytes:NULL length:0];
+        return NO;
+    }
+    if ([what isEqualToString:@"shots"]) {
+        NSMutableArray *shots = [NSMutableArray new];
+        NSMutableSet *seen = [NSMutableSet new]; // versions may share a folder
+        for (NSDictionary *version in [_home versions]) {
+            NSString *folder = [version[@"path"] stringByAppendingPathComponent:@"screenshots"];
+            if ([seen containsObject:folder]) continue;
+            [seen addObject:folder];
+            for (NSString *name in Names(folder)) {
+                NSDictionary *about = IsShot(name) ? About([folder stringByAppendingPathComponent:name]) : nil;
+                if ([about.fileType isEqual:NSFileTypeRegular]) [shots addObject:@{@"instance": version[@"key"], @"file": name, @"date": When(about), @"size": @(about.fileSize)}];
+            }
+        }
+        [shots sortUsingComparator:^(NSDictionary *a, NSDictionary *b) { return [b[@"date"] compare:a[@"date"]]; }];
+        if (shots.count > 500) [shots removeObjectsInRange:NSMakeRange(500, shots.count - 500)];
+        return [peer sendJSON:shots];
+    }
+
+    // Everything below belongs to a version
+    NSString *key = [self text:ask[@"instance"]], *home = [self version:key][@"path"];
+    if (!home) return [peer sendError:@"This version is not on the iPad any more."];
+    if ([what isEqualToString:@"worlds"]) return [peer sendJSON:[self worldsIn:home]];
+    if ([what isEqualToString:@"picture"]) {
+        NSData *data = nil;
+        double width = [ask[@"width"] isKindOfClass:NSNumber.class] ? MIN(MAX([ask[@"width"] doubleValue], 16), 1024) : 400;
+        if ([kind isEqualToString:@"icon"]) data = [_home iconOfVersion:key];
+        else if ([kind isEqualToString:@"world"] && Safe(file)) data = [self pictureAt:[NSString pathWithComponents:@[home, @"saves", file, @"icon.png"]] width:width];
+        else if ([kind isEqualToString:@"shot"] && Safe(file)) data = [self pictureAt:[NSString pathWithComponents:@[home, @"screenshots", file]] width:width];
+        if (data.length >= MOST) data = nil;
+        return [peer send:LINK_BYTES bytes:data.bytes length:data.length];
+    }
+    NSString *folder = FolderOf(kind) ? [home stringByAppendingPathComponent:FolderOf(kind)] : nil;
+    if (!folder) return [peer sendError:@"This Crystall cannot do that."];
+    if ([what isEqualToString:@"list"]) {
+        NSMutableArray *list = [NSMutableArray new];
+        BOOL mods = [kind isEqualToString:@"mods"];
+        for (NSString *name in Names(folder)) {
+            BOOL off = [name hasSuffix:@".disabled"];
+            NSString *plain = off ? name.stringByDeletingPathExtension : name;
+            if (mods && ![plain.pathExtension.lowercaseString isEqualToString:@"jar"]) continue;
+            NSDictionary *about = About([folder stringByAppendingPathComponent:name]);
+            [list addObject:@{@"file": plain, @"size": @(about.fileSize), @"on": @(!off)}];
+        }
+        return [peer sendJSON:list];
+    }
+    if (!Safe(file)) return [peer sendError:@"This name is not allowed."];
+    NSString *path = [folder stringByAppendingPathComponent:file], *off = [path stringByAppendingString:@".disabled"];
+    NSFileManager *fm = NSFileManager.defaultManager;
+    BOOL world = [kind isEqualToString:@"world"];
+    if ([what isEqualToString:@"switch"] && [kind isEqualToString:@"mods"]) {
+        BOOL on = [ask[@"on"] isKindOfClass:NSNumber.class] && [ask[@"on"] boolValue];
+        NSError *error;
+        if (![fm moveItemAtPath:on ? off : path toPath:on ? path : off error:&error]) return [peer sendError:error.localizedDescription];
+        return [peer sendJSON:@{}];
+    }
+    // Worlds are never removed from here
+    if ([what isEqualToString:@"remove"] && !world) {
+        NSError *error;
+        NSString *there = [fm fileExistsAtPath:path] ? path : off;
+        if (![fm fileExistsAtPath:there]) return [peer sendError:@"This file is not there any more."];
+        if (![fm removeItemAtPath:there error:&error]) return [peer sendError:error.localizedDescription];
+        return [peer sendJSON:@{}];
+    }
+    if ([what isEqualToString:@"get"]) {
+        [self send:path name:file whole:world to:peer];
+        return NO;
+    }
+    if ([what isEqualToString:@"put"] && ![kind isEqualToString:@"shot"]) {
+        [self take:file into:folder world:world size:ask[@"size"] from:peer];
+        return NO;
+    }
+    return [peer sendError:@"This Crystall cannot do that."];
+}
+
+- (NSData *)pictureAt:(NSString *)path width:(double)width {
+    CGImageSourceRef source = CGImageSourceCreateWithURL((__bridge CFURLRef) [NSURL fileURLWithPath:path], NULL);
+    if (!source) return nil;
+    NSDictionary *how = @{(id) kCGImageSourceCreateThumbnailFromImageAlways: @YES, (id) kCGImageSourceThumbnailMaxPixelSize: @(width), (id) kCGImageSourceCreateThumbnailWithTransform: @YES};
+    CGImageRef image = CGImageSourceCreateThumbnailAtIndex(source, 0, (__bridge CFDictionaryRef) how);
+    CFRelease(source);
+    if (!image) return nil;
+    NSMutableData *data = [NSMutableData new];
+    // Small pictures (a world's icon) stay exact
+    BOOL small = CGImageGetWidth(image) <= 128;
+    CGImageDestinationRef to = CGImageDestinationCreateWithData((__bridge CFMutableDataRef) data, small ? CFSTR("public.png") : CFSTR("public.jpeg"), 1, NULL);
+    if (to) {
+        CGImageDestinationAddImage(to, image, (__bridge CFDictionaryRef) @{(id) kCGImageDestinationLossyCompressionQuality: @0.8});
+        if (!CGImageDestinationFinalize(to)) data = nil;
+        CFRelease(to);
+    }
+    CGImageRelease(image);
+    return data;
+}
+
+- (void)send:(NSString *)path name:(NSString *)name whole:(BOOL)folder to:(CrystallLinkPeer *)peer {
+    NSDictionary *about = About(path);
+    if (![about.fileType isEqual:folder ? NSFileTypeDirectory : NSFileTypeRegular]) {
+        [peer sendError:@"This is not there any more."];
+        return;
+    }
+    NSDictionary<NSString *, NSNumber *> *files = folder ? FilesIn(path) : @{@"": @(about.fileSize)};
+    unsigned long long total = 0;
+    for (NSNumber *size in files.allValues) total += size.unsignedLongLongValue;
+    if (![peer sendJSON:@{@"path": name, @"size": @(total)}]) return;
+    NSMutableData *buffer = [NSMutableData dataWithLength:CHUNK];
+    for (NSString *one in [files.allKeys sortedArrayUsingSelector:@selector(compare:)]) { @autoreleasepool {
+        int fd = open([one.length ? [path stringByAppendingPathComponent:one] : path fileSystemRepresentation], O_RDONLY | O_NOFOLLOW);
+        struct stat now;
+        if (fd < 0 || fstat(fd, &now) != 0) {
+            if (fd >= 0) close(fd);
+            // A running game removes files: the rest is still worth having, a single file is not
+            if (folder) continue;
+            [peer sendError:@"This file cannot be read."];
+            return;
+        }
+        long long left = now.st_size;
+        BOOL good = [peer sendJSON:@{@"path": one.length ? one : name, @"size": @(left)}];
+        while (good && left > 0) {
+            ssize_t n = read(fd, buffer.mutableBytes, (size_t) MIN(left, (long long) CHUNK));
+            if (n <= 0) {
+                [peer sendError:@"A file changed while it was sent. Is the world open? Leave it on the iPad and try again."];
+                good = NO;
+            } else {
+                good = [peer send:LINK_BYTES bytes:buffer.bytes length:(size_t) n];
+                left -= n;
+            }
+        }
+        close(fd);
+        if (!good) return;
+    } }
+    [peer send:LINK_END bytes:NULL length:0];
+    [peer patience:10];
+    [peer receive]; // until the PC has it all
+}
+
+- (void)take:(NSString *)name into:(NSString *)folder world:(BOOL)world size:(id)size from:(CrystallLinkPeer *)peer {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSError *error;
+    NSString *part = [folder stringByAppendingPathComponent:[@".crystall-in-" stringByAppendingString:NSUUID.UUID.UUIDString]];
+    if (![fm createDirectoryAtPath:part withIntermediateDirectories:YES attributes:nil error:&error]) {
+        [peer sendError:error.localizedDescription];
+        return;
+    }
+    NSString *problem = nil;
+    unsigned long long free = [[fm attributesOfFileSystemForPath:folder error:nil][NSFileSystemFreeSize] unsignedLongLongValue];
+    if ([size isKindOfClass:NSNumber.class] && [size unsignedLongLongValue] + (200ull << 20) > free) problem = @"There is not enough space on the iPad.";
+    if (!problem && ![peer sendJSON:@{}]) {
+        [fm removeItemAtPath:part error:nil];
+        return;
+    }
+    [peer patience:30];
+    BOOL over = NO, lost = NO;
+    while (!problem && !over && !lost) { @autoreleasepool {
+        NSData *message = [peer receive];
+        uint8_t kind = message ? *(const uint8_t *) message.bytes : 0;
+        if (kind == LINK_END) { over = YES; continue; }
+        NSDictionary *head = kind == LINK_JSON ? [NSJSONSerialization JSONObjectWithData:[message subdataWithRange:NSMakeRange(1, message.length - 1)] options:0 error:nil] : nil;
+        NSString *path = [head isKindOfClass:NSDictionary.class] ? [self text:head[@"path"]] : nil;
+        if (!path || ![head[@"size"] isKindOfClass:NSNumber.class]) { lost = YES; continue; }
+        for (NSString *piece in [path componentsSeparatedByString:@"/"]) if (!Safe(piece)) problem = @"This name is not allowed.";
+        if (problem) continue;
+        NSString *to = [part stringByAppendingPathComponent:path];
+        [fm createDirectoryAtPath:to.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+        int fd = open(to.fileSystemRepresentation, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0644);
+        if (fd < 0) { problem = [NSString stringWithFormat:@"%@: %s", path, strerror(errno)]; continue; }
+        long long left = [head[@"size"] longLongValue];
+        while (left > 0) { @autoreleasepool {
+            NSData *data = [peer receive];
+            long long length = (long long) data.length - 1;
+            const uint8_t *bytes = data.bytes;
+            if (length < 1 || bytes[0] != LINK_BYTES || length > left) { lost = YES; break; }
+            for (long long at = 0; at < length;) {
+                ssize_t n = write(fd, bytes + 1 + at, (size_t) (length - at));
+                if (n <= 0) { problem = @(strerror(errno)); break; }
+                at += n;
+            }
+            if (problem) break;
+            left -= length;
+        } }
+        close(fd);
+    } }
+    NSString *done = name;
+    if (over && world) {
+        if (![fm fileExistsAtPath:[part stringByAppendingPathComponent:@"level.dat"]]) problem = @"There is no level.dat in it, so it is not a Minecraft Java world.";
+        // Beside a world of the same name, never over it
+        for (int i = 2; [fm fileExistsAtPath:[folder stringByAppendingPathComponent:done]]; i++) done = [NSString stringWithFormat:@"%@ (%d)", name, i];
+        if (!problem && ![fm moveItemAtPath:part toPath:[folder stringByAppendingPathComponent:done] error:&error]) problem = error.localizedDescription;
+    } else if (over) {
+        // A mod in its new version takes the old one's place at once
+        if (rename([part stringByAppendingPathComponent:name].fileSystemRepresentation, [folder stringByAppendingPathComponent:name].fileSystemRepresentation) != 0) problem = @(strerror(errno));
+    }
+    [fm removeItemAtPath:part error:nil];
+    if (lost) return;
+    if (problem) [peer sendError:problem];
+    else [peer sendJSON:@{@"path": done, @"size": @0}];
+    [peer patience:10];
+    while ([peer receive]) {} // the PC may still be sending what it had begun
+}
+
+@end

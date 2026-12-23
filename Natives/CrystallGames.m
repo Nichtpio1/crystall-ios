@@ -1132,6 +1132,18 @@ static BOOL CGShowsPicture(UIView *view, CGFloat area, int depth) {
     return shown;
 }
 
+static __weak UIViewController *openedContainer;
+static NSString *openedTitle;
+
++ (NSString *)openedGame {
+    return openedContainer.presentingViewController ? openedTitle : nil;
+}
+
++ (BOOL)engineGameRunning {
+    int (*running)(void) = engineHandle ? dlsym(engineHandle, "wine_process_is_running") : NULL;
+    return running && running();
+}
+
 + (BOOL)engineLoaded {
     return engineHandle != NULL || nxHandle != NULL;
 }
@@ -1283,6 +1295,9 @@ static BOOL CGShowsPicture(UIView *view, CGFloat area, int depth) {
         UIViewController *top = presenter.view.window.rootViewController ?: presenter;
         while (top.presentedViewController) top = top.presentedViewController;
         [top presentViewController:container animated:YES completion:nil];
+        openedContainer = container;
+        openedTitle = @"Steam";
+        for (NSDictionary *game in self.games) if ([game[@"id"] isEqual:gameID]) openedTitle = game[@"title"];
     }
 }
 

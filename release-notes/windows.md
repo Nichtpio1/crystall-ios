@@ -1,0 +1,10 @@
+Crystall for Windows is a program for your PC that talks to Crystall on your iPad or iPhone, in your own network and encrypted. It needs Crystall 1.0b93 or newer.
+
+- **Worlds:** see all your worlds, start one on the iPad, back up one or all, and drop a world onto the window to put it on the iPad.
+- **Screenshots:** see them and save them to the PC.
+- **Mods, resource packs and shader packs:** switch mods on and off, remove, add by dropping.
+- **Streaming:** play the iPad's running game in a window on the PC with keyboard, mouse or an Xbox controller. Resolution, frame rate, quality and sound can be chosen; there are screenshots, recordings, clips of the last seconds and a mini window.
+
+**Start:** download `Crystall-Windows.exe` and open it. Windows may warn because the program is not signed: "More info", then "Run anyway". Open Crystall on the iPad in the same Wi-Fi, choose it in the program and type the 6-digit code on the iPad.
+
+This is a beta. It was tested on a PC and a Mac with test programs, not yet with an iPad. Minecraft Java's sound stays on the iPad.
