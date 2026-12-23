@@ -673,7 +673,7 @@ static NSString *CBFolderName(NSString *name) {
         NSString *relative = [name substringFromIndex:prefix.length];
         NSArray *parts = [relative componentsSeparatedByString:@"/"];
         // Nothing may land outside the new world folder
-        if (relative.length == 0 || [relative hasPrefix:@"/"] || [parts containsObject:@".."] || [parts containsObject:@"__MACOSX"]) continue;
+        if (relative.length == 0 || [relative hasPrefix:@"/"] || [relative hasSuffix:@"/"] || [parts containsObject:@".."] || [parts containsObject:@"__MACOSX"]) continue;
         NSString *outPath = [dest stringByAppendingPathComponent:relative];
         [fm createDirectoryAtPath:outPath.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
         // A full storage must not leave a world with parts missing (and the plain writeData: would end Crystall)
