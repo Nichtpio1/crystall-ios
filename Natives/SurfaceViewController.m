@@ -823,11 +823,11 @@ BOOL CrystallMicrophoneWanted(void) {
         if (currentHotbarSlot == -1) {
             if (!self.enableMouseGestures) return;
             NSDebugLog(@"[Input] Tap -> %@ click (grabbed=%d)", isGrabbing ? @"right" : @"left", isGrabbing);
-            CallbackBridge_nativeSendMouseButton(isGrabbing == JNI_TRUE ?
-                GLFW_MOUSE_BUTTON_RIGHT : GLFW_MOUSE_BUTTON_LEFT, 1, 0);
+            // The click itself can open or close a menu: release the button that was pressed
+            int button = isGrabbing == JNI_TRUE ? GLFW_MOUSE_BUTTON_RIGHT : GLFW_MOUSE_BUTTON_LEFT;
+            CallbackBridge_nativeSendMouseButton(button, 1, 0);
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 33 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
-                CallbackBridge_nativeSendMouseButton(isGrabbing == JNI_TRUE ?
-                    GLFW_MOUSE_BUTTON_RIGHT : GLFW_MOUSE_BUTTON_LEFT, 0, 0);
+                CallbackBridge_nativeSendMouseButton(button, 0, 0);
             });
         } else {
             CallbackBridge_nativeSendKey(currentHotbarSlot, 0, 1, 0);
@@ -886,7 +886,11 @@ BOOL CrystallMicrophoneWanted(void) {
         }
     }
     
-    if (!self.slideableHotbar) {
+    // What this press holds down. The finger may end up somewhere else, over the hotbar for example,
+    // and letting go there must still release the same thing
+    static enum { HOLDS_NOTHING, HOLDS_ATTACK, HOLDS_DROP } holds;
+
+    if (!self.slideableHotbar && sender.state == UIGestureRecognizerStateBegan) {
         CGPoint location = [sender locationInView:self.rootView];
         CGFloat screenScale = UIScreen.mainScreen.scale;
         currentHotbarSlot = self.enableHotbarGestures ?
@@ -896,9 +900,12 @@ BOOL CrystallMicrophoneWanted(void) {
         self.shouldTriggerClick = NO;
         if (currentHotbarSlot == -1) {
 
-            if (self.enableMouseGestures)
+            if (self.enableMouseGestures) {
+                holds = HOLDS_ATTACK;
                 CallbackBridge_nativeSendMouseButton(GLFW_MOUSE_BUTTON_LEFT, 1, 0);
+            }
         } else {
+            holds = HOLDS_DROP;
             CallbackBridge_nativeSendKey(GLFW_KEY_Q, 0, 1, 0);
         }
     } else if (sender.state == UIGestureRecognizerStateChanged) {
@@ -907,12 +914,12 @@ BOOL CrystallMicrophoneWanted(void) {
         || sender.state == UIGestureRecognizerStateFailed
             || sender.state == UIGestureRecognizerStateEnded)
     {
-        if (currentHotbarSlot == -1) {
-            if (self.enableMouseGestures)
-                CallbackBridge_nativeSendMouseButton(GLFW_MOUSE_BUTTON_LEFT, 0, 0);
-        } else {
+        if (holds == HOLDS_ATTACK) {
+            CallbackBridge_nativeSendMouseButton(GLFW_MOUSE_BUTTON_LEFT, 0, 0);
+        } else if (holds == HOLDS_DROP) {
             CallbackBridge_nativeSendKey(GLFW_KEY_Q, 0, 0, 0);
         }
+        holds = HOLDS_NOTHING;
     }
 }
 
