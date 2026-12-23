@@ -187,6 +187,11 @@ static CFTimeInterval lastJoystickTick;
             }
         }
     }
+    // Sneaking switched on with the controller can't be switched off without it
+    if (leftShiftToggled) {
+        leftShiftToggled = leftShiftHeld = NO;
+        CallbackBridge_nativeSendKey(GLFW_KEY_LEFT_SHIFT, 0, 0, 0);
+    }
     [self setWalkW:NO a:NO s:NO d:NO];
     haveState = NO;
 }
