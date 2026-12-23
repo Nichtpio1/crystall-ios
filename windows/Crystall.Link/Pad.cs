@@ -26,7 +26,7 @@ public sealed class PadException(string message) : Exception(message);
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(PadInfo)), JsonSerializable(typeof(Library)), JsonSerializable(typeof(List<World>)), JsonSerializable(typeof(List<Shot>))]
 [JsonSerializable(typeof(List<AddOn>)), JsonSerializable(typeof(Dictionary<string, object>)), JsonSerializable(typeof(int)), JsonSerializable(typeof(bool)), JsonSerializable(typeof(long)), JsonSerializable(typeof(string))]
-[JsonSerializable(typeof(PcList)), JsonSerializable(typeof(FileHead)), JsonSerializable(typeof(StreamWish))]
+[JsonSerializable(typeof(PcList)), JsonSerializable(typeof(Update)), JsonSerializable(typeof(JsonElement)), JsonSerializable(typeof(FileHead)), JsonSerializable(typeof(StreamWish))]
 partial class LinkJson : JsonSerializerContext;
 sealed record FileHead(string Path, long Size);
 
@@ -126,6 +126,10 @@ public sealed class Pad(string address, int port, Guid me, byte[] key, string pc
     public Task RemoveAsync(string instance, string kind, string file) => DoAsync("remove", ("instance", instance), ("kind", kind), ("file", file));
     public Task PlayAsync(string instance, string? world = null) => world is null ? DoAsync("play", ("instance", instance)) : DoAsync("play", ("instance", instance), ("world", world));
     public Task PlayGameAsync(string id, int width = 0, int height = 0) => DoAsync("play", ("game", id), ("gameWidth", width), ("gameHeight", height));
+
+    /// <summary>The end of Crystall's log; before: that of the time before.</summary>
+    public Task<string> LogAsync(bool before, CancellationToken cancel = default) =>
+        AskAsync(Request("log", ("before", before)), Kind.Bytes, d => System.Text.Encoding.UTF8.GetString(d.Span), cancel);
 
     /// <summary>A small JPEG or PNG of a world's or version's icon or a screenshot; null: there is none.</summary>
     public async Task<byte[]?> PictureAsync(string instance, string kind, string file, int width, CancellationToken cancel = default)

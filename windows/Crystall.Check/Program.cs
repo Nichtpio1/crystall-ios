@@ -156,6 +156,11 @@ try { await pad2.PlayAsync("nothing"); Check(false, "an unknown version is refus
 }
 Check((await pad2.StateAsync()).Name == info.Name, "still there after the stream");
 
+{
+    string log = await pad2.LogAsync(false);
+    Check(log.Contains("Crystall") && log.EndsWith("\n") && !(await pad2.LogAsync(true)).Contains("Crystall"), "the log and the one before");
+}
+
 // Who is paired: the list, removing, blocking and the end after a day
 {
     async Task<bool> Works(Pad p) { try { await p.StateAsync(); return true; } catch (LinkBrokenException) { return false; } }
@@ -204,6 +209,30 @@ Check((await pad2.StateAsync()).Name == info.Name, "still there after the stream
 
 if (!real)
 {
+    Check(Modrinth.Read("fabric-loader-0.18.1-1.21.11") == ("1.21.11", "fabric") && Modrinth.Read("1.20.1-forge-47.2.0") == ("1.20.1", "forge") && Modrinth.Read("neoforge-21.1.200") == ("1.21.1", "neoforge")
+        && Modrinth.Read("neoforge-21.0.3-beta") == ("1.21", "neoforge") && Modrinth.Read("neoforge-26.2.0.5") == ("26.2", "neoforge") && Modrinth.Read("26.3") == ("26.3", null) && Modrinth.Read("quilt-loader-0.29.0-1.21.1") == ("1.21.1", "quilt"), "versions and their loaders");
+    string offer = $"{{\"version\":\"0.2.30\",\"sha256\":\"{new string('a', 64)}\",\"size\":5}}";
+    Check(Update.Newer(offer, new(0, 2, 29)) is not null && Update.Newer(offer, new(0, 2, 30)) is null && Update.Newer(offer, new(0, 3, 0)) is null, "only newer versions are offered");
+    using var web = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+    web.DefaultRequestHeaders.UserAgent.ParseAdd("Crystall-for-Windows");
+    var modrinth = new Modrinth(web);
+    try
+    {
+        List<Project> hits = await modrinth.SearchAsync("sodium", "mods", "fabric-loader-0.18.1-1.21.11");
+        Check(hits.Any(h => h.Slug == "sodium"), $"Modrinth finds Sodium: {hits.Count} hits");
+        Project menu = (await modrinth.SearchAsync("mod menu", "mods", "fabric-loader-0.18.1-1.21.11")).First(h => h.Slug == "modmenu");
+        List<Pick> picks = await modrinth.PickAsync(menu, "mods", "fabric-loader-0.18.1-1.21.11", []);
+        Check(picks[0].File.StartsWith("modmenu") && picks.Any(p => p.Slug == "fabric-api"), "with what it needs: " + string.Join(", ", picks.Select(p => p.File)));
+        Check(!(await modrinth.PickAsync(menu, "mods", "fabric-loader-0.18.1-1.21.11", ["fabric-api-0.1.jar"])).Any(p => p.Slug == "fabric-api"), "but not what is there already");
+        string got = Path.Combine(temp, picks[0].File);
+        await modrinth.GetAsync(picks[0], got);
+        Check(new FileInfo(got).Length == picks[0].Size, "it comes over whole");
+        try { await modrinth.GetAsync(picks[0] with { Sha512 = new string('0', 128) }, got + "2"); Check(false, "a changed file is refused"); }
+        catch (InvalidDataException) { Check(!File.Exists(got + "2") && !File.Exists(got + "2.part"), "a changed file is refused"); }
+        Check((await modrinth.SearchAsync("", "shaderpacks", "26.2")).Count > 0 && (await modrinth.SearchAsync("", "resourcepacks", "1.21.11")).Count > 0, "packs are found too");
+    }
+    catch (Exception e) when (e is HttpRequestException or OperationCanceledException) { Console.WriteLine("skipped Modrinth: " + e.Message); }
+
     byte[] answer = [0, 0, 0x84, 0, 0, 0, 0, 1, 0, 0, 0, 2,
         9, .. "_crystall"u8, 4, .. "_tcp"u8, 5, .. "local"u8, 0, 0, 12, 0, 1, 0, 0, 0, 10, 0, 12, 9, .. "iPad v\u00F6n"u8, 0xC0, 12,
         0xC0, 44, 0, 33, 0, 1, 0, 0, 0, 10, 0, 12, 0, 0, 0, 0, 0x1F, 0x90, 3, .. "pad"u8, 0xC0, 27,

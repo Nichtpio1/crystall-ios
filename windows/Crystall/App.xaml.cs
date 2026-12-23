@@ -5,7 +5,8 @@ namespace Crystall;
 
 public partial class App : Application
 {
-    static Mutex? _single;
+    static Mutex? _single, _open;
+    static EventWaitHandle? _show;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -15,11 +16,19 @@ public partial class App : Application
         System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.CurrentCulture = english;
         System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = System.Globalization.CultureInfo.CurrentUICulture = english;
         // One window is enough; tests use a folder of their own
-        _single = new Mutex(true, "Crystall for Windows " + Settings.Folder.ToLowerInvariant().Replace('\\', '/'), out bool first);
-        if (!first) { MessageBox.Show("Crystall is already open.", "Crystall"); Shutdown(); return; }
+        string mine = "Crystall for Windows " + Settings.Folder.ToLowerInvariant().Replace('\\', '/');
+        _single = new Mutex(true, mine, out bool first);
+        _show = new EventWaitHandle(false, EventResetMode.AutoReset, mine + " show");
+        if (!first) { _show.Set(); Shutdown(); return; } // the open one comes to the front
+        _open = new Mutex(false, "CrystallForWindows"); // the installer waits for this one
         DispatcherUnhandledException += Failed;
         Settings.Load();
-        new MainWindow().Show();
+        var window = new MainWindow();
+        MainWindow = window;
+        if (e.Args.Contains("--tray")) window.InTray(); else window.Show();
+        var wait = new Thread(() => { while (_show.WaitOne()) Dispatcher.BeginInvoke(window.ToFront); }) { IsBackground = true };
+        wait.Start();
+        _ = Updater.FollowAsync();
     }
 
     static void Failed(object sender, DispatcherUnhandledExceptionEventArgs e)

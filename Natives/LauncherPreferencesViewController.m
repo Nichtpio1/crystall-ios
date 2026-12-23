@@ -10,6 +10,7 @@
 #import "CrystallBuiltInJIT.h"
 #import "CrystallMoreRAM.h"
 #import "CrystallPC.h"
+#import "CrystallWatch.h"
 #import "CrystallUpdateCheck.h"
 #import "LauncherPrefContCfgViewController.h"
 #import "LauncherPrefManageJREViewController.h"
@@ -176,6 +177,12 @@
                   [alert addAction:[UIAlertAction actionWithTitle:localize(@"OK", nil) style:UIAlertActionStyleCancel handler:nil]];
                   [self presentViewController:alert animated:YES completion:nil];
               }
+            },
+            @{@"key": @"watch",
+              @"hasDetail": @YES,
+              @"icon": @"ipad.and.iphone",
+              @"type": self.typeButton,
+              @"action": ^void(){ [CrystallWatch openFrom:self]; }
             },
             @{@"key": @"pc_list",
               @"hasDetail": @YES,

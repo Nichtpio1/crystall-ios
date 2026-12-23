@@ -1,5 +1,6 @@
 #import "CrystallBackdrop.h"
 #import "CrystallGames.h"
+#import "CrystallWatch.h"
 #import "CrystallBuiltInJIT.h"
 #import "CrystallSteamFiles.h"
 #import "LauncherPreferences.h"
@@ -939,6 +940,14 @@ API_AVAILABLE(ios(15.0))
     }]];
     [play.heightAnchor constraintGreaterThanOrEqualToConstant:54].active = YES;
 
+    UIButtonConfiguration *other = [UIButtonConfiguration grayButtonConfiguration];
+    other.title = localize(@"crystall.watch.title", nil);
+    other.image = [UIImage systemImageNamed:@"ipad.and.iphone"];
+    other.imagePadding = 8;
+    other.buttonSize = UIButtonConfigurationSizeLarge;
+    other.cornerStyle = UIButtonConfigurationCornerStyleLarge;
+    UIButton *device = [UIButton buttonWithConfiguration:other primaryAction:[UIAction actionWithHandler:^(UIAction *action) { [CrystallWatch openFrom:weakSelf]; }]];
+
     UIView *how = [self card:@[
         [self label:localize(@"crystall.games.how", nil) style:UIFontTextStyleHeadline weight:UIFontWeightSemibold color:UIColor.labelColor],
         [self stepRow:@"desktopcomputer" text:localize(@"crystall.steam.step.pc", nil)],
@@ -970,9 +979,9 @@ API_AVAILABLE(ios(15.0))
         [self label:localize(@"crystall.stream.note", nil) style:UIFontTextStyleBody weight:UIFontWeightRegular color:UIColor.labelColor],
         [self label:localize(@"crystall.stream.library", nil) style:UIFontTextStyleFootnote weight:UIFontWeightRegular color:UIColor.secondaryLabelColor],
     ]];
-    UIStackView *page = [self show:@[banner, heading, kind, self.what, play, picture, how, controls, state]];
+    UIStackView *page = [self show:@[banner, heading, kind, self.what, play, device, picture, how, controls, state]];
     [page setCustomSpacing:4 afterView:heading];
-    [page setCustomSpacing:24 afterView:play];
+    [page setCustomSpacing:24 afterView:device];
 }
 
 @end
@@ -1367,6 +1376,18 @@ static void *streamHandle;
 }
 
 + (void)streamFromPC:(NSString *)what from:(UIViewController *)presenter {
+    [self stream:@"makeViewController:strings:" from:presenter with:^UIViewController *(id entry, SEL make, id strings) {
+        return ((UIViewController *(*)(id, SEL, NSString *, id))objc_msgSend)(entry, make, what, strings);
+    }];
+}
+
++ (void)showWire:(id)wire name:(NSString *)name from:(UIViewController *)presenter {
+    [self stream:@"makeWatchController:name:strings:" from:presenter with:^UIViewController *(id entry, SEL make, id strings) {
+        return ((UIViewController *(*)(id, SEL, id, NSString *, id))objc_msgSend)(entry, make, wire, name, strings);
+    }];
+}
+
++ (void)stream:(NSString *)maker from:(UIViewController *)presenter with:(UIViewController *(^)(id entry, SEL make, id strings))with {
     if (!self.streamInstalled) {
         [self tell:presenter title:localize(@"crystall.games.missing.title", nil) message:localize(@"crystall.stream.missing", nil)];
         return;
@@ -1375,14 +1396,14 @@ static void *streamHandle;
     if (!streamHandle) streamHandle = dlopen(self.streamPath.fileSystemRepresentation, RTLD_NOW | RTLD_LOCAL);
     const char *error = streamHandle ? NULL : dlerror();
     Class entry = NSClassFromString(@"CrystallStreamEntry");
-    SEL make = NSSelectorFromString(@"makeViewController:strings:");
+    SEL make = NSSelectorFromString(maker);
     if (!entry || ![entry respondsToSelector:make]) {
         [self tell:presenter title:localize(@"crystall.games.failed.title", nil)
            message:[NSString stringWithFormat:localize(@"crystall.stream.failed.load", nil), error ? @(error) : @"CrystallStreamEntry"]];
         return;
     }
     NSString *(^strings)(NSString *) = ^(NSString *key) { return localize(key, nil); };
-    UIViewController *screen = ((UIViewController *(*)(id, SEL, NSString *, id))objc_msgSend)(entry, make, what, strings);
+    UIViewController *screen = with(entry, make, strings);
     UIViewController *top = presenter.view.window.rootViewController ?: presenter;
     while (top.presentedViewController) top = top.presentedViewController;
     [top presentViewController:screen animated:YES completion:nil];

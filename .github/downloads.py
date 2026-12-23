@@ -47,6 +47,7 @@ def test():
     d = count(releases(12, 8, 4), c); assert d['windows'] == 13
     e = count(releases(12, 9, 1), d); assert e['windows'] == 14
     assert count([], e)['windows'] == 14
+    f = count(releases(12, 9, 1) + [{'assets': [{'name': 'Crystall-Setup.exe', 'id': 10, 'download_count': 2}]}], e); assert f['windows'] == 16
     print('downloads.py: fine')
 
 if sys.argv[1] == 'test':

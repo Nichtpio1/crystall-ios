@@ -1,4 +1,4 @@
-// Crystall for Windows (windows/): what a PC in the same network may do with this Crystall once the player has typed its
+// Crystall for Windows (windows/) and Crystall on another device (link_client.m): what a PC in the same network may do with this Crystall once the player has typed its
 // code here. This is the server; what it offers comes from CrystallLinkHome (CrystallPC.m, or a test).
 // The connection is described in windows/Crystall.Link/SecureLink.cs.
 #pragma once
@@ -24,6 +24,8 @@ enum { LINK_JSON = 1, LINK_BYTES = 2, LINK_VIDEO = 3, LINK_AUDIO = 4, LINK_INPUT
 - (NSArray<NSDictionary *> *)versions;
 - (NSArray<NSDictionary *> *)games;
 - (NSData *)iconOfVersion:(NSString *)key;
+// The end of the log since Crystall was opened, or of the time before
+- (NSData *)logBefore:(BOOL)before;
 // {instance, world} or {game}; returns what went wrong, or nil
 - (NSString *)play:(NSDictionary *)ask;
 // Asks the player for the code this PC shows; nil: refused. Returns when that is over, or `gone` says the PC left

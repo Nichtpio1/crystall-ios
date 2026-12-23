@@ -1,0 +1,400 @@
+#import "CrystallWatch.h"
+#import <arpa/inet.h>
+#import "CrystallGames.h"
+#import "CrystallPC.h"
+#import "pclink/link_client.h"
+#import "utils.h"
+
+static NSString *Say(NSString *key) { return localize([@"crystall.watch." stringByAppendingString:key], nil); }
+static NSString *Text(id value) { return [value isKindOfClass:NSString.class] ? value : @""; }
+static BOOL Yes(id value) { return [value isKindOfClass:NSNumber.class] && [value boolValue]; }
+static void OnMain(dispatch_block_t block) { dispatch_async(dispatch_get_main_queue(), block); }
+static void InBackground(dispatch_block_t block) { dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), block); }
+
+static NSString *Account(NSData *identity) {
+    NSMutableString *text = [@"to-" mutableCopy];
+    for (NSUInteger i = 0; i < identity.length; i++) [text appendFormat:@"%02x", ((const uint8_t *) identity.bytes)[i]];
+    return text;
+}
+
+static void Tell(UIViewController *screen, NSString *text) {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:Say(@"failed") message:text preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:localize(@"OK", nil) style:UIAlertActionStyleCancel handler:nil]];
+    [screen presentViewController:alert animated:YES completion:nil];
+}
+
+// A device in the network that has Crystall open
+@interface CrystallWatchPlace : NSObject
+@property(nonatomic) NSString *name, *address;
+@property(nonatomic) uint16_t port;
+@end
+@implementation CrystallWatchPlace
+
+// Waits. nil: see `problem`, or `why` in the device's own words
+- (CrystallLinkPeer *)open:(CrystallLinkProblem *)problem why:(NSString **)why {
+    CrystallLinkPeer *peer = [CrystallLinkPeer connectTo:self.address port:self.port identity:[CrystallPC identity]
+        key:^(NSData *identity) { return [CrystallPC secret:Account(identity)]; } problem:problem];
+    if (peer && [peer ask:@{@"do": @"hello", @"name": UIDevice.currentDevice.name} problem:why]) return peer;
+    // Its key and ours do not fit any more: it hangs up at the first message
+    if (peer && problem) *problem = CrystallLinkNotPaired;
+    [peer close];
+    return nil;
+}
+
+@end
+
+#pragma mark - One device: what runs there and what can be started
+
+@interface CrystallWatchDevice : UITableViewController
+@property(nonatomic) CrystallWatchPlace *place;
+@end
+
+@implementation CrystallWatchDevice {
+    dispatch_queue_t _talk;
+    CrystallLinkPeer *_peer; // only on _talk
+    NSDictionary *_state;
+    NSArray<NSDictionary *> *_games, *_versions;
+    NSTimer *_timer;
+    BOOL _asks, _wants, _shows;
+    int _lost;
+}
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.title = self.place.name;
+    _talk = dispatch_queue_create("crystall.watch", DISPATCH_QUEUE_SERIAL);
+}
+
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
+    _shows = NO;
+    __weak CrystallWatchDevice *weakSelf = self;
+    [_timer invalidate];
+    _timer = [NSTimer scheduledTimerWithTimeInterval:2 repeats:YES block:^(NSTimer *timer) { [weakSelf look]; }];
+    [self look];
+}
+
+- (void)viewDidDisappear:(BOOL)animated {
+    [super viewDidDisappear:animated];
+    [_timer invalidate];
+    _timer = nil;
+    dispatch_async(_talk, ^{
+        [self->_peer close];
+        self->_peer = nil;
+    });
+}
+
+// Asks on the kept connection, once more with a new one if that is over
+- (id)ask:(NSDictionary *)what why:(NSString **)why {
+    for (int i = 0; i < 2; i++) {
+        BOOL fresh = !_peer;
+        if (!_peer) _peer = [self.place open:NULL why:why];
+        id answer = [_peer ask:what problem:why];
+        if (answer || (why && *why)) return answer;
+        [_peer close];
+        _peer = nil;
+        if (fresh) break;
+    }
+    return nil;
+}
+
+- (void)look {
+    if (_asks || _shows) return;
+    _asks = YES;
+    BOOL all = !_versions;
+    dispatch_async(_talk, ^{
+        NSString *why = nil;
+        NSDictionary *state = [self ask:@{@"do": @"state"} why:&why], *library = state && all ? [self ask:@{@"do": @"library"} why:&why] : nil;
+        OnMain(^{
+            self->_asks = NO;
+            if (!self->_timer) return;
+            [self got:[state isKindOfClass:NSDictionary.class] ? state : nil library:[library isKindOfClass:NSDictionary.class] ? library : nil];
+        });
+    });
+}
+
+static NSArray *Rows(id list) {
+    NSMutableArray *rows = [NSMutableArray new];
+    if ([list isKindOfClass:NSArray.class]) for (id one in list) if ([one isKindOfClass:NSDictionary.class]) [rows addObject:one];
+    return rows;
+}
+
+- (void)got:(NSDictionary *)state library:(NSDictionary *)library {
+    _lost = state ? 0 : _lost + 1;
+    if (library) {
+        _games = Rows(library[@"games"]);
+        _versions = Rows(library[@"instances"]);
+    }
+    if (!state && _lost < 3) return;
+    BOOL changed = library || ![Text(state[@"game"]) isEqualToString:Text(_state[@"game"])] || Yes(state[@"streamable"]) != Yes(_state[@"streamable"]) || !state != !_state || !_state;
+    _state = state;
+    if (changed) [self.tableView reloadData];
+    if (_wants && Yes(state[@"streamable"])) [self play];
+}
+
+- (void)play {
+    _wants = NO;
+    _shows = YES;
+    CrystallWatchPlace *place = self.place;
+    CrystallLinkWire *wire = [[CrystallLinkWire alloc] initWithJava:Yes(_state[@"java"]) connect:^(NSString **why) { return [place open:NULL why:why]; }];
+    [CrystallGames showWire:wire name:place.name from:self];
+}
+
+- (void)start:(NSDictionary *)what {
+    dispatch_async(_talk, ^{
+        NSString *why = nil;
+        id answer = [self ask:what why:&why];
+        OnMain(^{
+            self->_wants = answer != nil;
+            if (!answer) Tell(self, why ?: Say(@"gone"));
+            else [self.tableView reloadData];
+        });
+    });
+}
+
+- (NSInteger)numberOfSectionsInTableView:(UITableView *)table { return _state ? 3 : 1; }
+- (NSInteger)tableView:(UITableView *)table numberOfRowsInSection:(NSInteger)section { return section == 0 ? 1 : section == 1 ? _games.count : _versions.count; }
+- (NSString *)tableView:(UITableView *)table titleForHeaderInSection:(NSInteger)section {
+    return section == 0 ? Say(@"now") : section == 1 ? (_games.count ? Say(@"games") : nil) : _versions.count ? Say(@"versions") : nil;
+}
+- (NSString *)tableView:(UITableView *)table titleForFooterInSection:(NSInteger)section {
+    return section == 0 && _state ? Say(_wants ? @"starting" : Yes(_state[@"java"]) ? @"java" : @"open") : nil;
+}
+
+- (UITableViewCell *)tableView:(UITableView *)table cellForRowAtIndexPath:(NSIndexPath *)at {
+    UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
+    cell.textLabel.numberOfLines = 0;
+    cell.textLabel.adjustsFontForContentSizeCategory = cell.detailTextLabel.adjustsFontForContentSizeCategory = YES;
+    cell.textLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
+    cell.detailTextLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
+    cell.detailTextLabel.textColor = UIColor.secondaryLabelColor;
+    NSString *game = Text(_state[@"game"]);
+    if (at.section == 0) {
+        BOOL ready = Yes(_state[@"streamable"]);
+        cell.textLabel.text = !_state ? Say(_lost < 3 ? @"connecting" : @"gone") : game.length ? game : Say(@"nothing");
+        cell.detailTextLabel.text = ready ? Say(@"here") : game.length ? Say(@"loading") : nil;
+        cell.imageView.image = [UIImage systemImageNamed:ready ? @"play.circle.fill" : @"ipad.and.iphone"];
+        cell.detailTextLabel.textColor = ready ? self.view.tintColor : UIColor.secondaryLabelColor;
+        cell.selectionStyle = ready ? UITableViewCellSelectionStyleDefault : UITableViewCellSelectionStyleNone;
+        cell.accessibilityTraits = ready ? UIAccessibilityTraitButton : UIAccessibilityTraitNone;
+        return cell;
+    }
+    NSDictionary *one = at.section == 1 ? _games[at.row] : _versions[at.row];
+    cell.textLabel.text = Text(one[at.section == 1 ? @"title" : @"name"]);
+    cell.detailTextLabel.text = at.section == 1 ? nil : Text(one[@"version"]);
+    cell.imageView.image = [UIImage systemImageNamed:at.section == 1 ? @"gamecontroller" : @"cube"];
+    cell.accessibilityTraits = UIAccessibilityTraitButton;
+    cell.textLabel.textColor = game.length ? UIColor.secondaryLabelColor : UIColor.labelColor;
+    return cell;
+}
+
+- (void)tableView:(UITableView *)table didSelectRowAtIndexPath:(NSIndexPath *)at {
+    [table deselectRowAtIndexPath:at animated:YES];
+    if (at.section == 0) {
+        if (Yes(_state[@"streamable"])) [self play];
+        return;
+    }
+    if (Text(_state[@"game"]).length) {
+        Tell(self, Say(@"busy"));
+        return;
+    }
+    if (at.section == 1) [self start:@{@"do": @"play", @"game": Text(_games[at.row][@"id"])}];
+    else [self start:@{@"do": @"play", @"instance": Text(_versions[at.row][@"key"])}];
+}
+
+@end
+
+#pragma mark - The devices in the network
+
+@interface CrystallWatchList : UITableViewController <NSNetServiceBrowserDelegate, NSNetServiceDelegate>
+@end
+
+@implementation CrystallWatchList {
+    NSNetServiceBrowser *_browser;
+    NSMutableArray<NSNetService *> *_services;
+    NSMutableArray<CrystallWatchPlace *> *_places;
+    BOOL _busy;
+}
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.title = Say(@"title");
+    _services = [NSMutableArray new];
+    _places = [NSMutableArray new];
+    __weak CrystallWatchList *weakSelf = self;
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithSystemItem:UIBarButtonSystemItemClose
+        primaryAction:[UIAction actionWithHandler:^(UIAction *action) { [weakSelf dismissViewControllerAnimated:YES completion:nil]; }]];
+    _browser = [NSNetServiceBrowser new];
+    _browser.delegate = self;
+    [_browser searchForServicesOfType:@"_crystall._tcp" inDomain:@""];
+}
+
+- (void)dealloc {
+    [_browser stop];
+    for (NSNetService *service in _services) [service stop];
+}
+
+- (void)netServiceBrowser:(NSNetServiceBrowser *)browser didFindService:(NSNetService *)service moreComing:(BOOL)more {
+    [_services addObject:service];
+    service.delegate = self;
+    [service resolveWithTimeout:10];
+}
+
+- (void)netServiceBrowser:(NSNetServiceBrowser *)browser didRemoveService:(NSNetService *)service moreComing:(BOOL)more {
+    [_services removeObject:service];
+    [_places filterUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(CrystallWatchPlace *place, NSDictionary *b) { return ![place.name isEqualToString:service.name]; }]];
+    [self.tableView reloadData];
+}
+
+- (void)netServiceDidResolveAddress:(NSNetService *)service {
+    for (NSData *data in service.addresses) {
+        const struct sockaddr_in *at = data.bytes;
+        if (data.length < sizeof(*at) || at->sin_family != AF_INET) continue;
+        char text[INET_ADDRSTRLEN];
+        if (!inet_ntop(AF_INET, &at->sin_addr, text, sizeof(text)) || !strncmp(text, "127.", 4)) continue;
+        CrystallWatchPlace *place = [CrystallWatchPlace new];
+        place.name = service.name;
+        place.address = @(text);
+        place.port = ntohs(at->sin_port);
+        // This device is there as well
+        if ([[NSString stringWithFormat:@"%s:%d", text, place.port] isEqualToString:[CrystallPC address] ?: @""]) return;
+        for (CrystallWatchPlace *old in _places.copy) if ([old.name isEqualToString:place.name]) [_places removeObject:old];
+        [_places addObject:place];
+        [self.tableView reloadData];
+        return;
+    }
+}
+
+- (NSInteger)numberOfSectionsInTableView:(UITableView *)table { return 2; }
+- (NSInteger)tableView:(UITableView *)table numberOfRowsInSection:(NSInteger)section { return section == 0 ? MAX(_places.count, 1) : 1; }
+- (NSString *)tableView:(UITableView *)table titleForFooterInSection:(NSInteger)section { return section == 0 ? Say(@"how") : nil; }
+
+- (UITableViewCell *)tableView:(UITableView *)table cellForRowAtIndexPath:(NSIndexPath *)at {
+    UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
+    cell.textLabel.numberOfLines = 0;
+    cell.textLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
+    cell.textLabel.adjustsFontForContentSizeCategory = YES;
+    if (at.section == 1) {
+        cell.textLabel.text = Say(@"address");
+        cell.imageView.image = [UIImage systemImageNamed:@"network"];
+    } else if (_places.count) {
+        cell.textLabel.text = _places[at.row].name;
+        cell.imageView.image = [UIImage systemImageNamed:@"ipad.and.iphone"];
+        cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+    } else {
+        cell.textLabel.text = Say(@"search");
+        cell.textLabel.textColor = UIColor.secondaryLabelColor;
+        cell.selectionStyle = UITableViewCellSelectionStyleNone;
+        UIActivityIndicatorView *spinner = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleMedium];
+        [spinner startAnimating];
+        cell.accessoryView = spinner;
+    }
+    return cell;
+}
+
+- (void)tableView:(UITableView *)table didSelectRowAtIndexPath:(NSIndexPath *)at {
+    [table deselectRowAtIndexPath:at animated:YES];
+    if (at.section == 1) [self askAddress];
+    else if (at.row < (NSInteger) _places.count) [self connect:_places[at.row]];
+}
+
+- (void)askAddress {
+    UIAlertController *ask = [UIAlertController alertControllerWithTitle:Say(@"address") message:Say(@"address.note") preferredStyle:UIAlertControllerStyleAlert];
+    [ask addTextFieldWithConfigurationHandler:^(UITextField *field) {
+        field.placeholder = @"192.168.1.20:51515";
+        field.keyboardType = UIKeyboardTypeNumbersAndPunctuation;
+        field.autocorrectionType = UITextAutocorrectionTypeNo;
+    }];
+    __weak UIAlertController *weak = ask;
+    [ask addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil]];
+    [ask addAction:[UIAlertAction actionWithTitle:localize(@"crystall.stream.connect", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        NSArray<NSString *> *parts = [[weak.textFields.firstObject.text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet] componentsSeparatedByString:@":"];
+        int port = parts.count == 2 ? parts[1].intValue : 51515;
+        struct in_addr address;
+        if (parts.count > 2 || port < 1 || port > 65535 || inet_pton(AF_INET, parts[0].UTF8String, &address) != 1) {
+            Tell(self, Say(@"address.wrong"));
+            return;
+        }
+        CrystallWatchPlace *place = [CrystallWatchPlace new];
+        place.name = place.address = parts[0];
+        place.port = (uint16_t) port;
+        [self connect:place];
+    }]];
+    [self presentViewController:ask animated:YES completion:nil];
+}
+
+- (void)connect:(CrystallWatchPlace *)place {
+    if (_busy) return;
+    _busy = YES;
+    InBackground(^{
+        CrystallLinkProblem problem = CrystallLinkFine;
+        NSString *why = nil;
+        CrystallLinkPeer *peer = [place open:&problem why:&why];
+        [peer close];
+        if (peer) {
+            OnMain(^{ [self show:place]; });
+        } else if (problem == CrystallLinkNotPaired) {
+            [self pair:place];
+        } else {
+            OnMain(^{
+                self->_busy = NO;
+                Tell(self, why ?: Say(@"gone"));
+            });
+        }
+    });
+}
+
+- (void)show:(CrystallWatchPlace *)place {
+    _busy = NO;
+    CrystallWatchDevice *device = [[CrystallWatchDevice alloc] initWithStyle:UITableViewStyleInsetGrouped];
+    device.place = place;
+    [self.navigationController pushViewController:device animated:YES];
+}
+
+// In the background: this device shows the code, the player types it on the other one
+- (void)pair:(CrystallWatchPlace *)place {
+    CrystallLinkPeer *peer = [CrystallLinkPeer connectTo:place.address port:place.port identity:[CrystallPC identity] key:nil problem:NULL];
+    if (!peer) {
+        OnMain(^{
+            self->_busy = NO;
+            Tell(self, Say(@"gone"));
+        });
+        return;
+    }
+    __block BOOL stopped = NO;
+    __block UIAlertController *shown;
+    NSString *code = [NSString stringWithFormat:@"%@ %@", [peer.code substringToIndex:3], [peer.code substringFromIndex:3]];
+    OnMain(^{
+        shown = [UIAlertController alertControllerWithTitle:code message:[NSString stringWithFormat:Say(@"code"), place.name] preferredStyle:UIAlertControllerStyleAlert];
+        [shown addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) {
+            stopped = YES;
+            [peer close];
+        }]];
+        [self presentViewController:shown animated:YES completion:nil];
+    });
+    NSString *why = nil;
+    id answer = [peer ask:@{@"do": @"pair", @"name": UIDevice.currentDevice.name} problem:&why];
+    if (answer) [CrystallPC keep:peer.pairKey as:Account(peer.identity)];
+    [peer close];
+    OnMain(^{
+        self->_busy = NO;
+        if (stopped) return;
+        [shown dismissViewControllerAnimated:YES completion:^{
+            if (answer) [self show:place];
+            else Tell(self, why ?: Say(@"gone"));
+        }];
+    });
+}
+
+@end
+
+@implementation CrystallWatch
+
++ (void)openFrom:(UIViewController *)presenter {
+    CrystallWatchList *list = [[CrystallWatchList alloc] initWithStyle:UITableViewStyleInsetGrouped];
+    UINavigationController *screen = [[UINavigationController alloc] initWithRootViewController:list];
+    screen.modalPresentationStyle = UIModalPresentationFormSheet;
+    [presenter presentViewController:screen animated:YES completion:nil];
+}
+
+@end

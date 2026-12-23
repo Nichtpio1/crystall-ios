@@ -8,6 +8,8 @@
 #import <arpa/inet.h>
 #import <ifaddrs.h>
 #import <net/if.h>
+#import <libkern/OSByteOrder.h>
+#import "../pclink/wire.h"
 #import "pad.h"
 
 // The game the PC starts with the stream: its Steam number (scripts/steam_stream.sh adds it to the library's request)
@@ -106,6 +108,13 @@ static void InBackground(dispatch_block_t block) { dispatch_async(dispatch_get_g
 
 - (void)dealloc {
     if (format) CFRelease(format);
+}
+
+// What the last picture measures
+- (CGSize)size {
+    if (!format) return CGSizeZero;
+    CMVideoDimensions size = CMVideoFormatDescriptionGetDimensions(format);
+    return CGSizeMake(size.width, size.height);
 }
 
 // One picture in H.264 with start codes (00 00 01), as the PC sends it. Network thread.
@@ -264,6 +273,29 @@ static void InBackground(dispatch_block_t block) { dispatch_async(dispatch_get_g
         // Not on the player's own thread: stop waits for it with the lock held
         InBackground(^{ @synchronized(sound) { sound.waiting = MAX(0, sound.waiting - frames); } });
     }];
+}
+
+// From another iPhone or iPad: 16-bit stereo at 48 kHz
+- (void)submitPlain:(const uint8_t *)data length:(size_t)length {
+    @synchronized(self) {
+        uint32_t frames = (uint32_t)(length / 4);
+        if (!engine.running || channels != 2 || !frames || frames > 48000) return;
+        if (self.waiting > 48000 * 12 / 100) return;
+        // A little silence first, so that the next pieces arrive in time
+        uint32_t before = self.waiting == 0 ? 1440 : 0;
+        AVAudioPCMBuffer *pcm = [[AVAudioPCMBuffer alloc] initWithPCMFormat:output frameCapacity:before + frames];
+        pcm.frameLength = before + frames;
+        for (uint32_t c = 0; c < 2; c++) {
+            float *to = pcm.floatChannelData[c];
+            memset(to, 0, before * sizeof(float));
+            for (uint32_t i = 0; i < frames; i++) {
+                int16_t value;
+                memcpy(&value, data + i * 4 + c * 2, 2);
+                to[before + i] = value / 32768.0f;
+            }
+        }
+        [self schedule:pcm];
+    }
 }
 
 // One Opus packet
@@ -757,7 +789,17 @@ typedef NS_ENUM(NSInteger, CSTouch) { CSTouchAutomatic, CSTouchPad, CSTouchMouse
     NSMutableSet<NSNumber *> *keys;
     CGPoint pointer; // 0 to 1
     double restX, restY;
+    // Another iPhone or iPad instead of a PC
+    BOOL wireOpen, wireDark;
+    CFTimeInterval wireAsked, wireTick;
+    PadState wirePad;
+    NSMutableSet<NSNumber *> *wireHeld; // what the gamepad holds in Minecraft Java: keys as Windows names them, 1000 and up are mouse buttons
+    uint32_t wireStale; // gamepad buttons that were down when a menu came or went: nothing until they are let go
+    BOOL wireMenu;
+    double wireWheel;
 }
+@property(nonatomic) id<CrystallWire> wire;
+@property(nonatomic) NSString *wireName;
 // Crystall's startup: it covers the stream while the PC connects, and with it Steam's own
 @property(nonatomic) UIView *startup;
 @property(nonatomic) WKWebView *startupPage;
@@ -890,6 +932,23 @@ static void CursorHidden(IHS_Session *session, void *context) {
 }
 static const IHS_StreamInputCallbacks inputCallbacks = {.setCursor = Cursor, .deleteCursor = Cursor, .showCursor = CursorShown, .hideCursor = CursorHidden};
 
+// Keys of USB keyboards as Windows names them
+static uint8_t WindowsKey(NSInteger usb) {
+    if (usb >= 4 && usb <= 29) return (uint8_t)('A' + usb - 4);
+    if (usb >= 30 && usb <= 38) return (uint8_t)('1' + usb - 30);
+    if (usb >= 58 && usb <= 69) return (uint8_t)(0x70 + usb - 58); // F1 to F12
+    if (usb >= 89 && usb <= 97) return (uint8_t)(0x61 + usb - 89); // number pad
+    static const uint8_t middle[] = { // 39 to 57
+        '0', 0x0D, 0x1B, 0x08, 0x09, 0x20, 0xBD, 0xBB, 0xDB, 0xDD, 0xDC, 0xDC, 0xBA, 0xDE, 0xC0, 0xBC, 0xBE, 0xBF, 0x14};
+    if (usb >= 39 && usb <= 57) return middle[usb - 39];
+    static const uint8_t more[] = {0x2D, 0x24, 0x21, 0x2E, 0x23, 0x22, 0x27, 0x25, 0x28, 0x26, 0x90, 0x6F, 0x6A, 0x6D, 0x6B, 0x0D}; // 73 to 88
+    if (usb >= 73 && usb <= 88) return more[usb - 73];
+    if (usb == 98) return 0x60;
+    if (usb == 99) return 0x6E;
+    static const uint8_t held[] = {0xA2, 0xA0, 0xA4, 0x5B, 0xA3, 0xA1, 0xA5, 0x5C}; // 224 to 231
+    return usb >= 224 && usb <= 231 ? held[usb - 224] : 0;
+}
+
 @implementation CrystallStreamController
 
 - (UIInterfaceOrientationMask)supportedInterfaceOrientations { return UIInterfaceOrientationMaskAllButUpsideDown; }
@@ -993,7 +1052,7 @@ static const IHS_StreamInputCallbacks inputCallbacks = {.setCursor = Cursor, .de
     self.typing = [CSTyping new];
     self.typing.text = ^(NSString *text) {
         CrystallStreamController *me = weakSelf;
-        if (me.playing) IHS_SessionSendText(me->session, text.UTF8String);
+        if (me.playing) [me sendText:text];
     };
     self.typing.key = ^(NSInteger code) { [weakSelf tapKey:code]; };
     [self.view addSubview:self.typing];
@@ -1038,6 +1097,10 @@ static const IHS_StreamInputCallbacks inputCallbacks = {.setCursor = Cursor, .de
 #pragma mark Finding the PC
 
 - (void)search {
+    if (self.wire) {
+        [self openWire];
+        return;
+    }
     if (leaving || session) return;
     busy = NO;
     [hosts removeAllObjects];
@@ -1395,7 +1458,7 @@ static BOOL Address(NSString *text, IHS_SocketAddress *address) {
 }
 
 - (void)sessionConnected {
-    if (!session || ending) return;
+    if ((!session && !wireOpen) || ending) return;
     connected = YES;
     [connectTimer invalidate];
     self.card.hidden = YES;
@@ -1409,6 +1472,7 @@ static BOOL Address(NSString *text, IHS_SocketAddress *address) {
     [self endStartupSoon];
     link = [CADisplayLink displayLinkWithTarget:self selector:@selector(tick)];
     [link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
+    if (self.wire) return;
     // The gamepad is offered until the PC takes it, also after it let go of it when a game starts
     IHS_SessionHIDNotifyDeviceChange(session);
     __weak CrystallStreamController *weakSelf = self;
@@ -1440,9 +1504,10 @@ static float Stronger(float a, float b) { return fabsf(a) >= fabsf(b) ? a : b; }
             g.rightShoulder.pressed, g.dpad.up.pressed, g.dpad.down.pressed, g.dpad.left.pressed, g.dpad.right.pressed};
         for (size_t i = 0; i < sizeof(down) / sizeof(*down); i++) if (down[i]) state.buttons |= 1u << i;
     }
-    PadSet(state);
+    if (self.wire) [self wirePad:state];
+    else PadSet(state);
     any |= takenKeyboard != nil || takenMouse != nil;
-    BOOL hidden = !self.pad.editing && (self.touch == CSTouchMouse || self.touch == CSTouchOff || (self.touch == CSTouchAutomatic && any));
+    BOOL hidden = !self.pad.editing && (self.touch == CSTouchMouse || self.touch == CSTouchOff || (self.touch == CSTouchAutomatic && any) || self.mouseOn);
     if (self.pad.hidden != hidden) self.pad.hidden = hidden;
 }
 
@@ -1469,8 +1534,22 @@ static float Stronger(float a, float b) { return fabsf(a) >= fabsf(b) ? a : b; }
         weakSelf.pad.hidden = NO;
         weakSelf.pad.editing = YES;
     }];
+    NSMutableArray *first = [NSMutableArray arrayWithObjects:type, move, nil];
+    if (self.wire) {
+        UIAction *escape = [UIAction actionWithTitle:@"Esc" image:[UIImage systemImageNamed:@"escape"] identifier:nil handler:^(UIAction *a) { [weakSelf tapKey:41]; }];
+        UIAction *dark = [UIAction actionWithTitle:T(@"device.dark") image:[UIImage systemImageNamed:@"moon"] identifier:nil handler:^(UIAction *a) {
+            CrystallStreamController *me = weakSelf;
+            if (!me) return;
+            me->wireDark = !me->wireDark;
+            [me.wire input:(const uint8_t[]) {10, me->wireDark} length:2];
+            [me setTouch:me->_touch]; // shows it in the menu
+        }];
+        dark.state = wireDark ? UIMenuElementStateOn : UIMenuElementStateOff;
+        [first insertObject:escape atIndex:1];
+        [first addObject:dark];
+    }
     self.menuButton.menu = [UIMenu menuWithChildren:@[
-        type, move,
+        [UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:first],
         [UIMenu menuWithTitle:T(@"touch") image:nil identifier:nil options:UIMenuOptionsDisplayInline children:@[
             choice(@"touch.auto", @"wand.and.stars", CSTouchAutomatic), choice(@"touch.pad", @"gamecontroller", CSTouchPad),
             choice(@"touch.mouse", @"cursorarrow", CSTouchMouse), choice(@"touch.off", @"eye.slash", CSTouchOff)]],
@@ -1488,18 +1567,18 @@ static float Stronger(float a, float b) { return fabsf(a) >= fabsf(b) ? a : b; }
 // A finger as the PC's mouse: tap and drag are the left button, two fingers tap for the right one and turn the wheel
 - (void)mouse:(UITouch *)touch {
     pointer = [self inPicture:[touch locationInView:self.view]];
-    IHS_SessionSendMousePosition(session, pointer.x, pointer.y);
+    [self sendPlace];
 }
 
-- (BOOL)playing { return session && connected && !ending; }
-- (BOOL)mouseOn { return self.playing && self.touch == CSTouchMouse; }
+- (BOOL)playing { return (session || wireOpen) && connected && !ending; }
+// Minecraft Java's menus are made for a mouse: a finger is one while they are open
+- (BOOL)mouseOn { return self.playing && (self.touch == CSTouchMouse || (self.wire.java && self.touch == CSTouchAutomatic && self.cursorShown)); }
 
 - (void)fingerButton:(BOOL)down {
     if (fingerDown == down) return;
     fingerDown = down;
     if (!self.playing) return;
-    if (down) IHS_SessionSendMouseDown(session, fingerSide);
-    else IHS_SessionSendMouseUp(session, fingerSide);
+    [self sendButton:fingerSide down:down];
 }
 
 static CGPoint Middle(NSSet<UITouch *> *touches, UIView *view) {
@@ -1548,7 +1627,7 @@ static CGPoint Middle(NSSet<UITouch *> *touches, UIView *view) {
             BOOL up = at.y > twoAt.y; // the page follows the fingers
             twoAt.y += up ? step : -step;
             twoMoved = YES;
-            IHS_SessionSendMouseWheel(session, up ? IHS_MOUSE_WHEEL_UP : IHS_MOUSE_WHEEL_DOWN);
+            [self sendWheel:up];
         }
         return;
     }
@@ -1571,8 +1650,8 @@ static CGPoint Middle(NSSet<UITouch *> *touches, UIView *view) {
         }
         twoFingers = NO;
         if (cancelled || twoMoved || !self.mouseOn) return;
-        IHS_SessionSendMouseDown(session, IHS_MOUSE_BUTTON_RIGHT);
-        IHS_SessionSendMouseUp(session, IHS_MOUSE_BUTTON_RIGHT);
+        [self sendButton:IHS_MOUSE_BUTTON_RIGHT down:YES];
+        [self sendButton:IHS_MOUSE_BUTTON_RIGHT down:NO];
         return;
     }
     fingerWaits++;
@@ -1599,10 +1678,12 @@ static CGPoint Middle(NSSet<UITouch *> *touches, UIView *view) {
     if ([keys containsObject:key] == down) return;
     if (down) {
         [keys addObject:key];
-        IHS_SessionSendKeyDown(session, (uint32_t)code);
+        if (self.wire) [self wireKey:WindowsKey(code) down:YES];
+        else IHS_SessionSendKeyDown(session, (uint32_t)code);
     } else {
         [keys removeObject:key];
-        IHS_SessionSendKeyUp(session, (uint32_t)code);
+        if (self.wire) [self wireKey:WindowsKey(code) down:NO];
+        else IHS_SessionSendKeyUp(session, (uint32_t)code);
     }
 }
 
@@ -1621,20 +1702,19 @@ static CGPoint Middle(NSSet<UITouch *> *touches, UIView *view) {
         int dx = (int)restX, dy = (int)restY;
         restX -= dx;
         restY -= dy;
-        if (dx || dy) IHS_SessionSendMouseMovement(session, dx, dy);
+        if (dx || dy) [self sendMove:dx by:dy];
         return;
     }
     CGSize size = pictureSize.width > 0 ? pictureSize : CGSizeMake(1920, 1080);
     pointer.x = MAX(0, MIN(1, pointer.x + by.x / size.width));
     pointer.y = MAX(0, MIN(1, pointer.y - by.y / size.height));
-    IHS_SessionSendMousePosition(session, pointer.x, pointer.y);
+    [self sendPlace];
     [self placeArrow];
 }
 
 - (void)mouseButton:(IHS_StreamInputMouseButton)button down:(BOOL)down {
     if (!self.playing || (down && !self.pointerLocked)) return;
-    if (down) IHS_SessionSendMouseDown(session, button);
-    else IHS_SessionSendMouseUp(session, button);
+    [self sendButton:button down:down];
 }
 
 // iPadOS hides its own pointer while the PC has the mouse
@@ -1650,7 +1730,8 @@ static CGPoint Middle(NSSet<UITouch *> *touches, UIView *view) {
 
 - (void)cursor:(BOOL)shown at:(CGPoint)at {
     self.cursorShown = shown;
-    if (shown) pointer = at;
+    if (shown && !(self.wire && fingers.count)) pointer = at;
+    if (!self.mouseOn) [self fingerButton:NO];
     [self placeArrow];
 }
 
@@ -1682,7 +1763,7 @@ static CGPoint Middle(NSSet<UITouch *> *touches, UIView *view) {
     input.scroll.yAxis.valueChangedHandler = ^(GCControllerAxisInput *axis, float value) {
         CrystallStreamController *me = weakSelf;
         if (!me.playing || !me.pointerLocked || value == 0) return;
-        IHS_SessionSendMouseWheel(me->session, value > 0 ? IHS_MOUSE_WHEEL_UP : IHS_MOUSE_WHEEL_DOWN);
+        [me sendWheel:value > 0];
     };
 }
 
@@ -1712,12 +1793,234 @@ static CGPoint Middle(NSSet<UITouch *> *touches, UIView *view) {
     [self setNeedsUpdateOfPrefersPointerLocked];
 }
 
+#pragma mark Another iPhone or iPad
+
+- (void)openWire {
+    if (leaving || wireOpen) return;
+    wireOpen = YES;
+    connected = ending = wireDark = NO;
+    wireHeld = [NSMutableSet new];
+    [self say:[NSString stringWithFormat:T(@"start"), self.wireName] message:T(@"device.note") busy:YES];
+    AVAudioSession *audio = AVAudioSession.sharedInstance;
+    [audio setCategory:AVAudioSessionCategoryPlayback error:nil];
+    [audio setActive:YES error:nil];
+    [self playStartup];
+    IHS_StreamAudioConfig sound = {.channels = 2};
+    if (!self.wire.java) [self.sound start:&sound];
+    ReadPictureSettings();
+    // Only used while the other screen is black: a Minecraft that fits this one
+    CGSize screen = self.view.bounds.size;
+    double wide = MAX(screen.width, screen.height), tall = MAX(MIN(screen.width, screen.height), 1), part = MIN(1280 / wide, 720 / tall);
+    NSDictionary *wish = @{@"width": @(MIN(CrystallStreamWidth, 1920)), @"height": @(MIN(CrystallStreamHeight, 1200)), @"framerate": @(MIN(CrystallStreamRate, 60)),
+        @"kilobits": @(MIN(CrystallStreamKbps, 40000)), @"sound": self.wire.java ? @0 : @1, @"both": @0, @"anew": @10,
+        @"gameWidth": @((int)(wide * part) & ~7), @"gameHeight": @((int)(tall * part) & ~7)};
+    __weak CrystallStreamController *weakSelf = self;
+    CSVideoView *video = self.video;
+    __block CGSize last = CGSizeZero;
+    [self.wire openWith:wish picture:^(const uint8_t *data, size_t length) {
+        IHS_StreamVideoSubmitResult result = [video submit:data length:length];
+        CrystallStreamController *me = weakSelf;
+        if (!me) return;
+        CFTimeInterval now = CACurrentMediaTime();
+        if (result != IHS_StreamVideoSubmitOK && now - me->wireAsked > 0.3) {
+            me->wireAsked = now;
+            [me.wire input:(const uint8_t[]) {6} length:1]; // a picture that stands alone, please
+        }
+        CGSize size = video.size;
+        if (CGSizeEqualToSize(size, last)) return;
+        BOOL first = last.width == 0;
+        last = size;
+        OnMain(^{
+            [me picture:size];
+            if (first) [me sessionConnected];
+        });
+    } sound:^(const uint8_t *data, size_t length) { [weakSelf.sound submitPlain:data length:length]; }
+    pointer:^(BOOL shown, float x, float y) {
+        CGPoint at = CGPointMake(MAX(0, MIN(1, x)), MAX(0, MIN(1, y)));
+        OnMain(^{ [weakSelf cursor:shown at:at]; });
+    } over:^(NSString *why) { OnMain(^{ [weakSelf wireOver:why]; }); }];
+}
+
+- (void)wireOver:(NSString *)why {
+    if (!wireOpen) return;
+    BOOL played = connected;
+    [self dropKeyboardAndMouse];
+    wireOpen = connected = NO;
+    [link invalidate];
+    link = nil;
+    UIApplication.sharedApplication.idleTimerDisabled = NO;
+    [self.sound stop];
+    [self sessionClosed:played];
+    if (!leaving && (why.length || !played)) self.message.text = why.length ? why : T(@"device.error");
+}
+
+- (void)wireKey:(uint8_t)key down:(BOOL)down {
+    if (key) [self.wire input:(const uint8_t[]) {1, key, down} length:3];
+}
+
+- (void)wireTwo:(uint8_t)kind a:(uint32_t)a b:(uint32_t)b {
+    uint8_t message[9] = {kind};
+    OSWriteBigInt32(message, 1, a);
+    OSWriteBigInt32(message, 5, b);
+    [self.wire input:message length:9];
+}
+
+- (void)sendPlace {
+    if (!self.wire) {
+        IHS_SessionSendMousePosition(session, pointer.x, pointer.y);
+        return;
+    }
+    float x = pointer.x, y = pointer.y;
+    uint32_t a, b;
+    memcpy(&a, &x, 4);
+    memcpy(&b, &y, 4);
+    [self wireTwo:2 a:a b:b];
+}
+
+- (void)sendMove:(int)dx by:(int)dy {
+    if (self.wire) [self wireTwo:3 a:(uint32_t)dx b:(uint32_t)dy];
+    else IHS_SessionSendMouseMovement(session, dx, dy);
+}
+
+- (void)sendButton:(IHS_StreamInputMouseButton)button down:(BOOL)down {
+    if (self.wire) {
+        // As Windows' MOUSEEVENTF_...
+        uint32_t flag = button == IHS_MOUSE_BUTTON_RIGHT ? 8 : button == IHS_MOUSE_BUTTON_MIDDLE ? 0x20 : 2;
+        [self wireTwo:4 a:down ? flag : flag * 2 b:0];
+    } else if (down) IHS_SessionSendMouseDown(session, button);
+    else IHS_SessionSendMouseUp(session, button);
+}
+
+- (void)sendWheel:(BOOL)up {
+    if (self.wire) [self wireTwo:4 a:0x800 b:(uint32_t)(up ? 120 : -120)];
+    else IHS_SessionSendMouseWheel(session, up ? IHS_MOUSE_WHEEL_UP : IHS_MOUSE_WHEEL_DOWN);
+}
+
+- (void)sendText:(NSString *)text {
+    if (!self.wire) {
+        IHS_SessionSendText(session, text.UTF8String);
+        return;
+    }
+    if (self.wire.java) {
+        [text enumerateSubstringsInRange:NSMakeRange(0, text.length) options:NSStringEnumerationByComposedCharacterSequences usingBlock:^(NSString *one, NSRange r, NSRange e, BOOL *stop) {
+            NSMutableData *message = [NSMutableData dataWithBytes:(const uint8_t[]) {8} length:1];
+            [message appendData:[one dataUsingEncoding:NSUTF8StringEncoding]];
+            if (message.length < 60) [self.wire input:message.bytes length:message.length];
+        }];
+        return;
+    }
+    // The other games take only keys
+    for (NSUInteger i = 0; i < text.length; i++) {
+        unichar c = [text characterAtIndex:i];
+        if (c >= 'a' && c <= 'z') c -= 32;
+        if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == ' ') {
+            [self wireKey:(uint8_t)c down:YES];
+            [self wireKey:(uint8_t)c down:NO];
+        }
+    }
+}
+
+// All gamepads here as one of the other device; in Minecraft Java as its keys and mouse
+- (void)wirePad:(PadState)state {
+    CFTimeInterval now = CACurrentMediaTime();
+    double passed = MIN(now - wireTick, 0.1);
+    wireTick = now;
+    if (!self.playing) return;
+    if (!self.wire.java) {
+        if (memcmp(&state, &wirePad, sizeof(state)) == 0) return;
+        wirePad = state;
+        static const uint16_t names[] = {0x1000, 0x2000, 0x4000, 0x8000, 0x20, 0x400, 0x10, 0x40, 0x80, 0x100, 0x200, 1, 2, 4, 8}; // PAD_A to PAD_RIGHT
+        uint16_t buttons = 0;
+        for (int i = 0; i < 15; i++) if (state.buttons & 1u << i) buttons |= names[i];
+        const float axes[] = {state.lx, state.ly, state.rx, state.ry};
+        uint8_t message[14] = {5, 0, (uint8_t)buttons, (uint8_t)(buttons >> 8), (uint8_t)(MIN(MAX(state.lt, 0), 1) * 255), (uint8_t)(MIN(MAX(state.rt, 0), 1) * 255)};
+        for (int i = 0; i < 4; i++) OSWriteLittleInt16(message, 6 + i * 2, (uint16_t)(int16_t)(MIN(MAX(axes[i], -1), 1) * 32767));
+        [self.wire input:message length:14];
+        return;
+    }
+    uint32_t down = state.buttons | (state.lt > 0.4 ? 1u << 20 : 0) | (state.rt > 0.4 ? 1u << 21 : 0);
+    BOOL menu = self.cursorShown;
+    if (menu != wireMenu) {
+        wireMenu = menu;
+        wireStale = down;
+    }
+    wireStale &= down;
+    uint32_t fresh = down & ~wireStale;
+    BOOL (^on)(int) = ^BOOL(int button) { return (fresh >> button & 1) != 0; };
+    NSMutableSet<NSNumber *> *held = [NSMutableSet new];
+    void (^hold)(BOOL, int) = ^(BOOL yes, int what) { if (yes) [held addObject:@(what)]; };
+    double wheel = 0;
+    hold(on(PAD_START), 0x1B);
+    if (menu) {
+        double x = fabsf(state.lx) > 0.15 ? state.lx : 0, y = fabsf(state.ly) > 0.15 ? state.ly : 0;
+        if (x || y) {
+            CGSize size = pictureSize.width > 0 ? pictureSize : CGSizeMake(16, 9);
+            pointer.x = MAX(0, MIN(1, pointer.x + x * fabs(x) * passed * 0.8));
+            pointer.y = MAX(0, MIN(1, pointer.y - y * fabs(y) * passed * 0.8 * size.width / size.height));
+            [self sendPlace];
+        }
+        hold(on(PAD_A), 1000);
+        hold(on(PAD_X), 1001);
+        hold(on(PAD_B), 0x1B);
+        if (fabsf(state.ry) > 0.3) wheel = state.ry * passed * 12;
+    } else {
+        const float dead = 0.35;
+        hold(state.ly > dead, 'W');
+        hold(state.ly < -dead, 'S');
+        hold(state.lx < -dead, 'A');
+        hold(state.lx > dead, 'D');
+        hold(on(PAD_A), 0x20);
+        hold(on(PAD_B), 0xA0);
+        hold(on(PAD_X), 'F');
+        hold(on(PAD_Y), 'E');
+        hold(on(PAD_LS), 0xA2);
+        hold(on(PAD_RS), 1002);
+        hold(on(PAD_UP), 0x74); // F5
+        hold(on(PAD_DOWN), 'Q');
+        hold(on(PAD_BACK), 'T');
+        hold(on(20), 1001);
+        hold(on(21), 1000);
+        double x = fabsf(state.rx) > 0.08 ? state.rx : 0, y = fabsf(state.ry) > 0.08 ? state.ry : 0;
+        restX += x * fabs(x) * passed * 1100;
+        restY -= y * fabs(y) * passed * 900;
+        int dx = (int)restX, dy = (int)restY;
+        restX -= dx;
+        restY -= dy;
+        if (dx || dy) [self sendMove:dx by:dy];
+        static const int earlier[] = {PAD_LB, PAD_LEFT}, later[] = {PAD_RB, PAD_RIGHT};
+        uint32_t pressed = fresh & ~wirePad.buttons;
+        for (int i = 0; i < 2; i++) {
+            if (pressed & 1u << earlier[i]) [self sendWheel:YES];
+            if (pressed & 1u << later[i]) [self sendWheel:NO];
+        }
+    }
+    wirePad = state;
+    wireWheel = wheel ? wireWheel + wheel : 0;
+    while (fabs(wireWheel) >= 1) {
+        [self sendWheel:wireWheel > 0];
+        wireWheel += wireWheel > 0 ? -1 : 1;
+    }
+    for (NSNumber *what in wireHeld) if (![held containsObject:what]) [self wireHold:what.intValue down:NO];
+    for (NSNumber *what in held) if (![wireHeld containsObject:what]) [self wireHold:what.intValue down:YES];
+    wireHeld = held;
+}
+
+- (void)wireHold:(int)what down:(BOOL)down {
+    static const IHS_StreamInputMouseButton buttons[] = {IHS_MOUSE_BUTTON_LEFT, IHS_MOUSE_BUTTON_RIGHT, IHS_MOUSE_BUTTON_MIDDLE};
+    if (what >= 1000) [self sendButton:buttons[what - 1000] down:down];
+    else [self wireKey:(uint8_t)what down:down];
+}
+
 #pragma mark The end
 
 - (void)endSession {
-    if (!session || ending) return;
+    if ((!session && !wireOpen) || ending) return;
     [self dropKeyboardAndMouse];
     ending = YES;
+    if (wireOpen) {
+        [self.wire close];
+        return;
+    }
     IHS_Session *closing = session;
     IHS_SessionDisconnect(closing);
     // The PC may not answer any more
@@ -1770,7 +2073,7 @@ static CGPoint Middle(NSSet<UITouch *> *touches, UIView *view) {
     leaving = YES;
     if (client) IHS_ClientAuthorizationCancel(client);
     [self closeClient];
-    if (session) [self endSession];
+    if (session || wireOpen) [self endSession];
     else [self dismissViewControllerAnimated:YES completion:nil];
 }
 
@@ -1782,6 +2085,16 @@ static CGPoint Middle(NSSet<UITouch *> *touches, UIView *view) {
 @end
 
 @implementation CrystallStreamEntry
+
+// Another iPhone or iPad whose game is shown here
++ (UIViewController *)makeWatchController:(id<CrystallWire>)wire name:(NSString *)name strings:(NSString *(^)(NSString *key))strings {
+    translate = [strings copy];
+    CrystallStreamController *screen = [CrystallStreamController new];
+    screen.wire = wire;
+    screen.wireName = name;
+    screen.modalPresentationStyle = UIModalPresentationFullScreen;
+    return screen;
+}
 
 + (UIViewController *)makeViewController:(NSString *)steamGame strings:(NSString *(^)(NSString *key))strings {
     translate = [strings copy];

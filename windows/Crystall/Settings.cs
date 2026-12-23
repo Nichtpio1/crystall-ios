@@ -16,6 +16,9 @@ sealed class PairedPad
     public byte[] OpenKey() => ProtectedData.Unprotect(Key, null, DataProtectionScope.CurrentUser);
 }
 
+/// <summary>A world's own date and when it was copied (Unix time).</summary>
+sealed record Copied(long World, long At);
+
 /// <summary>What the app remembers, in %APPDATA%\Crystall.</summary>
 sealed class Settings
 {
@@ -49,6 +52,14 @@ sealed class Settings
     public string Pictures { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Crystall");
     public string Backups { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Crystall Backups");
 
+    public bool LookForUpdates { get; set; } = true;
+    /// <summary>Closing the window leaves the app in the tray.</summary>
+    public bool StayInTray { get; set; }
+    public bool DailyBackup { get; set; }
+    /// <summary>For each world.</summary>
+    public int KeepBackups { get; set; } = 7;
+    public Dictionary<string, Copied> BackedUp { get; set; } = [];
+
     public static Settings Now { get; private set; } = new();
     public static string Folder { get; } = Environment.GetEnvironmentVariable("CRYSTALL_DATA") is { Length: > 0 } other ? other
         : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Crystall");
@@ -66,6 +77,8 @@ sealed class Settings
         Now.GameSize = Math.Clamp(Now.GameSize, 0, 2);
         Now.Volume = Math.Clamp(Now.Volume, 0, 100);
         Now.KeepSeconds = Math.Clamp(Now.KeepSeconds, 0, 120);
+        Now.KeepBackups = Math.Clamp(Now.KeepBackups, 1, 100);
+        Now.BackedUp ??= [];
     }
 
     public static void Save()

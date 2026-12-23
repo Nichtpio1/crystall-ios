@@ -343,6 +343,17 @@ static CrystallLinkKnown *Known(void) {
     return [icon hasPrefix:@"data:"] ? [NSData dataWithContentsOfURL:[NSURL URLWithString:icon]] : nil;
 }
 
+- (NSData *)logBefore:(BOOL)before {
+    NSString *path = [NSString stringWithFormat:@"%s/%@", getenv("AME_HOME") ?: "", before ? @"latestlog.old.txt" : @"latestlog.txt"];
+    NSFileHandle *file = [NSFileHandle fileHandleForReadingAtPath:path];
+    unsigned long long size = 0, most = 1 << 20;
+    if (![file seekToEndReturningOffset:&size error:nil]) return nil;
+    [file seekToOffset:size > most ? size - most : 0 error:nil];
+    NSData *end = [file readDataUpToLength:(NSUInteger) most error:nil];
+    [file closeAndReturnError:nil];
+    return end;
+}
+
 - (NSString *)play:(NSDictionary *)ask {
     __block NSString *problem = nil;
     OnMain(^{
@@ -485,6 +496,17 @@ static CrystallLinkKnown *Known(void) {
 
 @implementation CrystallPC
 
+static CrystallPCHome *Home(void) {
+    static CrystallPCHome *home;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ home = [CrystallPCHome new]; });
+    return home;
+}
+
++ (NSData *)identity { return Home().ownIdentity; }
++ (NSData *)secret:(NSString *)account { return Secret(account); }
++ (void)keep:(NSData *)secret as:(NSString *)account { Keep(account, secret); }
+
 static CrystallLink *server; // "link" is a function of the system
 static NSNetService *bonjour;
 static uint16_t port;
@@ -505,9 +527,7 @@ static uint16_t port;
         return;
     }
     if (server || UIApplication.sharedApplication.applicationState == UIApplicationStateBackground) return;
-    static CrystallPCHome *home;
-    if (!home) home = [CrystallPCHome new];
-    server = [[CrystallLink alloc] initWithHome:home];
+    server = [[CrystallLink alloc] initWithHome:Home()];
     port = [server startOnPort:51515];
     if (!port) {
         server = nil;

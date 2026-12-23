@@ -26,7 +26,7 @@ jobs:
     steps:
       - id: look
         run: |
-          if curl -fsSIL -o /dev/null "https://github.com/$GITHUB_REPOSITORY/releases/download/windows/Crystall-Windows.exe"; then
+          if curl -fsSIL -o /dev/null "https://github.com/$GITHUB_REPOSITORY/releases/download/windows/Crystall-Setup.exe"; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "::notice::Crystall for Windows cannot be downloaded yet, so the website waits"

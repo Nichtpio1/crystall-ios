@@ -8,11 +8,13 @@ N="$HERE/Natives"
 (cd "$HERE/windows" && dotnet build -c Release Crystall.Check -o "$D/check" -v q -nologo) & NET=$!
 FLAGS="-arch $(uname -m) -g -O1 -fsanitize=address,undefined -fno-sanitize=function -Wall -Wno-unguarded-availability-new -fobjc-arc -I$N/steamstream"
 # host.c is Steam's half: not needed here
-clang $FLAGS "$N"/pclink/link.m "$N"/pclink/known.m "$N"/pclink/link_stream.m "$N"/pclink/test_link.m "$N"/steamstream/sender.m -o "$D/test_link" \
+clang $FLAGS "$N"/pclink/link.m "$N"/pclink/link_client.m "$N"/pclink/known.m "$N"/pclink/link_stream.m "$N"/pclink/test_link.m "$N"/steamstream/sender.m -o "$D/test_link" \
   -Wl,-undefined,dynamic_lookup -framework Security -framework Foundation -framework ImageIO -framework CoreGraphics -framework Metal \
   -framework QuartzCore -framework CoreVideo -framework CoreMedia -framework VideoToolbox -framework AudioToolbox
 wait $NET
 dotnet "$D/check/Crystall.Check.dll" files "$D/pad"
+mkdir -p "$D/pad3"
+"$D/test_link" "$D/pad3" client
 "$D/test_link" "$D/pad" > "$D/port" 2> "$D/pad.log" & PAD=$!
 trap 'kill $PAD 2>/dev/null || true' EXIT
 for i in $(seq 50); do [ -s "$D/port" ] && break; sleep 0.2; done

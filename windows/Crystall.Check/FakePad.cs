@@ -159,6 +159,7 @@ public sealed class FakePad
                 Json(link, new JsonObject());
                 lock (_keys) { foreach (SecureLink l in _links.Where(l => l.Peer == who)) l.Dispose(); _links.RemoveAll(l => l.Peer == who); }
                 break;
+            case "log": link.Send(Kind.Bytes, Encoding.UTF8.GetBytes((bool)ask["before"]! ? "the time before\n" : "Crystall 1.0\nstarting --accessToken eyJhbGciOiJIUzI1NiJ9.abcdefghijklmnop\nüber\n")); break;
             case "day": _day = (bool)ask["on"]!; Json(link, new JsonObject()); break;
             case "state":
                 Json(link, new JsonObject { ["name"] = "iPad Air", ["model"] = "iPad13,16", ["version"] = "1.0", ["battery"] = 82, ["charging"] = false, ["free"] = 81_300_000_000, ["game"] = _game, ["streamable"] = _game is not null, ["java"] = false });
@@ -168,7 +169,7 @@ public sealed class FakePad
                 {
                     ["instances"] = new JsonArray([.. Directory.GetDirectories(_root).Order().Select(d => (JsonNode)new JsonObject
                     {
-                        ["key"] = Path.GetFileName(d), ["name"] = Path.GetFileName(d), ["version"] = "1.21.11", ["folder"] = Path.GetFileName(d),
+                        ["key"] = Path.GetFileName(d), ["name"] = Path.GetFileName(d), ["version"] = Path.GetFileName(d).StartsWith("Fabric") ? "fabric-loader-0.18.1-1.21.11" : "1.21.11", ["folder"] = Path.GetFileName(d),
                         ["worlds"] = Count(Path.Combine(d, "saves")), ["mods"] = Count(Path.Combine(d, "mods")),
                     })]),
                     ["games"] = new JsonArray([.. new[] { "Minecraft Legends", "Minecraft Dungeons", "Minecraft Dungeons II" }.Select(t => (JsonNode)new JsonObject { ["id"] = t.ToLowerInvariant().Replace(' ', '-'), ["title"] = t, ["steam"] = "1928870" })]),

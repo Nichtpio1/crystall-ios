@@ -1,6 +1,7 @@
 // Crystall's side of the connection to Crystall for Windows, on a Mac: a folder instead of the versions, a drawn picture and
 // a made sound instead of a game. scripts/pclink_test.sh lets windows/Crystall.Check talk to it.
 //   test_link <folder>      prints its port; the player "types" what stands in <folder>/typed
+#import "link_client.h"
 #import "link_stream.h"
 #import <Metal/Metal.h>
 #import <stdatomic.h>
@@ -105,6 +106,7 @@ static void Play(void) {
     return out;
 }
 - (NSArray *)games { return @[@{@"id": @"a", @"title": @"A"}, @{@"id": @"b", @"title": @"B"}, @{@"id": @"c", @"title": @"C"}]; }
+- (NSData *)logBefore:(BOOL)before { return [before ? @"the time before\n" : @"Crystall 1.0\nüber\n" dataUsingEncoding:NSUTF8StringEncoding]; }
 - (NSData *)iconOfVersion:(NSString *)key { return nil; }
 - (NSString *)play:(NSDictionary *)ask { return nil; }
 - (NSString *)stream:(NSDictionary *)wish to:(CrystallLinkPeer *)peer {
@@ -121,9 +123,77 @@ static void Play(void) {
 }
 @end
 
+// One device shows the game of another: both sides of Crystall's own
+static int bad;
+static void Check(BOOL ok, NSString *what) {
+    printf("%s%s\n", ok ? "ok      " : "FAILED  ", what.UTF8String);
+    fflush(stdout);
+    if (!ok) bad++;
+}
+
+static int Watch(void) {
+    CrystallLink *link = [[CrystallLink alloc] initWithHome:[TestHome new]];
+    uint16_t port = [link startOnPort:51699];
+    NSData *me = [@"another iPhone!!" dataUsingEncoding:NSUTF8StringEncoding];
+    CrystallLinkProblem problem;
+    NSData *(^none)(NSData *) = ^(NSData *identity) { return (NSData *) nil; };
+    Check(![CrystallLinkPeer connectTo:@"127.0.0.1" port:1 identity:me key:none problem:&problem] && problem == CrystallLinkUnreachable, @"nobody there");
+    Check(![CrystallLinkPeer connectTo:@"127.0.0.1" port:port identity:me key:none problem:&problem] && problem == CrystallLinkNotPaired, @"not paired yet");
+    NSString *typed = [root stringByAppendingPathComponent:@"typed"], *why = nil;
+    CrystallLinkPeer *peer = [CrystallLinkPeer connectTo:@"127.0.0.1" port:port identity:me key:nil problem:&problem];
+    [[peer.code isEqualToString:@"000000"] ? @"000001" : @"000000" writeToFile:typed atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    Check(peer && ![peer ask:@{@"do": @"pair", @"name": @"iPhone"} problem:&why] && why.length, @"a wrong code is refused");
+    [peer close];
+    peer = [CrystallLinkPeer connectTo:@"127.0.0.1" port:port identity:me key:nil problem:&problem];
+    [peer.code writeToFile:typed atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    Check(peer && [peer ask:@{@"do": @"pair", @"name": @"iPhone"} problem:&why] != nil, @"the right one pairs");
+    NSData *key = peer.pairKey, *who = peer.identity;
+    [peer close];
+    CrystallLinkPeer *(^connect)(NSString **) = ^(NSString **trouble) {
+        CrystallLinkPeer *one = [CrystallLinkPeer connectTo:@"127.0.0.1" port:port identity:me key:^(NSData *identity) { return [identity isEqualToData:who] ? key : nil; } problem:NULL];
+        return [one ask:@{@"do": @"hello", @"name": @"iPhone"} problem:trouble] ? one : nil;
+    };
+    peer = connect(&why);
+    NSDictionary *state = [peer ask:@{@"do": @"state"} problem:&why];
+    Check([state[@"streamable"] boolValue] && [state[@"game"] isEqual:@"Test"], @"it says what runs");
+    NSDictionary *library = [peer ask:@{@"do": @"library"} problem:&why];
+    Check([library[@"instances"] count] == 2 && [library[@"games"] count] == 3, @"and what it has");
+
+    CrystallLinkWire *wire = [[CrystallLinkWire alloc] initWithJava:NO connect:connect];
+    for (int round = 0; round < 2; round++) {
+        [NSFileManager.defaultManager removeItemAtPath:[root stringByAppendingPathComponent:@"input"] error:nil];
+        __block int pictures = 0, sounds = 0, pointers = 0;
+        __block BOOL starts = NO;
+        dispatch_semaphore_t enough = dispatch_semaphore_create(0), over = dispatch_semaphore_create(0);
+        __block NSString *end = nil;
+        [wire openWith:@{@"width": @640, @"height": @480, @"framerate": @30, @"kilobits": @2000, @"sound": @1} picture:^(const uint8_t *data, size_t length) {
+            if (!pictures) starts = length > 4 && data[0] == 0 && data[1] == 0;
+            if (++pictures == 20) dispatch_semaphore_signal(enough);
+        } sound:^(const uint8_t *data, size_t length) { sounds += length; } pointer:^(BOOL shown, float x, float y) { pointers++; }
+        over:^(NSString *reason) { end = reason; dispatch_semaphore_signal(over); }];
+        Check(dispatch_semaphore_wait(enough, dispatch_time(DISPATCH_TIME_NOW, 25 * NSEC_PER_SEC)) == 0 && starts, @"its picture comes over");
+        Check(sounds > 0 && pointers > 0, @"with sound and pointer");
+        [wire input:(const uint8_t[]) {1, 87, 1} length:3];
+        usleep(200000);
+        [wire close];
+        Check(dispatch_semaphore_wait(over, dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC)) == 0 && !end, @"it ends when asked to");
+        NSString *input = nil;
+        for (int i = 0; i < 100 && !input; i++) {
+            usleep(50000);
+            input = [NSString stringWithContentsOfFile:[root stringByAppendingPathComponent:@"input"] encoding:NSUTF8StringEncoding error:nil];
+        }
+        Check([input containsString:@"key 87 1"] && [input containsString:@"key 87 0"], @"keys arrive and are let go at the end");
+    }
+    Check([peer ask:@{@"do": @"forget"} problem:&why] != nil && !connect(&why), @"it can leave");
+    [link stop];
+    printf(bad ? "%d failed\n" : "All fine\n", bad);
+    return bad != 0;
+}
+
 int main(int argc, char **argv) { @autoreleasepool {
     root = @(argv[1]);
     Play();
+    if (argc > 2) return Watch();
     CrystallLink *link = [[CrystallLink alloc] initWithHome:[TestHome new]];
     uint16_t port = [link startOnPort:51599];
     printf("%d\n", port);

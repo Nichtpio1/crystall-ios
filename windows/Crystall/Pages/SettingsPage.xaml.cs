@@ -13,7 +13,35 @@ public partial class SettingsPage : PadPage
     {
         _window = window;
         InitializeComponent();
+        (BackupBox.IsChecked, TrayBox.IsChecked, StartBox.IsChecked) = (Settings.Now.DailyBackup, Settings.Now.StayInTray, Startup.On);
+        // Opening by itself needs a place that stays
+        StartBox.IsEnabled = Updater.Installed;
+        UpdateText.Text = Updater.Ready is { } ready ? $"Version {ready.Version} is ready." : "Crystall looks for a new version once a day.";
+        _ready = true;
         VersionText.Text = "Crystall for Windows " + typeof(App).Assembly.GetName().Version!.ToString(3) + " (beta)";
+    }
+
+    readonly bool _ready;
+    void Switched(object sender, RoutedEventArgs e)
+    {
+        if (!_ready) return;
+        (Settings.Now.DailyBackup, Settings.Now.StayInTray) = (BackupBox.IsChecked == true, TrayBox.IsChecked == true);
+        Settings.Save();
+        if (sender == StartBox) Startup.On = StartBox.IsChecked == true;
+        AutoBackup.Look();
+    }
+
+    async void LookForUpdate(object sender, RoutedEventArgs e)
+    {
+        UpdateText.Text = "Looking…";
+        UpdateText.Text = await Updater.LookAsync();
+        if (Updater.Ready is not null && !Updater.Installed) UpdateText.Text += " Get the installer from the website.";
+    }
+
+    void OpenLog(object sender, RoutedEventArgs e)
+    {
+        if (Session.Pad is null) { Session.Say("The iPad is not connected."); return; }
+        new LogWindow { Owner = _window }.Show();
     }
 
     int _count = -1;

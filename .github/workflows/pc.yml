@@ -2,7 +2,7 @@ name: Crystall for Windows
 on:
   push:
     branches: ['main', 'steam-stream', 'crystall-pc*']
-    paths: ['windows/**', 'Natives/pclink/**', 'Natives/steamstream/sender.*', 'scripts/pclink_test.sh', '.github/workflows/pc.yml']
+    paths: ['windows/**', 'Natives/pclink/**', 'Natives/steamstream/sender.*', 'scripts/pclink_test.sh', 'scripts/setup_test.ps1', '.github/workflows/pc.yml']
 concurrency:
   group: pc-${{ github.ref }}
   cancel-in-progress: true
@@ -29,13 +29,24 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: '10.0.x' }
       - run: dotnet run -c Release --project windows/Crystall.Check
-      # One file with .NET inside: nothing to install
-      - run: dotnet publish windows/Crystall -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -o out
+      # With .NET inside: nothing else to install
+      - run: dotnet publish windows/Crystall -c Release -r win-x64 --self-contained -p:Version=0.2.$env:GITHUB_RUN_NUMBER -p:DebugType=none -o out
+      - name: Make the installer
+        run: |
+          $version = "0.2.$env:GITHUB_RUN_NUMBER"
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DVersion=$version" "/DFiles=$PWD\out" "/O$PWD\setup" windows\Setup\Crystall.iss
+          if ($LASTEXITCODE) { exit 1 }
+          $file = Get-Item setup\Crystall-Setup.exe
+          # What the app looks at for updates (windows/Crystall.Link/Updates.cs)
+          $about = @{ version = $version; sha256 = (Get-FileHash $file).Hash.ToLower(); size = $file.Length } | ConvertTo-Json -Compress
+          [IO.File]::WriteAllText("$PWD\setup\windows.json", $about)
+          "$about"
+      - run: scripts/setup_test.ps1 setup\Crystall-Setup.exe
       - uses: actions/upload-artifact@v4
         with:
           name: Crystall-Windows
-          path: out/Crystall.exe
-  # Always the newest at the same address: releases/download/windows/Crystall-Windows.exe
+          path: setup
+  # Always the newest at the same address: releases/download/windows/Crystall-Setup.exe
   publish:
     if: github.ref == 'refs/heads/main'
     needs: [check, windows]
@@ -50,7 +61,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: Crystall-Windows, path: . }
       - run: |
-          mv Crystall.exe Crystall-Windows.exe
           gh release view windows >/dev/null 2>&1 || gh release create windows --prerelease --target "$GITHUB_SHA" --title "Crystall for Windows (beta)" --notes-file release-notes/windows.md
           gh release edit windows --prerelease --title "Crystall for Windows (beta)" --notes-file release-notes/windows.md
-          gh release upload windows Crystall-Windows.exe --clobber
+          # The note about the version last: it must fit the installer that is there
+          gh release upload windows Crystall-Setup.exe --clobber
+          gh release upload windows windows.json --clobber
+          # Until 0.1 it was a program without an installer
+          gh release delete-asset windows Crystall-Windows.exe --yes 2>/dev/null || true

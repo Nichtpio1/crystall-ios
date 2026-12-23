@@ -1,11 +1,14 @@
-#import "link.h"
+#import "link_client.h"
 #import <CommonCrypto/CommonCrypto.h>
 #import <ImageIO/ImageIO.h>
 #import <Security/Security.h>
 #import <arpa/inet.h>
+#import <errno.h>
+#import <fcntl.h>
 #import <libkern/OSByteOrder.h>
 #import <netinet/in.h>
 #import <netinet/tcp.h>
+#import <netdb.h>
 #import <poll.h>
 #import <stdatomic.h>
 #import <sys/socket.h>
@@ -143,19 +146,106 @@ static BOOL Same(const uint8_t *a, const uint8_t *b, size_t length) {
         if (!Same(Hash([NSData dataWithBytes:theirNonce length:NONCE]).bytes, first + sizeof(first) - NONCE, NONCE)) return NO;
         [transcript appendBytes:theirNonce length:NONCE];
     }
+    [self keysFrom:shared transcript:transcript known:known pc:NO];
+    return YES;
+}
+
+- (void)keysFrom:(NSData *)shared transcript:(NSData *)transcript known:(NSData *)known pc:(BOOL)pc {
     NSMutableData *all = [shared mutableCopy];
     [all appendData:Hash(transcript)];
     NSData *root = HMAC(known ?: [NSMutableData dataWithLength:32], all);
     NSData *(^derive)(const char *) = ^(const char *what) { return HMAC(root, [NSData dataWithBytes:what length:strlen(what)]); };
-    _sendKey = derive("pad enc");
-    _sendMac = derive("pad mac");
-    _receiveKey = derive("pc enc");
-    _receiveMac = derive("pc mac");
+    _sendKey = derive(pc ? "pc enc" : "pad enc");
+    _sendMac = derive(pc ? "pc mac" : "pad mac");
+    _receiveKey = derive(pc ? "pad enc" : "pc enc");
+    _receiveMac = derive(pc ? "pad mac" : "pc mac");
     _pairKey = derive("pair key");
     uint64_t number;
     memcpy(&number, derive("code").bytes, 8);
     _code = [NSString stringWithFormat:@"%06llu", OSSwapBigToHostInt64(number) % 1000000];
-    return YES;
+}
+
+- (NSString *)code { return _code; }
+- (NSData *)pairKey { return _pairKey; }
+
+// A socket that is connected within five seconds, or -1
+static int Reach(NSString *address, uint16_t port) {
+    struct addrinfo wish = {.ai_family = AF_UNSPEC, .ai_socktype = SOCK_STREAM, .ai_flags = AI_NUMERICHOST}, *found = NULL;
+    if (getaddrinfo(address.UTF8String, [NSString stringWithFormat:@"%d", port].UTF8String, &wish, &found) != 0) return -1;
+    int s = socket(found->ai_family, SOCK_STREAM, 0);
+    if (s >= 0) {
+        int flags = fcntl(s, F_GETFL), error = 0;
+        socklen_t size = sizeof(error);
+        fcntl(s, F_SETFL, flags | O_NONBLOCK);
+        struct pollfd p = {.fd = s, .events = POLLOUT};
+        BOOL there = connect(s, found->ai_addr, found->ai_addrlen) == 0
+            || (errno == EINPROGRESS && poll(&p, 1, 5000) == 1 && getsockopt(s, SOL_SOCKET, SO_ERROR, &error, &size) == 0 && !error);
+        if (there) fcntl(s, F_SETFL, flags);
+        else {
+            close(s);
+            s = -1;
+        }
+    }
+    freeaddrinfo(found);
+    return s;
+}
+
++ (instancetype)connectTo:(NSString *)address port:(uint16_t)port identity:(NSData *)me key:(NSData *(^)(NSData *))key problem:(CrystallLinkProblem *)problem {
+    CrystallLinkProblem ignored;
+    if (!problem) problem = &ignored;
+    *problem = CrystallLinkUnreachable;
+    int s = me.length == IDENTITY ? Reach(address, port) : -1;
+    if (s < 0) return nil;
+    CrystallLinkPeer *peer = [[self alloc] initWithSocket:s];
+    *problem = [peer introduce:me key:key];
+    return *problem == CrystallLinkFine ? peer : nil;
+}
+
+- (CrystallLinkProblem)introduce:(NSData *)me key:(NSData *(^)(NSData *))key {
+    _pairing = key == nil;
+    NSDictionary *kind = @{(id) kSecAttrKeyType: (id) kSecAttrKeyTypeECSECPrimeRandom, (id) kSecAttrKeySizeInBits: @256};
+    NSMutableDictionary *how = [kind mutableCopy];
+    how[(id) kSecPrivateKeyAttrs] = @{(id) kSecAttrIsPermanent: @NO};
+    SecKeyRef mine = SecKeyCreateRandomKey((__bridge CFDictionaryRef) how, NULL);
+    SecKeyRef open = mine ? SecKeyCopyPublicKey(mine) : NULL;
+    NSData *point = open ? CFBridgingRelease(SecKeyCopyExternalRepresentation(open, NULL)) : nil;
+    if (open) CFRelease(open);
+    NSMutableData *nonce = [NSMutableData dataWithLength:NONCE];
+    uint8_t answer[MAGIC + 1 + IDENTITY + POINT + NONCE], mode = _pairing;
+    NSMutableData *first = [NSMutableData dataWithBytes:magic length:MAGIC];
+    NSData *shared = nil;
+    CrystallLinkProblem problem = CrystallLinkUnreachable;
+    if (point.length == POINT && SecRandomCopyBytes(kSecRandomDefault, NONCE, nonce.mutableBytes) == errSecSuccess) {
+        [first appendBytes:&mode length:1];
+        [first appendData:me];
+        [first appendData:point];
+        // While pairing only a promise: the number itself follows the other side's
+        [first appendData:_pairing ? Hash(nonce) : nonce];
+        if ([self write:first.bytes length:first.length] && [self read:answer length:sizeof(answer)] && !memcmp(answer, magic, MAGIC)) {
+            if (answer[MAGIC]) problem = answer[MAGIC] == 1 ? CrystallLinkNotPaired : CrystallLinkUnreachable;
+            else if (!_pairing || [self write:nonce.bytes length:NONCE]) {
+                NSMutableDictionary *theirs = [kind mutableCopy];
+                theirs[(id) kSecAttrKeyClass] = (id) kSecAttrKeyClassPublic;
+                SecKeyRef other = SecKeyCreateWithData((__bridge CFDataRef) [NSData dataWithBytes:answer + MAGIC + 1 + IDENTITY length:POINT], (__bridge CFDictionaryRef) theirs, NULL);
+                if (other) {
+                    shared = CFBridgingRelease(SecKeyCopyKeyExchangeResult(mine, kSecKeyAlgorithmECDHKeyExchangeStandard, other, (__bridge CFDictionaryRef) @{}, NULL));
+                    CFRelease(other);
+                }
+            }
+        }
+    }
+    if (mine) CFRelease(mine);
+    if (shared.length != 32) return problem;
+    _identity = [NSData dataWithBytes:answer + MAGIC + 1 length:IDENTITY];
+    NSData *known = key ? key(_identity) : nil;
+    if (key && known.length != 32) return CrystallLinkNotPaired;
+    NSMutableData *transcript = first;
+    [transcript appendBytes:answer length:sizeof(answer)];
+    if (_pairing) [transcript appendData:nonce];
+    [self keysFrom:shared transcript:transcript known:known pc:YES];
+    // The other player may take a while to type
+    [self patience:_pairing ? 150 : 15];
+    return CrystallLinkFine;
 }
 
 - (BOOL)send:(uint8_t)kind bytes:(const void *)bytes length:(size_t)length {
@@ -418,6 +508,10 @@ static NSNumber *When(NSDictionary *about) { return @((long long) about.fileModi
     if ([what isEqualToString:@"hello"]) {
         [_home.known saw:peer.identity];
         return [peer sendJSON:@{}];
+    }
+    if ([what isEqualToString:@"log"]) {
+        NSData *log = [_home logBefore:[ask[@"before"] isKindOfClass:NSNumber.class] && [ask[@"before"] boolValue]];
+        return [peer send:LINK_BYTES bytes:log.bytes length:log.length];
     }
     if ([what isEqualToString:@"pcs"]) {
         NSMutableArray *list = [NSMutableArray new];

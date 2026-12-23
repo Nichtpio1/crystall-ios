@@ -171,6 +171,8 @@ add_executable(Crystall
   CrystallPC.m
   pclink/known.m
   pclink/link.m
+  pclink/link_client.m
+  CrystallWatch.m
   pclink/link_stream.m
   CrystallWorldViewer.m
   CrystallLoadingView.m

@@ -4,8 +4,12 @@ Crystall for Windows is a program for your PC that talks to Crystall on your iPa
 - **Screenshots:** see them and save them to the PC.
 - **Mods, resource packs and shader packs:** switch mods on and off, remove, add by dropping.
 - **Streaming:** play the iPad's running game in a window on the PC with keyboard, mouse or an Xbox controller. Resolution, frame rate, quality and sound can be chosen; there are screenshots, recordings, clips of the last seconds and a mini window.
+- **Get mods:** search Modrinth in the program and put a mod, with what it needs, straight on the iPad.
+- **Daily backups:** with one switch, your worlds are saved to the PC once a day while the iPad is connected. The last 7 are kept.
+- **Next to the clock:** the program can stay there and open with Windows. It also tells you when there is an update and installs it.
+- **Log:** read and copy the iPad's log on the PC when a game crashes.
 - **Paired PCs:** see by name who paired a PC with your iPad, remove or block them, or let pairings end after a day (needs Crystall 1.0b96 or newer).
 
-**Start:** download `Crystall-Windows.exe` and open it. Windows may warn because the program is not signed: "More info", then "Run anyway". Open Crystall on the iPad in the same Wi-Fi, choose it in the program and type the 6-digit code on the iPad.
+**Start:** download `Crystall-Setup.exe` and open it. It installs Crystall only for you and needs no administrator. Windows may warn because the program is not signed: "More info", then "Run anyway". Open Crystall on the iPad in the same Wi-Fi, choose it in the program and type the 6-digit code on the iPad.
 
 This is a beta. It was tested on a PC and a Mac with test programs, not yet with an iPad. Minecraft Java's sound stays on the iPad.
