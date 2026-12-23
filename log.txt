@@ -24,105 +24,48 @@ No VM guests are running outdated hypervisor (qemu) binaries on this host.
 26.3 javac 0 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-made build/agent.jar 190096
-title: 60 fps
-day: 6501 fps
-far: 7030 fps
-pack bsl-shaders is on
-bsl-shaders-day: 30 fps
-pack complementary-reimagined is on
-complementary-reimagined-day: 30 fps
-pack complementary-unbound is on
-complementary-unbound-day: 30 fps
-pack makeup-ultra-fast-shaders is on
-makeup-ultra-fast-shaders-day: 30 fps
-pack solas-shader is on
-solas-shader-day: 30 fps
+made build/agent.jar 193412
+title: 59 fps
+day: 3501 fps
+far: 4735 fps
+pack none is on
+none-day: 30 fps
+pack noshadow is on
+noshadow-day: 30 fps
+pack noquads is on
+noquads-day: 30 fps
+pack slowcopy is on
+slowcopy-day: 30 fps
 [Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer TerrainUniform of shadow for solid_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer TerrainUniform of shadow for cutout_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer TerrainUniform of shadow for translucent_terrain in bsl-shaders.zip
-[Dry] more than 16 textures: deferred1 22
-[Dry] more than 16 textures: composite 22
-[Dry] more than 16 textures: composite1 22
-[Dry] more than 16 textures: composite4 22
-[Dry] more than 16 textures: composite5 22
-[Dry] more than 16 textures: final 22
-[Dry] more than 16 textures: shadow for opaque_particle in complementary-reimagined.zip 22
-[Dry] more than 16 textures: gbuffers_skybasic for sky in complementary-reimagined.zip 22
-[Dry] more than 16 textures: gbuffers_skytextured for celestial in complementary-reimagined.zip 22
-[Dry] more than 16 textures: gbuffers_skybasic for stars in complementary-reimagined.zip 22
-[Dry] more than 16 textures: gbuffers_terrain for solid_terrain in complementary-reimagined.zip 22
-[Dry] more than 16 textures: gbuffers_terrain for cutout_terrain in complementary-reimagined.zip 22
-[Dry] more than 16 textures: gbuffers_textured for opaque_particle in complementary-reimagined.zip 22
-[Dry] NOT BOUND: texture colortex0 of shadow for opaque_particle in complementary-reimagined.zip
-[Dry] NOT BOUND: texture colortex1 of shadow for opaque_particle in complementary-reimagined.zip
-[Dry] NOT BOUND: texture colortex2 of shadow for opaque_particle in complementary-reimagined.zip
-[Dry] NOT BOUND: texture depthtex0 of shadow for opaque_particle in complementary-reimagined.zip
-[Dry] NOT BOUND: texture depthtex1 of shadow for opaque_particle in complementary-reimagined.zip
-[Dry] NOT BOUND: texture normals of shadow for opaque_particle in complementary-reimagined.zip
-[Dry] NOT BOUND: texture specular of shadow for opaque_particle in complementary-reimagined.zip
-[Dry] NOT BOUND: texture shadowcolor0 of shadow for opaque_particle in complementary-reimagined.zip
-[Dry] NOT BOUND: texture shadowcolor1 of shadow for opaque_particle in complementary-reimagined.zip
-[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for opaque_particle in complementary-reimagined.zip
-[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for opaque_particle in complementary-reimagined.zip
-[Dry] NOT BOUND: texture colortex0 of gbuffers_skybasic for sky in complementary-reimagined.zip
-[Dry] NOT BOUND: texture colortex3 of gbuffers_skybasic for sky in complementary-reimagined.zip
-[Dry] NOT BOUND: texture colortex4 of gbuffers_skybasic for sky in complementary-reimagined.zip
-[Dry] NOT BOUND: texture gtexture of gbuffers_skybasic for sky in complementary-reimagined.zip
-[Dry] NOT BOUND: texture colortex0 of gbuffers_skytextured for celestial in complementary-reimagined.zip
-[Dry] NOT BOUND: texture colortex3 of gbuffers_skytextured for celestial in complementary-reimagined.zip
-[Dry] NOT BOUND: texture colortex4 of gbuffers_skytextured for celestial in complementary-reimagined.zip
-[Dry] NOT BOUND: texture colortex0 of gbuffers_skybasic for stars in complementary-reimagined.zip
-[Dry] NOT BOUND: texture colortex3 of gbuffers_skybasic for stars in complementary-reimagined.zip
-[Dry] NOT BOUND: texture colortex4 of gbuffers_skybasic for stars in complementary-reimagined.zip
-[Dry] NOT BOUND: texture colortex0 of gbuffers_textured for opaque_particle in complementary-reimagined.zip
-[Dry] NOT BOUND: texture colortex3 of gbuffers_textured for opaque_particle in complementary-reimagined.zip
-[Dry] NOT BOUND: texture colortex4 of gbuffers_textured for opaque_particle in complementary-reimagined.zip
-[Dry] more than 16 textures: gbuffers_water for translucent_terrain in complementary-reimagined.zip 22
-[Dry] NOT BOUND: texture colortex8 of deferred1
-[Dry] NOT BOUND: texture colortex12 of deferred1
-[Dry] NOT BOUND: texture colortex14 of deferred1
-[Dry] NOT BOUND: texture normals of deferred1
-[Dry] NOT BOUND: texture specular of deferred1
-[Dry] NOT BOUND: texture gtexture of deferred1
-[Dry] NOT BOUND: texture colortex8 of composite
-[Dry] NOT BOUND: texture colortex12 of composite
-[Dry] NOT BOUND: texture colortex14 of composite
-[Dry] NOT BOUND: texture normals of composite
-[Dry] NOT BOUND: texture specular of composite
-[Dry] NOT BOUND: texture gtexture of composite
-[Dry] NOT BOUND: texture colortex8 of composite1
-[Dry] NOT BOUND: texture colortex12 of composite1
-[Dry] NOT BOUND: texture colortex14 of composite1
-[Dry] NOT BOUND: texture normals of composite1
-cut: write error: Broken pipe
-[18:44:15] [Driver/INFO]: [STDOUT]: [Driver] pack makeup-ultra-fast-shaders is on
-[18:44:17] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-day
-[18:44:23] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day: 30 fps
-[18:44:27] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-far
-[18:44:29] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-sky
-[18:44:32] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-hand
-[18:44:36] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-night
-[18:44:36] [Render thread/INFO]: Shader pack solas-shader.zip: 14 programs, buffers [0, 1, 3, 6, 7] then [0, 1, 3, 6, 7], 9 passes
-[18:44:36] [Render thread/INFO]: Loaded solas-shader.zip in 289 ms
-[Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in solas-shader.zip
-[Dry] NOT BOUND: buffer TerrainUniform of shadow for solid_terrain in solas-shader.zip
-[Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in solas-shader.zip
-[Dry] NOT BOUND: buffer TerrainUniform of shadow for cutout_terrain in solas-shader.zip
-[Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in solas-shader.zip
-[Dry] NOT BOUND: buffer TerrainUniform of shadow for translucent_terrain in solas-shader.zip
-[18:44:56] [Driver/INFO]: [STDOUT]: [Driver] pack solas-shader is on
-[18:44:58] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-day
-[18:45:03] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day: 30 fps
-[18:45:08] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-far
-[18:45:10] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-sky
-[18:45:13] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-hand
-[18:45:16] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-night
-[18:45:25] [Driver/INFO]: [STDOUT]: [Driver] picture after
-[18:45:25] [Driver/INFO]: [STDOUT]: [Driver] finished
+[02:01:44] [Driver/INFO]: [STDOUT]: [Driver] picture noshadow-far
+[02:01:44] [Render thread/INFO]: [STDOUT]: [Driver] far check noquads: 183989 copies, 3 there, 2 wrong [size 23016 first 23 bytes 16471 of 262144] [size 23016 first 23 bytes 16471 of 262144]
+[02:01:45] [Render thread/INFO]: [STDOUT]: [Driver] far check noquads: 184060 copies, 4 there, 4 wrong [size 55872 first 2 bytes 36222 of 262144] [size 23016 first 23 bytes 16471 of 262144] [size 55872 first 2 bytes 36228 of 262144] [size 23016 first 23 bytes 16471 of 262144]
+[02:01:47] [Render thread/INFO]: [STDOUT]: [Driver] far check noquads: 184140 copies, 4 there, 4 wrong [size 55872 first 2 bytes 36228 of 262144] [size 23016 first 23 bytes 16471 of 262144] [size 55872 first 2 bytes 36228 of 262144] [size 23016 first 23 bytes 16471 of 262144]
+[02:01:48] [Render thread/INFO]: Shader pack bsl-shaders.zip: 19 programs, buffers [0, 1, 3] then [0, 1, 3], 9 passes
+[02:01:48] [Render thread/INFO]: Loaded bsl-shaders.zip in 272 ms
+[02:01:48] [Render thread/INFO]: [STDOUT]: [Driver] far check noquads: 184219 copies, 4 there, 3 wrong [size 55872 first 2 bytes 36228 of 262144] [size 23016 first 23 bytes 16471 of 262144] [size 31608 first 23 bytes 22335 of 262144]
+[02:01:50] [Render thread/INFO]: [STDOUT]: [Driver] far check noquads: 184288 copies, 4 there, 4 wrong [size 55872 first 2 bytes 36169 of 262144] [size 20904 first 23 bytes 14967 of 262144] [size 55872 first 2 bytes 36172 of 262144] [size 20904 first 23 bytes 14967 of 262144]
+[02:02:08] [Driver/INFO]: [STDOUT]: [Driver] pack noquads is on
+[02:02:11] [Driver/INFO]: [STDOUT]: [Driver] picture noquads-day
+[02:02:16] [Driver/INFO]: [STDOUT]: [Driver] noquads-day: 30 fps
+[02:02:21] [Driver/INFO]: [STDOUT]: [Driver] picture noquads-far
+[02:02:21] [Render thread/INFO]: [STDOUT]: [Driver] far check slowcopy: 186126 copies, 3 there, 2 wrong [size 23016 first 23 bytes 16471 of 262144] [size 23016 first 23 bytes 16471 of 262144]
+[02:02:22] [Render thread/INFO]: [STDOUT]: [Driver] far check slowcopy: 186197 copies, 4 there, 4 wrong [size 55872 first 2 bytes 36222 of 262144] [size 23016 first 23 bytes 16471 of 262144] [size 55872 first 2 bytes 36222 of 262144] [size 23016 first 23 bytes 16471 of 262144]
+[02:02:23] [Render thread/INFO]: [STDOUT]: [Driver] far check slowcopy: 186277 copies, 4 there, 4 wrong [size 55872 first 2 bytes 36228 of 262144] [size 23016 first 23 bytes 16471 of 262144] [size 55872 first 2 bytes 36228 of 262144] [size 23016 first 23 bytes 16471 of 262144]
+[02:02:25] [Render thread/INFO]: [STDOUT]: [Driver] far check slowcopy: 186356 copies, 4 there, 3 wrong [size 55872 first 2 bytes 36228 of 262144] [size 23016 first 23 bytes 16471 of 262144] [size 31608 first 23 bytes 22335 of 262144]
+[02:02:26] [Render thread/INFO]: [STDOUT]: [Driver] far check slowcopy: 186425 copies, 4 there, 4 wrong [size 55872 first 2 bytes 36228 of 262144] [size 20904 first 23 bytes 14967 of 262144] [size 55872 first 2 bytes 36228 of 262144] [size 20904 first 23 bytes 14967 of 262144]
+[02:02:45] [Driver/INFO]: [STDOUT]: [Driver] pack slowcopy is on
+[02:02:47] [Driver/INFO]: [STDOUT]: [Driver] picture slowcopy-day
+[02:02:52] [Driver/INFO]: [STDOUT]: [Driver] slowcopy-day: 30 fps
+[02:02:57] [Driver/INFO]: [STDOUT]: [Driver] picture slowcopy-far
+[02:02:57] [Render thread/INFO]: [STDOUT]: [Driver] far check slowcopy: 188262 copies, 2 there, 2 wrong [size 23016 first 23 bytes 16471 of 262144] [size 23016 first 23 bytes 16471 of 262144]
+[02:03:06] [Driver/INFO]: [STDOUT]: [Driver] picture after
+[02:03:06] [Driver/INFO]: [STDOUT]: [Driver] finished
 bsl-shaders https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
 complementary-reimagined https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
 complementary-unbound https://cdn.modrinth.com/data/R6NEzAwj/versions/6R8q1g3h/ComplementaryUnbound_r5.10.1.zip
