@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b88",
-          "buildVersion": "88",
-          "date": "2026-12-23T12:56:31Z",
-          "localizedDescription": "**Beta.**\n\n### Fixed: controls while streaming from the Steam on your PC\n\n- The controls on the screen did nothing, and neither did a controller connected to the iPad: the PC saw the gamepad but never got its first complete report.\n\nNot tested on an iPad yet. Pairing and the picture work since v1.0b87.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b88/Crystall.ipa",
-          "size": 342621824,
+          "version": "1.0b89",
+          "buildVersion": "89",
+          "date": "2026-12-23T13:40:04Z",
+          "localizedDescription": "## Steam streaming: your picture, your buttons\n\n- **Choose the picture** on the Steam page: 720p, 1080p or 1440p, 30 or 60 frames per second (120 on devices with a 120 Hz screen) and the quality in Mbit/s. It counts from the next stream, also for Legends and Dungeons from your PC.\n- **Move the buttons**: open the menu at the top while streaming, tap \"Move the buttons\" and drag them where you want them. You can also change their size and how visible they are. Crystall remembers it, apart for a wide and a tall screen.\n\nIf the stream stutters, choose less resolution or fewer Mbit/s. New and not yet tested on many devices.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b89/Crystall.ipa",
+          "size": 342631989,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b88",
-      "versionDate": "2026-12-23T12:56:31Z",
-      "versionDescription": "**Beta.**\n\n### Fixed: controls while streaming from the Steam on your PC\n\n- The controls on the screen did nothing, and neither did a controller connected to the iPad: the PC saw the gamepad but never got its first complete report.\n\nNot tested on an iPad yet. Pairing and the picture work since v1.0b87.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b88/Crystall.ipa",
-      "size": 342621824,
+      "version": "1.0b89",
+      "versionDate": "2026-12-23T13:40:04Z",
+      "versionDescription": "## Steam streaming: your picture, your buttons\n\n- **Choose the picture** on the Steam page: 720p, 1080p or 1440p, 30 or 60 frames per second (120 on devices with a 120 Hz screen) and the quality in Mbit/s. It counts from the next stream, also for Legends and Dungeons from your PC.\n- **Move the buttons**: open the menu at the top while streaming, tap \"Move the buttons\" and drag them where you want them. You can also change their size and how visible they are. Crystall remembers it, apart for a wide and a tall screen.\n\nIf the stream stutters, choose less resolution or fewer Mbit/s. New and not yet tested on many devices.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b89/Crystall.ipa",
+      "size": 342631989,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
