@@ -757,6 +757,14 @@ BOOL CrystallMicrophoneWanted(void) {
     }
 }
 
+// Switching apps with the keyboard ends a press like this: the keys must not stay down
+- (void)pressesCancelled:(NSSet<UIPress *> *)presses withEvent:(UIPressesEvent *)event {
+    for (UIPress *press in presses) {
+        if (press.key != nil) [KeyboardInput sendKeyEvent:press.key down:NO];
+    }
+    [super pressesCancelled:presses withEvent:event];
+}
+
 - (BOOL)prefersPointerLocked {
     return GCMouse.mice.count > 0 && (isGrabbing || virtualMouseEnabled);
 }

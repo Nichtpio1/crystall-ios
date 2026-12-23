@@ -65,6 +65,15 @@ int keycodeTable[UIKeyboardHIDUsageKeyboardRightGUI+1];
     keycodeTable[UIKeyboardHIDUsageKeyboardEqualSign] = GLFW_KEY_EQUAL;
     keycodeTable[UIKeyboardHIDUsageKeyboardSemicolon] = GLFW_KEY_SEMICOLON;
 
+    keycodeTable[UIKeyboardHIDUsageKeyboardQuote] = GLFW_KEY_APOSTROPHE;
+    keycodeTable[UIKeyboardHIDUsageKeyboardEnd] = GLFW_KEY_END;
+    keycodeTable[UIKeyboardHIDUsageKeyboardInsert] = GLFW_KEY_INSERT;
+    keycodeTable[UIKeyboardHIDUsageKeyboardPrintScreen] = GLFW_KEY_PRINT_SCREEN;
+    keycodeTable[UIKeyboardHIDUsageKeyboardPause] = GLFW_KEY_PAUSE;
+    // Keys that US keyboards don't have, such as # and < on German ones
+    keycodeTable[UIKeyboardHIDUsageKeyboardNonUSPound] = GLFW_KEY_WORLD_1;
+    keycodeTable[UIKeyboardHIDUsageKeyboardNonUSBackslash] = GLFW_KEY_WORLD_2;
+
     // Lock keys
     keycodeTable[UIKeyboardHIDUsageKeyboardCapsLock] = GLFW_KEY_CAPS_LOCK;
     keycodeTable[UIKeyboardHIDUsageKeypadNumLock] = GLFW_KEY_NUM_LOCK;
@@ -77,6 +86,7 @@ int keycodeTable[UIKeyboardHIDUsageKeyboardRightGUI+1];
     keycodeTable[UIKeyboardHIDUsageKeypadPlus] = GLFW_KEY_NUMPAD_ADD;
     keycodeTable[UIKeyboardHIDUsageKeypadEnter] = GLFW_KEY_NUMPAD_ENTER;
     keycodeTable[UIKeyboardHIDUsageKeypadEqualSign] = GLFW_KEY_NUMPAD_EQUAL;
+    keycodeTable[UIKeyboardHIDUsageKeypadPeriod] = GLFW_KEY_NUMPAD_DECIMAL;
     keycodeTable[UIKeyboardHIDUsageKeypad0] = GLFW_KEY_NUMPAD_0;
     for (int i = UIKeyboardHIDUsageKeypad1; i <= UIKeyboardHIDUsageKeypad9; i++) {
         keycodeTable[i] = i - UIKeyboardHIDUsageKeypad1 + GLFW_KEY_NUMPAD_1;
@@ -106,7 +116,8 @@ int keycodeTable[UIKeyboardHIDUsageKeyboardRightGUI+1];
     }
 
     // send the keycode
-    int keycode = keycodeTable[key.keyCode];
+    // Media keys and the like can lie outside the table
+    int keycode = key.keyCode >= 0 && key.keyCode <= UIKeyboardHIDUsageKeyboardRightGUI ? keycodeTable[key.keyCode] : 0;
     if (keycode != 0) {
         CallbackBridge_nativeSendKey(keycode, 0 /* scancode */, isDown, modifiers);
     } else {
