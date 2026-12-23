@@ -241,6 +241,7 @@ static BOOL Same(const uint8_t *a, const uint8_t *b, size_t length) {
             if (s < 0) return 0;
             int on = 1;
             setsockopt(s, SOL_SOCKET, SO_REUSEADDR, &on, sizeof(on));
+            setsockopt(s, SOL_SOCKET, SO_REUSEPORT, &on, sizeof(on)); // one that was just stopped may still be closing
             struct sockaddr_in at = {.sin_len = sizeof(at), .sin_family = AF_INET, .sin_port = htons(attempt ? 0 : port), .sin_addr.s_addr = INADDR_ANY};
             if (bind(s, (struct sockaddr *) &at, sizeof(at)) == 0 && listen(s, 8) == 0) break;
             close(s);

@@ -359,9 +359,10 @@ static BOOL JavaRuns(void) { return [UIWindow.mainWindow.rootViewController isKi
         awake = UIApplication.sharedApplication.idleTimerDisabled;
         UIApplication.sharedApplication.idleTimerDisabled = YES;
     });
+    // Asked between pictures: must not wait for the main thread
+    __block BOOL there = YES;
     NSString *problem = CrystallLinkStream(peer, wish, engine, sender, ^{
-        __block BOOL there = NO;
-        OnMain(^{ there = java ? JavaRuns() : CrystallGames.engineGameRunning; });
+        dispatch_async(dispatch_get_main_queue(), ^{ there = java ? JavaRuns() : CrystallGames.engineGameRunning; });
         return there;
     });
     OnMain(^{ UIApplication.sharedApplication.idleTimerDisabled = awake; });
@@ -377,7 +378,7 @@ static BOOL JavaRuns(void) { return [UIWindow.mainWindow.rootViewController isKi
 
 @implementation CrystallPC
 
-static CrystallLink *link;
+static CrystallLink *server; // "link" is a function of the system
 static NSNetService *bonjour;
 static uint16_t port;
 
@@ -393,13 +394,13 @@ static uint16_t port;
         [self stop];
         return;
     }
-    if (link || UIApplication.sharedApplication.applicationState == UIApplicationStateBackground) return;
+    if (server || UIApplication.sharedApplication.applicationState == UIApplicationStateBackground) return;
     static CrystallPCHome *home;
     if (!home) home = [CrystallPCHome new];
-    link = [[CrystallLink alloc] initWithHome:home];
-    port = [link startOnPort:51515];
+    server = [[CrystallLink alloc] initWithHome:home];
+    port = [server startOnPort:51515];
     if (!port) {
-        link = nil;
+        server = nil;
         return;
     }
     bonjour = [[NSNetService alloc] initWithDomain:@"" type:@"_crystall._tcp" name:@"" port:port];
@@ -409,12 +410,12 @@ static uint16_t port;
 + (void)stop {
     [bonjour stop];
     bonjour = nil;
-    [link stop];
-    link = nil;
+    [server stop];
+    server = nil;
 }
 
 + (NSString *)address {
-    if (!link) return nil;
+    if (!server) return nil;
     NSString *found = nil;
     struct ifaddrs *all = NULL;
     if (getifaddrs(&all) != 0) return nil;
