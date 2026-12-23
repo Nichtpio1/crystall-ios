@@ -4,7 +4,9 @@
 set -u
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 R=$1; shift
-[ $# -gt 0 ] || set -- "iPhone SE (3rd generation)" "iPhone 17 Pro"
+[ $# -gt 0 ] || set -- "iPhone SE (3rd generation)" "iPhone 17 Pro|iPhone 16 Pro|iPhone 15 Pro"
+ARCH=$(uname -m)
+case $ARCH in arm64) ZERO='mov x0, #0';; *) ZERO='xorl %eax, %eax';; esac
 W=$(mktemp -d)
 mkdir -p "$R"
 N="$HERE/Natives"
@@ -12,7 +14,7 @@ SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)
 grep -v cmakedefine "$N/config.h.in" > "$N/config.h"
 printf '#define CONFIG_BRANCH "test"\n#define CONFIG_COMMIT "test"\n' >> "$N/config.h"
 INC=$(sed -n '/^include_directories(/,/^)/p' "$N/CMakeLists.txt" | grep -o '"[^"]*"' | tr -d '"' | sed "s|^|-I$N/|" | tr '\n' ' ')
-FLAGS="-target arm64-apple-ios16.0-simulator -isysroot $SDK -fcommon -g -O0 -w -ferror-limit=5 $INC -F$N/resources/Frameworks"
+FLAGS="-target $ARCH-apple-ios16.0-simulator -isysroot $SDK -fcommon -g -O0 -w -ferror-limit=5 $INC -F$N/resources/Frameworks"
 # The app's sources, without what belongs to Java's start and the tricks for the device
 FILES=$( { sed -n '/^add_library(AFNetworking/,/^)/p' "$N/CMakeLists.txt"; sed -n '/^add_executable(Crystall/,/^)/p' "$N/CMakeLists.txt"; } | grep -oE '[^ ]+\.(m|c)$' | grep -vE 'dyld_|main_hook|mach_exc')
 export FLAGS W N
@@ -26,27 +28,41 @@ printf '%s\n' $FILES uitest/ui_test.m | xargs -P 6 -I{} bash -c 'one "{}"'
 [ -f "$W/uitest_ui_test.m.o" ] || { echo "the test itself does not compile"; exit 1; }
 FW=$(sed -n '/^target_link_libraries(Crystall$/,/^)/p' "$N/CMakeLists.txt" | grep -oE 'framework [A-Za-z]+' | awk '{print $2}' | grep -vE 'AltKit|UnzipKit' | sed 's/^/-framework /' | tr '\n' ' ')
 APP="$W/Crystall.app"; mkdir -p "$APP"
-link() { clang -target arm64-apple-ios16.0-simulator -isysroot "$SDK" -ObjC "$W"/*.o $FW -framework Security -framework SystemConfiguration -framework CoreServices -framework Metal -framework CoreMedia -framework CoreVideo -framework VideoToolbox -framework CoreText -lobjc -lz -o "$APP/Crystall" 2>&1; }
+link() { clang -target $ARCH-apple-ios16.0-simulator -isysroot "$SDK" -ObjC "$W"/*.o $FW -framework Security -framework SystemConfiguration -framework CoreServices -framework Metal -framework CoreMedia -framework CoreVideo -framework VideoToolbox -framework CoreText -lobjc -lz -o "$APP/Crystall" 2>&1; }
 # What only exists for the device becomes something that does nothing
 link > "$W/link.txt" || {
   grep -oE '^  "[^"]+", referenced from' "$W/link.txt" | cut -d'"' -f2 | sort -u > "$W/missing"
   echo "$(wc -l < "$W/missing") names only exist on the device"
   { echo '#import <Foundation/Foundation.h>'; sed -n 's/^_OBJC_CLASS_\$_\(.*\)/@interface \1 : NSObject @end @implementation \1 @end/p' "$W/missing"; } > "$W/classes.m"
-  { echo '.text'; echo '.p2align 2'; grep -v '^_OBJC_' "$W/missing" | while read -r s; do printf '.globl %s\n%s:\n  mov x0, #0\n  ret\n' "$s" "$s"; done; } > "$W/functions.s"
-  clang -target arm64-apple-ios16.0-simulator -isysroot "$SDK" -fobjc-arc -c "$W/classes.m" -o "$W/zz_classes.o"
-  clang -target arm64-apple-ios16.0-simulator -c "$W/functions.s" -o "$W/zz_functions.o"
+  { echo '.text'; echo '.p2align 2'; grep -v '^_OBJC_' "$W/missing" | while read -r s; do printf '.globl %s\n%s:\n  %s\n  ret\n' "$s" "$s" "$ZERO"; done; } > "$W/functions.s"
+  clang -target $ARCH-apple-ios16.0-simulator -isysroot "$SDK" -fobjc-arc -c "$W/classes.m" -o "$W/zz_classes.o"
+  clang -target $ARCH-apple-ios16.0-simulator -c "$W/functions.s" -o "$W/zz_functions.o"
   link > "$W/link2.txt" || { echo "does not link"; head -40 "$W/link2.txt"; exit 1; }
 }
 cp "$N/Info.plist" "$APP/"
 (cd "$N/resources" && tar cf - --exclude Frameworks --exclude metal --exclude mcef .) | tar xf - -C "$APP"
 xcrun actool "$N/Assets.xcassets" --compile "$APP" --platform iphonesimulator --minimum-deployment-target 16.0 --output-partial-info-plist /dev/null > /dev/null 2>&1 || true
 codesign -f -s - "$APP" > /dev/null 2>&1
-RUNTIME=$(xcrun simctl list runtimes iOS | grep -oE 'com.apple.CoreSimulator.SimRuntime.iOS[^ ]*' | tail -1)
-echo "$RUNTIME, SDK $(basename "$SDK")"
+RUNTIMES=$(xcrun simctl list runtimes iOS | grep -v unavailable | grep -oE 'com.apple.CoreSimulator.SimRuntime.iOS[^ ]*' | tail -r)
+echo "$ARCH, SDK $(basename "$SDK"), systems:" $RUNTIMES
+file "$APP/Crystall" | cut -c1-200
+# The newest system that starts on this Mac (some are for Apple's own processors only): sets U
+start() {
+  local IFS='|' type
+  for type in $1; do
+    for RUNTIME in $(echo $RUNTIMES | tr ' ' '|'); do
+      U=$(xcrun simctl create "test $2" "$type" "$RUNTIME" 2>/dev/null) || continue
+      xcrun simctl boot "$U" 2> "$W/boot.txt" && { echo "$type on $RUNTIME"; return 0; }
+      echo "$type does not start on $RUNTIME: $(tail -1 "$W/boot.txt")"
+      xcrun simctl delete "$U"
+    done
+  done
+  return 1
+}
 bad=0
 for device in "$@"; do
-  name=$(echo "$device" | tr -cd 'A-Za-z0-9')
-  U=$(xcrun simctl create "test $name" "$device" "$RUNTIME") || { bad=1; continue; }
+  name=$(echo "${device%%|*}" | tr -cd 'A-Za-z0-9')
+  start "$device" "$name" || { echo "FAILED $device: no simulator"; bad=1; continue; }
   D="$W/$name"; mkdir -p "$D" "$R/$name"
   xcrun simctl bootstatus "$U" -b > /dev/null
   xcrun simctl status_bar "$U" override --time 9:41 --batteryLevel 100 > /dev/null 2>&1 || true
@@ -55,7 +71,7 @@ for device in "$@"; do
   SIMCTL_CHILD_UITEST_OUT="$D" xcrun simctl launch --stdout="$D/log" --stderr="$D/log" "$U" "$ID" -AppleLanguages "(en)" > "$D/pid" || { bad=1; cat "$D/pid"; }
   PID=$(awk '{print $2}' "$D/pid")
   last=$SECONDS
-  while [ ! -f "$D/done" ] && [ $((SECONDS - last)) -lt 60 ]; do
+  while [ ! -f "$D/done" ] && [ $((SECONDS - last)) -lt 150 ]; do
     if [ -f "$D/ready" ]; then
       shot=$(cat "$D/ready")
       xcrun simctl io "$U" screenshot --type=jpeg "$D/p.jpg" > /dev/null 2>&1

@@ -9,13 +9,14 @@ permissions:
   contents: write
 jobs:
   pictures:
-    runs-on: macos-26
-    timeout-minutes: 40
+    runs-on: macos-15-intel  # the arm64 ones are often all taken
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - name: Visit every menu
         run: |
           R="$RUNNER_TEMP/results"; mkdir -p "$R"
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)/Contents/Developer"
           bash scripts/ui_test.sh "$R" > "$R/log.txt" 2>&1 && echo ok > "$R/state.txt" || echo failed > "$R/state.txt"
           echo "$GITHUB_SHA" >> "$R/state.txt"
           tail -60 "$R/log.txt"
