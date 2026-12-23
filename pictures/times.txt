@@ -1,6 +1,6 @@
 title: 60 fps
-day: 2317 fps
-far: 2042 fps
+day: 2926 fps
+far: 2312 fps
 pack plainseparate IS NOT ON
 plainseparate-day: 30 fps
 pack plainseparate WAS TURNED OFF

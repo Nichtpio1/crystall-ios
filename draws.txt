@@ -1,107 +1,107 @@
-60600 frames, 226333 passes
-       73 minecraft:pipeline/gui
-       73 minecraft:pipeline/mojang_logo
-   121177 minecraft:pipeline/cutout_terrain
+78000 frames, 277183 passes
+       54 minecraft:pipeline/gui
+       54 minecraft:pipeline/mojang_logo
+   121306 minecraft:pipeline/cutout_terrain
       123 minecraft:pipeline/mojang_logo
       405 minecraft:pipeline/gui_textured_premultiplied_alpha
-    92232 minecraft:pipeline/gui_text
-      153 minecraft:pipeline/crosshair
-    56147 minecraft:pipeline/clouds
-   112294 minecraft:pipeline/celestial
-    54999 minecraft:pipeline/translucent_terrain_multidraw
-    76607 minecraft:pipeline/translucent_terrain
-     3156 minecraft:pipeline/lightmap
-   137592 minecraft:pipeline/solid_terrain
-    55787 minecraft:pipeline/armor_cutout_no_cull_glint
-    55790 minecraft:pipeline/entity_solid_offset_forward
-   335257 minecraft:pipeline/animate_sprite_blit
-   395715 minecraft:pipeline/animate_sprite_interpolate
-    55002 minecraft:pipeline/cutout_terrain_multidraw
-    55003 minecraft:pipeline/solid_terrain_multidraw
-    91735 minecraft:pipeline/gui
-     2288 minecraft:pipeline/solid_block
-      988 minecraft:pipeline/panorama
-     4300 minecraft:pipeline/gui_textured
-    55786 minecraft:pipeline/entity_cutout_cull
-    55790 minecraft:pipeline/entity_solid
-    39565 minecraft:pipeline/opaque_particle
-      655 minecraft:pipeline/stars
-    34378 minecraft:pipeline/entity_shadow
-       63 minecraft:pipeline/entity_translucent
-    57999 minecraft:pipeline/vignette
-       78 minecraft:pipeline/sunrise_sunset
-    56147 minecraft:pipeline/sky
-   223588 minecraft:pipeline/entity_cutout
-      402 minecraft:blur/0
-      402 minecraft:blur/1
-      402 minecraft:blur/2
-      402 minecraft:blur/3
-      402 minecraft:blur/4
-      402 minecraft:blur/5
-    90103 minecraft:pipeline/item_cutout
-      950 deferred
-      950 deferred1
-      950 composite
-      950 composite1
-      950 composite4
-      950 composite5
-      950 composite6
-      950 composite7
-      950 final
-     1900 gbuffers_skybasic for sky in bsl-shaders.zip
-     1900 gbuffers_skytextured for celestial in bsl-shaders.zip
-   138935 gbuffers_terrain for solid_terrain in bsl-shaders.zip
-   129436 gbuffers_terrain for cutout_terrain in bsl-shaders.zip
-    91098 gbuffers_water for translucent_terrain in bsl-shaders.zip
-      950 clouds in bsl-shaders.zip
-    83791 shadow for solid_terrain in bsl-shaders.zip
-    75152 shadow for cutout_terrain in bsl-shaders.zip
-    55593 shadow for translucent_terrain in bsl-shaders.zip
-      587 shadow for item_cutout in bsl-shaders.zip
-     1880 shadow for entity_cutout in bsl-shaders.zip
-      470 shadow for entity_cutout_cull in bsl-shaders.zip
-      470 shadow for entity_solid in bsl-shaders.zip
-      470 shadow for entity_solid_offset_forward in bsl-shaders.zip
-      470 shadow for armor_cutout_no_cull_glint in bsl-shaders.zip
-     1172 gbuffers_entities for item_cutout in bsl-shaders.zip
-     3752 gbuffers_entities for entity_cutout in bsl-shaders.zip
-      938 gbuffers_entities for entity_cutout_cull in bsl-shaders.zip
-      938 gbuffers_entities for entity_solid in bsl-shaders.zip
-      938 gbuffers_entities for entity_solid_offset_forward in bsl-shaders.zip
-      938 gbuffers_entities for armor_cutout_no_cull_glint in bsl-shaders.zip
-       16 shadow for solid_block in bsl-shaders.zip
-       30 gbuffers_block for solid_block in bsl-shaders.zip
-      164 shadow for opaque_particle in bsl-shaders.zip
-      328 gbuffers_textured for opaque_particle in bsl-shaders.zip
-      954 deferred
-      954 deferred1
-      954 composite
-      954 composite1
-      954 composite4
-      954 composite5
-      954 composite6
-      954 composite7
-      954 final
-     1908 gbuffers_skybasic for sky in bsl-shaders.zip
-     1908 gbuffers_skytextured for celestial in bsl-shaders.zip
-   139912 gbuffers_terrain for solid_terrain in bsl-shaders.zip
-   130364 gbuffers_terrain for cutout_terrain in bsl-shaders.zip
-    91699 gbuffers_water for translucent_terrain in bsl-shaders.zip
-      954 clouds in bsl-shaders.zip
-    84276 shadow for solid_terrain in bsl-shaders.zip
-    75605 shadow for cutout_terrain in bsl-shaders.zip
-    55890 shadow for translucent_terrain in bsl-shaders.zip
-      589 shadow for item_cutout in bsl-shaders.zip
-     1888 shadow for entity_cutout in bsl-shaders.zip
-      472 shadow for entity_cutout_cull in bsl-shaders.zip
-      472 shadow for entity_solid in bsl-shaders.zip
-      472 shadow for entity_solid_offset_forward in bsl-shaders.zip
-      472 shadow for armor_cutout_no_cull_glint in bsl-shaders.zip
-     1176 gbuffers_entities for item_cutout in bsl-shaders.zip
-     3768 gbuffers_entities for entity_cutout in bsl-shaders.zip
-      942 gbuffers_entities for entity_cutout_cull in bsl-shaders.zip
-      942 gbuffers_entities for entity_solid in bsl-shaders.zip
-      942 gbuffers_entities for entity_solid_offset_forward in bsl-shaders.zip
-      942 gbuffers_entities for armor_cutout_no_cull_glint in bsl-shaders.zip
-      325 gbuffers_textured for opaque_particle in bsl-shaders.zip
-      162 shadow for opaque_particle in bsl-shaders.zip
+   118315 minecraft:pipeline/gui_text
+      220 minecraft:pipeline/crosshair
+    73163 minecraft:pipeline/clouds
+   146324 minecraft:pipeline/celestial
+    72015 minecraft:pipeline/translucent_terrain_multidraw
+    76672 minecraft:pipeline/translucent_terrain
+     3158 minecraft:pipeline/lightmap
+   137735 minecraft:pipeline/solid_terrain
+    71807 minecraft:pipeline/armor_cutout_no_cull_glint
+    71808 minecraft:pipeline/entity_solid_offset_forward
+   334507 minecraft:pipeline/animate_sprite_blit
+   394795 minecraft:pipeline/animate_sprite_interpolate
+    72016 minecraft:pipeline/cutout_terrain_multidraw
+    72017 minecraft:pipeline/solid_terrain_multidraw
+   117966 minecraft:pipeline/gui
+     2365 minecraft:pipeline/solid_block
+      966 minecraft:pipeline/panorama
+     4293 minecraft:pipeline/gui_textured
+    71806 minecraft:pipeline/entity_cutout_cull
+    71808 minecraft:pipeline/entity_solid
+    52451 minecraft:pipeline/opaque_particle
+     2324 minecraft:pipeline/stars
+    46163 minecraft:pipeline/entity_shadow
+    75016 minecraft:pipeline/vignette
+      130 minecraft:pipeline/entity_translucent
+      158 minecraft:pipeline/sunrise_sunset
+    74292 minecraft:pipeline/sky
+   287228 minecraft:pipeline/entity_cutout
+      370 minecraft:blur/0
+      370 minecraft:blur/1
+      370 minecraft:blur/2
+      370 minecraft:blur/3
+      370 minecraft:blur/4
+      370 minecraft:blur/5
+   118176 minecraft:pipeline/item_cutout
+      952 deferred
+      952 deferred1
+      952 composite
+      952 composite1
+      952 composite4
+      952 composite5
+      952 composite6
+      952 composite7
+      952 final
+     1904 gbuffers_skybasic for sky in bsl-shaders.zip
+     1904 gbuffers_skytextured for celestial in bsl-shaders.zip
+   139048 gbuffers_terrain for solid_terrain in bsl-shaders.zip
+   129543 gbuffers_terrain for cutout_terrain in bsl-shaders.zip
+    91190 gbuffers_water for translucent_terrain in bsl-shaders.zip
+      952 clouds in bsl-shaders.zip
+    83854 shadow for solid_terrain in bsl-shaders.zip
+    75207 shadow for cutout_terrain in bsl-shaders.zip
+    55645 shadow for translucent_terrain in bsl-shaders.zip
+      588 shadow for item_cutout in bsl-shaders.zip
+     1884 shadow for entity_cutout in bsl-shaders.zip
+      471 shadow for entity_cutout_cull in bsl-shaders.zip
+      471 shadow for entity_solid in bsl-shaders.zip
+      471 shadow for entity_solid_offset_forward in bsl-shaders.zip
+      471 shadow for armor_cutout_no_cull_glint in bsl-shaders.zip
+     1174 gbuffers_entities for item_cutout in bsl-shaders.zip
+     3760 gbuffers_entities for entity_cutout in bsl-shaders.zip
+      940 gbuffers_entities for entity_cutout_cull in bsl-shaders.zip
+      940 gbuffers_entities for entity_solid in bsl-shaders.zip
+      940 gbuffers_entities for entity_solid_offset_forward in bsl-shaders.zip
+      940 gbuffers_entities for armor_cutout_no_cull_glint in bsl-shaders.zip
+      330 gbuffers_textured for opaque_particle in bsl-shaders.zip
+      165 shadow for opaque_particle in bsl-shaders.zip
+      955 deferred
+      955 deferred1
+      955 composite
+      955 composite1
+      955 composite4
+      955 composite5
+      955 composite6
+      955 composite7
+      955 final
+     1910 gbuffers_skybasic for sky in bsl-shaders.zip
+     1910 gbuffers_skytextured for celestial in bsl-shaders.zip
+   139997 gbuffers_terrain for solid_terrain in bsl-shaders.zip
+   130458 gbuffers_terrain for cutout_terrain in bsl-shaders.zip
+    91785 gbuffers_water for translucent_terrain in bsl-shaders.zip
+      955 clouds in bsl-shaders.zip
+    84202 shadow for solid_terrain in bsl-shaders.zip
+    75584 shadow for cutout_terrain in bsl-shaders.zip
+    55866 shadow for translucent_terrain in bsl-shaders.zip
+      590 shadow for item_cutout in bsl-shaders.zip
+     1892 shadow for entity_cutout in bsl-shaders.zip
+      473 shadow for entity_cutout_cull in bsl-shaders.zip
+      473 shadow for entity_solid in bsl-shaders.zip
+      473 shadow for entity_solid_offset_forward in bsl-shaders.zip
+      473 shadow for armor_cutout_no_cull_glint in bsl-shaders.zip
+     1179 gbuffers_entities for item_cutout in bsl-shaders.zip
+     3780 gbuffers_entities for entity_cutout in bsl-shaders.zip
+      945 gbuffers_entities for entity_cutout_cull in bsl-shaders.zip
+      945 gbuffers_entities for entity_solid in bsl-shaders.zip
+      945 gbuffers_entities for entity_solid_offset_forward in bsl-shaders.zip
+      945 gbuffers_entities for armor_cutout_no_cull_glint in bsl-shaders.zip
+        6 shadow for solid_block in bsl-shaders.zip
+       11 gbuffers_block for solid_block in bsl-shaders.zip
+      165 shadow for opaque_particle in bsl-shaders.zip
+      330 gbuffers_textured for opaque_particle in bsl-shaders.zip

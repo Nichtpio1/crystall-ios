@@ -24,10 +24,10 @@ No VM guests are running outdated hypervisor (qemu) binaries on this host.
 26.3 javac 0 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-made build/agent.jar 194412
+made build/agent.jar 194687
 title: 60 fps
-day: 2317 fps
-far: 2042 fps
+day: 2926 fps
+far: 2312 fps
 pack plainseparate IS NOT ON
 plainseparate-day: 30 fps
 pack plainseparate WAS TURNED OFF
@@ -41,30 +41,30 @@ noindirect-day: 30 fps
 [Dry] NOT BOUND: buffer TerrainUniform of shadow for cutout_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer TerrainUniform of shadow for translucent_terrain in bsl-shaders.zip
-[02:10:31] [Render thread/INFO]: Loaded bsl-shaders.zip in 529 ms
-[Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in bsl-shaders.zip
-[Dry] NOT BOUND: buffer TerrainUniform of shadow for solid_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer TerrainUniform of shadow for cutout_terrain in bsl-shaders.zip
-[02:10:32] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 64.
+[02:29:35] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 64.
 [Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer TerrainUniform of shadow for translucent_terrain in bsl-shaders.zip
-[02:10:32] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
-[02:10:51] [Driver/INFO]: [STDOUT]: [Driver] pack none is on
-[02:10:53] [Driver/INFO]: [STDOUT]: [Driver] picture none-day
-[02:10:58] [Driver/INFO]: [STDOUT]: [Driver] none-day: 30 fps
-[02:11:03] [Driver/INFO]: [STDOUT]: [Driver] picture none-far
-[02:11:04] [Render thread/INFO]: [STDOUT]: [Driver] far check noindirect: 115022 copies, 569 there, 569 wrong [size 28 first 0 bytes 28 of 160] [size 28 first 0 bytes 28 of 160] [size 28 first 0 bytes 24 of 160] [size 28 first 0 bytes 24 of 160]
-[02:11:06] [Render thread/INFO]: [STDOUT]: [Driver] far check noindirect: 115102 copies, 569 there, 569 wrong [size 28 first 0 bytes 28 of 160] [size 28 first 0 bytes 28 of 160] [size 28 first 0 bytes 24 of 160] [size 28 first 0 bytes 24 of 160]
-[02:11:07] [Render thread/INFO]: [STDOUT]: [Driver] far check noindirect: 115182 copies, 573 there, 573 wrong [size 28 first 0 bytes 28 of 160] [size 28 first 0 bytes 28 of 160] [size 28 first 0 bytes 24 of 160] [size 28 first 0 bytes 24 of 160]
-[02:11:08] [Render thread/INFO]: Shader pack bsl-shaders.zip: 19 programs, buffers [0, 1, 3] then [0, 1, 3], 9 passes
-[02:11:08] [Render thread/INFO]: Loaded bsl-shaders.zip in 479 ms
-[02:11:27] [Driver/INFO]: [STDOUT]: [Driver] pack noindirect is on
-[02:11:30] [Driver/INFO]: [STDOUT]: [Driver] picture noindirect-day
-[02:11:35] [Driver/INFO]: [STDOUT]: [Driver] noindirect-day: 30 fps
-[02:11:40] [Driver/INFO]: [STDOUT]: [Driver] picture noindirect-far
-[02:11:48] [Driver/INFO]: [STDOUT]: [Driver] picture after
-[02:11:48] [Driver/INFO]: [STDOUT]: [Driver] finished
+[02:29:35] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[02:29:54] [Driver/INFO]: [STDOUT]: [Driver] pack none is on
+[02:29:57] [Driver/INFO]: [STDOUT]: [Driver] picture none-day
+[02:30:02] [Driver/INFO]: [STDOUT]: [Driver] none-day: 30 fps
+[02:30:07] [Driver/INFO]: [STDOUT]: [Driver] picture none-far
+[02:30:07] [Render thread/INFO]: [STDOUT]: [Driver] far check noindirect: 148042 copies, 618 there, 618 wrong [size 28 first 0 bytes 28 of 160] [size 28 first 0 bytes 28 of 160] [size 28 first 0 bytes 24 of 160] [size 28 first 0 bytes 24 of 160]
+[02:30:07] [Render thread/INFO]: [STDOUT]: [Driver] far draws noindirect: 0, 0 of nothing sent, 0 of another length, 0 past the indices
+[02:30:08] [Render thread/INFO]: [STDOUT]: [Driver] far check noindirect: 148119 copies, 640 there, 640 wrong [size 28 first 0 bytes 28 of 160] [size 28 first 0 bytes 28 of 160] [size 28 first 0 bytes 24 of 160] [size 28 first 0 bytes 24 of 160]
+[02:30:08] [Render thread/INFO]: [STDOUT]: [Driver] far draws noindirect: 0, 0 of nothing sent, 0 of another length, 0 past the indices
+[02:30:10] [Render thread/INFO]: [STDOUT]: [Driver] far check noindirect: 148199 copies, 637 there, 637 wrong [size 28 first 0 bytes 28 of 160] [size 28 first 0 bytes 28 of 160] [size 28 first 0 bytes 24 of 160] [size 28 first 0 bytes 24 of 160]
+[02:30:10] [Render thread/INFO]: [STDOUT]: [Driver] far draws noindirect: 0, 0 of nothing sent, 0 of another length, 0 past the indices
+[02:30:11] [Render thread/INFO]: Shader pack bsl-shaders.zip: 19 programs, buffers [0, 1, 3] then [0, 1, 3], 9 passes
+[02:30:11] [Render thread/INFO]: Loaded bsl-shaders.zip in 416 ms
+[02:30:31] [Driver/INFO]: [STDOUT]: [Driver] pack noindirect is on
+[02:30:33] [Driver/INFO]: [STDOUT]: [Driver] picture noindirect-day
+[02:30:39] [Driver/INFO]: [STDOUT]: [Driver] noindirect-day: 30 fps
+[02:30:43] [Driver/INFO]: [STDOUT]: [Driver] picture noindirect-far
+[02:30:52] [Driver/INFO]: [STDOUT]: [Driver] picture after
+[02:30:52] [Driver/INFO]: [STDOUT]: [Driver] finished
 bsl-shaders https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
 complementary-reimagined https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
 complementary-unbound https://cdn.modrinth.com/data/R6NEzAwj/versions/6R8q1g3h/ComplementaryUnbound_r5.10.1.zip
