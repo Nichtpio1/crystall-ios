@@ -676,15 +676,22 @@ static NSString *CBFolderName(NSString *name) {
         if (relative.length == 0 || [relative hasPrefix:@"/"] || [parts containsObject:@".."] || [parts containsObject:@"__MACOSX"]) continue;
         NSString *outPath = [dest stringByAppendingPathComponent:relative];
         [fm createDirectoryAtPath:outPath.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
-        if (![fm createFileAtPath:outPath contents:nil attributes:nil]) continue;
-        NSFileHandle *handle = [NSFileHandle fileHandleForWritingAtPath:outPath];
+        // A full storage must not leave a world with parts missing (and the plain writeData: would end Crystall)
+        __block NSError *full = nil;
+        NSFileHandle *handle = [fm createFileAtPath:outPath contents:nil attributes:nil] ? [NSFileHandle fileHandleForWritingAtPath:outPath] : nil;
+        if (!handle) {
+            [fm removeItemAtPath:dest error:nil];
+            *errorOut = localize(@"browse.error.save", nil);
+            return nil;
+        }
         BOOL ok = [archive extractBufferedDataFromFile:info.filename error:&error action:^(NSData *chunk, CGFloat percent) {
-            [handle writeData:chunk];
+            NSError *writeError = nil;
+            if (!full && ![handle writeData:chunk error:&writeError]) full = writeError ?: [NSError errorWithDomain:NSCocoaErrorDomain code:NSFileWriteUnknownError userInfo:nil];
         }];
         [handle closeFile];
-        if (!ok) {
+        if (!ok || full) {
             [fm removeItemAtPath:dest error:nil];
-            *errorOut = error.localizedDescription ?: localize(@"browse.error.world_zip", nil);
+            *errorOut = full.localizedDescription ?: error.localizedDescription ?: localize(@"browse.error.world_zip", nil);
             return nil;
         }
     }
