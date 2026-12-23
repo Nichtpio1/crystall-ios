@@ -280,6 +280,9 @@ final class MetalEncoder implements CommandEncoderBackend {
     @Override
     public void copyToBuffer(GpuBufferSlice source, GpuBufferSlice target) {
         copy(Recorder.COPY_BUFFER, MetalBuffer.pointer(target), target.offset(), MetalBuffer.pointer(source), source.offset(), source.length());
+        if ("slowcopy".equals(System.getenv("CHECK"))) {
+            Recorder.finish();
+        }
     }
 
     @Override

@@ -705,7 +705,7 @@ public final class Transformer {
         if (!(mid || tangent || block)) {
             return;
         }
-        boolean quads = format.quads && format.attributes.contains("UV0");
+        boolean quads = !"noquads".equals(System.getenv("CHECK")) && format.quads && format.attributes.contains("UV0");
         if (!quads) {
             s.append("""
                 vec4 cm_MidTexCoord() { return cm_Tex0; }

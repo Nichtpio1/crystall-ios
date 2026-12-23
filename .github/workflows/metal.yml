@@ -28,7 +28,7 @@ jobs:
       fail-fast: false
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
-        part: [v26.3-packs, v26.4.1, shaders]
+        part: [v26.3-nomarks, v26.3-noquads, v26.3-slowcopy]
     permissions:
       contents: write
     steps:
@@ -73,6 +73,7 @@ jobs:
           P=${{ matrix.part }}
           case $P in
             dry26*) T="mods/crystall-metal-26/test.sh $R ${P#dry} dry" ;;
+            v26.3-*) export CHECK=${P#v26.3-}; T="mods/crystall-metal-26/test.sh $R 26.3 metal packs" ;;
             v26*packs) V=${P#v}; T="mods/crystall-metal-26/test.sh $R ${V%-packs} metal packs" ;;
             v26*) T="mods/crystall-metal-26/test.sh $R ${P#v} metal" ;;
             gl26*) T="mods/crystall-metal-26/test.sh $R ${P#gl} opengl" ;;
