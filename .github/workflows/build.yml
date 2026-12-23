@@ -41,8 +41,14 @@ jobs:
 
       - name: Checkout submodules
         run: |
-          git submodule update --init --recursive --depth 1 --jobs 8 ||
-            git submodule update --init --recursive --jobs 8
+          # Sometimes a runner cannot reach a server for a moment: what is there already stays, the rest is tried again
+          for wait in 0 15 30 60 90; do
+            sleep $wait
+            git submodule update --init --recursive --depth 1 --jobs 8 && exit 0
+            git submodule update --init --recursive --jobs 8 && exit 0
+            echo "::notice::Not every library could be fetched, trying again"
+          done
+          exit 1
 
       - name: Select newest Xcode
         run: |
