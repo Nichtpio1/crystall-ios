@@ -1443,10 +1443,10 @@ static void run(const uint8_t *data, size_t len) {
                 // Pieces of the world share one big buffer. Drawn one by one with the number of their first vertex, some came out
                 // with the vertices of another piece in the tests, although the numbers and the memory were right (cause unknown).
                 // So the buffer is set to where the piece starts.
-                if (base > 0 && ps.pipe && ps.vb && ps.pipe->mode != MODE_FAN && ps.pipe->strides[0] > 0 &&
-                    ps.pipe->strides[0] % 4 == 0 && !ps.pipe->steps[0]) {
+                if (base > 0 && ps.pipe && ps.vb && ps.pipe->mode != MODE_FAN && ps.pipe->stride > 0 &&
+                    ps.pipe->stride % 4 == 0 && !ps.pipe->steps[0]) {
                     uint64_t before = ps.vbOff;
-                    ps.vbOff += (uint64_t)base * ps.pipe->strides[0];
+                    ps.vbOff += (uint64_t)base * ps.pipe->stride;
                     drawIndexed(0, first, count, a, firstInstance);
                     ps.vbOff = before;
                 } else {
