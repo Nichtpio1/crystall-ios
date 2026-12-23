@@ -40,7 +40,7 @@
             @"mDrawerDataList": [NSMutableArray new],
             @"mJoystickDataList": [NSMutableArray new],
             @"scaledAt": @(getPrefFloat(@"control.button_scale")),
-            @"version": @6
+            @"version": @8
         }.mutableCopy;
         return;
     }
