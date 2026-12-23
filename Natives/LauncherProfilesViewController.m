@@ -272,19 +272,25 @@ typedef NS_ENUM(NSUInteger, LauncherProfilesTableSection) {
     NSString *title = localize(@"preference.title.confirm", nil);
     // reusing the delete runtime message
     NSString *message = [NSString stringWithFormat:localize(@"preference.title.confirm.delete_runtime", nil), cell.textLabel.text];
+    // Now, not after the question: the list may be another one by then
+    NSString *name = [cell.textLabel.text copy];
     UIAlertController *confirmAlert = [UIAlertController alertControllerWithTitle:title message:message preferredStyle:UIAlertControllerStyleActionSheet];
     confirmAlert.popoverPresentationController.sourceView = cell;
     confirmAlert.popoverPresentationController.sourceRect = cell.bounds;
     UIAlertAction *ok = [UIAlertAction actionWithTitle:localize(@"OK", nil) style:UIAlertActionStyleDestructive handler:^(UIAlertAction * _Nonnull action) {
-        [PLProfiles.current.profiles removeObjectForKey:cell.textLabel.text];
-        if ([PLProfiles.current.selectedProfileName isEqualToString:cell.textLabel.text]) {
+        if (!name || !PLProfiles.current.profiles[name] || PLProfiles.current.profiles.count < 2) {
+            [tableView reloadData];
+            return;
+        }
+        [PLProfiles.current.profiles removeObjectForKey:name];
+        if ([PLProfiles.current.selectedProfileName isEqualToString:name]) {
             // The one being deleted is the selected one, switch to the random one now
             PLProfiles.current.selectedProfileName = PLProfiles.current.profiles.allKeys[0];
             [self.navigationController performSelector:@selector(reloadProfileList)];
         } else {
             [PLProfiles.current save];
         }
-        [tableView deleteRowsAtIndexPaths:@[indexPath] withRowAnimation:UITableViewRowAnimationAutomatic];
+        [tableView reloadData];
     }];
     UIAlertAction *cancel = [UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil];
     [confirmAlert addAction:cancel];
