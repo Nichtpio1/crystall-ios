@@ -6,7 +6,7 @@ D=$1
 mkdir -p "$D/pad"
 N="$HERE/Natives"
 (cd "$HERE/windows" && dotnet build -c Release Crystall.Check -o "$D/check" -v q -nologo) & NET=$!
-FLAGS="-arch $(uname -m) -g -fsanitize=address,undefined -fno-sanitize=function -Wall -Wno-unguarded-availability-new -fobjc-arc -I$N/steamstream"
+FLAGS="-arch $(uname -m) -g -O1 -fsanitize=address,undefined -fno-sanitize=function -Wall -Wno-unguarded-availability-new -fobjc-arc -I$N/steamstream"
 # host.c is Steam's half: not needed here
 clang $FLAGS "$N"/pclink/link.m "$N"/pclink/link_stream.m "$N"/pclink/test_link.m "$N"/steamstream/sender.m -o "$D/test_link" \
   -Wl,-undefined,dynamic_lookup -framework Security -framework Foundation -framework ImageIO -framework CoreGraphics -framework Metal \

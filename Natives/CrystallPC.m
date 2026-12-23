@@ -52,10 +52,10 @@ static int JavaKey(int key) {
         case 0x22: return GLFW_KEY_PAGE_DOWN;
         case 0x23: return GLFW_KEY_END;
         case 0x24: return GLFW_KEY_HOME;
-        case 0x25: return GLFW_KEY_LEFT;
-        case 0x26: return GLFW_KEY_UP;
-        case 0x27: return GLFW_KEY_RIGHT;
-        case 0x28: return GLFW_KEY_DOWN;
+        case 0x25: return GLFW_KEY_DPAD_LEFT;
+        case 0x26: return GLFW_KEY_DPAD_UP;
+        case 0x27: return GLFW_KEY_DPAD_RIGHT;
+        case 0x28: return GLFW_KEY_DPAD_DOWN;
         case 0x2D: return GLFW_KEY_INSERT;
         case 0x2E: return GLFW_KEY_DELETE;
         case 0x6A: return GLFW_KEY_NUMPAD_MULTIPLY;
