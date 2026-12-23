@@ -3,7 +3,8 @@
 # port.sh <folder for the results> <version>
 R="$1"
 cd "$(dirname "$0")"
-gradle compileJava -Pmc="$2" --console=plain > "$R/compile.txt" 2>&1
+python3 older.py "$PWD/build/older" || exit 1
+gradle remapJar compileGametestJava -Pmc="$2" -Psources="$PWD/build/older" --console=plain > "$R/compile.txt" 2>&1
 E=$?
 JAR=$(find ~/.gradle/caches/fabric-loom .gradle -name "minecraft-*.jar" | grep -v sources | xargs ls -S | grep -E "merged|client" | head -1)
 echo "$JAR"
@@ -12,4 +13,5 @@ for w in $(grep -rhoE '^import (net\.minecraft|com\.mojang)[A-Za-z0-9_.]+' src/m
   f=${w//.//}
   if grep -qx "$f" /tmp/names; then javap -p -cp "$JAR" "$w" | grep -v '^Compiled'; else echo "== no $w: $(grep -i "/$(basename $f | cut -c1-9)" /tmp/names | head -5 | tr '\n' ' ')"; fi
 done > "$R/api.txt"
+cp build/libs/*.jar "$R/" 2>/dev/null
 exit $E
