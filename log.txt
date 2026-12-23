@@ -3,45 +3,49 @@
 26.3 javac 0 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-made build/agent.jar 194687
-mods/crystall-metal-26/test.sh: line 64:  1253 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
+made build/agent.jar 197858
+mods/crystall-metal-26/test.sh: line 64:  1217 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
 title: 22 fps
-day: 234 fps
-far: 13 fps
+day: 348 fps
+far: 14 fps
 pack plainseparate IS NOT ON
-plainseparate-day: 13 fps
+plainseparate-day: 12 fps
 pack plainseparate WAS TURNED OFF
+pack plainfull IS NOT ON
+plainfull-day: 13 fps
+pack plainfull WAS TURNED OFF
+pack plainwait IS NOT ON
+plainwait-day: 13 fps
+pack plainwait WAS TURNED OFF
 pack none is on
 none-day: 13 fps
-pack noindirect is on
-noindirect-day: 13 fps
-[02:34:00] [Render thread/INFO]: [STDOUT]: [Driver] far check none: 13900 copies, 655 there, 0 wrong
-[02:34:00] [Render thread/INFO]: [STDOUT]: [Driver] far draws none: 0, 0 of nothing sent, 0 of another length, 0 past the indices
-[02:34:02] [Render thread/INFO]: [STDOUT]: [Driver] far check none: 13980 copies, 656 there, 0 wrong
-[02:34:02] [Render thread/INFO]: [STDOUT]: [Driver] far draws none: 0, 0 of nothing sent, 0 of another length, 0 past the indices
-[02:34:04] [Render thread/INFO]: Shader pack complementary-reimagined.zip: 21 programs, buffers [0, 3, 4, 6] then [0, 3, 4, 6, 13], 8 passes
-[02:34:05] [Render thread/INFO]: Loaded complementary-reimagined.zip in 2399 ms
-[02:34:06] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 64.
-[02:34:06] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
-[02:34:11] [Render thread/INFO]: [STDOUT]: [Driver] far check none: 14053 copies, 564 there, 0 wrong
-[02:34:11] [Render thread/INFO]: [STDOUT]: [Driver] far draws none: 411, 0 of nothing sent, 0 of another length, 0 past the indices
-[02:34:23] [Driver/INFO]: [STDOUT]: [Driver] pack none is on
-[02:34:26] [Driver/INFO]: [STDOUT]: [Driver] picture none-day
-[02:34:31] [Driver/INFO]: [STDOUT]: [Driver] none-day: 13 fps
-[02:34:36] [Driver/INFO]: [STDOUT]: [Driver] picture none-far
-[02:34:37] [Render thread/INFO]: [STDOUT]: [Driver] far check noindirect: 14765 copies, 570 there, 0 wrong
-[02:34:37] [Render thread/INFO]: [STDOUT]: [Driver] far draws noindirect: 0, 0 of nothing sent, 0 of another length, 0 past the indices
-[02:34:41] [Render thread/INFO]: Shader pack complementary-reimagined.zip: 21 programs, buffers [0, 3, 4, 6] then [0, 3, 4, 6, 13], 8 passes
-[02:34:41] [Render thread/INFO]: Loaded complementary-reimagined.zip in 1119 ms
-[02:34:43] [Render thread/INFO]: [STDOUT]: [Driver] far check noindirect: 14839 copies, 564 there, 0 wrong
-[02:34:43] [Render thread/INFO]: [STDOUT]: [Driver] far draws noindirect: 413, 0 of nothing sent, 0 of another length, 0 past the indices
-[02:34:46] [Render thread/INFO]: [STDOUT]: [Driver] far check noindirect: 14919 copies, 562 there, 0 wrong
-[02:34:46] [Render thread/INFO]: [STDOUT]: [Driver] far draws noindirect: 413, 0 of nothing sent, 0 of another length, 0 past the indices
-[02:35:00] [Driver/INFO]: [STDOUT]: [Driver] pack noindirect is on
-[02:35:03] [Driver/INFO]: [STDOUT]: [Driver] picture noindirect-day
-[02:35:08] [Driver/INFO]: [STDOUT]: [Driver] noindirect-day: 13 fps
-[02:35:13] [Driver/INFO]: [STDOUT]: [Driver] picture noindirect-far
-[02:35:22] [Driver/INFO]: [STDOUT]: [Driver] picture after
-[02:35:22] [Driver/INFO]: [STDOUT]: [Driver] finished
+[03:28:24] [Render thread/INFO]: Shader pack complementary-reimagined.zip: 21 programs, buffers [0, 3, 4, 6] then [0, 3, 4, 6, 13], 8 passes
+[03:28:25] [Render thread/INFO]: Loaded complementary-reimagined.zip in 2297 ms
+[03:28:26] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 8.
+[03:28:26] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 8 reached during a single frame. New capacity will be 64.
+[03:28:30] [Render thread/INFO]: [STDOUT]: [Driver] far pieces none: 413 drawn, 171 places, 0 places more than 4 times, 0 without place, 0 bad indices, 0 bad corners, {pack short indices of 33554432 inside=107, pack short indices of 33554432 start=1, pack wide indices of 1754976 start=305} {0,144,-16,1065353216,0,0,0,0 @0+256 of 65536} {0,144,0,1065353216,0,0,0,0 @256+256 of 65536} {0,64,80,1065353216,0,0,0,0 @512+256 of 65536} {16,64,80,1065353216,0,0,0,0 @768+256 of 65536}
+[03:28:30] [Render thread/INFO]: [STDOUT]: [Driver] far check none: 23540 copies, 556 there, 0 wrong
+[03:28:30] [Render thread/INFO]: [STDOUT]: [Driver] far draws none: 413, 0 of nothing sent, 0 of another length, 0 past the indices
+[03:28:33] [Render thread/INFO]: [STDOUT]: [Driver] far pieces none: 413 drawn, 171 places, 0 places more than 4 times, 0 without place, 0 bad indices, 0 bad corners, {pack short indices of 33554432 inside=107, pack short indices of 33554432 start=1, pack wide indices of 1754976 start=305} {0,144,-16,1065353216,0,0,0,0 @0+256 of 65536} {0,144,0,1065353216,0,0,0,0 @256+256 of 65536} {0,64,80,1065353216,0,0,0,0 @512+256 of 65536} {16,64,80,1065353216,0,0,0,0 @768+256 of 65536}
+[03:28:36] [Render thread/INFO]: [STDOUT]: [Driver] far pieces none: 413 drawn, 171 places, 0 places more than 4 times, 0 without place, 0 bad indices, 0 bad corners, {pack short indices of 33554432 inside=107, pack short indices of 33554432 start=1, pack wide indices of 1754976 start=305} {0,144,-16,1065353216,0,0,0,0 @0+256 of 65536} {0,144,0,1065353216,0,0,0,0 @256+256 of 65536} {0,64,80,1065353216,0,0,0,0 @512+256 of 65536} {16,64,80,1065353216,0,0,0,0 @768+256 of 65536}
+[03:28:43] [Driver/INFO]: [STDOUT]: [Driver] pack none is on
+[03:28:46] [Render thread/INFO]: [STDOUT]: [Driver] far pieces none: 293 drawn, 134 places, 0 places more than 4 times, 0 without place, 0 bad indices, 0 bad corners, {pack short indices of 33554432 inside=65, pack wide indices of 1754976 start=228} {0,144,-16,1065353216,0,0,0,0 @0+256 of 65536} {0,144,0,1065353216,0,0,0,0 @256+256 of 65536} {112,64,32,1065353216,0,0,0,0 @768+256 of 65536} {0,64,80,1065353216,0,0,0,0 @1024+256 of 65536}
+[03:28:46] [Driver/INFO]: [STDOUT]: [Driver] picture none-day
+[03:28:49] [Render thread/INFO]: [STDOUT]: [Driver] far pieces none: 293 drawn, 134 places, 0 places more than 4 times, 0 without place, 0 bad indices, 0 bad corners, {pack short indices of 33554432 inside=65, pack wide indices of 1754976 start=228} {0,144,-16,1065353216,0,0,0,0 @0+256 of 65536} {0,144,0,1065353216,0,0,0,0 @256+256 of 65536} {112,64,32,1065353216,0,0,0,0 @768+256 of 65536} {0,64,80,1065353216,0,0,0,0 @1024+256 of 65536}
+[03:28:51] [Driver/INFO]: [STDOUT]: [Driver] none-day: 13 fps
+[03:28:56] [Driver/INFO]: [STDOUT]: [Driver] picture none-far
+[03:28:58] [Render thread/INFO]: [STDOUT]: [Driver] far pieces none: 0 drawn, 0 places, 0 places more than 4 times, 0 without place, 0 bad indices, 0 bad corners, {}
+[03:29:05] [Driver/INFO]: [STDOUT]: [Driver] picture after
+[03:29:05] [Driver/INFO]: [STDOUT]: [Driver] finished
+libc++abi: terminating due to uncaught exception of type std::__1::system_error: mutex lock failed: Invalid argument
+[Crystall Metal] ended by a signal at
+0   libcrystallmetal.dylib              0x0000000138e1d468 _ZL5endedi + 52
+1   libsystem_platform.dylib            0x00000001832416a4 _sigtramp + 56
+2   libsystem_pthread.dylib             0x0000000183207848 pthread_kill + 296
+3   libsystem_c.dylib                   0x0000000183110af0 abort + 124
+4   libc++abi.dylib                     0x00000001831bd384 _ZN10__cxxabiv130__aligned_malloc_with_fallbackEm + 0
+5   libc++abi.dylib                     0x00000001831abcd8 _ZL28demangling_terminate_handlerv + 316
+6   libobjc.A.dylib                     0x0000000182e30de4 _ZL15_objc_terminatev + 172
+7   libc++abi.dylib                     0x00000001831bc698 _ZSt11__terminatePFvvE + 16
 complementary-reimagined https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
 the game ended with 0

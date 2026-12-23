@@ -1,10 +1,14 @@
 title: 22 fps
-day: 234 fps
-far: 13 fps
+day: 348 fps
+far: 14 fps
 pack plainseparate IS NOT ON
-plainseparate-day: 13 fps
+plainseparate-day: 12 fps
 pack plainseparate WAS TURNED OFF
+pack plainfull IS NOT ON
+plainfull-day: 13 fps
+pack plainfull WAS TURNED OFF
+pack plainwait IS NOT ON
+plainwait-day: 13 fps
+pack plainwait WAS TURNED OFF
 pack none is on
 none-day: 13 fps
-pack noindirect is on
-noindirect-day: 13 fps
