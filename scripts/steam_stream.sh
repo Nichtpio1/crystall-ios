@@ -66,9 +66,13 @@ if [ "$2" = test ]; then
     -framework Foundation -framework Metal -framework QuartzCore -framework CoreVideo -framework CoreMedia -framework VideoToolbox -framework AudioToolbox
   openssl genrsa -out "$D/private.pem" 2048 2>/dev/null
   openssl rsa -in "$D/private.pem" -pubout -outform DER -out "$D/public.der" 2>/dev/null
+  # Steam's key has the exponent 17
+  openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -pkeyopt rsa_keygen_pubexp:17 -out "$D/private17.pem" 2>/dev/null
+  openssl rsa -in "$D/private17.pem" -pubout -outform DER -out "$D/public17.der" 2>/dev/null
   (cd "$D" && ./test)
   # What the PC would read
   openssl pkeyutl -decrypt -inkey "$D/private.pem" -pkeyopt rsa_padding_mode:oaep -in "$D/rsa.bin" | grep -qx 'for the PC'
+  openssl pkeyutl -decrypt -inkey "$D/private17.pem" -pkeyopt rsa_padding_mode:oaep -in "$D/rsa17.bin" | grep -qx 'for the PC'
   openssl enc -d -aes-256-cbc -K "$(printf '07%.0s' {1..32})" -iv "$(printf '09%.0s' {1..16})" -in "$D/aes.bin" | grep -qx 'a message'
   echo "Steam streaming test passed"
   exit

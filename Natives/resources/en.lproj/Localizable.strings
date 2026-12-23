@@ -659,6 +659,7 @@
 "crystall.steam.controls.pad" = "A controller works right away. Without one, Crystall shows buttons on the screen.";
 "crystall.steam.controls.keyboard" = "A keyboard and mouse connected to this device control the PC. The menu at the top also opens a keyboard on the screen.";
 "crystall.steam.controls.mouse" = "Choose Mouse in the menu at the top: tap to click, tap with two fingers for a right click, move two fingers to scroll.";
+"crystall.stream.error.code" = "Steam didn't accept the code. Try again: there is a new code each time.";
 "crystall.stream.keyboard" = "Keyboard";
 "crystall.stream.picker" = "From my PC";
 "crystall.stream.kind" = "Streamed from the Steam on your PC · no JIT needed";

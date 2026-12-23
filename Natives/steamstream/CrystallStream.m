@@ -995,6 +995,7 @@ static BOOL Address(NSString *text, IHS_SocketAddress *address) {
     NSString *why = result == IHS_AuthorizationDenied || result == IHS_AuthorizationCanceled ? T(@"error.denied")
         : result == IHS_AuthorizationNotLoggedIn || result == IHS_AuthorizationOffline ? T(@"error.login")
         : result == IHS_AuthorizationTimedOut ? T(@"error.timeout")
+        : result == IHS_AuthorizationFailed ? T(@"error.code")
         : [NSString stringWithFormat:T(@"error.other"), (int)result];
     [self say:T(@"failed") message:why busy:NO];
 }

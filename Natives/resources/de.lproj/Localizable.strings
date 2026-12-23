@@ -662,6 +662,7 @@
 "crystall.steam.controls.pad" = "Ein Controller geht sofort. Ohne Controller zeigt Crystall Tasten auf dem Bildschirm.";
 "crystall.steam.controls.keyboard" = "Eine Tastatur und Maus an diesem Gerät steuern den PC. Das Menü oben öffnet auch eine Tastatur auf dem Bildschirm.";
 "crystall.steam.controls.mouse" = "Wähle oben im Menü Maus: tippen zum Klicken, mit zwei Fingern tippen für einen Rechtsklick, zwei Finger bewegen zum Scrollen.";
+"crystall.stream.error.code" = "Steam hat den Code nicht angenommen. Versuch es noch einmal: Es gibt jedes Mal einen neuen Code.";
 "crystall.stream.keyboard" = "Tastatur";
 "crystall.stream.picker" = "Von meinem PC";
 "crystall.stream.kind" = "Gestreamt vom Steam auf deinem PC · ohne JIT";

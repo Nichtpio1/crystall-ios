@@ -1,4 +1,5 @@
 // Checks the parts of Steam streaming that Crystall brings itself (see scripts/steam_stream.sh)
+#include <Security/Security.h>
 #include <arpa/inet.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,6 +28,31 @@ static void Finalized(IHS_Session *session, void *context) { finished = 1; }
 void TestHost(void);
 void TestSender(void);
 
+static void TestRSA(const char *keyFile, const char *saved) {
+    uint8_t publicKey[384], out[512];
+    memset(publicKey, 0xa5, sizeof(publicKey)); // the library's buffer is bigger than the key
+    FILE *file = fopen(keyFile, "rb");
+    CHECK(file && fread(publicKey, 1, sizeof(publicKey), file) > 0);
+    fclose(file);
+    size_t n = sizeof(out);
+    CHECK(IHS_CryptoRSAEncrypt((const uint8_t *) "for the PC\n", 11, publicKey, sizeof(publicKey), out, &n) == 0 && n == 256);
+    Save(saved, out, n);
+
+    // Whether Apple's own encryption takes the key (for information)
+    CFDataRef data = CFDataCreate(NULL, publicKey + 24, 4 + (publicKey[26] << 8 | publicKey[27]));
+    CFDataRef plain = CFDataCreate(NULL, (const UInt8 *) "for the PC\n", 11);
+    const void *names[] = {kSecAttrKeyType, kSecAttrKeyClass}, *values[] = {kSecAttrKeyTypeRSA, kSecAttrKeyClassPublic};
+    CFDictionaryRef attributes = CFDictionaryCreate(NULL, names, values, 2, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+    SecKeyRef key = SecKeyCreateWithData(data, attributes, NULL);
+    CFDataRef encrypted = key ? SecKeyCreateEncryptedData(key, kSecKeyAlgorithmRSAEncryptionOAEPSHA1, plain, NULL) : NULL;
+    printf("::notice::Apple's encryption with %s: key %s, encryption %s\n", keyFile, key ? "taken" : "refused", encrypted ? "works" : "fails");
+    if (encrypted) CFRelease(encrypted);
+    if (key) CFRelease(key);
+    CFRelease(attributes);
+    CFRelease(plain);
+    CFRelease(data);
+}
+
 int main(void) {
     uint8_t key[32], iv[16], out[512], back[512], data[100];
     memset(key, 7, sizeof(key));
@@ -51,13 +77,9 @@ int main(void) {
     size_t m = sizeof(back);
     CHECK(IHS_CryptoSymmetricDecryptWithIV(out, n, iv, 16, key, 32, back, &m) != 0);
 
-    uint8_t publicKey[384] = {0};
-    FILE *file = fopen("public.der", "rb");
-    CHECK(file && fread(publicKey, 1, sizeof(publicKey), file) > 0);
-    fclose(file);
-    n = sizeof(out);
-    CHECK(IHS_CryptoRSAEncrypt((const uint8_t *) "for the PC\n", 11, publicKey, sizeof(publicKey), out, &n) == 0 && n == 256);
-    Save("rsa.bin", out, n);
+    // A usual key, and one with the exponent of Steam's
+    TestRSA("public.der", "rsa.bin");
+    TestRSA("public17.der", "rsa17.bin");
 
     // A stand-in for the PC: answers the question for PCs, then takes the request to stream
     int pc = socket(AF_INET, SOCK_DGRAM, 0);

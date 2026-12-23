@@ -1,7 +1,7 @@
 name: Test Steam streaming
 on:
   push:
-    branches: ['crystall-metal*']
+    branches: ['crystall-metal*', 'steam-stream']
     paths: ['Natives/steamstream/**', 'scripts/steam_stream.sh', '.github/workflows/stream.yml']
 permissions:
   contents: read
