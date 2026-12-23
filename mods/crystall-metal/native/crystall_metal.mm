@@ -575,6 +575,7 @@ static struct {
     bool clean;
     int changed[8], changes;
     Buf *drawnVb;
+    uint64_t drawnOff;
 } ps;
 
 static struct {
@@ -861,14 +862,17 @@ static bool prepareSame() {
             if (b.name == ps.changed[i] && b.tex && b.texelFormat) return false;
         }
     }
-    if (ps.vb != ps.drawnVb) {
-        for (auto &b : p->binds) {
-            if (b.name == vertexName) return false;
-        }
+    if (ps.vb != ps.drawnVb || ps.vbOff != ps.drawnOff) {
         if (!ps.vb) return false;
         ps.vb->lastUse = cur;
         vertexBuffer(ps.vb->b, ps.vbOff, VERTEX_SLOT);
+        for (auto &b : p->binds) {
+            if (b.name != vertexName || b.tex) continue;
+            if (b.vs >= 0) vertexBuffer(ps.vb->b, ps.vbOff, b.vs);
+            if (b.fs >= 0) fragmentBuffer(ps.vb->b, ps.vbOff, b.fs);
+        }
         ps.drawnVb = ps.vb;
+        ps.drawnOff = ps.vbOff;
     }
     for (int i = 0; i < ps.changes; i++) {
         int name = ps.changed[i];
@@ -1021,6 +1025,7 @@ static bool prepare() {
     ps.clean = true;
     ps.changes = 0;
     ps.drawnVb = ps.vb;
+    ps.drawnOff = ps.vbOff;
     return true;
 }
 
@@ -1290,7 +1295,8 @@ static void run(const uint8_t *data, size_t len) {
     const uint8_t *end = data + len;
     while (r.p < end) {
         int op = r.i(), a = r.i();
-        if (op != OP_DRAWI && op != OP_UNIFORM && op != OP_VB && op != OP_IB && op != OP_DRAW) ps.clean = false;
+        if (op != OP_DRAWI && op != OP_UNIFORM && op != OP_VB && op != OP_IB && op != OP_DRAW && op != OP_DRAWI_FULL &&
+            !(op == OP_VERTICES_AT && a == 0)) ps.clean = false;
         switch (op) {
             case OP_BEGIN: {
                 View *c = r.o<View>(), *d = r.o<View>();
@@ -1433,7 +1439,19 @@ static void run(const uint8_t *data, size_t len) {
             }
             case OP_DRAWI_FULL: {
                 int first = r.i(), count = r.i(), base = r.i(), firstInstance = r.i();
-                if (a > 0) drawIndexed(base, first, count, a, firstInstance);
+                if (a <= 0) break;
+                // Pieces of the world share one big buffer. Drawn one by one with the number of their first vertex, some came out
+                // with the vertices of another piece in the tests, although the numbers and the memory were right (cause unknown).
+                // So the buffer is set to where the piece starts.
+                if (base > 0 && ps.pipe && ps.vb && ps.pipe->mode != MODE_FAN && ps.pipe->strides[0] > 0 &&
+                    ps.pipe->strides[0] % 4 == 0 && !ps.pipe->steps[0]) {
+                    uint64_t before = ps.vbOff;
+                    ps.vbOff += (uint64_t)base * ps.pipe->strides[0];
+                    drawIndexed(0, first, count, a, firstInstance);
+                    ps.vbOff = before;
+                } else {
+                    drawIndexed(base, first, count, a, firstInstance);
+                }
                 break;
             }
             case OP_DRAW_FULL: {
