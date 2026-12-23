@@ -30,8 +30,9 @@
     NSArray *files = [fm contentsOfDirectoryAtPath:path error:nil];
     BOOL isDir;
     for (NSString *file in files) {
-        [fm fileExistsAtPath:path isDirectory:(&isDir)];
-        if (isDir && ![file isEqualToString:@"default"]) {
+        isDir = NO;
+        [fm fileExistsAtPath:[path stringByAppendingPathComponent:file] isDirectory:(&isDir)];
+        if (isDir && ![file hasPrefix:@"."] && ![file isEqualToString:@"default"]) {
             [self.array addObject:file];
         }
     }
@@ -68,22 +69,27 @@
         view.autoresizingMask = UIViewAutoresizingFlexibleWidth;
         view.delegate = self;
         view.returnKeyType = UIReturnKeyDone;
-        view.userInteractionEnabled = indexPath.row != 0;
         [cell.contentView addSubview:view];
         cell.detailTextLabel.text = @"...";
     }
     view = cell.contentView.subviews.firstObject;
-    view.placeholder = self.array[indexPath.row];
-    view.text = self.array[indexPath.row];
+    // Rows are reused: only the first one, "default", can't be renamed
+    NSString *name = self.array[indexPath.row];
+    view.userInteractionEnabled = indexPath.row != 0;
+    view.placeholder = name;
+    view.text = name;
     cell.textLabel.hidden = YES;
     cell.textLabel.text = view.text;
 
     // Calculate the instance size
+    cell.detailTextLabel.text = @"...";
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         unsigned long long folderSize = 0;
-        NSString *directory = [NSString stringWithFormat:@"%s/instances/%@", getenv("AME_HOME"), self.array[indexPath.row]];
+        NSString *directory = [NSString stringWithFormat:@"%s/instances/%@", getenv("AME_HOME"), name];
         [NSFileManager.defaultManager nr_getAllocatedSize:&folderSize ofDirectoryAtURL:[NSURL fileURLWithPath:directory] error:nil];
         dispatch_async(dispatch_get_main_queue(), ^{
+            // The row may show another instance by now
+            if (![cell.textLabel.text isEqualToString:name]) return;
             cell.detailTextLabel.text = [NSByteCountFormatter stringFromByteCount:folderSize countStyle:NSByteCountFormatterCountStyleMemory];
         });
     });
@@ -269,6 +275,16 @@ viewForFooterInSection:(NSInteger)section
         sender.text = sender.placeholder;
         return;
     }
+
+    // A folder name, never a path to somewhere else
+    NSString *name = [[sender.text stringByReplacingOccurrencesOfString:@"/" withString:@"_"]
+        stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    while ([name hasPrefix:@"."]) name = [name substringFromIndex:1];
+    if (name.length == 0) {
+        sender.text = isFooterView ? @"" : sender.placeholder;
+        return;
+    }
+    sender.text = name;
 
     NSError *error;
 
