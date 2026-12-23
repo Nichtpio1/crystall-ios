@@ -44,8 +44,8 @@ public partial class ShotsPage : PadPage
             entries = await Task.Run(() => new[] { Settings.Now.Pictures, Settings.Now.Clips }.Distinct().Where(Directory.Exists)
                 .SelectMany(d => new DirectoryInfo(d).EnumerateFiles()).Where(f => f.Extension.ToLowerInvariant() is ".png" or ".jpg" or ".mp4")
                 .OrderByDescending(f => f.LastWriteTimeUtc).Take(200)
-                .Select(f => new Entry(f.Name, Path.GetFileNameWithoutExtension(f.Name), $"{Words.When(new DateTimeOffset(f.LastWriteTimeUtc).ToUnixTimeSeconds())}, {Words.Size(f.Length)}", null, f.FullName,
-                    f.Extension.Equals(".mp4", StringComparison.OrdinalIgnoreCase) ? null : Pictures.Open(f.OpenRead(), 400))).ToList());
+                .Select(f => new Entry(f.Name, Path.GetFileNameWithoutExtension(f.Name), $"{Words.When(new DateTimeOffset(f.LastWriteTimeUtc).ToUnixTimeSeconds())}, {(f.Extension.Equals(".mp4", StringComparison.OrdinalIgnoreCase) ? "clip, " : "")}{Words.Size(f.Length)}", null, f.FullName,
+                    f.Extension.Equals(".mp4", StringComparison.OrdinalIgnoreCase) ? Media.Thumbnail.Of(f.FullName, 400) : Pictures.Open(f.OpenRead(), 400))).ToList());
         }
         else
         {
