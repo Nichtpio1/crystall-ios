@@ -113,7 +113,7 @@
         }
     };
 
-    downloader.progress.totalUnitCount = files.count;
+    // Every file adds itself to the progress; the one byte from prepareForDownload keeps it from ending before all are in
     for (NSDictionary *indexFile in files) {
 /*
         if ([indexFile[@"downloads"] count] > 1) {
@@ -127,11 +127,8 @@
         NSUInteger size = [indexFile[@"fileSize"] unsignedLongLongValue];
         NSURLSessionDownloadTask *task = [downloader createDownloadTask:url size:size sha:sha altName:nil toPath:path success:arrived];
         if (task) {
-            [downloader.fileList addObject:indexFile[@"path"]];
             [task resume];
-        } else if (!downloader.progress.cancelled) {
-            downloader.progress.completedUnitCount++;
-        } else {
+        } else if (downloader.progress.cancelled) {
             return; // cancelled
         }
     }
@@ -165,15 +162,18 @@
 
     // Create profile
     NSString *tmpIconPath = [NSTemporaryDirectory() stringByAppendingPathComponent:@"icon.png"];
+    NSData *icon = [NSData dataWithContentsOfFile:tmpIconPath];
     PLProfiles.current.profiles[indexDict[@"name"]] = @{
         @"gameDir": [NSString stringWithFormat:@"./custom_gamedir/%@", destPath.lastPathComponent],
         @"name": indexDict[@"name"],
         @"lastVersionId": depInfo[@"id"] ?: @"latest-release",
-        @"icon": [NSString stringWithFormat:@"data:image/png;base64,%@",
-            [[NSData dataWithContentsOfFile:tmpIconPath]
-            base64EncodedStringWithOptions:0]]
+        @"icon": icon ? [@"data:image/png;base64," stringByAppendingString:[icon base64EncodedStringWithOptions:0]] : @""
     }.mutableCopy;
     PLProfiles.current.selectedProfileName = indexDict[@"name"];
+
+    // Everything is counted now: the last file ends it
+    downloader.textProgress.totalUnitCount = downloader.progress.totalUnitCount - 1;
+    downloader.progress.totalUnitCount--;
 }
 
 @end

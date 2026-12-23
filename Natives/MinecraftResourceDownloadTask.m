@@ -61,14 +61,14 @@
     destination:^NSURL * _Nonnull(NSURL * _Nonnull targetPath, NSURLResponse * _Nonnull response) {
         NSLog(@"[MCDL] Downloading %@", name);
         progress = [self.manager downloadProgressForTask:task];
-        if (!size && task) {
-            [self addDownloadTaskToProgress:task size:response.expectedContentLength];
-            [self.fileList addObject:name];
-        }
         [NSFileManager.defaultManager createDirectoryAtPath:path.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
         [NSFileManager.defaultManager removeItemAtPath:path error:nil];
         return [NSURL fileURLWithPath:path];
     } completionHandler:^(NSURLResponse * _Nonnull response, NSURL * _Nullable filePath, NSError * _Nullable error) {
+        if ([response isKindOfClass:NSHTTPURLResponse.class] && ((NSHTTPURLResponse *)response).statusCode >= 400) {
+            // The server's error page was saved as the file. Without a checksum it would count as fine from now on
+            [NSFileManager.defaultManager removeItemAtPath:path error:nil];
+        }
         if (self.progress.cancelled) {
             // Ignore any further errors
         } else if (error != nil) {
@@ -81,7 +81,8 @@
         }
     }];
 
-    if (size && task) {
+    // Also when the size is not known: a file that is not counted could be left out, as if nothing were to download
+    if (task) {
         [self addDownloadTaskToProgress:task size:size];
         [self.fileList addObject:name];
     }
@@ -233,6 +234,9 @@ static NSDictionary *downloadEntry(NSString *url, NSUInteger size, NSString *sha
             artifact[@"path"] = [NSString stringWithFormat:@"%1$@/%2$@/%3$@/%2$@-%3$@.jar", [libParts[0] stringByReplacingOccurrencesOfString:@"." withString:@"/"], libParts[1], libParts[2]];
             artifact[@"url"] = [NSString stringWithFormat:@"%@%@", prefix, artifact[@"path"]];
             artifact[@"sha1"] = library[@"checksums"][0];
+            // Fabric's and Quilt's lists have these next to the name
+            if (!artifact[@"sha1"] && [library[@"sha1"] isKindOfClass:NSString.class]) artifact[@"sha1"] = library[@"sha1"];
+            if ([library[@"size"] isKindOfClass:NSNumber.class]) artifact[@"size"] = library[@"size"];
         }
 
         NSString *path = [NSString stringWithFormat:@"%s/libraries/%@", getenv("GAME_DIR"), artifact[@"path"]];
