@@ -644,6 +644,20 @@ public class GLFW
         return lastCallback;
     }
 
+    // Input methods (LWJGL 3.4, Minecraft 26.1 and 26.2): iPadOS composes the text itself and sends only the
+    // finished characters, so these are never called.
+    public static GLFWPreeditCallback glfwSetPreeditCallback(@NativeType("GLFWwindow *") long window, @Nullable @NativeType("GLFWpreeditfun") GLFWPreeditCallbackI cbfun) {
+        return null;
+    }
+
+    public static GLFWIMEStatusCallback glfwSetIMEStatusCallback(@NativeType("GLFWwindow *") long window, @Nullable @NativeType("GLFWimestatusfun") GLFWIMEStatusCallbackI cbfun) {
+        return null;
+    }
+
+    public static void glfwSetPreeditCursorRectangle(@NativeType("GLFWwindow *") long window, int x, int y, int w, int h) {}
+
+    public static void glfwResetPreeditText(@NativeType("GLFWwindow *") long window) {}
+
     public static GLFWCursorEnterCallback glfwSetCursorEnterCallback(@NativeType("GLFWwindow *") long window, @Nullable @NativeType("GLFWcursorenterfun") GLFWCursorEnterCallbackI cbfun) {
         GLFWCursorEnterCallback lastCallback = mGLFWCursorEnterCallback;
         if (cbfun == null) mGLFWCursorEnterCallback = null;
