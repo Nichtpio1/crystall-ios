@@ -664,6 +664,9 @@
 "crystall.steam.picture.rate" = "Frames per second";
 "crystall.steam.picture.data" = "Quality in Mbit/s";
 "crystall.steam.picture.note" = "Counts from the next stream, also for the Minecraft games from your PC. If the stream stutters, choose less. The picture is never sharper than your PC's screen.";
+"crystall.steam.startup" = "Startup animation";
+"crystall.steam.startup.on" = "On";
+"crystall.steam.startup.off" = "Off";
 "crystall.steam.controls.move" = "The menu at the top also lets you move the buttons and change their size.";
 "crystall.stream.buttons" = "Move the buttons";
 "crystall.stream.buttons.note" = "Drag the buttons and sticks where you want them.";

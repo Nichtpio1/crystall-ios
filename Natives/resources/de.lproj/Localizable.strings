@@ -667,6 +667,9 @@
 "crystall.steam.picture.rate" = "Bilder pro Sekunde";
 "crystall.steam.picture.data" = "Qualität in Mbit/s";
 "crystall.steam.picture.note" = "Gilt ab dem nächsten Stream, auch für die Minecraft-Spiele von deinem PC. Wenn der Stream ruckelt, nimm weniger. Das Bild ist nie schärfer als der Bildschirm deines PCs.";
+"crystall.steam.startup" = "Startanimation";
+"crystall.steam.startup.on" = "An";
+"crystall.steam.startup.off" = "Aus";
 "crystall.steam.controls.move" = "Im Menü oben kannst du auch die Tasten verschieben und ihre Größe ändern.";
 "crystall.stream.buttons" = "Tasten verschieben";
 "crystall.stream.buttons.note" = "Ziehe die Tasten und Sticks dorthin, wo du sie haben willst.";

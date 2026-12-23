@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Crystall remote play startup</title>
+<style>
+html,body{margin:0;height:100%;background:#030408;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+</style></head><body>
+<canvas id="c"></canvas>
+<script>
+"use strict";
+// The startup of Steam streaming (Natives/steamstream/CrystallStream.m shows it while the PC connects and fades it out).
+// Everything is a function of the time. The crystal stays until the stream is there.
+const HIT = 1.6, NOTE = .62, PULL = 1.2;
+const canvas = document.getElementById('c'), g = canvas.getContext('2d');
+const clamp = x => Math.min(1, Math.max(0, x)), part = (t, a, b) => clamp((t - a) / (b - a)), mix = (a, b, k) => a + (b - a) * k;
+const smooth = x => x * x * (3 - 2 * x), out3 = x => 1 - Math.pow(1 - x, 3), out5 = x => 1 - Math.pow(1 - x, 5), in3 = x => x * x * x, both = x => x < .5 ? 8 * x * x * x * x : 1 - 8 * Math.pow(1 - x, 4);
+const rnd = n => { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); };
+// ---- shapes: closed lines of N points, evenly spaced
+const N = 480;
+function even(list) { const sum = [0]; for (let i = 1; i <= list.length; i++) { const a = list[i - 1], b = list[i % list.length]; sum.push(sum[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); } const o = []; let j = 0; for (let i = 0; i < N; i++) { const s = i / N * sum[list.length]; while (sum[j + 1] < s) j++; const k = (s - sum[j]) / (sum[j + 1] - sum[j] || 1), a = list[j], b = list[(j + 1) % list.length]; o.push([mix(a[0], b[0], k), mix(a[1], b[1], k)]); } return o; }
+const bend = (a, b, c, d) => Array.from({length: 40}, (_, i) => { const t = i / 40, u = 1 - t; return [0, 1].map(k => u*u*u*a[k] + 3*u*u*t*b[k] + 3*u*t*t*c[k] + t*t*t*d[k]); });
+const half = [...bend([0,-.31],[.1,-.31],[.2,-.31],[.29,-.31]), ...bend([.29,-.31],[.39,-.31],[.435,-.26],[.46,-.15]), ...bend([.46,-.15],[.49,-.02],[.535,.13],[.55,.24]), ...bend([.55,.24],[.57,.39],[.44,.43],[.36,.33]), ...bend([.36,.33],[.29,.24],[.27,.13],[.17,.13]), ...bend([.17,.13],[.1,.13],[.05,.13],[0,.13])];
+const PAD = even([...half, ...half.slice(1).reverse().map(p => [-p[0], p[1]])]);
+const at = (x, y) => [(x - 512) / 690, (y - 512) / 690];   // the places in Crystall's icon
+const OUTER = [[635,160],[847,498],[750,728],[389,862],[178,525],[273,298]].map(p => at(...p)), KNOT = at(540, 388), HEART = [[512,266],[725,389],[725,635],[512,758],[299,635],[299,389]].map(p => at(...p)).map(p => p.map(v => v * .8)), MID = [0, 0];
+const CRYSTAL = even(OUTER);
+// ---- the picture
+let W = 0, H = 0, unit = 1;
+function fit() {
+  const k = Math.min(devicePixelRatio || 1, 2), w = Math.max(2, Math.round(innerWidth * k)), h = Math.max(2, Math.round(innerHeight * k)); if (w === W && h === H) return;
+  W = canvas.width = w; H = canvas.height = h; unit = Math.min(W * .36, H * .36, 500 * k);
+  
+}
+function light(x, y, rx, ry, rgb, a) { if (a <= .002) return; g.save(); g.translate(x, y); g.scale(rx, ry); const f = g.createRadialGradient(0, 0, 0, 0, 0, 1); for (let i = 0; i <= 8; i++) { const d = i / 8; f.addColorStop(d, `rgba(${rgb},${(a * Math.pow(1 - d, 2) * (1 + 2 * d)).toFixed(4)})`); } g.fillStyle = f; g.fillRect(-1, -1, 2, 2); g.restore(); }
+// a piece of a line from a to b (1 = once around); its ends can fade
+function piece(place, a, b, wide, rgb, alpha, fadeA = 0, fadeB = 0) {
+  if (b - a < .0008 || alpha <= .003) return; b = Math.min(b, a + 1); const whole = b - a > .9995, n = Math.max(2, Math.ceil((b - a) * N));
+  g.lineWidth = wide; g.lineJoin = 'round'; const soft = fadeA > 0 || fadeB > 0, step = soft ? Math.max(1, Math.round(n / 60)) : n; g.lineCap = soft ? 'butt' : 'round';
+  for (let i = 0; i < n; i += step) { const e = Math.min(n, i + step), m = (i + e) / 2 / n, k = (fadeA ? smooth(clamp(m / fadeA)) : 1) * (fadeB ? smooth(clamp((1 - m) / fadeB)) : 1); if (k < .01) continue; g.strokeStyle = `rgba(${rgb},${alpha * k})`; g.beginPath(); for (let j = i; j <= Math.min(n, e + (soft ? .6 : 0)); j++) { const p = place(a + (b - a) * j / n); j === i ? g.moveTo(p[0], p[1]) : g.lineTo(p[0], p[1]); } if (whole && !soft) g.closePath(); g.stroke(); }
+}
+const on = (shape, s) => { s = (s - Math.floor(s)) * N; const i = Math.floor(s), k = s - i, a = shape[i % N], b = shape[(i + 1) % N]; return [mix(a[0], b[0], k), mix(a[1], b[1], k)]; };
+const WHITE = '255,255,255', GREY = '150,160,182', BLUE = '58,140,255', VIOLET = '128,84,255', PINK = '232,98,226';
+// [from, to, start, distance, longest, colour, brightness]: the pieces that feel their way around
+const RUN = [[0,.8,.97,.42,.16,BLUE,1],[.1,.95,.62,.36,.15,VIOLET,1]];
+// slow, fast, and a long calm end
+const glide = x => { const k = .38, v = 1 / (k / 2 + (1 - k) / 2.2); return x < k ? v * x * x / (2 * k) : v * k / 2 + v * (1 - k) / 2.2 * (1 - Math.pow(1 - (x - k) / (1 - k), 2.2)); }, inout = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(2 - 2 * x, 3) / 2;
+// the part of a way between two distances; it fades in over the first bit
+function trail(way, far, a, b, wide, soft) {
+  if (b - a < .5) return; const spot = d => { let i = 1; while (i < far.length - 1 && far[i] < d) i++; const k = clamp((d - far[i - 1]) / (far[i] - far[i - 1] || 1)); return [mix(way[i - 1][0], way[i][0], k), mix(way[i - 1][1], way[i][1], k)]; };
+  const line = (x, y) => { g.beginPath(); g.moveTo(...spot(x)); for (let i = 0; i < far.length; i++) if (far[i] > x && far[i] < y) g.lineTo(...way[i]); g.lineTo(...spot(y)); g.stroke(); };
+  g.lineWidth = wide; g.lineJoin = 'round'; const s = Math.min(soft, b - a), n = 24; if (s > 1) { g.lineCap = 'butt'; for (let i = 0; i < n; i++) { g.strokeStyle = `rgba(255,255,255,${smooth((i + .5) / n)})`; line(a + s * i / n, Math.min(b, a + s * (i + 1) / n + .7)); } }
+  g.lineCap = 'round'; g.strokeStyle = '#fff'; if (b - a - s > .5) line(a + s, b);
+}
+let face = p => p;
+function show(t) {
+  fit(); const cx = W / 2, cy = H / 2, hit = t >= HIT ? Math.exp(-3.1 * (t - HIT)) : in3(part(t, HIT - .42, HIT)), note = t >= NOTE ? Math.exp(-2.6 * (t - NOTE)) : 0;
+  const room = smooth(part(t, 0, .3)) * (1 + .1 * smooth(part(t, 3, 5)) * Math.sin((t - 3) * 1.6));
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H); g.fillStyle = '#030408'; g.fillRect(0, 0, W, H);
+  light(cx, -H * .12, W * .95, H * 1.02, '52,74,118', room * (.62 + .1 * note + .24 * hit)); light(cx, H * 1.12, W * .8, H * .44, '46,58,108', room * (.55 + .14 * note + .16 * hit)); light(cx, cy, W * .62, H * .62, '92,108,190', room * .26 * hit);
+  // the line: first the controller, then the crystal
+  const zoom = smooth(part(t, PULL - .1, HIT + .5)), pop = note ? .05 * Math.exp(-9 * (t - NOTE - .16) * (t - NOTE - .16) * 6) : 0, big = (1 + pop + .025 * part(t, NOTE, HIT - .5)) * (1 + .42 * zoom);
+  const lineW = unit * .036, put = p => [cx + p[0] * unit * big, cy + (p[1] + .03) * unit * big];
+  const place = s => put(on(PAD, s));
+  for (const [a, b, s, way, most, rgb, bright] of RUN) { const x = part(t, a, b); if (x <= 0 || x >= 1) continue; const head = s + way * both(x), long = most * Math.sin(Math.PI * x), f = head - (way > 0 ? long : 0); if (rgb !== GREY) piece(place, f, f + long, lineW * 3.4, rgb, .13 * bright, .5, .5); piece(place, f, f + long, lineW, rgb, bright * smooth(Math.min(1, 5 * Math.min(x, 1 - x))), way > 0 ? .55 : .12, way > 0 ? .12 : .55); }
+  // white closes the controller from three sides
+  const w1 = both(part(t, .12, .98)), gone = smooth(part(t, PULL + .05, PULL + .7));
+  if (t < PULL + 1.2) {
+    if (w1 > 0) { const ends = [[.0, .36], [.36, .3], [.66, .34]]; if (w1 >= 1) { if (t < PULL) piece(place, 0, 1, lineW, WHITE, 1); else piece(place, 0, 1, lineW * .8, GREY, .5 * (1 - gone)); } else ends.forEach(([s, l], i) => { const k = clamp(w1 * 1.35 - i * .12); piece(place, s, s + l * smooth(k), lineW, mix(170, 255, k).toFixed(0) + ',' + mix(178, 255, k).toFixed(0) + ',' + mix(200, 255, k).toFixed(0), smooth(clamp(k * 4)), 0, 0); }); }
+    const b = smooth(part(t, NOTE + .06, NOTE + .4)) * (1 - gone); if (b > 0) { g.lineWidth = lineW * .5; g.strokeStyle = `rgba(${GREY},${.75 * b})`; for (const [x, z] of [[-.24, -.1], [.24, -.1]]) { const p = put([x, z]); g.beginPath(); g.arc(p[0], p[1], unit * big * .062 * mix(.6, 1, out3(b)), 0, 7); g.stroke(); } }
+  }
+  if (t >= PULL) {
+    // the crystal stands still in the middle and only settles a little
+    const near = mix(1.07, 1, out3(part(t, PULL + .3, 2.9))); face = p => [cx + p[0] * unit * near, cy + p[1] * unit * near];
+    // one long way: around the controller, over to the crystal, around it and into its middle
+    const way = []; for (let i = 0; i <= N; i += 2) way.push(put(on(PAD, i / N - .03)));
+    const from = way[way.length - 1], to = face(OUTER[0]), u = unit; way.push(...bend(from, [from[0] + u * .16, from[1]], [to[0] - u * .1, to[1] - u * .16], to).slice(1)); const first = way.length; for (const i of [0, 1, 2, 3, 4, 5, 0]) way.push(face(OUTER[i])); way.push(face(KNOT));
+    const far = [0]; for (let i = 1; i < way.length; i++) far.push(far[i - 1] + Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]));
+    const pad = far[N / 2], start = far[first], end = far[way.length - 1], head = mix(pad, end, glide(part(t, PULL, PULL + 1.1))), tail = start * smooth(part(t, PULL + .02, PULL + .72));
+    trail(way, far, tail, head, lineW, tail < start ? Math.min(u * .5, (start - tail)) : 0);
+    // from the middle on to the two other corners
+    const e = out3(part(t, PULL + 1.04, PULL + 1.4));
+    // the heart rises out of the ground
+    const flat = out3(part(t, PULL + .72, PULL + 1.15)), rise = inout(part(t, PULL + .85, PULL + 1.6)), L = HEART[4][1] - HEART[5][1], low = L * (1 - rise), c = [0, (HEART[5][1] + HEART[1][1]) / 2], top = [HEART[0], HEART[1], MID, HEART[5]].map(p => [c[0] + (p[0] - c[0]) * flat, c[1] + (p[1] - c[1]) * flat + low]);
+    if (flat > 0) { const fill = (list, rgb, a) => { g.fillStyle = `rgba(${rgb},${a})`; g.beginPath(); list.forEach((p, j) => { const q = face(p); j ? g.lineTo(...q) : g.moveTo(...q); }); g.closePath(); g.fill(); }; if (rise > 0) { fill([top[3], top[2], HEART[3], HEART[4]], '150,160,192', 1); fill([top[2], top[1], HEART[2], HEART[3]], '98,108,146', 1); } fill(top, '216,222,240', flat); }
+    if (e > 0) { g.lineCap = 'round'; g.lineWidth = lineW; g.strokeStyle = '#fff'; for (const i of [4, 2]) { g.beginPath(); g.moveTo(...face(KNOT)); g.lineTo(...face([mix(KNOT[0], OUTER[i][0], e), mix(KNOT[1], OUTER[i][1], e)])); g.stroke(); } }
+    if (head > far[way.length - 2]) trail(way, far, far[way.length - 2], head, lineW, 0);
+    // coloured light runs once more around it
+    const ring = s => { const p = on(CRYSTAL, s + .06); return face([p[0] * 1.13, p[1] * 1.13]); }, y = t - HIT;
+    for (const [a, b, s, way, most, rgb, v] of [[.62,1.5,.95,.8,.34,BLUE,1],[.72,1.62,.45,.8,.34,VIOLET,1]]) { const x = part(y, a, b); if (x <= 0 || x >= 1) continue; const long = most * Math.sin(Math.PI * x), h = s + way * smooth(x), f = h - (way > 0 ? long : 0); piece(ring, f, f + long, lineW * 2.2, rgb, .14 * v, .5, .5); piece(ring, f, f + long, lineW * .55, rgb, v, .6, .2); }
+  }
+}
+// ---- playing
+let run = 0;
+function play() { const mine = ++run; let start = 0; requestAnimationFrame(function tick(now) { if (mine !== run) return; start = start || now; show((now - start) / 1000); requestAnimationFrame(tick); }); }
+function stop() { run++; show(0); }
+show(0);
+</script>
+</body></html>

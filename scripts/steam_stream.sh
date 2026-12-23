@@ -107,7 +107,7 @@ mkdir -p "$F"
 clang -arch arm64 -isysroot "$2" -miphoneos-version-min=14.0 -dynamiclib "$D"/o/*.o -o "$F/libcrystallstream.dylib" \
   -install_name @rpath/libcrystallstream.dylib -Wl,-dead_strip -framework Foundation -framework UIKit -framework AVFoundation \
   -framework AudioToolbox -framework CoreMedia -framework CoreFoundation -framework CoreGraphics -framework QuartzCore -framework GameController -framework Security \
-  -framework Metal -framework CoreVideo -framework VideoToolbox
+  -framework Metal -framework CoreVideo -framework VideoToolbox -framework WebKit
 nm -a "$F/libcrystallstream.dylib" > "$D/symbols" # to a file: grep -q ends early and nm then fails
 grep -q 'OBJC_CLASS_$_CrystallStreamEntry' "$D/symbols"
 grep -q 'OBJC_CLASS_$_CrystallStreamHost' "$D/symbols"

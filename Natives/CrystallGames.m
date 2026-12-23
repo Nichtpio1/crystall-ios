@@ -960,6 +960,8 @@ API_AVAILABLE(ios(15.0))
                 names:fast ? @[@"30", @"60", @"120"] : @[@"30", @"60"] usual:60],
         [self picture:localize(@"crystall.steam.picture.data", nil) key:@"crystall.stream.mbit" values:@[@10, @20, @30, @50, @80]
                 names:@[@"10", @"20", @"30", @"50", @"80"] usual:30],
+        [self picture:localize(@"crystall.steam.startup", nil) key:@"crystall.stream.startup" values:@[@1, @2]
+                names:@[localize(@"crystall.steam.startup.on", nil), localize(@"crystall.steam.startup.off", nil)] usual:1],
         [self label:localize(@"crystall.steam.picture.note", nil) style:UIFontTextStyleFootnote weight:UIFontWeightRegular color:UIColor.secondaryLabelColor],
     ]];
     UIView *state = [self card:@[

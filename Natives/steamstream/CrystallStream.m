@@ -4,6 +4,7 @@
 #import <AVFoundation/AVFoundation.h>
 #import <GameController/GameController.h>
 #import <UIKit/UIKit.h>
+#import <WebKit/WebKit.h>
 #import <arpa/inet.h>
 #import <ifaddrs.h>
 #import <net/if.h>
@@ -181,6 +182,7 @@ static void InBackground(dispatch_block_t block) { dispatch_async(dispatch_get_g
     id observer, interruption;
 }
 @property(atomic) NSInteger waiting; // frames
+@property(nonatomic) BOOL quiet; // while Crystall's startup covers the stream
 @end
 
 @implementation CSSound
@@ -196,6 +198,7 @@ static void InBackground(dispatch_block_t block) { dispatch_async(dispatch_get_g
         player = [AVAudioPlayerNode new];
         [engine attachNode:player];
         [engine connect:player to:engine.mainMixerNode format:output];
+        engine.mainMixerNode.outputVolume = self.quiet ? 0 : 1;
         [self play];
         // Headphones in or out: the engine stops by itself
         __weak CSSound *weakSelf = self;
@@ -235,6 +238,19 @@ static void InBackground(dispatch_block_t block) { dispatch_async(dispatch_get_g
         engine = nil;
         player = nil;
         converter = nil;
+    }
+}
+
+// Comes in softly
+- (void)fadeIn {
+    self.quiet = NO;
+    __weak CSSound *weakSelf = self;
+    for (int step = 1; step <= 20; step++) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, step * NSEC_PER_SEC / 20), dispatch_get_main_queue(), ^{
+            CSSound *sound = weakSelf;
+            if (!sound || sound.quiet) return;
+            @synchronized(sound) { sound->engine.mainMixerNode.outputVolume = step / 20.0f; }
+        });
     }
 }
 
@@ -742,6 +758,12 @@ typedef NS_ENUM(NSInteger, CSTouch) { CSTouchAutomatic, CSTouchPad, CSTouchMouse
     CGPoint pointer; // 0 to 1
     double restX, restY;
 }
+// Crystall's startup: it covers the stream while the PC connects, and with it Steam's own
+@property(nonatomic) UIView *startup;
+@property(nonatomic) WKWebView *startupPage;
+@property(nonatomic) AVAudioPlayer *startupSound;
+@property(nonatomic) NSInteger startupNumber;
+@property(nonatomic) CFTimeInterval startupBegan;
 @property(nonatomic) CSTyping *typing;
 @property(nonatomic) UIImageView *arrow;
 @property(nonatomic) BOOL cursorShown;
@@ -992,6 +1014,7 @@ static const IHS_StreamInputCallbacks inputCallbacks = {.setCursor = Cursor, .de
         [self.menuButton.widthAnchor constraintEqualToConstant:52], [self.menuButton.heightAnchor constraintEqualToConstant:44],
     ]];
 
+    [self prepareStartup];
     [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(background) name:UIApplicationDidEnterBackgroundNotification object:nil];
     static dispatch_once_t once;
     dispatch_once(&once, ^{ IHS_Init(); });
@@ -1254,6 +1277,91 @@ static BOOL Address(NSString *text, IHS_SocketAddress *address) {
     });
 }
 
+// The page is loaded early, so that it can start at once
+- (void)prepareStartup {
+    if ([NSUserDefaults.standardUserDefaults integerForKey:@"crystall.stream.startup"] == 2) return; // 2: off
+    if (UIAccessibilityIsReduceMotionEnabled() || UIAccessibilityIsVoiceOverRunning()) return;
+    NSURL *page = [NSBundle.mainBundle URLForResource:@"stream-startup" withExtension:@"html"];
+    NSURL *sound = [NSBundle.mainBundle URLForResource:@"stream-startup" withExtension:@"wav"];
+    if (!page) return;
+    UIView *cover = [[UIView alloc] initWithFrame:self.view.bounds];
+    cover.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    cover.backgroundColor = UIColor.blackColor;
+    cover.hidden = YES;
+    WKWebView *web = [[WKWebView alloc] initWithFrame:cover.bounds configuration:[WKWebViewConfiguration new]];
+    web.autoresizingMask = cover.autoresizingMask;
+    web.opaque = NO;
+    web.backgroundColor = web.scrollView.backgroundColor = UIColor.blackColor;
+    web.scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
+    web.userInteractionEnabled = NO;
+    [cover addSubview:web];
+    [cover addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(skipStartup)]];
+    [self.view addSubview:cover];
+    [web loadFileURL:page allowingReadAccessToURL:page];
+    self.startup = cover;
+    self.startupPage = web;
+    if (sound) self.startupSound = [[AVAudioPlayer alloc] initWithContentsOfURL:sound error:nil];
+}
+
+- (void)playStartup {
+    if (!self.startup) return;
+    NSInteger number = ++self.startupNumber;
+    self.startupBegan = CACurrentMediaTime();
+    self.sound.quiet = YES;
+    self.startup.alpha = 0;
+    self.startup.hidden = NO;
+    [UIView animateWithDuration:0.2 animations:^{ self.startup.alpha = 1; }];
+    [self runStartup:number tries:20];
+}
+
+- (void)runStartup:(NSInteger)number tries:(int)tries {
+    if (self.startup.hidden || self.startupNumber != number) return;
+    __weak CrystallStreamController *weakSelf = self;
+    [self.startupPage evaluateJavaScript:@"play(); 1" completionHandler:^(id result, NSError *error) {
+        CrystallStreamController *me = weakSelf;
+        if (!me || me.startup.hidden || me.startupNumber != number) return;
+        if (error) { // the page is still loading, or it is not there: then no startup
+            if (!tries) [me endStartup];
+            else dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 10), dispatch_get_main_queue(), ^{ [weakSelf runStartup:number tries:tries - 1]; });
+            return;
+        }
+        me.startupBegan = CACurrentMediaTime();
+        me.startupSound.currentTime = 0;
+        me.startupSound.volume = 1;
+        [me.startupSound play];
+    }];
+}
+
+// The stream runs behind it. Big Picture begins with Steam's own startup, about five seconds long
+- (void)endStartupSoon {
+    if (!self.startup || self.startup.hidden) return;
+    NSInteger number = self.startupNumber;
+    NSTimeInterval shown = CACurrentMediaTime() - self.startupBegan, wait = MAX([self.game isEqualToString:@"library"] ? 5 : 0.6, 3.3 - shown);
+    __weak CrystallStreamController *weakSelf = self;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(wait * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        if (weakSelf.startupNumber == number) [weakSelf endStartup];
+    });
+}
+
+- (void)endStartup {
+    if (!self.startup || self.startup.hidden) return;
+    NSInteger number = ++self.startupNumber;
+    [self.sound fadeIn];
+    [self.startupSound setVolume:0 fadeDuration:1.2];
+    [UIView animateWithDuration:0.6 animations:^{ self.startup.alpha = 0; } completion:^(BOOL finished) {
+        if (self.startupNumber != number) return;
+        self.startup.hidden = YES;
+        [self.startupPage evaluateJavaScript:@"stop()" completionHandler:nil];
+    }];
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.3 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        if (self.startupNumber == number) [self.startupSound stop];
+    });
+}
+
+- (void)skipStartup {
+    if (connected) [self endStartup];
+}
+
 - (void)ready:(IHS_SessionInfo)info {
     if (leaving || session) return;
     self.store.values[@"last"] = self.hostKey;
@@ -1263,6 +1371,7 @@ static BOOL Address(NSString *text, IHS_SocketAddress *address) {
     AVAudioSession *audio = AVAudioSession.sharedInstance;
     [audio setCategory:AVAudioSessionCategoryPlayback error:nil];
     [audio setActive:YES error:nil];
+    [self playStartup];
 
     IHS_ClientConfig config = {.deviceId = strtoull([self.store.values[@"device"] UTF8String], NULL, 10),
                                .secretKey = self.hostSecret.bytes, .deviceName = "Crystall"};
@@ -1297,6 +1406,7 @@ static BOOL Address(NSString *text, IHS_SocketAddress *address) {
     UIApplication.sharedApplication.idleTimerDisabled = YES;
     [self setNeedsUpdateOfHomeIndicatorAutoHidden];
     [self setNeedsUpdateOfScreenEdgesDeferringSystemGestures];
+    [self endStartupSoon];
     link = [CADisplayLink displayLinkWithTarget:self selector:@selector(tick)];
     [link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
     // The gamepad is offered until the PC takes it, also after it let go of it when a game starts
@@ -1640,6 +1750,7 @@ static CGPoint Middle(NSSet<UITouch *> *touches, UIView *view) {
 }
 
 - (void)sessionClosed:(BOOL)played {
+    [self endStartup];
     [AVAudioSession.sharedInstance setCategory:oldCategory withOptions:oldOptions error:nil];
     [self setNeedsUpdateOfHomeIndicatorAutoHidden];
     [self setNeedsUpdateOfScreenEdgesDeferringSystemGestures];
