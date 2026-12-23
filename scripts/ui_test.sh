@@ -21,7 +21,9 @@ export FLAGS W N
 one() {
   o="$W/$(echo "$1" | tr '/ +' '___').o"; arc=-fobjc-arc; main=
   case $1 in *.c) arc=;; main.m) main=-Dmain=crystall_main;; esac
-  clang $FLAGS $arc $main -c "$N/$1" -o "$o" 2> "$o.txt" || { echo "NOT COMPILED $1"; grep -m3 'error:' "$o.txt"; }
+  # Calls to the JIT debugger are written for the device's processor
+  [ "$1" = utils.m ] && set -- "$1" '-Dasm(...)=__asm__("ret")'
+  clang $FLAGS $arc $main ${2:+"$2"} -c "$N/$1" -o "$o" 2> "$o.txt" || { echo "NOT COMPILED $1"; grep -m3 'error:' "$o.txt"; }
 }
 export -f one
 printf '%s\n' $FILES uitest/ui_test.m | xargs -P 6 -I{} bash -c 'one "{}"'
@@ -50,7 +52,7 @@ file "$APP/Crystall" | cut -c1-200
 start() {
   local IFS='|' type
   for type in $1; do
-    for RUNTIME in $(echo $RUNTIMES | tr ' ' '|'); do
+    for RUNTIME in $(echo $RUNTIMES | tr ' \n' '||'); do
       U=$(xcrun simctl create "test $2" "$type" "$RUNTIME" 2>/dev/null) || continue
       xcrun simctl boot "$U" 2> "$W/boot.txt" && { echo "$type on $RUNTIME"; return 0; }
       echo "$type does not start on $RUNTIME: $(tail -1 "$W/boot.txt")"
