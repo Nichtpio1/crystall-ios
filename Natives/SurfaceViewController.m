@@ -319,6 +319,7 @@ BOOL CrystallMicrophoneWanted(void) {
 
     // [self setPreferredFramesPerSecond:1000];
     [self updateJetsamControl];
+    [self watchAudioInterruptions];
     [self updatePreferenceChanges];
     [self loadCustomControls];
 
@@ -334,6 +335,38 @@ BOOL CrystallMicrophoneWanted(void) {
     [super viewDidAppear:animated];
     [self setNeedsUpdateOfPrefersPointerLocked];
     [CrystallDeviceExtras startGameWatchIn:self];
+}
+
+void CrystallResumeGameAudio(void); // crystall_audio.m
+static BOOL audioInterrupted;
+
+static void resumeAudio(int tries) {
+    if (!audioInterrupted) return;
+    if (![AVAudioSession.sharedInstance setActive:YES error:nil]) {
+        // The other app may need a moment to let go
+        if (tries > 0) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{ resumeAudio(tries - 1); });
+        return;
+    }
+    audioInterrupted = NO;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ CrystallResumeGameAudio(); });
+}
+
+- (void)watchAudioInterruptions {
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        NSNotificationCenter *center = NSNotificationCenter.defaultCenter;
+        [center addObserverForName:AVAudioSessionInterruptionNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) {
+            if ([note.userInfo[AVAudioSessionInterruptionTypeKey] integerValue] == AVAudioSessionInterruptionTypeBegan) {
+                audioInterrupted = YES;
+            } else {
+                resumeAudio(3);
+            }
+        }];
+        // The end is not always announced, for example when Crystall was in the background
+        [center addObserverForName:UIApplicationDidBecomeActiveNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) {
+            resumeAudio(3);
+        }];
+    });
 }
 
 - (void)updateAudioSettings {

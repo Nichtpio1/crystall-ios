@@ -10,6 +10,7 @@
 
 #import <Foundation/Foundation.h>
 #include <AudioToolbox/AudioToolbox.h>
+#include <dlfcn.h>
 #include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
@@ -35,6 +36,46 @@ typedef struct {
     int closed;
     int flushGen;
 } CrystallAudioLine;
+
+// Queues in use, so that they can be started again after iPadOS stopped them
+static pthread_mutex_t liveLock = PTHREAD_MUTEX_INITIALIZER;
+static struct { AudioQueueRef queue; const int *running; } liveQueues[64];
+
+static void ca_live(AudioQueueRef queue, const int *running, int add) {
+    pthread_mutex_lock(&liveLock);
+    for (int i = 0; i < 64; i++) {
+        if (liveQueues[i].queue != (add ? NULL : queue)) continue;
+        liveQueues[i].queue = add ? queue : NULL;
+        liveQueues[i].running = add ? running : NULL;
+        break;
+    }
+    pthread_mutex_unlock(&liveLock);
+}
+
+// A call, Siri or an alarm stops all sound output, and nothing starts it again by itself
+void CrystallResumeGameAudio(void) {
+    NSString *path = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"Frameworks/libopenal.dylib"];
+    void *openal = dlopen(path.fileSystemRepresentation, RTLD_LAZY | RTLD_NOLOAD);
+    if (openal) {
+        void *(*currentContext)(void) = dlsym(openal, "alcGetCurrentContext");
+        void *(*contextsDevice)(void *) = dlsym(openal, "alcGetContextsDevice");
+        void (*pauseDevice)(void *) = dlsym(openal, "alcDevicePauseSOFT");
+        void (*resumeDevice)(void *) = dlsym(openal, "alcDeviceResumeSOFT");
+        void *context = currentContext ? currentContext() : NULL;
+        void *device = context && contextsDevice ? contextsDevice(context) : NULL;
+        if (device && pauseDevice && resumeDevice) {
+            pauseDevice(device);
+            resumeDevice(device);
+        }
+        dlclose(openal);
+    }
+    pthread_mutex_lock(&liveLock);
+    for (int i = 0; i < 64; i++) {
+        if (liveQueues[i].queue && *liveQueues[i].running) AudioQueueStart(liveQueues[i].queue, NULL);
+    }
+    pthread_mutex_unlock(&liveLock);
+    NSLog(@"[Audio] Sound started again after an interruption");
+}
 
 static void ca_wait(CrystallAudioLine *line, int ms) {
     struct timeval now;
@@ -151,6 +192,7 @@ JNIEXPORT jlong JNICALL Java_org_crystall_sound_IOSAudio_nOpen(JNIEnv *env, jcla
         buffer->mUserData = NULL;
         AudioQueueEnqueueBuffer(line->queue, buffer, 0, NULL);
     }
+    ca_live(line->queue, &line->running, 1);
     return (jlong)(intptr_t)line;
 }
 
@@ -308,6 +350,7 @@ JNIEXPORT void JNICALL Java_org_crystall_sound_IOSAudio_nClose(JNIEnv *env, jcla
     pthread_mutex_unlock(&line->lock);
 
     // Both are synchronous: no callback runs after this
+    ca_live(queue, NULL, 0);
     AudioQueueStop(queue, true);
     AudioQueueDispose(queue, true);
 
@@ -428,6 +471,7 @@ JNIEXPORT jlong JNICALL Java_org_crystall_sound_IOSAudio_nMicOpen(JNIEnv *env, j
         }
         AudioQueueEnqueueBuffer(line->queue, buffer, 0, NULL);
     }
+    ca_live(line->queue, &line->running, 1);
     return (jlong)(intptr_t)line;
 }
 
@@ -528,6 +572,7 @@ JNIEXPORT void JNICALL Java_org_crystall_sound_IOSAudio_nMicClose(JNIEnv *env, j
     pthread_cond_broadcast(&line->cond);
     pthread_mutex_unlock(&line->lock);
     // Stopping waits for the queue's thread, so callbacks are over after this
+    ca_live(line->queue, NULL, 0);
     AudioQueueStop(line->queue, true);
     AudioQueueDispose(line->queue, true);
     pthread_mutex_destroy(&line->lock);
