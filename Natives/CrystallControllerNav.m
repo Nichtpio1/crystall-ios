@@ -1027,7 +1027,9 @@ static CrystallControllerNav *sharedNav;
 - (BOOL)adjust:(UIControl *)control by:(NSInteger)step {
     if ([control isKindOfClass:UISlider.class]) {
         UISlider *slider = (UISlider *)control;
-        float increment = MAX(1, roundf((slider.maximumValue - slider.minimumValue) / 50));
+        float range = slider.maximumValue - slider.minimumValue;
+        // Whole steps, except where the whole slider is only a few wide (0 to 1)
+        float increment = range <= 10 ? range / 50 : MAX(1, roundf(range / 50));
         slider.value = MIN(slider.maximumValue, MAX(slider.minimumValue, slider.value + step * increment));
         [slider sendActionsForControlEvents:UIControlEventValueChanged];
         return YES;

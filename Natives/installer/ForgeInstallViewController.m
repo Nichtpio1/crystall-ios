@@ -271,6 +271,11 @@
 }
 
 - (void)loadMetadataFromVendor:(NSString *)vendor {
+    // Two lists loading at once would end up in one
+    if (self.isDataLoading) {
+        [self.refreshControl endRefreshing];
+        return;
+    }
     [self switchToLoadingState];
     
     self.isDataLoading = YES;
@@ -294,12 +299,14 @@
         
         self.currentVersionValue = [NSMutableString new];
         
+        // Also without a connection, where the parser never gets to report anything itself
         if (![parser parse]) {
+            NSString *message = parser.parserError.localizedDescription ?: url.host;
             dispatch_async(dispatch_get_main_queue(), ^{
                 self.isDataLoading = NO;
-                [self.refreshControl endRefreshing];
-                showDialog(localize(@"Error", nil), parser.parserError.localizedDescription);
-                [self actionClose];
+                [self switchToReadyState];
+                [self.tableView reloadData];
+                showDialog(localize(@"Error", nil), message);
             });
         }
     });
@@ -309,6 +316,7 @@
     UIActivityIndicatorView *indicator = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleMedium];
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithCustomView:indicator];
     [indicator startAnimating];
+    ((UISegmentedControl *)self.navigationItem.titleView).enabled = NO;
     self.navigationController.modalInPresentation = YES;
 }
 
@@ -316,6 +324,7 @@
     UIActivityIndicatorView *indicator = (id)self.navigationItem.rightBarButtonItem.customView;
     [indicator stopAnimating];
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemClose target:self action:@selector(actionClose)];
+    ((UISegmentedControl *)self.navigationItem.titleView).enabled = YES;
     self.navigationController.modalInPresentation = NO;
     [self.refreshControl endRefreshing];
 }
@@ -487,7 +496,7 @@
         }
         
         NSRegularExpression *mcRegex = [NSRegularExpression 
-            regularExpressionWithPattern:@"^1\\.[0-9]+(\\.[0-9]+)?$" 
+            regularExpressionWithPattern:@"^[0-9]+\\.[0-9]+(\\.[0-9]+)?$" 
             options:0 error:nil];
             
         NSRange fullRange = NSMakeRange(0, mcPortion.length);
@@ -526,6 +535,12 @@
         NSString *minorComponent = components[1];
         
         if ([self isNumeric:majorComponent] && [self isNumeric:minorComponent]) {
+            // Since Minecraft 26.1 the numbers are Minecraft's own: 26.1.2.7 is for 26.1.2, 26.1.0.7 for 26.1
+            if (majorComponent.integerValue >= 26) {
+                NSInteger patch = components.count > 2 ? [components[2] integerValue] : 0;
+                return patch > 0 ? [NSString stringWithFormat:@"%@.%@.%ld", majorComponent, minorComponent, (long)patch]
+                                 : [NSString stringWithFormat:@"%@.%@", majorComponent, minorComponent];
+            }
             NSString *mcVersion = [NSString stringWithFormat:@"1.%@.%@", majorComponent, minorComponent];
             return mcVersion;
         }
@@ -654,7 +669,7 @@
     }
     
     NSString *mcVersion = self.versionList[section];
-    if ([mcVersion hasPrefix:@"1."]) {
+    if ([mcVersion hasPrefix:@"1."] || (mcVersion.integerValue >= 26 && [mcVersion containsString:@"."])) {
         headerView.titleLabel.text = [NSString stringWithFormat:@"Minecraft %@", mcVersion];
     } else {
         headerView.titleLabel.text = mcVersion;
@@ -984,6 +999,10 @@
 
             NSArray *pa = [va componentsSeparatedByString:@"."];
             NSArray *pb = [vb componentsSeparatedByString:@"."];
+            // 26.1 and newer come before all of 1.x (weekly snapshots like 25w14craftmine have no dot)
+            NSInteger aMajor = pa.count > 1 ? [pa[0] integerValue] : 0;
+            NSInteger bMajor = pb.count > 1 ? [pb[0] integerValue] : 0;
+            if (aMajor != bMajor) return aMajor < bMajor ? NSOrderedDescending : NSOrderedAscending;
             NSInteger aMinor = pa.count > 1 ? [pa[1] integerValue] : 0;
             NSInteger bMinor = pb.count > 1 ? [pb[1] integerValue] : 0;
             if (aMinor != bMinor) return aMinor < bMinor ? NSOrderedDescending : NSOrderedAscending;
@@ -1036,8 +1055,8 @@
                     NSInteger lBuild = lc.count > 2 ? [lc[2] integerValue] : 0;
                     NSInteger rBuild = rc.count > 2 ? [rc[2] integerValue] : 0;
                     if (lBuild != rBuild) return lBuild < rBuild ? NSOrderedDescending : NSOrderedAscending;
-
-                    return NSOrderedSame;
+                    // 26.x has a fourth number
+                    return [rClean compare:lClean options:NSNumericSearch];
                 }
             }];
         }
@@ -1083,14 +1102,5 @@
     }
 }
 
-- (void)parser:(NSXMLParser *)parser parseErrorOccurred:(NSError *)parseError {
-    dispatch_async(dispatch_get_main_queue(), ^{
-        self.isDataLoading = NO;
-        
-        [self.refreshControl endRefreshing];
-        showDialog(@"Error Loading Versions", parseError.localizedDescription);
-        [self switchToReadyState];
-    });
-}
 
 @end
