@@ -49,9 +49,8 @@
     id typePickSegment = ^void(UITableViewCell *cell, NSString *section, NSString *key, NSDictionary *item) {
         UISegmentedControl *view = [[UISegmentedControl alloc] initWithItems:item[@"pickList"]];
         [view addTarget:weakSelf action:@selector(segmentChanged:) forControlEvents:UIControlEventValueChanged];
-        if (view.selectedSegmentIndex == UISegmentedControlNoSegment) {
-            view.selectedSegmentIndex = 0;
-        }
+        // Built anew when the row comes back into view: keep what was chosen
+        view.selectedSegmentIndex = [weakSelf.localKVO[[key stringByAppendingString:@"_index"]] integerValue];
         cell.accessoryView = view;
     };
 
@@ -115,8 +114,10 @@
 - (void)fetchVersionEndpoints:(int)type {
     // Fetch version
     __block BOOL errorShown = NO;
+    // The answer for the other loader may arrive after switching: it must not end up in this one's list
+    NSString *vendor = self.localKVO[@"loaderVendor"];
     id errorCallback = ^(NSURLSessionTask *operation, NSError *error) {
-        if (!errorShown) {
+        if (!errorShown && [vendor isEqualToString:self.localKVO[@"loaderVendor"]]) {
             errorShown = YES;
             NSDebugLog(@"Error: %@", error);
             showDialog(localize(@"Error", nil), error.localizedDescription);
@@ -127,11 +128,13 @@
     NSDictionary *endpoint = self.endpoints[self.localKVO[@"loaderVendor"]];
     [manager GET:endpoint[@"game"] parameters:nil headers:nil progress:nil  success:^(NSURLSessionTask *task, NSArray *response) {
         NSDebugLog(@"[%@ Installer] Got %d game versions", self.localKVO[@"loaderVendor"], response.count);
+        if (![vendor isEqualToString:self.localKVO[@"loaderVendor"]]) return;
         self.versionMetadata = response;
         [self changeVersionTypeTo:[self.localKVO[@"gameType_index"] intValue]];
     } failure:errorCallback];
     [manager GET:endpoint[@"loader"] parameters:nil headers:nil progress:nil success:^(NSURLSessionTask *task, NSArray *response) {
         NSDebugLog(@"[%@ Installer] Got %d loader versions", self.localKVO[@"loaderVendor"], response.count);
+        if (![vendor isEqualToString:self.localKVO[@"loaderVendor"]]) return;
         self.loaderMetadata = response;
         [self changeLoaderTypeTo:[self.localKVO[@"loaderType_index"] intValue]];
     } failure:errorCallback];
@@ -142,10 +145,15 @@
 }
 
 - (void)actionDone:(UIBarButtonItem *)sender {
+    // Some snapshots have spaces in their names
+    NSCharacterSet *allowed = NSCharacterSet.URLPathAllowedCharacterSet;
+    NSString *gameVersion = [self.localKVO[@"gameVersion"] stringByAddingPercentEncodingWithAllowedCharacters:allowed];
+    NSString *loaderVersion = [self.localKVO[@"loaderVersion"] stringByAddingPercentEncodingWithAllowedCharacters:allowed];
+    if (!gameVersion || !loaderVersion) return; // the lists are still loading
     sender.enabled = NO;
 
     NSDictionary *endpoint = self.endpoints[self.localKVO[@"loaderVendor"]];
-    NSString *path = [NSString stringWithFormat:endpoint[@"json"], self.localKVO[@"gameVersion"], self.localKVO[@"loaderVersion"]];
+    NSString *path = [NSString stringWithFormat:endpoint[@"json"], gameVersion, loaderVersion];
     NSDebugLog(@"[%@ Installer] Downloading %@", self.localKVO[@"loaderVendor"], path);
 
     AFHTTPSessionManager *manager = [AFHTTPSessionManager manager];
