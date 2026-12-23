@@ -106,6 +106,11 @@ public final class Driver {
         Thread main = game(Thread::currentThread);
         java.util.Map<String, Integer> busy = new java.util.HashMap<>();
         for (int k = 0; k < 5; k++) {
+            // Without input Minecraft slows itself down after a minute
+            game(() -> {
+                mc.getFramerateLimitTracker().onInputReceived();
+                return 0;
+            });
             for (int n = 0; n < 25; n++) {
                 Thread.sleep(40);
                 StringBuilder at = new StringBuilder();
