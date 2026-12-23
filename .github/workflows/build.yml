@@ -12,6 +12,8 @@ on:
       - 'scripts/jre_zero/**'
       # The website goes online by itself (website.yml)
       - 'website/**'
+      - '.github/workflows/website.yml'
+      - '.github/downloads.py'
       - '.github/workflows/zero-jvm.yml'
   workflow_dispatch:
 
