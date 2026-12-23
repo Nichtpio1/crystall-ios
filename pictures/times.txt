@@ -1,0 +1,11 @@
+title: 21 fps
+day: 338 fps
+far: 212 fps
+pack none is on
+none-day: 13 fps
+pack noshadow is on
+noshadow-day: 12 fps
+pack noquads is on
+noquads-day: 13 fps
+pack slowcopy is on
+slowcopy-day: 17 fps
