@@ -129,7 +129,7 @@ public final class Driver {
         for (String c : new String[]{"weather clear", "effect give @a night_vision 1", "tp @a 0 152.5 -4 0 12", "gamemode spectator @a"}) {
             command(c);
         }
-        for (String mode : new String[]{"plainseparate", "none", "noindirect"}) {
+        for (String mode : new String[]{"plainseparate", "plainfull", "plainwait", "none"}) {
             File f = files[0];
             System.setProperty("cm.check", mode);
             game(() -> {

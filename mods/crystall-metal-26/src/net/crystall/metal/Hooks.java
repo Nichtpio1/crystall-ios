@@ -98,7 +98,7 @@ public final class Hooks {
         handDone = false;
         WORLD.set(PROJECTION);
         LevelRenderState state = Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState;
-        if (ShaderRenderer.isActive() || "plainseparate".equals(System.getProperty("cm.check"))) {
+        if (ShaderRenderer.isActive() || System.getProperty("cm.check", "").startsWith("plain")) {
             // Packs need the position of every piece of the world as a uniform
             state.shouldUseMultiDrawIndirectForTerrain = false;
         }

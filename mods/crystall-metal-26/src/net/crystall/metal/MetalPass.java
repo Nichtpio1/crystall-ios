@@ -169,6 +169,7 @@ final class MetalPass implements RenderPassBackend {
             both((MetalPipeline) this.pipeline, index, value);
         }
         if (value instanceof GpuBufferSlice slice) {
+            this.piece = slice;
             uniform(number(index), MetalBuffer.pointer(slice), slice.offset());
         } else if (value instanceof TextureViewAndSampler t) {
             texture(number(index), t.view(), t.sampler());
@@ -239,7 +240,7 @@ final class MetalPass implements RenderPassBackend {
         i(height);
     }
 
-    private @Nullable GpuBufferSlice first;
+    private @Nullable GpuBufferSlice first, piece;
 
     @Override
     public void disableScissor() {
@@ -272,6 +273,15 @@ final class MetalPass implements RenderPassBackend {
     public void drawIndexed(int count, int instances, int first, int baseVertex, int firstInstance) {
         if (this.works) {
             MetalEncoder.draw(this.first, this.indices, this.indexType == IndexType.INT, count, first, baseVertex);
+            MetalEncoder.piece(this.first, this.indices, this.indexType == IndexType.INT, count, first, baseVertex, this.piece, this.pack);
+            if ("plainfull".equals(System.getProperty("cm.check"))) {
+                // Not one of the operations that keep the short way: everything is bound anew
+                op(Recorder.SCISSOR, 0, 16);
+                i(0);
+                i(0);
+                i(0);
+                i(0);
+            }
             op(Recorder.DRAW_INDEXED_FULL, instances, 16);
             i(first);
             i(count);

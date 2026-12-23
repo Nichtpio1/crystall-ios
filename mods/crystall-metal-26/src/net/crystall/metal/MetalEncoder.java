@@ -82,6 +82,68 @@ final class MetalEncoder implements CommandEncoderBackend {
         }
     }
 
+    private record Piece(GpuBufferSlice vertices, GpuBuffer indices, boolean wide, int count, int first, int base, @Nullable GpuBufferSlice where, boolean pack) {
+    }
+
+    private static final java.util.ArrayList<Piece> PIECES = new java.util.ArrayList<>();
+
+    static void piece(@Nullable GpuBufferSlice v, @Nullable GpuBuffer i, boolean wide, int count, int first, int base, @Nullable GpuBufferSlice where, boolean pack) {
+        if (frames % 40 == 39 && v != null && i != null && v.buffer().size() >= 1 << 20) {
+            PIECES.add(new Piece(v, i, wide, count, first, base, where, pack));
+        }
+    }
+
+    /** What the graphics chip reads for them */
+    private static void pieces() {
+        int badIndex = 0, badCorner = 0, twice = 0, noWhere = 0, shown = 0;
+        java.util.HashMap<String, Integer> seen = new java.util.HashMap<>();
+        java.util.TreeMap<String, Integer> kinds = new java.util.TreeMap<>();
+        StringBuilder text = new StringBuilder();
+        for (Piece p : PIECES) {
+            long at = CM.contents(((MetalBuffer) p.indices).pointer) + (long) p.first * (p.wide ? 4 : 2);
+            int corners = p.count / 6 * 4, over = 0;
+            for (int k = 0; k < p.count; k++) {
+                int x = p.wide ? MemoryUtil.memGetInt(at + k * 4L) : MemoryUtil.memGetShort(at + k * 2L) & 65535;
+                over += x < 0 || x >= corners ? 1 : 0;
+            }
+            long v = CM.contents(MetalBuffer.pointer(p.vertices)) + p.vertices.offset() + p.base * 28L;
+            int out = 0;
+            for (int k = 0; k < corners; k++) {
+                for (int c = 0; c < 3; c++) {
+                    float f = MemoryUtil.memGetFloat(v + k * 28L + c * 4);
+                    out += f >= -2 && f <= 18 ? 0 : 1;
+                }
+            }
+            String where = "none";
+            if (p.where != null) {
+                StringBuilder w = new StringBuilder();
+                long u = CM.contents(MetalBuffer.pointer(p.where)) + p.where.offset();
+                for (int k = 0; k < Math.min(p.where.length(), 32) / 4; k++) {
+                    w.append(k == 0 ? "" : ",").append(MemoryUtil.memGetInt(u + k * 4L));
+                }
+                where = w.append(" @").append(p.where.offset()).append('+').append(p.where.length()).append(" of ").append(p.where.buffer().size()).toString();
+            } else {
+                noWhere++;
+            }
+            badIndex += over > 0 ? 1 : 0;
+            badCorner += out > 0 ? 1 : 0;
+            kinds.merge((p.pack ? "pack " : "") + (p.wide ? "wide" : "short") + " indices of " + p.indices.size() + (p.first > 0 ? " inside" : " start"), 1, Integer::sum);
+            if ((over > 0 || out > 0) && shown++ < 5) {
+                text.append(" [").append(over).append('/').append(p.count).append(" indices too big, ").append(out).append(" corners outside, base ").append(p.base).append(", ").append(where).append(']');
+            }
+            if (seen.size() < 4) {
+                text.append(" {").append(where).append('}');
+            }
+            seen.merge(where, 1, Integer::sum);
+        }
+        for (int n : seen.values()) {
+            twice += n > 4 ? 1 : 0;
+        }
+        System.out.println("[Driver] far pieces " + System.getProperty("cm.check") + ": " + PIECES.size() + " drawn, " + seen.size() + " places, " + twice + " places more than 4 times, " + noWhere
+            + " without place, " + badIndex + " bad indices, " + badCorner + " bad corners, " + kinds + text);
+        PIECES.clear();
+    }
+
     private static void check(GpuBufferSlice source, GpuBufferSlice target) {
         copies++;
         MetalBuffer to = (MetalBuffer) target.buffer();
@@ -93,10 +155,14 @@ final class MetalEncoder implements CommandEncoderBackend {
     }
 
     private static void compare() {
+        if ("plainwait".equals(System.getProperty("cm.check"))) {
+            Recorder.finish();
+        }
         if (++frames % 40 != 0 || SENT.isEmpty()) {
             return;
         }
         Recorder.finish();
+        pieces();
         int bad = 0;
         StringBuilder where = new StringBuilder();
         for (Sent s : SENT) {
