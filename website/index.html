@@ -228,7 +228,23 @@ footer p+p{margin-top:10px}
     requestAnimationFrame(step);
   };
   // Written each hour by .github/downloads.py
-  fetch('downloads.json', { cache: 'no-cache' }).then(r => r.json()).then(d => { count('ios', d.ios); count('pc', d.windows); }).catch(() => {});
+  // downloads.json is made now and then; GitHub itself knows the number of this moment (it answers 60 times an hour)
+  fetch('downloads.json', { cache: 'no-cache' }).then(r => r.json()).then(async d => {
+    count('ios', d.ios); count('pc', d.windows);
+    let ios = 0, pc = null;
+    for (let page = 1; ; page++) {
+      const answer = await fetch('https://api.github.com/repos/Nichtpio1/crystall-ios/releases?per_page=100&page=' + page);
+      if (!answer.ok) return;
+      const part = await answer.json();
+      for (const file of part.flatMap(r => r.assets)) {
+        if (file.name.endsWith('.ipa')) ios += file.download_count;
+        if (/^Crystall-(Setup|Windows)\.exe$/.test(file.name) && (!pc || file.id > pc.id)) pc = file;
+      }
+      if (part.length < 100) break;
+    }
+    count('ios', Math.max(ios, d.ios));
+    if (pc) count('pc', d.windowsEarlier + (pc.id === d.windowsFile ? Math.max(pc.download_count, d.windowsSeen) : d.windowsSeen + pc.download_count));
+  }).catch(() => {});
 
   // Each browser counts once, and only on the real site
   let known = true;

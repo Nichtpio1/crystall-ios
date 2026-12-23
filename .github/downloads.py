@@ -27,12 +27,12 @@ def count(releases, before):
     for release in releases:
         for asset in release['assets']:
             if asset['name'].endswith('.ipa'): ios += asset['download_count']
-            if asset['name'] == 'Crystall-Windows.exe': files.append(asset)
+            if asset['name'] in ('Crystall-Setup.exe', 'Crystall-Windows.exe'): files.append(asset)
     old = before or {}
     earlier, last, seen = old.get('windowsEarlier', 0), old.get('windowsFile'), old.get('windowsSeen', 0)
     if not files:
         return {'ios': max(ios, old.get('ios', 0)), 'windows': earlier + seen, 'windowsEarlier': earlier, 'windowsFile': last, 'windowsSeen': seen}
-    now = files[0]
+    now = max(files, key=lambda f: f['id'])
     if last is not None and last != now['id']: earlier, seen = earlier + seen, 0
     seen = max(seen, now['download_count'])
     # A deleted old version does not take its downloads with it
