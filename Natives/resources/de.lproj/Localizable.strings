@@ -651,6 +651,18 @@
 "crystall.switch.stopped" = "Crystall wurde beim Öffnen der Switch-Version geschlossen, bei Schritt „%@“. Bitte sag dem Entwickler diesen Schritt. Tippe nochmal auf Spielen, um es erneut zu versuchen.";
 
 /* Steam streaming (Natives/steamstream) */
+"crystall.steam.title" = "Deine ganze Steam-Bibliothek";
+"crystall.steam.kind" = "Jedes Spiel vom Steam auf deinem PC oder Laptop · ohne JIT";
+"crystall.steam.library" = "Steam-Bibliothek";
+"crystall.steam.desktop" = "Desktop";
+"crystall.steam.play" = "Streaming starten";
+"crystall.steam.step.pc" = "Deine Spiele sind auf deinem PC oder Laptop in Steam installiert, und Steam läuft dort.";
+"crystall.steam.step.play" = "Tippe auf Streaming starten und wähle ein Spiel. Beim ersten Mal gibst du den Code von Crystall in Steam auf deinem PC ein.";
+"crystall.steam.controls" = "Steuerung";
+"crystall.steam.controls.pad" = "Ein Controller geht sofort. Ohne Controller zeigt Crystall Tasten auf dem Bildschirm.";
+"crystall.steam.controls.keyboard" = "Eine Tastatur und Maus an diesem Gerät steuern den PC. Das Menü oben öffnet auch eine Tastatur auf dem Bildschirm.";
+"crystall.steam.controls.mouse" = "Wähle oben im Menü Maus: tippen zum Klicken, mit zwei Fingern tippen für einen Rechtsklick, zwei Finger bewegen zum Scrollen.";
+"crystall.stream.keyboard" = "Tastatur";
 "crystall.stream.picker" = "Von meinem PC";
 "crystall.stream.kind" = "Gestreamt vom Steam auf deinem PC · ohne JIT";
 "crystall.stream.step.pc" = "%@ ist auf deinem PC in Steam installiert, und Steam läuft dort.";

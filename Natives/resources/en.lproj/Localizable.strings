@@ -648,6 +648,18 @@
 "crystall.switch.stopped" = "Crystall closed while opening the Switch version, at step \"%@\". Please tell the developer this step. Tap Play again to try once more.";
 
 /* Steam streaming (Natives/steamstream) */
+"crystall.steam.title" = "Your whole Steam library";
+"crystall.steam.kind" = "Every game from the Steam on your PC or laptop · no JIT needed";
+"crystall.steam.library" = "Steam library";
+"crystall.steam.desktop" = "Desktop";
+"crystall.steam.play" = "Start streaming";
+"crystall.steam.step.pc" = "Your games are installed in Steam on your PC or laptop, and Steam is running there.";
+"crystall.steam.step.play" = "Tap Start streaming and choose a game. The first time, type the code Crystall shows into Steam on your PC.";
+"crystall.steam.controls" = "Controls";
+"crystall.steam.controls.pad" = "A controller works right away. Without one, Crystall shows buttons on the screen.";
+"crystall.steam.controls.keyboard" = "A keyboard and mouse connected to this device control the PC. The menu at the top also opens a keyboard on the screen.";
+"crystall.steam.controls.mouse" = "Choose Mouse in the menu at the top: tap to click, tap with two fingers for a right click, move two fingers to scroll.";
+"crystall.stream.keyboard" = "Keyboard";
 "crystall.stream.picker" = "From my PC";
 "crystall.stream.kind" = "Streamed from the Steam on your PC · no JIT needed";
 "crystall.stream.step.pc" = "%@ is installed in Steam on your PC, and Steam is running there.";

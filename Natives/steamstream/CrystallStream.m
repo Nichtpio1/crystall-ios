@@ -495,6 +495,53 @@ enum { CSLeftTrigger = 100, CSRightTrigger, CSLeftStick, CSRightStick };
 
 #pragma mark - The screen
 
+// The keyboard on the screen: text goes to the PC as text, so it does not matter which language the PC's keyboard has
+@interface CSTyping : UIView <UIKeyInput>
+@property(nonatomic, copy) void (^text)(NSString *text);
+@property(nonatomic, copy) void (^key)(NSInteger code);
+@end
+
+@implementation CSTyping {
+    UIToolbar *bar;
+}
+
+- (BOOL)canBecomeFirstResponder { return YES; }
+- (BOOL)hasText { return YES; }
+- (UITextAutocorrectionType)autocorrectionType { return UITextAutocorrectionTypeNo; }
+- (UITextAutocapitalizationType)autocapitalizationType { return UITextAutocapitalizationTypeNone; }
+- (UITextSpellCheckingType)spellCheckingType { return UITextSpellCheckingTypeNo; }
+- (UIKeyboardAppearance)keyboardAppearance { return UIKeyboardAppearanceDark; }
+
+- (void)insertText:(NSString *)text {
+    if (GCKeyboard.coalescedKeyboard) return; // its keys go to the PC already
+    if ([text isEqualToString:@"\n"]) self.key(40);
+    else if ([text isEqualToString:@"\t"]) self.key(43);
+    else if ([text isEqualToString:@" "]) self.key(44);
+    else self.text(text);
+}
+
+- (void)deleteBackward {
+    if (!GCKeyboard.coalescedKeyboard) self.key(42);
+}
+
+- (UIView *)inputAccessoryView {
+    if (bar) return bar;
+    bar = [[UIToolbar alloc] initWithFrame:CGRectMake(0, 0, 320, 44)];
+    __weak CSTyping *weakSelf = self;
+    UIBarButtonItem *(^item)(NSString *, NSString *, NSInteger) = ^(NSString *title, NSString *image, NSInteger code) {
+        return [[UIBarButtonItem alloc] initWithPrimaryAction:[UIAction actionWithTitle:title image:image ? [UIImage systemImageNamed:image] : nil
+            identifier:nil handler:^(UIAction *a) { weakSelf.key(code); }]];
+    };
+    UIBarButtonItem *space = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:nil action:nil];
+    UIBarButtonItem *close = [[UIBarButtonItem alloc] initWithPrimaryAction:[UIAction actionWithTitle:@""
+        image:[UIImage systemImageNamed:@"keyboard.chevron.compact.down"] identifier:nil handler:^(UIAction *a) { [weakSelf resignFirstResponder]; }]];
+    bar.items = @[item(@"Esc", nil, 41), item(@"Tab", nil, 43), space, item(@"", @"arrow.left", 80), item(@"", @"arrow.up", 82),
+                  item(@"", @"arrow.down", 81), item(@"", @"arrow.right", 79), space, close];
+    return bar;
+}
+
+@end
+
 typedef NS_ENUM(NSInteger, CSTouch) { CSTouchAutomatic, CSTouchPad, CSTouchMouse, CSTouchOff };
 
 @interface CrystallStreamController : UIViewController {
@@ -511,7 +558,23 @@ typedef NS_ENUM(NSInteger, CSTouch) { CSTouchAutomatic, CSTouchPad, CSTouchMouse
     CGSize pictureSize;
     NSString *oldCategory;
     AVAudioSessionCategoryOptions oldOptions;
+    // A finger as the mouse
+    NSMutableSet<UITouch *> *fingers;
+    BOOL fingerDown, twoFingers, twoMoved;
+    IHS_StreamInputMouseButton fingerSide;
+    NSInteger fingerWaits;
+    CGPoint fingerAt, twoAt;
+    // A real keyboard and mouse
+    GCKeyboard *takenKeyboard;
+    GCMouse *takenMouse;
+    NSMutableSet<NSNumber *> *keys;
+    CGPoint pointer; // 0 to 1
+    double restX, restY;
 }
+@property(nonatomic) CSTyping *typing;
+@property(nonatomic) UIImageView *arrow;
+@property(nonatomic) BOOL cursorShown;
+// A Steam number, "library" (everything, in Big Picture) or "desktop"
 @property(nonatomic) NSString *game;
 @property(nonatomic) CSStore *store;
 @property(nonatomic) CSVideoView *video;
@@ -525,6 +588,8 @@ typedef NS_ENUM(NSInteger, CSTouch) { CSTouchAutomatic, CSTouchPad, CSTouchMouse
 @property(nonatomic) UIButton *addressButton, *againButton;
 @property(nonatomic) CSTouch touch;
 - (void)found:(IHS_HostInfo)info;
+- (void)cursor:(BOOL)shown at:(CGPoint)at;
+- (void)tapKey:(NSInteger)code;
 - (void)paired:(IHS_HostInfo)info steam:(uint64_t)steam;
 - (void)notPaired:(IHS_AuthorizationResult)result;
 - (void)ready:(IHS_SessionInfo)info;
@@ -618,7 +683,16 @@ static const IHS_StreamAudioCallbacks audioCallbacks = {.start = AudioStart, .su
 
 // The PC sends pictures of its mouse pointer: not needed, a finger is where it is
 static bool Cursor(IHS_Session *session, uint64_t cursor, void *context) { return true; }
-static const IHS_StreamInputCallbacks inputCallbacks = {.setCursor = Cursor, .deleteCursor = Cursor};
+static void CursorShown(IHS_Session *session, float x, float y, void *context) {
+    CrystallStreamController *me = SELF;
+    CGPoint at = CGPointMake(MAX(0, MIN(1, x)), MAX(0, MIN(1, y)));
+    OnMain(^{ [me cursor:YES at:at]; });
+}
+static void CursorHidden(IHS_Session *session, void *context) {
+    CrystallStreamController *me = SELF;
+    OnMain(^{ [me cursor:NO at:CGPointZero]; });
+}
+static const IHS_StreamInputCallbacks inputCallbacks = {.setCursor = Cursor, .deleteCursor = Cursor, .showCursor = CursorShown, .hideCursor = CursorHidden};
 
 @implementation CrystallStreamController
 
@@ -651,7 +725,11 @@ static const IHS_StreamInputCallbacks inputCallbacks = {.setCursor = Cursor, .de
     [super viewDidLoad];
     self.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
     self.view.backgroundColor = UIColor.blackColor;
-    self.view.multipleTouchEnabled = NO;
+    self.view.multipleTouchEnabled = YES;
+    fingers = [NSMutableSet new];
+    keys = [NSMutableSet new];
+    pointer = CGPointMake(0.5, 0.5);
+    self.cursorShown = YES;
     self.store = [CSStore new];
     self.sound = [CSSound new];
     hosts = [NSMutableArray new];
@@ -708,6 +786,21 @@ static const IHS_StreamInputCallbacks inputCallbacks = {.setCursor = Cursor, .de
         [stack.centerXAnchor constraintEqualToAnchor:scroll.frameLayoutGuide.centerXAnchor],
         [stack.widthAnchor constraintLessThanOrEqualToConstant:460], width, middle,
     ]];
+
+    self.arrow = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"cursorarrow"]];
+    self.arrow.tintColor = UIColor.whiteColor;
+    self.arrow.layer.shadowOpacity = 1;
+    self.arrow.layer.shadowRadius = 1.5;
+    self.arrow.layer.shadowOffset = CGSizeZero;
+    self.arrow.hidden = YES;
+    [self.view addSubview:self.arrow];
+    self.typing = [CSTyping new];
+    self.typing.text = ^(NSString *text) {
+        CrystallStreamController *me = weakSelf;
+        if (me.playing) IHS_SessionSendText(me->session, text.UTF8String);
+    };
+    self.typing.key = ^(NSInteger code) { [weakSelf tapKey:code]; };
+    [self.view addSubview:self.typing];
 
     UIButtonConfiguration *menu = [UIButtonConfiguration grayButtonConfiguration];
     menu.image = [UIImage systemImageNamed:@"ellipsis"];
@@ -911,7 +1004,8 @@ static BOOL Address(NSString *text, IHS_SocketAddress *address) {
     [self say:[NSString stringWithFormat:T(@"start"), @(host.hostname)] message:T(@"start.note") busy:YES];
     CrystallStreamGame = strtoull(self.game.UTF8String, NULL, 10);
     IHS_StreamingRequest request = {.streamingEnable = {true, true, true}, .maxResolution = {1920, 1080}, .audioChannelCount = 2,
-                                    .streamingInterface = IHS_StreamInterfaceDefault};
+                                    .streamingInterface = [self.game isEqualToString:@"library"] ? IHS_StreamInterfaceBigPicture
+                                        : [self.game isEqualToString:@"desktop"] ? IHS_StreamInterfaceDesktop : IHS_StreamInterfaceDefault};
     if (code) strlcpy(request.pin, code.UTF8String, sizeof(request.pin));
     if (!IHS_ClientStreamingRequest(client, &host, &request)) {
         // The request before is just ending
@@ -1013,7 +1107,8 @@ static BOOL Address(NSString *text, IHS_SocketAddress *address) {
     self.card.hidden = YES;
     self.video.hidden = NO;
     self.menuButton.hidden = NO;
-    self.touch = CSTouchAutomatic;
+    // The desktop has nothing for a gamepad
+    self.touch = [self.game isEqualToString:@"desktop"] ? CSTouchMouse : CSTouchAutomatic;
     UIApplication.sharedApplication.idleTimerDisabled = YES;
     [self setNeedsUpdateOfHomeIndicatorAutoHidden];
     [self setNeedsUpdateOfScreenEdgesDeferringSystemGestures];
@@ -1031,6 +1126,7 @@ static BOOL Address(NSString *text, IHS_SocketAddress *address) {
 static float Stronger(float a, float b) { return fabsf(a) >= fabsf(b) ? a : b; }
 
 - (void)tick {
+    if (self.playing) [self takeKeyboardAndMouse];
     PadState state = self.pad.state;
     BOOL any = NO;
     for (GCController *controller in GCController.controllers) {
@@ -1050,6 +1146,7 @@ static float Stronger(float a, float b) { return fabsf(a) >= fabsf(b) ? a : b; }
         for (size_t i = 0; i < sizeof(down) / sizeof(*down); i++) if (down[i]) state.buttons |= 1u << i;
     }
     PadSet(state);
+    any |= takenKeyboard != nil || takenMouse != nil;
     BOOL hidden = self.touch == CSTouchMouse || self.touch == CSTouchOff || (self.touch == CSTouchAutomatic && any);
     if (self.pad.hidden != hidden) self.pad.hidden = hidden;
 }
@@ -1066,46 +1163,260 @@ static float Stronger(float a, float b) { return fabsf(a) >= fabsf(b) ? a : b; }
     UIAction *stop = [UIAction actionWithTitle:T(@"stop") image:[UIImage systemImageNamed:@"xmark"] identifier:nil
                                        handler:^(UIAction *a) { [weakSelf leave]; }];
     stop.attributes = UIMenuElementAttributesDestructive;
+    if (touch != CSTouchMouse) {
+        [self fingerButton:NO];
+        twoFingers = NO;
+    }
+    UIAction *type = [UIAction actionWithTitle:T(@"keyboard") image:[UIImage systemImageNamed:@"keyboard"] identifier:nil
+                                       handler:^(UIAction *a) { [weakSelf.typing becomeFirstResponder]; }];
     self.menuButton.menu = [UIMenu menuWithChildren:@[
+        type,
         [UIMenu menuWithTitle:T(@"touch") image:nil identifier:nil options:UIMenuOptionsDisplayInline children:@[
             choice(@"touch.auto", @"wand.and.stars", CSTouchAutomatic), choice(@"touch.pad", @"gamecontroller", CSTouchPad),
             choice(@"touch.mouse", @"cursorarrow", CSTouchMouse), choice(@"touch.off", @"eye.slash", CSTouchOff)]],
         stop]];
 }
 
-// A finger as the PC's mouse
-- (void)mouse:(UITouch *)touch {
+// Where a point of this screen is in the PC's picture, 0 to 1
+- (CGPoint)inPicture:(CGPoint)point {
     CGSize size = pictureSize.width > 0 ? pictureSize : CGSizeMake(16, 9);
     CGRect picture = AVMakeRectWithAspectRatioInsideRect(size, self.view.bounds);
-    CGPoint point = [touch locationInView:self.view];
-    IHS_SessionSendMousePosition(session, MAX(0, MIN(1, (point.x - picture.origin.x) / picture.size.width)),
-                                 MAX(0, MIN(1, (point.y - picture.origin.y) / picture.size.height)));
+    return CGPointMake(MAX(0, MIN(1, (point.x - picture.origin.x) / picture.size.width)),
+                       MAX(0, MIN(1, (point.y - picture.origin.y) / picture.size.height)));
 }
 
-- (BOOL)mouseOn { return session && connected && !ending && self.touch == CSTouchMouse; }
+// A finger as the PC's mouse: tap and drag are the left button, two fingers tap for the right one and turn the wheel
+- (void)mouse:(UITouch *)touch {
+    pointer = [self inPicture:[touch locationInView:self.view]];
+    IHS_SessionSendMousePosition(session, pointer.x, pointer.y);
+}
+
+- (BOOL)playing { return session && connected && !ending; }
+- (BOOL)mouseOn { return self.playing && self.touch == CSTouchMouse; }
+
+- (void)fingerButton:(BOOL)down {
+    if (fingerDown == down) return;
+    fingerDown = down;
+    if (!self.playing) return;
+    if (down) IHS_SessionSendMouseDown(session, fingerSide);
+    else IHS_SessionSendMouseUp(session, fingerSide);
+}
+
+static CGPoint Middle(NSSet<UITouch *> *touches, UIView *view) {
+    CGPoint sum = CGPointZero;
+    for (UITouch *touch in touches) {
+        CGPoint point = [touch locationInView:view];
+        sum.x += point.x / touches.count;
+        sum.y += point.y / touches.count;
+    }
+    return sum;
+}
 
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
+    [fingers unionSet:touches];
     if (!self.mouseOn) return;
-    [self mouse:touches.anyObject];
-    IHS_SessionSendMouseDown(session, IHS_MOUSE_BUTTON_LEFT);
+    if (fingers.count > 1) {
+        fingerWaits++;
+        if (!twoFingers) {
+            [self fingerButton:NO];
+            twoFingers = YES;
+            twoMoved = fingers.count > 2;
+        }
+        twoAt = Middle(fingers, self.view);
+        return;
+    }
+    UITouch *touch = touches.anyObject;
+    [self mouse:touch];
+    fingerAt = [touch locationInView:self.view];
+    // The other button of a mouse or trackpad that iPadOS did not hand over completely
+    fingerSide = event.buttonMask & UIEventButtonMaskSecondary ? IHS_MOUSE_BUTTON_RIGHT : IHS_MOUSE_BUTTON_LEFT;
+    // A second finger may be on its way
+    NSInteger wait = ++fingerWaits;
+    __weak CrystallStreamController *weakSelf = self;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 80 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+        CrystallStreamController *me = weakSelf;
+        if (me && me->fingerWaits == wait && me.mouseOn) [me fingerButton:YES];
+    });
 }
 
 - (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
-    if (self.mouseOn) [self mouse:touches.anyObject];
-}
-
-- (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
     if (!self.mouseOn) return;
-    [self mouse:touches.anyObject];
-    IHS_SessionSendMouseUp(session, IHS_MOUSE_BUTTON_LEFT);
+    if (twoFingers) {
+        CGPoint at = Middle(fingers, self.view);
+        const CGFloat step = 24;
+        while (fabs(at.y - twoAt.y) >= step) {
+            BOOL up = at.y > twoAt.y; // the page follows the fingers
+            twoAt.y += up ? step : -step;
+            twoMoved = YES;
+            IHS_SessionSendMouseWheel(session, up ? IHS_MOUSE_WHEEL_UP : IHS_MOUSE_WHEEL_DOWN);
+        }
+        return;
+    }
+    UITouch *touch = touches.anyObject;
+    CGPoint at = [touch locationInView:self.view];
+    if (!fingerDown) {
+        if (hypot(at.x - fingerAt.x, at.y - fingerAt.y) < 6) return;
+        fingerWaits++;
+        [self fingerButton:YES];
+    }
+    [self mouse:touch];
 }
 
-- (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event { [self touchesEnded:touches withEvent:event]; }
+- (void)lift:(NSSet<UITouch *> *)touches cancelled:(BOOL)cancelled {
+    [fingers minusSet:touches];
+    if (twoFingers) {
+        if (fingers.count) {
+            twoAt = Middle(fingers, self.view);
+            return;
+        }
+        twoFingers = NO;
+        if (cancelled || twoMoved || !self.mouseOn) return;
+        IHS_SessionSendMouseDown(session, IHS_MOUSE_BUTTON_RIGHT);
+        IHS_SessionSendMouseUp(session, IHS_MOUSE_BUTTON_RIGHT);
+        return;
+    }
+    fingerWaits++;
+    if (self.mouseOn && !cancelled) {
+        [self mouse:touches.anyObject];
+        [self fingerButton:YES];
+    }
+    [self fingerButton:NO];
+}
+
+- (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event { [self lift:touches cancelled:NO]; }
+- (void)touchesCancelled:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event { [self lift:touches cancelled:YES]; }
+
+#pragma mark Keyboard and mouse connected to this device
+
+- (BOOL)prefersPointerLocked { return connected && GCMouse.current != nil; }
+
+- (BOOL)pointerLocked { return self.view.window.windowScene.pointerLockState.locked; }
+
+- (void)key:(NSInteger)code down:(BOOL)down {
+    // The numbers are the same: what USB keyboards send
+    if (!self.playing || code < 4 || code > 231) return;
+    NSNumber *key = @(code);
+    if ([keys containsObject:key] == down) return;
+    if (down) {
+        [keys addObject:key];
+        IHS_SessionSendKeyDown(session, (uint32_t)code);
+    } else {
+        [keys removeObject:key];
+        IHS_SessionSendKeyUp(session, (uint32_t)code);
+    }
+}
+
+- (void)tapKey:(NSInteger)code {
+    [self key:code down:YES];
+    __weak CrystallStreamController *weakSelf = self;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 50 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{ [weakSelf key:code down:NO]; });
+}
+
+- (void)moveMouse:(CGPoint)by {
+    if (!self.playing || !self.pointerLocked) return;
+    if (!self.cursorShown) {
+        // A game looks around with it
+        restX += by.x;
+        restY -= by.y;
+        int dx = (int)restX, dy = (int)restY;
+        restX -= dx;
+        restY -= dy;
+        if (dx || dy) IHS_SessionSendMouseMovement(session, dx, dy);
+        return;
+    }
+    CGSize size = pictureSize.width > 0 ? pictureSize : CGSizeMake(1920, 1080);
+    pointer.x = MAX(0, MIN(1, pointer.x + by.x / size.width));
+    pointer.y = MAX(0, MIN(1, pointer.y - by.y / size.height));
+    IHS_SessionSendMousePosition(session, pointer.x, pointer.y);
+    [self placeArrow];
+}
+
+- (void)mouseButton:(IHS_StreamInputMouseButton)button down:(BOOL)down {
+    if (!self.playing || (down && !self.pointerLocked)) return;
+    if (down) IHS_SessionSendMouseDown(session, button);
+    else IHS_SessionSendMouseUp(session, button);
+}
+
+// iPadOS hides its own pointer while the PC has the mouse
+- (void)placeArrow {
+    self.arrow.hidden = !(self.playing && self.cursorShown && self.pointerLocked);
+    if (self.arrow.hidden) return;
+    CGSize size = pictureSize.width > 0 ? pictureSize : CGSizeMake(16, 9);
+    CGRect picture = AVMakeRectWithAspectRatioInsideRect(size, self.view.bounds);
+    CGRect frame = self.arrow.frame;
+    frame.origin = CGPointMake(picture.origin.x + pointer.x * picture.size.width, picture.origin.y + pointer.y * picture.size.height);
+    self.arrow.frame = frame;
+}
+
+- (void)cursor:(BOOL)shown at:(CGPoint)at {
+    self.cursorShown = shown;
+    if (shown) pointer = at;
+    [self placeArrow];
+}
+
+// They can come and go at any time
+- (void)takeKeyboardAndMouse {
+    __weak CrystallStreamController *weakSelf = self;
+    GCKeyboard *keyboard = GCKeyboard.coalescedKeyboard;
+    if (keyboard != takenKeyboard) {
+        takenKeyboard.keyboardInput.keyChangedHandler = nil;
+        takenKeyboard = keyboard;
+        keyboard.handlerQueue = dispatch_get_main_queue();
+        keyboard.keyboardInput.keyChangedHandler = ^(GCKeyboardInput *input, GCControllerButtonInput *key, GCKeyCode code, BOOL pressed) {
+            [weakSelf key:code down:pressed];
+        };
+        if (!keyboard) [self releaseKeys];
+    }
+    GCMouse *mouse = GCMouse.current;
+    if (mouse == takenMouse) return;
+    [self dropMouse];
+    takenMouse = mouse;
+    [self setNeedsUpdateOfPrefersPointerLocked];
+    if (!mouse) return;
+    mouse.handlerQueue = dispatch_get_main_queue();
+    GCMouseInput *input = mouse.mouseInput;
+    input.mouseMovedHandler = ^(GCMouseInput *m, float dx, float dy) { [weakSelf moveMouse:CGPointMake(dx, dy)]; };
+    input.leftButton.pressedChangedHandler = ^(GCControllerButtonInput *b, float v, BOOL down) { [weakSelf mouseButton:IHS_MOUSE_BUTTON_LEFT down:down]; };
+    input.rightButton.pressedChangedHandler = ^(GCControllerButtonInput *b, float v, BOOL down) { [weakSelf mouseButton:IHS_MOUSE_BUTTON_RIGHT down:down]; };
+    input.middleButton.pressedChangedHandler = ^(GCControllerButtonInput *b, float v, BOOL down) { [weakSelf mouseButton:IHS_MOUSE_BUTTON_MIDDLE down:down]; };
+    input.scroll.yAxis.valueChangedHandler = ^(GCControllerAxisInput *axis, float value) {
+        CrystallStreamController *me = weakSelf;
+        if (!me.playing || !me.pointerLocked || value == 0) return;
+        IHS_SessionSendMouseWheel(me->session, value > 0 ? IHS_MOUSE_WHEEL_UP : IHS_MOUSE_WHEEL_DOWN);
+    };
+}
+
+- (void)releaseKeys {
+    for (NSNumber *key in keys.allObjects) [self key:key.integerValue down:NO];
+    [keys removeAllObjects];
+}
+
+- (void)dropMouse {
+    GCMouseInput *input = takenMouse.mouseInput;
+    input.mouseMovedHandler = nil;
+    input.leftButton.pressedChangedHandler = input.rightButton.pressedChangedHandler = input.middleButton.pressedChangedHandler = nil;
+    input.scroll.yAxis.valueChangedHandler = nil;
+    takenMouse = nil;
+}
+
+- (void)dropKeyboardAndMouse {
+    [self releaseKeys];
+    takenKeyboard.keyboardInput.keyChangedHandler = nil;
+    takenKeyboard = nil;
+    [self dropMouse];
+    [self.typing resignFirstResponder];
+    [fingers removeAllObjects];
+    fingerDown = twoFingers = NO;
+    self.cursorShown = YES;
+    self.arrow.hidden = YES;
+    [self setNeedsUpdateOfPrefersPointerLocked];
+}
 
 #pragma mark The end
 
 - (void)endSession {
     if (!session || ending) return;
+    [self dropKeyboardAndMouse];
     ending = YES;
     IHS_Session *closing = session;
     IHS_SessionDisconnect(closing);
@@ -1128,6 +1439,7 @@ static float Stronger(float a, float b) { return fabsf(a) >= fabsf(b) ? a : b; }
     UIApplication.sharedApplication.idleTimerDisabled = NO;
     BOOL played = connected;
     connected = NO;
+    [self dropKeyboardAndMouse];
     InBackground(^{
         IHS_SessionThreadedJoin(closing);
         IHS_SessionDestroy(closing);

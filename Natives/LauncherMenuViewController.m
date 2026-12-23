@@ -81,6 +81,14 @@
         item.vcArray = @[page];
         [self.options insertObject:item atIndex:gameRow++];
     }
+    UIViewController *steam = [CrystallGames steamPage];
+    if (steam) {
+        LauncherMenuCustomItem *item = [LauncherMenuCustomItem new];
+        item.title = @"Steam";
+        item.imageName = @"play.tv";
+        item.vcArray = @[steam];
+        [self.options insertObject:item atIndex:gameRow++];
+    }
     if (realUIIdiom != UIUserInterfaceIdiomTV) {
         [self.options addObject:(id)[LauncherMenuCustomItem
                                      title:localize(@"launcher.menu.custom_controls", nil)

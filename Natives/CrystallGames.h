@@ -33,6 +33,9 @@
 // Crystall.app/Frameworks/libcrystallstream.dylib): the PC runs it, so it needs neither JIT nor game files here
 + (BOOL)streamInstalled;
 + (void)openStream:(NSString *)gameID from:(UIViewController *)presenter;
+// A Steam number, "library" for everything in the Steam on the PC, or "desktop"
++ (void)streamFromPC:(NSString *)what from:(UIViewController *)presenter;
++ (UIViewController *)steamPage;
 
 // Loads the engine (the first time) and shows its screens for this game over the launcher
 + (void)openGame:(NSString *)gameID from:(UIViewController *)presenter;

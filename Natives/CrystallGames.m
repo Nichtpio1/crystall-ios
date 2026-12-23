@@ -524,38 +524,15 @@ API_AVAILABLE(ios(15.0))
 
 @end
 
-API_AVAILABLE(ios(15.0))
-@interface CrystallGamePage : UIViewController
-@property(nonatomic) NSDictionary *game;
-@property(nonatomic) CrystallGameBanner *banner;
-@property(nonatomic) UILabel *about;
-@property(nonatomic) UIView *shotsSection;
-@property(nonatomic) UIStackView *shotsRow;
-@property(nonatomic) UILabel *source;
-@property(nonatomic) NSArray<NSDictionary *> *shots;
-// PC (Steam or Microsoft, the games engine), Switch (Crystall NX) or streamed from the PC: what Play opens
-@property(nonatomic) UISegmentedControl *version;
-@property(nonatomic) UILabel *kind;
-@property(nonatomic) UIButton *steamButton;
-@property(nonatomic) UIView *howPC, *howSwitch, *howStream, *statePC, *stateSwitch, *stateStream;
+// What the pages of the games look like
+@interface CrystallPlainPage : UIViewController
+- (UILabel *)label:(NSString *)text style:(UIFontTextStyle)style weight:(UIFontWeight)weight color:(UIColor *)color;
+- (UIView *)card:(NSArray<UIView *> *)views;
+- (UIView *)stepRow:(NSString *)symbol text:(NSString *)text;
+- (UIStackView *)show:(NSArray<UIView *> *)views;
 @end
 
-@implementation CrystallGamePage
-
-- (NSString *)versionKey { return [@"crystall.version." stringByAppendingString:self.game[@"id"]]; }
-- (BOOL)switchChosen { return self.version.selectedSegmentIndex == 1; }
-- (BOOL)streamChosen { return self.version.selectedSegmentIndex == 2; }
-
-- (void)showVersion {
-    BOOL sw = self.switchChosen, stream = self.streamChosen;
-    self.kind.text = localize(sw ? @"crystall.switch.kind" : stream ? @"crystall.stream.kind" : @"crystall.games.kind", nil);
-    self.steamButton.hidden = sw;
-    self.howPC.hidden = self.statePC.hidden = sw || stream;
-    self.howSwitch.hidden = self.stateSwitch.hidden = !sw;
-    self.howStream.hidden = self.stateStream.hidden = !stream;
-}
-
-- (NSString *)imageName { return self.game[@"symbol"]; }
+@implementation CrystallPlainPage
 
 - (UILabel *)label:(NSString *)text style:(UIFontTextStyle)style weight:(UIFontWeight)weight color:(UIColor *)color {
     UILabel *label = [UILabel new];
@@ -600,17 +577,76 @@ API_AVAILABLE(ios(15.0))
     return row;
 }
 
-- (void)viewDidLoad {
-    [super viewDidLoad];
-    self.title = self.game[@"title"];
-    // See-through, like the other pages over the Home background
+// The views below each other, scrolling, over the Home background
+- (UIStackView *)show:(NSArray<UIView *> *)views {
     self.view.backgroundColor = UIColor.clearColor;
-
     UIScrollView *scroll = [UIScrollView new];
     scroll.translatesAutoresizingMaskIntoConstraints = NO;
     scroll.alwaysBounceVertical = YES;
     [self.view addSubview:scroll];
 
+    UIStackView *page = [[UIStackView alloc] initWithArrangedSubviews:views];
+    page.axis = UILayoutConstraintAxisVertical;
+    page.spacing = 16;
+    page.translatesAutoresizingMaskIntoConstraints = NO;
+    [scroll addSubview:page];
+
+    UILayoutGuide *content = scroll.contentLayoutGuide, *frame = scroll.frameLayoutGuide;
+    NSLayoutConstraint *maxWidth = [page.widthAnchor constraintLessThanOrEqualToConstant:760];
+    NSLayoutConstraint *fill = [page.widthAnchor constraintEqualToAnchor:frame.widthAnchor constant:-40];
+    fill.priority = UILayoutPriorityDefaultHigh;
+    [NSLayoutConstraint activateConstraints:@[
+        [scroll.topAnchor constraintEqualToAnchor:self.view.topAnchor],
+        [scroll.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
+        [scroll.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
+        [scroll.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
+        [page.topAnchor constraintEqualToAnchor:content.topAnchor constant:16],
+        [page.bottomAnchor constraintEqualToAnchor:content.bottomAnchor constant:-24],
+        [page.centerXAnchor constraintEqualToAnchor:frame.centerXAnchor],
+        [page.widthAnchor constraintLessThanOrEqualToAnchor:frame.widthAnchor constant:-40],
+        maxWidth, fill,
+    ]];
+    return page;
+}
+
+@end
+
+API_AVAILABLE(ios(15.0))
+@interface CrystallGamePage : CrystallPlainPage
+@property(nonatomic) NSDictionary *game;
+@property(nonatomic) CrystallGameBanner *banner;
+@property(nonatomic) UILabel *about;
+@property(nonatomic) UIView *shotsSection;
+@property(nonatomic) UIStackView *shotsRow;
+@property(nonatomic) UILabel *source;
+@property(nonatomic) NSArray<NSDictionary *> *shots;
+// PC (Steam or Microsoft, the games engine), Switch (Crystall NX) or streamed from the PC: what Play opens
+@property(nonatomic) UISegmentedControl *version;
+@property(nonatomic) UILabel *kind;
+@property(nonatomic) UIButton *steamButton;
+@property(nonatomic) UIView *howPC, *howSwitch, *howStream, *statePC, *stateSwitch, *stateStream;
+@end
+
+@implementation CrystallGamePage
+
+- (NSString *)versionKey { return [@"crystall.version." stringByAppendingString:self.game[@"id"]]; }
+- (BOOL)switchChosen { return self.version.selectedSegmentIndex == 1; }
+- (BOOL)streamChosen { return self.version.selectedSegmentIndex == 2; }
+
+- (void)showVersion {
+    BOOL sw = self.switchChosen, stream = self.streamChosen;
+    self.kind.text = localize(sw ? @"crystall.switch.kind" : stream ? @"crystall.stream.kind" : @"crystall.games.kind", nil);
+    self.steamButton.hidden = sw;
+    self.howPC.hidden = self.statePC.hidden = sw || stream;
+    self.howSwitch.hidden = self.stateSwitch.hidden = !sw;
+    self.howStream.hidden = self.stateStream.hidden = !stream;
+}
+
+- (NSString *)imageName { return self.game[@"symbol"]; }
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.title = self.game[@"title"];
     NSString *title = self.game[@"title"];
     self.banner = [[CrystallGameBanner alloc] initWithTitle:title symbol:self.game[@"symbol"]];
     UILabel *kind = [self label:localize(@"crystall.games.kind", nil) style:UIFontTextStyleSubheadline
@@ -755,31 +791,11 @@ API_AVAILABLE(ios(15.0))
     self.stateStream = stateStream;
     [self showVersion];
 
-    UIStackView *page = [[UIStackView alloc] initWithArrangedSubviews:@[self.banner, kind, self.version, buttons, self.about, shotsSection,
+    UIStackView *page = [self show:@[self.banner, kind, self.version, buttons, self.about, shotsSection,
         how, howSwitch, howStream, state, stateSwitch, stateStream, self.source]];
-    page.axis = UILayoutConstraintAxisVertical;
-    page.spacing = 16;
     [page setCustomSpacing:10 afterView:self.banner];
     [page setCustomSpacing:20 afterView:buttons];
     [page setCustomSpacing:24 afterView:shotsSection];
-    page.translatesAutoresizingMaskIntoConstraints = NO;
-    [scroll addSubview:page];
-
-    UILayoutGuide *content = scroll.contentLayoutGuide, *frame = scroll.frameLayoutGuide;
-    NSLayoutConstraint *maxWidth = [page.widthAnchor constraintLessThanOrEqualToConstant:760];
-    NSLayoutConstraint *fill = [page.widthAnchor constraintEqualToAnchor:frame.widthAnchor constant:-40];
-    fill.priority = UILayoutPriorityDefaultHigh;
-    [NSLayoutConstraint activateConstraints:@[
-        [scroll.topAnchor constraintEqualToAnchor:self.view.topAnchor],
-        [scroll.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
-        [scroll.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
-        [scroll.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
-        [page.topAnchor constraintEqualToAnchor:content.topAnchor constant:16],
-        [page.bottomAnchor constraintEqualToAnchor:content.bottomAnchor constant:-24],
-        [page.centerXAnchor constraintEqualToAnchor:frame.centerXAnchor],
-        [page.widthAnchor constraintLessThanOrEqualToAnchor:frame.widthAnchor constant:-40],
-        maxWidth, fill,
-    ]];
 
     [self loadStorePage];
 }
@@ -859,6 +875,72 @@ API_AVAILABLE(ios(15.0))
 
 #pragma mark -
 
+#pragma mark - Every game from the Steam on your PC
+
+API_AVAILABLE(ios(15.0))
+@interface CrystallSteamPage : CrystallPlainPage
+@property(nonatomic) UISegmentedControl *what;
+@end
+
+@implementation CrystallSteamPage
+
+- (NSString *)imageName { return @"play.tv"; }
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.title = @"Steam";
+    CrystallGameBanner *banner = [[CrystallGameBanner alloc] initWithTitle:@"Steam" symbol:@"play.tv"];
+    UILabel *heading = [self label:localize(@"crystall.steam.title", nil) style:UIFontTextStyleTitle2 weight:UIFontWeightBold color:UIColor.labelColor];
+    UILabel *kind = [self label:localize(@"crystall.steam.kind", nil) style:UIFontTextStyleSubheadline
+                         weight:UIFontWeightMedium color:UIColor.secondaryLabelColor];
+
+    self.what = [[UISegmentedControl alloc] initWithItems:@[localize(@"crystall.steam.library", nil), localize(@"crystall.steam.desktop", nil)]];
+    self.what.selectedSegmentIndex = [NSUserDefaults.standardUserDefaults boolForKey:@"crystall.steam.desktop"] ? 1 : 0;
+    self.what.selectedSegmentTintColor = CGAccentFill();
+    [self.what setTitleTextAttributes:@{NSForegroundColorAttributeName: UIColor.whiteColor} forState:UIControlStateSelected];
+    [self.what.heightAnchor constraintGreaterThanOrEqualToConstant:36].active = YES;
+    __weak CrystallSteamPage *weakSelf = self;
+    [self.what addAction:[UIAction actionWithHandler:^(UIAction *action) {
+        [NSUserDefaults.standardUserDefaults setBool:weakSelf.what.selectedSegmentIndex == 1 forKey:@"crystall.steam.desktop"];
+    }] forControlEvents:UIControlEventValueChanged];
+
+    UIButtonConfiguration *config = [UIButtonConfiguration filledButtonConfiguration];
+    config.title = localize(@"crystall.steam.play", nil);
+    config.image = [UIImage systemImageNamed:@"play.fill"];
+    config.imagePadding = 8;
+    config.buttonSize = UIButtonConfigurationSizeLarge;
+    config.cornerStyle = UIButtonConfigurationCornerStyleLarge;
+    config.baseBackgroundColor = CGAccentFill();
+    config.baseForegroundColor = UIColor.whiteColor;
+    UIButton *play = [UIButton buttonWithConfiguration:config primaryAction:[UIAction actionWithHandler:^(UIAction *action) {
+        [CrystallGames streamFromPC:weakSelf.what.selectedSegmentIndex == 1 ? @"desktop" : @"library" from:weakSelf];
+    }]];
+    [play.heightAnchor constraintGreaterThanOrEqualToConstant:54].active = YES;
+
+    UIView *how = [self card:@[
+        [self label:localize(@"crystall.games.how", nil) style:UIFontTextStyleHeadline weight:UIFontWeightSemibold color:UIColor.labelColor],
+        [self stepRow:@"desktopcomputer" text:localize(@"crystall.steam.step.pc", nil)],
+        [self stepRow:@"wifi" text:localize(@"crystall.stream.step.network", nil)],
+        [self stepRow:@"play.circle" text:localize(@"crystall.steam.step.play", nil)],
+    ]];
+    UIView *controls = [self card:@[
+        [self label:localize(@"crystall.steam.controls", nil) style:UIFontTextStyleHeadline weight:UIFontWeightSemibold color:UIColor.labelColor],
+        [self stepRow:@"gamecontroller" text:localize(@"crystall.steam.controls.pad", nil)],
+        [self stepRow:@"keyboard" text:localize(@"crystall.steam.controls.keyboard", nil)],
+        [self stepRow:@"hand.tap" text:localize(@"crystall.steam.controls.mouse", nil)],
+    ]];
+    UIView *state = [self card:@[
+        [self label:localize(@"crystall.games.state", nil) style:UIFontTextStyleHeadline weight:UIFontWeightSemibold color:UIColor.labelColor],
+        [self label:localize(@"crystall.stream.note", nil) style:UIFontTextStyleBody weight:UIFontWeightRegular color:UIColor.labelColor],
+        [self label:localize(@"crystall.stream.library", nil) style:UIFontTextStyleFootnote weight:UIFontWeightRegular color:UIColor.secondaryLabelColor],
+    ]];
+    UIStackView *page = [self show:@[banner, heading, kind, self.what, play, how, controls, state]];
+    [page setCustomSpacing:4 afterView:heading];
+    [page setCustomSpacing:24 afterView:play];
+}
+
+@end
+
 @implementation CrystallGames
 
 + (NSArray<NSDictionary *> *)games {
@@ -883,6 +965,15 @@ API_AVAILABLE(ios(15.0))
             }
             return nil;
         }
+    }
+    return nil;
+}
+
++ (UIViewController *)steamPage {
+    if (@available(iOS 15.0, *)) {
+        CrystallSteamPage *page = [CrystallSteamPage new];
+        page.title = @"Steam";
+        return page;
     }
     return nil;
 }
@@ -1219,6 +1310,12 @@ static void *streamHandle;
 }
 
 + (void)openStream:(NSString *)gameID from:(UIViewController *)presenter {
+    for (NSDictionary *game in self.games) {
+        if ([game[@"id"] isEqual:gameID]) [self streamFromPC:game[@"steam"] from:presenter];
+    }
+}
+
++ (void)streamFromPC:(NSString *)what from:(UIViewController *)presenter {
     if (!self.streamInstalled) {
         [self tell:presenter title:localize(@"crystall.games.missing.title", nil) message:localize(@"crystall.stream.missing", nil)];
         return;
@@ -1233,12 +1330,8 @@ static void *streamHandle;
            message:[NSString stringWithFormat:localize(@"crystall.stream.failed.load", nil), error ? @(error) : @"CrystallStreamEntry"]];
         return;
     }
-    NSString *steam = nil;
-    for (NSDictionary *game in self.games) {
-        if ([game[@"id"] isEqual:gameID]) steam = game[@"steam"];
-    }
     NSString *(^strings)(NSString *) = ^(NSString *key) { return localize(key, nil); };
-    UIViewController *screen = ((UIViewController *(*)(id, SEL, NSString *, id))objc_msgSend)(entry, make, steam, strings);
+    UIViewController *screen = ((UIViewController *(*)(id, SEL, NSString *, id))objc_msgSend)(entry, make, what, strings);
     UIViewController *top = presenter.view.window.rootViewController ?: presenter;
     while (top.presentedViewController) top = top.presentedViewController;
     [top presentViewController:screen animated:YES completion:nil];
