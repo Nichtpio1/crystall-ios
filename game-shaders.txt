@@ -22,8 +22,8 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :gametestClasses
 
 > Task :runPictures
-[01:24:53] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 1.21.11 with Fabric Loader 0.20.1
-[01:24:53] [main/INFO] (FabricLoader) Loading 52 mods:
+[03:06:45] [main/INFO] (FabricLoader/GameProvider) Loading Minecraft 1.21.11 with Fabric Loader 0.20.1
+[03:06:45] [main/INFO] (FabricLoader) Loading 52 mods:
 	- crystall-metal 0.1.0
 	- crystall-metal-test 1.0.0
 	- fabric-api 0.141.6+1.21.11
@@ -76,236 +76,261 @@ Note: Recompile with -Xlint:deprecation for details.
 	- java 21
 	- minecraft 1.21.11
 	- mixinextras 0.5.5
-[01:24:53] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/Users/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
-[01:24:54] [main/INFO] (FabricLoader/Mixin) Loaded Fabric development mappings for mixin remapper!
-[01:24:56] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
-[01:24:58] [Datafixer Bootstrap/INFO] (Minecraft) 287 Datafixer optimizations took 857 milliseconds
-[01:25:07] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
-[01:25:07] [Render thread/INFO] (Minecraft) Setting user: Player533
-[01:25:07] [Render thread/INFO] (Indigo) [Indigo] Registering Indigo renderer!
-[01:25:08] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
-[01:25:08] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.3.3-snapshot
-2026-12-23 01:25:09.233 java[1918:8968] Metal API Validation Enabled
-[01:25:09] [Render thread/INFO] (CM) Drawing with Metal on Apple Paravirtual device
-[01:25:09] [Render thread/INFO] (Minecraft) Using optional rendering extensions: 
-[01:25:11] [Download-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
-[01:25:12] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader
-[01:25:12] [Render thread/ERROR] (CM) Couldn't find the shaders of pipeline minecraft:pipeline/mojang_logo
-[01:25:13] [Worker-Main-1/INFO] (Minecraft) Found unifont_all_no_pua-17.0.01.hex, loading
-[01:25:13] [Worker-Main-2/INFO] (Minecraft) Found unifont_pua-17.0.01.hex, loading
-[01:25:13] [Worker-Main-1/INFO] (Minecraft) Found unifont_jp_patch-17.0.01.hex, loading
-[01:25:15] [Render thread/INFO] (Minecraft) OpenAL initialized on device Apple Virtual Sound Device
-[01:25:15] [Render thread/INFO] (Minecraft) Sound engine started
-[01:25:15] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
-[01:25:15] [Render thread/INFO] (Minecraft) Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
-[01:25:15] [Render thread/INFO] (Minecraft) Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
-[01:25:16] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
-[01:25:16] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
-[01:25:16] [Render thread/INFO] (Minecraft) Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
-[01:25:16] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
-[01:25:16] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
-[01:25:16] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
-[01:25:16] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/beds.png-atlas
-[01:25:16] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
-[01:25:16] [Render thread/INFO] (Minecraft) Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
-[01:25:16] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
-[01:25:16] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/signs.png-atlas
-[01:25:16] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
-[01:25:17] [IO-Worker-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
-[01:25:21] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
-[01:25:32] [Render thread/INFO] (Minecraft) Loaded 1470 recipes
-[01:25:32] [Render thread/INFO] (Minecraft) Loaded 1584 advancements
-[01:25:32] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 65 new biomes in 3.135 ms
-[01:25:32] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.11
-[01:25:32] [Server thread/INFO] (Minecraft) Generating keypair
-[01:25:33] [Server thread/INFO] (Minecraft) Selecting global world spawn...
-[01:25:38] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
-[01:25:38] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[01:25:40] [Server thread/INFO] (Minecraft) Loading 47 chunks for player spawn...
-[01:25:40] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[01:25:40] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[01:25:40] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[01:25:40] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[01:25:40] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[01:25:40] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[01:25:41] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[01:25:41] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[01:25:41] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[01:25:41] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[01:25:41] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[01:25:41] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[01:25:41] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[01:25:41] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[01:25:41] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[01:25:41] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
-[01:25:41] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
-[01:25:42] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
-[01:25:42] [Server thread/INFO] (Minecraft) Preparing spawn area: 29%
-[01:25:43] [Server thread/INFO] (Minecraft) Preparing spawn area: 32%
-[01:25:43] [Server thread/INFO] (Minecraft) Preparing spawn area: 57%
-[01:25:44] [Server thread/INFO] (Minecraft) Preparing spawn area: 57%
-[01:25:44] [Server thread/INFO] (Minecraft) Preparing spawn area: 57%
-[01:25:44] [Server thread/INFO] (Minecraft) Time elapsed: 11640 ms
-[01:25:45] [Server thread/INFO] (Minecraft) Player533[local:E:d42205a9] logged in with entity id 11 at (-8.5, 63.0, -2.5)
-[01:25:45] [Server thread/INFO] (Minecraft) Player533 joined the game
-[01:25:45] [Server thread/INFO] (Minecraft) Changing view distance to 6, from 10
-[01:25:45] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
-[01:25:45] [Render thread/INFO] (Minecraft) Loaded 2 advancements
-[01:26:15] [Render thread/WARN] (Minecraft) Timed out while waiting for the client to load chunks, letting the player into the world anyway
-[01:26:16] [Server thread/INFO] (Minecraft) Set the time to 1000
-[01:26:16] [Server thread/INFO] (Minecraft) Set the weather to clear
-[01:26:16] [Server thread/INFO] (Minecraft) Gamerule advance_time is now set to: false
-[01:26:16] [Server thread/INFO] (Minecraft) Gamerule advance_weather is now set to: false
-[01:26:16] [Server thread/INFO] (Minecraft) Gamerule spawn_mobs is now set to: false
-[01:26:16] [Server thread/INFO] (Minecraft) Killed 201 entities
-[01:26:16] [Server thread/INFO] (Minecraft) Teleported Player533 to 8.500000, 72.000000, 8.500000
-[01:26:16] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
-[01:26:16] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
-[01:26:16] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 1000]
-[01:26:16] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the weather to clear]
-[01:26:16] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gamerule advance_time is now set to: false]
-[01:26:16] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gamerule advance_weather is now set to: false]
-[01:26:16] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gamerule spawn_mobs is now set to: false]
-[01:26:16] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Killed 201 entities]
-[01:26:16] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player533 to 8.500000, 72.000000, 8.500000]
-[01:26:16] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
-[01:26:17] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
-[01:26:17] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
-[01:26:17] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
-[01:26:17] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
-[01:26:18] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
-[01:26:18] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
-[01:26:20] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 128 reached during a single frame. New capacity will be 256.
-[01:26:26] [Server thread/INFO] (Minecraft) Summoned new Cow
-[01:26:26] [Server thread/INFO] (Minecraft) Changed the block at 7, 68, 13
-[01:26:26] [Server thread/INFO] (Minecraft) Successfully filled 50 block(s)
-[01:26:26] [Server thread/INFO] (Minecraft) Changed the block at 6, 69, 14
-[01:26:26] [Server thread/INFO] (Minecraft) Replaced a slot on Player533 with [Diamond Sword]
-[01:26:27] [Server thread/INFO] (Minecraft) Summoned new Marker
-[01:26:27] [Server thread/INFO] (Minecraft) Successfully filled 5742 block(s)
-[01:26:27] [Server thread/INFO] (Minecraft) Successfully filled 957 block(s)
-[01:26:27] [Server thread/INFO] (Minecraft) Successfully filled 342 block(s)
-[01:26:27] [Server thread/INFO] (Minecraft) Successfully filled 112 block(s)
-[01:26:27] [Server thread/INFO] (Minecraft) Successfully filled 448 block(s)
-[01:26:27] [Server thread/INFO] (Minecraft) Successfully filled 342 block(s)
-[01:26:27] [Server thread/INFO] (Minecraft) Successfully filled 522 block(s)
-[01:26:27] [Server thread/INFO] (Minecraft) Successfully filled 20 block(s)
-[01:26:27] [Server thread/INFO] (Minecraft) Successfully filled 20 block(s)
-[01:26:27] [Server thread/INFO] (Minecraft) Successfully filled 12 block(s)
-[01:26:27] [Server thread/INFO] (Minecraft) Successfully filled 6 block(s)
-[01:26:27] [Server thread/INFO] (Minecraft) Changed the block at 15, 107, 10
-[01:26:27] [Server thread/INFO] (Minecraft) Set the time to 3500
-[01:26:28] [Render thread/INFO] (CM) Shader pack bsl-shaders.zip: 19 programs, buffers [0, 1, 3] then [0, 1, 3], 9 passes
-[01:26:28] [Render thread/INFO] (CM) Loaded bsl-shaders.zip in 1759 ms
-[01:26:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Cow]
-[01:26:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 7, 68, 13]
-[01:26:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 50 block(s)]
-[01:26:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 6, 69, 14]
-[01:26:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Replaced a slot on Player533 with [Diamond Sword]]
-[01:26:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Marker]
-[01:26:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 5742 block(s)]
-[01:26:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 957 block(s)]
-[01:26:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 342 block(s)]
-[01:26:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 112 block(s)]
-[01:26:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 448 block(s)]
-[01:26:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 342 block(s)]
-[01:26:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 522 block(s)]
-[01:26:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 20 block(s)]
-[01:26:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 20 block(s)]
-[01:26:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 12 block(s)]
-[01:26:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 6 block(s)]
-[01:26:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 15, 107, 10]
-[01:26:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 3500]
-[01:26:28] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 3822ms or 30 ticks behind
-[01:26:30] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
-[01:26:31] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
-[01:26:31] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
-[01:26:42] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 256 reached during a single frame. New capacity will be 512.
-[01:26:42] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
-[01:26:50] [Server thread/INFO] (Minecraft) Summoned new Marker
-[01:26:50] [Server thread/INFO] (Minecraft) Teleported Player533 to 8.500000, 107.000000, 6.500000
-[01:26:50] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Marker]
-[01:26:50] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player533 to 8.500000, 107.000000, 6.500000]
-[01:27:01] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 10170ms or 81 ticks behind
-[01:27:05] [Server thread/INFO] (Minecraft) Teleported Player533 to Marker
-[01:27:05] [Server thread/INFO] (Minecraft) Teleported Player533 to 8.500000, 67.000000, 8.500000
-[01:27:05] [Server thread/INFO] (Minecraft) Killed Marker
-[01:27:05] [Server thread/INFO] (Minecraft) Set the time to 13000
-[01:27:05] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player533 to Marker]
-[01:27:05] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player533 to 8.500000, 67.000000, 8.500000]
-[01:27:05] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Killed Marker]
-[01:27:05] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 13000]
-[01:27:10] [Server thread/INFO] (Minecraft) Set the time to 18000
-[01:27:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 18000]
-[01:27:15] [Server thread/INFO] (Minecraft) Set the time to 3500
-[01:27:17] [Render thread/INFO] (CM) Shader pack complementary-reimagined.zip: 21 programs, buffers [0, 3, 4, 6] then [0, 3, 4, 6, 13], 8 passes
-[01:27:18] [Render thread/INFO] (CM) Loaded complementary-reimagined.zip in 3085 ms
-[01:27:18] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 3500]
-[01:27:23] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
-[01:27:23] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
-[01:27:31] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 7423ms or 59 ticks behind
-[01:27:42] [Server thread/INFO] (Minecraft) Summoned new Marker
-[01:27:42] [Server thread/INFO] (Minecraft) Teleported Player533 to 8.500000, 107.000000, 6.500000
-[01:27:42] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Marker]
-[01:27:42] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player533 to 8.500000, 107.000000, 6.500000]
-[01:27:56] [Server thread/INFO] (Minecraft) Teleported Player533 to Marker
-[01:27:56] [Server thread/INFO] (Minecraft) Teleported Player533 to 8.500000, 67.000000, 8.500000
-[01:27:56] [Server thread/INFO] (Minecraft) Killed Marker
-[01:27:56] [Server thread/INFO] (Minecraft) Set the time to 13000
-[01:27:56] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player533 to Marker]
-[01:27:56] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player533 to 8.500000, 67.000000, 8.500000]
-[01:27:56] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Killed Marker]
-[01:27:56] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 13000]
-[01:28:02] [Server thread/INFO] (Minecraft) Set the time to 18000
-[01:28:02] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 18000]
-[01:28:02] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8677ms or 69 ticks behind
-[01:28:07] [Server thread/INFO] (Minecraft) Set the time to 3500
-[01:28:08] [Render thread/INFO] (CM) Shader pack complementary-unbound.zip: 21 programs, buffers [0, 3, 4, 6] then [0, 3, 4, 6, 13], 8 passes
-[01:28:09] [Render thread/INFO] (CM) Loaded complementary-unbound.zip in 1599 ms
-[01:28:09] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 3500]
-[01:28:13] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
-[01:28:13] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
-[01:28:31] [Server thread/INFO] (Minecraft) Summoned new Marker
-[01:28:31] [Server thread/INFO] (Minecraft) Teleported Player533 to 8.500000, 107.000000, 6.500000
-[01:28:31] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Marker]
-[01:28:31] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player533 to 8.500000, 107.000000, 6.500000]
-[01:28:37] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 12681ms or 101 ticks behind
-[01:28:45] [Server thread/INFO] (Minecraft) Teleported Player533 to Marker
-[01:28:45] [Server thread/INFO] (Minecraft) Teleported Player533 to 8.500000, 67.000000, 8.500000
-[01:28:45] [Server thread/INFO] (Minecraft) Killed Marker
-[01:28:45] [Server thread/INFO] (Minecraft) Set the time to 13000
-[01:28:45] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player533 to Marker]
-[01:28:45] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player533 to 8.500000, 67.000000, 8.500000]
-[01:28:45] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Killed Marker]
-[01:28:45] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 13000]
-[01:28:50] [Server thread/INFO] (Minecraft) Set the time to 18000
-[01:28:50] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 18000]
-[01:28:56] [Server thread/INFO] (Minecraft) Set the time to 3500
-[01:28:56] [Render thread/INFO] (CM) Shader pack makeup-ultra-fast-shaders.zip: 19 programs, buffers [0, 1, 2] then [0, 1, 2], 6 passes
-[01:28:57] [Render thread/INFO] (CM) Loaded makeup-ultra-fast-shaders.zip in 1199 ms
-[01:28:57] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 3500]
-[01:29:00] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
-[01:29:00] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
-[01:29:18] [Server thread/INFO] (Minecraft) Summoned new Marker
-[01:29:18] [Server thread/INFO] (Minecraft) Teleported Player533 to 8.500000, 107.000000, 6.500000
-[01:29:18] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 11601ms or 92 ticks behind
-[01:29:18] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Marker]
-[01:29:18] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player533 to 8.500000, 107.000000, 6.500000]
-[01:29:32] [Server thread/INFO] (Minecraft) Teleported Player533 to Marker
-[01:29:32] [Server thread/INFO] (Minecraft) Teleported Player533 to 8.500000, 67.000000, 8.500000
-[01:29:32] [Server thread/INFO] (Minecraft) Killed Marker
-[01:29:32] [Server thread/INFO] (Minecraft) Set the time to 13000
-[01:29:32] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player533 to Marker]
-[01:29:32] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player533 to 8.500000, 67.000000, 8.500000]
-[01:29:32] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Killed Marker]
-[01:29:32] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 13000]
-[01:29:37] [Server thread/INFO] (Minecraft) Set the time to 18000
-[01:29:37] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 18000]
-[01:29:43] [Server thread/INFO] (Minecraft) Set the time to 3500
-[01:29:45] [Render thread/WARN] (CM) Texture texture.deferred.depthtex0 = image/atmosphere/scattering.dat TEXTURE_3D RGB16F 32 64 32 RGB HALF_FLOAT is not supported yet
-[01:29:45] [Render thread/WARN] (CM) Texture texture.composite.colortex0 = image/worley_swirley.dat TEXTURE_3D R8 64 64 64 RED UNSIGNED_BYTE is not supported yet
-[01:29:45] [Render thread/INFO] (CM) Shader pack photon-shader.zip: 24 programs, buffers [0, 1, 2, 3, 13] then [0, 1, 2, 3, 13], 27 passes
-2026-12-23 01:29:46.115 java[1918:13035] [CrystallMetal] deferred vertex shader: program_source:1065:8: error: invalid return type 'main0_out' for vertex function
+[03:06:46] [main/INFO] (FabricLoader/Mixin) SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/Users/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[03:06:46] [main/INFO] (FabricLoader/Mixin) Loaded Fabric development mappings for mixin remapper!
+[03:06:47] [main/INFO] (FabricLoader/MixinExtras|Service) Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[03:06:48] [Datafixer Bootstrap/INFO] (Minecraft) 287 Datafixer optimizations took 387 milliseconds
+[03:06:54] [Render thread/INFO] (Minecraft) Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[03:06:54] [Render thread/INFO] (Minecraft) Setting user: Player196
+[03:06:54] [Render thread/INFO] (Indigo) [Indigo] Registering Indigo renderer!
+[03:06:55] [Render thread/ERROR] (Minecraft) Illegal option value 0 for Anisotropic Filtering
+[03:06:55] [Render thread/INFO] (Minecraft) Backend library: LWJGL version 3.3.3-snapshot
+2026-12-23 03:06:56.289 java[1768:8164] Metal API Validation Enabled
+[03:06:57] [Render thread/INFO] (CM) Drawing with Metal on Apple Paravirtual device
+[03:06:57] [Render thread/INFO] (Minecraft) Using optional rendering extensions: 
+[03:06:58] [Download-2/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[03:06:58] [Render thread/INFO] (Minecraft) Reloading ResourceManager: vanilla, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader
+[03:06:59] [Render thread/ERROR] (CM) Couldn't find the shaders of pipeline minecraft:pipeline/mojang_logo
+[03:06:59] [Worker-Main-1/INFO] (Minecraft) Found unifont_all_no_pua-17.0.01.hex, loading
+[03:06:59] [Worker-Main-2/INFO] (Minecraft) Found unifont_pua-17.0.01.hex, loading
+[03:07:00] [Worker-Main-1/INFO] (Minecraft) Found unifont_jp_patch-17.0.01.hex, loading
+[03:07:02] [Render thread/INFO] (Minecraft) OpenAL initialized on device Apple Virtual Sound Device
+[03:07:02] [Render thread/INFO] (Minecraft) Sound engine started
+[03:07:02] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[03:07:02] [Render thread/INFO] (Minecraft) Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[03:07:02] [Render thread/INFO] (Minecraft) Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[03:07:02] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[03:07:02] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[03:07:02] [Render thread/INFO] (Minecraft) Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[03:07:02] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[03:07:02] [Render thread/INFO] (Minecraft) Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[03:07:02] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[03:07:02] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/beds.png-atlas
+[03:07:02] [Render thread/INFO] (Minecraft) Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[03:07:02] [Render thread/INFO] (Minecraft) Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[03:07:02] [Render thread/INFO] (Minecraft) Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[03:07:02] [Render thread/INFO] (Minecraft) Created: 512x256x0 minecraft:textures/atlas/signs.png-atlas
+[03:07:02] [Render thread/INFO] (Minecraft) Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[03:07:04] [IO-Worker-1/INFO] (Minecraft) Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[03:07:08] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+2026-12-23 03:07:10.673 java[1768:8949] The following Metal object is being destroyed while still required to be alive by the command buffer 0x1369d8200 (label: frame):
+<MTLToolsObject: 0x133bf8430> -> <AppleParavirtTexture: 0x133bf8890>
+    label = CAMetalLayer Display Drawable 
+    textureType = MTLTextureType2D 
+    pixelFormat = MTLPixelFormatBGRA8Unorm 
+    width = 1280 
+    height = 720 
+    depth = 1 
+    arrayLength = 1 
+    mipmapLevelCount = 1 
+    sampleCount = 1 
+    cpuCacheMode = MTLCPUCacheModeDefaultCache 
+    storageMode = MTLStorageModeManaged 
+    hazardTrackingMode = MTLHazardTrackingModeTracked 
+    resourceOptions = MTLResourceCPUCacheModeDefaultCache MTLResourceStorageModeManaged MTLResourceHazardTrackingModeTracked  
+    usage = MTLTextureUsageRenderTarget 
+    shareable = 0 
+    framebufferOnly = 1 
+    purgeableState = MTLPurgeableStateNonVolatile 
+    swizzle = [MTLTextureSwizzleRed, MTLTextureSwizzleGreen, MTLTextureSwizzleBlue, MTLTextureSwizzleAlpha] 
+    isCompressed = 0 
+    parentTexture = <null> 
+    parentRelativeLevel = 0 
+    parentRelativeSlice = 0 
+    buffer = <null> 
+    bufferOffset = 0 
+    bufferBytesPerRow = 0 
+    iosurface = 0x600003c8fb40 
+    iosurfacePlane = 0 
+    allowGPUOptimizedContents = YES
+[03:07:18] [Render thread/INFO] (Minecraft) Loaded 1470 recipes
+[03:07:18] [Render thread/INFO] (Minecraft) Loaded 1584 advancements
+[03:07:18] [Render thread/INFO] (BiomeModificationImpl) Applied 0 biome modifications to 0 of 65 new biomes in 2.275 ms
+[03:07:18] [Server thread/INFO] (Minecraft) Starting integrated minecraft server version 1.21.11
+[03:07:18] [Server thread/INFO] (Minecraft) Generating keypair
+[03:07:19] [Server thread/INFO] (Minecraft) Selecting global world spawn...
+[03:07:23] [Server thread/INFO] (Minecraft) Loading 0 persistent chunks...
+[03:07:23] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[03:07:24] [Server thread/INFO] (Minecraft) Loading 48 chunks for player spawn...
+[03:07:24] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[03:07:24] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[03:07:24] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[03:07:24] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[03:07:24] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[03:07:24] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[03:07:24] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[03:07:24] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[03:07:24] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[03:07:24] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[03:07:24] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[03:07:25] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[03:07:25] [Server thread/INFO] (Minecraft) Preparing spawn area: 16%
+[03:07:26] [Server thread/INFO] (Minecraft) Preparing spawn area: 30%
+[03:07:26] [Server thread/INFO] (Minecraft) Preparing spawn area: 30%
+[03:07:27] [Server thread/INFO] (Minecraft) Preparing spawn area: 56%
+[03:07:27] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[03:07:28] [Server thread/INFO] (Minecraft) Preparing spawn area: 58%
+[03:07:28] [Server thread/INFO] (Minecraft) Time elapsed: 9335 ms
+[03:07:28] [Server thread/INFO] (Minecraft) Player196[local:E:e29cc770] logged in with entity id 13 at (3.5, 65.0, 8.5)
+[03:07:28] [Server thread/INFO] (Minecraft) Player196 joined the game
+[03:07:28] [Server thread/INFO] (Minecraft) Changing view distance to 6, from 10
+[03:07:28] [Server thread/INFO] (Minecraft) Changing simulation distance to 12, from 0
+[03:07:28] [Render thread/INFO] (Minecraft) Loaded 2 advancements
+[03:07:58] [Render thread/WARN] (Minecraft) Timed out while waiting for the client to load chunks, letting the player into the world anyway
+[03:07:59] [Server thread/INFO] (Minecraft) Set the time to 1000
+[03:07:59] [Server thread/INFO] (Minecraft) Set the weather to clear
+[03:07:59] [Server thread/INFO] (Minecraft) Gamerule advance_time is now set to: false
+[03:07:59] [Server thread/INFO] (Minecraft) Gamerule advance_weather is now set to: false
+[03:07:59] [Server thread/INFO] (Minecraft) Gamerule spawn_mobs is now set to: false
+[03:07:59] [Server thread/INFO] (Minecraft) Killed 204 entities
+[03:07:59] [Server thread/INFO] (Minecraft) Teleported Player196 to 8.500000, 72.000000, 8.500000
+[03:07:59] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
+[03:07:59] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[03:07:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 1000]
+[03:07:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the weather to clear]
+[03:07:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gamerule advance_time is now set to: false]
+[03:07:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gamerule advance_weather is now set to: false]
+[03:07:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Gamerule spawn_mobs is now set to: false]
+[03:07:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Killed 204 entities]
+[03:07:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player196 to 8.500000, 72.000000, 8.500000]
+[03:07:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
+[03:07:59] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[03:07:59] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[03:07:59] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[03:08:00] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[03:08:00] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[03:08:00] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[03:08:01] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 128 reached during a single frame. New capacity will be 256.
+[03:08:08] [Server thread/INFO] (Minecraft) Summoned new Cow
+[03:08:08] [Server thread/INFO] (Minecraft) Changed the block at 7, 68, 13
+[03:08:08] [Server thread/INFO] (Minecraft) Successfully filled 50 block(s)
+[03:08:08] [Server thread/INFO] (Minecraft) Changed the block at 6, 69, 14
+[03:08:08] [Server thread/INFO] (Minecraft) Replaced a slot on Player196 with [Diamond Sword]
+[03:08:08] [Server thread/INFO] (Minecraft) Summoned new Marker
+[03:08:08] [Server thread/INFO] (Minecraft) Successfully filled 5742 block(s)
+[03:08:09] [Server thread/INFO] (Minecraft) Successfully filled 957 block(s)
+[03:08:09] [Server thread/INFO] (Minecraft) Successfully filled 342 block(s)
+[03:08:09] [Server thread/INFO] (Minecraft) Successfully filled 112 block(s)
+[03:08:09] [Server thread/INFO] (Minecraft) Successfully filled 448 block(s)
+[03:08:09] [Server thread/INFO] (Minecraft) Successfully filled 342 block(s)
+[03:08:09] [Server thread/INFO] (Minecraft) Successfully filled 522 block(s)
+[03:08:09] [Server thread/INFO] (Minecraft) Successfully filled 20 block(s)
+[03:08:09] [Server thread/INFO] (Minecraft) Successfully filled 20 block(s)
+[03:08:09] [Server thread/INFO] (Minecraft) Successfully filled 12 block(s)
+[03:08:09] [Server thread/INFO] (Minecraft) Successfully filled 6 block(s)
+[03:08:09] [Server thread/INFO] (Minecraft) Changed the block at 15, 107, 10
+[03:08:09] [Server thread/INFO] (Minecraft) Set the time to 3500
+[03:08:09] [Render thread/INFO] (CM) Shader pack bsl-shaders.zip: 19 programs, buffers [0, 1, 3] then [0, 1, 3], 9 passes
+[03:08:10] [Render thread/INFO] (CM) Loaded bsl-shaders.zip in 1493 ms
+[03:08:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Cow]
+[03:08:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 7, 68, 13]
+[03:08:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 50 block(s)]
+[03:08:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 6, 69, 14]
+[03:08:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Replaced a slot on Player196 with [Diamond Sword]]
+[03:08:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Marker]
+[03:08:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 5742 block(s)]
+[03:08:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 957 block(s)]
+[03:08:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 342 block(s)]
+[03:08:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 112 block(s)]
+[03:08:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 448 block(s)]
+[03:08:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 342 block(s)]
+[03:08:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 522 block(s)]
+[03:08:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 20 block(s)]
+[03:08:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 20 block(s)]
+[03:08:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 12 block(s)]
+[03:08:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Successfully filled 6 block(s)]
+[03:08:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Changed the block at 15, 107, 10]
+[03:08:10] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 3500]
+[03:08:11] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[03:08:12] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 3599ms or 28 ticks behind
+[03:08:13] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
+[03:08:13] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
+[03:08:24] [Render thread/INFO] (Minecraft) Resizing Chunk Sections UBO, capacity limit of 256 reached during a single frame. New capacity will be 512.
+[03:08:24] [Render thread/INFO] (Minecraft) Resizing Dynamic Transforms UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[03:08:32] [Server thread/INFO] (Minecraft) Summoned new Marker
+[03:08:32] [Server thread/INFO] (Minecraft) Teleported Player196 to 8.500000, 107.000000, 6.500000
+[03:08:32] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Marker]
+[03:08:32] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player196 to 8.500000, 107.000000, 6.500000]
+[03:08:42] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8106ms or 64 ticks behind
+[03:08:46] [Server thread/INFO] (Minecraft) Teleported Player196 to Marker
+[03:08:46] [Server thread/INFO] (Minecraft) Teleported Player196 to 8.500000, 67.000000, 8.500000
+[03:08:46] [Server thread/INFO] (Minecraft) Killed Marker
+[03:08:46] [Server thread/INFO] (Minecraft) Set the time to 13000
+[03:08:46] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player196 to Marker]
+[03:08:46] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player196 to 8.500000, 67.000000, 8.500000]
+[03:08:46] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Killed Marker]
+[03:08:46] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 13000]
+[03:08:52] [Server thread/INFO] (Minecraft) Set the time to 18000
+[03:08:52] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 18000]
+[03:08:57] [Server thread/INFO] (Minecraft) Set the time to 3500
+[03:08:58] [Render thread/INFO] (CM) Shader pack complementary-reimagined.zip: 21 programs, buffers [0, 3, 4, 6] then [0, 3, 4, 6, 13], 8 passes
+[03:08:59] [Render thread/INFO] (CM) Loaded complementary-reimagined.zip in 1978 ms
+[03:08:59] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 3500]
+[03:09:02] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
+[03:09:02] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
+[03:09:09] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4605ms or 36 ticks behind
+[03:09:21] [Server thread/INFO] (Minecraft) Summoned new Marker
+[03:09:21] [Server thread/INFO] (Minecraft) Teleported Player196 to 8.500000, 107.000000, 6.500000
+[03:09:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Marker]
+[03:09:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player196 to 8.500000, 107.000000, 6.500000]
+[03:09:35] [Server thread/INFO] (Minecraft) Teleported Player196 to Marker
+[03:09:35] [Server thread/INFO] (Minecraft) Teleported Player196 to 8.500000, 67.000000, 8.500000
+[03:09:35] [Server thread/INFO] (Minecraft) Killed Marker
+[03:09:35] [Server thread/INFO] (Minecraft) Set the time to 13000
+[03:09:35] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player196 to Marker]
+[03:09:35] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player196 to 8.500000, 67.000000, 8.500000]
+[03:09:35] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Killed Marker]
+[03:09:35] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 13000]
+[03:09:40] [Server thread/INFO] (Minecraft) Set the time to 18000
+[03:09:40] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 18000]
+[03:09:40] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8606ms or 68 ticks behind
+[03:09:45] [Server thread/INFO] (Minecraft) Set the time to 3500
+[03:09:46] [Render thread/INFO] (CM) Shader pack complementary-unbound.zip: 21 programs, buffers [0, 3, 4, 6] then [0, 3, 4, 6, 13], 8 passes
+[03:09:47] [Render thread/INFO] (CM) Loaded complementary-unbound.zip in 1592 ms
+[03:09:47] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 3500]
+[03:09:50] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
+[03:09:50] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
+[03:10:09] [Server thread/INFO] (Minecraft) Summoned new Marker
+[03:10:09] [Server thread/INFO] (Minecraft) Teleported Player196 to 8.500000, 107.000000, 6.500000
+[03:10:09] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Marker]
+[03:10:09] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player196 to 8.500000, 107.000000, 6.500000]
+[03:10:15] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 11864ms or 94 ticks behind
+[03:10:22] [Server thread/INFO] (Minecraft) Teleported Player196 to Marker
+[03:10:22] [Server thread/INFO] (Minecraft) Teleported Player196 to 8.500000, 67.000000, 8.500000
+[03:10:22] [Server thread/INFO] (Minecraft) Killed Marker
+[03:10:22] [Server thread/INFO] (Minecraft) Set the time to 13000
+[03:10:22] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player196 to Marker]
+[03:10:22] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player196 to 8.500000, 67.000000, 8.500000]
+[03:10:22] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Killed Marker]
+[03:10:22] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 13000]
+[03:10:28] [Server thread/INFO] (Minecraft) Set the time to 18000
+[03:10:28] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 18000]
+[03:10:33] [Server thread/INFO] (Minecraft) Set the time to 3500
+[03:10:33] [Render thread/INFO] (CM) Shader pack makeup-ultra-fast-shaders.zip: 19 programs, buffers [0, 1, 2] then [0, 1, 2], 6 passes
+[03:10:34] [Render thread/INFO] (CM) Loaded makeup-ultra-fast-shaders.zip in 839 ms
+[03:10:34] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 3500]
+[03:10:36] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
+[03:10:36] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
+[03:10:54] [Server thread/INFO] (Minecraft) Summoned new Marker
+[03:10:54] [Server thread/INFO] (Minecraft) Teleported Player196 to 8.500000, 107.000000, 6.500000
+[03:10:54] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 10298ms or 82 ticks behind
+[03:10:54] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Marker]
+[03:10:54] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player196 to 8.500000, 107.000000, 6.500000]
+[03:11:08] [Server thread/INFO] (Minecraft) Teleported Player196 to Marker
+[03:11:08] [Server thread/INFO] (Minecraft) Teleported Player196 to 8.500000, 67.000000, 8.500000
+[03:11:08] [Server thread/INFO] (Minecraft) Killed Marker
+[03:11:08] [Server thread/INFO] (Minecraft) Set the time to 13000
+[03:11:08] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player196 to Marker]
+[03:11:08] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player196 to 8.500000, 67.000000, 8.500000]
+[03:11:08] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Killed Marker]
+[03:11:08] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 13000]
+[03:11:13] [Server thread/INFO] (Minecraft) Set the time to 18000
+[03:11:13] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 18000]
+[03:11:19] [Server thread/INFO] (Minecraft) Set the time to 3500
+[03:11:21] [Render thread/WARN] (CM) Texture texture.deferred.depthtex0 = image/atmosphere/scattering.dat TEXTURE_3D RGB16F 32 64 32 RGB HALF_FLOAT is not supported yet
+[03:11:21] [Render thread/WARN] (CM) Texture texture.composite.colortex0 = image/worley_swirley.dat TEXTURE_3D R8 64 64 64 RED UNSIGNED_BYTE is not supported yet
+[03:11:21] [Render thread/INFO] (CM) Shader pack photon-shader.zip: 24 programs, buffers [0, 1, 2, 3, 13] then [0, 1, 2, 3, 13], 27 passes
+2026-12-23 03:11:21.675 java[1768:9020] [CrystallMetal] deferred vertex shader: program_source:1065:8: error: invalid return type 'main0_out' for vertex function
 vertex main0_out main0(constant CrystallUniforms& _442 [[buffer(0)]], texture3d<float> depthtex0 [[texture(0)]], sampler depthtex0Smplr [[sampler(0)]], uint gl_VertexID [[vertex_id]])
        ^
 program_source:255:40: note: duplicated user-defined name 'locn7' for vertex output declaration
@@ -1434,7 +1459,7 @@ vertex main0_out main0(constant CrystallUniforms& _442 [[buffer(0)]], texture3d<
     return out;
 }
 
-2026-12-23 01:29:46.260 java[1918:13035] [CrystallMetal] deferred fragment shader: program_source:1976:11: warning: unused variable 'mu' [-Wunused-variable]
+2026-12-23 03:11:21.834 java[1768:9020] [CrystallMetal] deferred fragment shader: program_source:1976:11: warning: unused variable 'mu' [-Wunused-variable]
     float mu = dot(sphere_pos, cm_u_light_dir) * rcp_r;
           ^
 program_source:2366:10: warning: unused variable 'planet_intersected' [-Wunused-variable]
@@ -3119,7 +3144,26 @@ CloudsResult draw_cumulus_congestus_clouds(thread const float3& air_viewer_pos, 
         float3 param_12 = ray_pos;
         float3 param_13 = cm_u_light_dir;
         float param_14 = hash.x;
-        float light_optical_depth = clouds_cumulus_congestus_optical_depth(param_12, param_13, param_14, 6u, _447, noisetex, noisetexSmplr, clouds_params, colortex7, colortex7Smplr);
+        float light_optical_depth = clouds_cumulus_congestus_optical_depth(param_12, param_13, param_14, 6u, [03:11:21] [Render thread/ERROR] (CM) Shader pack photon-shader.zip does not work
+
+java.lang.IllegalStateException: it needs something Crystall Metal can't do yet (deferred)
+	at knot//net.crystall.metal.ShaderRenderer.load(ShaderRenderer.java:209)
+	at knot//net.crystall.metal.Shaders.beforeWorld(Shaders.java:128)
+	at knot//net.minecraft.client.render.GameRenderer.handler$zlj000$crystall-metal$crystall$prepare(GameRenderer.java:1513)
+	at knot//net.minecraft.client.render.GameRenderer.renderWorld(GameRenderer.java)
+	at knot//net.minecraft.client.render.GameRenderer.render(GameRenderer.java:497)
+	at knot//net.minecraft.client.MinecraftClient.render(MinecraftClient.java:1393)
+	at knot//net.minecraft.client.MinecraftClient.run$mixinextras$wrapped$282(MinecraftClient.java:966)
+	at knot//net.minecraft.client.MinecraftClient.mixinextras$bridge$run$mixinextras$wrapped$282$283(MinecraftClient.java)
+	at knot//net.minecraft.client.MinecraftClient.wrapMethod$zig000$fabric-client-gametest-api-v1$onRun(MinecraftClient.java:5664)
+	at knot//net.minecraft.client.MinecraftClient.run(MinecraftClient.java)
+	at knot//net.minecraft.client.main.Main.main(Main.java:250)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
+[03:11:21] [Render thread/INFO] (Minecraft) [System] [CHAT] Shader pack photon-shader.zip does not work: it needs something Crystall Metal can't do yet (deferred)
+_447, noisetex, noisetexSmplr, clouds_params, colortex7, colortex7Smplr);
         float3 param_15 = ray_pos;
         float3 param_16 = float3(0.0, 1.0, 0.0);
         float param_17 = hash.y;
@@ -3928,26 +3972,6 @@ float4 get_clouds_and_aurora(thread const float3& ray_dir, thread const float3& 
     float3 param_6 = ray_dir;
     float param_7 = dither;
     float3 aurora = draw_aurora(param_6, param_7, _447, noisetex, noisetexSmplr, aurora_colors, aurora_amount);
-[01:29:46] [Render thread/ERROR] (CM) Shader pack photon-shader.zip does not work
-
-java.lang.IllegalStateException: it needs something Crystall Metal can't do yet (deferred)
-	at knot//net.crystall.metal.ShaderRenderer.load(ShaderRenderer.java:209)
-	at knot//net.crystall.metal.Shaders.beforeWorld(Shaders.java:128)
-	at knot//net.minecraft.client.render.GameRenderer.handler$zfc000$crystall-metal$crystall$prepare(GameRenderer.java:1513)
-	at knot//net.minecraft.client.render.GameRenderer.renderWorld(GameRenderer.java)
-	at knot//net.minecraft.client.render.GameRenderer.render(GameRenderer.java:497)
-	at knot//net.minecraft.client.MinecraftClient.render(MinecraftClient.java:1393)
-	at knot//net.minecraft.client.MinecraftClient.run$mixinextras$wrapped$282(MinecraftClient.java:966)
-	at knot//net.minecraft.client.MinecraftClient.mixinextras$bridge$run$mixinextras$wrapped$282$283(MinecraftClient.java)
-	at knot//net.minecraft.client.MinecraftClient.wrapMethod$bdg000$fabric-client-gametest-api-v1$onRun(MinecraftClient.java:7164)
-	at knot//net.minecraft.client.MinecraftClient.run(MinecraftClient.java)
-	at knot//net.minecraft.client.main.Main.main(Main.java:250)
-	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
-	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
-	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
-	at net.fabricmc.devlaunchinjector.Main.main(Main.java:86)
-[01:29:46] [Render thread/INFO] (Minecraft) [System] [CHAT] Shader pack photon-shader.zip does not work: it needs something Crystall Metal can't do yet (deferred)
-[01:29:46] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 3500]
     float4 clouds_and_aurora = float4(result.scattering.xyz + (aurora * result.transmittance), result.transmittance);
     float3 param_8 = ray_dir;
     bool param_9 = false;
@@ -4243,7 +4267,6 @@ fragment main0_out main0(main0_in in [[stage_in]], constant CrystallUniforms& _4
     fog_params.mie_scattering_coeff = in.fog_params_mie_scattering_coeff;
     fog_params.mie_extinction_coeff = in.fog_params_mie_extinction_coeff;
     clouds_params.cumulus_congestus_blend = in.clouds_params_cumulus_congestus_blend;
-[01:29:46] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 3510ms or 28 ticks behind
     clouds_params.l0_coverage = in.clouds_params_l0_coverage;
     clouds_params.l0_detail_weights = in.clouds_params_l0_detail_weights;
     clouds_params.l0_edge_sharpening = in.clouds_params_l0_edge_sharpening;
@@ -4271,7 +4294,8 @@ fragment main0_out main0(main0_in in [[stage_in]], constant CrystallUniforms& _4
     return out;
 }
 
-2026-12-23 01:29:47.027 java[1918:13035] [CrystallMetal] deferred4 vertex shader: program_source:461:8: error: invalid return type 'main0_out' for vertex function
+[03:11:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 3500]
+2026-12-23 03:11:22.474 java[1768:9020] [CrystallMetal] deferred4 vertex shader: program_source:461:8: error: invalid return type 'main0_out' for vertex function
 vertex main0_out main0(constant CrystallUniforms& _159 [[buffer(0)]], texture2d<float> colortex4 [[texture(0)]], sampler colortex4Smplr [[sampler(0)]], uint gl_VertexID [[vertex_id]])
        ^
 program_source:233:46: note: duplicated user-defined name 'locn6' for vertex output declaration
@@ -4776,7 +4800,7 @@ vertex main0_out main0(constant CrystallUniforms& _159 [[buffer(0)]], texture2d<
     return out;
 }
 
-2026-12-23 01:29:47.218 java[1918:13035] [CrystallMetal] deferred4 fragment shader: program_source:2522:12: warning: unused variable 'ray_dir' [-Wunused-variable]
+2026-12-23 03:11:22.671 java[1768:9020] [CrystallMetal] deferred4 fragment shader: program_source:2522:12: warning: unused variable 'ray_dir' [-Wunused-variable]
     float3 ray_dir = fast::normalize(_1628.cm_u_view_light_dir + (_5182 * 0.02999999932944774627685546875));
            ^
 program_source:3166:11: warning: unused variable 'mie_phase' [-Wunused-variable]
@@ -8535,66 +8559,67 @@ fragment main0_out main0(main0_in in [[stage_in]], constant CrystallUniforms& _1
     return out;
 }
 
-[01:29:48] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
-[01:29:48] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
-[01:30:07] [Server thread/INFO] (Minecraft) Summoned new Marker
-[01:30:07] [Server thread/INFO] (Minecraft) Teleported Player533 to 8.500000, 107.000000, 6.500000
-[01:30:07] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Marker]
-[01:30:07] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player533 to 8.500000, 107.000000, 6.500000]
-[01:30:18] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 9585ms or 76 ticks behind
-[01:30:20] [Server thread/INFO] (Minecraft) Teleported Player533 to Marker
-[01:30:20] [Server thread/INFO] (Minecraft) Teleported Player533 to 8.500000, 67.000000, 8.500000
-[01:30:20] [Server thread/INFO] (Minecraft) Killed Marker
-[01:30:20] [Server thread/INFO] (Minecraft) Set the time to 13000
-[01:30:20] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player533 to Marker]
-[01:30:20] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player533 to 8.500000, 67.000000, 8.500000]
-[01:30:20] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Killed Marker]
-[01:30:20] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 13000]
-[01:30:26] [Server thread/INFO] (Minecraft) Set the time to 18000
-[01:30:26] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 18000]
-[01:30:31] [Server thread/INFO] (Minecraft) Set the time to 3500
-[01:30:32] [Render thread/INFO] (CM) Shader pack solas-shader.zip: 14 programs, buffers [0, 1, 3, 6, 7] then [0, 1, 3, 6, 7], 9 passes
-[01:30:33] [Render thread/INFO] (CM) Loaded solas-shader.zip in 1632 ms
-[01:30:33] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 3500]
-[01:30:36] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
-[01:30:36] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
-[01:30:44] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 3670ms or 29 ticks behind
-[01:30:54] [Server thread/INFO] (Minecraft) Summoned new Marker
-[01:30:54] [Server thread/INFO] (Minecraft) Teleported Player533 to 8.500000, 107.000000, 6.500000
-[01:30:54] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Marker]
-[01:30:54] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player533 to 8.500000, 107.000000, 6.500000]
-[01:31:08] [Server thread/INFO] (Minecraft) Teleported Player533 to Marker
-[01:31:08] [Server thread/INFO] (Minecraft) Teleported Player533 to 8.500000, 67.000000, 8.500000
-[01:31:08] [Server thread/INFO] (Minecraft) Killed Marker
-[01:31:08] [Server thread/INFO] (Minecraft) Set the time to 13000
-[01:31:08] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player533 to Marker]
-[01:31:08] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player533 to 8.500000, 67.000000, 8.500000]
-[01:31:08] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Killed Marker]
-[01:31:08] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 13000]
-[01:31:13] [Server thread/INFO] (Minecraft) Set the time to 18000
-[01:31:13] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 18000]
-[01:31:15] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8424ms or 67 ticks behind
-[01:31:19] [Server thread/INFO] (Minecraft) Saving and pausing game...
-[01:31:19] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
-[01:31:19] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
-[01:31:19] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
-[01:31:21] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
-[01:31:21] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
-[01:31:24] [Server thread/INFO] (Minecraft) Player533 lost connection: Disconnected
-[01:31:24] [Server thread/INFO] (Minecraft) Player533 left the game
-[01:31:24] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
-[01:31:24] [Server thread/INFO] (Minecraft) Stopping server
-[01:31:24] [Server thread/INFO] (Minecraft) Saving players
-[01:31:24] [Server thread/INFO] (Minecraft) Saving worlds
-[01:31:25] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
-[01:31:25] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
-[01:31:25] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
-[01:31:25] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (New World): All chunks are saved
-[01:31:25] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[01:31:25] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[01:31:25] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
-[01:31:25] [Render thread/INFO] (Minecraft) Stopping!
-gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/__run_2-1797989068239.json
+[03:11:23] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4420ms or 35 ticks behind
+[03:11:24] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
+[03:11:24] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
+[03:11:43] [Server thread/INFO] (Minecraft) Summoned new Marker
+[03:11:43] [Server thread/INFO] (Minecraft) Teleported Player196 to 8.500000, 107.000000, 6.500000
+[03:11:43] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Marker]
+[03:11:43] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player196 to 8.500000, 107.000000, 6.500000]
+[03:11:54] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8105ms or 64 ticks behind
+[03:11:56] [Server thread/INFO] (Minecraft) Teleported Player196 to Marker
+[03:11:56] [Server thread/INFO] (Minecraft) Teleported Player196 to 8.500000, 67.000000, 8.500000
+[03:11:56] [Server thread/INFO] (Minecraft) Killed Marker
+[03:11:56] [Server thread/INFO] (Minecraft) Set the time to 13000
+[03:11:56] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player196 to Marker]
+[03:11:56] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player196 to 8.500000, 67.000000, 8.500000]
+[03:11:56] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Killed Marker]
+[03:11:56] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 13000]
+[03:12:01] [Server thread/INFO] (Minecraft) Set the time to 18000
+[03:12:01] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 18000]
+[03:12:07] [Server thread/INFO] (Minecraft) Set the time to 3500
+[03:12:07] [Render thread/INFO] (CM) Shader pack solas-shader.zip: 14 programs, buffers [0, 1, 3, 6, 7] then [0, 1, 3, 6, 7], 9 passes
+[03:12:08] [Render thread/INFO] (CM) Loaded solas-shader.zip in 1325 ms
+[03:12:08] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 3500]
+[03:12:12] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
+[03:12:12] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
+[03:12:20] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 4110ms or 32 ticks behind
+[03:12:31] [Server thread/INFO] (Minecraft) Summoned new Marker
+[03:12:31] [Server thread/INFO] (Minecraft) Teleported Player196 to 8.500000, 107.000000, 6.500000
+[03:12:31] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Summoned new Marker]
+[03:12:31] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player196 to 8.500000, 107.000000, 6.500000]
+[03:12:44] [Server thread/INFO] (Minecraft) Teleported Player196 to Marker
+[03:12:45] [Server thread/INFO] (Minecraft) Teleported Player196 to 8.500000, 67.000000, 8.500000
+[03:12:45] [Server thread/INFO] (Minecraft) Killed Marker
+[03:12:45] [Server thread/INFO] (Minecraft) Set the time to 13000
+[03:12:45] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player196 to Marker]
+[03:12:45] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Teleported Player196 to 8.500000, 67.000000, 8.500000]
+[03:12:45] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Killed Marker]
+[03:12:45] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 13000]
+[03:12:50] [Server thread/INFO] (Minecraft) Set the time to 18000
+[03:12:50] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the time to 18000]
+[03:12:51] [Server thread/WARN] (Minecraft) Can't keep up! Is the server overloaded? Running 8727ms or 69 ticks behind
+[03:12:55] [Server thread/INFO] (Minecraft) Saving and pausing game...
+[03:12:55] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[03:12:56] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[03:12:56] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[03:12:58] [Server thread/INFO] (Minecraft) Set the target tick rate to 8.0 per second
+[03:12:58] [Render thread/INFO] (Minecraft) [System] [CHAT] [Server: Set the target tick rate to 8.0 per second]
+[03:13:01] [Server thread/INFO] (Minecraft) Player196 lost connection: Disconnected
+[03:13:01] [Server thread/INFO] (Minecraft) Player196 left the game
+[03:13:01] [Server thread/INFO] (Minecraft) Stopping singleplayer server as player logged out
+[03:13:01] [Server thread/INFO] (Minecraft) Stopping server
+[03:13:01] [Server thread/INFO] (Minecraft) Saving players
+[03:13:01] [Server thread/INFO] (Minecraft) Saving worlds
+[03:13:01] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[03:13:02] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[03:13:02] [Server thread/INFO] (Minecraft) Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[03:13:02] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (New World): All chunks are saved
+[03:13:02] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[03:13:02] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[03:13:02] [Server thread/INFO] (Minecraft) ThreadedAnvilChunkStorage: All dimensions are saved
+[03:13:02] [Render thread/INFO] (Minecraft) Stopping!
+gradle/actions: Writing build results to /Users/runner/work/_temp/.gradle-actions/build-results/__run_2-1797995187352.json
 
 [Incubating] Problems report is available at: file:///Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/reports/problems/problems-report.html
 
@@ -8604,5 +8629,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD SUCCESSFUL in 7m 4s
+BUILD SUCCESSFUL in 6m 40s
 9 actionable tasks: 9 executed
