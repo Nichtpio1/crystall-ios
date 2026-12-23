@@ -42,6 +42,9 @@ jobs:
       - name: Checkout submodules
         run: |
           # Sometimes a runner cannot reach a server for a moment: what is there already stays, the rest is tried again
+          # A download that stands still for 30 seconds is given up, or it would hang until the build's time is over
+          git config --global http.lowSpeedLimit 1000
+          git config --global http.lowSpeedTime 30
           for wait in 0 15 30 60 90; do
             sleep $wait
             git submodule update --init --recursive --depth 1 --jobs 8 && exit 0
