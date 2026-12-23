@@ -111,7 +111,16 @@ NSMutableDictionary* createButton(NSString* name, int* keycodes, NSString* dynam
     }
 }
 
+// iOS took the touch away (Control Center, a notification): stop walking
+- (void)touchesCancelled:(NSSet *)touches withEvent:(UIEvent *)event {
+    if (isControlModifiable) return;
+    lastXValue = lastYValue = 0;
+    self.thumb.center = self.mCenter;
+    [self callbackMoveX:0 Y:0];
+}
+
 - (void)callbackMoveX:(CGFloat)xValue Y:(CGFloat)yValue {
+    static char lastDirection = -2;
 #ifdef DEBUG_JOYSTICK
     static UILabel *debugLabel;
     if (debugLabel == nil) {
@@ -127,12 +136,14 @@ NSMutableDictionary* createButton(NSString* name, int* keycodes, NSString* dynam
         // Update virtual mouse position
         lastXValue = xValue;
         lastYValue = yValue;
-        return;
+        // A menu opened while walking: the keys must not stay down, or the player walks on alone afterwards
+        if (lastDirection < 0) return;
+        xValue = yValue = 0;
     }
 
-    static char lastDirection = -2;
     char direction = -1;
-    if (xValue != 0 && yValue != 0) {
+    // Exactly straight ahead has x = 0
+    if (xValue != 0 || yValue != 0) {
         CGFloat degree = atan2f(yValue, xValue) * (180.0 / M_PI);
         if (degree < 0) {
             degree += 360;

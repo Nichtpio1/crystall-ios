@@ -540,6 +540,7 @@ BOOL CrystallMicrophoneWanted(void) {
         [button addTarget:self action:@selector(executebtn_down:) forControlEvents:UIControlEventTouchDown];
         [button addTarget:self action:@selector(executebtn_up_inside:) forControlEvents:UIControlEventTouchUpInside];
         [button addTarget:self action:@selector(executebtn_up_outside:) forControlEvents:UIControlEventTouchUpOutside];
+        [button addTarget:self action:@selector(executebtn_cancel:) forControlEvents:UIControlEventTouchCancel];
 
         if (isSwipeable) {
             UIPanGestureRecognizer *panRecognizerButton = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(executebtn_swipe:)];
@@ -1077,6 +1078,26 @@ BOOL CrystallMicrophoneWanted(void) {
 
 - (void)executebtn_up_outside:(ControlButton *)sender {
     [self executebtn_up:sender isOutside:YES];
+}
+
+// iOS took the touch away (Control Center, a notification, another app): let go of what is held.
+// Only keys and mouse buttons: menu, keyboard and the like act on release, and nobody released them.
+- (void)executebtn_cancel:(ControlButton *)sender {
+    for (UIGestureRecognizer *recognizer in sender.gestureRecognizers) {
+        // Swiping to the next button cancels the touch as well; executebtn_swipe: goes on from there
+        if ([recognizer isKindOfClass:UIPanGestureRecognizer.class] &&
+            (recognizer.state == UIGestureRecognizerStateBegan || recognizer.state == UIGestureRecognizerStateChanged)) return;
+    }
+    if (self.swipingButton == sender) self.swipingButton = nil;
+    // A toggle button is not pressed by touching it, and stays as it is
+    if (sender.savedBackgroundColor != nil) return;
+    for (NSNumber *key in sender.properties[@"keycodes"]) {
+        int keycode = key.intValue;
+        if (keycode > 0) CallbackBridge_nativeSendKey(keycode, 0, 0, 0);
+        else if (keycode == SPECIALBTN_MOUSEPRI) CallbackBridge_nativeSendMouseButton(GLFW_MOUSE_BUTTON_LEFT, 0, 0);
+        else if (keycode == SPECIALBTN_MOUSESEC) CallbackBridge_nativeSendMouseButton(GLFW_MOUSE_BUTTON_RIGHT, 0, 0);
+        else if (keycode == SPECIALBTN_MOUSEMID) CallbackBridge_nativeSendMouseButton(GLFW_MOUSE_BUTTON_MIDDLE, 0, 0);
+    }
 }
 
 - (void)executebtn_special_togglebtn:(int)held {
