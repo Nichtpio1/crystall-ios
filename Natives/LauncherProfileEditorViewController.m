@@ -165,6 +165,12 @@
     if ([self.profile[@"name"] length] == 0 && self.oldName.length > 0) {
         // Return to its old name
         self.profile[@"name"] = self.oldName;
+    } else if ([self.profile[@"name"] length] == 0) {
+        // A new one without a name could be neither chosen nor played: it gets its version's
+        NSString *version = [self.profile[@"lastVersionId"] length] > 0 ? self.profile[@"lastVersionId"] : @"Minecraft";
+        NSString *name = version;
+        for (int n = 2; PLProfiles.current.profiles[name]; n++) name = [NSString stringWithFormat:@"%@ (%d)", version, n];
+        self.profile[@"name"] = name;
     }
 
     if ([self.oldName isEqualToString:self.profile[@"name"]]) {
@@ -174,6 +180,14 @@
         // A rename, remove then re-add to update its key name
         if (self.oldName.length > 0) {
             [PLProfiles.current.profiles removeObjectForKey:self.oldName];
+            // Its play time and when it was last played move along
+            for (NSString *key in @[@"crystall.playTime", @"crystall.lastPlayed"]) {
+                NSMutableDictionary *kept = [[NSUserDefaults.standardUserDefaults dictionaryForKey:key] mutableCopy];
+                if (!kept[self.oldName]) continue;
+                kept[self.profile[@"name"]] = kept[self.oldName];
+                [kept removeObjectForKey:self.oldName];
+                [NSUserDefaults.standardUserDefaults setObject:kept forKey:key];
+            }
         }
         PLProfiles.current.profiles[self.profile[@"name"]] = self.profile;
         // Update selected name
@@ -201,7 +215,7 @@
 }
 
 - (NSArray *)listFilesAtPath:(NSString *)path {
-    NSMutableArray *files = [NSFileManager.defaultManager contentsOfDirectoryAtPath:path error:nil].mutableCopy;
+    NSMutableArray *files = [NSFileManager.defaultManager contentsOfDirectoryAtPath:path error:nil].mutableCopy ?: [NSMutableArray new];
     for (int i = 0; i < files.count;) {
         if ([files[i] hasSuffix:@".json"]) {
             i++;
