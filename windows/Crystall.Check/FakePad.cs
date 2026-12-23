@@ -139,7 +139,7 @@ public sealed class FakePad
                         ["key"] = Path.GetFileName(d), ["name"] = Path.GetFileName(d), ["version"] = "1.21.11", ["folder"] = Path.GetFileName(d),
                         ["worlds"] = Count(Path.Combine(d, "saves")), ["mods"] = Count(Path.Combine(d, "mods")),
                     })]),
-                    ["games"] = new JsonArray([.. new[] { "Minecraft Legends", "Minecraft Dungeons", "Minecraft Dungeons II" }.Select(t => (JsonNode)new JsonObject { ["id"] = t.ToLowerInvariant().Replace(' ', '-'), ["title"] = t })]),
+                    ["games"] = new JsonArray([.. new[] { "Minecraft Legends", "Minecraft Dungeons", "Minecraft Dungeons II" }.Select(t => (JsonNode)new JsonObject { ["id"] = t.ToLowerInvariant().Replace(' ', '-'), ["title"] = t, ["steam"] = "1928870" })]),
                 });
                 break;
             case "worlds":
