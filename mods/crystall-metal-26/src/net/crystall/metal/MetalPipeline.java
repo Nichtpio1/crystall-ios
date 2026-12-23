@@ -29,6 +29,7 @@ import mc.UniformType;
 //#else
 import com.mojang.blaze3d.preprocessor.GlslPreprocessor;
 import mc.CompiledRenderPipeline;
+import mc.PrimitiveTopology;
 import mc.RenderPipeline;
 import mc.ShaderSource;
 import mc.UniformType;
@@ -181,7 +182,7 @@ final class MetalPipeline implements CompiledRenderPipeline {
             slope(depth), names, numbers, buffers, bindings, texel, targets, new int[0]
         ), info.name());
         made.path = info.name().substring(info.name().indexOf(':') + 1).replace("pipeline/", "");
-        made.origin = new Origin(info.primitiveTopology(), info.cull(), info.polygonMode(), depth, vertex, fragment, names, numbers, buffers, bindings, texel, targets);
+        made.origin = new Origin(info.primitiveTopology(), info.cull(), info.polygonMode(), depth, vertex, fragment, names, numbers, buffers, bindings, texel, targets, "", "");
         made.uniforms = new String[bindings.length];
         for (int i = 0; i < bindings.length; i++) {
             //#if 26.4
@@ -199,14 +200,6 @@ final class MetalPipeline implements CompiledRenderPipeline {
 
     // ---------------------------------------------------------------- for shader packs
 
-    private record Origin(
-        PrimitiveTopology mode, boolean cull, PolygonMode polygon, @Nullable DepthStencilState depth, byte[] vertex, byte[] fragment, String[] names, int[] numbers,
-        int[] buffers, String[] bindings, int[] texel, int[] targets
-    ) {
-    }
-
-    /** Its name without "minecraft:pipeline/" */
-    String path = "";
     private String[] uniforms = {};
     /** The names of the bindings, by their number; and what packs call them, or -1 */
     int[] names, aliases;
@@ -223,12 +216,15 @@ final class MetalPipeline implements CompiledRenderPipeline {
         }
     }
 
-    private Origin origin;
-    private @Nullable VertexFormat format;
     private boolean searched;
     private static @Nullable Map<String, List<RenderPipeline>> known;
 
     //#if packs
+    /** The one Minecraft draws a layer of the world with */
+    static MetalPipeline of(net.minecraft.client.renderer.chunk.ChunkSectionLayer layer) {
+        return of(layer.pipeline(false));
+    }
+
     static MetalPipeline of(RenderPipeline p) {
         return (MetalPipeline) ((FrontendRenderPipeline) RenderSystem.getCompiledPipeline(p)).backendRenderPipeline();
     }
@@ -280,6 +276,82 @@ final class MetalPipeline implements CompiledRenderPipeline {
         return true;
     }
 
+    //#end
+    //#else
+    static MetalPipeline create(RenderPipeline p, ShaderSource shaders) {
+        String name = p.getLocation().toString();
+        String vertex = shaders.get(p.getVertexShader(), ShaderType.VERTEX), fragment = shaders.get(p.getFragmentShader(), ShaderType.FRAGMENT);
+        if (vertex == null || fragment == null) {
+            CM.LOGGER.error("Couldn't find the shaders of pipeline {}", name);
+            return new MetalPipeline(0, name);
+        }
+        List<String> names = new ArrayList<>();
+        List<Integer> numbers = new ArrayList<>();
+        int[] buffers = new int[8];
+        VertexFormat[] formats = p.getVertexFormatBindings();
+        for (int slot = 0; slot < formats.length; slot++) {
+            if (formats[slot] == null) {
+                continue;
+            }
+            buffers[slot * 2] = formats[slot].getVertexSize();
+            buffers[slot * 2 + 1] = formats[slot].getStepRate();
+            for (VertexFormatElement e : formats[slot].getElements()) {
+                names.add(e.name());
+                numbers.addAll(List.of(Formats.vertex(e.format()), e.offset(), slot, -1));
+            }
+        }
+        List<String> bindings = new ArrayList<>();
+        List<Integer> texel = new ArrayList<>();
+        for (BindGroupLayout.UniformDescription u : BindGroupLayout.flattenUniforms(p.getBindGroupLayouts())) {
+            if (u.type() == UniformType.TEXEL_BUFFER) {
+                bindings.add(u.name());
+                texel.add(Formats.pixel(u.gpuFormat()));
+            }
+        }
+        DepthStencilState depth = p.getDepthStencilState();
+        Origin o = new Origin(
+            p.getPrimitiveTopology(), p.isCull(), p.getPolygonMode(), depth, null, null, names.toArray(new String[0]), numbers.stream().mapToInt(Integer::intValue).toArray(),
+            buffers, bindings.toArray(new String[0]), texel.stream().mapToInt(Integer::intValue).toArray(), targets(Arrays.asList(p.getColorTargetStates())),
+            GlslPreprocessor.injectDefines(vertex, p.getShaderDefines()), GlslPreprocessor.injectDefines(fragment, p.getShaderDefines())
+        );
+        MetalPipeline made = new MetalPipeline(CM.newPipelineFull(
+            name, o.vertexText, o.fragmentText, null, null, state(Formats.mode(o.mode), o.cull, o.polygon, depth), constant(depth), slope(depth), o.names, o.numbers,
+            o.buffers, o.bindings, o.texel, o.targets, new int[0]
+        ), name);
+        made.origin = o;
+        made.path = p.getLocation().getPath().replace("pipeline/", "");
+        made.format = formats.length == 0 || formats[0] == null || formats[0].getElements().isEmpty() ? null : formats[0];
+        return made;
+    }
+
+    static MetalPipeline of(net.minecraft.client.renderer.chunk.ChunkSectionLayer layer) {
+        return of(layer.pipeline());
+    }
+
+    static MetalPipeline of(RenderPipeline p) {
+        return MetalDevice.current.pipeline(p);
+    }
+
+    /** null: without vertices */
+    @Nullable VertexFormat format() {
+        return this.format;
+    }
+    //#end
+
+    // ---------------------------------------------------------------- for shader packs, all versions
+
+    /** Its name without "minecraft:pipeline/" */
+    String path = "";
+    private Origin origin;
+    private @Nullable VertexFormat format;
+
+    private record Origin(
+        PrimitiveTopology mode, boolean cull, PolygonMode polygon, @Nullable DepthStencilState depth, byte[] vertex, byte[] fragment, String[] names, int[] numbers,
+        int[] buffers, String[] bindings, int[] texel, int[] targets, String vertexText, String fragmentText
+    ) {
+    }
+
+    //#if packs
     boolean quads() {
         return this.origin.mode == PrimitiveTopology.QUADS;
     }
@@ -340,7 +412,7 @@ final class MetalPipeline implements CompiledRenderPipeline {
         int[] state = this.mirrored(8);
         state[7] = 1;
         return CM.newPipelineFull(
-            label, "", "", o.vertex, o.fragment, state, -constant(o.depth), -slope(o.depth), o.names, o.numbers, o.buffers, o.bindings, o.texel,
+            label, o.vertexText, o.fragmentText, o.vertex, o.fragment, state, -constant(o.depth), -slope(o.depth), o.names, o.numbers, o.buffers, o.bindings, o.texel,
             Arrays.copyOf(Arrays.copyOf(o.targets, 8), Math.max(1, formats.length) * 8), formats
         );
     }
@@ -350,46 +422,6 @@ final class MetalPipeline implements CompiledRenderPipeline {
         return CM.newPipeline(
             label, vertex, fragment, new int[]{3, 0, 0, 0, 7, 0, 0, 0, 0}, 0, 0, new String[0], new int[0], new String[0], new int[0], targets, formats
         );
-    }
-    //#end
-    //#else
-    static MetalPipeline create(RenderPipeline p, ShaderSource shaders) {
-        String name = p.getLocation().toString();
-        String vertex = shaders.get(p.getVertexShader(), ShaderType.VERTEX), fragment = shaders.get(p.getFragmentShader(), ShaderType.FRAGMENT);
-        if (vertex == null || fragment == null) {
-            CM.LOGGER.error("Couldn't find the shaders of pipeline {}", name);
-            return new MetalPipeline(0, name);
-        }
-        List<String> names = new ArrayList<>();
-        List<Integer> numbers = new ArrayList<>();
-        int[] buffers = new int[8];
-        VertexFormat[] formats = p.getVertexFormatBindings();
-        for (int slot = 0; slot < formats.length; slot++) {
-            if (formats[slot] == null) {
-                continue;
-            }
-            buffers[slot * 2] = formats[slot].getVertexSize();
-            buffers[slot * 2 + 1] = formats[slot].getStepRate();
-            for (VertexFormatElement e : formats[slot].getElements()) {
-                names.add(e.name());
-                numbers.addAll(List.of(Formats.vertex(e.format()), e.offset(), slot, -1));
-            }
-        }
-        List<String> bindings = new ArrayList<>();
-        List<Integer> texel = new ArrayList<>();
-        for (BindGroupLayout.UniformDescription u : BindGroupLayout.flattenUniforms(p.getBindGroupLayouts())) {
-            if (u.type() == UniformType.TEXEL_BUFFER) {
-                bindings.add(u.name());
-                texel.add(Formats.pixel(u.gpuFormat()));
-            }
-        }
-        DepthStencilState depth = p.getDepthStencilState();
-        return new MetalPipeline(CM.newPipelineFull(
-            name, GlslPreprocessor.injectDefines(vertex, p.getShaderDefines()), GlslPreprocessor.injectDefines(fragment, p.getShaderDefines()), null, null,
-            state(Formats.mode(p.getPrimitiveTopology()), p.isCull(), p.getPolygonMode(), depth), constant(depth), slope(depth), names.toArray(new String[0]),
-            numbers.stream().mapToInt(Integer::intValue).toArray(), buffers, bindings.toArray(new String[0]), texel.stream().mapToInt(Integer::intValue).toArray(),
-            targets(Arrays.asList(p.getColorTargetStates())), new int[0]
-        ), name);
     }
     //#end
 }

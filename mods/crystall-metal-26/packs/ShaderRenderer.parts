@@ -76,7 +76,7 @@ What is different in Minecraft 26.3 and later (see names.py). The names here are
                 case TRANSLUCENT -> "shadow_water";
                 default -> "shadow_cutout";
             });
-            p = this.buildShadow(MetalPipeline.of(layer.pipeline(false)), c, Transformer.Kind.TERRAIN, layer == ChunkSectionLayer.SOLID ? null : "a > 0.1");
+            p = this.buildShadow(MetalPipeline.of(layer), c, Transformer.Kind.TERRAIN, layer == ChunkSectionLayer.SOLID ? null : "a > 0.1");
             this.shadowPipelines[layer.ordinal()] = p;
         }
         return p;
@@ -99,7 +99,7 @@ What is different in Minecraft 26.3 and later (see names.py). The names here are
         String[] text = this.transformer.assemble(r, o -> o < buffers.length ? index(this.shadowTargets, buffers[o]) : o < 2 && buffers.length == 1 ? index(this.shadowTargets, o) : -1);
         int[] formats = new int[this.shadowTargets.length];
         Arrays.fill(formats, 70);
-        MetalPipeline state = kind == Transformer.Kind.TERRAIN ? MetalPipeline.of(net.minecraft.client.renderer.RenderPipelines.SOLID_TERRAIN) : base;
+        MetalPipeline state = kind == Transformer.Kind.TERRAIN ? MetalPipeline.of(ChunkSectionLayer.SOLID) : base;
         return state.build(c.name + " for " + base.path + " in " + this.pack.name, text[0], text[1], targets, formats, false);
     }
     //#end as is
@@ -116,7 +116,11 @@ What is different in Minecraft 26.3 and later (see names.py). The names here are
     private void drawShadows(net.minecraft.client.renderer.ViewArea area, Frame.Input in) {
         Minecraft client = Minecraft.getInstance();
         SectionRenderDispatcher dispatcher = client.levelRenderer.sectionRenderDispatcher();
-        int align = Math.max(16, CM.limit(1)), slots = area.size();
+        //#if 26.2
+        int align = (112 + Math.max(16, CM.limit(1)) - 1) / Math.max(16, CM.limit(1)) * Math.max(16, CM.limit(1)), slots = area.size(), place0 = 80, seen = 64;
+        //#else
+        int align = Math.max(16, CM.limit(1)), slots = area.size(), place0 = 0, seen = 12;
+        //#end
         if (this.sections == null || this.sectionPositions.length != slots) {
             if (this.sections != null) {
                 this.sections.close();
@@ -130,7 +134,7 @@ What is different in Minecraft 26.3 and later (see names.py). The names here are
         for (List<ShadowDraw> l : this.shadowDraws) {
             l.clear();
         }
-        var shape = RenderSystem.getSequentialBuffer(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS);
+        var shape = RenderSystem.getSequentialBuffer(mc.PrimitiveTopology.QUADS);
         int most = 6;
         dispatcher.lock();
         try {
@@ -146,10 +150,10 @@ What is different in Minecraft 26.3 and later (see names.py). The names here are
                 long key = o.asLong(), at = (long) c.index * align;
                 if (this.sectionPositions[c.index] != key) {
                     this.sectionPositions[c.index] = key;
-                    MemoryUtil.memPutInt(memory + at, o.getX());
-                    MemoryUtil.memPutInt(memory + at + 4, o.getY());
-                    MemoryUtil.memPutInt(memory + at + 8, o.getZ());
-                    MemoryUtil.memPutFloat(memory + at + 12, 1);
+                    MemoryUtil.memPutInt(memory + at + place0, o.getX());
+                    MemoryUtil.memPutInt(memory + at + place0 + 4, o.getY());
+                    MemoryUtil.memPutInt(memory + at + place0 + 8, o.getZ());
+                    MemoryUtil.memPutFloat(memory + at + seen, 1);
                 }
                 for (ChunkSectionLayer layer : layers) {
                     var draw = mesh.getSectionDraw(layer);
@@ -159,7 +163,7 @@ What is different in Minecraft 26.3 and later (see names.py). The names here are
                     }
                     int base = (int) (place.vertexBufferOffset() / layer.vertexFormat().getVertexSize());
                     if (draw.hasCustomIndexBuffer() && place.indexBuffer() instanceof MetalBuffer i) {
-                        boolean wide = draw.indexType() == com.mojang.renderpearl.api.pipeline.IndexType.INT;
+                        boolean wide = draw.indexType() == mc.IndexType.INT;
                         this.shadowDraws[layer.ordinal()].add(new ShadowDraw(v, base, i, wide, (int) (place.indexBufferOffset() / (wide ? 4 : 2)), draw.indexCount(), at));
                     } else {
                         most = Math.max(most, draw.indexCount());
@@ -171,7 +175,7 @@ What is different in Minecraft 26.3 and later (see names.py). The names here are
             dispatcher.unlock();
         }
         MetalBuffer indices = (MetalBuffer) shape.getBuffer(most);
-        boolean wideIndices = shape.type() == com.mojang.renderpearl.api.pipeline.IndexType.INT;
+        boolean wideIndices = shape.type() == mc.IndexType.INT;
         long atlas = ((MetalTextureView) client.getTextureManager().getTexture(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getTextureView()).pointer;
         op(Recorder.CLEAR, 2, 48);
         l(0);

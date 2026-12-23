@@ -49,7 +49,7 @@ public final class MetalAgent implements ClassFileTransformer {
                 return Patches.noVulkan(code);
             }
             if (!LIST.equals(name)) {
-                return !version.equals("26.3") ? null : Patches.apply(name, code, loader);
+                return Patches.supports(version) ? Patches.apply(name, code, loader, version) : null;
             }
             byte[] changed = rename(code);
             this.define(module, loader, domain, version);
