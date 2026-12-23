@@ -1,0 +1,45 @@
+name: Website
+on:
+  push:
+    branches: ['main']
+    paths: ['website/**', '.github/workflows/website.yml']
+  # The site offers Crystall for Windows: it goes online once that can be downloaded
+  workflow_run:
+    workflows: ['Crystall for Windows']
+    types: [completed]
+    branches: ['main']
+  workflow_dispatch:
+concurrency:
+  group: website
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.look.outputs.ready }}
+    steps:
+      - id: look
+        run: |
+          if curl -fsSIL -o /dev/null "https://github.com/$GITHUB_REPOSITORY/releases/download/windows/Crystall-Windows.exe"; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Crystall for Windows cannot be downloaded yet, so the website waits"
+          fi
+  website:
+    needs: look
+    if: needs.look.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: website }
+      - id: deploy
+        uses: actions/deploy-pages@v4
