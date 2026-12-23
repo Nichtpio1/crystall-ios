@@ -245,6 +245,8 @@ static CGSize WantedSize(NSDictionary *ask) {
 
 // Names and dates are in the preferences, the keys in the keychain. A key without a name (left from before Crystall was
 // installed anew) opens nothing: it could not be seen or removed in the list.
+extern void CrystallTapGameSound(void (*tap)(const float *samples, uint32_t frames, uint32_t channels, uint32_t rate)); // crystall_audio.m
+
 static CrystallLinkKnown *Known(void) {
     static CrystallLinkKnown *known;
     static dispatch_once_t once;
@@ -458,7 +460,7 @@ static CrystallLinkKnown *Known(void) {
     LinkSender sender = {0};
     if (library) sender = (LinkSender) {dlsym(library, "CrystallDirectStart"), dlsym(library, "CrystallDirectInput"), dlsym(library, "CrystallDirectStop")};
     if (!sender.start || !sender.input || !sender.stop) return @"This Crystall was built without streaming.";
-    SenderEngine engine = {JavaOnKey, JavaOnPointer, NULL, JavaLook, NULL, JavaText};
+    SenderEngine engine = {JavaOnKey, JavaOnPointer, NULL, JavaLook, CrystallTapGameSound, JavaText};
     if (!java) {
         engine = (SenderEngine) {
             .key = dlsym(RTLD_DEFAULT, "winios_post_key"), .pointer = dlsym(RTLD_DEFAULT, "winios_pointer"),
@@ -503,6 +505,7 @@ static CrystallPCHome *Home(void) {
     return home;
 }
 
++ (NSArray<NSDictionary *> *)versions { return [Home() versions]; }
 + (NSData *)identity { return Home().ownIdentity; }
 + (NSData *)secret:(NSString *)account { return Secret(account); }
 + (void)keep:(NSData *)secret as:(NSString *)account { Keep(account, secret); }

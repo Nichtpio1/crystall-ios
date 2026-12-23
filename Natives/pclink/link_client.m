@@ -7,7 +7,37 @@
 - (void)patience:(int)seconds;
 @end
 
+@interface CrystallLink (Files)
++ (BOOL)send:(NSString *)path name:(NSString *)name whole:(BOOL)folder head:(BOOL)head to:(CrystallLinkPeer *)peer moved:(void (^)(unsigned long long bytes))moved;
++ (NSString *)take:(NSString *)name into:(NSString *)folder world:(BOOL)world size:(id)size ready:(BOOL)ready from:(CrystallLinkPeer *)peer
+              done:(NSString **)outName moved:(void (^)(unsigned long long bytes))moved;
+@end
+
 @implementation CrystallLinkPeer (Asking)
+
+- (NSString *)getWorld:(NSString *)world of:(NSString *)version into:(NSString *)saves moved:(void (^)(unsigned long long))moved problem:(NSString **)problem {
+    NSDictionary *head = [self ask:@{@"do": @"get", @"kind": @"world", @"instance": version, @"file": world} problem:problem];
+    if (![head isKindOfClass:NSDictionary.class]) return nil;
+    NSString *done = nil, *wrong = [CrystallLink take:world into:saves world:YES size:head[@"size"] ready:NO from:self done:&done moved:moved];
+    if (done) [self sendJSON:@{}];
+    if (wrong && problem) *problem = wrong;
+    return done;
+}
+
+- (NSString *)putWorld:(NSString *)path size:(unsigned long long)size into:(NSString *)version moved:(void (^)(unsigned long long))moved problem:(NSString **)problem {
+    NSString *name = path.lastPathComponent;
+    if (![self ask:@{@"do": @"put", @"kind": @"world", @"instance": version, @"file": name, @"size": @(size)} problem:problem]) return nil;
+    BOOL sent = [CrystallLink send:path name:name whole:YES head:NO to:self moved:moved];
+    [self patience:60];
+    // Also after a stop: the other side says why
+    NSData *answer = [self receive];
+    if (answer.length < 2) return nil;
+    uint8_t kind = *(const uint8_t *) answer.bytes;
+    NSData *body = [answer subdataWithRange:NSMakeRange(1, answer.length - 1)];
+    if (kind == LINK_ERROR && problem) *problem = [[NSString alloc] initWithData:body encoding:NSUTF8StringEncoding];
+    NSDictionary *done = sent && kind == LINK_JSON ? [NSJSONSerialization JSONObjectWithData:body options:0 error:nil] : nil;
+    return [done isKindOfClass:NSDictionary.class] && [done[@"path"] isKindOfClass:NSString.class] ? done[@"path"] : nil;
+}
 
 - (id)ask:(NSDictionary *)what problem:(NSString **)problem {
     if (![self sendJSON:what]) return nil;

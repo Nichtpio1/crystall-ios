@@ -18,4 +18,10 @@
 // Installs one mod (a slug from the list), or "pack" for the performance pack
 + (void)install:(NSString *)slug;
 
+// {loader, mc} of the selected profile; both "" when it is plain Minecraft or not downloaded yet
++ (NSDictionary *)targetOfSelectedProfile;
+
+// Gets mods by the ids that mod loaders name, with what they need. done: on the main thread, with the ids that did not work
++ (void)installMods:(NSArray<NSString *> *)ids done:(void (^)(NSArray<NSString *> *failed, NSString *error))done;
+
 @end

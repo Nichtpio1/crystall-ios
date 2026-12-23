@@ -43,6 +43,40 @@ static void Tell(UIViewController *screen, NSString *text) {
 
 @end
 
+#pragma mark - A list to choose from
+
+@interface CrystallWatchPick : UITableViewController
+// {name, more}
+@property(nonatomic) NSArray<NSDictionary *> *rows;
+@property(nonatomic) NSString *note, *none;
+@property(nonatomic, copy) void (^chosen)(CrystallWatchPick *page, NSInteger row);
+@end
+
+@implementation CrystallWatchPick
+
+- (NSInteger)tableView:(UITableView *)table numberOfRowsInSection:(NSInteger)section { return self.rows.count; }
+- (NSString *)tableView:(UITableView *)table titleForFooterInSection:(NSInteger)section { return self.rows.count ? self.note : self.none; }
+
+- (UITableViewCell *)tableView:(UITableView *)table cellForRowAtIndexPath:(NSIndexPath *)at {
+    UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
+    cell.textLabel.numberOfLines = 0;
+    cell.textLabel.adjustsFontForContentSizeCategory = cell.detailTextLabel.adjustsFontForContentSizeCategory = YES;
+    cell.textLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
+    cell.detailTextLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
+    cell.detailTextLabel.textColor = UIColor.secondaryLabelColor;
+    cell.textLabel.text = Text(self.rows[at.row][@"name"]);
+    cell.detailTextLabel.text = Text(self.rows[at.row][@"more"]);
+    cell.accessibilityTraits = UIAccessibilityTraitButton;
+    return cell;
+}
+
+- (void)tableView:(UITableView *)table didSelectRowAtIndexPath:(NSIndexPath *)at {
+    [table deselectRowAtIndexPath:at animated:YES];
+    self.chosen(self, at.row);
+}
+
+@end
+
 #pragma mark - One device: what runs there and what can be started
 
 @interface CrystallWatchDevice : UITableViewController
@@ -152,13 +186,157 @@ static NSArray *Rows(id list) {
     });
 }
 
-- (NSInteger)numberOfSectionsInTableView:(UITableView *)table { return _state ? 3 : 1; }
-- (NSInteger)tableView:(UITableView *)table numberOfRowsInSection:(NSInteger)section { return section == 0 ? 1 : section == 1 ? _games.count : _versions.count; }
+#pragma mark Worlds
+
+- (void)pick:(NSString *)title rows:(NSArray<NSDictionary *> *)rows note:(NSString *)note none:(NSString *)none then:(void (^)(CrystallWatchPick *page, NSInteger row))then {
+    CrystallWatchPick *page = [[CrystallWatchPick alloc] initWithStyle:UITableViewStyleInsetGrouped];
+    page.title = title;
+    page.rows = rows;
+    page.note = note;
+    page.none = none;
+    page.chosen = then;
+    [self.navigationController pushViewController:page animated:YES];
+}
+
+static NSString *Bytes(id size) { return [NSByteCountFormatter stringFromByteCount:[size isKindOfClass:NSNumber.class] ? [size longLongValue] : 0 countStyle:NSByteCountFormatterCountStyleFile]; }
+
+static unsigned long long SizeOf(NSString *folder) {
+    unsigned long long size = 0;
+    NSDirectoryEnumerator *all = [NSFileManager.defaultManager enumeratorAtPath:folder];
+    for (NSString *path in all) if ([all.fileAttributes.fileType isEqual:NSFileTypeRegular] && ![path.lastPathComponent isEqualToString:@"session.lock"]) size += all.fileAttributes.fileSize;
+    return size;
+}
+
+// {name, more: the version, path or key}
+static NSArray<NSDictionary *> *Places(NSArray<NSDictionary *> *versions) {
+    NSMutableArray *rows = [NSMutableArray new];
+    for (NSDictionary *one in versions) {
+        NSMutableDictionary *row = [one mutableCopy];
+        row[@"name"] = Text(one[@"name"]);
+        row[@"more"] = Text(one[@"version"]);
+        [rows addObject:row];
+    }
+    return rows;
+}
+
+- (void)getWorld {
+    CrystallWatchPlace *place = self.place;
+    NSArray *there = Places([_versions filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSDictionary *one, NSDictionary *b) {
+        return [one[@"worlds"] isKindOfClass:NSNumber.class] && [one[@"worlds"] intValue] > 0;
+    }]]);
+    __weak CrystallWatchDevice *weakSelf = self;
+    [self pick:Say(@"worlds.get") rows:there note:Say(@"worlds.version") none:Say(@"worlds.none") then:^(CrystallWatchPick *page, NSInteger row) {
+        NSString *version = Text(there[row][@"key"]);
+        InBackground(^{
+            NSString *why = nil;
+            CrystallLinkPeer *peer = [place open:NULL why:&why];
+            NSArray *answer = [peer ask:@{@"do": @"worlds", @"instance": version} problem:&why];
+            [peer close];
+            NSMutableArray *worlds = [NSMutableArray new];
+            for (NSDictionary *one in Rows(answer)) if (Text(one[@"folder"]).length) [worlds addObject:@{@"name": Text(one[@"folder"]), @"more": Bytes(one[@"size"]), @"size": one[@"size"] ?: @0}];
+            OnMain(^{
+                CrystallWatchDevice *me = weakSelf;
+                if (!me || page.navigationController.topViewController != page) return;
+                if (!answer) {
+                    Tell(page, why ?: Say(@"gone"));
+                    return;
+                }
+                [me pick:Say(@"worlds.which") rows:worlds note:Say(@"worlds.closed") none:Say(@"worlds.none") then:^(CrystallWatchPick *second, NSInteger which) {
+                    NSArray *here = Places([CrystallPC versions]);
+                    [weakSelf pick:Say(@"worlds.to_here") rows:here note:Say(@"worlds.newer") none:Say(@"worlds.no_version") then:^(CrystallWatchPick *third, NSInteger target) {
+                        NSString *saves = [Text(here[target][@"path"]) stringByAppendingPathComponent:@"saves"], *world = worlds[which][@"name"];
+                        [weakSelf move:world size:[worlds[which][@"size"] unsignedLongLongValue] on:third with:^NSString *(CrystallLinkPeer *one, void (^moved)(unsigned long long), NSString **problem) {
+                            return [one getWorld:world of:version into:saves moved:moved problem:problem];
+                        }];
+                    }];
+                }];
+            });
+        });
+    }];
+}
+
+- (void)putWorld {
+    NSMutableArray *worlds = [NSMutableArray new];
+    NSMutableSet *seen = [NSMutableSet new]; // versions may share a folder
+    NSFileManager *fm = NSFileManager.defaultManager;
+    for (NSDictionary *version in [CrystallPC versions]) {
+        NSString *saves = [Text(version[@"path"]) stringByAppendingPathComponent:@"saves"];
+        if ([seen containsObject:saves]) continue;
+        [seen addObject:saves];
+        for (NSString *name in [[fm contentsOfDirectoryAtPath:saves error:nil] sortedArrayUsingSelector:@selector(localizedStandardCompare:)]) {
+            NSString *path = [saves stringByAppendingPathComponent:name];
+            if ([fm fileExistsAtPath:[path stringByAppendingPathComponent:@"level.dat"]]) [worlds addObject:@{@"name": name, @"more": Text(version[@"name"]), @"path": path}];
+        }
+    }
+    NSArray *there = Places(_versions);
+    __weak CrystallWatchDevice *weakSelf = self;
+    [self pick:Say(@"worlds.put") rows:worlds note:Say(@"worlds.closed") none:Say(@"worlds.none") then:^(CrystallWatchPick *page, NSInteger which) {
+        [weakSelf pick:Say(@"worlds.to_there") rows:there note:Say(@"worlds.newer") none:Say(@"worlds.no_version") then:^(CrystallWatchPick *second, NSInteger target) {
+            NSString *path = worlds[which][@"path"], *version = Text(there[target][@"key"]);
+            unsigned long long size = SizeOf(path);
+            [weakSelf move:worlds[which][@"name"] size:size on:second with:^NSString *(CrystallLinkPeer *one, void (^moved)(unsigned long long), NSString **problem) {
+                return [one putWorld:path size:size into:version moved:moved problem:problem];
+            }];
+        }];
+    }];
+}
+
+- (void)move:(NSString *)world size:(unsigned long long)size on:(UIViewController *)page with:(NSString *(^)(CrystallLinkPeer *peer, void (^moved)(unsigned long long), NSString **problem))work {
+    CrystallWatchPlace *place = self.place;
+    __block CrystallLinkPeer *peer = nil;
+    __block BOOL stopped = NO;
+    UIAlertController *wait = [UIAlertController alertControllerWithTitle:world message:@"0 %" preferredStyle:UIAlertControllerStyleAlert];
+    [wait addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) {
+        stopped = YES;
+        [peer close];
+    }]];
+    BOOL awake = UIApplication.sharedApplication.idleTimerDisabled;
+    UIApplication.sharedApplication.idleTimerDisabled = YES;
+    __weak CrystallWatchDevice *weakSelf = self;
+    [page presentViewController:wait animated:YES completion:^{
+        InBackground(^{
+            NSString *why = nil;
+            CrystallLinkPeer *one = [place open:NULL why:&why];
+            __block int shown = 0;
+            OnMain(^{
+                peer = one;
+                if (stopped) [one close];
+            });
+            NSString *done = one ? work(one, ^(unsigned long long bytes) {
+                int percent = size ? (int) MIN(bytes * 100 / size, 100) : 0;
+                if (percent == shown) return;
+                shown = percent;
+                OnMain(^{ wait.message = [NSString stringWithFormat:@"%d %%", percent]; });
+            }, &why) : nil;
+            [one close];
+            OnMain(^{
+                UIApplication.sharedApplication.idleTimerDisabled = awake;
+                if (stopped) return;
+                [wait dismissViewControllerAnimated:YES completion:^{
+                    if (!done) {
+                        Tell(page, why ?: Say(@"gone"));
+                        return;
+                    }
+                    CrystallWatchDevice *me = weakSelf;
+                    if (me) [me.navigationController popToViewController:me animated:YES];
+                    UIAlertController *good = [UIAlertController alertControllerWithTitle:Say(@"worlds.done") message:done preferredStyle:UIAlertControllerStyleAlert];
+                    [good addAction:[UIAlertAction actionWithTitle:localize(@"OK", nil) style:UIAlertActionStyleCancel handler:nil]];
+                    [me presentViewController:good animated:YES completion:nil];
+                }];
+            });
+        });
+    }];
+}
+
+#pragma mark The list
+
+- (NSInteger)numberOfSectionsInTableView:(UITableView *)table { return _state ? 4 : 1; }
+- (NSInteger)tableView:(UITableView *)table numberOfRowsInSection:(NSInteger)section { return section == 0 ? 1 : section == 1 ? _games.count : section == 2 ? _versions.count : 2; }
 - (NSString *)tableView:(UITableView *)table titleForHeaderInSection:(NSInteger)section {
-    return section == 0 ? Say(@"now") : section == 1 ? (_games.count ? Say(@"games") : nil) : _versions.count ? Say(@"versions") : nil;
+    return section == 0 ? Say(@"now") : section == 1 ? (_games.count ? Say(@"games") : nil) : section == 3 ? Say(@"worlds") : _versions.count ? Say(@"versions") : nil;
 }
 - (NSString *)tableView:(UITableView *)table titleForFooterInSection:(NSInteger)section {
-    return section == 0 && _state ? Say(_wants ? @"starting" : Yes(_state[@"java"]) ? @"java" : @"open") : nil;
+    return section == 0 && _state ? Say(_wants ? @"starting" : @"open") : nil;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)table cellForRowAtIndexPath:(NSIndexPath *)at {
@@ -179,6 +357,12 @@ static NSArray *Rows(id list) {
         cell.accessibilityTraits = ready ? UIAccessibilityTraitButton : UIAccessibilityTraitNone;
         return cell;
     }
+    if (at.section == 3) {
+        cell.textLabel.text = Say(at.row ? @"worlds.put" : @"worlds.get");
+        cell.imageView.image = [UIImage systemImageNamed:at.row ? @"square.and.arrow.up" : @"square.and.arrow.down"];
+        cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+        return cell;
+    }
     NSDictionary *one = at.section == 1 ? _games[at.row] : _versions[at.row];
     cell.textLabel.text = Text(one[at.section == 1 ? @"title" : @"name"]);
     cell.detailTextLabel.text = at.section == 1 ? nil : Text(one[@"version"]);
@@ -192,6 +376,11 @@ static NSArray *Rows(id list) {
     [table deselectRowAtIndexPath:at animated:YES];
     if (at.section == 0) {
         if (Yes(_state[@"streamable"])) [self play];
+        return;
+    }
+    if (at.section == 3) {
+        if (at.row) [self putWorld];
+        else [self getWorld];
         return;
     }
     if (Text(_state[@"game"]).length) {

@@ -13,6 +13,10 @@ typedef NS_ENUM(NSInteger, CrystallLinkProblem) { CrystallLinkFine, CrystallLink
 @property(nonatomic, readonly) NSData *pairKey;
 // Asks and waits for the answer (JSON); nil: it said no or the connection is over
 - (id)ask:(NSDictionary *)what problem:(NSString **)problem;
+// A world from there into a folder here, or from here into a version there. The connection is used up afterwards.
+// Returns the name it has now (never over another world), or nil. moved: on this thread, with the bytes so far
+- (NSString *)getWorld:(NSString *)world of:(NSString *)version into:(NSString *)saves moved:(void (^)(unsigned long long bytes))moved problem:(NSString **)problem;
+- (NSString *)putWorld:(NSString *)path size:(unsigned long long)size into:(NSString *)version moved:(void (^)(unsigned long long bytes))moved problem:(NSString **)problem;
 @end
 
 @interface CrystallLinkWire : NSObject <CrystallWire>

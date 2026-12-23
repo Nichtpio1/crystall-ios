@@ -16,6 +16,8 @@
 // general.pc_day: pairings end after a day
 + (void)dayChanged:(BOOL)on;
 // For CrystallWatch.m: who this device is, and the keys of devices it is paired with, in the keychain
+// This device's versions: key, name, version, path
++ (NSArray<NSDictionary *> *)versions;
 + (NSData *)identity;
 + (NSData *)secret:(NSString *)account;
 + (void)keep:(NSData *)secret as:(NSString *)account;

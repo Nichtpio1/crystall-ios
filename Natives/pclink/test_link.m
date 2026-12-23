@@ -159,6 +159,43 @@ static int Watch(void) {
     NSDictionary *library = [peer ask:@{@"do": @"library"} problem:&why];
     Check([library[@"instances"] count] == 2 && [library[@"games"] count] == 3, @"and what it has");
 
+    // Worlds in both directions
+    NSString *there = [root stringByAppendingPathComponent:[library[@"instances"] firstObject][@"folder"]], *key1 = [library[@"instances"] firstObject][@"key"];
+    NSString *here = [root stringByAppendingPathComponent:@"other device"], *saves = [here stringByAppendingPathComponent:@"saves"];
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *from = [saves stringByAppendingPathComponent:@"Höhle"];
+    [fm createDirectoryAtPath:[from stringByAppendingPathComponent:@"region"] withIntermediateDirectories:YES attributes:nil error:nil];
+    NSMutableData *region = [NSMutableData dataWithLength:3 << 20];
+    arc4random_buf(region.mutableBytes, region.length);
+    [region writeToFile:[from stringByAppendingPathComponent:@"region/r.0.0.mca"] atomically:YES];
+    [[@"level" dataUsingEncoding:NSUTF8StringEncoding] writeToFile:[from stringByAppendingPathComponent:@"level.dat"] atomically:YES];
+    [[@"x" dataUsingEncoding:NSUTF8StringEncoding] writeToFile:[from stringByAppendingPathComponent:@"session.lock"] atomically:YES];
+    __block unsigned long long bytes = 0;
+    NSString *(^put)(void) = ^{
+        NSString *trouble = nil;
+        CrystallLinkPeer *one = connect(&trouble);
+        NSString *name = [one putWorld:from size:region.length + 5 into:key1 moved:^(unsigned long long n) { bytes = n; } problem:&trouble];
+        [one close];
+        if (!name) printf("        %s\n", trouble.UTF8String ?: "-");
+        return name;
+    };
+    Check([put() isEqualToString:@"Höhle"] && bytes == region.length + 5, @"a world goes over");
+    Check([put() isEqualToString:@"Höhle (2)"], @"and never over another one");
+    NSString *arrived = [there stringByAppendingPathComponent:@"saves/Höhle"];
+    Check([[NSData dataWithContentsOfFile:[arrived stringByAppendingPathComponent:@"region/r.0.0.mca"]] isEqualToData:region]
+        && ![fm fileExistsAtPath:[arrived stringByAppendingPathComponent:@"session.lock"]], @"whole, without the lock");
+    CrystallLinkPeer *getter = connect(&why);
+    bytes = 0;
+    NSString *back = [getter getWorld:@"Höhle (2)" of:key1 into:saves moved:^(unsigned long long n) { bytes = n; } problem:&why];
+    [getter close];
+    Check([back isEqualToString:@"Höhle (2)"] && bytes == region.length + 5
+        && [[NSData dataWithContentsOfFile:[saves stringByAppendingPathComponent:@"Höhle (2)/region/r.0.0.mca"]] isEqualToData:region], @"and comes back");
+    getter = connect(&why);
+    why = nil;
+    Check(![getter getWorld:@"none" of:key1 into:saves moved:nil problem:&why] && why.length, @"a missing one says so");
+    [getter close];
+    Check([fm contentsOfDirectoryAtPath:saves error:nil].count == 2, @"nothing half is left");
+
     CrystallLinkWire *wire = [[CrystallLinkWire alloc] initWithJava:NO connect:connect];
     for (int round = 0; round < 2; round++) {
         [NSFileManager.defaultManager removeItemAtPath:[root stringByAppendingPathComponent:@"input"] error:nil];

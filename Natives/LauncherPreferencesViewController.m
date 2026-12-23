@@ -11,6 +11,7 @@
 #import "CrystallMoreRAM.h"
 #import "CrystallPC.h"
 #import "CrystallWatch.h"
+#import "CrystallBestSettings.h"
 #import "CrystallUpdateCheck.h"
 #import "LauncherPrefContCfgViewController.h"
 #import "LauncherPrefManageJREViewController.h"
@@ -315,6 +316,16 @@
         ], @[
             // Video and renderer settings
             @{@"icon": @"video"},
+            @{@"key": @"best_settings",
+              @"hasDetail": @YES,
+              @"icon": @"wand.and.stars",
+              @"type": self.typeButton,
+              @"enableCondition": whenNotInGame,
+              @"action": ^void(){
+                  __weak LauncherPreferencesViewController *weakSelf = self;
+                  [CrystallBestSettings askFrom:self changed:^{ [weakSelf.tableView reloadData]; }];
+              }
+            },
             @{@"key": @"renderer",
               @"hasDetail": @YES,
               @"icon": @"cpu",

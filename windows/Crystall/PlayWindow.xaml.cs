@@ -136,7 +136,7 @@ public partial class PlayWindow : Window
             _stream = stream;
             Title = (Session.Info?.Game ?? "Game") + " – Crystall";
             MiddleText.Text = "Waiting for the picture…";
-            if (s.Sound != 1 && !_java) _speaker = new Speaker { Volume = s.Volume / 100f };
+            if (s.Sound != 1) _speaker = new Speaker { Volume = s.Volume / 100f };
             _recorder.Keep = s.KeepSeconds;
             _recorder.Framerate = s.Framerate;
             var units = _units = new(240);

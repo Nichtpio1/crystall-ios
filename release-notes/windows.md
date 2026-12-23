@@ -12,4 +12,4 @@ Crystall for Windows is a program for your PC that talks to Crystall on your iPa
 
 **Start:** download `Crystall-Setup.exe` and open it. It installs Crystall only for you and needs no administrator. Windows may warn because the program is not signed: "More info", then "Run anyway". Open Crystall on the iPad in the same Wi-Fi, choose it in the program and type the 6-digit code on the iPad.
 
-This is a beta. It was tested on a PC and a Mac with test programs, not yet with an iPad. Minecraft Java's sound stays on the iPad.
+This is a beta. It was tested on a PC and a Mac with test programs, not yet with an iPad. Minecraft Java's sound needs Crystall 1.0b97 or newer on the iPad; the sound of voice chat and music mods stays there.

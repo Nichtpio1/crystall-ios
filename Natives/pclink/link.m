@@ -662,15 +662,23 @@ static NSNumber *When(NSDictionary *about) { return @((long long) about.fileModi
 }
 
 - (void)send:(NSString *)path name:(NSString *)name whole:(BOOL)folder to:(CrystallLinkPeer *)peer {
+    if (![CrystallLink send:path name:name whole:folder head:YES to:peer moved:nil]) return;
+    [peer patience:10];
+    [peer receive]; // until the PC has it all
+}
+
+// head: the size of it all comes first. YES: everything was sent
++ (BOOL)send:(NSString *)path name:(NSString *)name whole:(BOOL)folder head:(BOOL)head to:(CrystallLinkPeer *)peer moved:(void (^)(unsigned long long bytes))moved {
+    unsigned long long sent = 0;
     NSDictionary *about = About(path);
     if (![about.fileType isEqual:folder ? NSFileTypeDirectory : NSFileTypeRegular]) {
         [peer sendError:@"This is not there any more."];
-        return;
+        return NO;
     }
     NSDictionary<NSString *, NSNumber *> *files = folder ? FilesIn(path) : @{@"": @(about.fileSize)};
     unsigned long long total = 0;
     for (NSNumber *size in files.allValues) total += size.unsignedLongLongValue;
-    if (![peer sendJSON:@{@"path": name, @"size": @(total)}]) return;
+    if (head && ![peer sendJSON:@{@"path": name, @"size": @(total)}]) return NO;
     NSMutableData *buffer = [NSMutableData dataWithLength:CHUNK];
     for (NSString *one in [files.allKeys sortedArrayUsingSelector:@selector(compare:)]) { @autoreleasepool {
         int fd = open([one.length ? [path stringByAppendingPathComponent:one] : path fileSystemRepresentation], O_RDONLY | O_NOFOLLOW);
@@ -680,7 +688,7 @@ static NSNumber *When(NSDictionary *about) { return @((long long) about.fileModi
             // A running game removes files: the rest is still worth having, a single file is not
             if (folder) continue;
             [peer sendError:@"This file cannot be read."];
-            return;
+            return NO;
         }
         long long left = now.st_size;
         BOOL good = [peer sendJSON:@{@"path": one.length ? one : name, @"size": @(left)}];
@@ -692,30 +700,41 @@ static NSNumber *When(NSDictionary *about) { return @((long long) about.fileModi
             } else {
                 good = [peer send:LINK_BYTES bytes:buffer.bytes length:(size_t) n];
                 left -= n;
+                if (moved) moved(sent += (unsigned long long) n);
             }
         }
         close(fd);
-        if (!good) return;
+        if (!good) return NO;
     } }
-    [peer send:LINK_END bytes:NULL length:0];
-    [peer patience:10];
-    [peer receive]; // until the PC has it all
+    return [peer send:LINK_END bytes:NULL length:0];
 }
 
 - (void)take:(NSString *)name into:(NSString *)folder world:(BOOL)world size:(id)size from:(CrystallLinkPeer *)peer {
+    NSString *done = nil, *problem = [CrystallLink take:name into:folder world:world size:size ready:YES from:peer done:&done moved:nil];
+    if (!problem && !done) return;
+    if (problem) [peer sendError:problem];
+    else [peer sendJSON:@{@"path": done, @"size": @0}];
+    [peer patience:10];
+    while ([peer receive]) {} // the PC may still be sending what it had begun
+}
+
+// ready: the other side waits for a word before it sends. Returns what went wrong; nil without `done`: the connection broke
++ (NSString *)take:(NSString *)name into:(NSString *)folder world:(BOOL)world size:(id)size ready:(BOOL)ready from:(CrystallLinkPeer *)peer
+              done:(NSString **)outName moved:(void (^)(unsigned long long bytes))moved {
+    unsigned long long got = 0;
+    if (!Safe(name)) return @"This name is not allowed.";
     NSFileManager *fm = NSFileManager.defaultManager;
     NSError *error;
     NSString *part = [folder stringByAppendingPathComponent:[@".crystall-in-" stringByAppendingString:NSUUID.UUID.UUIDString]];
     if (![fm createDirectoryAtPath:part withIntermediateDirectories:YES attributes:nil error:&error]) {
-        [peer sendError:error.localizedDescription];
-        return;
+        return error.localizedDescription ?: @"?";
     }
     NSString *problem = nil;
     unsigned long long free = [[fm attributesOfFileSystemForPath:folder error:nil][NSFileSystemFreeSize] unsignedLongLongValue];
     if ([size isKindOfClass:NSNumber.class] && [size unsignedLongLongValue] + (200ull << 20) > free) problem = @"There is not enough space on the iPad.";
-    if (!problem && ![peer sendJSON:@{}]) {
+    if (!problem && ready && ![peer sendJSON:@{}]) {
         [fm removeItemAtPath:part error:nil];
-        return;
+        return nil;
     }
     [peer patience:30];
     BOOL over = NO, lost = NO;
@@ -723,8 +742,9 @@ static NSNumber *When(NSDictionary *about) { return @((long long) about.fileModi
         NSData *message = [peer receive];
         uint8_t kind = message ? *(const uint8_t *) message.bytes : 0;
         if (kind == LINK_END) { over = YES; continue; }
+        if (kind == LINK_ERROR) { problem = [[NSString alloc] initWithBytes:(const uint8_t *) message.bytes + 1 length:message.length - 1 encoding:NSUTF8StringEncoding] ?: @"?"; continue; }
         NSDictionary *head = kind == LINK_JSON ? [NSJSONSerialization JSONObjectWithData:[message subdataWithRange:NSMakeRange(1, message.length - 1)] options:0 error:nil] : nil;
-        NSString *path = [head isKindOfClass:NSDictionary.class] ? [self text:head[@"path"]] : nil;
+        NSString *path = [head isKindOfClass:NSDictionary.class] && [head[@"path"] isKindOfClass:NSString.class] ? head[@"path"] : nil;
         if (!path || ![head[@"size"] isKindOfClass:NSNumber.class]) { lost = YES; continue; }
         for (NSString *piece in [path componentsSeparatedByString:@"/"]) if (!Safe(piece)) problem = @"This name is not allowed.";
         if (problem) continue;
@@ -745,6 +765,7 @@ static NSNumber *When(NSDictionary *about) { return @((long long) about.fileModi
             }
             if (problem) break;
             left -= length;
+            if (moved) moved(got += (unsigned long long) length);
         } }
         close(fd);
     } }
@@ -759,11 +780,8 @@ static NSNumber *When(NSDictionary *about) { return @((long long) about.fileModi
         if (rename([part stringByAppendingPathComponent:name].fileSystemRepresentation, [folder stringByAppendingPathComponent:name].fileSystemRepresentation) != 0) problem = @(strerror(errno));
     }
     [fm removeItemAtPath:part error:nil];
-    if (lost) return;
-    if (problem) [peer sendError:problem];
-    else [peer sendJSON:@{@"path": done, @"size": @0}];
-    [peer patience:10];
-    while ([peer receive]) {} // the PC may still be sending what it had begun
+    if (!lost && !problem) *outName = done;
+    return problem;
 }
 
 @end

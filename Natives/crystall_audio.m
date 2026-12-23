@@ -17,6 +17,7 @@
 #include <time.h>
 #include <sys/time.h>
 #include "jni.h"
+#include "external/fishhook/fishhook.h"
 
 #define CA_QUEUE_BUFFERS 4
 #define CA_CHUNK 16384
@@ -75,6 +76,100 @@ void CrystallResumeGameAudio(void) {
     }
     pthread_mutex_unlock(&liveLock);
     NSLog(@"[Audio] Sound started again after an interruption");
+}
+
+#pragma mark - What Minecraft plays, for a stream
+
+// Minecraft's sounds come from OpenAL Soft, which hands Core Audio a function that mixes the next piece. That
+// function is put behind this one, which gives the piece to a stream too (and silence to this device, if the stream says so)
+typedef void (*GameTap)(const float *samples, uint32_t frames, uint32_t channels, uint32_t rate);
+static _Atomic(GameTap) gameTap;
+typedef struct { AudioUnit unit; AURenderCallbackStruct real; _Atomic(uint32_t) kind, channels, rate; } GameSound; // kind: 32 float, 16 integer
+static GameSound gameSounds[8];
+static int gameSoundCount;
+static OSStatus (*realSetProperty)(AudioUnit, AudioUnitPropertyID, AudioUnitScope, AudioUnitElement, const void *, UInt32);
+
+void CrystallTapGameSound(GameTap tap) { gameTap = tap; }
+
+static OSStatus gameRender(void *context, AudioUnitRenderActionFlags *flags, const AudioTimeStamp *time, UInt32 bus, UInt32 frames, AudioBufferList *data) {
+    GameSound *sound = context;
+    OSStatus status = sound->real.inputProc(sound->real.inputProcRefCon, flags, time, bus, frames, data);
+    GameTap tap = gameTap;
+    uint32_t kind = sound->kind, channels = sound->channels;
+    if (!tap || status != noErr || !kind || !data || data->mNumberBuffers != 1 || !data->mBuffers[0].mData) return status;
+    uint32_t most = data->mBuffers[0].mDataByteSize / (kind / 8 * channels);
+    if (frames > most) frames = most;
+    if (kind == 32) {
+        tap(data->mBuffers[0].mData, frames, channels, sound->rate);
+        return status;
+    }
+    int16_t *samples = data->mBuffers[0].mData;
+    float part[1024];
+    uint32_t atOnce = 1024 / channels;
+    for (uint32_t at = 0; at < frames; at += atOnce) {
+        uint32_t count = frames - at < atOnce ? frames - at : atOnce;
+        int16_t *these = samples + at * channels;
+        for (uint32_t i = 0; i < count * channels; i++) part[i] = these[i] / 32768.0f;
+        tap(part, count, channels, sound->rate);
+        for (uint32_t i = 0; i < count * channels; i++) these[i] = (int16_t)(part[i] * 32767.0f);
+    }
+    return status;
+}
+
+static void gameFormat(GameSound *sound) {
+    AudioStreamBasicDescription format = {0};
+    UInt32 size = sizeof(format);
+    uint32_t kind = 0;
+    if (AudioUnitGetProperty(sound->unit, kAudioUnitProperty_StreamFormat, kAudioUnitScope_Input, 0, &format, &size) == noErr
+        && format.mFormatID == kAudioFormatLinearPCM && format.mChannelsPerFrame >= 1 && format.mChannelsPerFrame <= 8
+        && !(format.mFormatFlags & (kAudioFormatFlagIsNonInterleaved | kAudioFormatFlagIsBigEndian))) {
+        if (format.mFormatFlags & kAudioFormatFlagIsFloat) kind = format.mBitsPerChannel == 32 ? 32 : 0;
+        else if (format.mFormatFlags & kAudioFormatFlagIsSignedInteger) kind = format.mBitsPerChannel == 16 ? 16 : 0;
+        if (format.mBytesPerFrame != kind / 8 * format.mChannelsPerFrame) kind = 0;
+    }
+    sound->kind = 0;
+    sound->channels = format.mChannelsPerFrame;
+    sound->rate = (uint32_t)format.mSampleRate;
+    sound->kind = kind;
+}
+
+static OSStatus gameSetProperty(AudioUnit unit, AudioUnitPropertyID what, AudioUnitScope scope, AudioUnitElement element, const void *data, UInt32 size) {
+    AURenderCallbackStruct ours;
+    GameSound *sound = NULL;
+    Dl_info from;
+    if (what == kAudioUnitProperty_SetRenderCallback && data && size >= sizeof(ours)) {
+        const AURenderCallbackStruct *real = data;
+        if (real->inputProc && dladdr((void *)real->inputProc, &from) && from.dli_fname && strstr(from.dli_fname, "libopenal")) {
+            pthread_mutex_lock(&liveLock);
+            for (int i = 0; i < gameSoundCount && !sound; i++) if (gameSounds[i].unit == unit) sound = &gameSounds[i];
+            if (!sound && gameSoundCount < 8) sound = &gameSounds[gameSoundCount++];
+            pthread_mutex_unlock(&liveLock);
+        }
+        if (sound) {
+            sound->unit = unit;
+            sound->real = *real;
+            gameFormat(sound);
+            ours = (AURenderCallbackStruct){gameRender, sound};
+            data = &ours;
+        }
+    }
+    OSStatus status = realSetProperty(unit, what, scope, element, data, size);
+    if (what == kAudioUnitProperty_StreamFormat) {
+        pthread_mutex_lock(&liveLock);
+        for (int i = 0; i < gameSoundCount; i++) if (gameSounds[i].unit == unit) gameFormat(&gameSounds[i]);
+        pthread_mutex_unlock(&liveLock);
+    }
+    return status;
+}
+
+// Before Java starts, so that OpenAL finds it when it is loaded
+void CrystallHearGameSound(void) {
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        realSetProperty = AudioUnitSetProperty;
+        struct rebinding one = {"AudioUnitSetProperty", gameSetProperty, NULL};
+        rebind_symbols(&one, 1);
+    });
 }
 
 static void ca_wait(CrystallAudioLine *line, int ms) {

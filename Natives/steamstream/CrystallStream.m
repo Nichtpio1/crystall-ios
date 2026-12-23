@@ -1806,13 +1806,13 @@ static CGPoint Middle(NSSet<UITouch *> *touches, UIView *view) {
     [audio setActive:YES error:nil];
     [self playStartup];
     IHS_StreamAudioConfig sound = {.channels = 2};
-    if (!self.wire.java) [self.sound start:&sound];
+    [self.sound start:&sound];
     ReadPictureSettings();
     // Only used while the other screen is black: a Minecraft that fits this one
     CGSize screen = self.view.bounds.size;
     double wide = MAX(screen.width, screen.height), tall = MAX(MIN(screen.width, screen.height), 1), part = MIN(1280 / wide, 720 / tall);
     NSDictionary *wish = @{@"width": @(MIN(CrystallStreamWidth, 1920)), @"height": @(MIN(CrystallStreamHeight, 1200)), @"framerate": @(MIN(CrystallStreamRate, 60)),
-        @"kilobits": @(MIN(CrystallStreamKbps, 40000)), @"sound": self.wire.java ? @0 : @1, @"both": @0, @"anew": @10,
+        @"kilobits": @(MIN(CrystallStreamKbps, 40000)), @"sound": @1, @"both": @0, @"anew": @10,
         @"gameWidth": @((int)(wide * part) & ~7), @"gameHeight": @((int)(tall * part) & ~7)};
     __weak CrystallStreamController *weakSelf = self;
     CSVideoView *video = self.video;

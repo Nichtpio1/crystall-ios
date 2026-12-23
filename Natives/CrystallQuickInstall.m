@@ -329,6 +329,53 @@ static NSString *nameStem(NSString *filename) {
     }] resume];
 }
 
+#pragma mark - Mods a crash asks for
+
++ (NSDictionary *)targetOfSelectedProfile { return [self profileTarget]; }
+
+// Where a mod's id is not its name on Modrinth
+static NSString *projectOf(NSString *mod) {
+    if ([mod hasPrefix:@"cardinal-components"]) return @"cardinal-components-api";
+    // The parts of Fabric API have ids of their own
+    if ([mod isEqualToString:@"fabric"] || ([mod hasPrefix:@"fabric-"] && [mod containsString:@"-v"])) return @"fabric-api";
+    return @{@"voicechat": @"simple-voice-chat", @"architectury": @"architectury-api", @"yet_another_config_lib_v3": @"yacl", @"yet-another-config-lib": @"yacl",
+        @"puzzleslib": @"puzzles-lib", @"owo": @"owo-lib", @"owo-lib": @"owo-lib", @"forgeconfigapiport": @"forge-config-api-port", @"resourcefullib": @"resourceful-lib",
+        @"resourcefulconfig": @"resourceful-config", @"bookshelf": @"bookshelf-lib", @"cloth-config2": @"cloth-config", @"cloth_config": @"cloth-config",
+        @"fabric_language_kotlin": @"fabric-language-kotlin", @"kotlinforforge": @"kotlin-for-forge", @"moonlight": @"moonlight", @"supermartijn642corelib": @"supermartijn642s-core-lib",
+        @"supermartijn642configlib": @"supermartijn642s-config-lib", @"libipn": @"libipn", @"cristellib": @"cristel-lib", @"ferritecore": @"ferrite-core"}[mod] ?: mod;
+}
+
++ (void)installMods:(NSArray<NSString *> *)ids done:(void (^)(NSArray<NSString *> *, NSString *))done {
+    NSDictionary *target = [self profileTarget];
+    NSString *loader = target[@"loader"], *mc = target[@"mc"], *folder = [self modsFolder];
+    if (!loader.length || !mc.length) {
+        done(ids, nil);
+        return;
+    }
+    [self installMods:ids loader:loader mc:mc folder:folder seen:[NSMutableSet new] failed:[NSMutableArray new] error:nil done:done];
+}
+
++ (void)installMods:(NSArray<NSString *> *)ids loader:(NSString *)loader mc:(NSString *)mc folder:(NSString *)folder seen:(NSMutableSet *)seen
+             failed:(NSMutableArray<NSString *> *)failed error:(NSString *)last done:(void (^)(NSArray<NSString *> *, NSString *))done {
+    if (!ids.count) {
+        dispatch_async(dispatch_get_main_queue(), ^{ done(failed, last); });
+        return;
+    }
+    NSString *mod = ids.firstObject;
+    void (^next)(NSString *) = ^(NSString *error) {
+        if (error) [failed addObject:mod];
+        [self installMods:[ids subarrayWithRange:NSMakeRange(1, ids.count - 1)] loader:loader mc:mc folder:folder seen:seen failed:failed error:error ?: last done:done];
+    };
+    NSURL *about = [NSURL URLWithString:[@"https://api.modrinth.com/v2/project/" stringByAppendingString:[self queryEscape:projectOf(mod)]]];
+    [self getJSON:about done:^(id project, NSString *error) {
+        // Anyone can take a name there: only mods that many people use are put in without the player having chosen them
+        BOOL known = [project isKindOfClass:NSDictionary.class] && [project[@"downloads"] isKindOfClass:NSNumber.class] && [project[@"downloads"] longLongValue] >= 100000
+            && [project[@"project_type"] isEqual:@"mod"] && [project[@"id"] isKindOfClass:NSString.class];
+        if (!known) next(error ?: @"Modrinth");
+        else [self installProject:project[@"id"] loader:loader mc:mc folder:folder seen:seen done:next];
+    }];
+}
+
 #pragma mark - Installing
 
 + (void)install:(NSString *)slug {

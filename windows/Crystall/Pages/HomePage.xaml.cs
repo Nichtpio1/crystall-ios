@@ -34,7 +34,7 @@ public partial class HomePage : PadPage
         NowSmall.Text = info.Game is null ? "On your " + info.Name : "Running on your " + info.Name;
         NowBig.Text = info.Game ?? "No game is running";
         NowMore.Text = info.Game is null ? "Start one here or on the iPad, then play it on this PC."
-            : info.Streamable ? info.Java ? "The picture and your keyboard, mouse or controller are on this PC. The sound stays on the iPad." : "Picture, sound and your keyboard, mouse or controller are on this PC."
+            : info.Streamable ? "Picture, sound and your keyboard, mouse or controller are on this PC."
             : "The game is still starting.";
         Play.IsEnabled = info.Streamable;
         var entries = new List<Entry>();

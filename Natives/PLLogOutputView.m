@@ -1,3 +1,4 @@
+#import "CrystallCrashHelp.h"
 #import "PLLogOutputView.h"
 #import "CrystallLoadingView.h"
 #import "SurfaceViewController.h"
@@ -184,6 +185,13 @@ static PLLogOutputView* current;
         navigationBar.items[0].leftBarButtonItem = [[UIBarButtonItem alloc]
             initWithBarButtonSystemItem:UIBarButtonSystemItemAction
             target:current action:@selector(actionShareLatestlog)];
+        // Why it ended, in plain words
+        static dispatch_once_t once;
+        if (code != 0) dispatch_once(&once, ^{
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 700 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+                [CrystallCrashHelp showFrom:currentVC() close:^{ [current actionToggleLogOutput]; }];
+            });
+        });
         UIBarButtonItem *exitItem = navigationBar.items[0].rightBarButtonItems[0];
         navigationBar.items[0].rightBarButtonItems = nil;
         navigationBar.items[0].rightBarButtonItem = exitItem;
