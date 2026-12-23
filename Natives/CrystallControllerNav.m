@@ -814,7 +814,8 @@ static CrystallControllerNav *sharedNav;
 - (void)showRowOptions:(NSIndexPath *)path in:(UITableView *)table screen:(UIViewController *)screen {
     UITableViewCell *cell = [table cellForRowAtIndexPath:path];
     if (!cell) return;
-    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:cell.textLabel.text message:nil preferredStyle:UIAlertControllerStyleActionSheet];
+    NSString *name = [cell.textLabel.text copy];
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:name message:nil preferredStyle:UIAlertControllerStyleActionSheet];
     id<UITableViewDelegate> delegate = table.delegate;
 
     if ([delegate respondsToSelector:@selector(tableView:contextMenuConfigurationForRowAtIndexPath:point:)]) {
@@ -851,6 +852,10 @@ static CrystallControllerNav *sharedNav;
         }
         if (canEdit && style == UITableViewCellEditingStyleDelete) {
             [sheet addAction:[UIAlertAction actionWithTitle:localize(@"Delete", nil) style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
+                // The list may have changed while the menu was open: only delete what the menu was opened for
+                NSString *now = [self isValidRow:path in:table] ? [table cellForRowAtIndexPath:path].textLabel.text : nil;
+                if (now != name && ![now isEqualToString:name]) return;
+                if (![self isValidRow:path in:table]) return;
                 [source tableView:table commitEditingStyle:UITableViewCellEditingStyleDelete forRowAtIndexPath:path];
             }]];
         }
