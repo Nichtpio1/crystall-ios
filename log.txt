@@ -8,37 +8,37 @@ Note: Recompile with -Xlint:deprecation for details.
 
 26.4 javac 0 
 made build/agent.jar 272084
-mods/crystall-metal-26/test.sh: line 64:  1331 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
+mods/crystall-metal-26/test.sh: line 64:  1419 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
 title: 22 fps
-day: 171 fps
-far: 54 fps
-[00:51:05] [Render thread/INFO]: [System] [CHAT] [Server: Summoned new Item Frame]
-[00:51:05] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 152.500000, -3.500000
-[00:51:05] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
-[00:51:20] [Server thread/INFO]: System chat: Set minecraft:overworld to 6000 tick(s)
-[00:51:20] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 6000 tick(s)]
-[00:51:21] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-23_00.51.21.png
-[00:51:22] [Driver/INFO]: [STDOUT]: [Driver] picture day
-[00:51:27] [Driver/INFO]: [STDOUT]: [Driver] day: 171 fps
-[00:51:27] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 152.500000, -3.500000
-[00:51:27] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
-[00:51:29] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-23_00.51.29.png
-[00:51:29] [Driver/INFO]: [STDOUT]: [Driver] picture sky
-[00:51:29] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 175.000000, -29.500000
-[00:51:29] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 175.000000, -29.500000]
-[00:51:36] [Driver/INFO]: [STDOUT]: [Driver] picture far
-[00:51:41] [Driver/INFO]: [STDOUT]: [Driver] far: 54 fps
-[00:51:41] [Server thread/INFO]: System chat: Set minecraft:overworld to 18000 tick(s)
-[00:51:41] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 18000 tick(s)]
-[00:51:45] [Driver/INFO]: [STDOUT]: [Driver] picture night
-[00:51:45] [Server thread/INFO]: System chat: Set Test's game mode to Creative Mode
-[00:51:45] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to Test
-[00:51:45] [Server thread/INFO]: System chat: Gave 12 [Grass Block] to Test
-[00:51:45] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
-[00:51:45] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
-[00:51:45] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
-[00:51:45] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
-[00:51:48] [Driver/INFO]: [STDOUT]: [Driver] picture hand
-[00:51:50] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
-[00:51:50] [Driver/INFO]: [STDOUT]: [Driver] finished
+day: 165 fps
+far: 13 fps
+[01:24:39] [Render thread/INFO]: [System] [CHAT] [Server: Summoned new Item Frame]
+[01:24:39] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 152.500000, -3.500000
+[01:24:39] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
+[01:24:55] [Server thread/INFO]: System chat: Set minecraft:overworld to 6000 tick(s)
+[01:24:55] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 6000 tick(s)]
+[01:24:55] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-23_01.24.55.png
+[01:24:56] [Driver/INFO]: [STDOUT]: [Driver] picture day
+[01:25:01] [Driver/INFO]: [STDOUT]: [Driver] day: 165 fps
+[01:25:01] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 152.500000, -3.500000
+[01:25:01] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
+[01:25:03] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-23_01.25.03.png
+[01:25:03] [Driver/INFO]: [STDOUT]: [Driver] picture sky
+[01:25:03] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 175.000000, -29.500000
+[01:25:03] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 175.000000, -29.500000]
+[01:25:10] [Driver/INFO]: [STDOUT]: [Driver] picture far
+[01:25:15] [Driver/INFO]: [STDOUT]: [Driver] far: 13 fps
+[01:25:15] [Server thread/INFO]: System chat: Set minecraft:overworld to 18000 tick(s)
+[01:25:15] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 18000 tick(s)]
+[01:25:19] [Driver/INFO]: [STDOUT]: [Driver] picture night
+[01:25:19] [Server thread/INFO]: System chat: Set Test's game mode to Creative Mode
+[01:25:19] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to Test
+[01:25:19] [Server thread/INFO]: System chat: Gave 12 [Grass Block] to Test
+[01:25:19] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:25:19] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
+[01:25:19] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
+[01:25:19] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
+[01:25:22] [Driver/INFO]: [STDOUT]: [Driver] picture hand
+[01:25:24] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
+[01:25:24] [Driver/INFO]: [STDOUT]: [Driver] finished
 the game ended with 0
