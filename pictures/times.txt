@@ -1,0 +1,9 @@
+title: 14 fps
+day: 146 fps
+far: 10 fps
+pack bsl-shaders is on
+bsl-shaders-day: 8 fps
+pack complementary-reimagined is on
+complementary-reimagined-day: 9 fps
+pack makeup-ultra-fast-shaders is on
+makeup-ultra-fast-shaders-day: 10 fps

@@ -1,0 +1,46 @@
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.3.jar
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.3.jar
+26.3 javac 0 Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+made build/agent.jar 190889
+mods/crystall-metal-26/test.sh: line 64:  7076 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
+title: 14 fps
+day: 146 fps
+far: 10 fps
+pack bsl-shaders is on
+bsl-shaders-day: 8 fps
+pack complementary-reimagined is on
+complementary-reimagined-day: 9 fps
+pack makeup-ultra-fast-shaders is on
+makeup-ultra-fast-shaders-day: 10 fps
+[01:46:02] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:46:02] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Spectator Mode]
+[01:46:06] [Driver/INFO]: [STDOUT]: [Driver] picture bsl-shaders-night
+[01:46:07] [Render thread/INFO]: Shader pack complementary-reimagined.zip: 21 programs, buffers [0, 3, 4, 6] then [0, 3, 4, 6, 13], 8 passes
+[01:46:08] [Render thread/INFO]: Loaded complementary-reimagined.zip in 2366 ms
+[01:46:26] [Driver/INFO]: [STDOUT]: [Driver] pack complementary-reimagined is on
+[01:46:29] [Driver/INFO]: [STDOUT]: [Driver] picture complementary-reimagined-day
+[01:46:34] [Driver/INFO]: [STDOUT]: [Driver] complementary-reimagined-day: 9 fps
+[01:46:39] [Driver/INFO]: [STDOUT]: [Driver] picture complementary-reimagined-far
+[01:46:41] [Driver/INFO]: [STDOUT]: [Driver] picture complementary-reimagined-sky
+[01:46:41] [Server thread/INFO]: System chat: Set Test's game mode to Creative Mode
+[01:46:41] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:46:41] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
+[01:46:44] [Driver/INFO]: [STDOUT]: [Driver] picture complementary-reimagined-hand
+[01:46:48] [Driver/INFO]: [STDOUT]: [Driver] picture complementary-reimagined-night
+[01:46:49] [Render thread/INFO]: Shader pack makeup-ultra-fast-shaders.zip: 19 programs, buffers [0, 1, 2] then [0, 1, 2], 6 passes
+[01:46:49] [Render thread/INFO]: Loaded makeup-ultra-fast-shaders.zip in 989 ms
+[01:47:08] [Driver/INFO]: [STDOUT]: [Driver] pack makeup-ultra-fast-shaders is on
+[01:47:11] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-day
+[01:47:17] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day: 10 fps
+[01:47:22] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-far
+[01:47:25] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-sky
+[01:47:28] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-hand
+[01:47:31] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-night
+[01:47:40] [Driver/INFO]: [STDOUT]: [Driver] picture after
+[01:47:40] [Driver/INFO]: [STDOUT]: [Driver] finished
+bsl-shaders https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
+complementary-reimagined https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
+makeup-ultra-fast-shaders https://cdn.modrinth.com/data/izsIPI7a/versions/lmC9ppNR/MakeUp-UltraFast-9.6b.zip
+the game ended with 0

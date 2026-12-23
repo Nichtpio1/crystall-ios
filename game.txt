@@ -1,0 +1,220 @@
+[Crystall Metal] Metal takes the place of OpenGL (backend for 26.3)
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.lwjgl.system.MemoryBackendUnsafeLegacy (file:/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/build/play/libraries/org/lwjgl/lwjgl/3.4.3/lwjgl-3.4.3.jar)
+WARNING: Please consider reporting this to the maintainers of class org.lwjgl.system.MemoryBackendUnsafeLegacy
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[01:43:56] [Datafixer Bootstrap #0/INFO]: 307 Datafixer optimizations took 451 milliseconds
+[01:44:01] [Render thread/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[01:44:01] [Render thread/INFO]: Setting user: Test
+[01:44:02] [Render thread/INFO]: Backend library: LWJGL version 3.4.3+4
+[01:44:02] [Render thread/INFO]: SDL [SYSTEM]: App name: Minecraft
+[01:44:02] [Render thread/INFO]: SDL [SYSTEM]: App version: 26.3
+[01:44:02] [Render thread/INFO]: SDL [SYSTEM]: App ID: com.mojang.minecraft
+[01:44:02] [Render thread/INFO]: SDL [SYSTEM]: SDL revision: SDL-3.4.14-62f10da
+2026-12-23 01:44:02.879 java[7090:20578] Metal API Validation Enabled
+[01:44:03] [Download-2/ERROR]: Failed to fetch user properties
+com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
+	at com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:70)
+	at com.mojang.authlib.services.MinecraftServicesUserApiService.fetchProperties(MinecraftServicesUserApiService.java:168)
+	at net.minecraft.client.Minecraft.lambda$new$1(Minecraft.java:451)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+Caused by: MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/attributes, error=null, errorMessage=null, details=null]]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:147)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.getWithEtag(MinecraftClient.java:81)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:65)
+	at com.mojang.authlib.services.MinecraftServicesUserApiService.fetchProperties(MinecraftServicesUserApiService.java:118)
+	... 5 more
+[01:44:03] [Render thread/INFO]: Drawing with Metal on Apple Paravirtual device
+[01:44:03] [Render thread/INFO]: Using graphics backend Metal, using drivers: Crystall Metal
+[01:44:03] [Render thread/INFO]: Using graphics device: Apple Paravirtual device (Apple)
+[01:44:03] [Render thread/INFO]: Using graphics device extensions: 
+[01:44:03] [Render thread/INFO]: Created window using SDL video driver: cocoa
+[01:44:04] [Download-1/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[01:44:04] [Download-1/ERROR]: Failed to fetch Realms feature flags
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: 0'
+	at com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:625)
+	at com.mojang.realmsclient.client.RealmsClient.fetchFeatureFlags(RealmsClient.java:204)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[01:44:05] [Render thread/INFO]: Reloading ResourceManager: vanilla, vanilla
+[01:44:05] [Worker-Main-1/INFO]: Found unifont_all_no_pua-17.0.01.hex, loading
+[01:44:06] [Worker-Main-2/INFO]: Found unifont_pua-17.0.01.hex, loading
+[01:44:06] [Worker-Main-1/INFO]: Found unifont_jp_patch-17.0.01.hex, loading
+[01:44:12] [Render thread/INFO]: OpenAL initialized on device Apple Virtual Sound Device
+[01:44:12] [Render thread/INFO]: Sound engine started
+[01:44:12] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[01:44:12] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[01:44:12] [Render thread/INFO]: Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[01:44:12] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[01:44:12] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[01:44:12] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[01:44:12] [Render thread/INFO]: Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[01:44:12] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[01:44:12] [Render thread/INFO]: Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[01:44:12] [Render thread/INFO]: Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[01:44:12] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[01:44:12] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[01:44:12] [Download-1/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[01:44:12] [Download-1/ERROR]: Couldn't connect to realms
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: 0'
+	at com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:625)
+	at com.mojang.realmsclient.client.RealmsClient.clientCompatible(RealmsClient.java:354)
+	at com.mojang.realmsclient.RealmsAvailability.lambda$check$0(RealmsAvailability.java:48)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[01:44:15] [Driver/INFO]: [STDOUT]: [Driver] title screen
+[01:44:18] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-23_01.44.18.png
+[01:44:18] [Driver/INFO]: [STDOUT]: [Driver] picture title
+[01:44:24] [Driver/INFO]: [STDOUT]: [Driver] title: 14 fps
+[01:44:26] [Worker-Main-1/INFO]: Loaded 1866 advancements
+[01:44:26] [Server thread/INFO]: Starting integrated minecraft server version 26.3
+[01:44:26] [Server thread/INFO]: Generating keypair
+[01:44:26] [Server thread/INFO]: Selecting global world spawn...
+[01:44:29] [Server thread/INFO]: Loading 0 persistent chunks...
+[01:44:29] [Server thread/INFO]: Preparing spawn area: 16%
+[01:44:29] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:overworld
+[01:44:29] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_end
+[01:44:29] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_nether
+[01:44:30] [Server thread/INFO]: Loading 47 chunks for player spawn...
+[01:44:30] [Server thread/INFO]: Preparing spawn area: 16%
+[01:44:30] [Server thread/INFO]: Preparing spawn area: 16%
+[01:44:33] [Server thread/INFO]: Time elapsed: 6527 ms
+[01:44:33] [Server thread/INFO]: Test[local:E:118f9cdc] logged in with entity id 18 at (-108.5, 65.0, -3.5)
+[01:44:33] [Server thread/INFO]: System chat: Test joined the game
+[01:44:33] [Server thread/INFO]: Changing view distance to 8, from 10
+[01:44:33] [Server thread/INFO]: Changing simulation distance to 12, from 0
+[01:44:33] [Render thread/INFO]: Loaded 2 advancements
+[01:44:33] [Render thread/WARN]: Requested post effect does not exist: minecraft:end_of_frame
+[01:44:34] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[01:44:34] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[01:44:34] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[01:44:34] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 2 reached during a single frame. New capacity will be 8.
+[01:44:34] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[01:44:34] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[01:44:34] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[01:44:34] [Render thread/INFO]: Resizing Chunk Sections Command Buffer, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[01:44:34] [Render thread/INFO]: Resizing Chunk Sections Instanced, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[01:44:35] [Driver/INFO]: [STDOUT]: [Driver] in the world
+[01:44:35] [Server thread/INFO]: System chat: Set minecraft:overworld to 6000 tick(s)
+[01:44:35] [Server thread/INFO]: System chat: Set the weather to clear
+[01:44:35] [Server thread/INFO]: System chat: Set Test's game mode to Spectator Mode
+[01:44:35] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 6000 tick(s)]
+[01:44:35] [Render thread/INFO]: [System] [CHAT] [Server: Set the weather to clear]
+[01:44:35] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:44:35] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Spectator Mode]
+[01:44:37] [Server thread/INFO]: System chat: Marked 25 chunks in minecraft:overworld from [-2, -2] to [2, 2] to be force loaded
+[01:44:37] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2128ms or 42 ticks behind
+[01:44:37] [Render thread/INFO]: [System] [CHAT] [Server: Marked 25 chunks in minecraft:overworld from [-2, -2] to [2, 2] to be force loaded]
+[01:44:37] [Server thread/INFO]: System chat: Successfully filled 625 block(s)
+[01:44:37] [Server thread/INFO]: System chat: Successfully filled 21 block(s)
+[01:44:37] [Server thread/INFO]: System chat: Successfully filled 9 block(s)
+[01:44:37] [Server thread/INFO]: System chat: Changed the block at 5, 151, 4
+[01:44:37] [Server thread/INFO]: System chat: Changed the block at -4, 151, 3
+[01:44:37] [Server thread/INFO]: System chat: Changed the block at 4, 151, 2
+[01:44:37] [Server thread/INFO]: System chat: Changed the block at 6, 151, 1
+[01:44:37] [Server thread/INFO]: System chat: Changed the block at -2, 151, 3
+[01:44:37] [Render thread/INFO]: [System] [CHAT] [Server: Successfully filled 625 block(s)]
+[01:44:37] [Render thread/INFO]: [System] [CHAT] [Server: Successfully filled 21 block(s)]
+[01:44:37] [Render thread/INFO]: [System] [CHAT] [Server: Successfully filled 9 block(s)]
+[01:44:37] [Render thread/INFO]: [System] [CHAT] [Server: Changed the block at 5, 151, 4]
+[01:44:37] [Render thread/INFO]: [System] [CHAT] [Server: Changed the block at -4, 151, 3]
+[01:44:37] [Render thread/INFO]: [System] [CHAT] [Server: Changed the block at 4, 151, 2]
+[01:44:37] [Server thread/INFO]: System chat: Summoned new Cow
+[01:44:37] [Render thread/INFO]: [System] [CHAT] [Server: Changed the block at 6, 151, 1]
+[01:44:37] [Render thread/INFO]: [System] [CHAT] [Server: Changed the block at -2, 151, 3]
+[01:44:37] [Render thread/INFO]: [System] [CHAT] [Server: Summoned new Cow]
+[01:44:37] [Server thread/INFO]: System chat: Summoned new Villager
+[01:44:37] [Render thread/INFO]: [System] [CHAT] [Server: Summoned new Villager]
+[01:44:37] [Server thread/INFO]: System chat: Summoned new Armor Stand
+[01:44:37] [Render thread/INFO]: [System] [CHAT] [Server: Summoned new Armor Stand]
+[01:44:37] [Server thread/INFO]: System chat: Replaced 1 slot(s) on Armor Stand with [Diamond Helmet]
+[01:44:37] [Server thread/ERROR]: Block-attached entity at invalid position: null
+[01:44:37] [Server thread/INFO]: System chat: Summoned new Item Frame
+[01:44:37] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 152.500000, -3.500000
+[01:44:37] [Render thread/INFO]: [System] [CHAT] [Server: Replaced 1 slot(s) on Armor Stand with [Diamond Helmet]]
+[01:44:37] [Render thread/INFO]: [System] [CHAT] [Server: Summoned new Item Frame]
+[01:44:37] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
+[01:44:52] [Server thread/INFO]: System chat: Set minecraft:overworld to 6000 tick(s)
+[01:44:52] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 6000 tick(s)]
+[01:44:53] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-23_01.44.53.png
+[01:44:54] [Driver/INFO]: [STDOUT]: [Driver] picture day
+[01:44:59] [Driver/INFO]: [STDOUT]: [Driver] day: 146 fps
+[01:44:59] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 152.500000, -3.500000
+[01:44:59] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
+[01:45:01] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-23_01.45.01.png
+[01:45:02] [Driver/INFO]: [STDOUT]: [Driver] picture sky
+[01:45:02] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 175.000000, -29.500000
+[01:45:02] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 175.000000, -29.500000]
+[01:45:08] [Driver/INFO]: [STDOUT]: [Driver] picture far
+[01:45:14] [Driver/INFO]: [STDOUT]: [Driver] far: 10 fps
+[01:45:14] [Server thread/INFO]: System chat: Set minecraft:overworld to 18000 tick(s)
+[01:45:14] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 18000 tick(s)]
+[01:45:18] [Driver/INFO]: [STDOUT]: [Driver] picture night
+[01:45:18] [Server thread/INFO]: System chat: Set Test's game mode to Creative Mode
+[01:45:18] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to Test
+[01:45:18] [Server thread/INFO]: System chat: Gave 12 [Grass Block] to Test
+[01:45:18] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:45:18] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
+[01:45:18] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
+[01:45:18] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
+[01:45:20] [Driver/INFO]: [STDOUT]: [Driver] picture hand
+[01:45:23] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
+[01:45:23] [Server thread/INFO]: System chat: Set the weather to clear
+[01:45:23] [Server thread/INFO]: System chat: Applied effect Night Vision to Test
+[01:45:23] [Server thread/INFO]: System chat: Set Test's game mode to Spectator Mode
+[01:45:23] [Render thread/INFO]: [System] [CHAT] [Server: Set the weather to clear]
+[01:45:23] [Render thread/INFO]: [System] [CHAT] [Server: Applied effect Night Vision to Test]
+[01:45:23] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:45:23] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Spectator Mode]
+[01:45:24] [Render thread/INFO]: Shader pack bsl-shaders.zip: 19 programs, buffers [0, 1, 3] then [0, 1, 3], 9 passes
+[01:45:25] [Render thread/INFO]: Loaded bsl-shaders.zip in 1709 ms
+[01:45:26] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 128.
+[01:45:27] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 128 reached during a single frame. New capacity will be 256.
+[01:45:43] [Driver/INFO]: [STDOUT]: [Driver] pack bsl-shaders is on
+[01:45:46] [Driver/INFO]: [STDOUT]: [Driver] picture bsl-shaders-day
+[01:45:51] [Driver/INFO]: [STDOUT]: [Driver] bsl-shaders-day: 8 fps
+[01:45:56] [Driver/INFO]: [STDOUT]: [Driver] picture bsl-shaders-far
+[01:45:59] [Driver/INFO]: [STDOUT]: [Driver] picture bsl-shaders-sky
+[01:45:59] [Server thread/INFO]: System chat: Set Test's game mode to Creative Mode
+[01:45:59] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:45:59] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
+[01:46:02] [Driver/INFO]: [STDOUT]: [Driver] picture bsl-shaders-hand
+[01:46:02] [Server thread/INFO]: System chat: Set Test's game mode to Spectator Mode
+[01:46:02] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:46:02] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Spectator Mode]
+[01:46:06] [Driver/INFO]: [STDOUT]: [Driver] picture bsl-shaders-night
+[01:46:07] [Render thread/INFO]: Shader pack complementary-reimagined.zip: 21 programs, buffers [0, 3, 4, 6] then [0, 3, 4, 6, 13], 8 passes
+[01:46:08] [Render thread/INFO]: Loaded complementary-reimagined.zip in 2366 ms
+[01:46:26] [Driver/INFO]: [STDOUT]: [Driver] pack complementary-reimagined is on
+[01:46:29] [Driver/INFO]: [STDOUT]: [Driver] picture complementary-reimagined-day
+[01:46:34] [Driver/INFO]: [STDOUT]: [Driver] complementary-reimagined-day: 9 fps
+[01:46:39] [Driver/INFO]: [STDOUT]: [Driver] picture complementary-reimagined-far
+[01:46:41] [Driver/INFO]: [STDOUT]: [Driver] picture complementary-reimagined-sky
+[01:46:41] [Server thread/INFO]: System chat: Set Test's game mode to Creative Mode
+[01:46:41] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:46:41] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
+[01:46:44] [Driver/INFO]: [STDOUT]: [Driver] picture complementary-reimagined-hand
+[01:46:48] [Driver/INFO]: [STDOUT]: [Driver] picture complementary-reimagined-night
+[01:46:49] [Render thread/INFO]: Shader pack makeup-ultra-fast-shaders.zip: 19 programs, buffers [0, 1, 2] then [0, 1, 2], 6 passes
+[01:46:49] [Render thread/INFO]: Loaded makeup-ultra-fast-shaders.zip in 989 ms
+[01:47:08] [Driver/INFO]: [STDOUT]: [Driver] pack makeup-ultra-fast-shaders is on
+[01:47:11] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-day
+[01:47:17] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day: 10 fps
+[01:47:22] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-far
+[01:47:25] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-sky
+[01:47:28] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-hand
+[01:47:31] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-night
+[01:47:40] [Driver/INFO]: [STDOUT]: [Driver] picture after
+[01:47:40] [Driver/INFO]: [STDOUT]: [Driver] finished
+bsl-shaders https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
+complementary-reimagined https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
+makeup-ultra-fast-shaders https://cdn.modrinth.com/data/izsIPI7a/versions/lmC9ppNR/MakeUp-UltraFast-9.6b.zip
+the game ended with 0
