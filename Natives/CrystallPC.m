@@ -236,7 +236,7 @@ static UIViewController *Top(void) {
 static BOOL JavaRuns(void) { return [UIWindow.mainWindow.rootViewController isKindOfClass:SurfaceViewController.class] || [Top() isKindOfClass:SurfaceViewController.class]; }
 
 // The size the PC wants for the game's picture
-static CGSize Size(NSDictionary *ask) {
+static CGSize WantedSize(NSDictionary *ask) {
     id width = ask[@"gameWidth"], height = ask[@"gameHeight"];
     if (![width isKindOfClass:NSNumber.class] || ![height isKindOfClass:NSNumber.class]) return CGSizeZero;
     int w = [width intValue] & ~1, h = [height intValue] & ~1;
@@ -337,7 +337,7 @@ static CGSize Size(NSDictionary *ask) {
         if ([ask[@"game"] isKindOfClass:NSString.class]) {
             for (NSDictionary *game in CrystallGames.games) {
                 if (![game[@"id"] isEqual:ask[@"game"]]) continue;
-                CGSize size = Size(ask);
+                CGSize size = WantedSize(ask);
                 CrystallWantGameSize([game[@"steam"] intValue], (int) size.width, (int) size.height);
                 [CrystallGames openGame:game[@"id"] from:root];
                 return;
@@ -443,7 +443,7 @@ static CGSize Size(NSDictionary *ask) {
     OnMain(^{
         awake = UIApplication.sharedApplication.idleTimerDisabled;
         UIApplication.sharedApplication.idleTimerDisabled = YES;
-        darkSize = java ? Size(wish) : CGSizeZero;
+        darkSize = java ? WantedSize(wish) : CGSizeZero;
         if ([wish[@"dark"] isKindOfClass:NSNumber.class] && [wish[@"dark"] boolValue]) Dark(YES);
     });
     // Asked between pictures: must not wait for the main thread

@@ -18,12 +18,12 @@ FLAGS="-target $ARCH-apple-ios16.0-simulator -isysroot $SDK -fcommon -g -O0 -w -
 # The app's sources, without what belongs to Java's start and the tricks for the device
 FILES=$( { sed -n '/^add_library(AFNetworking/,/^)/p' "$N/CMakeLists.txt"; sed -n '/^add_executable(Crystall/,/^)/p' "$N/CMakeLists.txt"; } | grep -oE '[^ ]+\.(m|c)$' | grep -vE 'dyld_|main_hook|mach_exc')
 export FLAGS W N
-one() {
+one() { # a source that does not compile fails the test too
   o="$W/$(echo "$1" | tr '/ +' '___').o"; arc=-fobjc-arc; main=
   case $1 in *.c) arc=;; main.m) main=-Dmain=crystall_main;; esac
   # Calls to the JIT debugger are written for the device's processor
   [ "$1" = utils.m ] && set -- "$1" '-Dasm(...)=__asm__("ret")'
-  clang $FLAGS $arc $main ${2:+"$2"} -c "$N/$1" -o "$o" 2> "$o.txt" || { echo "NOT COMPILED $1"; grep -m3 'error:' "$o.txt"; }
+  clang $FLAGS $arc $main ${2:+"$2"} -c "$N/$1" -o "$o" 2> "$o.txt" || { echo "NOT COMPILED $1"; touch "$W/broken"; grep -m3 'error:' "$o.txt"; }
 }
 export -f one
 printf '%s\n' $FILES uitest/ui_test.m | xargs -P 6 -I{} bash -c 'one "{}"'
@@ -62,7 +62,7 @@ start() {
   done
   return 1
 }
-bad=0
+bad=0; [ -f "$W/broken" ] && bad=1
 for device in "$@"; do
   name=$(echo "${device%%|*}" | tr -cd 'A-Za-z0-9')
   start "$device" "$name" || { echo "FAILED $device: no simulator"; bad=1; continue; }
