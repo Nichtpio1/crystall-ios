@@ -3,45 +3,45 @@
 26.3 javac 0 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-made build/agent.jar 191277
-mods/crystall-metal-26/test.sh: line 64:  1319 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
-title: 23 fps
-day: 158 fps
-far: 193 fps
+made build/agent.jar 191415
+mods/crystall-metal-26/test.sh: line 64:  5693 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
+title: 14 fps
+day: 237 fps
+far: 234 fps
 pack bsl-shaders is on
-bsl-shaders-day: 101 fps
+bsl-shaders-day: 124 fps
 pack complementary-reimagined is on
-complementary-reimagined-day: 95 fps
+complementary-reimagined-day: 111 fps
 pack complementary-unbound is on
-complementary-unbound-day: 91 fps
+complementary-unbound-day: 121 fps
 pack makeup-ultra-fast-shaders is on
-makeup-ultra-fast-shaders-day: 99 fps
+makeup-ultra-fast-shaders-day: 173 fps
 pack solas-shader is on
-solas-shader-day: 86 fps
-[16:01:00] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day busy 91 of 125: CM.await < Recorder.await < MetalEncoder$1.awaitCompletion < MappableRingBuffer.currentBuffer
-[16:01:00] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day busy 3 of 125: LevelRenderer.extractSectionDrawGroups < LevelRenderer.prepareChunkRenders < LevelRenderer.render < GameRenderer.renderLevel
-[16:01:00] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day busy 2 of 125: ShaderRenderer.drawShadows < ShaderRenderer.begin < Hooks.begin < LevelRenderer.render
-[16:01:00] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day busy 2 of 125: Unsafe.unpark < LockSupport.unpark < BlockableEventLoop.schedule < SoundEngineExecutor.schedule
-[16:01:00] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day: 99 fps
-[16:01:05] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-far
-[16:01:08] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-sky
-[16:01:11] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-hand
-[16:01:14] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-night
-[16:01:15] [Render thread/INFO]: Shader pack solas-shader.zip: 14 programs, buffers [0, 1, 3, 6, 7] then [0, 1, 3, 6, 7], 9 passes
-[16:01:16] [Render thread/INFO]: Loaded solas-shader.zip in 1275 ms
-[16:01:35] [Driver/INFO]: [STDOUT]: [Driver] pack solas-shader is on
-[16:01:37] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-day
-[16:01:55] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 100 of 125: CM.await < Recorder.await < MetalEncoder$1.awaitCompletion < MappableRingBuffer.currentBuffer
-[16:01:55] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 3 of 125: LevelRenderer.extractSectionDrawGroups < LevelRenderer.prepareChunkRenders < LevelRenderer.render < GameRenderer.renderLevel
-[16:01:55] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 2 of 125: ArrayList.add < ArrayList.add < RenderTypeFeatureRenderer$Group.getOrAddDraw < RenderTypeFeatureRenderer$Group.getVertexBuilder
-[16:01:55] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 1 of 125: PalettedContainer.getAndSet < PalettedContainer.getAndSet < LevelChunkSection.setBlockState < LevelChunkSection.setBlockState
-[16:01:55] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day: 86 fps
-[16:01:59] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-far
-[16:02:02] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-sky
-[16:02:05] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-hand
-[16:02:09] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-night
-[16:02:18] [Driver/INFO]: [STDOUT]: [Driver] picture after
-[16:02:18] [Driver/INFO]: [STDOUT]: [Driver] finished
+solas-shader-day: 96 fps
+[16:29:26] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day busy 93 of 125: CM.await < Recorder.await < MetalEncoder$1.awaitCompletion < MappableRingBuffer.currentBuffer
+[16:29:26] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day busy 3 of 125: JNI.invokePZ < SDLEvents.nSDL_PollEvent < SDLEvents.SDL_PollEvent < SDLEventHandler.pollEvents
+[16:29:26] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day busy 2 of 125: ShaderRenderer.drawShadows < ShaderRenderer.begin < Hooks.begin < LevelRenderer.render
+[16:29:26] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day busy 2 of 125: LevelRenderer.scheduleResort < LevelRenderer.scheduleTranslucentSectionResort < LevelRenderer.compileSections < LevelRenderer.render
+[16:29:26] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day: 173 fps
+[16:29:30] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-far
+[16:29:33] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-sky
+[16:29:36] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-hand
+[16:29:39] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-night
+[16:29:40] [Render thread/INFO]: Shader pack solas-shader.zip: 14 programs, buffers [0, 1, 3, 6, 7] then [0, 1, 3, 6, 7], 9 passes
+[16:29:41] [Render thread/INFO]: Loaded solas-shader.zip in 1070 ms
+[16:30:00] [Driver/INFO]: [STDOUT]: [Driver] pack solas-shader is on
+[16:30:02] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-day
+[16:30:19] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 103 of 125: CM.await < Recorder.await < MetalEncoder$1.awaitCompletion < MappableRingBuffer.currentBuffer
+[16:30:19] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 2 of 125: ImmutableCollections$ListItr.next < Model.resetPose < Model.setupAnim < BookModel.setupAnim
+[16:30:19] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 1 of 125: RenderTypeFeatureRenderer$Group.getVertexBuilder < RenderTypeFeatureRenderer.getVertexBuilder < ModelFeatureRenderer.prepareModel < ModelFeatureRenderer.buildGroup
+[16:30:19] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 1 of 125: EntityFluidInteraction.hasFluidAndLoaded < EntityFluidInteraction.update < Entity.updateFluidInteraction < Entity.baseTick
+[16:30:19] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day: 96 fps
+[16:30:24] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-far
+[16:30:26] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-sky
+[16:30:29] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-hand
+[16:30:33] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-night
+[16:30:42] [Driver/INFO]: [STDOUT]: [Driver] picture after
+[16:30:42] [Driver/INFO]: [STDOUT]: [Driver] finished
 bsl-shaders https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
 complementary-reimagined https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
 complementary-unbound https://cdn.modrinth.com/data/R6NEzAwj/versions/6R8q1g3h/ComplementaryUnbound_r5.10.1.zip
