@@ -19,7 +19,8 @@ import java.util.Set;
 /**
  * Puts Crystall Metal into Minecraft 26.2 and later without a mod loader. Minecraft asks one class which graphics
  * backends it may try (OpenGL, Vulkan). When that class is loaded, both names in it become the Metal backend, and the
- * classes of the backend are added next to Minecraft's own. It is the same with Fabric or without it.
+ * classes of the backend are added next to Minecraft's own. It is the same with Fabric or without it. For shader packs a
+ * few more classes get calls to the backend (see Patches).
  */
 public final class MetalAgent implements ClassFileTransformer {
     private static final String LIST = "net/minecraft/client/PreferredGraphicsApi";
@@ -36,29 +37,59 @@ public final class MetalAgent implements ClassFileTransformer {
 
     @Override
     public byte[] transform(Module module, ClassLoader loader, String name, Class<?> redefined, ProtectionDomain domain, byte[] code) {
-        if (!LIST.equals(name) || loader == null) {
+        if (name == null || loader == null || !LIST.equals(name) && !name.endsWith("/vulkan/VulkanBackend") && !Patches.wants(name)) {
             return null;
         }
         try {
-            String version = version(code, loader);
-            if (version == null) {
-                System.err.println("[Crystall Metal] This Minecraft chooses its graphics in an unknown way, OpenGL stays");
+            String version = this.version(loader);
+            if (version.isEmpty()) {
                 return null;
             }
-            String unknown = unknown(loader, version);
-            if (unknown != null) {
-                System.err.println("[Crystall Metal] This Minecraft is newer than the Metal backend (" + unknown + "), OpenGL stays");
-                return null;
+            if (name.endsWith("/vulkan/VulkanBackend")) {
+                return Patches.noVulkan(code);
+            }
+            if (!LIST.equals(name)) {
+                return !version.equals("26.3") ? null : Patches.apply(name, code, loader);
             }
             byte[] changed = rename(code);
             this.define(module, loader, domain, version);
             System.out.println("[Crystall Metal] Metal takes the place of OpenGL (backend for " + version + ")");
             return changed;
         } catch (Throwable e) {
-            System.err.println("[Crystall Metal] Could not start, OpenGL stays: " + e);
+            if (name.endsWith("/vulkan/VulkanBackend")) {
+                System.err.println("[Crystall Metal] Minecraft tries Vulkan too: " + e);
+            } else if (!LIST.equals(name)) {
+                Patches.missing(name + " (" + e + ")");
+            } else {
+                System.err.println("[Crystall Metal] Could not start, OpenGL stays: " + e);
+            }
             e.printStackTrace();
             return null;
         }
+    }
+
+    private String version;
+
+    /** Which build of the backend fits; empty: none. Asked for by whichever of the classes is loaded first. */
+    private synchronized String version(ClassLoader loader) throws IOException {
+        if (this.version == null) {
+            this.version = "";
+            String found;
+            try (InputStream in = loader.getResourceAsStream(LIST + ".class")) {
+                found = in == null ? null : version(in.readAllBytes(), loader);
+            }
+            if (found == null) {
+                System.err.println("[Crystall Metal] This Minecraft chooses its graphics in an unknown way, OpenGL stays");
+                return "";
+            }
+            String unknown = unknown(loader, found);
+            if (unknown != null) {
+                System.err.println("[Crystall Metal] This Minecraft is newer than the Metal backend (" + unknown + "), OpenGL stays");
+                return "";
+            }
+            this.version = found;
+        }
+        return this.version;
     }
 
     /** Which build of the backend fits */

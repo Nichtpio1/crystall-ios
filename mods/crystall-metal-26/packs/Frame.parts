@@ -1,0 +1,3 @@
+        //#part skyColor
+        this.u.set("skyColor", in.sky.skyColor.x(), in.sky.skyColor.y(), in.sky.skyColor.z());
+        //#end part

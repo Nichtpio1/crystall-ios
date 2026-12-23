@@ -1,0 +1,17 @@
+        //#part possible
+        if (mc.world == null || !CM.usable()) {
+            return;
+        }
+        String missing = System.getProperty("crystall.metal.packs");
+        if (missing != null) {
+            // Written by the agent when a place in Minecraft that packs need looks different
+            if (changed && selected != null) {
+                changed = false;
+                CM.LOGGER.error("No shader packs: {} is different in this Minecraft", missing);
+                if (mc.player != null) {
+                    mc.player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Crystall Metal can't use shader packs in this version of Minecraft yet"));
+                }
+            }
+            return;
+        }
+        //#end part

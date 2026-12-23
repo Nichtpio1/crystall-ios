@@ -5,7 +5,7 @@ name: Test Crystall Metal
 
 on:
   push:
-    branches: ['crystall-metal']
+    branches: ['crystall-metal*']
     paths:
       - 'mods/crystall-metal/**'
       - 'mods/crystall-metal-26/**'
@@ -14,20 +14,21 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: metal-packs
+  group: metal-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   test:
     name: Pictures (${{ matrix.part }})
-    # The Macs of GitHub have Metal but no OpenGL
-    runs-on: ${{ (matrix.part == 'opengl' || matrix.part == 'iris' || startsWith(matrix.part, 'gl')) && 'ubuntu-24.04' || matrix.part == 'compare' && 'macos-26' || 'macos-15' }}
-    timeout-minutes: 40
+    # The Macs of GitHub have Metal but no OpenGL. Only the ones with Apple
+    # silicon: the Intel ones stand still a while after Minecraft starts to draw. Two kinds, as either may be all in use
+    runs-on: ${{ (matrix.part == 'opengl' || matrix.part == 'iris' || startsWith(matrix.part, 'gl') || startsWith(matrix.part, 'dry')) && 'ubuntu-24.04' || contains(matrix.part, 'packs') && 'macos-15' || 'macos-15' }}
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
-        part: [compare, shaders]
+        part: [v26.3-packs, v26.4.1, shaders]
     permissions:
       contents: write
     steps:
@@ -46,6 +47,21 @@ jobs:
         with:
           path: ~/.gradle/caches/fabric-loom
           key: loom-1.21.11
+      # The shader tools take some minutes to compile: once, then they are kept
+      - uses: actions/cache/restore@v4
+        id: tools
+        if: ${{ runner.os == 'macOS' }}
+        with:
+          path: ~/metal-tools
+          key: metal-tools-${{ runner.arch }}-2026.5-2
+      - if: ${{ runner.os == 'macOS' && steps.tools.outputs.cache-hit != 'true' }}
+        run: bash mods/crystall-metal/test-tools.sh "$HOME/metal-tools"
+      - uses: actions/cache/save@v4
+        if: ${{ runner.os == 'macOS' && steps.tools.outputs.cache-hit != 'true' }}
+        continue-on-error: true
+        with:
+          path: ~/metal-tools
+          key: metal-tools-${{ runner.arch }}-2026.5-2
       - name: Build and play
         env:
           HOMEBREW_NO_AUTO_UPDATE: 1
@@ -56,6 +72,8 @@ jobs:
           mkdir -p "$R"
           P=${{ matrix.part }}
           case $P in
+            dry26*) T="mods/crystall-metal-26/test.sh $R ${P#dry} dry" ;;
+            v26*packs) V=${P#v}; T="mods/crystall-metal-26/test.sh $R ${V%-packs} metal packs" ;;
             v26*) T="mods/crystall-metal-26/test.sh $R ${P#v} metal" ;;
             gl26*) T="mods/crystall-metal-26/test.sh $R ${P#gl} opengl" ;;
             *) T="mods/crystall-metal/test.sh $R $P" ;;

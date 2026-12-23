@@ -93,6 +93,8 @@ static bool open(Session &s, const std::vector<uint32_t> &spirv, bool vertex, co
     spvc_compiler_options_set_uint(o, SPVC_COMPILER_OPTION_MSL_PLATFORM, SPVC_MSL_PLATFORM_MACOS);
 #else
     spvc_compiler_options_set_uint(o, SPVC_COMPILER_OPTION_MSL_PLATFORM, SPVC_MSL_PLATFORM_IOS);
+    // Every chip since the A9 has it: shader packs on 26.3 find the corners of a block's side with it
+    spvc_compiler_options_set_bool(o, SPVC_COMPILER_OPTION_MSL_IOS_SUPPORT_BASE_VERTEX_INSTANCE, SPVC_TRUE);
 #endif
     spvc_compiler_options_set_bool(o, SPVC_COMPILER_OPTION_MSL_TEXTURE_BUFFER_NATIVE, SPVC_TRUE);
     spvc_compiler_options_set_bool(o, SPVC_COMPILER_OPTION_MSL_ENABLE_POINT_SIZE_BUILTIN, opt.points ? SPVC_TRUE : SPVC_FALSE);
@@ -236,6 +238,7 @@ bool translate(const std::string &vs, const std::string &fs, const std::vector<A
     size_t p = out.vertex.msl.find("[[position]]");
     if (p != std::string::npos) out.vertex.msl.replace(p, 12, "[[position, invariant]]");
     if (opt.orReverse) orReverse(out.fragment.msl);
+    if (opt.mirrored) replaceAll(out.vertex.msl, "return out;", "out.gl_Position.z = out.gl_Position.w - out.gl_Position.z;\n    return out;");
     return true;
 }
 

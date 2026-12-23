@@ -112,8 +112,12 @@ final class Recorder {
         if (CM.done() >= wanted) {
             return true;
         }
-        if (nanos <= 0) {
+        if (nanos == 0) {
             return false;
+        }
+        if (nanos < 0) {
+            // Minecraft says "forever" with -1
+            nanos = Long.MAX_VALUE;
         }
         if (wanted >= serial) {
             commit();

@@ -107,9 +107,11 @@ public final class Shaders {
     /** Before the world is drawn: loads what the player chose, or the programs of another dimension. */
     public static void beforeWorld() {
         MinecraftClient mc = MinecraftClient.getInstance();
+        //#part possible
         if (mc.world == null || !CM.usable()) {
             return;
         }
+        //#end part
         String d = mc.world.getRegistryKey().getValue().toString();
         if (!changed && (d.equals(dimension) || selected == null)) {
             return;

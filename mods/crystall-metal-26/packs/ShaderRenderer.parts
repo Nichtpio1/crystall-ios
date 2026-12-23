@@ -1,0 +1,252 @@
+What is different in Minecraft 26.3 and later (see names.py). The names here are Mojang's.
+
+    //#part create
+    //#as is
+    private static Transformer.Vertices vertices(MetalPipeline p) {
+        VertexFormat f = p.format();
+        Set<String> names = new HashSet<>();
+        Map<String, Integer> offsets = new HashMap<>();
+        for (VertexFormatElement e : f.getElements()) {
+            names.add(e.name());
+            offsets.put(e.name(), e.offset());
+        }
+        return new Transformer.Vertices(names, f.getVertexSize(), offsets, p.quads());
+    }
+
+    private long create(MetalPipeline p, MetalDevice device) {
+        String location = p.path;
+        if (phase == Phase.SHADOW_ENTITIES) {
+            if (!p.writesDepth() || p.lines() || p.format() == null || location.contains("text") || location.contains("glint") && !location.contains("_glint")
+                || location.contains("shadow") || location.contains("portal")) {
+                return 0;
+            }
+            return this.buildShadow(p, this.resolve("shadow_entities"), Transformer.Kind.ENTITY, "a > 0.1");
+        }
+        if (this.shadows && location.contains("entity_shadow")) {
+            return 0; // the round spot under animals: they have real shadows
+        }
+        int[] set = phase == Phase.TRANSLUCENT ? this.translucentSet : this.opaqueSet;
+        int[] formats = Arrays.stream(set).map(n -> this.colors[n].format).toArray();
+        String name = program(location);
+        Code code = this.resolve(name);
+        boolean clouds = location.endsWith("clouds");
+        if (clouds && "off".equals(this.pack.properties.get("clouds"))) {
+            return 0;
+        }
+        if (location.equals("sunrise_sunset") && "false".equals(this.pack.properties.get("sky")) || location.equals("water_mask") && code == null) {
+            return 0;
+        }
+        if (clouds || code == null || location.startsWith("end_portal") || location.startsWith("end_gateway") || p.format() == null) {
+            // Minecraft's own shaders, into the picture only
+            return p.own(location + " in " + this.pack.name, formats);
+        }
+        int[] targets = new int[set.length * 6];
+        Transformer.Kind kind = TERRAIN.contains(location) ? Transformer.Kind.TERRAIN : p.lines() ? Transformer.Kind.LINES : Transformer.Kind.ENTITY;
+        String alpha = this.alphaTest(code.name, location);
+        Transformer.Result r = this.transformer.transform(code.vertex, code.fragment, kind, vertices(p), false, phase == Phase.HAND, alpha);
+        for (int o : r.outputs) {
+            int b = o < code.buffers.length ? index(set, code.buffers[o]) : -1;
+            if (b >= 0) {
+                int[] t = p.target();
+                if (!this.colors[set[b]].alpha) {
+                    t[0] &= 14;
+                } else if (t[0] == 14) {
+                    t[0] = 15;
+                }
+                if (whole(formats[b])) {
+                    t[1] = 0;
+                }
+                System.arraycopy(t, 0, targets, b * 6, 6);
+            }
+        }
+        this.blend(code.name, set, targets);
+        String[] text = this.transformer.assemble(r, o -> o < code.buffers.length ? index(set, code.buffers[o]) : -1);
+        return p.build(code.name + " for " + location + " in " + this.pack.name, text[0], text[1], targets, formats, p.cull());
+    }
+    //#end as is
+    //#end part
+
+    //#part shadowPipeline
+    //#as is
+    private long shadowPipeline(ChunkSectionLayer layer) {
+        long p = this.shadowPipelines[layer.ordinal()];
+        if (p == 0) {
+            Code c = this.resolve(switch (layer) {
+                case SOLID -> "shadow_solid";
+                case TRANSLUCENT -> "shadow_water";
+                default -> "shadow_cutout";
+            });
+            p = this.buildShadow(MetalPipeline.of(layer.pipeline(false)), c, Transformer.Kind.TERRAIN, layer == ChunkSectionLayer.SOLID ? null : "a > 0.1");
+            this.shadowPipelines[layer.ordinal()] = p;
+        }
+        return p;
+    }
+    //#end as is
+    //#end part
+
+    //#part buildShadow
+    //#as is
+    private long buildShadow(MetalPipeline base, Code c, Transformer.Kind kind, @Nullable String alpha) {
+        Transformer.Result r = this.transformer.transform(c.vertex, c.fragment, kind, vertices(base), true, false, alpha);
+        int[] buffers = c.buffers;
+        int[] targets = new int[this.shadowTargets.length * 6];
+        for (int o : r.outputs) {
+            int at = o < buffers.length ? index(this.shadowTargets, buffers[o]) : o < 2 && buffers.length == 1 ? index(this.shadowTargets, o) : -1;
+            if (at >= 0) {
+                System.arraycopy(new int[]{15, 0, 1, 0, 1, 0}, 0, targets, at * 6, 6);
+            }
+        }
+        String[] text = this.transformer.assemble(r, o -> o < buffers.length ? index(this.shadowTargets, buffers[o]) : o < 2 && buffers.length == 1 ? index(this.shadowTargets, o) : -1);
+        int[] formats = new int[this.shadowTargets.length];
+        Arrays.fill(formats, 70);
+        MetalPipeline state = kind == Transformer.Kind.TERRAIN ? MetalPipeline.of(net.minecraft.client.renderer.RenderPipelines.SOLID_TERRAIN) : base;
+        return state.build(c.name + " for " + base.path + " in " + this.pack.name, text[0], text[1], targets, formats, false);
+    }
+    //#end as is
+    //#end part
+
+    //#part drawShadows
+    //#as is
+    private record ShadowDraw(MetalBuffer vertices, int base, MetalBuffer indices, boolean wide, int first, int count, long section) {
+    }
+
+    @SuppressWarnings("unchecked")
+    private final List<ShadowDraw>[] shadowDraws = new List[]{new ArrayList<ShadowDraw>(512), new ArrayList<ShadowDraw>(512), new ArrayList<ShadowDraw>(128)};
+
+    private void drawShadows(net.minecraft.client.renderer.ViewArea area, Frame.Input in) {
+        Minecraft client = Minecraft.getInstance();
+        SectionRenderDispatcher dispatcher = client.levelRenderer.sectionRenderDispatcher();
+        int align = Math.max(16, CM.limit(1)), slots = area.size();
+        if (this.sections == null || this.sectionPositions.length != slots) {
+            if (this.sections != null) {
+                this.sections.close();
+            }
+            this.sections = new MetalBuffer(GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, (long) align * slots);
+            this.sectionPositions = new long[slots];
+            Arrays.fill(this.sectionPositions, Long.MIN_VALUE);
+        }
+        long memory = CM.contents(this.sections.pointer);
+        ChunkSectionLayer[] layers = ChunkSectionLayer.values();
+        for (List<ShadowDraw> l : this.shadowDraws) {
+            l.clear();
+        }
+        var shape = RenderSystem.getSequentialBuffer(com.mojang.renderpearl.api.pipeline.PrimitiveTopology.QUADS);
+        int most = 6;
+        dispatcher.lock();
+        try {
+            for (SectionRenderDispatcher.RenderSection c : Hooks.sections(area)) {
+                var mesh = c.getSectionMesh();
+                if (!mesh.hasRenderableLayers() || c.index >= slots) {
+                    continue;
+                }
+                BlockPos o = c.getRenderOrigin();
+                if (!this.frame.inShadow(o.getX() + 8 - in.camera().x, o.getY() + 8 - in.camera().y, o.getZ() + 8 - in.camera().z)) {
+                    continue;
+                }
+                long key = o.asLong(), at = (long) c.index * align;
+                if (this.sectionPositions[c.index] != key) {
+                    this.sectionPositions[c.index] = key;
+                    MemoryUtil.memPutInt(memory + at, o.getX());
+                    MemoryUtil.memPutInt(memory + at + 4, o.getY());
+                    MemoryUtil.memPutInt(memory + at + 8, o.getZ());
+                    MemoryUtil.memPutFloat(memory + at + 12, 1);
+                }
+                for (ChunkSectionLayer layer : layers) {
+                    var draw = mesh.getSectionDraw(layer);
+                    var place = draw == null || draw.indexCount() == 0 ? null : dispatcher.getRenderSectionSlice(mesh, layer);
+                    if (place == null || !(place.vertexBuffer() instanceof MetalBuffer v) || v.isClosed()) {
+                        continue;
+                    }
+                    int base = (int) (place.vertexBufferOffset() / layer.vertexFormat().getVertexSize());
+                    if (draw.hasCustomIndexBuffer() && place.indexBuffer() instanceof MetalBuffer i) {
+                        boolean wide = draw.indexType() == com.mojang.renderpearl.api.pipeline.IndexType.INT;
+                        this.shadowDraws[layer.ordinal()].add(new ShadowDraw(v, base, i, wide, (int) (place.indexBufferOffset() / (wide ? 4 : 2)), draw.indexCount(), at));
+                    } else {
+                        most = Math.max(most, draw.indexCount());
+                        this.shadowDraws[layer.ordinal()].add(new ShadowDraw(v, base, null, false, 0, draw.indexCount(), at));
+                    }
+                }
+            }
+        } finally {
+            dispatcher.unlock();
+        }
+        MetalBuffer indices = (MetalBuffer) shape.getBuffer(most);
+        boolean wideIndices = shape.type() == com.mojang.renderpearl.api.pipeline.IndexType.INT;
+        long atlas = ((MetalTextureView) client.getTextureManager().getTexture(net.minecraft.client.renderer.texture.TextureAtlas.LOCATION_BLOCKS).getTextureView()).pointer;
+        op(Recorder.CLEAR, 2, 48);
+        l(0);
+        l(this.shadowDepth[0].texture);
+        i(0);
+        i(0);
+        Recorder.d(1);
+        l(0);
+        l(0);
+        for (int n : this.shadowTargets) {
+            op(Recorder.CLEAR_FLOAT, 0, 24);
+            l(this.shadowColor[n].texture);
+            for (int k = 0; k < 4; k++) {
+                i(Float.floatToRawIntBits(1));
+            }
+        }
+        boolean translucent = !this.shadowDraws[ChunkSectionLayer.TRANSLUCENT.ordinal()].isEmpty() && !"false".equals(this.pack.properties.get("shadowTranslucent"));
+        this.shadowSolid = translucent && this.usesShadow1 ? 1 : 0;
+        int section = Recorder.name("ChunkSection");
+        for (int half = 0; half < 2; half++) {
+            if (half == 1) {
+                if (!translucent) {
+                    break;
+                }
+                if (this.usesShadow1) {
+                    copy(this.shadowDepth[0].texture, this.shadowDepth[1].texture, this.shadowSize, this.shadowSize);
+                }
+            }
+            this.beginShadow();
+            this.bindShadow();
+            op(Recorder.UNIFORM, Recorder.name("Globals"), 16);
+            l(((MetalBuffer) RenderSystem.getGlobalSettingsUniform()).pointer);
+            l(0);
+            texture("gtexture", atlas, crisp());
+            for (ChunkSectionLayer layer : layers) {
+                List<ShadowDraw> draws = this.shadowDraws[layer.ordinal()];
+                if (layer.translucent() != (half == 1) || draws.isEmpty()) {
+                    continue;
+                }
+                op(Recorder.PIPELINE, 0, 8);
+                l(this.shadowPipeline(layer));
+                MetalBuffer vertices = null, bound = null;
+                for (ShadowDraw d : draws) {
+                    if (vertices != d.vertices) {
+                        vertices = d.vertices;
+                        op(Recorder.VERTICES_AT, 0, 16);
+                        l(vertices.pointer);
+                        l(0);
+                    }
+                    MetalBuffer want = d.indices == null ? indices : d.indices;
+                    if (bound != want) {
+                        bound = want;
+                        op(Recorder.INDICES, d.indices == null ? wideIndices ? 1 : 0 : d.wide ? 1 : 0, 8);
+                        l(want.pointer);
+                    }
+                    op(Recorder.UNIFORM, section, 16);
+                    l(this.sections.pointer);
+                    l(d.section);
+                    op(Recorder.DRAW_INDEXED_FULL, 1, 16);
+                    i(d.first);
+                    i(d.count);
+                    i(d.base);
+                    i(0);
+                }
+            }
+            Recorder.passEnded();
+            if (half == 0 && !"false".equals(this.pack.properties.get("shadowEntities"))) {
+                phase = Phase.SHADOW_ENTITIES;
+                try {
+                    Hooks.drawEntities();
+                } finally {
+                    phase = Phase.SHADOW;
+                }
+            }
+        }
+    }
+    //#end as is
+    //#end part

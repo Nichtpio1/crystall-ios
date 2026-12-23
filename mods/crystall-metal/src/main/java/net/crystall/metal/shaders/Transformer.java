@@ -540,7 +540,9 @@ public final class Transformer {
         """;
 
     private String vertexText(Stage v, StringBuilder outs, Kind kind, Vertices format, boolean shadow, boolean hand, boolean overlay, boolean hasOverlay) {
+        //#part start
         StringBuilder s = new StringBuilder("#version 450 core\n@BLOCK@" + ZEROS).append(SHADOW_FUNCTIONS);
+        //#end part
         boolean terrain = kind == Kind.TERRAIN;
         if (kind == Kind.FULLSCREEN) {
             s.append("""
@@ -594,7 +596,10 @@ public final class Transformer {
             if (a.contains("LineWidth")) {
                 s.append("in float LineWidth;\n");
             }
+            //#part projection
             s.append("layout(std140) uniform Projection { mat4 cm_ProjMat; };\n");
+            //#end part
+            //#part blocks
             if (terrain) {
                 s.append("""
                     layout(std140) uniform ChunkSection { mat4 cm_ViewMat; float cm_ChunkVisibility; ivec2 cm_TextureSize; ivec3 cm_ChunkPosition; };
@@ -609,6 +614,7 @@ public final class Transformer {
                     #define cm_ChunkOffset cm_ModelOffset
                     """);
             }
+            //#end part
             s.append(shadow ? """
                 #define cm_ModelViewMatrix cm_u_shadowModelView
                 #define cm_ModelViewMatrixInverse cm_u_shadowModelViewInverse
@@ -633,7 +639,9 @@ public final class Transformer {
                 """);
             s.append("#define cm_Vertex vec4(Position + cm_LineOffset").append(terrain ? " + cm_ChunkOffset" : "").append(", 1.0)\n");
             s.append("#define cm_Color ").append(a.contains("Color") ? "(Color * cm_Tint)" : "cm_Tint").append('\n');
+            //#part normal
             s.append("#define cm_Normal ").append(a.contains("Normal") && kind != Kind.LINES ? "Normal" : "vec3(0.0, 1.0, 0.0)").append('\n');
+            //#end part
             s.append("#define cm_Tex0 ").append(a.contains("UV0") ? "vec4(UV0, 0.0, 1.0)" : "vec4(0.5, 0.5, 0.0, 1.0)").append('\n');
             // The upper halves of the light values of terrain carry the block id (see SectionBuilderMixin)
             s.append("#define cm_Light ").append(a.contains("UV2") ? "vec4(vec2(UV2 & 255), 0.0, 1.0)" : "vec4(240.0, 240.0, 0.0, 1.0)").append('\n');
@@ -685,6 +693,7 @@ public final class Transformer {
         return s.append("}\n").toString();
     }
 
+    //#part quads
     /** Middle of the sprite, tangent and middle of the block come from the other corners of the quad. */
     private void quadFunctions(StringBuilder s, Stage v, Vertices format, boolean terrain) {
         boolean mid = v.uses("cm_MidTexCoord");
@@ -728,4 +737,5 @@ public final class Transformer {
             }
             """.replace("STRIDE", Integer.toString(stride)));
     }
+    //#end part
 }
