@@ -10,6 +10,8 @@ on:
     # The No-JIT Java has its own build (zero-jvm.yml)
     paths-ignore:
       - 'scripts/jre_zero/**'
+      # The website goes online by itself (website.yml)
+      - 'website/**'
       - '.github/workflows/zero-jvm.yml'
   workflow_dispatch:
 
