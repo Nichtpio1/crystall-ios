@@ -22,6 +22,7 @@ import mc.GpuTextureView;
 import mc.RenderPassLayout;
 import mc.IndexType;
 //#end
+import mc.IndexType;
 import mc.RenderPass;
 import mc.RenderPassBackend;
 import mc.RenderPassDescriptor;
