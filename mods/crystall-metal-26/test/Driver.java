@@ -103,10 +103,22 @@ public final class Driver {
 
     private static void speed(String name) throws Exception {
         long sum = 0;
+        Thread main = game(Thread::currentThread);
+        java.util.Map<String, Integer> busy = new java.util.HashMap<>();
         for (int k = 0; k < 5; k++) {
-            Thread.sleep(1000);
+            for (int n = 0; n < 25; n++) {
+                Thread.sleep(40);
+                StringBuilder at = new StringBuilder();
+                StackTraceElement[] stack = main.getStackTrace();
+                for (int d = 0; d < Math.min(4, stack.length); d++) {
+                    at.append(d == 0 ? "" : " < ").append(stack[d].getClassName().replaceAll(".*\\.", "")).append('.').append(stack[d].getMethodName());
+                }
+                busy.merge(at.toString(), 1, Integer::sum);
+            }
             sum += game(mc::getFps);
         }
+        busy.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(4)
+            .forEach(e -> System.out.println("[Driver] " + name + " busy " + e.getValue() + " of 125: " + e.getKey()));
         String line = name + ": " + sum / 5 + " fps";
         TIMES.append(line).append('\n');
         System.out.println("[Driver] " + line);

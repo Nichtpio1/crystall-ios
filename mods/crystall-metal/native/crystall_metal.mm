@@ -132,15 +132,16 @@ struct Pipe {
     id<MTLRenderPipelineState> last;
 };
 
-static std::mutex readyLock;
-static std::condition_variable readyCond;
+// These are never destroyed: the drawing threads may still use them while the game ends
+static std::mutex &readyLock = *new std::mutex;
+static std::condition_variable &readyCond = *new std::condition_variable;
 
 // ---------------------------------------------------------------- progress of the GPU
 
 static std::atomic<uint64_t> completed{0};
 static std::atomic<uint64_t> gpuNanos{0};
-static std::mutex doneLock;
-static std::condition_variable doneCond;
+static std::mutex &doneLock = *new std::mutex;
+static std::condition_variable &doneCond = *new std::condition_variable;
 
 static void markDone(uint64_t serial) {
     std::lock_guard<std::mutex> g(doneLock);
@@ -150,8 +151,8 @@ static void markDone(uint64_t serial) {
 
 // ---------------------------------------------------------------- names of uniforms and samplers
 
-static std::mutex nameLock;
-static std::unordered_map<std::string, int> nameIds;
+static std::mutex &nameLock = *new std::mutex;
+static std::unordered_map<std::string, int> &nameIds = *new std::unordered_map<std::string, int>;
 
 static int nameId(const std::string &s) {
     std::lock_guard<std::mutex> g(nameLock);
@@ -168,8 +169,8 @@ static int nameId(const std::string &s) {
 
 // ---------------------------------------------------------------- buffer memory
 
-static std::mutex poolLock;
-static std::map<uint64_t, std::vector<id<MTLBuffer>>> pool;
+static std::mutex &poolLock = *new std::mutex;
+static std::map<uint64_t, std::vector<id<MTLBuffer>>> &pool = *new std::map<uint64_t, std::vector<id<MTLBuffer>>>;
 static uint64_t poolBytes = 0;
 static const uint64_t POOL_MAX = 96ull << 20;
 
@@ -525,7 +526,7 @@ struct Garbage {
 };
 
 static uint64_t cur = 1;
-static std::deque<Garbage> garbage;
+static std::deque<Garbage> &garbage = *new std::deque<Garbage>;
 static id<MTLCommandBuffer> cbMain, cbPre;
 static id<MTLBlitCommandEncoder> blit, preBlit;
 static id<MTLRenderCommandEncoder> enc;
@@ -720,7 +721,7 @@ static void flushClear(Tex *t) {
 
 // ---- clearing a part of the picture, or while drawing
 
-static std::map<uint64_t, id<MTLRenderPipelineState>> clearPipes;
+static std::map<uint64_t, id<MTLRenderPipelineState>> &clearPipes = *new std::map<uint64_t, id<MTLRenderPipelineState>>;
 
 static id<MTLRenderPipelineState> clearPipe(MTLPixelFormat color, MTLPixelFormat depth, bool writeColor) {
     uint64_t key = (uint64_t)color << 32 | (uint64_t)depth << 1 | writeColor;
@@ -1595,10 +1596,10 @@ struct Block {
     size_t len;
 };
 static const size_t BLOCK_SIZE = 256 << 10;
-static std::mutex subLock;
-static std::condition_variable subCond;
-static std::deque<Block> subs;
-static std::vector<uint8_t *> freeBlocks;
+static std::mutex &subLock = *new std::mutex;
+static std::condition_variable &subCond = *new std::condition_variable;
+static std::deque<Block> &subs = *new std::deque<Block>;
+static std::vector<uint8_t *> &freeBlocks = *new std::vector<uint8_t *>;
 
 static void *drawingThread(void *) {
     pthread_setname_np("Crystall Metal");
