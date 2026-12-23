@@ -366,8 +366,8 @@ final class MetalEncoder implements CommandEncoderBackend {
 
             @Override
             public boolean awaitCompletion(long nanos) {
-                // Not Recorder.await: it would end the frame in the middle
-                return serial < Recorder.serial() ? CM.done() >= serial || nanos > 0 && CM.await(serial, nanos) : false;
+                // Not Recorder.await: it would end the frame in the middle. Minecraft says "forever" with -1.
+                return serial < Recorder.serial() && (CM.done() >= serial || nanos != 0 && CM.await(serial, nanos < 0 ? Long.MAX_VALUE : nanos));
             }
         };
     }
