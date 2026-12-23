@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b94",
-          "buildVersion": "94",
-          "date": "2026-12-23T21:17:02Z",
-          "localizedDescription": "## New\n\n- **Black iPad screen:** when you play an iPad game on your PC, the iPad's own screen can go black so only the PC shows the game. Turn it on in Crystall for Windows under Streaming, or press Ctrl+Alt+B while you play. Tap the iPad twice to see the game there again.\n- **The game in your PC's size:** games you start from Crystall for Windows can use the shape or the resolution of your PC's screen. Minecraft Java does it while the iPad is black.\n- **Without the iPad:** Crystall for Windows can start Legends, Dungeons and Dungeons II right on your PC through Steam. Your PC does all the work, and your saves come along through the Steam Cloud.\n\n## Faster\n\n- **Streaming from the iPad to the PC:** when the Wi-Fi gets worse, the picture quality goes down for a moment instead of the delay going up. Fewer large pictures are sent, and the video goes ahead of other traffic.\n- **Minecraft Dungeons and Dungeons II:** both get the settings that make Legends load faster, and start at a lower resolution that MetalFX enlarges to your screen. You can change it in the game's settings.\n\n## iPhone\n\n- The pages of Legends and Dungeons are readable in light mode.\n- The empty round button next to the menu button is gone.\n- More room for the version types, the account name and the search in the mod list.\n\nThese changes were not tried on a real iPad or iPhone yet, and the streaming and game speed were not measured there. Get the new Crystall for Windows too: the new streaming options need both.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b94/Crystall.ipa",
-          "size": 344007550,
+          "version": "1.0b95",
+          "buildVersion": "95",
+          "date": "2026-12-23T21:41:39Z",
+          "localizedDescription": "## Merry Christmas!\n\n- **The Christmas look:** a pixel-art winter night behind the launcher, falling snow in every main menu and on the loading screen, snow on the cards and a string of lights on Home. If you picked your own background, it stays.\n- **Turn it off** in Settings > General > Christmas look. It is on by default and leaves by itself after January 6.\n- **Christmas icon:** choose it in Settings > General > Set app icon.\n- **Winter night** is also a new live wallpaper that you can keep all year.\n\n## Fixed\n\n- The account name at the top is no longer cut off.\n- The touch button editor shows short numbers for a button's size.\n\nThe new look was not tried on a real iPad or iPhone yet.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b95/Crystall.ipa",
+          "size": 344102440,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b94",
-      "versionDate": "2026-12-23T21:17:02Z",
-      "versionDescription": "## New\n\n- **Black iPad screen:** when you play an iPad game on your PC, the iPad's own screen can go black so only the PC shows the game. Turn it on in Crystall for Windows under Streaming, or press Ctrl+Alt+B while you play. Tap the iPad twice to see the game there again.\n- **The game in your PC's size:** games you start from Crystall for Windows can use the shape or the resolution of your PC's screen. Minecraft Java does it while the iPad is black.\n- **Without the iPad:** Crystall for Windows can start Legends, Dungeons and Dungeons II right on your PC through Steam. Your PC does all the work, and your saves come along through the Steam Cloud.\n\n## Faster\n\n- **Streaming from the iPad to the PC:** when the Wi-Fi gets worse, the picture quality goes down for a moment instead of the delay going up. Fewer large pictures are sent, and the video goes ahead of other traffic.\n- **Minecraft Dungeons and Dungeons II:** both get the settings that make Legends load faster, and start at a lower resolution that MetalFX enlarges to your screen. You can change it in the game's settings.\n\n## iPhone\n\n- The pages of Legends and Dungeons are readable in light mode.\n- The empty round button next to the menu button is gone.\n- More room for the version types, the account name and the search in the mod list.\n\nThese changes were not tried on a real iPad or iPhone yet, and the streaming and game speed were not measured there. Get the new Crystall for Windows too: the new streaming options need both.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b94/Crystall.ipa",
-      "size": 344007550,
+      "version": "1.0b95",
+      "versionDate": "2026-12-23T21:41:39Z",
+      "versionDescription": "## Merry Christmas!\n\n- **The Christmas look:** a pixel-art winter night behind the launcher, falling snow in every main menu and on the loading screen, snow on the cards and a string of lights on Home. If you picked your own background, it stays.\n- **Turn it off** in Settings > General > Christmas look. It is on by default and leaves by itself after January 6.\n- **Christmas icon:** choose it in Settings > General > Set app icon.\n- **Winter night** is also a new live wallpaper that you can keep all year.\n\n## Fixed\n\n- The account name at the top is no longer cut off.\n- The touch button editor shows short numbers for a button's size.\n\nThe new look was not tried on a real iPad or iPhone yet.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b95/Crystall.ipa",
+      "size": 344102440,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
