@@ -55,21 +55,24 @@ UIColor* convertARGB2UIColor(int argb) {
                alpha:((argb>>24)&0xFF)/255.0];
 }
 
+// Grays have two parts only, and the colour picker also gives colours outside of 0 to 1
+static int colorBits(UIColor *color, BOOL withAlpha) {
+    CGFloat r = 0, g = 0, b = 0, a = 1;
+    if (![color getRed:&r green:&g blue:&b alpha:&a] && [color getWhite:&r alpha:&a]) {
+        g = b = r;
+    }
+    unsigned (^bits)(CGFloat) = ^unsigned(CGFloat part) {
+        return (unsigned)(MAX(0, MIN(1, part)) * 255);
+    };
+    return (int)(((withAlpha ? bits(a) : 0xFFu) << 24) | (bits(r) << 16) | (bits(g) << 8) | bits(b));
+}
+
 int convertUIColor2ARGB(UIColor* color) {
-    const CGFloat *rgba = CGColorGetComponents(color.CGColor);
-    int a = (int) (rgba[3] * 255);
-    int r = (int) (rgba[0] * 255);
-    int g = (int) (rgba[1] * 255);
-    int b = (int) (rgba[2] * 255);
-    return (a << 24) | (r << 16) | (g << 8) | (b << 0);
+    return colorBits(color, YES);
 }
 
 int convertUIColor2RGB(UIColor* color) {
-    const CGFloat *rgb = CGColorGetComponents(color.CGColor);
-    int r = (int) (rgb[0] * 255);
-    int g = (int) (rgb[1] * 255);
-    int b = (int) (rgb[2] * 255);
-    return (0xFF << 24) | (r << 16) | (g << 8) | (b << 0);
+    return colorBits(color, NO);
 }
 
 static int computeStrokeWidth(float widthInPercent, float width, float height) {
@@ -142,7 +145,7 @@ void convertV2Layout(NSMutableDictionary* dict) {
 void convertV1Layout(NSMutableDictionary* dict) {
     for (NSMutableDictionary *btnDict in (NSMutableArray *)dict[@"mControlDataList"]) {
         NSMutableArray *keycodes = [NSMutableArray arrayWithCapacity:4];
-        CGFloat scale = [dict[@"scaledAt"] floatValue];
+        CGFloat scale = [dict[@"scaledAt"] floatValue] ?: 100;
 
         // default values
         btnDict[@"bgColor"] = @(0x4d000000);
@@ -163,23 +166,23 @@ void convertV1Layout(NSMutableDictionary* dict) {
         [btnDict removeObjectForKey:@"isRound"];
 
         // keycode -> keycodes[0]
-        [keycodes addObject:btnDict[@"keycode"]];
+        [keycodes addObject:btnDict[@"keycode"] ?: @0];
         [btnDict removeObjectForKey:@"keycode"];
 
         // alt -> keycodes[i++]
-        if ([dict[@"holdAlt"] boolValue] == YES) {
+        if ([btnDict[@"holdAlt"] boolValue] == YES) {
             [keycodes addObject:@(GLFW_KEY_LEFT_ALT)];
         }
         [btnDict removeObjectForKey:@"holdAlt"];
 
         // ctrl -> keycodes[i++]
-        if ([dict[@"holdCtrl"] boolValue] == YES) {
+        if ([btnDict[@"holdCtrl"] boolValue] == YES) {
             [keycodes addObject:@(GLFW_KEY_LEFT_CONTROL)];
         }
         [btnDict removeObjectForKey:@"holdCtrl"];
 
         // shift -> keycodes[i++]
-        if ([dict[@"holdShift"] boolValue] == YES) {
+        if ([btnDict[@"holdShift"] boolValue] == YES) {
             [keycodes addObject:@(GLFW_KEY_LEFT_SHIFT)];
         }
         [btnDict removeObjectForKey:@"holdShift"];
@@ -194,6 +197,16 @@ void convertV1Layout(NSMutableDictionary* dict) {
     dict[@"version"] = @(2);
 
     convertV2Layout(dict);
+}
+
+// Every button has four keys, the game reads them all
+static void fillKeycodes(NSMutableDictionary *button) {
+    if (![button isKindOfClass:NSMutableDictionary.class]) return;
+    NSArray *old = [button[@"keycodes"] isKindOfClass:NSArray.class] ? button[@"keycodes"] : @[];
+    if (old.count >= 4) return;
+    NSMutableArray *keycodes = old.mutableCopy;
+    while (keycodes.count < 4) [keycodes addObject:@0];
+    button[@"keycodes"] = keycodes;
 }
 
 BOOL convertLayoutIfNecessary(NSMutableDictionary* dict) {
@@ -219,6 +232,19 @@ BOOL convertLayoutIfNecessary(NSMutableDictionary* dict) {
         default:
             showDialog(localize(@"custom_controls.control_menu.save.error.json", nil), [NSString stringWithFormat:localize(@"custom_controls.error.incompatible", nil), version]);
             return NO;
+    }
+    for (NSString *list in @[@"mControlDataList", @"mDrawerDataList", @"mJoystickDataList"]) {
+        if (![dict[list] isKindOfClass:NSArray.class]) continue;
+        for (NSMutableDictionary *item in dict[list]) {
+            if (![item isKindOfClass:NSMutableDictionary.class]) continue;
+            if (![list isEqualToString:@"mDrawerDataList"]) {
+                fillKeycodes(item);
+                continue;
+            }
+            fillKeycodes(item[@"properties"]);
+            if (![item[@"buttonProperties"] isKindOfClass:NSArray.class]) continue;
+            for (id button in item[@"buttonProperties"]) fillKeycodes(button);
+        }
     }
     return YES;
 }
