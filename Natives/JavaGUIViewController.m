@@ -98,6 +98,8 @@ void AWTInputBridge_sendKey(int keycode) {
     int *tmpArray = (*surfaceJNIEnv)->GetIntArrayElements(surfaceJNIEnv, jreRgbArray, 0);
     memcpy(rgbArray, tmpArray, windowWidth * windowHeight * 4);
     (*surfaceJNIEnv)->ReleaseIntArrayElements(surfaceJNIEnv, jreRgbArray, tmpArray, JNI_ABORT);
+    // This thread never returns to Java, so nothing else frees the reference
+    (*surfaceJNIEnv)->DeleteLocalRef(surfaceJNIEnv, jreRgbArray);
     dispatch_async(dispatch_get_main_queue(), ^{
         [surfaceView displayLayer];
     });
@@ -174,8 +176,8 @@ void AWTInputBridge_sendKey(int keycode) {
         location.x = (location.x - prevLocation.x) / self.zoomScale;
         location.y = (location.y - prevLocation.y) / self.zoomScale;
         // Update cursor's origin
-        _virtualMouseFrame.origin.x = clamp(self.virtualMouseFrame.origin.x + location.x, 0, self.frame.size.width * self.zoomScale);
-        _virtualMouseFrame.origin.y = clamp(self.virtualMouseFrame.origin.y + location.y, 0, self.frame.size.height * self.zoomScale);
+        _virtualMouseFrame.origin.x = clamp(self.virtualMouseFrame.origin.x + location.x, 0, surfaceView.bounds.size.width - 1);
+        _virtualMouseFrame.origin.y = clamp(self.virtualMouseFrame.origin.y + location.y, 0, surfaceView.bounds.size.height - 1);
         self.mousePointerView.frame = self.virtualMouseFrame;
         location = self.virtualMouseFrame.origin;
 
@@ -187,6 +189,9 @@ void AWTInputBridge_sendKey(int keycode) {
         self.contentOffset = CGPointMake(
             clamp(self.virtualMouseFrame.origin.x * self.zoomScale - self.center.x, minimumContentOffset.x, maximumContentOffset.x),
             clamp(self.virtualMouseFrame.origin.y * self.zoomScale - self.center.y, minimumContentOffset.y, maximumContentOffset.y));
+    } else {
+        // Zoomed in: where the finger is in the window, as for a tap
+        location = [touchEvent locationInView:surfaceView];
     }
 
     // Send cursor position to AWT
@@ -380,11 +385,14 @@ dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
     }
 
     NSString *manifestStr = [[NSString alloc] initWithData:manifestData encoding:NSUTF8StringEncoding];
+    // Long lines go on in the next one, after a space
+    manifestStr = [manifestStr stringByReplacingOccurrencesOfString:@"\r\n" withString:@"\n"];
+    manifestStr = [manifestStr stringByReplacingOccurrencesOfString:@"\n " withString:@""];
     NSArray *manifestLines = [manifestStr componentsSeparatedByCharactersInSet:NSCharacterSet.newlineCharacterSet];
     NSString *mainClass;
     for (NSString *line in manifestLines) {
         if ([line hasPrefix:@"Main-Class: "]) {
-            mainClass = [line substringFromIndex:12];
+            mainClass = [[line substringFromIndex:12] stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
             break;
         }
     }
@@ -402,6 +410,11 @@ dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
         return _requiredJavaVersion = 0;
     }
 
+    if (mainClassData.length < 8) {
+        [self showErrorMessage:[NSString stringWithFormat:
+            localize(@"java.error.missing_main_class", nil), self.filepath.lastPathComponent]];
+        return _requiredJavaVersion = 0;
+    }
     uint32_t magic = OSSwapConstInt32(*(uint32_t*)mainClassData.bytes);
     if (magic != 0xCAFEBABE) {
         [self showErrorMessage:[NSString stringWithFormat:@"Invalid magic number: 0x%x", magic]];
