@@ -20,7 +20,7 @@
       <StackPanel><TextBlock Text="{Binding Name}" Style="{StaticResource Strong}"/><TextBlock Text="{Binding About}" Style="{StaticResource Quiet}" FontSize="13"/></StackPanel>
     </DockPanel></Border>
   </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
-  <Border x:Name="DayRow" Style="{StaticResource Row}"><DockPanel><CheckBox x:Name="DayBox" DockPanel.Dock="Right" Style="{StaticResource Switch}" AutomationProperties.Name="Pairings last 1 day" Click="DayClicked"/><StackPanel><TextBlock Text="Pairings last 1 day" Style="{StaticResource Strong}"/><TextBlock Text="A PC needs a new code after a day. Off: it stays paired until you remove it." Style="{StaticResource Quiet}" FontSize="13"/></StackPanel></DockPanel></Border>
+  <Border x:Name="DayRow" Style="{StaticResource Row}"><DockPanel><CheckBox x:Name="DayBox" DockPanel.Dock="Right" Style="{StaticResource Switch}" AutomationProperties.Name="Pairings last 1 day" Checked="DayChanged" Unchecked="DayChanged"/><StackPanel><TextBlock Text="Pairings last 1 day" Style="{StaticResource Strong}"/><TextBlock Text="A PC needs a new code after a day. Off: it stays paired until you remove it." Style="{StaticResource Quiet}" FontSize="13"/></StackPanel></DockPanel></Border>
 </StackPanel>
 <TextBlock Text="Folders" Style="{StaticResource Part}"/>
 <Border Style="{StaticResource Row}"><DockPanel><Button DockPanel.Dock="Right" Content="Change…" Padding="14,6" Tag="Pictures" Click="Change"/><StackPanel><TextBlock Text="Screenshots" Style="{StaticResource Strong}"/><TextBlock x:Name="PicturesText" Style="{StaticResource Quiet}" FontSize="13"/></StackPanel></DockPanel></Border>

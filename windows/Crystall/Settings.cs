@@ -8,6 +8,7 @@ sealed class PairedPad
 {
     public Guid Id { get; set; }
     public string Name { get; set; } = "iPad";
+    public override string ToString() => Name;
     public string Address { get; set; } = "";
     public int Port { get; set; }
     /// <summary>Locked with this Windows account (DPAPI).</summary>

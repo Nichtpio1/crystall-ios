@@ -32,6 +32,7 @@ public partial class SettingsPage : PadPage
     sealed record PcRow(Pc Pc)
     {
         public string Name => Pc.Name;
+        public override string ToString() => Name; // for screen readers
         public string About => Pc.Blocked ? "Blocked: it cannot connect or ask for a code" : Pc.Me ? "This PC" : Pc.On ? "Connected now"
             : Pc.Seen > 0 ? $"Last connected {DateTimeOffset.FromUnixTimeSeconds(Pc.Seen).LocalDateTime:g}" : "Not connected since the last update";
         public string BlockText => Pc.Blocked ? "Unblock" : "Block";
@@ -52,8 +53,9 @@ public partial class SettingsPage : PadPage
             List<PcRow> rows = [.. all.Pcs.Select(p => new PcRow(p))];
             // The same list again would take the focus from its buttons
             if (Pcs.ItemsSource is not List<PcRow> old || !old.SequenceEqual(rows)) Pcs.ItemsSource = rows;
-            DayBox.IsChecked = all.Day;
-            PcNote.Text = "Everyone who paired a PC with this device. A pairing lasts until it is removed. Blocked PCs cannot ask again.";
+            _day = all.Day;
+            DayBox.IsChecked = _day;
+            PcNote.Text = "Everyone who paired a PC with this device. A PC you remove is disconnected right away and needs a new code; a blocked one cannot even ask for one.";
             DayRow.Visibility = Visibility.Visible;
         }
         catch (PadException)
@@ -84,9 +86,12 @@ public partial class SettingsPage : PadPage
         await ShowPcs();
     }
 
-    async void DayClicked(object sender, RoutedEventArgs e)
+    bool _day; // as the device has it
+    async void DayChanged(object sender, RoutedEventArgs e)
     {
         bool on = DayBox.IsChecked == true;
+        if (on == _day) return;
+        _day = on;
         await Session.Try(pad => pad.DayAsync(on));
         await ShowPcs();
     }
