@@ -24,7 +24,7 @@ typedef void(^XSTSCallback)(NSString *xsts, NSString *uhs);
         self.authData[@"msaRefreshToken"] = response[@"refresh_token"];
         [self acquireXBLToken:response[@"access_token"] callback:callback];
     } failure:^(NSURLSessionDataTask *task, NSError *error) {
-        if (error.code == NSURLErrorDataNotAllowed) {
+        if (refresh && (error.code == NSURLErrorDataNotAllowed || error.code == NSURLErrorNotConnectedToInternet)) {
             // The account token is expired and offline
             self.authData[@"accessToken"] = @"offline";
             callback(nil, YES);
@@ -191,8 +191,8 @@ typedef void(^XSTSCallback)(NSString *xsts, NSString *uhs);
         callback(nil, [self saveChanges]);
     } failure:^(NSURLSessionDataTask *task, NSError *error) {
         NSData *errorData = error.userInfo[AFNetworkingOperationFailingURLResponseDataErrorKey];
-        NSDictionary *errorDict = [NSJSONSerialization JSONObjectWithData: errorData options:kNilOptions error:nil];
-        if ([errorDict[@"error"] isEqualToString:@"NOT_FOUND"]) {
+        NSDictionary *errorDict = [NSJSONSerialization JSONObjectWithData:errorData ?: NSData.data options:kNilOptions error:nil];
+        if ([errorDict isKindOfClass:NSDictionary.class] && [errorDict[@"error"] isEqualToString:@"NOT_FOUND"]) {
             // If there is no profile, use the Xbox gamertag as username with Demo mode
             self.authData[@"profileId"] = @"00000000-0000-0000-0000-000000000000";
             self.authData[@"username"] = [NSString stringWithFormat:@"Demo.%@", self.authData[@"xboxGamertag"]];

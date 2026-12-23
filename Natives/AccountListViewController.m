@@ -104,6 +104,10 @@
         return;
     }
 
+    // Its file can be gone or damaged: then nothing would ever answer
+    BaseAuthenticator *account = [BaseAuthenticator loadSavedName:self.accountList[indexPath.row][@"username"]];
+    if (!account) return;
+
     self.modalInPresentation = YES;
     self.tableView.userInteractionEnabled = NO;
     [self addActivityIndicatorTo:cell];
@@ -113,7 +117,7 @@
             [self callbackMicrosoftAuth:status success:success forCell:cell];
         });
     };
-    [[BaseAuthenticator loadSavedName:self.accountList[indexPath.row][@"username"]] refreshTokenWithCallback:callback];
+    [account refreshTokenWithCallback:callback];
 }
 
 - (void)tableView:(UITableView *)tableView commitEditingStyle:(UITableViewCellEditingStyle)editingStyle forRowAtIndexPath:(NSIndexPath *)indexPath {
@@ -279,9 +283,13 @@
             self.modalInPresentation = NO;
             self.tableView.userInteractionEnabled = YES;
             [self removeActivityIndicatorFrom:cell];
-            cell.detailTextLabel.text = [status localizedDescription];
-            NSData *errorData = ((NSError *)status).userInfo[AFNetworkingOperationFailingURLResponseDataErrorKey];
-            NSString *errorStr = [[NSString alloc] initWithData:errorData encoding:NSUTF8StringEncoding];
+            // Either an error or a finished explanation (no Xbox profile, a child's account, ...)
+            NSError *error = [status isKindOfClass:NSError.class] ? status : nil;
+            NSString *errorStr = error ? error.localizedDescription : [status description];
+            cell.detailTextLabel.text = errorStr;
+            NSData *errorData = error.userInfo[AFNetworkingOperationFailingURLResponseDataErrorKey];
+            NSString *answer = errorData.length > 0 ? [[NSString alloc] initWithData:errorData encoding:NSUTF8StringEncoding] : nil;
+            if (answer.length > 0) errorStr = answer;
             NSLog(@"[MSA] Error: %@", errorStr);
             showDialog(localize(@"Error", nil), errorStr);
         }
@@ -289,6 +297,11 @@
         self.whenItemSelected();
         [self removeActivityIndicatorFrom:cell];
         [self dismissViewControllerAnimated:YES completion:nil];
+    } else {
+        // Failed and already explained: the list must be usable again
+        self.modalInPresentation = NO;
+        self.tableView.userInteractionEnabled = YES;
+        [self removeActivityIndicatorFrom:cell];
     }
 }
 
