@@ -469,9 +469,9 @@ static NSArray *CLLayout(CGSize screen, UIEdgeInsets safe) {
     add(@"Y", @"➤ Order", round, 54, W - R - 104 * k, H - B - 162 * k);
     add(@"R3", @"♫ Songs", round, 50, W - R - 166 * k, H - B - 134 * k);
     add(@"RT", @"✔\uFE0E Use", wide, 56, W - R - 38 * k, H - B - 186 * k);
-    // The hotbar, either side of the game's own
-    add(@"LB", @"◀\uFE0E", square, 40, MAX(W / 2 - 110 * k, L + 210 * k), H - B - 26 * k);
-    add(@"RB", @"▶\uFE0E", square, 40, MIN(W / 2 + 110 * k, W - R - 256 * k), H - B - 26 * k);
+    // The hotbar, at the edges: next to the game's own bar they covered the subtitles
+    add(@"LB", @"◀\uFE0E", square, 46, L + 38 * k, H - B - 236 * k);
+    add(@"RB", @"▶\uFE0E", square, 46, W - R - 38 * k, H - B - 238 * k);
     // The four hotbars, then Map and Menu left of the engine's menu button
     double rowY = T + 34 * k;
     add(@"D↑", @"❖ Gather", wide, 59, L + 40 * k, rowY);
@@ -481,6 +481,27 @@ static NSArray *CLLayout(CGSize screen, UIEdgeInsets safe) {
     add(@"Menu", @"☰ Menu", wide, 59, W - R - 44 - 40 * k, rowY);
     add(@"View", @"◈ Map", wide, 59, W - R - 44 - 112 * k, rowY);
     return out;
+}
+
+// Until 1.0b96 ◀ and ▶ were at the bottom, over the subtitles. Where the player did not move them they go to their new place
+static BOOL CLMoveBarButtons(NSDictionary *entry, CGSize screen, UIEdgeInsets safe) {
+    NSArray *controls = entry[@"controls"];
+    NSString *key = @"crystall.games.legends.bar_buttons";
+    if ([entry[@"steamAppID"] intValue] != 1928870 || ![controls isKindOfClass:NSArray.class] || [NSUserDefaults.standardUserDefaults boolForKey:key]) return NO;
+    [NSUserDefaults.standardUserDefaults setBool:YES forKey:key];
+    NSMutableDictionary<NSString *, NSDictionary *> *places = [NSMutableDictionary new];
+    for (NSDictionary *control in CLLayout(screen, safe)) places[CLPad(control)] = control;
+    BOOL changed = NO;
+    for (NSMutableDictionary *control in controls) {
+        NSString *name = [control isKindOfClass:NSMutableDictionary.class] ? CLPad(control) : nil;
+        BOOL left = [name isEqualToString:@"LB"];
+        if (!left && ![name isEqualToString:@"RB"]) continue;
+        double x = [control[@"nx"] doubleValue], y = [control[@"ny"] doubleValue];
+        if (y < 0.88 || (left ? x < 0.25 || x > 0.48 : x < 0.52 || x > 0.75) || ![places[name][@"face"][@"text"] isEqual:[control[@"face"] isKindOfClass:NSDictionary.class] ? control[@"face"][@"text"] : nil]) continue;
+        for (NSString *part in @[@"nx", @"ny", @"scale"]) control[part] = places[name][part];
+        changed = YES;
+    }
+    return changed;
 }
 
 // Whether Legends' entry changed
@@ -584,6 +605,7 @@ void CrystallUpdateGameEntries(void) {
         if (![entry isKindOfClass:NSDictionary.class]) continue;
         if (CLLowerResolution(entry)) changed = YES;
         if (CLSizeForPC(entry)) changed = YES;
+        if (CLMoveBarButtons(entry, window.bounds.size, window.safeAreaInsets)) changed = YES;
         NSString *game = entry[@"id"];
         if (![game isKindOfClass:NSString.class] || [areas containsObject:game]) continue;
         if (CLUpdateLegends(entry, window)) changed = YES;

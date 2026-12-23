@@ -1,6 +1,6 @@
 {
   "minecraft-legends": {
-    "version": 4,
+    "version": 5,
     "config": [
       "# Crystall's recommended settings for Minecraft Legends.",
       "# Reset to Recommended, at the bottom of the game's settings, brings them back.",
@@ -14,7 +14,10 @@
       "quiet-log = 1",
       "pso-warm = 2",
       "sched-hints = 1",
-      "metalfx-upscale = fit"
+      "metalfx-upscale = fit",
+      "rp-carry = 1",
+      "fence-chain = 6",
+      "f6-rar = 1"
     ],
     "notes": [
       "Crystall (2026-12-22), from a log of an iPad Air (M1): the game reached 60 FPS, then its script engine (V8) stopped at",
@@ -23,7 +26,11 @@
       "as in the same recipe. If the game becomes unstable, set that line to 1 first. Played for 25 minutes on the iPad without a crash.",
       "The same session's [file-census]: while a world loads, 80-113 % of the time goes to file lookups, which read whole folders of",
       "resource_packs/badger again for every name the game does not find: env.MADEIRA_DIRCACHE = 1.",
-      "Crystall (2026-12-23): sched-hints = 1 asks iPadOS to keep the game on the fast processor cores (a request only)."
+      "Crystall (2026-12-23): sched-hints = 1 asks iPadOS to keep the game on the fast processor cores (a request only).",
+      "Crystall (2026-12-24): the GPU is the limit in the open world (97-100 % busy, 53 render passes a frame, about 1 GB of loads and",
+      "stores). rp-carry = 1 joins passes that draw to the same targets; fence-chain = 6 with f6-rar = 1 lets a pass wait only where the",
+      "game asks for it, as in the recipes of Red Dead Redemption 2 and Marvel's Spider-Man 2. Not measured on an iPad yet. If the picture",
+      "flickers, set fence-chain = 1 first."
     ]
   },
   "minecraft-dungeons": {
