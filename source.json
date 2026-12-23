@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b95",
-          "buildVersion": "95",
-          "date": "2026-12-23T21:41:39Z",
-          "localizedDescription": "## Merry Christmas!\n\n- **The Christmas look:** a pixel-art winter night behind the launcher, falling snow in every main menu and on the loading screen, snow on the cards and a string of lights on Home. If you picked your own background, it stays.\n- **Turn it off** in Settings > General > Christmas look. It is on by default and leaves by itself after January 6.\n- **Christmas icon:** choose it in Settings > General > Set app icon.\n- **Winter night** is also a new live wallpaper that you can keep all year.\n\n## Fixed\n\n- The account name at the top is no longer cut off.\n- The touch button editor shows short numbers for a button's size.\n\nThe new look was not tried on a real iPad or iPhone yet.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b95/Crystall.ipa",
-          "size": 344102440,
+          "version": "1.0b96",
+          "buildVersion": "96",
+          "date": "2026-12-23T23:11:46Z",
+          "localizedDescription": "**Stream from phone to phone**\n\n- Play a game that runs in Crystall on another iPhone or iPad. Open **Steam > From another iPhone or iPad** (or Settings > Play from another device), choose the device and type the code once.\n- You can start Minecraft Java, Legends or Dungeons on the other device from here. This device shows the picture and is the controller: touch buttons, gamepad, keyboard and mouse.\n- The menu while playing has Esc and **Black screen there**, which turns the other screen black to save battery.\n- Both devices need this version, the same Wi-Fi, and Crystall open. The sound of Minecraft Java stays on the device that runs it. It was tested with test programs on a Mac, not yet with two real devices.\n\n**Who may connect from a PC**\n\n- Settings has a new entry, **Paired PCs**: everyone who paired Crystall for Windows with your device, with the PC's name and when it last connected. Remove or block each one; it is disconnected right away.\n- A blocked PC cannot connect and cannot ask for a code any more. You can unblock it in the same place.\n- New switch **Pairings last 1 day**: a PC then needs a new code after a day. It is off, so a pairing lasts until you remove it.\n- Crystall for Windows has the same list and buttons in its Settings, and removing a device there now also removes the PC on the device.\n\n**Crystall for Windows is now an installer**\n\n- It installs like any other program, updates itself, and can make daily world backups, get mods from Modrinth and show this device's log.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b96/Crystall.ipa",
+          "size": 344150473,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b95",
-      "versionDate": "2026-12-23T21:41:39Z",
-      "versionDescription": "## Merry Christmas!\n\n- **The Christmas look:** a pixel-art winter night behind the launcher, falling snow in every main menu and on the loading screen, snow on the cards and a string of lights on Home. If you picked your own background, it stays.\n- **Turn it off** in Settings > General > Christmas look. It is on by default and leaves by itself after January 6.\n- **Christmas icon:** choose it in Settings > General > Set app icon.\n- **Winter night** is also a new live wallpaper that you can keep all year.\n\n## Fixed\n\n- The account name at the top is no longer cut off.\n- The touch button editor shows short numbers for a button's size.\n\nThe new look was not tried on a real iPad or iPhone yet.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b95/Crystall.ipa",
-      "size": 344102440,
+      "version": "1.0b96",
+      "versionDate": "2026-12-23T23:11:46Z",
+      "versionDescription": "**Stream from phone to phone**\n\n- Play a game that runs in Crystall on another iPhone or iPad. Open **Steam > From another iPhone or iPad** (or Settings > Play from another device), choose the device and type the code once.\n- You can start Minecraft Java, Legends or Dungeons on the other device from here. This device shows the picture and is the controller: touch buttons, gamepad, keyboard and mouse.\n- The menu while playing has Esc and **Black screen there**, which turns the other screen black to save battery.\n- Both devices need this version, the same Wi-Fi, and Crystall open. The sound of Minecraft Java stays on the device that runs it. It was tested with test programs on a Mac, not yet with two real devices.\n\n**Who may connect from a PC**\n\n- Settings has a new entry, **Paired PCs**: everyone who paired Crystall for Windows with your device, with the PC's name and when it last connected. Remove or block each one; it is disconnected right away.\n- A blocked PC cannot connect and cannot ask for a code any more. You can unblock it in the same place.\n- New switch **Pairings last 1 day**: a PC then needs a new code after a day. It is off, so a pairing lasts until you remove it.\n- Crystall for Windows has the same list and buttons in its Settings, and removing a device there now also removes the PC on the device.\n\n**Crystall for Windows is now an installer**\n\n- It installs like any other program, updates itself, and can make daily world backups, get mods from Modrinth and show this device's log.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b96/Crystall.ipa",
+      "size": 344150473,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
