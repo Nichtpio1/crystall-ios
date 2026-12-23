@@ -9,6 +9,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+// The picture the PC is asked for. scripts/steam_stream.sh puts these into the library's negotiation
+int CrystallStreamWidth = 1920, CrystallStreamHeight = 1080, CrystallStreamRate = 60, CrystallStreamKbps = 30000;
+
 #pragma mark - Threads
 
 struct IHS_Thread {

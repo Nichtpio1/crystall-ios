@@ -886,6 +886,27 @@ API_AVAILABLE(ios(15.0))
 
 - (NSString *)imageName { return @"play.tv"; }
 
+// One line of the picture settings (read by Natives/steamstream/CrystallStream.m when a stream starts)
+- (UIView *)picture:(NSString *)title key:(NSString *)key values:(NSArray<NSNumber *> *)values names:(NSArray<NSString *> *)names usual:(NSInteger)usual {
+    UISegmentedControl *choice = [[UISegmentedControl alloc] initWithItems:names];
+    NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+    NSUInteger at = [values indexOfObject:@([defaults integerForKey:key])];
+    choice.selectedSegmentIndex = at == NSNotFound ? [values indexOfObject:@(usual)] : at;
+    choice.selectedSegmentTintColor = CGAccentFill();
+    choice.accessibilityLabel = title;
+    [choice setTitleTextAttributes:@{NSForegroundColorAttributeName: UIColor.whiteColor} forState:UIControlStateSelected];
+    __weak UISegmentedControl *weakChoice = choice;
+    [choice addAction:[UIAction actionWithHandler:^(UIAction *action) {
+        NSInteger index = weakChoice.selectedSegmentIndex;
+        if (index >= 0 && index < (NSInteger)values.count) [defaults setInteger:values[index].integerValue forKey:key];
+    }] forControlEvents:UIControlEventValueChanged];
+    UIStackView *line = [[UIStackView alloc] initWithArrangedSubviews:@[
+        [self label:title style:UIFontTextStyleSubheadline weight:UIFontWeightMedium color:UIColor.secondaryLabelColor], choice]];
+    line.axis = UILayoutConstraintAxisVertical;
+    line.spacing = 6;
+    return line;
+}
+
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.title = @"Steam";
@@ -928,13 +949,25 @@ API_AVAILABLE(ios(15.0))
         [self stepRow:@"gamecontroller" text:localize(@"crystall.steam.controls.pad", nil)],
         [self stepRow:@"keyboard" text:localize(@"crystall.steam.controls.keyboard", nil)],
         [self stepRow:@"hand.tap" text:localize(@"crystall.steam.controls.mouse", nil)],
+        [self stepRow:@"slider.horizontal.3" text:localize(@"crystall.steam.controls.move", nil)],
+    ]];
+    BOOL fast = UIScreen.mainScreen.maximumFramesPerSecond >= 120;
+    UIView *picture = [self card:@[
+        [self label:localize(@"crystall.steam.picture", nil) style:UIFontTextStyleHeadline weight:UIFontWeightSemibold color:UIColor.labelColor],
+        [self picture:localize(@"crystall.steam.picture.size", nil) key:@"crystall.stream.height" values:@[@720, @1080, @1440]
+                names:@[@"720p", @"1080p", @"1440p"] usual:1080],
+        [self picture:localize(@"crystall.steam.picture.rate", nil) key:@"crystall.stream.rate" values:fast ? @[@30, @60, @120] : @[@30, @60]
+                names:fast ? @[@"30", @"60", @"120"] : @[@"30", @"60"] usual:60],
+        [self picture:localize(@"crystall.steam.picture.data", nil) key:@"crystall.stream.mbit" values:@[@10, @20, @30, @50, @80]
+                names:@[@"10", @"20", @"30", @"50", @"80"] usual:30],
+        [self label:localize(@"crystall.steam.picture.note", nil) style:UIFontTextStyleFootnote weight:UIFontWeightRegular color:UIColor.secondaryLabelColor],
     ]];
     UIView *state = [self card:@[
         [self label:localize(@"crystall.games.state", nil) style:UIFontTextStyleHeadline weight:UIFontWeightSemibold color:UIColor.labelColor],
         [self label:localize(@"crystall.stream.note", nil) style:UIFontTextStyleBody weight:UIFontWeightRegular color:UIColor.labelColor],
         [self label:localize(@"crystall.stream.library", nil) style:UIFontTextStyleFootnote weight:UIFontWeightRegular color:UIColor.secondaryLabelColor],
     ]];
-    UIStackView *page = [self show:@[banner, heading, kind, self.what, play, how, controls, state]];
+    UIStackView *page = [self show:@[banner, heading, kind, self.what, play, picture, how, controls, state]];
     [page setCustomSpacing:4 afterView:heading];
     [page setCustomSpacing:24 afterView:play];
 }

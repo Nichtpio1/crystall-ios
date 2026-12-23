@@ -11,6 +11,19 @@
 
 // The game the PC starts with the stream: its Steam number (scripts/steam_stream.sh adds it to the library's request)
 uint64_t CrystallStreamGame;
+// The picture it sends (platform.c)
+extern int CrystallStreamWidth, CrystallStreamHeight, CrystallStreamRate, CrystallStreamKbps;
+
+// Chosen on Crystall's Steam page
+static void ReadPictureSettings(void) {
+    NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+    NSInteger height = [defaults integerForKey:@"crystall.stream.height"], rate = [defaults integerForKey:@"crystall.stream.rate"],
+              mbit = [defaults integerForKey:@"crystall.stream.mbit"];
+    CrystallStreamHeight = height == 720 || height == 1440 ? (int)height : 1080;
+    CrystallStreamWidth = CrystallStreamHeight * 16 / 9;
+    CrystallStreamRate = rate == 30 || rate == 120 ? (int)rate : 60;
+    CrystallStreamKbps = (mbit >= 5 && mbit <= 100 ? (int)mbit : 30) * 1000;
+}
 
 static NSString *(^translate)(NSString *key);
 static NSString *T(NSString *key) {
@@ -333,8 +346,16 @@ enum { CSLeftTrigger = 100, CSRightTrigger, CSLeftStick, CSRightStick };
     CGPoint leftRest, rightRest;
     CGFloat unit;
     NSMapTable<UITouch *, NSNumber *> *touches;
+    // Moving the buttons: the fingers with what they drag. Own places are kept as a part of the free area,
+    // apart for a wide and a tall screen
+    NSMapTable<UITouch *, CSButton *> *drags;
+    NSMutableDictionary<NSString *, NSArray<NSNumber *> *> *places;
+    CGFloat size, strength;
+    UIView *panel;
+    UISlider *sizeSlider, *strengthSlider;
 }
 @property(nonatomic) PadState state;
+@property(nonatomic) BOOL editing;
 @end
 
 @implementation CSPadView
@@ -343,6 +364,8 @@ enum { CSLeftTrigger = 100, CSRightTrigger, CSLeftStick, CSRightStick };
     self = [super initWithFrame:frame];
     self.multipleTouchEnabled = YES;
     touches = [NSMapTable weakToStrongObjectsMapTable];
+    drags = [NSMapTable weakToStrongObjectsMapTable];
+    [self readPlaces];
     UIColor *white = [UIColor colorWithWhite:1 alpha:0.85];
     CSButton *(^make)(NSInteger, NSString *, UIColor *) = ^(NSInteger what, NSString *text, UIColor *color) {
         CSButton *button = [[CSButton alloc] initWithWhat:what text:text color:color];
@@ -365,10 +388,41 @@ enum { CSLeftTrigger = 100, CSRightTrigger, CSLeftStick, CSRightStick };
     return self;
 }
 
+- (void)readPlaces {
+    NSDictionary *saved = [NSUserDefaults.standardUserDefaults dictionaryForKey:@"crystall.stream.buttons"];
+    places = [NSMutableDictionary new];
+    if ([saved[@"places"] isKindOfClass:NSDictionary.class]) [places addEntriesFromDictionary:saved[@"places"]];
+    NSNumber *savedSize = saved[@"size"], *savedStrength = saved[@"strength"];
+    size = [savedSize isKindOfClass:NSNumber.class] ? MAX(0.6, MIN(1.6, savedSize.doubleValue)) : 1;
+    strength = [savedStrength isKindOfClass:NSNumber.class] ? MAX(0.2, MIN(1, savedStrength.doubleValue)) : 1;
+}
+
+- (void)savePlaces {
+    [NSUserDefaults.standardUserDefaults setObject:@{@"places": places, @"size": @(size), @"strength": @(strength)}
+                                            forKey:@"crystall.stream.buttons"];
+}
+
+- (CGRect)area { return UIEdgeInsetsInsetRect(self.bounds, self.safeAreaInsets); }
+
+- (NSString *)placeKey:(NSInteger)what {
+    return [NSString stringWithFormat:@"%@%ld", self.bounds.size.width > self.bounds.size.height ? @"wide" : @"tall", (long)what];
+}
+
+// Where the player put it, or its usual place
+- (CGPoint)placeOf:(NSInteger)what usual:(CGPoint)usual radius:(CGFloat)radius {
+    CGRect area = self.area;
+    NSArray<NSNumber *> *own = places[[self placeKey:what]];
+    if (![own isKindOfClass:NSArray.class] || own.count != 2) return usual;
+    CGFloat x = area.origin.x + own[0].doubleValue * area.size.width, y = area.origin.y + own[1].doubleValue * area.size.height;
+    return CGPointMake(MAX(CGRectGetMinX(area) + radius, MIN(CGRectGetMaxX(area) - radius, x)),
+                       MAX(CGRectGetMinY(area) + radius, MIN(CGRectGetMaxY(area) - radius, y)));
+}
+
 - (void)layoutSubviews {
     [super layoutSubviews];
-    CGRect area = UIEdgeInsetsInsetRect(self.bounds, self.safeAreaInsets);
-    CGFloat r = unit = MAX(20, MIN(34, MIN(area.size.width, area.size.height) * 0.055));
+    CGRect area = self.area;
+    if (area.size.width < 1 || area.size.height < 1) return;
+    CGFloat r = unit = MAX(20, MIN(34, MIN(area.size.width, area.size.height) * 0.055)) * size;
     CGFloat left = CGRectGetMinX(area) + r * 0.6, right = CGRectGetMaxX(area) - r * 0.6;
     CGFloat top = CGRectGetMinY(area) + r * 0.6, bottom = CGRectGetMaxY(area) - r * 0.6, middle = CGRectGetMidX(area);
     leftRest = CGPointMake(left + r * 3.4, bottom - r * 3.6);
@@ -382,14 +436,120 @@ enum { CSLeftTrigger = 100, CSRightTrigger, CSLeftStick, CSRightStick };
         {right - r, top + r}, {right - r * 3.6, top + r}, {right - r * 6.2, top + r},
         {middle - r * 1.4, bottom - r * 0.8}, {middle + r * 1.4, bottom - r * 0.8},
     };
-    const CGPoint *places = all; // a block cannot hold an array
+    const CGPoint *usual = all; // a block cannot hold an array
     [buttons enumerateObjectsUsingBlock:^(CSButton *button, NSUInteger i, BOOL *stop) {
-        [button place:places[i] radius:i >= 4 && i < 8 ? r * 0.85 : i >= 14 ? r * 0.8 : r * 1.1];
+        CGFloat radius = i >= 4 && i < 8 ? r * 0.85 : i >= 14 ? r * 0.8 : r * 1.1;
+        [button place:[self placeOf:button.what usual:usual[i] radius:radius] radius:radius];
+        button.alpha = self->strength;
     }];
+    leftRest = [self placeOf:CSLeftStick usual:leftRest radius:r * 2.3];
+    rightRest = [self placeOf:CSRightStick usual:rightRest radius:r * 2.3];
+    leftBase.alpha = rightBase.alpha = leftKnob.alpha = rightKnob.alpha = strength;
     [leftBase place:leftRest radius:r * 2.3];
     [rightBase place:rightRest radius:r * 2.3];
     [leftKnob place:leftRest radius:r];
     [rightKnob place:rightRest radius:r];
+}
+
+#pragma mark Moving the buttons
+
+- (void)setEditing:(BOOL)editing {
+    if (_editing == editing) return;
+    [self letGo];
+    _editing = editing;
+    [drags removeAllObjects];
+    if (!editing) {
+        [panel removeFromSuperview];
+        panel = nil;
+        [self savePlaces];
+        return;
+    }
+    UILabel *(^label)(NSString *, UIFontTextStyle) = ^(NSString *text, UIFontTextStyle style) {
+        UILabel *made = [UILabel new];
+        made.text = text;
+        made.font = [UIFont preferredFontForTextStyle:style];
+        made.numberOfLines = 0;
+        return made;
+    };
+    __weak CSPadView *weakSelf = self;
+    UISlider *(^slider)(CGFloat, CGFloat, CGFloat, NSString *) = ^(CGFloat from, CGFloat to, CGFloat value, NSString *name) {
+        UISlider *made = [UISlider new];
+        made.minimumValue = from;
+        made.maximumValue = to;
+        made.value = value;
+        made.accessibilityLabel = name;
+        [made addAction:[UIAction actionWithHandler:^(UIAction *a) { [weakSelf slid]; }] forControlEvents:UIControlEventValueChanged];
+        return made;
+    };
+    sizeSlider = slider(0.6, 1.6, size, T(@"buttons.size"));
+    strengthSlider = slider(0.2, 1, strength, T(@"buttons.strength"));
+    UIButtonConfiguration *plain = [UIButtonConfiguration grayButtonConfiguration], *filled = [UIButtonConfiguration filledButtonConfiguration];
+    plain.title = T(@"buttons.reset");
+    filled.title = T(@"buttons.done");
+    UIStackView *row = [[UIStackView alloc] initWithArrangedSubviews:@[
+        [UIButton buttonWithConfiguration:plain primaryAction:[UIAction actionWithHandler:^(UIAction *a) { [weakSelf resetPlaces]; }]],
+        [UIButton buttonWithConfiguration:filled primaryAction:[UIAction actionWithHandler:^(UIAction *a) { weakSelf.editing = NO; }]]]];
+    row.spacing = 10;
+    row.distribution = UIStackViewDistributionFillEqually;
+    UIStackView *stack = [[UIStackView alloc] initWithArrangedSubviews:@[
+        label(T(@"buttons.note"), UIFontTextStyleSubheadline), label(T(@"buttons.size"), UIFontTextStyleFootnote), sizeSlider,
+        label(T(@"buttons.strength"), UIFontTextStyleFootnote), strengthSlider, row]];
+    stack.axis = UILayoutConstraintAxisVertical;
+    stack.spacing = 6;
+    stack.translatesAutoresizingMaskIntoConstraints = NO;
+    UIVisualEffectView *card = [[UIVisualEffectView alloc] initWithEffect:[UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemMaterialDark]];
+    card.layer.cornerRadius = 18;
+    card.clipsToBounds = YES;
+    card.translatesAutoresizingMaskIntoConstraints = NO;
+    [card.contentView addSubview:stack];
+    [self addSubview:card];
+    panel = card;
+    [NSLayoutConstraint activateConstraints:@[
+        [stack.topAnchor constraintEqualToAnchor:card.contentView.topAnchor constant:14],
+        [stack.bottomAnchor constraintEqualToAnchor:card.contentView.bottomAnchor constant:-14],
+        [stack.leadingAnchor constraintEqualToAnchor:card.contentView.leadingAnchor constant:16],
+        [stack.trailingAnchor constraintEqualToAnchor:card.contentView.trailingAnchor constant:-16],
+        [card.centerXAnchor constraintEqualToAnchor:self.centerXAnchor], [card.centerYAnchor constraintEqualToAnchor:self.centerYAnchor],
+        [card.widthAnchor constraintEqualToConstant:290],
+    ]];
+}
+
+- (void)slid {
+    size = sizeSlider.value;
+    strength = strengthSlider.value;
+    [self setNeedsLayout];
+}
+
+- (void)resetPlaces {
+    [places removeAllObjects];
+    sizeSlider.value = strengthSlider.value = 1;
+    [self slid];
+}
+
+// The button or stick to drag from here
+- (CSButton *)dragAt:(CGPoint)point {
+    CSButton *button = [self buttonAt:point];
+    if (button) return button;
+    for (CSButton *base in @[leftBase, rightBase]) {
+        if (hypot(point.x - base.center.x, point.y - base.center.y) < base.bounds.size.width / 2) return base;
+    }
+    return nil;
+}
+
+- (void)drag:(CSButton *)button by:(UITouch *)touch {
+    CGPoint now = [touch locationInView:self], before = [touch previousLocationInView:self];
+    CGRect area = self.area;
+    if (area.size.width < 1 || area.size.height < 1) return;
+    CGFloat x = (button.center.x + now.x - before.x - area.origin.x) / area.size.width;
+    CGFloat y = (button.center.y + now.y - before.y - area.origin.y) / area.size.height;
+    places[[self placeKey:button.what]] = @[@(MAX(0, MIN(1, x))), @(MAX(0, MIN(1, y)))];
+    [self setNeedsLayout];
+    [self layoutIfNeeded]; // the next finger adds to where it is now
+}
+
+- (void)letGo {
+    for (UITouch *touch in touches.keyEnumerator.allObjects) [self touchesEnded:[NSSet setWithObject:touch] withEvent:nil];
+    self.state = (PadState){0};
 }
 
 - (CSButton *)buttonAt:(CGPoint)point {
@@ -440,6 +600,11 @@ enum { CSLeftTrigger = 100, CSRightTrigger, CSLeftStick, CSRightStick };
 - (void)touchesBegan:(NSSet<UITouch *> *)began withEvent:(UIEvent *)event {
     for (UITouch *touch in began) {
         CGPoint point = [touch locationInView:self];
+        if (self.editing) {
+            CSButton *dragged = [self dragAt:point];
+            if (dragged) [drags setObject:dragged forKey:touch];
+            continue;
+        }
         CSButton *button = [self buttonAt:point];
         if (button) {
             [touches setObject:@(button.what) forKey:touch];
@@ -459,6 +624,11 @@ enum { CSLeftTrigger = 100, CSRightTrigger, CSLeftStick, CSRightStick };
 
 - (void)touchesMoved:(NSSet<UITouch *> *)moved withEvent:(UIEvent *)event {
     for (UITouch *touch in moved) {
+        CSButton *dragged = [drags objectForKey:touch];
+        if (dragged) {
+            [self drag:dragged by:touch];
+            continue;
+        }
         NSInteger what = [touches objectForKey:touch].integerValue;
         if ([touches objectForKey:touch] && what >= CSLeftStick) [self stick:what to:[touch locationInView:self]];
     }
@@ -466,6 +636,7 @@ enum { CSLeftTrigger = 100, CSRightTrigger, CSLeftStick, CSRightStick };
 
 - (void)touchesEnded:(NSSet<UITouch *> *)ended withEvent:(UIEvent *)event {
     for (UITouch *touch in ended) {
+        [drags removeObjectForKey:touch];
         NSNumber *what = [touches objectForKey:touch];
         if (!what) continue;
         [touches removeObjectForKey:touch];
@@ -485,8 +656,8 @@ enum { CSLeftTrigger = 100, CSRightTrigger, CSLeftStick, CSRightStick };
 
 - (void)setHidden:(BOOL)hidden {
     if (hidden && !self.hidden) {
-        for (UITouch *touch in touches.keyEnumerator.allObjects) [self touchesEnded:[NSSet setWithObject:touch] withEvent:nil];
-        self.state = (PadState){0};
+        self.editing = NO;
+        [self letGo];
     }
     [super setHidden:hidden];
 }
@@ -1014,7 +1185,9 @@ static BOOL Address(NSString *text, IHS_SocketAddress *address) {
     if (!client) return;
     [self say:[NSString stringWithFormat:T(@"start"), @(host.hostname)] message:T(@"start.note") busy:YES];
     CrystallStreamGame = strtoull(self.game.UTF8String, NULL, 10);
-    IHS_StreamingRequest request = {.streamingEnable = {true, true, true}, .maxResolution = {1920, 1080}, .audioChannelCount = 2,
+    ReadPictureSettings();
+    IHS_StreamingRequest request = {.streamingEnable = {true, true, true},
+                                    .maxResolution = {CrystallStreamWidth, CrystallStreamHeight}, .audioChannelCount = 2,
                                     .streamingInterface = [self.game isEqualToString:@"library"] ? IHS_StreamInterfaceBigPicture
                                         : [self.game isEqualToString:@"desktop"] ? IHS_StreamInterfaceDesktop : IHS_StreamInterfaceDefault};
     if (code) strlcpy(request.pin, code.UTF8String, sizeof(request.pin));
@@ -1159,7 +1332,7 @@ static float Stronger(float a, float b) { return fabsf(a) >= fabsf(b) ? a : b; }
     }
     PadSet(state);
     any |= takenKeyboard != nil || takenMouse != nil;
-    BOOL hidden = self.touch == CSTouchMouse || self.touch == CSTouchOff || (self.touch == CSTouchAutomatic && any);
+    BOOL hidden = !self.pad.editing && (self.touch == CSTouchMouse || self.touch == CSTouchOff || (self.touch == CSTouchAutomatic && any));
     if (self.pad.hidden != hidden) self.pad.hidden = hidden;
 }
 
@@ -1181,8 +1354,13 @@ static float Stronger(float a, float b) { return fabsf(a) >= fabsf(b) ? a : b; }
     }
     UIAction *type = [UIAction actionWithTitle:T(@"keyboard") image:[UIImage systemImageNamed:@"keyboard"] identifier:nil
                                        handler:^(UIAction *a) { [weakSelf.typing becomeFirstResponder]; }];
+    UIAction *move = [UIAction actionWithTitle:T(@"buttons") image:[UIImage systemImageNamed:@"slider.horizontal.3"] identifier:nil
+                                       handler:^(UIAction *a) {
+        weakSelf.pad.hidden = NO;
+        weakSelf.pad.editing = YES;
+    }];
     self.menuButton.menu = [UIMenu menuWithChildren:@[
-        type,
+        type, move,
         [UIMenu menuWithTitle:T(@"touch") image:nil identifier:nil options:UIMenuOptionsDisplayInline children:@[
             choice(@"touch.auto", @"wand.and.stars", CSTouchAutomatic), choice(@"touch.pad", @"gamecontroller", CSTouchPad),
             choice(@"touch.mouse", @"cursorarrow", CSTouchMouse), choice(@"touch.off", @"eye.slash", CSTouchOff)]],
