@@ -8,6 +8,9 @@ on:
     workflows: ['Crystall for Windows']
     types: [completed]
     branches: ['main']
+  # The download numbers
+  schedule:
+    - cron: '17 * * * *'
   workflow_dispatch:
 concurrency:
   group: website
@@ -38,6 +41,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: main }
+      - run: python3 .github/downloads.py test && python3 .github/downloads.py website
+        env:
+          GH_TOKEN: ${{ github.token }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: website }

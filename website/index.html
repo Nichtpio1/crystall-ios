@@ -36,8 +36,10 @@ a.pill:not(.quiet):hover{box-shadow:0 0 28px #b777f2b3}
 .pill.quiet{background:#17131c99;border-color:#ffffff66}
 .pill.quiet:hover{background:#17131c;border-color:#fff}
 header small{display:block;margin-top:18px;font-size:15px;color:#e9e1f1}
-.count{margin-top:16px;font-size:17px;color:#e9e1f1}
-.count b{font-size:24px;font-variant-numeric:tabular-nums;color:#fff}
+.counts{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:14px 44px;color:#e9e1f1;font-size:15px}
+.counts:not(:has(li:not([hidden]))){display:none}
+.counts li:not([hidden]){display:grid;justify-items:center}
+.counts b{font-size:28px;line-height:1.25;font-variant-numeric:tabular-nums;color:#fff}
 nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px;margin-top:34px}
 nav a{color:#fff;padding:10px 0}
 section{padding:clamp(48px,7vw,84px) 0}
@@ -84,7 +86,11 @@ footer p+p{margin-top:10px}
       <a class="pill quiet" href="https://discord.gg/7FeUgZ2kpY">Discord</a>
     </div>
     <small>Free, open source, and in beta<span id="now"></span></small>
-    <p class="count" id="count" hidden><b></b> <span></span></p>
+    <ul class="counts">
+      <li id="visitors" hidden><b></b><span>visitors</span></li>
+      <li id="ios" hidden><b></b><span>iPhone and iPad downloads</span></li>
+      <li id="pc" hidden><b></b><span>Windows downloads</span></li>
+    </ul>
     <nav aria-label="Page">
       <a href="#features">Features</a>
       <a href="#install">How to install</a>
@@ -162,7 +168,7 @@ footer p+p{margin-top:10px}
 <footer><div class="wrap">
   <p>Crystall is based on <a href="https://github.com/AngelAuraMC/Amethyst-iOS">Amethyst</a> by AngelAuraMC, which grew out of PojavLauncher. Legends and Dungeons: includes work from BCD by <a href="https://github.com/thebcd69/bcd-games">thebcd69</a>.</p>
   <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
-  <p>The visitor counter counts each browser once. It runs on <a href="https://abacus.jasoncameron.dev/">Abacus</a>, which gets a request from your browser for it.</p>
+  <p>The visitor counter counts each browser once. It runs on <a href="https://abacus.jasoncameron.dev/">Abacus</a>, which gets a request from your browser for it. The download numbers come from GitHub, include updates and are refreshed about every hour.</p>
 </div></footer>
 <script>
 {
@@ -182,26 +188,31 @@ footer p+p{margin-top:10px}
     document.getElementById('java').href = base + 'v' + v.version + '/Crystall-with-Java.ipa';
   }).catch(() => {});
 
-  // The visitor counter: each browser counts once, and only on the real site. If it does not answer, nothing is shown
+  // The numbers count up; one that is not known is not shown
+  const count = (id, value) => {
+    if (!Number.isSafeInteger(value) || value < 1) return;
+    const line = document.getElementById(id), number = line.firstElementChild, show = n => number.textContent = n.toLocaleString('en');
+    line.hidden = false;
+    show(value); // stays right if the page is in the background
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const start = performance.now(), step = now => {
+      const part = Math.max(0, Math.min((now - start) / 900, 1));
+      show(Math.max(1, Math.round(value * (1 - (1 - part) ** 3))));
+      if (part < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  // Written each hour by .github/downloads.py
+  fetch('downloads.json', { cache: 'no-cache' }).then(r => r.json()).then(d => { count('ios', d.ios); count('pc', d.windows); }).catch(() => {});
+
+  // Each browser counts once, and only on the real site
   let known = true;
   try { known = localStorage.getItem('counted') === '1'; } catch {}
   const live = location.hostname === 'nichtpio1.github.io';
   fetch('https://abacus.jasoncameron.dev/' + (live && !known ? 'hit' : 'get') + '/crystall-ios-website/visitors', { referrerPolicy: 'no-referrer' })
     .then(r => r.ok ? r.json() : Promise.reject()).then(({ value }) => {
-      if (!Number.isSafeInteger(value) || value < 1) return;
       if (live) try { localStorage.setItem('counted', '1'); } catch {}
-      const line = document.getElementById('count'), [number, words] = line.children;
-      words.textContent = value === 1 ? 'person has visited this page' : 'people have visited this page';
-      line.hidden = false;
-      const show = n => number.textContent = n.toLocaleString('en');
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { show(value); return; }
-      const start = performance.now(), step = now => {
-        const part = Math.min((now - start) / 900, 1);
-        show(Math.max(1, Math.round(value * (1 - (1 - part) ** 3))));
-        if (part < 1) requestAnimationFrame(step);
-      };
-      show(value); // stays right if the page is in the background
-      requestAnimationFrame(step);
+      count('visitors', value);
     }).catch(() => {});
 }
 </script>
