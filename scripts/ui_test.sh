@@ -30,11 +30,12 @@ printf '%s\n' $FILES uitest/ui_test.m | xargs -P 6 -I{} bash -c 'one "{}"'
 [ -f "$W/uitest_ui_test.m.o" ] || { echo "the test itself does not compile"; exit 1; }
 FW=$(sed -n '/^target_link_libraries(Crystall$/,/^)/p' "$N/CMakeLists.txt" | grep -oE 'framework [A-Za-z]+' | awk '{print $2}' | grep -vE 'AltKit|UnzipKit' | sed 's/^/-framework /' | tr '\n' ' ')
 APP="$W/Crystall.app"; mkdir -p "$APP"
-link() { clang -target $ARCH-apple-ios16.0-simulator -isysroot "$SDK" -ObjC "$W"/*.o $FW -framework Security -framework SystemConfiguration -framework CoreServices -framework Metal -framework CoreMedia -framework CoreVideo -framework VideoToolbox -framework CoreText -lobjc -lz -o "$APP/Crystall" 2>&1; }
+link() { clang -target $ARCH-apple-ios16.0-simulator -isysroot "$SDK" -ObjC "$W"/*.o $FW -framework Foundation -framework CFNetwork -framework Security -framework SystemConfiguration -framework CoreServices -framework Metal -framework CoreMedia -framework CoreVideo -framework VideoToolbox -framework CoreText -lobjc -lz -o "$APP/Crystall" 2>&1; }
 # What only exists for the device becomes something that does nothing
 link > "$W/link.txt" || {
   grep -oE '^  "[^"]+", referenced from' "$W/link.txt" | cut -d'"' -f2 | sort -u > "$W/missing"
   echo "$(wc -l < "$W/missing") names only exist on the device"
+  tr '\n' ' ' < "$W/missing"; echo
   { echo '#import <Foundation/Foundation.h>'; sed -n 's/^_OBJC_CLASS_\$_\(.*\)/@interface \1 : NSObject @end @implementation \1 @end/p' "$W/missing"; } > "$W/classes.m"
   { echo '.text'; echo '.p2align 2'; grep -v '^_OBJC_' "$W/missing" | while read -r s; do printf '.globl %s\n%s:\n  %s\n  ret\n' "$s" "$s" "$ZERO"; done; } > "$W/functions.s"
   clang -target $ARCH-apple-ios16.0-simulator -isysroot "$SDK" -fobjc-arc -c "$W/classes.m" -o "$W/zz_classes.o"

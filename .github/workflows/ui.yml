@@ -13,6 +13,7 @@ jobs:
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
+      - run: git submodule update --init --depth 1 Natives/external/AFNetworking Natives/external/DBNumberedSlider Natives/external/fishhook Natives/external/NRFileManager
       - name: Visit every menu
         run: |
           R="$RUNNER_TEMP/results"; mkdir -p "$R"
