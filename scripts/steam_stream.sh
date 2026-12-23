@@ -41,6 +41,12 @@ C="$D/ihslib/src/session/channels/ch_data.c"
 perl -0pi -e 's/(            IHS_CondWait\(channel->windowCond, channel->windowLock\);\n)/$1            IHS_SessionPacketsWindowDiscard(channel->window, DISCARD_DIFF);\n/' "$C"
 [ "$(grep -c 'IHS_SessionPacketsWindowDiscard(channel->window, DISCARD_DIFF)' "$C")" = 2 ] || { echo "The library's data channel looks different"; exit 1; }
 
+# When the PC asks for a full report it needs one, also if nothing has changed: the library took it for a repetition,
+# and without it the PC understands none of the changes that follow
+H="$D/ihslib/src/hid/report.c"
+perl -0pi -e 's/(    assert\(holder->reportLength >= len\);\n)    if \(DedupAndStash\(holder, current, len\)\) \{\n        return;\n    \}\n/$1    DedupAndStash(holder, current, len);\n/' "$H"
+[ "$(grep -c '^    DedupAndStash(holder, current, len);' "$H")" = 1 ] || { echo "The library's controller reports look different"; exit 1; }
+
 if [ "$2" = test ]; then
   FLAGS="-arch $(uname -m) -g -fsanitize=address,undefined -fno-sanitize=function"
 else

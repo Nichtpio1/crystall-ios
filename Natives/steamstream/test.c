@@ -6,6 +6,9 @@
 #include <unistd.h>
 #include "crypto.h"
 #include "pad.h"
+#include "hid/device.h"
+#include "hid/manager.h"
+#include "hid/report.h"
 
 uint64_t CrystallStreamGame = 1928870;
 
@@ -38,7 +41,42 @@ static void TestRSA(const char *keyFile, const char *saved) {
     Save(saved, out, n);
 }
 
+// The PC opens the gamepad, says how reports have to look, and asks for them a little later
+static void TestPad(void) {
+    IHS_HIDManager *manager = IHS_HIDManagerCreate();
+    IHS_HIDManagerAddProvider(manager, PadProviderCreate());
+    IHS_HIDManagedDevice *managed = IHS_HIDManagerOpenDevice(manager, "crystall://pad");
+    CHECK(managed && PadOpened());
+    IHS_HIDDevice *device = managed->device;
+    IHS_HIDReportHolder *holder = &managed->reportHolder;
+    const uint8_t version[] = {9, 1};
+    IHS_HIDDeviceWrite(device, version, sizeof(version));
+    CHECK(device->cls->poll(device) == 0 && !IHS_HIDReportHolderGetMessage(holder));
+
+    IHS_HIDReportHolderSetReportLength(holder, 48);
+    CHECK(IHS_HIDDeviceStartInputReports(device, 48) == 0);
+    IHS_HIDDeviceReportMessage *message = IHS_HIDReportHolderGetMessage(holder);
+    CHECK(message && message->n_reports == 1 && message->reports[0]->has_full_report);
+    CHECK(message->reports[0]->full_report.len == 48 && message->reports[0]->full_report.data[27] == 1);
+    IHS_HIDReportHolderResetMessage(holder);
+
+    PadSet((PadState) {.buttons = 1 << PAD_B});
+    CHECK(device->cls->poll(device) == 1);
+    message = IHS_HIDReportHolderGetMessage(holder);
+    CHECK(message && message->n_reports == 1 && message->reports[0]->has_delta_report);
+    IHS_HIDReportHolderResetMessage(holder);
+    CHECK(device->cls->poll(device) == 0);
+
+    // It lost its place and asks again, with nothing changed
+    CHECK(IHS_HIDDeviceRequestFullReport(device) == 0);
+    message = IHS_HIDReportHolderGetMessage(holder);
+    CHECK(message && message->n_reports == 1 && message->reports[0]->has_full_report);
+    CHECK(message->reports[0]->full_report.data[16] == 1 << PAD_B);
+    IHS_HIDReportHolderResetMessage(holder);
+}
+
 int main(void) {
+    TestPad();
     uint8_t key[32], iv[16], out[512], back[512], data[100];
     memset(key, 7, sizeof(key));
     memset(iv, 9, sizeof(iv));

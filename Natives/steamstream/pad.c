@@ -28,6 +28,7 @@ typedef struct {
     IHS_HIDDevice base;
     Report previous;
     uint8_t version;
+    bool started; // the PC has asked for reports
 } Pad;
 
 static os_unfair_lock lock = OS_UNFAIR_LOCK_INIT;
@@ -142,6 +143,9 @@ static void SendFull(IHS_HIDDevice *device) {
 
 static int StartReports(IHS_HIDDevice *device, size_t length) {
     (void) length;
+    IHS_HIDDeviceLock(device);
+    ((Pad *) device)->started = true;
+    IHS_HIDDeviceUnlock(device);
     SendFull(device);
     return 0;
 }
@@ -162,6 +166,8 @@ static int Disconnect(IHS_HIDDevice *device, int method, const uint8_t *data, si
 // 125 times a second, with the device locked
 static int Poll(IHS_HIDDevice *device) {
     Pad *pad = (Pad *) device;
+    // The PC builds on a full report, which has to be the first one
+    if (!pad->started) return 0;
     Report report = Current(pad);
     if (memcmp(&report, &pad->previous, sizeof(report)) == 0) return 0;
     IHS_HIDDeviceReportAddDelta(device, (const uint8_t *) &pad->previous, (const uint8_t *) &report, sizeof(report));
