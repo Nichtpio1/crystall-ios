@@ -21,6 +21,8 @@
 @property(nonatomic) NSMutableArray *list;
 @property(nonatomic) NSMutableDictionary *filters;
 @property ModrinthAPI *modrinth;
+@property(nonatomic) NSInteger searchNumber;
+@property(nonatomic) BOOL searching;
 @end
 
 @implementation ModpackInstallViewController
@@ -43,22 +45,36 @@
 }
 
 - (void)loadSearchResultsWithPrevList:(BOOL)prevList {
-    NSString *name = self.searchController.searchBar.text;
-    if (!prevList && [self.filters[@"name"] isEqualToString:name]) {
+    NSString *name = self.searchController.searchBar.text ?: @"";
+    // The last row can come into view several times while its next page is on the way
+    if (prevList ? self.searching : [self.filters[@"name"] isEqualToString:name]) {
         return;
     }
 
+    // Everything the search needs is its own: the table keeps showing the old list meanwhile,
+    // and only the answer to the newest search counts
+    NSInteger number = ++self.searchNumber;
+    self.searching = YES;
+    if (!prevList) self.filters[@"name"] = name;
+    NSDictionary *filters = self.filters.copy;
+    NSMutableArray *previous = prevList ? self.list.mutableCopy : nil;
+    ModrinthAPI *api = [ModrinthAPI new];
+
     [self switchToLoadingState];
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
-        self.filters[@"name"] = name;
-        self.list = [self.modrinth searchModWithFilters:self.filters previousPageResult:prevList ? self.list : nil];
+        NSMutableArray *found = [api searchModWithFilters:filters previousPageResult:previous];
         dispatch_async(dispatch_get_main_queue(), ^{
-            if (self.list) {
+            if (number != self.searchNumber) return;
+            self.searching = NO;
+            if (found) {
+                self.modrinth = api;
+                self.list = found;
                 [self switchToReadyState];
                 [self.tableView reloadData];
             } else {
-                showDialog(localize(@"Error", nil), self.modrinth.lastError.localizedDescription);
-                [self actionClose];
+                showDialog(localize(@"Error", nil), api.lastError.localizedDescription);
+                if (prevList) [self switchToReadyState];
+                else [self actionClose];
             }
         });
     });
@@ -158,7 +174,7 @@
             [self actionClose];
             NSString *tmpIconPath = [NSTemporaryDirectory() stringByAppendingPathComponent:@"icon.png"];
                 [UIImagePNGRepresentation([cell.imageView.image _imageWithSize:CGSizeMake(40, 40)]) writeToFile:tmpIconPath atomically:YES];
-            [self.modrinth installModpackFromDetail:self.list[indexPath.row] atIndex:i];
+            [self.modrinth installModpackFromDetail:details atIndex:i];
         }]];
     }];
 
@@ -169,7 +185,7 @@
 }
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)indexPath {
-    NSDictionary *item = self.list[indexPath.row];
+    NSMutableDictionary *item = self.list[indexPath.row];
     if ([item[@"versionDetailsLoaded"] boolValue]) {
         [self showDetails:item atIndexPath:indexPath];
         return;
@@ -177,7 +193,7 @@
     [tableView deselectRowAtIndexPath:indexPath animated:NO];
     [self switchToLoadingState];
 dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
-        [self.modrinth loadDetailsOfMod:self.list[indexPath.row]];
+        [self.modrinth loadDetailsOfMod:item];
         dispatch_async(dispatch_get_main_queue(), ^{
             [self switchToReadyState];
             if ([item[@"versionDetailsLoaded"] boolValue]) {
