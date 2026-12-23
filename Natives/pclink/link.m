@@ -472,7 +472,7 @@ static NSNumber *When(NSDictionary *about) { return @((long long) about.fileModi
             NSString *plain = off ? name.stringByDeletingPathExtension : name;
             if (mods && ![plain.pathExtension.lowercaseString isEqualToString:@"jar"]) continue;
             NSDictionary *about = About([folder stringByAppendingPathComponent:name]);
-            [list addObject:@{@"file": plain, @"size": @(about.fileSize), @"on": @(!off)}];
+            [list addObject:@{@"file": plain, @"size": @(about.fileSize), @"on": off ? @NO : @YES}];
         }
         return [peer sendJSON:list];
     }

@@ -197,14 +197,14 @@ static BOOL JavaRuns(void) { return [UIWindow.mainWindow.rootViewController isKi
         device.batteryMonitoringEnabled = YES;
         state[@"name"] = device.name;
         state[@"battery"] = @(device.batteryLevel < 0 ? 100 : (int) lrintf(device.batteryLevel * 100));
-        state[@"charging"] = @(device.batteryState == UIDeviceBatteryStateCharging || device.batteryState == UIDeviceBatteryStateFull);
+        state[@"charging"] = device.batteryState == UIDeviceBatteryStateCharging || device.batteryState == UIDeviceBatteryStateFull ? @YES : @NO; // a comparison in @() is a number, not true
         BOOL java = JavaRuns();
         NSString *opened = [CrystallGames openedGame];
         BOOL plays = !java && [CrystallGames engineGameRunning];
         if (java) state[@"game"] = Text(PLProfiles.current.selectedProfile[@"name"]).length ? PLProfiles.current.selectedProfile[@"name"] : @"Minecraft";
         else if (opened) state[@"game"] = opened;
-        state[@"java"] = @(java);
-        state[@"streamable"] = @(java ? isInputReady : plays);
+        state[@"java"] = java ? @YES : @NO;
+        state[@"streamable"] = (java ? isInputReady : plays) ? @YES : @NO;
     });
     struct utsname machine;
     uname(&machine);
