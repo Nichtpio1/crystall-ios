@@ -3,46 +3,45 @@
 26.3 javac 0 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-made build/agent.jar 193412
-mods/crystall-metal-26/test.sh: line 64:  1213 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
-title: 21 fps
-day: 338 fps
-far: 212 fps
+made build/agent.jar 194687
+mods/crystall-metal-26/test.sh: line 64:  1253 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
+title: 22 fps
+day: 234 fps
+far: 13 fps
+pack plainseparate IS NOT ON
+plainseparate-day: 13 fps
+pack plainseparate WAS TURNED OFF
 pack none is on
 none-day: 13 fps
-pack noshadow is on
-noshadow-day: 12 fps
-pack noquads is on
-noquads-day: 13 fps
-pack slowcopy is on
-slowcopy-day: 17 fps
-[02:00:29] [Driver/INFO]: [STDOUT]: [Driver] picture none-far
-[02:00:31] [Render thread/INFO]: [STDOUT]: [Driver] far check noshadow: 23104 copies, 4 there, 0 wrong
-[02:00:34] [Render thread/INFO]: Shader pack complementary-reimagined.zip: 21 programs, buffers [0, 3, 4, 6] then [0, 3, 4, 6, 13], 8 passes
-[02:00:34] [Render thread/INFO]: Loaded complementary-reimagined.zip in 558 ms
-[02:00:35] [Render thread/INFO]: [STDOUT]: [Driver] far check noshadow: 23178 copies, 4 there, 0 wrong
-[02:00:38] [Render thread/INFO]: [STDOUT]: [Driver] far check noshadow: 23258 copies, 4 there, 0 wrong
-[02:00:53] [Driver/INFO]: [STDOUT]: [Driver] pack noshadow is on
-[02:00:56] [Driver/INFO]: [STDOUT]: [Driver] picture noshadow-day
-[02:01:01] [Driver/INFO]: [STDOUT]: [Driver] noshadow-day: 12 fps
-[02:01:06] [Driver/INFO]: [STDOUT]: [Driver] picture noshadow-far
-[02:01:06] [Render thread/INFO]: [STDOUT]: [Driver] far check noquads: 23972 copies, 2 there, 0 wrong
-[02:01:09] [Render thread/INFO]: [STDOUT]: [Driver] far check noquads: 24049 copies, 4 there, 0 wrong
-[02:01:11] [Render thread/INFO]: Shader pack complementary-reimagined.zip: 21 programs, buffers [0, 3, 4, 6] then [0, 3, 4, 6, 13], 8 passes
-[02:01:11] [Render thread/INFO]: Loaded complementary-reimagined.zip in 555 ms
-[02:01:14] [Render thread/INFO]: [STDOUT]: [Driver] far check noquads: 24122 copies, 4 there, 0 wrong
-[02:01:30] [Driver/INFO]: [STDOUT]: [Driver] pack noquads is on
-[02:01:33] [Driver/INFO]: [STDOUT]: [Driver] picture noquads-day
-[02:01:38] [Driver/INFO]: [STDOUT]: [Driver] noquads-day: 13 fps
-[02:01:43] [Driver/INFO]: [STDOUT]: [Driver] picture noquads-far
-[02:01:46] [Render thread/INFO]: [STDOUT]: [Driver] far check slowcopy: 24994 copies, 4 there, 0 wrong
-[02:01:50] [Render thread/INFO]: [STDOUT]: [Driver] far check slowcopy: 25069 copies, 4 there, 0 wrong
-[02:01:52] [Render thread/INFO]: [STDOUT]: [Driver] far check slowcopy: 25149 copies, 4 there, 0 wrong
-[02:02:07] [Driver/INFO]: [STDOUT]: [Driver] pack slowcopy is on
-[02:02:10] [Driver/INFO]: [STDOUT]: [Driver] picture slowcopy-day
-[02:02:15] [Driver/INFO]: [STDOUT]: [Driver] slowcopy-day: 17 fps
-[02:02:20] [Driver/INFO]: [STDOUT]: [Driver] picture slowcopy-far
-[02:02:29] [Driver/INFO]: [STDOUT]: [Driver] picture after
-[02:02:29] [Driver/INFO]: [STDOUT]: [Driver] finished
+pack noindirect is on
+noindirect-day: 13 fps
+[02:34:00] [Render thread/INFO]: [STDOUT]: [Driver] far check none: 13900 copies, 655 there, 0 wrong
+[02:34:00] [Render thread/INFO]: [STDOUT]: [Driver] far draws none: 0, 0 of nothing sent, 0 of another length, 0 past the indices
+[02:34:02] [Render thread/INFO]: [STDOUT]: [Driver] far check none: 13980 copies, 656 there, 0 wrong
+[02:34:02] [Render thread/INFO]: [STDOUT]: [Driver] far draws none: 0, 0 of nothing sent, 0 of another length, 0 past the indices
+[02:34:04] [Render thread/INFO]: Shader pack complementary-reimagined.zip: 21 programs, buffers [0, 3, 4, 6] then [0, 3, 4, 6, 13], 8 passes
+[02:34:05] [Render thread/INFO]: Loaded complementary-reimagined.zip in 2399 ms
+[02:34:06] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 64.
+[02:34:06] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[02:34:11] [Render thread/INFO]: [STDOUT]: [Driver] far check none: 14053 copies, 564 there, 0 wrong
+[02:34:11] [Render thread/INFO]: [STDOUT]: [Driver] far draws none: 411, 0 of nothing sent, 0 of another length, 0 past the indices
+[02:34:23] [Driver/INFO]: [STDOUT]: [Driver] pack none is on
+[02:34:26] [Driver/INFO]: [STDOUT]: [Driver] picture none-day
+[02:34:31] [Driver/INFO]: [STDOUT]: [Driver] none-day: 13 fps
+[02:34:36] [Driver/INFO]: [STDOUT]: [Driver] picture none-far
+[02:34:37] [Render thread/INFO]: [STDOUT]: [Driver] far check noindirect: 14765 copies, 570 there, 0 wrong
+[02:34:37] [Render thread/INFO]: [STDOUT]: [Driver] far draws noindirect: 0, 0 of nothing sent, 0 of another length, 0 past the indices
+[02:34:41] [Render thread/INFO]: Shader pack complementary-reimagined.zip: 21 programs, buffers [0, 3, 4, 6] then [0, 3, 4, 6, 13], 8 passes
+[02:34:41] [Render thread/INFO]: Loaded complementary-reimagined.zip in 1119 ms
+[02:34:43] [Render thread/INFO]: [STDOUT]: [Driver] far check noindirect: 14839 copies, 564 there, 0 wrong
+[02:34:43] [Render thread/INFO]: [STDOUT]: [Driver] far draws noindirect: 413, 0 of nothing sent, 0 of another length, 0 past the indices
+[02:34:46] [Render thread/INFO]: [STDOUT]: [Driver] far check noindirect: 14919 copies, 562 there, 0 wrong
+[02:34:46] [Render thread/INFO]: [STDOUT]: [Driver] far draws noindirect: 413, 0 of nothing sent, 0 of another length, 0 past the indices
+[02:35:00] [Driver/INFO]: [STDOUT]: [Driver] pack noindirect is on
+[02:35:03] [Driver/INFO]: [STDOUT]: [Driver] picture noindirect-day
+[02:35:08] [Driver/INFO]: [STDOUT]: [Driver] noindirect-day: 13 fps
+[02:35:13] [Driver/INFO]: [STDOUT]: [Driver] picture noindirect-far
+[02:35:22] [Driver/INFO]: [STDOUT]: [Driver] picture after
+[02:35:22] [Driver/INFO]: [STDOUT]: [Driver] finished
 complementary-reimagined https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
 the game ended with 0
