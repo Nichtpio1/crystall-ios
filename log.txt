@@ -8,37 +8,37 @@ Note: Recompile with -Xlint:deprecation for details.
 
 26.4 javac 0 
 made build/agent.jar 272084
-mods/crystall-metal-26/test.sh: line 64:  1337 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
+mods/crystall-metal-26/test.sh: line 64:  1280 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
 title: 22 fps
-day: 248 fps
-far: 13 fps
-[02:56:52] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 152.500000, -3.500000
-[02:56:52] [Render thread/INFO]: [System] [CHAT] [Server: Summoned new Item Frame]
-[02:56:52] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
-[02:57:07] [Server thread/INFO]: System chat: Set minecraft:overworld to 6000 tick(s)
-[02:57:07] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 6000 tick(s)]
-[02:57:08] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-23_02.57.07.png
-[02:57:08] [Driver/INFO]: [STDOUT]: [Driver] picture day
-[02:57:13] [Driver/INFO]: [STDOUT]: [Driver] day: 248 fps
-[02:57:13] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 152.500000, -3.500000
-[02:57:13] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
-[02:57:15] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-23_02.57.15.png
-[02:57:16] [Driver/INFO]: [STDOUT]: [Driver] picture sky
-[02:57:16] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 175.000000, -29.500000
-[02:57:16] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 175.000000, -29.500000]
-[02:57:22] [Driver/INFO]: [STDOUT]: [Driver] picture far
-[02:57:28] [Driver/INFO]: [STDOUT]: [Driver] far: 13 fps
-[02:57:28] [Server thread/INFO]: System chat: Set minecraft:overworld to 18000 tick(s)
-[02:57:28] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 18000 tick(s)]
-[02:57:32] [Driver/INFO]: [STDOUT]: [Driver] picture night
-[02:57:32] [Server thread/INFO]: System chat: Set Test's game mode to Creative Mode
-[02:57:32] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to Test
-[02:57:32] [Server thread/INFO]: System chat: Gave 12 [Grass Block] to Test
-[02:57:32] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
-[02:57:32] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
-[02:57:32] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
-[02:57:32] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
-[02:57:34] [Driver/INFO]: [STDOUT]: [Driver] picture hand
-[02:57:37] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
-[02:57:37] [Driver/INFO]: [STDOUT]: [Driver] finished
+day: 295 fps
+far: 233 fps
+[04:14:38] [Driver/INFO]: [STDOUT]: [Driver] day busy 3 of 125: LevelRenderer.extractSectionDrawGroups < LevelRenderer.prepareChunkRendersIndirect < LevelRenderer.render < GameRenderer.renderLevel
+[04:14:38] [Driver/INFO]: [STDOUT]: [Driver] day busy 3 of 125: JNI.invokePZ < SDLEvents.nSDL_PollEvent < SDLEvents.SDL_PollEvent < SDLEventHandler.pollEvents
+[04:14:38] [Driver/INFO]: [STDOUT]: [Driver] day busy 2 of 125: CM.submit < Recorder.flush < Recorder.commit < Recorder.endFrame
+[04:14:38] [Driver/INFO]: [STDOUT]: [Driver] day: 295 fps
+[04:14:38] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 152.500000, -3.500000
+[04:14:38] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
+[04:14:39] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-23_04.14.39.png
+[04:14:40] [Driver/INFO]: [STDOUT]: [Driver] picture sky
+[04:14:40] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 175.000000, -29.500000
+[04:14:40] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 175.000000, -29.500000]
+[04:14:46] [Driver/INFO]: [STDOUT]: [Driver] picture far
+[04:14:57] [Driver/INFO]: [STDOUT]: [Driver] far busy 90 of 125: CM.await < Recorder.await < MetalEncoder$1.awaitCompletion < MappableRingBuffer.currentBuffer
+[04:14:57] [Driver/INFO]: [STDOUT]: [Driver] far busy 3 of 125: LevelRenderer.extractSectionDrawGroups < LevelRenderer.prepareChunkRendersIndirect < LevelRenderer.render < GameRenderer.renderLevel
+[04:14:57] [Driver/INFO]: [STDOUT]: [Driver] far busy 2 of 125: RenderPipeline.getVertexFormatBinding < GuiRenderer.addElementToMesh < GuiRenderState.lambda$forEachElement$0 < GuiRenderState.traverse
+[04:14:57] [Driver/INFO]: [STDOUT]: [Driver] far busy 2 of 125: PalettedContainer.get < PalettedContainer.get < LevelChunkSection.getBiome < ChunkAccess.getBiome
+[04:14:57] [Driver/INFO]: [STDOUT]: [Driver] far: 233 fps
+[04:14:57] [Server thread/INFO]: System chat: Set minecraft:overworld to 18000 tick(s)
+[04:14:57] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 18000 tick(s)]
+[04:15:01] [Driver/INFO]: [STDOUT]: [Driver] picture night
+[04:15:01] [Server thread/INFO]: System chat: Set Test's game mode to Creative Mode
+[04:15:01] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[04:15:01] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
+[04:15:01] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to Test
+[04:15:01] [Server thread/INFO]: System chat: Gave 12 [Grass Block] to Test
+[04:15:01] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
+[04:15:01] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
+[04:15:03] [Driver/INFO]: [STDOUT]: [Driver] picture hand
+[04:15:06] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
+[04:15:06] [Driver/INFO]: [STDOUT]: [Driver] finished
 the game ended with 0
