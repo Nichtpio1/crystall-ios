@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b89",
-          "buildVersion": "89",
-          "date": "2026-12-23T13:40:04Z",
-          "localizedDescription": "## Steam streaming: your picture, your buttons\n\n- **Choose the picture** on the Steam page: 720p, 1080p or 1440p, 30 or 60 frames per second (120 on devices with a 120 Hz screen) and the quality in Mbit/s. It counts from the next stream, also for Legends and Dungeons from your PC.\n- **Move the buttons**: open the menu at the top while streaming, tap \"Move the buttons\" and drag them where you want them. You can also change their size and how visible they are. Crystall remembers it, apart for a wide and a tall screen.\n\nIf the stream stutters, choose less resolution or fewer Mbit/s. New and not yet tested on many devices.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b89/Crystall.ipa",
-          "size": 342631989,
+          "version": "1.0b90",
+          "buildVersion": "90",
+          "date": "2026-12-23T15:46:49Z",
+          "localizedDescription": "## Steam streaming: Crystall's own startup\n\n- When you connect to your PC, Crystall now plays its own **startup animation with sound**. The stream connects behind it, so in the Steam library you see Crystall's startup instead of Steam's. Tap to skip it once the stream is there.\n- You can turn it off on the Steam page under \"Picture\". It also stays off when \"Reduce Motion\" or VoiceOver is on.\n\nNew and not yet tested on an iPad.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b90/Crystall.ipa",
+          "size": 343772915,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b89",
-      "versionDate": "2026-12-23T13:40:04Z",
-      "versionDescription": "## Steam streaming: your picture, your buttons\n\n- **Choose the picture** on the Steam page: 720p, 1080p or 1440p, 30 or 60 frames per second (120 on devices with a 120 Hz screen) and the quality in Mbit/s. It counts from the next stream, also for Legends and Dungeons from your PC.\n- **Move the buttons**: open the menu at the top while streaming, tap \"Move the buttons\" and drag them where you want them. You can also change their size and how visible they are. Crystall remembers it, apart for a wide and a tall screen.\n\nIf the stream stutters, choose less resolution or fewer Mbit/s. New and not yet tested on many devices.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b89/Crystall.ipa",
-      "size": 342631989,
+      "version": "1.0b90",
+      "versionDate": "2026-12-23T15:46:49Z",
+      "versionDescription": "## Steam streaming: Crystall's own startup\n\n- When you connect to your PC, Crystall now plays its own **startup animation with sound**. The stream connects behind it, so in the Steam library you see Crystall's startup instead of Steam's. Tap to skip it once the stream is there.\n- You can turn it off on the Steam page under \"Picture\". It also stays off when \"Reduce Motion\" or VoiceOver is on.\n\nNew and not yet tested on an iPad.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b90/Crystall.ipa",
+      "size": 343772915,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
