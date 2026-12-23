@@ -67,16 +67,23 @@ static void Play(void) {
 @interface TestHome : NSObject <CrystallLinkHome>
 @end
 @implementation TestHome {
+    CrystallLinkKnown *_known;
     NSMutableDictionary *_keys;
+    NSDictionary *_list;
 }
-- (NSData *)ownIdentity { return [@"0123456789abcdef" dataUsingEncoding:NSUTF8StringEncoding]; }
-- (NSData *)keyForPC:(NSData *)identity { @synchronized (self) { return _keys[identity]; } }
-- (void)rememberPC:(NSData *)identity name:(NSString *)name key:(NSData *)key {
+- (CrystallLinkKnown *)known {
     @synchronized (self) {
-        if (!_keys) _keys = [NSMutableDictionary new];
-        _keys[identity] = key;
+        if (_known) return _known;
+        _keys = [NSMutableDictionary new];
+        __weak TestHome *home = self;
+        _known = [[CrystallLinkKnown alloc] initWithLoad:^{ TestHome *h = home; return h->_list; } save:^(NSDictionary *list) { TestHome *h = home; h->_list = [list copy]; }
+            key:^(NSString *account) { TestHome *h = home; return (NSData *) h->_keys[account]; } keep:^(NSString *account, NSData *key) { TestHome *h = home; h->_keys[account] = key; return YES; }];
+        // The test moves the clock: this file says by how many seconds
+        _known.now = ^{ return NSDate.date.timeIntervalSince1970 + [[NSString stringWithContentsOfFile:[root stringByAppendingPathComponent:@"later"] encoding:NSUTF8StringEncoding error:nil] doubleValue]; };
+        return _known;
     }
 }
+- (NSData *)ownIdentity { return [@"0123456789abcdef" dataUsingEncoding:NSUTF8StringEncoding]; }
 - (NSString *)codeForPC:(NSString *)name gone:(BOOL (^)(void))gone {
     NSString *file = [root stringByAppendingPathComponent:@"typed"];
     for (int i = 0; i < 500 && !gone(); i++) {

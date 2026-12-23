@@ -15,13 +15,18 @@ public sealed record Game(string Id, string Title, string? Steam = null);
 public sealed record Library(List<Instance> Instances, List<Game> Games);
 public sealed record StreamWish(int Width, int Height, int Framerate, int Kilobits, bool Sound, bool Both, int Anew = 2, bool Dark = false, int GameWidth = 0, int GameHeight = 0);
 
+/// <summary>A PC that may use the iPad, or one it blocked. Seen: when it last connected (Unix time), 0 if not known.</summary>
+public sealed record Pc(string Id, string Name, long Seen, bool Me, bool On, bool Blocked);
+/// <summary>Day: pairings end after a day.</summary>
+public sealed record PcList(bool Day, List<Pc> Pcs);
+
 /// <summary>Crystall on the iPad said no; the message is for the player.</summary>
 public sealed class PadException(string message) : Exception(message);
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(PadInfo)), JsonSerializable(typeof(Library)), JsonSerializable(typeof(List<World>)), JsonSerializable(typeof(List<Shot>))]
 [JsonSerializable(typeof(List<AddOn>)), JsonSerializable(typeof(Dictionary<string, object>)), JsonSerializable(typeof(int)), JsonSerializable(typeof(bool)), JsonSerializable(typeof(long)), JsonSerializable(typeof(string))]
-[JsonSerializable(typeof(FileHead)), JsonSerializable(typeof(StreamWish))]
+[JsonSerializable(typeof(PcList)), JsonSerializable(typeof(FileHead)), JsonSerializable(typeof(StreamWish))]
 partial class LinkJson : JsonSerializerContext;
 sealed record FileHead(string Path, long Size);
 
@@ -110,6 +115,12 @@ public sealed class Pad(string address, int port, Guid me, byte[] key, string pc
     public Task<List<World>> WorldsAsync(string instance, CancellationToken cancel = default) => JsonAsync(LinkJson.Default.ListWorld, cancel, "worlds", ("instance", instance));
     public Task<List<Shot>> ShotsAsync(CancellationToken cancel = default) => JsonAsync(LinkJson.Default.ListShot, cancel, "shots");
     public Task<List<AddOn>> AddOnsAsync(string instance, string kind, CancellationToken cancel = default) => JsonAsync(LinkJson.Default.ListAddOn, cancel, "list", ("instance", instance), ("kind", kind));
+    /// <summary>Everyone who paired with the iPad.</summary>
+    public Task<PcList> PcsAsync(CancellationToken cancel = default) => JsonAsync(LinkJson.Default.PcList, cancel, "pcs");
+    /// <summary>Ends a PC's pairing and its connections; null: this PC's own.</summary>
+    public Task ForgetAsync(string? id = null) => id is null ? DoAsync("forget") : DoAsync("forget", ("id", id));
+    public Task BlockAsync(string id, bool block) => DoAsync(block ? "block" : "unblock", ("id", id));
+    public Task DayAsync(bool on) => DoAsync("day", ("on", on));
     Task DoAsync(string what, params (string, object)[] more) => AskAsync(Request(what, more), Kind.Json, _ => true, default);
     public Task SwitchAsync(string instance, string kind, string file, bool on) => DoAsync("switch", ("instance", instance), ("kind", kind), ("file", file), ("on", on));
     public Task RemoveAsync(string instance, string kind, string file) => DoAsync("remove", ("instance", instance), ("kind", kind), ("file", file));

@@ -38,6 +38,33 @@
     return @"slider.horizontal.3";
 }
 
+// Who paired with this device, by name: remove or block one
+- (void)showPCs {
+    NSArray<NSDictionary *> *pcs = [CrystallPC pcs];
+    UIAlertController *list = [UIAlertController alertControllerWithTitle:localize(@"preference.title.pc_list", nil)
+        message:localize(pcs.count ? @"crystall.pc.list" : @"crystall.pc.list.none", nil) preferredStyle:UIAlertControllerStyleAlert];
+    for (NSDictionary *pc in pcs) {
+        BOOL blocked = [pc[@"blocked"] boolValue];
+        NSString *name = pc[@"name"], *title = blocked ? [NSString stringWithFormat:localize(@"crystall.pc.blocked", nil), name] : name;
+        [list addAction:[UIAlertAction actionWithTitle:title style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+            NSNumber *seen = pc[@"seen"];
+            NSString *when = seen.longLongValue ? [NSString stringWithFormat:localize(@"crystall.pc.seen", nil), [NSDateFormatter localizedStringFromDate:[NSDate dateWithTimeIntervalSince1970:seen.doubleValue]
+                dateStyle:NSDateFormatterMediumStyle timeStyle:NSDateFormatterShortStyle]] : nil;
+            UIAlertController *one = [UIAlertController alertControllerWithTitle:name message:when preferredStyle:UIAlertControllerStyleAlert];
+            if (blocked) {
+                [one addAction:[UIAlertAction actionWithTitle:localize(@"crystall.pc.unblock", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) { [CrystallPC unblock:pc[@"id"]]; }]];
+            } else {
+                [one addAction:[UIAlertAction actionWithTitle:localize(@"crystall.pc.remove", nil) style:UIAlertActionStyleDestructive handler:^(UIAlertAction *a) { [CrystallPC forget:pc[@"id"] block:NO]; }]];
+                [one addAction:[UIAlertAction actionWithTitle:localize(@"crystall.pc.block", nil) style:UIAlertActionStyleDestructive handler:^(UIAlertAction *a) { [CrystallPC forget:pc[@"id"] block:YES]; }]];
+            }
+            [one addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil]];
+            [self presentViewController:one animated:YES completion:nil];
+        }]];
+    }
+    [list addAction:[UIAlertAction actionWithTitle:localize(@"OK", nil) style:UIAlertActionStyleCancel handler:nil]];
+    [self presentViewController:list animated:YES completion:nil];
+}
+
 - (void)viewDidLoad
 {
     self.getPreference = ^id(NSString *section, NSString *key){
@@ -144,14 +171,23 @@
               @"type": self.typeButton,
               @"action": ^void(){
                   NSString *address = [CrystallPC address];
-                  NSUInteger paired = [CrystallPC pairedCount];
                   UIAlertController *alert = [UIAlertController alertControllerWithTitle:address ?: localize(@"crystall.pc.no_address", nil)
                       message:localize(address ? @"crystall.pc.address" : @"crystall.pc.no_address.message", nil) preferredStyle:UIAlertControllerStyleAlert];
-                  if (paired) [alert addAction:[UIAlertAction actionWithTitle:[NSString stringWithFormat:localize(@"crystall.pc.forget", nil), (unsigned long)paired]
-                      style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) { [CrystallPC forgetAll]; }]];
                   [alert addAction:[UIAlertAction actionWithTitle:localize(@"OK", nil) style:UIAlertActionStyleCancel handler:nil]];
                   [self presentViewController:alert animated:YES completion:nil];
               }
+            },
+            @{@"key": @"pc_list",
+              @"hasDetail": @YES,
+              @"icon": @"person.2",
+              @"type": self.typeButton,
+              @"action": ^void(){ [self showPCs]; }
+            },
+            @{@"key": @"pc_day",
+              @"hasDetail": @YES,
+              @"icon": @"clock",
+              @"type": self.typeSwitch,
+              @"action": ^void(BOOL on) { [CrystallPC dayChanged:on]; }
             },
             @{@"key": @"language",
               @"hasDetail": @YES,

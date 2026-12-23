@@ -107,7 +107,7 @@ static BOOL Same(const uint8_t *a, const uint8_t *b, size_t length) {
     if (![self read:first length:sizeof(first)] || memcmp(first, magic, MAGIC)) return NO;
     _pairing = first[MAGIC] == 1;
     _identity = [NSData dataWithBytes:first + MAGIC + 1 length:IDENTITY];
-    NSData *known = _pairing ? nil : [home keyForPC:_identity];
+    NSData *known = _pairing ? nil : [home.known keyFor:_identity];
     if (known.length != 32) known = nil;
 
     NSDictionary *kind = @{(id) kSecAttrKeyType: (id) kSecAttrKeyTypeECSECPrimeRandom, (id) kSecAttrKeySizeInBits: @256};
@@ -265,6 +265,10 @@ static BOOL Same(const uint8_t *a, const uint8_t *b, size_t length) {
     }
 }
 
+- (void)cut:(NSData *)identity {
+    @synchronized (self) { for (CrystallLinkPeer *peer in _peers) if ([peer.identity isEqualToData:identity]) [peer close]; }
+}
+
 - (void)accept:(int)listener {
     pthread_setname_np("Crystall PC link");
     while (YES) {
@@ -315,6 +319,8 @@ static BOOL Same(const uint8_t *a, const uint8_t *b, size_t length) {
         if (!message || *(const uint8_t *) message.bytes != LINK_JSON) return;
         NSDictionary *ask = [NSJSONSerialization JSONObjectWithData:[message subdataWithRange:NSMakeRange(1, message.length - 1)] options:0 error:nil];
         if (![ask isKindOfClass:NSDictionary.class]) return;
+        // Removed, blocked or over since it connected
+        if (![_home.known keyFor:peer.identity]) return;
         more = [self answer:ask to:peer];
     } }
 }
@@ -326,6 +332,10 @@ static BOOL Same(const uint8_t *a, const uint8_t *b, size_t length) {
     NSString *name = [ask isKindOfClass:NSDictionary.class] ? [self text:ask[@"name"]] : nil;
     if (!name.length) return;
     if (name.length > 40) name = [name substringToIndex:40];
+    if ([_home.known isBlocked:peer.identity]) {
+        [peer sendError:@"This iPad has blocked your PC."];
+        return;
+    }
     // Right after a wrong code the next one waits a moment (below) instead of being sent away
     int none = 0;
     for (int i = 0; !atomic_compare_exchange_strong(&_asking, &none, 1); i++, none = 0) {
@@ -338,7 +348,7 @@ static BOOL Same(const uint8_t *a, const uint8_t *b, size_t length) {
     }
     NSString *typed = [_home codeForPC:name gone:^{ return [peer gone]; }];
     BOOL right = [typed isEqualToString:peer->_code];
-    if (right) [_home rememberPC:peer.identity name:name key:peer->_pairKey];
+    if (right) [_home.known remember:peer.identity name:name key:peer->_pairKey];
     if (right) [peer sendJSON:@{}];
     else [peer sendError:typed ? @"The code was not right. Try again with the new one." : @"The iPad did not allow it."];
     // One guess every few seconds
@@ -405,7 +415,39 @@ static NSNumber *When(NSDictionary *about) { return @((long long) about.fileModi
 // NO: this connection is used up
 - (BOOL)answer:(NSDictionary *)ask to:(CrystallLinkPeer *)peer {
     NSString *what = [self text:ask[@"do"]], *kind = [self text:ask[@"kind"]], *file = [self text:ask[@"file"]] ?: @"";
-    if ([what isEqualToString:@"hello"]) return [peer sendJSON:@{}];
+    if ([what isEqualToString:@"hello"]) {
+        [_home.known saw:peer.identity];
+        return [peer sendJSON:@{}];
+    }
+    if ([what isEqualToString:@"pcs"]) {
+        NSMutableArray *list = [NSMutableArray new];
+        for (NSDictionary *one in _home.known.list) {
+            NSData *identity = CrystallLinkIdentity(one[@"id"]);
+            BOOL on = NO;
+            @synchronized (self) { for (CrystallLinkPeer *other in _peers) on |= [other.identity isEqualToData:identity]; }
+            NSMutableDictionary *pc = [one mutableCopy];
+            pc[@"me"] = [identity isEqualToData:peer.identity] ? @YES : @NO;
+            pc[@"on"] = on && ![one[@"blocked"] boolValue] ? @YES : @NO;
+            [list addObject:pc];
+        }
+        return [peer sendJSON:@{@"day": _home.known.day ? @YES : @NO, @"pcs": list}];
+    }
+    if ([what isEqualToString:@"forget"] || [what isEqualToString:@"block"] || [what isEqualToString:@"unblock"]) {
+        // Without an id: the PC that asks
+        NSData *identity = ask[@"id"] ? CrystallLinkIdentity(ask[@"id"]) : peer.identity;
+        BOOL block = [what isEqualToString:@"block"];
+        if (!identity) return [peer sendError:@"This PC is not known."];
+        if (block && [identity isEqualToData:peer.identity]) return [peer sendError:@"A PC cannot block itself."];
+        if ([what isEqualToString:@"unblock"]) [_home.known unblock:identity];
+        else [_home.known forget:identity block:block];
+        BOOL sent = [peer sendJSON:@{}];
+        if (![what isEqualToString:@"unblock"]) [self cut:identity];
+        return sent;
+    }
+    if ([what isEqualToString:@"day"]) {
+        _home.known.day = [ask[@"on"] isKindOfClass:NSNumber.class] && [ask[@"on"] boolValue];
+        return [peer sendJSON:@{}];
+    }
     if ([what isEqualToString:@"state"]) return [peer sendJSON:[_home state]];
     if ([what isEqualToString:@"library"]) {
         NSMutableArray *versions = [NSMutableArray new];

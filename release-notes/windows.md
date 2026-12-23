@@ -4,6 +4,7 @@ Crystall for Windows is a program for your PC that talks to Crystall on your iPa
 - **Screenshots:** see them and save them to the PC.
 - **Mods, resource packs and shader packs:** switch mods on and off, remove, add by dropping.
 - **Streaming:** play the iPad's running game in a window on the PC with keyboard, mouse or an Xbox controller. Resolution, frame rate, quality and sound can be chosen; there are screenshots, recordings, clips of the last seconds and a mini window.
+- **Paired PCs:** see by name who paired a PC with your iPad, remove or block them, or let pairings end after a day (needs Crystall 1.0b96 or newer).
 
 **Start:** download `Crystall-Windows.exe` and open it. Windows may warn because the program is not signed: "More info", then "Run anyway". Open Crystall on the iPad in the same Wi-Fi, choose it in the program and type the 6-digit code on the iPad.
 

@@ -1,15 +1,27 @@
 <p:PadPage x:Class="Crystall.Pages.SettingsPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:Crystall" xmlns:p="clr-namespace:Crystall.Pages"><ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="24,16,28,28">
 <TextBlock Text="Settings" Style="{StaticResource Title}"/>
-<TextBlock Text="iPads" Style="{StaticResource Part}" Margin="0,0,0,10"/>
+<TextBlock Text="Your devices" Style="{StaticResource Part}" Margin="0,0,0,10"/>
 <ItemsControl x:Name="Pads" Focusable="False"><ItemsControl.ItemTemplate><DataTemplate>
   <Border Style="{StaticResource Row}"><DockPanel>
-    <Button DockPanel.Dock="Right" Content="Forget" Padding="14,6" Tag="{Binding}" Click="Forget"/>
+    <Button DockPanel.Dock="Right" Content="Remove" Padding="14,6" Tag="{Binding}" Click="Forget"/>
     <Button DockPanel.Dock="Right" Content="Use" Padding="14,6" Margin="0,0,8,0" Tag="{Binding}" Click="Use"/>
     <StackPanel><TextBlock Text="{Binding Name}" Style="{StaticResource Strong}"/><TextBlock Text="{Binding Address}" Style="{StaticResource Quiet}" FontSize="13"/></StackPanel>
   </DockPanel></Border>
 </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
 <Button x:Name="AddButton" Content="Connect another iPad" Padding="16,6" Margin="0,8,0,0" HorizontalAlignment="Left" Click="AddPad"/>
 <ContentControl x:Name="Pairing" Focusable="False" Margin="0,10,0,0"/>
+<StackPanel x:Name="PcPart" Visibility="Collapsed">
+  <TextBlock x:Name="PcHead" Style="{StaticResource Part}"/>
+  <TextBlock x:Name="PcNote" Style="{StaticResource Quiet}" FontSize="13" Margin="0,0,0,10"/>
+  <ItemsControl x:Name="Pcs" Focusable="False"><ItemsControl.ItemTemplate><DataTemplate>
+    <Border Style="{StaticResource Row}"><DockPanel>
+      <Button DockPanel.Dock="Right" Content="{Binding BlockText}" Padding="14,6" Tag="{Binding}" Click="Block" Visibility="{Binding BlockShown}"/>
+      <Button DockPanel.Dock="Right" Content="Remove" Padding="14,6" Margin="0,0,8,0" Tag="{Binding}" Click="RemovePc" Visibility="{Binding RemoveShown}"/>
+      <StackPanel><TextBlock Text="{Binding Name}" Style="{StaticResource Strong}"/><TextBlock Text="{Binding About}" Style="{StaticResource Quiet}" FontSize="13"/></StackPanel>
+    </DockPanel></Border>
+  </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+  <Border x:Name="DayRow" Style="{StaticResource Row}"><DockPanel><CheckBox x:Name="DayBox" DockPanel.Dock="Right" Style="{StaticResource Switch}" AutomationProperties.Name="Pairings last 1 day" Click="DayClicked"/><StackPanel><TextBlock Text="Pairings last 1 day" Style="{StaticResource Strong}"/><TextBlock Text="A PC needs a new code after a day. Off: it stays paired until you remove it." Style="{StaticResource Quiet}" FontSize="13"/></StackPanel></DockPanel></Border>
+</StackPanel>
 <TextBlock Text="Folders" Style="{StaticResource Part}"/>
 <Border Style="{StaticResource Row}"><DockPanel><Button DockPanel.Dock="Right" Content="Change…" Padding="14,6" Tag="Pictures" Click="Change"/><StackPanel><TextBlock Text="Screenshots" Style="{StaticResource Strong}"/><TextBlock x:Name="PicturesText" Style="{StaticResource Quiet}" FontSize="13"/></StackPanel></DockPanel></Border>
 <Border Style="{StaticResource Row}"><DockPanel><Button DockPanel.Dock="Right" Content="Change…" Padding="14,6" Tag="Clips" Click="Change"/><StackPanel><TextBlock Text="Clips" Style="{StaticResource Strong}"/><TextBlock x:Name="ClipsText" Style="{StaticResource Quiet}" FontSize="13"/></StackPanel></DockPanel></Border>

@@ -28,7 +28,8 @@ int port = real ? int.Parse(args[2]) : fake!.Port;
 Guid me = Guid.NewGuid();
 
 // Pairing: the test's iPad types whatever stands in this file (Crystall's own code) or in Typed (the made-up one)
-async Task<(Guid Peer, byte[] Key)> Pair(Func<string, string> typed) => await Pad.PairAsync(host, port, me, "Test PC", code =>
+Task<(Guid Peer, byte[] Key)> Pair(Func<string, string> typed) => PairAs("Test PC", typed);
+async Task<(Guid Peer, byte[] Key)> PairAs(string name, Func<string, string> typed) => await Pad.PairAsync(host, port, me, name, code =>
 {
     if (fake is not null) fake.Typed = typed(code);
     else { File.WriteAllText(Path.Combine(root, "typed.tmp"), typed(code)); File.Move(Path.Combine(root, "typed.tmp"), Path.Combine(root, "typed"), true); }
@@ -154,6 +155,52 @@ try { await pad2.PlayAsync("nothing"); Check(false, "an unknown version is refus
     }
 }
 Check((await pad2.StateAsync()).Name == info.Name, "still there after the stream");
+
+// Who is paired: the list, removing, blocking and the end after a day
+{
+    async Task<bool> Works(Pad p) { try { await p.StateAsync(); return true; } catch (LinkBrokenException) { return false; } }
+    async Task<Pc?> Of(Guid id) => (await pad2.PcsAsync()).Pcs.Find(p => p.Name == (id == me ? "Test PC" : "Other PC"));
+    Guid mine = me, other = Guid.NewGuid();
+    async Task<Pad> Other() { me = other; try { var (_, k) = await PairAs("Other PC", c => c); return new(host, port, other, k, "Other PC"); } finally { me = mine; } }
+    Pad second = await Other();
+    Check(await Works(second), "a second PC pairs");
+    PcList all = await pad2.PcsAsync();
+    Check(all is { Day: false, Pcs.Count: 2 } && await Of(mine) is { Me: true, On: true, Blocked: false } && await Of(other) is { Me: false, On: true, Seen: > 0 }, "both are in the list with their names");
+    string id = (await Of(other))!.Id;
+    await pad2.ForgetAsync(id);
+    Check(!await Works(second) && await Of(other) is null, "a removed PC is out at once");
+    second.Dispose();
+    second = await Other();
+    Check(await Works(second), "it can pair again with a code");
+    await pad2.BlockAsync(id, true);
+    Check(!await Works(second) && await Of(other) is { Blocked: true, On: false }, "a blocked PC is out at once");
+    second.Dispose();
+    try { await Other(); Check(false, "a blocked PC cannot ask for a code"); } catch (PadException e) { Check(e.Message.Contains("blocked"), "a blocked PC cannot ask for a code"); }
+    try { await pad2.BlockAsync((await Of(mine))!.Id, true); Check(false, "nobody blocks themselves"); } catch (PadException) { Check(true, "nobody blocks themselves"); }
+    await pad2.BlockAsync(id, false);
+    second = await Other();
+    Check(await Works(second), "unblocked, it pairs again");
+    if (real)
+    {
+        void Later(int seconds) => File.WriteAllText(Path.Combine(root, "later"), seconds.ToString());
+        Later(400 * 86400);
+        Check(await Works(second), "a pairing lasts for good");
+        await pad2.DayAsync(true);
+        Later(400 * 86400 + 80000);
+        Check((await pad2.PcsAsync()).Day && await Works(second), "with the switch on: still paired after 22 hours");
+        Later(400 * 86400 + 86500);
+        Check(!await Works(second) && !await Works(pad2), "and not after a day");
+        second.Dispose();
+        second = await Other();
+        await second.DayAsync(false);
+        Later(800 * 86400);
+        Check(await Works(second), "switched off, it lasts again");
+    }
+    else { await pad2.DayAsync(true); Check((await pad2.PcsAsync()).Day, "the switch is kept"); }
+    await second.ForgetAsync();
+    Check(!await Works(second), "a PC can leave by itself");
+    second.Dispose();
+}
 
 if (!real)
 {

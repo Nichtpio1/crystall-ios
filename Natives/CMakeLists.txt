@@ -169,6 +169,7 @@ add_executable(Crystall
   CrystallRemux.m
   CrystallShortcuts.m
   CrystallPC.m
+  pclink/known.m
   pclink/link.m
   pclink/link_stream.m
   CrystallWorldViewer.m

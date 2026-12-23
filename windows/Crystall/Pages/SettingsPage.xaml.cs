@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using Crystall.Link;
 using Microsoft.Win32;
 
 namespace Crystall.Pages;
@@ -24,18 +25,87 @@ public partial class SettingsPage : PadPage
         PicturesText.Text = Settings.Now.Pictures;
         ClipsText.Text = Settings.Now.Clips;
         BackupsText.Text = Settings.Now.Backups;
+        _ = ShowPcs();
     }
+
+    /// <summary>A PC in the list.</summary>
+    sealed record PcRow(Pc Pc)
+    {
+        public string Name => Pc.Name;
+        public string About => Pc.Blocked ? "Blocked: it cannot connect or ask for a code" : Pc.Me ? "This PC" : Pc.On ? "Connected now"
+            : Pc.Seen > 0 ? $"Last connected {DateTimeOffset.FromUnixTimeSeconds(Pc.Seen).LocalDateTime:g}" : "Not connected since the last update";
+        public string BlockText => Pc.Blocked ? "Unblock" : "Block";
+        public Visibility BlockShown => If(!Pc.Me);
+        public Visibility RemoveShown => If(!Pc.Me && !Pc.Blocked);
+    }
+
+    bool _asking;
+    async Task ShowPcs()
+    {
+        if (Session.Pad is not { } pad || Session.Info is not { } info) { PcPart.Visibility = Visibility.Collapsed; return; }
+        if (_asking) return;
+        _asking = true;
+        try
+        {
+            PcList all = await pad.PcsAsync();
+            if (Session.Pad != pad) return;
+            List<PcRow> rows = [.. all.Pcs.Select(p => new PcRow(p))];
+            // The same list again would take the focus from its buttons
+            if (Pcs.ItemsSource is not List<PcRow> old || !old.SequenceEqual(rows)) Pcs.ItemsSource = rows;
+            DayBox.IsChecked = all.Day;
+            PcNote.Text = "Everyone who paired a PC with this device. A pairing lasts until it is removed. Blocked PCs cannot ask again.";
+            DayRow.Visibility = Visibility.Visible;
+        }
+        catch (PadException)
+        {
+            PcNote.Text = "Update Crystall on this device to 1.0b96 or newer to see, remove and block its PCs here.";
+            Pcs.ItemsSource = null;
+            DayRow.Visibility = Visibility.Collapsed;
+        }
+        catch (Exception e) when (Session.Expected(e)) { return; }
+        finally { _asking = false; }
+        PcHead.Text = $"PCs that can use {info.Name}";
+        PcPart.Visibility = Visibility.Visible;
+    }
+
+    async void RemovePc(object sender, RoutedEventArgs e)
+    {
+        Pc pc = ((PcRow)((Button)sender).Tag).Pc;
+        if (!Sure($"Remove {pc.Name}? It is disconnected right away and needs a new code to come back.")) return;
+        if (await Session.Try(pad => pad.ForgetAsync(pc.Id))) Session.Say($"{pc.Name} was removed.");
+        await ShowPcs();
+    }
+
+    async void Block(object sender, RoutedEventArgs e)
+    {
+        Pc pc = ((PcRow)((Button)sender).Tag).Pc;
+        if (!pc.Blocked && !Sure($"Block {pc.Name}? It is disconnected right away and cannot ask for a code any more.")) return;
+        if (await Session.Try(pad => pad.BlockAsync(pc.Id, !pc.Blocked))) Session.Say(pc.Blocked ? $"{pc.Name} may ask for a code again." : $"{pc.Name} is blocked.");
+        await ShowPcs();
+    }
+
+    async void DayClicked(object sender, RoutedEventArgs e)
+    {
+        bool on = DayBox.IsChecked == true;
+        await Session.Try(pad => pad.DayAsync(on));
+        await ShowPcs();
+    }
+
+    bool Sure(string question) => MessageBox.Show(_window, question, "Crystall", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel) == MessageBoxResult.OK;
 
     void Use(object sender, RoutedEventArgs e) { Session.Choose((PairedPad)((Button)sender).Tag); _window.Open(0); }
 
-    void Forget(object sender, RoutedEventArgs e)
+    async void Forget(object sender, RoutedEventArgs e)
     {
         var pad = (PairedPad)((Button)sender).Tag;
-        if (MessageBox.Show(_window, $"Forget {pad.Name}? To use it again you pair it with a new code.", "Crystall", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel) != MessageBoxResult.OK) return;
+        if (!Sure($"Remove {pad.Name}? To use it again you pair it with a new code.")) return;
         Settings.Now.Pads.Remove(pad);
         Settings.Save();
         if (Session.Paired == pad) Session.Choose(Settings.Now.Pads.FirstOrDefault());
         Show();
+        // The device forgets this PC as well, if it can be reached
+        bool told = await Session.Leave(pad);
+        Session.Say(told ? $"{pad.Name} was removed." : $"{pad.Name} was removed here. It is not reachable now: remove this PC there too, in Crystall's settings under Paired PCs.");
     }
 
     void AddPad(object sender, RoutedEventArgs e) { Pairing.Content = new PairPanel(); AddButton.Visibility = Visibility.Collapsed; }

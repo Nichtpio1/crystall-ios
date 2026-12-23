@@ -3,6 +3,7 @@
 // The connection is described in windows/Crystall.Link/SecureLink.cs.
 #pragma once
 #import <Foundation/Foundation.h>
+#import "known.h"
 
 enum { LINK_JSON = 1, LINK_BYTES = 2, LINK_VIDEO = 3, LINK_AUDIO = 4, LINK_INPUT = 5, LINK_ERROR = 6, LINK_PONG = 7, LINK_POINTER = 8, LINK_END = 9 };
 
@@ -27,8 +28,8 @@ enum { LINK_JSON = 1, LINK_BYTES = 2, LINK_VIDEO = 3, LINK_AUDIO = 4, LINK_INPUT
 - (NSString *)play:(NSDictionary *)ask;
 // Asks the player for the code this PC shows; nil: refused. Returns when that is over, or `gone` says the PC left
 - (NSString *)codeForPC:(NSString *)name gone:(BOOL (^)(void))gone;
-- (NSData *)keyForPC:(NSData *)identity;
-- (void)rememberPC:(NSData *)identity name:(NSString *)name key:(NSData *)key;
+// Who is paired, removed or blocked
+- (CrystallLinkKnown *)known;
 - (NSData *)ownIdentity;
 // Streams until the PC leaves or the game ends; returns what went wrong before it began, or nil
 - (NSString *)stream:(NSDictionary *)wish to:(CrystallLinkPeer *)peer;
@@ -39,4 +40,6 @@ enum { LINK_JSON = 1, LINK_BYTES = 2, LINK_VIDEO = 3, LINK_AUDIO = 4, LINK_INPUT
 // The port it listens on (the wished one if it is free), or 0
 - (uint16_t)startOnPort:(uint16_t)port;
 - (void)stop;
+// Ends every connection of this PC, also a stream
+- (void)cut:(NSData *)identity;
 @end

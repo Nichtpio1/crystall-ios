@@ -16,6 +16,10 @@ public sealed class FakePad
     readonly string? _video;
     readonly Action<string>? _show;
     readonly Dictionary<Guid, byte[]> _keys = [];
+    readonly Dictionary<Guid, (string Name, long Seen)> _names = [];
+    readonly HashSet<Guid> _blocked = [];
+    readonly List<SecureLink> _links = [];
+    bool _day;
     readonly Guid _me = new("11111111-2222-3333-4444-555555555555");
     public string? Typed;
     public readonly List<byte> Got = [];
@@ -29,6 +33,14 @@ public sealed class FakePad
         listener.Start();
         Port = ((IPEndPoint)listener.LocalEndpoint).Port;
         string keys = Path.Combine(root, "keys");
+        if (show is not null)
+        {
+            // Something to look at
+            (_names[Guid.NewGuid()], _names[Guid.NewGuid()]) = (("LAPTOP-LENA", Unix(DateTime.UtcNow.AddHours(-3))), ("Living room PC", Unix(DateTime.UtcNow.AddDays(-2))));
+            Guid stranger = Guid.NewGuid();
+            _names[stranger] = ("DESKTOP-7QK2", Unix(DateTime.UtcNow.AddDays(-4)));
+            _blocked.Add(stranger);
+        }
         if (show is not null && File.Exists(keys)) foreach (string line in File.ReadAllLines(keys)) _keys[Guid.Parse(line.Split(' ')[0])] = Convert.FromHexString(line.Split(' ')[1]);
         new Thread(() => { while (true) { Socket s = listener.AcceptSocket(); new Thread(() => Serve(s)) { IsBackground = true }.Start(); } }) { IsBackground = true }.Start();
     }
@@ -87,9 +99,11 @@ public sealed class FakePad
             using SecureLink link = SecureLink.Accept(socket, _me, id => { lock (_keys) return _keys.GetValueOrDefault(id); }, out bool pairing);
             link.Patience = 0;
             if (pairing) { Pair(link); return; }
+            lock (_keys) _links.Add(link);
             while (true)
             {
                 link.Receive(out ReadOnlyMemory<byte> data);
+                lock (_keys) if (!_keys.ContainsKey(link.Peer)) return;
                 try { if (!Answer(link, JsonNode.Parse(data.Span)!)) return; }
                 catch (PadException e) { link.Send(Kind.Error, Encoding.UTF8.GetBytes(e.Message)); }
             }
@@ -99,14 +113,16 @@ public sealed class FakePad
 
     void Pair(SecureLink link)
     {
-        link.Receive(out _);
+        link.Receive(out ReadOnlyMemory<byte> asked);
+        string name = (string?)JsonNode.Parse(asked.Span)!["name"] ?? "PC";
+        lock (_keys) if (_blocked.Contains(link.Peer)) { link.Send(Kind.Error, "This iPad has blocked your PC."u8); return; }
         _show?.Invoke(link.Code);
         for (int i = 0; Typed is null && _show is null && i < 100; i++) Thread.Sleep(20);
         if (_show is not null) Thread.Sleep(6000); // as if somebody typed it
         string? typed = Typed ?? (_show is null ? null : link.Code);
         Typed = null;
         if (typed != link.Code) { link.Send(Kind.Error, "The code was not right."u8); return; }
-        lock (_keys) _keys[link.Peer] = link.PairKey;
+        lock (_keys) { _keys[link.Peer] = link.PairKey; _names[link.Peer] = (name, Unix(DateTime.UtcNow)); }
         if (_show is not null) File.AppendAllText(Path.Combine(_root, "keys"), $"{link.Peer} {Convert.ToHexString(link.PairKey)}\n");
         Json(link, new JsonObject());
         try { link.Receive(out _); } catch (IOException) { }
@@ -127,7 +143,23 @@ public sealed class FakePad
         string kind = (string?)ask["kind"] ?? "", file = (string?)ask["file"] ?? "";
         switch ((string?)ask["do"])
         {
-            case "hello": Json(link, new JsonObject()); break;
+            case "hello": lock (_keys) _names[link.Peer] = ((string?)ask["name"] ?? "PC", Unix(DateTime.UtcNow)); Json(link, new JsonObject()); break;
+            case "pcs":
+                lock (_keys) Json(link, new JsonObject { ["day"] = _day, ["pcs"] = new JsonArray([.. _names.OrderByDescending(n => n.Value.Seen).Select(n => (JsonNode)new JsonObject
+                { ["id"] = n.Key.ToString("N"), ["name"] = n.Value.Name, ["seen"] = n.Value.Seen, ["me"] = n.Key == link.Peer, ["on"] = !_blocked.Contains(n.Key) && _links.Any(l => l.Peer == n.Key), ["blocked"] = _blocked.Contains(n.Key) })]) });
+                break;
+            case "forget": case "block": case "unblock":
+                Guid who = ask["id"] is { } id ? Guid.ParseExact((string)id!, "N") : link.Peer;
+                if ((string)ask["do"]! == "block" && who == link.Peer) throw new PadException("A PC cannot block itself.");
+                lock (_keys)
+                {
+                    _keys.Remove(who);
+                    if ((string)ask["do"]! == "block") _blocked.Add(who); else { _blocked.Remove(who); _names.Remove(who); }
+                }
+                Json(link, new JsonObject());
+                lock (_keys) { foreach (SecureLink l in _links.Where(l => l.Peer == who)) l.Dispose(); _links.RemoveAll(l => l.Peer == who); }
+                break;
+            case "day": _day = (bool)ask["on"]!; Json(link, new JsonObject()); break;
             case "state":
                 Json(link, new JsonObject { ["name"] = "iPad Air", ["model"] = "iPad13,16", ["version"] = "1.0", ["battery"] = 82, ["charging"] = false, ["free"] = 81_300_000_000, ["game"] = _game, ["streamable"] = _game is not null, ["java"] = false });
                 break;

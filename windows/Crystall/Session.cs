@@ -66,7 +66,7 @@ static class Session
                 bool forgotten = e is LinkBrokenException { Message: "not paired" };
                 Info = null;
                 Library = null;
-                Problem = forgotten ? "This iPad does not know this PC any more. Remove it in Settings and pair again." : null;
+                Problem = forgotten ? "This PC was removed on the iPad, or the pairing ended. Remove the iPad in Settings and pair again." : null;
                 Pad?.Dispose();
                 Pad = null;
                 Changed?.Invoke();
@@ -80,6 +80,19 @@ static class Session
             }
             await Look.WaitAsync(Info is null ? 3000 : 5000);
         }
+    }
+
+    /// <summary>Tells a device that this PC does not want to know it any more; false: it was not reached or is too old for that.</summary>
+    public static async Task<bool> Leave(PairedPad pad)
+    {
+        try
+        {
+            using var link = new Pad(pad.Address, pad.Port, Settings.Now.Me, pad.OpenKey(), Environment.MachineName);
+            await link.ForgetAsync();
+            return true;
+        }
+        catch (LinkBrokenException e) when (e.Message == "not paired") { return true; }
+        catch (Exception e) when (Expected(e) || e is System.Security.Cryptography.CryptographicException) { return false; }
     }
 
     public static async Task ReloadLibrary()

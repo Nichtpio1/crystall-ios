@@ -243,6 +243,31 @@ static CGSize WantedSize(NSDictionary *ask) {
     return w >= 640 && h >= 360 && w <= 2560 && h <= 1600 ? CGSizeMake(w, h) : CGSizeZero;
 }
 
+// Names and dates are in the preferences, the keys in the keychain. A key without a name (left from before Crystall was
+// installed anew) opens nothing: it could not be seen or removed in the list.
+static CrystallLinkKnown *Known(void) {
+    static CrystallLinkKnown *known;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        known = [[CrystallLinkKnown alloc] initWithLoad:^{
+            NSMutableDictionary *all = [[NSUserDefaults.standardUserDefaults dictionaryForKey:service] mutableCopy] ?: [NSMutableDictionary new];
+            all[@"day"] = getPrefBool(@"general.pc_day") ? @YES : @NO;
+            return (NSDictionary *) all;
+        } save:^(NSDictionary *list) {
+            NSMutableDictionary *all = [list mutableCopy];
+            BOOL day = [all[@"day"] boolValue];
+            [all removeObjectForKey:@"day"];
+            [NSUserDefaults.standardUserDefaults setObject:all forKey:service];
+            if (day != getPrefBool(@"general.pc_day")) setPrefObject(@"general.pc_day", day ? @YES : @NO);
+        } key:^(NSString *account) { return Secret(account); } keep:^(NSString *account, NSData *key) {
+            if (key) return Keep(account, key);
+            SecItemDelete((__bridge CFDictionaryRef) Entry(account));
+            return YES;
+        }];
+    });
+    return known;
+}
+
 @interface CrystallPCHome : NSObject <CrystallLinkHome>
 @end
 
@@ -263,15 +288,7 @@ static CGSize WantedSize(NSDictionary *ask) {
     }
 }
 
-- (NSData *)keyForPC:(NSData *)identity { return Secret([@"pc-" stringByAppendingString:Hex(identity)]); }
-
-- (void)rememberPC:(NSData *)identity name:(NSString *)name key:(NSData *)key {
-    NSString *account = [@"pc-" stringByAppendingString:Hex(identity)];
-    if (!Keep(account, key)) NSLog(@"[PC] The key could not be kept");
-    NSMutableDictionary *names = [[NSUserDefaults.standardUserDefaults dictionaryForKey:service] mutableCopy] ?: [NSMutableDictionary new];
-    names[account] = name;
-    [NSUserDefaults.standardUserDefaults setObject:names forKey:service];
-}
+- (CrystallLinkKnown *)known { return Known(); }
 
 - (NSDictionary *)state {
     __block NSMutableDictionary *state = [NSMutableDictionary new];
@@ -524,13 +541,20 @@ static uint16_t port;
     return found;
 }
 
-+ (NSUInteger)pairedCount { return [NSUserDefaults.standardUserDefaults dictionaryForKey:service].count; }
++ (NSArray<NSDictionary *> *)pcs { return Known().list; }
 
-+ (void)forgetAll {
-    for (NSString *account in [NSUserDefaults.standardUserDefaults dictionaryForKey:service]) SecItemDelete((__bridge CFDictionaryRef) Entry(account));
-    [NSUserDefaults.standardUserDefaults removeObjectForKey:service];
-    [self stop];
-    [self update];
++ (void)forget:(NSString *)pc block:(BOOL)block {
+    NSData *identity = CrystallLinkIdentity(pc);
+    if (!identity) return;
+    [Known() forget:identity block:block];
+    [server cut:identity];
 }
+
++ (void)unblock:(NSString *)pc {
+    NSData *identity = CrystallLinkIdentity(pc);
+    if (identity) [Known() unblock:identity];
+}
+
++ (void)dayChanged:(BOOL)on { Known().day = on; }
 
 @end

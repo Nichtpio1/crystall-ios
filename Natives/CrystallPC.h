@@ -8,7 +8,11 @@
 + (void)update;
 // "192.168.1.20:51515", or nil while it is off
 + (NSString *)address;
-// Everything that was paired has to be paired again
-+ (void)forgetAll;
-+ (NSUInteger)pairedCount;
+// The paired and blocked PCs: {id, name, seen, blocked}
++ (NSArray<NSDictionary *> *)pcs;
+// Removing ends its connections at once; a blocked PC cannot even ask to pair again
++ (void)forget:(NSString *)pc block:(BOOL)block;
++ (void)unblock:(NSString *)pc;
+// general.pc_day: pairings end after a day
++ (void)dayChanged:(BOOL)on;
 @end
