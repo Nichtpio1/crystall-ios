@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b90",
-          "buildVersion": "90",
-          "date": "2026-12-23T15:46:49Z",
-          "localizedDescription": "## Steam streaming: Crystall's own startup\n\n- When you connect to your PC, Crystall now plays its own **startup animation with sound**. The stream connects behind it, so in the Steam library you see Crystall's startup instead of Steam's. Tap to skip it once the stream is there.\n- You can turn it off on the Steam page under \"Picture\". It also stays off when \"Reduce Motion\" or VoiceOver is on.\n\nNew and not yet tested on an iPad.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b90/Crystall.ipa",
-          "size": 343772915,
+          "version": "1.0b91",
+          "buildVersion": "91",
+          "date": "2026-12-23T17:02:37Z",
+          "localizedDescription": "## PC games: Steam Cloud, streaming to your PC and a new game menu\n\n- **Steam Cloud:** uploading no longer stops at a save file that Steam refuses, such as the empty one Minecraft Legends writes. The other saves go through, a failed file is tried again, and your saves also upload when you quit the game.\n- **Playing on your PC:** connecting from Steam on the PC to a game on this device failed because a video file from Valve was missing. Crystall now gets it from Valve once. The first time, wait until the game has loaded before you connect.\n- **New game menu:** keep playing, keyboard, hide buttons, screenshot, quit, frame rate and touch speed on one page. Everything else is under \"More settings\".\n\nNew and not yet tested on an iPad.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b91/Crystall.ipa",
+          "size": 343825976,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b90",
-      "versionDate": "2026-12-23T15:46:49Z",
-      "versionDescription": "## Steam streaming: Crystall's own startup\n\n- When you connect to your PC, Crystall now plays its own **startup animation with sound**. The stream connects behind it, so in the Steam library you see Crystall's startup instead of Steam's. Tap to skip it once the stream is there.\n- You can turn it off on the Steam page under \"Picture\". It also stays off when \"Reduce Motion\" or VoiceOver is on.\n\nNew and not yet tested on an iPad.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b90/Crystall.ipa",
-      "size": 343772915,
+      "version": "1.0b91",
+      "versionDate": "2026-12-23T17:02:37Z",
+      "versionDescription": "## PC games: Steam Cloud, streaming to your PC and a new game menu\n\n- **Steam Cloud:** uploading no longer stops at a save file that Steam refuses, such as the empty one Minecraft Legends writes. The other saves go through, a failed file is tried again, and your saves also upload when you quit the game.\n- **Playing on your PC:** connecting from Steam on the PC to a game on this device failed because a video file from Valve was missing. Crystall now gets it from Valve once. The first time, wait until the game has loaded before you connect.\n- **New game menu:** keep playing, keyboard, hide buttons, screenshot, quit, frame rate and touch speed on one page. Everything else is under \"More settings\".\n\nNew and not yet tested on an iPad.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b91/Crystall.ipa",
+      "size": 343825976,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
