@@ -1,8 +1,10 @@
-// What IHSlib needs from the system, for iOS: threads (pthread) and encryption (CommonCrypto)
+// What IHSlib needs from the system, for iOS: threads (pthread) and encryption (CommonCrypto, Security)
+#define __STDC_WANT_LIB_EXT1__ 1 // memset_s
 #include "crypto.h"
 #include "ihs_thread.h"
 
 #include <CommonCrypto/CommonCrypto.h>
+#include <Security/Security.h>
 #include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
@@ -140,7 +142,7 @@ int IHS_CryptoSymmetricDecryptWithIV(const uint8_t *in, size_t inLen, const uint
     return 0;
 }
 
-// The key is a SubjectPublicKeyInfo: this is the RSA key in it, the content of its bit string
+// The key is a SubjectPublicKeyInfo; Security wants the RSA key in it: the content of its bit string
 static const uint8_t *RSAKey(const uint8_t *key, size_t *length) {
     static const uint8_t oid[] = {0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01, 0x01, 0x05, 0x00, 0x03};
     const uint8_t *found = memmem(key, *length, oid, sizeof(oid));
@@ -154,136 +156,182 @@ static const uint8_t *RSAKey(const uint8_t *key, size_t *length) {
     return p;
 }
 
-// RSA with OAEP and SHA-1, written out: Steam's key has the exponent 17, which Security may refuse, and the library
-// would then send whatever was in its buffer. Numbers are 32 bits a piece, the lowest first.
-enum { RSAWords = 64, RSABytes = RSAWords * 4 };
-
-static bool NotBelow(const uint32_t *a, const uint32_t *b) {
-    for (int i = RSAWords - 1; i >= 0; i--) {
-        if (a[i] != b[i]) return a[i] > b[i];
-    }
-    return true;
-}
-
-static void Subtract(uint32_t *a, const uint32_t *b) {
-    uint64_t borrow = 0;
-    for (int i = 0; i < RSAWords; i++) {
-        uint64_t d = (uint64_t) a[i] - b[i] - borrow;
-        a[i] = (uint32_t) d;
-        borrow = d >> 63;
-    }
-}
-
-// a = (a + b) mod n, with a and b below n
-static void AddMod(uint32_t *a, const uint32_t *b, const uint32_t *n) {
-    uint64_t carry = 0;
-    for (int i = 0; i < RSAWords; i++) {
-        carry += (uint64_t) a[i] + b[i];
-        a[i] = (uint32_t) carry;
-        carry >>= 32;
-    }
-    if (carry || NotBelow(a, n)) Subtract(a, n);
-}
-
-static void MultiplyMod(uint32_t *out, const uint32_t *a, const uint32_t *b, const uint32_t *n) {
-    uint32_t r[RSAWords] = {0}, twice[RSAWords];
-    for (int bit = RSAWords * 32 - 1; bit >= 0; bit--) {
-        memcpy(twice, r, sizeof(r));
-        AddMod(r, twice, n);
-        if (a[bit / 32] >> (bit % 32) & 1) AddMod(r, b, n);
-    }
-    memcpy(out, r, sizeof(r));
-}
-
-static void ReadNumber(uint32_t *out, const uint8_t *in) {
-    for (int i = 0; i < RSAWords; i++) {
-        const uint8_t *p = in + RSABytes - 4 - i * 4;
-        out[i] = (uint32_t) p[0] << 24 | (uint32_t) p[1] << 16 | (uint32_t) p[2] << 8 | p[3];
-    }
-}
-
-static void Mask(uint8_t *data, size_t length, const uint8_t *seed, size_t seedLength) {
-    uint8_t block[CC_SHA1_DIGEST_LENGTH], in[RSABytes + 4];
-    memcpy(in, seed, seedLength);
-    for (size_t at = 0; at < length; at++) {
-        size_t n = at / sizeof(block);
-        if (at % sizeof(block) == 0) {
-            in[seedLength] = in[seedLength + 1] = in[seedLength + 2] = 0;
-            in[seedLength + 3] = (uint8_t) n;
-            CC_SHA1(in, (CC_LONG) seedLength + 4, block);
-        }
-        data[at] ^= block[at % sizeof(block)];
-    }
-}
-
-// The number at p, a DER INTEGER: its bytes without zeros in front
-static const uint8_t *ReadInteger(const uint8_t **p, const uint8_t *end, size_t *length) {
-    if (end - *p < 2 || *(*p)++ != 0x02) return NULL;
-    size_t n = *(*p)++;
-    if (n & 0x80) {
-        size_t bytes = n & 0x7f;
-        if (bytes > 2 || (size_t) (end - *p) < bytes) return NULL;
-        for (n = 0; bytes; bytes--) n = n << 8 | *(*p)++;
-    }
-    if ((size_t) (end - *p) < n) return NULL;
-    const uint8_t *number = *p;
-    *p += n;
-    while (n && *number == 0) number++, n--;
-    *length = n;
-    return number;
-}
-
 int IHS_CryptoRSAEncrypt(const uint8_t *in, size_t inLen, const uint8_t *key, size_t keyLen, uint8_t *out,
                          size_t *outLen) {
     // The library passes the size of its buffer: the key's own size is in its first bytes (30 82 hh ll)
     if (keyLen > 4 && key[0] == 0x30 && key[1] == 0x82) {
         size_t own = 4 + ((size_t) key[2] << 8 | key[3]);
         if (own < keyLen) keyLen = own;
+    } else if (keyLen > 3 && key[0] == 0x30 && key[1] == 0x81) {
+        size_t own = 3 + (size_t) key[2];
+        if (own < keyLen) keyLen = own;
     }
-    size_t given = *outLen;
-    *outLen = 0; // nothing is sent if this fails
     key = RSAKey(key, &keyLen);
-    if (!key || keyLen < 4 || key[0] != 0x30) return -1;
-    const uint8_t *p = key + ((key[1] & 0x80) ? 2 + (key[1] & 0x7f) : 2), *end = key + keyLen;
-    size_t modulusLength = 0, exponentLength = 0;
-    const uint8_t *modulus = p < end ? ReadInteger(&p, end, &modulusLength) : NULL;
-    const uint8_t *exponentBytes = modulus ? ReadInteger(&p, end, &exponentLength) : NULL;
-    enum { Hash = CC_SHA1_DIGEST_LENGTH };
-    if (!exponentBytes || modulusLength != RSABytes || exponentLength < 1 || exponentLength > 4 || given < RSABytes
-        || inLen > RSABytes - 2 * Hash - 2) return -1;
-    uint32_t exponent = 0;
-    for (size_t i = 0; i < exponentLength; i++) exponent = exponent << 8 | exponentBytes[i];
-
-    // 0, the seed, then: the hash of no label, zeros, 1, the message
-    uint8_t padded[RSABytes] = {0};
-    uint8_t *seed = padded + 1, *block = seed + Hash;
-    size_t blockLength = RSABytes - Hash - 1;
-    arc4random_buf(seed, Hash);
-    CC_SHA1("", 0, block);
-    block[blockLength - inLen - 1] = 1;
-    memcpy(block + blockLength - inLen, in, inLen);
-    Mask(block, blockLength, seed, Hash);
-    Mask(seed, Hash, block, blockLength);
-
-    uint32_t n[RSAWords], base[RSAWords], result[RSAWords];
-    ReadNumber(n, modulus);
-    ReadNumber(base, padded);
-    memcpy(result, base, sizeof(base));
-    int bit = 31;
-    while (bit > 0 && !(exponent >> bit & 1)) bit--;
-    while (--bit >= 0) {
-        MultiplyMod(result, result, result, n);
-        if (exponent >> bit & 1) MultiplyMod(result, result, base, n);
+    if (!key) return -1;
+    int result = -1;
+    CFDataRef keyData = CFDataCreate(NULL, key, keyLen), plain = CFDataCreate(NULL, in, inLen);
+    const void *names[] = {kSecAttrKeyType, kSecAttrKeyClass};
+    const void *values[] = {kSecAttrKeyTypeRSA, kSecAttrKeyClassPublic};
+    CFDictionaryRef attributes = CFDictionaryCreate(NULL, names, values, 2, &kCFTypeDictionaryKeyCallBacks,
+                                                    &kCFTypeDictionaryValueCallBacks);
+    SecKeyRef rsa = SecKeyCreateWithData(keyData, attributes, NULL);
+    if (rsa) {
+        CFDataRef encrypted = SecKeyCreateEncryptedData(rsa, kSecKeyAlgorithmRSAEncryptionOAEPSHA1, plain, NULL);
+        if (encrypted) {
+            size_t length = CFDataGetLength(encrypted);
+            if (length <= *outLen) {
+                memcpy(out, CFDataGetBytePtr(encrypted), length);
+                *outLen = length;
+                result = 0;
+            }
+            CFRelease(encrypted);
+        }
+        CFRelease(rsa);
     }
-    for (int i = 0; i < RSAWords; i++) {
-        uint8_t *to = out + RSABytes - 4 - i * 4;
-        to[0] = (uint8_t) (result[i] >> 24);
-        to[1] = (uint8_t) (result[i] >> 16);
-        to[2] = (uint8_t) (result[i] >> 8);
-        to[3] = (uint8_t) result[i];
-    }
-    *outLen = RSABytes;
-    return 0;
+    CFRelease(attributes);
+    CFRelease(plain);
+    CFRelease(keyData);
+    if (result != 0) *outLen = 0; // the library sends what is there
+    return result;
 }
 
 uint32_t IHS_CryptoRandomUInt32() { return arc4random(); }
+
+int IHS_CryptoRandomBytes(uint8_t *out, size_t len) {
+    arc4random_buf(out, len);
+    return 0;
+}
+
+int IHS_CryptoSHA256(const uint8_t *in, size_t inLen, uint8_t out[IHS_CRYPTO_SHA256_SIZE]) {
+    CC_SHA256(in, (CC_LONG) inLen, out);
+    return 0;
+}
+
+// X25519 (RFC 7748), which iOS only has for Swift. After TweetNaCl (public domain): a number modulo 2^255 - 19 is
+// 16 pieces of 16 bits, the lowest first, and nothing depends on the secret but the values.
+typedef int64_t Field[16];
+
+static void Carry(Field o) {
+    for (int i = 0; i < 16; i++) {
+        o[i] += 65536;
+        int64_t c = o[i] >> 16;
+        if (i < 15) o[i + 1] += c - 1;
+        else o[0] += 38 * (c - 1);
+        o[i] -= c * 65536;
+    }
+}
+
+static void Swap(Field p, Field q, int64_t swap) {
+    int64_t mask = -swap;
+    for (int i = 0; i < 16; i++) {
+        int64_t t = mask & (p[i] ^ q[i]);
+        p[i] ^= t;
+        q[i] ^= t;
+    }
+}
+
+static void Add(Field o, const Field a, const Field b) { for (int i = 0; i < 16; i++) o[i] = a[i] + b[i]; }
+
+static void Minus(Field o, const Field a, const Field b) { for (int i = 0; i < 16; i++) o[i] = a[i] - b[i]; }
+
+static void Times(Field o, const Field a, const Field b) {
+    int64_t t[31] = {0};
+    for (int i = 0; i < 16; i++) for (int j = 0; j < 16; j++) t[i + j] += a[i] * b[j];
+    for (int i = 0; i < 15; i++) t[i] += 38 * t[i + 16];
+    memcpy(o, t, sizeof(Field));
+    Carry(o);
+    Carry(o);
+}
+
+static void Unpack(Field o, const uint8_t *in) {
+    for (int i = 0; i < 16; i++) o[i] = in[2 * i] + ((int64_t) in[2 * i + 1] << 8);
+    o[15] &= 0x7fff;
+}
+
+static void Pack(uint8_t *out, const Field in) {
+    Field t, m;
+    memcpy(t, in, sizeof(t));
+    Carry(t);
+    Carry(t);
+    Carry(t);
+    for (int pass = 0; pass < 2; pass++) {
+        m[0] = t[0] - 0xffed;
+        for (int i = 1; i < 15; i++) {
+            m[i] = t[i] - 0xffff - ((m[i - 1] >> 16) & 1);
+            m[i - 1] &= 0xffff;
+        }
+        m[15] = t[15] - 0x7fff - ((m[14] >> 16) & 1);
+        int64_t below = (m[15] >> 16) & 1;
+        m[14] &= 0xffff;
+        Swap(t, m, 1 - below);
+    }
+    for (int i = 0; i < 16; i++) {
+        out[2 * i] = (uint8_t) (t[i] & 0xff);
+        out[2 * i + 1] = (uint8_t) (t[i] >> 8);
+    }
+}
+
+static int X25519(const uint8_t *privateKey, const uint8_t *point, uint8_t *out) {
+    static const Field a24 = {0xdb41, 1};
+    uint8_t scalar[32];
+    memcpy(scalar, privateKey, 32);
+    scalar[0] &= 248;
+    scalar[31] = (scalar[31] & 127) | 64;
+    Field x, a = {1}, b, c = {0}, d = {1}, e, f;
+    Unpack(x, point);
+    memcpy(b, x, sizeof(b));
+    for (int i = 254; i >= 0; i--) {
+        int64_t bit = (scalar[i >> 3] >> (i & 7)) & 1;
+        Swap(a, b, bit);
+        Swap(c, d, bit);
+        Add(e, a, c);
+        Minus(a, a, c);
+        Add(c, b, d);
+        Minus(b, b, d);
+        Times(d, e, e);
+        Times(f, a, a);
+        Times(a, c, a);
+        Times(c, b, e);
+        Add(e, a, c);
+        Minus(a, a, c);
+        Times(b, a, a);
+        Minus(c, d, f);
+        Times(a, c, a24);
+        Add(a, a, d);
+        Times(c, c, a);
+        Times(a, d, f);
+        Times(d, b, x);
+        Times(b, e, e);
+        Swap(a, b, bit);
+        Swap(c, d, bit);
+    }
+    // a / c: c to the power of p - 2
+    Field inverse;
+    memcpy(inverse, c, sizeof(c));
+    for (int i = 253; i >= 0; i--) {
+        Times(inverse, inverse, inverse);
+        if (i != 2 && i != 4) Times(inverse, inverse, c);
+    }
+    Times(a, a, inverse);
+    Pack(out, a);
+    memset_s(scalar, sizeof(scalar), 0, sizeof(scalar));
+    uint8_t any = 0;
+    for (int i = 0; i < 32; i++) any |= out[i];
+    return any ? 0 : -1; // all zeros: the other side's key is no real one
+}
+
+int IHS_CryptoX25519PublicKey(const uint8_t privateKey[IHS_CRYPTO_X25519_KEY_SIZE],
+                              uint8_t publicKey[IHS_CRYPTO_X25519_KEY_SIZE]) {
+    static const uint8_t base[32] = {9};
+    return X25519(privateKey, base, publicKey);
+}
+
+int IHS_CryptoKeyExchange(const uint8_t privateKey[IHS_CRYPTO_X25519_KEY_SIZE],
+                          const uint8_t peerPublicKey[IHS_CRYPTO_X25519_KEY_SIZE],
+                          uint8_t secret[IHS_CRYPTO_SHA256_SIZE]) {
+    uint8_t shared[32];
+    int result = X25519(privateKey, peerPublicKey, shared);
+    if (result == 0) result = IHS_CryptoSHA256(shared, sizeof(shared), secret);
+    memset_s(shared, sizeof(shared), 0, sizeof(shared));
+    return result;
+}

@@ -590,7 +590,7 @@ typedef NS_ENUM(NSInteger, CSTouch) { CSTouchAutomatic, CSTouchPad, CSTouchMouse
 - (void)found:(IHS_HostInfo)info;
 - (void)cursor:(BOOL)shown at:(CGPoint)at;
 - (void)tapKey:(NSInteger)code;
-- (void)paired:(IHS_HostInfo)info steam:(uint64_t)steam;
+- (void)paired:(IHS_HostInfo)info steam:(uint64_t)steam key:(NSData *)key;
 - (void)notPaired:(IHS_AuthorizationResult)result;
 - (void)ready:(IHS_SessionInfo)info;
 - (void)notReady:(IHS_StreamingResult)result;
@@ -614,7 +614,10 @@ static void AuthProgress(IHS_Client *client, const IHS_HostInfo *host, void *con
 static void AuthSuccess(IHS_Client *client, const IHS_HostInfo *host, uint64_t steam, void *context) {
     CrystallStreamController *me = SELF;
     IHS_HostInfo info = *host;
-    OnMain(^{ [me paired:info steam:steam]; });
+    uint8_t secret[32];
+    IHS_ClientGetSecretKey(client, secret);
+    NSData *key = [NSData dataWithBytes:secret length:sizeof(secret)];
+    OnMain(^{ [me paired:info steam:steam key:key]; });
 }
 static void AuthFailed(IHS_Client *client, const IHS_HostInfo *host, IHS_AuthorizationResult result, void *context) {
     CrystallStreamController *me = SELF;
@@ -972,20 +975,27 @@ static BOOL Address(NSString *text, IHS_SocketAddress *address) {
     else [self pair];
 }
 
+// Steam agrees on a key of its own with each PC. A PC paired without one knows Crystall's
+- (NSData *)hostSecret {
+    NSData *key = self.store.pcs[self.hostKey][@"key"];
+    return [key isKindOfClass:NSData.class] && key.length == 32 ? key : self.store.values[@"key"];
+}
+
 - (void)pair {
     NSString *code = [NSString stringWithFormat:@"%04u", arc4random_uniform(10000)];
     [self say:T(@"pair") message:[NSString stringWithFormat:T(@"pair.note"), @(host.hostname)] busy:YES];
     self.pin.text = code;
     self.pin.hidden = NO;
+    if (client) IHS_ClientSetSecretKey(client, [self.store.values[@"key"] bytes]);
     if (!client || !IHS_ClientAuthorizationRequest(client, &host, code.UTF8String)) [self notPaired:IHS_AuthorizationFailed];
 }
 
-- (void)paired:(IHS_HostInfo)info steam:(uint64_t)steam {
+- (void)paired:(IHS_HostInfo)info steam:(uint64_t)steam key:(NSData *)key {
     if (leaving || session) return;
     steamID = steam;
     char ip[INET_ADDRSTRLEN] = "";
     inet_ntop(AF_INET, info.address.ip.v4.data, ip, sizeof(ip));
-    self.store.pcs[self.hostKey] = [@{@"steam": [NSString stringWithFormat:@"%llu", steam], @"ip": @(ip)} mutableCopy];
+    self.store.pcs[self.hostKey] = [@{@"steam": [NSString stringWithFormat:@"%llu", steam], @"ip": @(ip), @"key": key} mutableCopy];
     [self.store save];
     [self request:nil];
 }
@@ -1008,6 +1018,7 @@ static BOOL Address(NSString *text, IHS_SocketAddress *address) {
                                     .streamingInterface = [self.game isEqualToString:@"library"] ? IHS_StreamInterfaceBigPicture
                                         : [self.game isEqualToString:@"desktop"] ? IHS_StreamInterfaceDesktop : IHS_StreamInterfaceDefault};
     if (code) strlcpy(request.pin, code.UTF8String, sizeof(request.pin));
+    IHS_ClientSetSecretKey(client, self.hostSecret.bytes);
     if (!IHS_ClientStreamingRequest(client, &host, &request)) {
         // The request before is just ending
         __weak CrystallStreamController *weakSelf = self;
@@ -1081,7 +1092,7 @@ static BOOL Address(NSString *text, IHS_SocketAddress *address) {
     [audio setActive:YES error:nil];
 
     IHS_ClientConfig config = {.deviceId = strtoull([self.store.values[@"device"] UTF8String], NULL, 10),
-                               .secretKey = [self.store.values[@"key"] bytes], .deviceName = "Crystall"};
+                               .secretKey = self.hostSecret.bytes, .deviceName = "Crystall"};
     void *context = (__bridge void *)self;
     connected = ending = NO;
     session = IHS_SessionCreate(&config, &info);

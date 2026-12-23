@@ -1,5 +1,4 @@
 // Checks the parts of Steam streaming that Crystall brings itself (see scripts/steam_stream.sh)
-#include <Security/Security.h>
 #include <arpa/inet.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -37,20 +36,6 @@ static void TestRSA(const char *keyFile, const char *saved) {
     size_t n = sizeof(out);
     CHECK(IHS_CryptoRSAEncrypt((const uint8_t *) "for the PC\n", 11, publicKey, sizeof(publicKey), out, &n) == 0 && n == 256);
     Save(saved, out, n);
-
-    // Whether Apple's own encryption takes the key (for information)
-    CFDataRef data = CFDataCreate(NULL, publicKey + 24, 4 + (publicKey[26] << 8 | publicKey[27]));
-    CFDataRef plain = CFDataCreate(NULL, (const UInt8 *) "for the PC\n", 11);
-    const void *names[] = {kSecAttrKeyType, kSecAttrKeyClass}, *values[] = {kSecAttrKeyTypeRSA, kSecAttrKeyClassPublic};
-    CFDictionaryRef attributes = CFDictionaryCreate(NULL, names, values, 2, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
-    SecKeyRef key = SecKeyCreateWithData(data, attributes, NULL);
-    CFDataRef encrypted = key ? SecKeyCreateEncryptedData(key, kSecKeyAlgorithmRSAEncryptionOAEPSHA1, plain, NULL) : NULL;
-    printf("::notice::Apple's encryption with %s: key %s, encryption %s\n", keyFile, key ? "taken" : "refused", encrypted ? "works" : "fails");
-    if (encrypted) CFRelease(encrypted);
-    if (key) CFRelease(key);
-    CFRelease(attributes);
-    CFRelease(plain);
-    CFRelease(data);
 }
 
 int main(void) {

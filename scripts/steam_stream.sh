@@ -6,7 +6,8 @@ set -e
 W="$1"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 SRC="$HERE/Natives/steamstream"
-IHSLIB=1881b9a05f2033a9e9c41252515e96b8af8185cf
+# With the pairing that Steam wants since autumn 2026 (https://github.com/mariotaku/ihslib/pull/4)
+IHSLIB=f68de5f07e0c27ccea9f47f9f5e38fd92c99919e
 PROTOBUF_C=v1.5.2
 D="$W/steam-stream"
 rm -rf "$D"
@@ -21,6 +22,11 @@ done
 R="$D/ihslib/src/client/streaming.c"
 perl -0pi -e 's/(    message\.has_stream_desktop = true;\n)    message\.stream_desktop = true;\n/$1    message.stream_desktop = CrystallStreamGame == 0;\n    message.has_gameid = CrystallStreamGame != 0;\n    message.gameid = CrystallStreamGame;\n/; s/(typedef struct IHS_StreamingState \{)/extern uint64_t CrystallStreamGame;\n\n$1/' "$R"
 [ "$(grep -c CrystallStreamGame "$R")" = 4 ] || { echo "The library's request looks different: the game was not added"; exit 1; }
+
+# A mistyped code is not the same as "no" on the PC
+A="$D/ihslib/src/client/authorization.c"
+perl -0pi -e 's/(failed\(client, &state->host, )IHS_AuthorizationDenied,/$1IHS_AuthorizationFailed,/' "$A"
+[ "$(grep -c 'IHS_AuthorizationFailed,' "$A")" = 1 ] || { echo "The library's pairing looks different"; exit 1; }
 
 # A PC that stops answering must not hold the session forever: the library waits for the next packet without a limit,
 # and its sending thread can miss the end
@@ -70,6 +76,14 @@ if [ "$2" = test ]; then
   openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -pkeyopt rsa_keygen_pubexp:17 -out "$D/private17.pem" 2>/dev/null
   openssl rsa -in "$D/private17.pem" -pubout -outform DER -out "$D/public17.der" 2>/dev/null
   (cd "$D" && ./test)
+  # The library's own tests of the pairing and of the encryption under it, with Crystall's encryption
+  echo '#include <stdint.h>
+uint64_t CrystallStreamGame;' > "$D/game.c"
+  for t in test_crypto test_authorization; do
+    clang $FLAGS -std=gnu11 -w "$D/ihslib/tests/$t.c" "$D/game.c" $(ls "$D"/o/*.o | grep -v '/test') -o "$D/$t" -framework Security -framework CoreFoundation \
+      -framework Foundation -framework Metal -framework QuartzCore -framework CoreVideo -framework CoreMedia -framework VideoToolbox -framework AudioToolbox
+    "$D/$t"
+  done
   # What the PC would read
   openssl pkeyutl -decrypt -inkey "$D/private.pem" -pkeyopt rsa_padding_mode:oaep -in "$D/rsa.bin" | grep -qx 'for the PC'
   openssl pkeyutl -decrypt -inkey "$D/private17.pem" -pkeyopt rsa_padding_mode:oaep -in "$D/rsa17.bin" | grep -qx 'for the PC'
