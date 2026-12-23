@@ -24,48 +24,47 @@ No VM guests are running outdated hypervisor (qemu) binaries on this host.
 26.3 javac 0 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-made build/agent.jar 193412
-title: 59 fps
-day: 3501 fps
-far: 4735 fps
+made build/agent.jar 194412
+title: 60 fps
+day: 2317 fps
+far: 2042 fps
+pack plainseparate IS NOT ON
+plainseparate-day: 30 fps
+pack plainseparate WAS TURNED OFF
 pack none is on
 none-day: 30 fps
-pack noshadow is on
-noshadow-day: 30 fps
-pack noquads is on
-noquads-day: 30 fps
-pack slowcopy is on
-slowcopy-day: 30 fps
+pack noindirect is on
+noindirect-day: 30 fps
 [Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer TerrainUniform of shadow for solid_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer TerrainUniform of shadow for cutout_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer TerrainUniform of shadow for translucent_terrain in bsl-shaders.zip
-[02:01:44] [Driver/INFO]: [STDOUT]: [Driver] picture noshadow-far
-[02:01:44] [Render thread/INFO]: [STDOUT]: [Driver] far check noquads: 183989 copies, 3 there, 2 wrong [size 23016 first 23 bytes 16471 of 262144] [size 23016 first 23 bytes 16471 of 262144]
-[02:01:45] [Render thread/INFO]: [STDOUT]: [Driver] far check noquads: 184060 copies, 4 there, 4 wrong [size 55872 first 2 bytes 36222 of 262144] [size 23016 first 23 bytes 16471 of 262144] [size 55872 first 2 bytes 36228 of 262144] [size 23016 first 23 bytes 16471 of 262144]
-[02:01:47] [Render thread/INFO]: [STDOUT]: [Driver] far check noquads: 184140 copies, 4 there, 4 wrong [size 55872 first 2 bytes 36228 of 262144] [size 23016 first 23 bytes 16471 of 262144] [size 55872 first 2 bytes 36228 of 262144] [size 23016 first 23 bytes 16471 of 262144]
-[02:01:48] [Render thread/INFO]: Shader pack bsl-shaders.zip: 19 programs, buffers [0, 1, 3] then [0, 1, 3], 9 passes
-[02:01:48] [Render thread/INFO]: Loaded bsl-shaders.zip in 272 ms
-[02:01:48] [Render thread/INFO]: [STDOUT]: [Driver] far check noquads: 184219 copies, 4 there, 3 wrong [size 55872 first 2 bytes 36228 of 262144] [size 23016 first 23 bytes 16471 of 262144] [size 31608 first 23 bytes 22335 of 262144]
-[02:01:50] [Render thread/INFO]: [STDOUT]: [Driver] far check noquads: 184288 copies, 4 there, 4 wrong [size 55872 first 2 bytes 36169 of 262144] [size 20904 first 23 bytes 14967 of 262144] [size 55872 first 2 bytes 36172 of 262144] [size 20904 first 23 bytes 14967 of 262144]
-[02:02:08] [Driver/INFO]: [STDOUT]: [Driver] pack noquads is on
-[02:02:11] [Driver/INFO]: [STDOUT]: [Driver] picture noquads-day
-[02:02:16] [Driver/INFO]: [STDOUT]: [Driver] noquads-day: 30 fps
-[02:02:21] [Driver/INFO]: [STDOUT]: [Driver] picture noquads-far
-[02:02:21] [Render thread/INFO]: [STDOUT]: [Driver] far check slowcopy: 186126 copies, 3 there, 2 wrong [size 23016 first 23 bytes 16471 of 262144] [size 23016 first 23 bytes 16471 of 262144]
-[02:02:22] [Render thread/INFO]: [STDOUT]: [Driver] far check slowcopy: 186197 copies, 4 there, 4 wrong [size 55872 first 2 bytes 36222 of 262144] [size 23016 first 23 bytes 16471 of 262144] [size 55872 first 2 bytes 36222 of 262144] [size 23016 first 23 bytes 16471 of 262144]
-[02:02:23] [Render thread/INFO]: [STDOUT]: [Driver] far check slowcopy: 186277 copies, 4 there, 4 wrong [size 55872 first 2 bytes 36228 of 262144] [size 23016 first 23 bytes 16471 of 262144] [size 55872 first 2 bytes 36228 of 262144] [size 23016 first 23 bytes 16471 of 262144]
-[02:02:25] [Render thread/INFO]: [STDOUT]: [Driver] far check slowcopy: 186356 copies, 4 there, 3 wrong [size 55872 first 2 bytes 36228 of 262144] [size 23016 first 23 bytes 16471 of 262144] [size 31608 first 23 bytes 22335 of 262144]
-[02:02:26] [Render thread/INFO]: [STDOUT]: [Driver] far check slowcopy: 186425 copies, 4 there, 4 wrong [size 55872 first 2 bytes 36228 of 262144] [size 20904 first 23 bytes 14967 of 262144] [size 55872 first 2 bytes 36228 of 262144] [size 20904 first 23 bytes 14967 of 262144]
-[02:02:45] [Driver/INFO]: [STDOUT]: [Driver] pack slowcopy is on
-[02:02:47] [Driver/INFO]: [STDOUT]: [Driver] picture slowcopy-day
-[02:02:52] [Driver/INFO]: [STDOUT]: [Driver] slowcopy-day: 30 fps
-[02:02:57] [Driver/INFO]: [STDOUT]: [Driver] picture slowcopy-far
-[02:02:57] [Render thread/INFO]: [STDOUT]: [Driver] far check slowcopy: 188262 copies, 2 there, 2 wrong [size 23016 first 23 bytes 16471 of 262144] [size 23016 first 23 bytes 16471 of 262144]
-[02:03:06] [Driver/INFO]: [STDOUT]: [Driver] picture after
-[02:03:06] [Driver/INFO]: [STDOUT]: [Driver] finished
+[02:10:31] [Render thread/INFO]: Loaded bsl-shaders.zip in 529 ms
+[Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in bsl-shaders.zip
+[Dry] NOT BOUND: buffer TerrainUniform of shadow for solid_terrain in bsl-shaders.zip
+[Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in bsl-shaders.zip
+[Dry] NOT BOUND: buffer TerrainUniform of shadow for cutout_terrain in bsl-shaders.zip
+[02:10:32] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 64.
+[Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in bsl-shaders.zip
+[Dry] NOT BOUND: buffer TerrainUniform of shadow for translucent_terrain in bsl-shaders.zip
+[02:10:32] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[02:10:51] [Driver/INFO]: [STDOUT]: [Driver] pack none is on
+[02:10:53] [Driver/INFO]: [STDOUT]: [Driver] picture none-day
+[02:10:58] [Driver/INFO]: [STDOUT]: [Driver] none-day: 30 fps
+[02:11:03] [Driver/INFO]: [STDOUT]: [Driver] picture none-far
+[02:11:04] [Render thread/INFO]: [STDOUT]: [Driver] far check noindirect: 115022 copies, 569 there, 569 wrong [size 28 first 0 bytes 28 of 160] [size 28 first 0 bytes 28 of 160] [size 28 first 0 bytes 24 of 160] [size 28 first 0 bytes 24 of 160]
+[02:11:06] [Render thread/INFO]: [STDOUT]: [Driver] far check noindirect: 115102 copies, 569 there, 569 wrong [size 28 first 0 bytes 28 of 160] [size 28 first 0 bytes 28 of 160] [size 28 first 0 bytes 24 of 160] [size 28 first 0 bytes 24 of 160]
+[02:11:07] [Render thread/INFO]: [STDOUT]: [Driver] far check noindirect: 115182 copies, 573 there, 573 wrong [size 28 first 0 bytes 28 of 160] [size 28 first 0 bytes 28 of 160] [size 28 first 0 bytes 24 of 160] [size 28 first 0 bytes 24 of 160]
+[02:11:08] [Render thread/INFO]: Shader pack bsl-shaders.zip: 19 programs, buffers [0, 1, 3] then [0, 1, 3], 9 passes
+[02:11:08] [Render thread/INFO]: Loaded bsl-shaders.zip in 479 ms
+[02:11:27] [Driver/INFO]: [STDOUT]: [Driver] pack noindirect is on
+[02:11:30] [Driver/INFO]: [STDOUT]: [Driver] picture noindirect-day
+[02:11:35] [Driver/INFO]: [STDOUT]: [Driver] noindirect-day: 30 fps
+[02:11:40] [Driver/INFO]: [STDOUT]: [Driver] picture noindirect-far
+[02:11:48] [Driver/INFO]: [STDOUT]: [Driver] picture after
+[02:11:48] [Driver/INFO]: [STDOUT]: [Driver] finished
 bsl-shaders https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
 complementary-reimagined https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
 complementary-unbound https://cdn.modrinth.com/data/R6NEzAwj/versions/6R8q1g3h/ComplementaryUnbound_r5.10.1.zip

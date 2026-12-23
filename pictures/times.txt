@@ -1,11 +1,10 @@
-title: 59 fps
-day: 3501 fps
-far: 4735 fps
+title: 60 fps
+day: 2317 fps
+far: 2042 fps
+pack plainseparate IS NOT ON
+plainseparate-day: 30 fps
+pack plainseparate WAS TURNED OFF
 pack none is on
 none-day: 30 fps
-pack noshadow is on
-noshadow-day: 30 fps
-pack noquads is on
-noquads-day: 30 fps
-pack slowcopy is on
-slowcopy-day: 30 fps
+pack noindirect is on
+noindirect-day: 30 fps
