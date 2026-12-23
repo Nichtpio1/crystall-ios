@@ -136,6 +136,7 @@ static CGPoint lastCenterPoint;
         if (PLProfiles.current.selectedProfile[@"defaultTouchCtrl"]) {
             // Save default to current profile
             PLProfiles.current.selectedProfile[@"defaultTouchCtrl"] = name;
+            [PLProfiles.current save];
         } else {
             // Save default to preferences
             setPrefObject(@"control.default_ctrl", name);

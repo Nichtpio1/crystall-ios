@@ -265,7 +265,13 @@
         return;
     }
 
+    // The account and the instance folder are not settings: resetting must not sign out,
+    // nor show another folder than the one the game files are linked to
+    id account = self.globalPref[@"internal"][@"selected_account"];
+    id directory = self.globalPref[@"general"][@"game_directory"];
     self.globalPref = nil;
+    if (account) self.globalPref[@"internal"][@"selected_account"] = account;
+    if (directory) self.globalPref[@"general"][@"game_directory"] = directory;
     [self saveGlobalPref];
 }
 

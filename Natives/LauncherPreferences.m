@@ -54,6 +54,7 @@ void resetWarnings() {
         NSString *key = pref.globalPref[@"warnings"].allKeys[i];
         pref.globalPref[@"warnings"][key] = @YES;
     }
+    [pref saveGlobalPref];
 }
 
 #pragma mark Safe area

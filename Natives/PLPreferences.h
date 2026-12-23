@@ -13,4 +13,5 @@
 - (BOOL)setObject:(NSString *)key value:(id)value;
 - (void)reset;
 
+- (void)saveGlobalPref;
 @end
