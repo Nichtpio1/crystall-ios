@@ -22,6 +22,7 @@ static const void *CBOriginalStyleKey = &CBOriginalStyleKey;
 @property(nonatomic) AVPlayerLayer *playerLayer;
 @property(nonatomic) CAGradientLayer *dim;
 @property(nonatomic, copy) NSString *loadedKey;
+@property(nonatomic) BOOL failed; // the picture did not load, the next refresh tries again
 // A live wallpaper: wallpaper.html from the app, drawn on the GPU
 @property(nonatomic) WKWebView *live;
 @property(nonatomic) BOOL livePlaying;
@@ -97,8 +98,9 @@ static const void *CBOriginalStyleKey = &CBOriginalStyleKey;
         url = [NSURL URLWithString:saved[@"url"]];
     }
     NSString *key = [NSString stringWithFormat:@"%@|%@", kind, url.absoluteString];
-    if ([key isEqualToString:self.loadedKey]) return;
+    if ([key isEqualToString:self.loadedKey] && !self.failed) return;
     self.loadedKey = key;
+    self.failed = NO;
     [self clear];
     [self setDimTop:0.25 bottom:0.55];
     if (!url) return;
@@ -121,6 +123,7 @@ static const void *CBOriginalStyleKey = &CBOriginalStyleKey;
         dispatch_async(dispatch_get_main_queue(), ^{
             if (![weakSelf.loadedKey isEqualToString:key]) return;
             weakSelf.imageView.image = image;
+            weakSelf.failed = image == nil;
         });
     };
     if (url.isFileURL) {
@@ -169,12 +172,18 @@ static const void *CBOriginalStyleKey = &CBOriginalStyleKey;
     if (count > 1) {
         NSMutableArray *frames = [NSMutableArray new];
         double total = 0;
-        NSDictionary *options = @{(id)kCGImageSourceCreateThumbnailFromImageAlways: @YES, (id)kCGImageSourceThumbnailMaxPixelSize: @1400};
-        for (size_t i = 0; i < MIN(count, (size_t)240); i++) {
-            CGImageRef frame = CGImageSourceCreateThumbnailAtIndex(source, i, (__bridge CFDictionaryRef)options);
-            if (!frame) continue;
-            [frames addObject:[UIImage imageWithCGImage:frame]];
-            CGImageRelease(frame);
+        // Every frame stays unpacked in memory: at most 120 of them and about 250 MB altogether
+        size_t step = (count + 119) / 120, kept = (count + step - 1) / step;
+        NSInteger side = MIN(1400, (NSInteger)(1.33 * sqrt(250e6 / 4 / kept)));
+        NSDictionary *options = @{(id)kCGImageSourceCreateThumbnailFromImageAlways: @YES, (id)kCGImageSourceThumbnailMaxPixelSize: @(side)};
+        for (size_t i = 0; i < count; i++) {
+            if (i % step == 0) {
+                CGImageRef frame = CGImageSourceCreateThumbnailAtIndex(source, i, (__bridge CFDictionaryRef)options);
+                if (frame) {
+                    [frames addObject:[UIImage imageWithCGImage:frame]];
+                    CGImageRelease(frame);
+                }
+            }
             NSDictionary *props = (__bridge_transfer NSDictionary *)CGImageSourceCopyPropertiesAtIndex(source, i, NULL);
             NSDictionary *gif = props[(id)kCGImagePropertyGIFDictionary];
             double delay = [gif[(id)kCGImagePropertyGIFUnclampedDelayTime] doubleValue] ?: [gif[(id)kCGImagePropertyGIFDelayTime] doubleValue];
@@ -348,7 +357,8 @@ static CrystallBackdrop *shared;
     // While a game runs the launcher is gone: the video and its sound stop, and a live
     // wallpaper is let go entirely, so the game gets its memory and graphics power
     if (!split.view.window || self.covered) {
-        if (self.view.live) { [self.view clear]; self.view.loadedKey = nil; }
+        // Behind a game nothing of it is needed, and the game needs the memory
+        if (self.view.loadedKey && (self.view.live || !split.view.window)) { [self.view clear]; self.view.loadedKey = nil; }
         [self.view setShown:NO playing:NO];
         return;
     }
@@ -358,6 +368,7 @@ static CrystallBackdrop *shared;
     }
     NSString *live = CrystallBackdrop.liveWallpaper;
     if (live) [self.view showLive:live];
+    else if (!self.view.loadedKey) [self.view showSaved:[NSUserDefaults.standardUserDefaults dictionaryForKey:CBKey]];
     NSArray *columns = [split valueForKey:@"viewControllers"];
     // Shown behind every page, Home too (its page lets it through)
     [self.view setShown:YES playing:YES];
