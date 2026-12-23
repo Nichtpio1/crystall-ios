@@ -87,17 +87,23 @@ dispatch_async(dispatch_get_main_queue(), ^{
 jstring UIKit_accessClipboard(JNIEnv* env, jint action, jbyteArray copySrc) {
     if (action == CLIPBOARD_PASTE) {
         // paste request
-        if (UIPasteboard.generalPasteboard.hasStrings) {
-            return (*env)->NewStringUTF(env, [UIPasteboard.generalPasteboard.string UTF8String]);
-        } else {
-            return (*env)->NewStringUTF(env, "");
-        }
+        NSString *text = UIPasteboard.generalPasteboard.hasStrings ? UIPasteboard.generalPasteboard.string : nil;
+        // UTF-16: what NewStringUTF wants is not UTF-8, emoji would arrive broken
+        NSUInteger length = text.length;
+        unichar *chars = malloc((length + 1) * sizeof(unichar));
+        [text getCharacters:chars range:NSMakeRange(0, length)];
+        jstring result = (*env)->NewString(env, (const jchar *)chars, (jsize)length);
+        free(chars);
+        return result;
     } else if (action == CLIPBOARD_COPY) {
         // copy request
-        const char* copySrcC = (*env)->GetByteArrayElements(env, copySrc, 0);
+        jbyte *copySrcC = copySrc ? (*env)->GetByteArrayElements(env, copySrc, 0) : NULL;
         if (copySrcC) {
-            UIPasteboard.generalPasteboard.string = @(copySrcC);
-            (*env)->ReleaseByteArrayElements(env, copySrc, copySrcC, 0);
+            // Nothing has to end the text: only as many bytes as there are
+            size_t length = strnlen((const char *)copySrcC, (*env)->GetArrayLength(env, copySrc));
+            NSString *text = [[NSString alloc] initWithBytes:copySrcC length:length encoding:NSUTF8StringEncoding];
+            if (text) UIPasteboard.generalPasteboard.string = text;
+            (*env)->ReleaseByteArrayElements(env, copySrc, copySrcC, JNI_ABORT);
         }
         return NULL;
     } else {

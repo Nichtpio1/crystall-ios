@@ -163,27 +163,43 @@ void init_redirectStdio() {
 
     /* create the logging thread */
     dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
-        static BOOL filteredSessionID;
+        BOOL censoring = NO;
         ssize_t rsize;
         char buf[2048];
+        // The start of a character whose other bytes come with the next read, for the log on the screen
+        NSMutableData *unfinished = [NSMutableData new];
         while((rsize = read(pfd[0], buf, sizeof(buf)-1)) > 0) {
-            if (rsize < 2048) {
-                buf[rsize] = '\0';
-            }
-            // Filter out Session ID here
-            int index;
-            if (!filteredSessionID) {
-                char *sessionStr = strstr(buf, "(Session ID is ");
-                if (sessionStr) {
-                    char *censorStr = "(Session ID is <censored>)\n\0";
-                    strcpy(sessionStr, censorStr);
-                    rsize = strlen(buf);
-                    filteredSessionID = true;
+            buf[rsize] = '\0';
+            // Filter out Session ID here: only its own characters, also when it goes on in the next read
+            char *secret = buf;
+            while (secret) {
+                if (!censoring) {
+                    secret = strstr(secret, "(Session ID is ");
+                    if (!secret) break;
+                    secret += strlen("(Session ID is ");
+                    censoring = YES;
                 }
+                while (*secret && *secret != ')' && *secret != '\n') *secret++ = '*';
+                if (!*secret) break;
+                censoring = NO;
             }
             CrystallLoadingNoteLog(buf);
             if (canAppendToLog) {
-                [PLLogOutputView appendToLog:@(buf)];
+                [unfinished appendBytes:buf length:rsize];
+                const unsigned char *bytes = unfinished.bytes;
+                NSUInteger length = unfinished.length, whole = length;
+                for (NSUInteger back = 1; back <= 3 && back <= length; back++) {
+                    unsigned char byte = bytes[length - back];
+                    if ((byte & 0xC0) == 0x80) continue;
+                    NSUInteger needs = byte >= 0xF0 ? 4 : byte >= 0xE0 ? 3 : byte >= 0xC0 ? 2 : 1;
+                    if (needs > back) whole = length - back;
+                    break;
+                }
+                NSData *text = [unfinished subdataWithRange:NSMakeRange(0, whole)];
+                [unfinished replaceBytesInRange:NSMakeRange(0, whole) withBytes:NULL length:0];
+                NSString *line = [[NSString alloc] initWithData:text encoding:NSUTF8StringEncoding]
+                    ?: [[NSString alloc] initWithData:text encoding:NSISOLatin1StringEncoding];
+                [PLLogOutputView appendToLog:line];
             }
             [file writeData:[NSData dataWithBytes:buf length:rsize]];
             [file synchronizeFile];
