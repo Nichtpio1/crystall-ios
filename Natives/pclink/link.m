@@ -326,8 +326,13 @@ static BOOL Same(const uint8_t *a, const uint8_t *b, size_t length) {
     NSString *name = [ask isKindOfClass:NSDictionary.class] ? [self text:ask[@"name"]] : nil;
     if (!name.length) return;
     if (name.length > 40) name = [name substringToIndex:40];
+    // Right after a wrong code the next one waits a moment (below) instead of being sent away
     int none = 0;
-    if (!atomic_compare_exchange_strong(&_asking, &none, 1)) {
+    for (int i = 0; !atomic_compare_exchange_strong(&_asking, &none, 1); i++, none = 0) {
+        if (i < 80 && ![peer gone]) {
+            usleep(50000);
+            continue;
+        }
         [peer sendError:@"The iPad is asking for another code right now. Try again in a moment."];
         return;
     }
