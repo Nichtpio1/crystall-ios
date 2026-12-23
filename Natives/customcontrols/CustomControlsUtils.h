@@ -16,3 +16,5 @@ void generateAndSaveCrystallControlForGamepad();
 void loadControlObject(UIView* targetView, NSMutableDictionary* controlDictionary);
 
 void initKeycodeTable(NSMutableArray* keyCodeMap, NSMutableArray* keyValueMap);
+// Row of a key in both lists; a key they do not have yet is added at the end
+NSUInteger keycodeRow(NSMutableArray* keyCodeMap, NSMutableArray* keyValueMap, NSNumber* keycode);

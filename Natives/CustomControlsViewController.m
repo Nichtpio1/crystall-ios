@@ -761,9 +761,13 @@ CGFloat currentY;
         self.pickerMapping = [[UIPickerView alloc] init];
         self.pickerMapping.delegate = self;
         self.pickerMapping.dataSource = self;
+        NSUInteger rows[4];
+        for (int i = 0; i < 4; i++) {
+            rows[i] = keycodeRow(self.keyCodeMap, self.keyValueMap, self.targetButton.properties[@"keycodes"][i]);
+        }
         [self.pickerMapping reloadAllComponents];
         for (int i = 0; i < 4; i++) {
-            [self.pickerMapping selectRow:[self.keyValueMap indexOfObject:self.targetButton.properties[@"keycodes"][i]] inComponent:i animated:NO];
+            [self.pickerMapping selectRow:rows[i] inComponent:i animated:NO];
         }
         [self pickerView:self.pickerMapping didSelectRow:0 inComponent:0];
 

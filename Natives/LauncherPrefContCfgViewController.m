@@ -42,6 +42,7 @@ typedef void(^CreateView)(UITableViewCell *, NSString *, NSDictionary *);
     self.keyCodeMap = [[NSMutableArray alloc] init];
     self.keyValueMap = [[NSMutableArray alloc] init];
     initKeycodeTable(self.keyCodeMap, self.keyValueMap);
+    keycodeRow(self.keyCodeMap, self.keyValueMap, @(-GLFW_KEY_LEFT_SHIFT)); // sneaking on and off, as in the standard layout
     
     self.tableView = [[UITableView alloc] initWithFrame:CGRectZero style:UITableViewStyleInsetGrouped];
     self.tableView.keyboardDismissMode = UIScrollViewKeyboardDismissModeInteractive;
@@ -63,7 +64,7 @@ typedef void(^CreateView)(UITableViewCell *, NSString *, NSDictionary *);
 - (void)loadGamepadConfigurationFile {
     NSString *gamepadPath = [NSString stringWithFormat:@"%s/controlmap/gamepads/%@", getenv("AME_HOME"), getPrefObject(@"control.default_gamepad_ctrl")];
     self.currentMappings = parseJSONFromFile(gamepadPath);
-    self.currentFileName = [getPrefObject(@"control.default_ctrl") stringByDeletingPathExtension];
+    self.currentFileName = [getPrefObject(@"control.default_gamepad_ctrl") stringByDeletingPathExtension];
     NSPredicate *filterPredicate = [NSPredicate predicateWithBlock:^BOOL(id obj, NSDictionary *dict) {
         return ![obj[@"name"] hasPrefix:@"mouse_"];
     }];
@@ -135,7 +136,7 @@ typedef void(^CreateView)(UITableViewCell *, NSString *, NSDictionary *);
             [view setupDoneButtonWithTarget:self action:@selector(closeTextField:)];
             cell.accessoryView = view;
         }
-        view.text = self.keyCodeMap[[self.keyValueMap indexOfObject:keycode]];
+        view.text = self.keyCodeMap[keycodeRow(self.keyCodeMap, self.keyValueMap, keycode)];
         objc_setAssociatedObject(view, @"gamepad_button", item[@"name"], OBJC_ASSOCIATION_ASSIGN);
         objc_setAssociatedObject(view, @"item", item, OBJC_ASSOCIATION_ASSIGN);
     } else if(indexPath.section == 3) {
@@ -209,17 +210,16 @@ typedef void(^CreateView)(UITableViewCell *, NSString *, NSDictionary *);
 - (void)textFieldDidBeginEditing:(UITextField *)textField
 {
     self.activeTextField = textField;
-    [self.editPickMapping selectRow:[self.keyCodeMap indexOfObject:textField.text] inComponent:0 animated:NO];
+    [self.editPickMapping reloadAllComponents];
+    NSUInteger row = [self.keyCodeMap indexOfObject:textField.text];
+    if (row != NSNotFound) [self.editPickMapping selectRow:row inComponent:0 animated:NO];
 }
 - (void)textFieldDidEndEditing:(UITextField *)textField
 {
     UITableViewCell *cell = (UITableViewCell *)textField.superview;
     NSMutableDictionary *item = objc_getAssociatedObject(cell.accessoryView, @"item");
-    if(![textField.text hasPrefix:@"SPECIALBTN"]) {
-        item[@"keycode"] = self.keycodePlist[[@"GLFW_KEY_" stringByAppendingString:textField.text]];
-    } else {
-        item[@"keycode"] = self.keycodePlist[textField.text];
-    }
+    NSUInteger row = [self.keyCodeMap indexOfObject:textField.text];
+    if (row != NSNotFound) item[@"keycode"] = self.keyValueMap[row];
     self.activeTextField = nil;
 }
 
@@ -272,13 +272,21 @@ typedef void(^CreateView)(UITableViewCell *, NSString *, NSDictionary *);
     [controller addAction:[UIAlertAction actionWithTitle:localize(@"OK", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
         NSArray *textFields = controller.textFields;
         UITextField *field = textFields[0];
+        NSString *fileName = [[field.text stringByReplacingOccurrencesOfString:@"/" withString:@"_"]
+            stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet];
+        if (fileName.length == 0) fileName = self.currentFileName;
+        if (![NSJSONSerialization isValidJSONObject:self.currentMappings]) {
+            // The chosen layout could not be read, so there is nothing to write
+            showDialog(localize(@"custom_controls.control_menu.save.error.json", nil), nil);
+            return;
+        }
         NSError *error;
         NSData *jsonData = [NSJSONSerialization dataWithJSONObject:self.currentMappings options:NSJSONWritingPrettyPrinted error:&error];
         if (jsonData == nil) {
             showDialog(localize(@"custom_controls.control_menu.save.error.json", nil), error.localizedDescription);
             return;
         }
-        BOOL success = [jsonData writeToFile:[NSString stringWithFormat:@"%s/controlmap/gamepads/%@.json", getenv("AME_HOME"), field.text] options:NSDataWritingAtomic error:&error];
+        BOOL success = [jsonData writeToFile:[NSString stringWithFormat:@"%s/controlmap/gamepads/%@.json", getenv("AME_HOME"), fileName] options:NSDataWritingAtomic error:&error];
         if (!success) {
             showDialog(localize(@"custom_controls.control_menu.save.error.write", nil), error.localizedDescription);
             return;
@@ -288,7 +296,9 @@ typedef void(^CreateView)(UITableViewCell *, NSString *, NSDictionary *);
             [self dismissModalViewController];
         }
 
-        setPrefObject(@"control.default_gamepad_ctrl", [NSString stringWithFormat:@"%@.json", field.text]);
+        setPrefObject(@"control.default_gamepad_ctrl", [NSString stringWithFormat:@"%@.json", fileName]);
+        self.currentFileName = fileName;
+        [self.tableView reloadData];
     }]];
     if (exit) {
         [controller addAction:[UIAlertAction actionWithTitle:localize(@"custom_controls.control_menu.discard_changes", nil) style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {

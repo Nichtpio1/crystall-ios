@@ -568,6 +568,16 @@ void generateAndSaveCrystallControlForGamepad() {
     setPrefObject(@"control.default_gamepad_ctrl", @"crystall.json");
 }
 
+NSUInteger keycodeRow(NSMutableArray* keyCodeMap, NSMutableArray* keyValueMap, NSNumber* keycode) {
+    if (![keycode isKindOfClass:NSNumber.class]) keycode = @(GLFW_KEY_UNKNOWN);
+    NSUInteger row = [keyValueMap indexOfObject:keycode];
+    if (row != NSNotFound) return row;
+    // Layouts may use keys that the table leaves out: keep them instead of failing
+    [keyCodeMap addObject:keycode.intValue == -GLFW_KEY_LEFT_SHIFT ? @"LEFT_SHIFT (ON/OFF)" : [NSString stringWithFormat:@"KEY %@", keycode]];
+    [keyValueMap addObject:keycode];
+    return keyValueMap.count - 1;
+}
+
 void initKeycodeTable(NSMutableArray* keyCodeMap, NSMutableArray* keyValueMap) {
 #define GLFW_KEY_NONE 0
 #define addkey(key) \
