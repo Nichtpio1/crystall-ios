@@ -1,4 +1,5 @@
 #import "authenticator/BaseAuthenticator.h"
+#import "LauncherSplitViewController.h"
 #import "CrystallLoadingView.h"
 #import "CrystallGames.h"
 #import "AccountAvatar.h"
@@ -308,7 +309,7 @@
             self.lastSelectedIndex = indexPath.row;
         }
         selected.vcArray[0].navigationItem.rightBarButtonItem = self.accountBtnItem;
-        selected.vcArray[0].navigationItem.leftBarButtonItem = self.splitViewController.displayModeButtonItem;
+        selected.vcArray[0].navigationItem.leftBarButtonItem = [LauncherSplitViewController sidebarItemFor:self.splitViewController];
         selected.vcArray[0].navigationItem.leftItemsSupplementBackButton = true;
     }
 }

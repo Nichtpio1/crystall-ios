@@ -71,7 +71,7 @@ for device in "$@"; do
   xcrun simctl status_bar "$U" override --time 9:41 --batteryLevel 100 > /dev/null 2>&1 || true
   xcrun simctl install "$U" "$APP"
   ID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
-  SIMCTL_CHILD_UITEST_OUT="$D" xcrun simctl launch --stdout="$D/log" --stderr="$D/log" "$U" "$ID" -AppleLanguages "(en)" > "$D/pid" || { bad=1; cat "$D/pid"; }
+  SIMCTL_CHILD_UITEST_OUT="$D" xcrun simctl launch "$U" "$ID" -AppleLanguages "(en)" > "$D/pid" || { bad=1; cat "$D/pid"; }
   PID=$(awk '{print $2}' "$D/pid")
   last=$SECONDS
   while [ ! -f "$D/done" ] && [ $((SECONDS - last)) -lt 150 ]; do

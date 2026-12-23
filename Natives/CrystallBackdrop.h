@@ -15,5 +15,7 @@ extern NSString *const CrystallBackdropMutedKey;
 // The live wallpaper chosen in Settings (aurora, nebula, silk, overworld), or nil for none.
 // It wins over a picked picture, and Home turns see-through over it.
 + (NSString *)liveWallpaper;
+// A picture is behind the launcher right now
++ (BOOL)isShown;
 
 @end

@@ -112,6 +112,12 @@ extern NSMutableDictionary *prefDict;
     }];
 }
 
++ (UIBarButtonItem *)sidebarItemFor:(UISplitViewController *)split {
+    // An iPhone on iOS 26 puts it into the bar itself; a second one is an empty circle
+    if (_UISolariumEnabled && _UISolariumEnabled() && UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPhone) return nil;
+    return split.displayModeButtonItem;
+}
+
 // On iOS 26 the sidebar has its own toggle, and the split view's display mode button
 // shows up as an empty circle while the sidebar is beside the content: hide it then.
 - (void)updateDisplayModeButtonForMode:(UISplitViewControllerDisplayMode)displayMode {

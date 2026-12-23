@@ -228,6 +228,8 @@ static CrystallBackdrop *shared;
     return [@[@"aurora", @"nebula", @"silk", @"overworld"] containsObject:name] ? name : nil;
 }
 
++ (BOOL)isShown { return shared.active; }
+
 + (void)installIn:(UIViewController *)split {
     if (!shared) {
         shared = [CrystallBackdrop new];

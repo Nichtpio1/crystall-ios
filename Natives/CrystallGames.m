@@ -1,3 +1,4 @@
+#import "CrystallBackdrop.h"
 #import "CrystallGames.h"
 #import "CrystallBuiltInJIT.h"
 #import "CrystallSteamFiles.h"
@@ -577,9 +578,9 @@ API_AVAILABLE(ios(15.0))
     return row;
 }
 
-// The views below each other, scrolling, over the Home background
+// The views below each other, scrolling, over the Home background if there is one
 - (UIStackView *)show:(NSArray<UIView *> *)views {
-    self.view.backgroundColor = UIColor.clearColor;
+    self.view.backgroundColor = CrystallBackdrop.isShown ? UIColor.clearColor : UIColor.systemGroupedBackgroundColor;
     UIScrollView *scroll = [UIScrollView new];
     scroll.translatesAutoresizingMaskIntoConstraints = NO;
     scroll.alwaysBounceVertical = YES;

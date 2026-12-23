@@ -82,7 +82,6 @@ static void Shot(NSString *name, double wait) {
         NSMutableArray *bad = [NSMutableArray new];
         for (UIWindow *w in UIWindow.mainWindow.windowScene.windows) if (!w.hidden) Look(w, bad);
         CGSize size = UIWindow.mainWindow.bounds.size;
-        name.length ? (void)0 : (void)0;
         NSString *file = [NSString stringWithFormat:@"%@-%@", size.width > size.height ? @"wide" : @"tall", name];
         for (NSString *b in [NSOrderedSet orderedSetWithArray:bad]) fprintf(stderr, "UITEST %s %s\n", file.UTF8String, [b stringByReplacingOccurrencesOfString:@"\n" withString:@" / "].UTF8String);
         [file writeToFile:[out stringByAppendingPathComponent:@"ready.tmp"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
@@ -116,7 +115,7 @@ static void Down(NSString *name, UIScrollView *(^find)(void)) {
             [s setContentOffset:CGPointMake(0, MIN(last, at + (s.bounds.size.height - s.adjustedContentInset.top - s.adjustedContentInset.bottom) * 0.9)) animated:NO];
         });
         if (!more) return;
-        Shot([NSString stringWithFormat:@"%@-%d", name, page], 0.4);
+        Shot([NSString stringWithFormat:@"%@-%d", name, page], 1);
     }
 }
 
@@ -196,7 +195,13 @@ static void Visit(BOOL deep) {
     Main(^{ [FolderBrowserViewController presentForPath:@(getenv("GAME_DIR"))]; });
     Shot(@"32-files", 1);
     Close();
-    Present(^UIViewController *{ return [CustomControlsViewController new]; }, NO);
+    Present(^UIViewController *{
+        CustomControlsViewController *vc = [CustomControlsViewController new];
+        vc.modalPresentationStyle = UIModalPresentationOverFullScreen;
+        vc.getDefaultCtrl = ^{ return (NSString *)getPrefObject(@"control.default_ctrl"); };
+        vc.setDefaultCtrl = ^(NSString *name) {};
+        return vc;
+    }, NO);
     Shot(@"33-touch-editor", 1.5);
     Main(^{
         CustomControlsViewController *vc = (id)Top();
@@ -266,6 +271,9 @@ static void Samples(void) {
 
 int main(int argc, char *argv[]) {
     out = @(getenv("UITEST_OUT"));
+    // simctl loses what goes to its own files
+    freopen([out stringByAppendingPathComponent:@"log"].fileSystemRepresentation, "a", stderr);
+    setlinebuf(stderr);
     setenv("BUNDLE_PATH", NSBundle.mainBundle.bundlePath.UTF8String, 1);
     init_setupHomeDirectory();
     loadPreferences(NO);

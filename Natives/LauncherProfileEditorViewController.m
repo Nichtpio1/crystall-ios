@@ -243,6 +243,13 @@
     ]];
     self.versionTypeControl.frame = CGRectMake(0, 0, 390, 44.0);
     self.versionTypeControl.autoresizingMask = UIViewAutoresizingFlexibleWidth;
+    if (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPhone) {
+        // The bar over the wheel is narrower than the screen on iOS 26: smaller words, each as wide as it needs
+        self.versionTypeControl.frame = CGRectMake(6, 0, 390 - 32, 44.0);
+        self.versionTypeControl.apportionsSegmentWidthsByContent = YES;
+        for (NSNumber *state in @[@(UIControlStateNormal), @(UIControlStateSelected)])
+            [self.versionTypeControl setTitleTextAttributes:@{NSFontAttributeName: [UIFont systemFontOfSize:12 weight:UIFontWeightMedium]} forState:state.unsignedIntegerValue];
+    }
     [self.versionTypeControl addTarget:self action:@selector(changeVersionType:) forControlEvents:UIControlEventValueChanged];
     // here we go some random private apis I found
     [[self.versionTypeControl _uiktest_labelsWithState:0] makeObjectsPerformSelector:@selector(setNumberOfLines:) withObject:nil];

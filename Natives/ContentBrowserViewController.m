@@ -1,6 +1,7 @@
 #include <CommonCrypto/CommonDigest.h>
 #import <WebKit/WebKit.h>
 #import "CrystallLoadingView.h"
+#import "LauncherSplitViewController.h"
 #import "installer/modpack/ModrinthAPI.h"
 #import "ContentBrowserViewController.h"
 #import "CrystallFocusStyle.h"
@@ -171,7 +172,7 @@ static NSString *CBFolderName(NSString *name) {
         [self.webView loadFileURL:pageURL allowingReadAccessToURL:pageURL.URLByDeletingLastPathComponent];
     }
 
-    self.navigationItem.leftBarButtonItem = self.splitViewController.displayModeButtonItem;
+    self.navigationItem.leftBarButtonItem = [LauncherSplitViewController sidebarItemFor:self.splitViewController];
     self.navigationItem.leftItemsSupplementBackButton = true;
 }
 

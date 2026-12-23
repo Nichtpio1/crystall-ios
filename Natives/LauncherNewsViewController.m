@@ -4,6 +4,7 @@
 #import <QuickLook/QuickLook.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import "CrystallControllerNav.h"
+#import "LauncherSplitViewController.h"
 #import "CrystallLoadingView.h"
 #import "CrystallQuickInstall.h"
 #import "CrystallFocusStyle.h"
@@ -125,7 +126,7 @@ enum {
         [self showWarningAlert:@"limited_ram" hasPreference:YES exitWhenCompleted:NO];
     }
 
-    self.navigationItem.leftBarButtonItem = self.splitViewController.displayModeButtonItem;
+    self.navigationItem.leftBarButtonItem = [LauncherSplitViewController sidebarItemFor:self.splitViewController];
     self.navigationItem.rightBarButtonItem = [sidebarViewController drawAccountButton];
     self.navigationItem.leftItemsSupplementBackButton = true;
 }
