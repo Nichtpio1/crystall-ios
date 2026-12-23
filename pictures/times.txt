@@ -1,13 +1,13 @@
-title: 15 fps
-day: 193 fps
-far: 8 fps
+title: 21 fps
+day: 13 fps
+far: 14 fps
 pack bsl-shaders is on
-bsl-shaders-day: 10 fps
+bsl-shaders-day: 13 fps
 pack complementary-reimagined is on
-complementary-reimagined-day: 8 fps
+complementary-reimagined-day: 13 fps
 pack complementary-unbound is on
 complementary-unbound-day: 9 fps
 pack makeup-ultra-fast-shaders is on
-makeup-ultra-fast-shaders-day: 9 fps
+makeup-ultra-fast-shaders-day: 8 fps
 pack solas-shader is on
-solas-shader-day: 10 fps
+solas-shader-day: 8 fps
