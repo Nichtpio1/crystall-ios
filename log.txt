@@ -1,4 +1,4 @@
-Darwin iad20-fj920-fa719281-b0db-4d11-b3ef-784e8be41668-B6A55BD3F9D5.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+Darwin sjc22-bm210-05b206fc-53c3-49b1-87ca-33871338875b-423E86FF09F1.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
 ProductName:		macOS
 ProductVersion:		15.8.3
 BuildVersion:		24H241
@@ -19,10 +19,10 @@ complementary-unbound: https://cdn.modrinth.com/data/R6NEzAwj/versions/6R8q1g3h/
 photon-shader: https://cdn.modrinth.com/data/lLqFfGNs/versions/BnGklH5y/photon_v1.4.zip
 solas-shader: https://cdn.modrinth.com/data/EpQFjzrQ/versions/wRYuBRyE/Solas%20Shader%20V3.10.zip
 shaders ended with 0
-title: 349 fps, median 1.76 ms, slowest 1% 11.51 ms, graphics chip 0.95 ms
-bsl day: 454 fps, median 0.87 ms, slowest 1% 10.56 ms, graphics chip 0.81 ms
-complementary-reimagined day: 484 fps, median 0.94 ms, slowest 1% 10.28 ms, graphics chip 0.88 ms
-complementary-unbound day: 595 fps, median 0.84 ms, slowest 1% 10.16 ms, graphics chip 0.81 ms
-makeup-ultra-fast day: 465 fps, median 1.08 ms, slowest 1% 12.60 ms, graphics chip 0.95 ms
-photon day: 484 fps, median 0.99 ms, slowest 1% 10.47 ms, graphics chip 1.00 ms
-solas day: 529 fps, median 1.27 ms, slowest 1% 6.85 ms, graphics chip 1.25 ms
+title: 427 fps, median 1.36 ms, slowest 1% 12.84 ms, graphics chip 0.66 ms
+bsl day: 551 fps, median 0.70 ms, slowest 1% 11.25 ms, graphics chip 0.66 ms
+complementary-reimagined day: 446 fps, median 1.14 ms, slowest 1% 10.33 ms, graphics chip 1.12 ms
+complementary-unbound day: 479 fps, median 0.98 ms, slowest 1% 10.25 ms, graphics chip 0.94 ms
+makeup-ultra-fast day: 611 fps, median 0.85 ms, slowest 1% 6.46 ms, graphics chip 0.84 ms
+photon day: 336 fps, median 1.59 ms, slowest 1% 13.62 ms, graphics chip 1.41 ms
+solas day: 609 fps, median 0.69 ms, slowest 1% 6.89 ms, graphics chip 0.71 ms
