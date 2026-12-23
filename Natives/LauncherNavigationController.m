@@ -158,6 +158,8 @@ static void *ProgressObserverContext = &ProgressObserverContext;
             if (status == nil) {
                 [self setInteractionEnabled:YES forDownloading:NO];
             } else if (!success) {
+                // Without internet, for example: what is installed can still be played
+                [self setInteractionEnabled:YES forDownloading:NO];
                 showDialog(localize(@"Error", nil), status);
             }
         };
@@ -323,7 +325,12 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         return;
     }
 
-    NSString *versionId = PLProfiles.current.profiles[self.versionTextField.text][@"lastVersionId"];
+    // Profiles from elsewhere can be stored under another key than their name, or name no version
+    NSDictionary *profile = PLProfiles.current.profiles[self.versionTextField.text];
+    NSArray *allProfiles = PLProfiles.current.profiles.allValues;
+    if (!profile && self.profileSelectedAt >= 0 && self.profileSelectedAt < allProfiles.count) profile = allProfiles[self.profileSelectedAt];
+    NSString *versionId = profile[@"lastVersionId"];
+    if (![versionId isKindOfClass:NSString.class] || versionId.length == 0) versionId = @"latest-release";
     if ([self installMissingLoader:versionId]) {
         return;
     }
@@ -541,7 +548,6 @@ static void *ProgressObserverContext = &ProgressObserverContext;
 }
 
 - (void)startJavaAfterJIT:(void(^)(void))handler {
-    localVersionList = remoteVersionList = nil;
     BOOL hasTrollStoreJIT = getEntitlementValue(@"jb.pmap_cs.custom_trust");
     BOOL isLiveContainer = getenv("LC_HOME_PATH") != NULL;
     // Asking StikDebug, also what built-in JIT falls back to
@@ -566,6 +572,8 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         showDialog(localize(@"Error", nil), localize(@"crystall.nojit.needs_java_ipa", nil));
         return;
     }
+
+    localVersionList = remoteVersionList = nil;
 
     // No JIT (Settings > Debug): Java's Zero VM needs none
     if (isJITEnabled(false) || CrystallBuiltInJIT.noJITJavaHome) {
