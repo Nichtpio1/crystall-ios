@@ -167,7 +167,7 @@ static NSString *CNBarItemName(UIBarButtonItem *item) {
 @property(nonatomic) CFTimeInterval lastUse, lastScroll, hintShown;
 @property(nonatomic) BOOL watching;
 // A presentation that never finishes must not block the controller for good
-@property(nonatomic) CFTimeInterval transitionSince, lastClaim, lastTick, lastStickNote;
+@property(nonatomic) CFTimeInterval transitionSince, lastClaim, lastTick, lastStickNote, lastNames;
 @property(nonatomic) BOOL stickWasOut, ringMissingNoted;
 // The text field the controller keyboard was last closed on: not opened again for it right away
 @property(nonatomic, weak) UIResponder *closedField;
@@ -372,16 +372,20 @@ static CrystallControllerNav *sharedNav;
 
 - (void)tick:(CADisplayLink *)link {
     NSArray<GCExtendedGamepad *> *pads = [self gamepads];
-    NSMutableArray *names = [NSMutableArray new];
-    for (GCController *controller in GCController.controllers) {
-        BOOL current = NO;
-        if (@available(iOS 14.0, *)) current = controller == GCController.current;
-        [names addObject:[NSString stringWithFormat:@"%@%@%@", controller.vendorName ?: @"?", controller.extendedGamepad ? @"" : @" (no gamepad)", current ? @" (current)" : @""]];
-    }
-    NSString *controllers = [names componentsJoinedByString:@", "];
-    if (![controllers isEqualToString:self.lastControllers ?: @""]) {
-        self.lastControllers = controllers;
-        [self note:[NSString stringWithFormat:@"controllers: %@", controllers.length ? controllers : @"none"]];
+    // Only for the log: once a second is enough, this also runs while a game is on
+    if (link.timestamp - self.lastNames >= 1) {
+        self.lastNames = link.timestamp;
+        NSMutableArray *names = [NSMutableArray new];
+        for (GCController *controller in GCController.controllers) {
+            BOOL current = NO;
+            if (@available(iOS 14.0, *)) current = controller == GCController.current;
+            [names addObject:[NSString stringWithFormat:@"%@%@%@", controller.vendorName ?: @"?", controller.extendedGamepad ? @"" : @" (no gamepad)", current ? @" (current)" : @""]];
+        }
+        NSString *controllers = [names componentsJoinedByString:@", "];
+        if (![controllers isEqualToString:self.lastControllers ?: @""]) {
+            self.lastControllers = controllers;
+            [self note:[NSString stringWithFormat:@"controllers: %@", controllers.length ? controllers : @"none"]];
+        }
     }
     UIWindowScene *scene = [self activeScene];
     UIWindow *window = nil;
