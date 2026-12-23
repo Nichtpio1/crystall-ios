@@ -1,0 +1,984 @@
+
+Welcome to Gradle 9.2.1!
+
+Here are the highlights of this release:
+ - Windows ARM support
+ - Improved publishing APIs
+ - Better guidance for dependency verification failures
+
+For more details see https://docs.gradle.org/9.2.1/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :
+Fabric Loom: 1.14.10
+
+> Task :compileJava
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalSampler.java:6: error: cannot find symbol
+import net.minecraft.client.gl.GpuSampler;
+                              ^
+  symbol:   class GpuSampler
+  location: package net.minecraft.client.gl
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalSampler.java:8: error: cannot find symbol
+final class MetalSampler extends GpuSampler {
+                                 ^
+  symbol: class GpuSampler
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:39: error: package org.jspecify.annotations does not exist
+import org.jspecify.annotations.Nullable;
+                               ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:853: error: cannot find symbol
+    public static void begin(Frame.Input in, ChunkBuilder.BuiltChunk @Nullable [] chunks) {
+                                                                      ^
+  symbol:   class Nullable
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:19: error: cannot find symbol
+import net.minecraft.client.gl.GpuSampler;
+                              ^
+  symbol:   class GpuSampler
+  location: package net.minecraft.client.gl
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:20: error: cannot find symbol
+import net.minecraft.client.gl.ShaderSourceGetter;
+                              ^
+  symbol:   class ShaderSourceGetter
+  location: package net.minecraft.client.gl
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:21: error: package org.jspecify.annotations does not exist
+import org.jspecify.annotations.Nullable;
+                               ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:30: error: cannot find symbol
+    private final ShaderSourceGetter sources;
+                  ^
+  symbol:   class ShaderSourceGetter
+  location: class MetalDevice
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:7: error: cannot find symbol
+import com.mojang.blaze3d.systems.GpuQuery;
+                                 ^
+  symbol:   class GpuQuery
+  location: package com.mojang.blaze3d.systems
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:18: error: package org.jspecify.annotations does not exist
+import org.jspecify.annotations.Nullable;
+                               ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPipeline.java:15: error: cannot find symbol
+import net.minecraft.client.gl.ShaderSourceGetter;
+                              ^
+  symbol:   class ShaderSourceGetter
+  location: package net.minecraft.client.gl
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPipeline.java:19: error: package org.jspecify.annotations does not exist
+import org.jspecify.annotations.Nullable;
+                               ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:34: error: cannot find symbol
+    private MetalDevice(String name, ShaderSourceGetter sources) {
+                                     ^
+  symbol:   class ShaderSourceGetter
+  location: class MetalDevice
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:40: error: cannot find symbol
+    public static @Nullable MetalDevice create(long window, ShaderSourceGetter sources) {
+                                                            ^
+  symbol:   class ShaderSourceGetter
+  location: class MetalDevice
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:73: error: cannot find symbol
+    String @Nullable [] sources(RenderPipeline pipeline) {
+            ^
+  symbol:   class Nullable
+  location: class MetalDevice
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:83: error: cannot find symbol
+    public GpuSampler createSampler(AddressMode u, AddressMode v, FilterMode min, FilterMode mag, int maxAnisotropy, OptionalDouble maxLod) {
+           ^
+  symbol:   class GpuSampler
+  location: class MetalDevice
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:190: error: cannot find symbol
+    public CompiledRenderPipeline precompilePipeline(RenderPipeline pipeline, @Nullable ShaderSourceGetter sources) {
+                                                                                        ^
+  symbol:   class ShaderSourceGetter
+  location: class MetalDevice
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPipeline.java:30: error: cannot find symbol
+    static MetalPipeline create(RenderPipeline p, ShaderSourceGetter sources) {
+                                                  ^
+  symbol:   class ShaderSourceGetter
+  location: class MetalPipeline
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPipeline.java:39: error: cannot find symbol
+    static String @Nullable [] sources(RenderPipeline p, ShaderSourceGetter sources) {
+                                                         ^
+  symbol:   class ShaderSourceGetter
+  location: class MetalPipeline
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPipeline.java:39: error: cannot find symbol
+    static String @Nullable [] sources(RenderPipeline p, ShaderSourceGetter sources) {
+                   ^
+  symbol:   class Nullable
+  location: class MetalPipeline
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:13: error: cannot find symbol
+import net.minecraft.client.gl.GpuSampler;
+                              ^
+  symbol:   class GpuSampler
+  location: package net.minecraft.client.gl
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:14: error: package org.jspecify.annotations does not exist
+import org.jspecify.annotations.Nullable;
+                               ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:314: error: cannot find symbol
+    public GpuQuery timerQueryBegin() {
+           ^
+  symbol:   class GpuQuery
+  location: class MetalEncoder
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:328: error: cannot find symbol
+    public void timerQueryEnd(GpuQuery query) {
+                              ^
+  symbol:   class GpuQuery
+  location: class MetalEncoder
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:25: error: cannot find symbol
+    private VertexFormat.@Nullable IndexType indexType;
+                          ^
+  symbol:   class Nullable
+  location: class MetalPass
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:57: error: cannot find symbol
+    public void bindTexture(String name, @Nullable GpuTextureView view, @Nullable GpuSampler sampler) {
+                                                                                  ^
+  symbol:   class GpuSampler
+  location: class MetalPass
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:72: error: cannot find symbol
+    private void texture(String name, @Nullable GpuTextureView view, @Nullable GpuSampler sampler) {
+                                                                               ^
+  symbol:   class GpuSampler
+  location: class MetalPass
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:153: error: cannot find symbol
+        Collection<RenderObject<T>> objects, @Nullable GpuBuffer buffer, VertexFormat.@Nullable IndexType type, Collection<String> skipped, T object
+                                                                                       ^
+  symbol:   class Nullable
+  location: class MetalPass
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/Shaders.java:19: error: package org.jspecify.annotations does not exist
+import org.jspecify.annotations.Nullable;
+                               ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/gui/ShadersScreen.java:16: error: package org.jspecify.annotations does not exist
+import org.jspecify.annotations.Nullable;
+                               ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/mixin/SectionRenderStateMixin.java:6: error: cannot find symbol
+import net.minecraft.client.gl.GpuSampler;
+                              ^
+  symbol:   class GpuSampler
+  location: package net.minecraft.client.gl
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/mixin/SectionRenderStateMixin.java:17: error: cannot find symbol
+    private void crystall$beforeTranslucent(BlockRenderLayerGroup group, GpuSampler sampler, CallbackInfo info) {
+                                                                         ^
+  symbol:   class GpuSampler
+  location: class SectionRenderStateMixin
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/mixin/RenderSystemMixin.java:8: error: cannot find symbol
+import net.minecraft.client.gl.SamplerCache;
+                              ^
+  symbol:   class SamplerCache
+  location: package net.minecraft.client.gl
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/mixin/RenderSystemMixin.java:9: error: cannot find symbol
+import net.minecraft.client.gl.ShaderSourceGetter;
+                              ^
+  symbol:   class ShaderSourceGetter
+  location: package net.minecraft.client.gl
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/mixin/RenderSystemMixin.java:27: error: cannot find symbol
+    private static SamplerCache samplerCache;
+                   ^
+  symbol:   class SamplerCache
+  location: class RenderSystemMixin
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/mixin/RenderSystemMixin.java:30: error: cannot find symbol
+    private static void crystall$metal(long window, int debug, boolean sync, ShaderSourceGetter sources, boolean labels, CallbackInfo ci) {
+                                                                             ^
+  symbol:   class ShaderSourceGetter
+  location: class RenderSystemMixin
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:60: error: cannot find symbol
+    private static @Nullable ShaderRenderer active;
+                    ^
+  symbol:   class Nullable
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:121: error: cannot find symbol
+    private @Nullable Pass last;
+             ^
+  symbol:   class Nullable
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:134: error: cannot find symbol
+    private @Nullable MetalBuffer sections;
+             ^
+  symbol:   class Nullable
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:184: error: cannot find symbol
+    public static @Nullable ShaderRenderer current() {
+                   ^
+  symbol:   class Nullable
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:215: error: cannot find symbol
+    private @Nullable String broken() {
+             ^
+  symbol:   class Nullable
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:404: error: cannot find symbol
+    private @Nullable Code code(String name) {
+             ^
+  symbol:   class Nullable
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:422: error: cannot find symbol
+    private @Nullable String enabled(String name) {
+             ^
+  symbol:   class Nullable
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:431: error: cannot find symbol
+    private @Nullable Code resolve(String name) {
+             ^
+  symbol:   class Nullable
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:559: error: cannot find symbol
+    private @Nullable Pass pass(String name) {
+             ^
+  symbol:   class Nullable
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:1063: error: cannot find symbol
+    static boolean redirects(@Nullable GpuTexture color) {
+                              ^
+  symbol:   class Nullable
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:1067: error: cannot find symbol
+    static void beginPass(@Nullable GpuTextureView depth) {
+                           ^
+  symbol:   class Nullable
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:1087: error: cannot find symbol
+    static @Nullable String alias(String name) {
+            ^
+  symbol:   class Nullable
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:1208: error: cannot find symbol
+    private @Nullable String alphaTest(String program, String location) {
+             ^
+  symbol:   class Nullable
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:1283: error: cannot find symbol
+    private long buildShadow(RenderPipeline base, Code c, Transformer.Kind kind, @Nullable String alpha) {
+                                                                                  ^
+  symbol:   class Nullable
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:40: error: cannot find symbol
+    public static @Nullable MetalDevice create(long window, ShaderSourceGetter sources) {
+                   ^
+  symbol:   class Nullable
+  location: class MetalDevice
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:91: error: cannot find symbol
+    public GpuTexture createTexture(@Nullable Supplier<String> label, int usage, TextureFormat format, int width, int height, int layers, int mips) {
+                                     ^
+  symbol:   class Nullable
+  location: class MetalDevice
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:96: error: cannot find symbol
+    public GpuTexture createTexture(@Nullable String label, int usage, TextureFormat format, int width, int height, int layers, int mips) {
+                                     ^
+  symbol:   class Nullable
+  location: class MetalDevice
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:127: error: cannot find symbol
+    public GpuBuffer createBuffer(@Nullable Supplier<String> label, int usage, long size) {
+                                   ^
+  symbol:   class Nullable
+  location: class MetalDevice
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:135: error: cannot find symbol
+    public GpuBuffer createBuffer(@Nullable Supplier<String> label, int usage, ByteBuffer data) {
+                                   ^
+  symbol:   class Nullable
+  location: class MetalDevice
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:190: error: cannot find symbol
+    public CompiledRenderPipeline precompilePipeline(RenderPipeline pipeline, @Nullable ShaderSourceGetter sources) {
+                                                                               ^
+  symbol:   class Nullable
+  location: class MetalDevice
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPipeline.java:88: error: cannot find symbol
+    static int[] target(RenderPipeline p, @Nullable BlendFunction blend) {
+                                           ^
+  symbol:   class Nullable
+  location: class MetalPipeline
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:52: error: cannot find symbol
+        Supplier<String> label, GpuTextureView color, OptionalInt clearColor, @Nullable GpuTextureView depth, OptionalDouble clearDepth
+                                                                               ^
+  symbol:   class Nullable
+  location: class MetalEncoder
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:79: error: cannot find symbol
+    private void clear(int flags, @Nullable GpuTexture color, int argb, @Nullable GpuTexture depth, double z, int x, int y, int width, int height) {
+                                   ^
+  symbol:   class Nullable
+  location: class MetalEncoder
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:79: error: cannot find symbol
+    private void clear(int flags, @Nullable GpuTexture color, int argb, @Nullable GpuTexture depth, double z, int x, int y, int width, int height) {
+                                                                         ^
+  symbol:   class Nullable
+  location: class MetalEncoder
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:23: error: cannot find symbol
+    private @Nullable RenderPipeline pipeline;
+             ^
+  symbol:   class Nullable
+  location: class MetalPass
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:24: error: cannot find symbol
+    private @Nullable GpuBuffer vertices, indices;
+             ^
+  symbol:   class Nullable
+  location: class MetalPass
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:57: error: cannot find symbol
+    public void bindTexture(String name, @Nullable GpuTextureView view, @Nullable GpuSampler sampler) {
+                                          ^
+  symbol:   class Nullable
+  location: class MetalPass
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:57: error: cannot find symbol
+    public void bindTexture(String name, @Nullable GpuTextureView view, @Nullable GpuSampler sampler) {
+                                                                         ^
+  symbol:   class Nullable
+  location: class MetalPass
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:72: error: cannot find symbol
+    private void texture(String name, @Nullable GpuTextureView view, @Nullable GpuSampler sampler) {
+                                       ^
+  symbol:   class Nullable
+  location: class MetalPass
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:72: error: cannot find symbol
+    private void texture(String name, @Nullable GpuTextureView view, @Nullable GpuSampler sampler) {
+                                                                      ^
+  symbol:   class Nullable
+  location: class MetalPass
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:153: error: cannot find symbol
+        Collection<RenderObject<T>> objects, @Nullable GpuBuffer buffer, VertexFormat.@Nullable IndexType type, Collection<String> skipped, T object
+                                              ^
+  symbol:   class Nullable
+  location: class MetalPass
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/shaders/Frame.java:40: error: package org.jspecify.annotations does not exist
+    private @org.jspecify.annotations.Nullable Vec3d shadowCamera;
+                                     ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/Shaders.java:26: error: cannot find symbol
+    private static @Nullable String selected = read();
+                    ^
+  symbol:   class Nullable
+  location: class Shaders
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/Shaders.java:27: error: cannot find symbol
+    private static @Nullable String dimension;
+                    ^
+  symbol:   class Nullable
+  location: class Shaders
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/Shaders.java:33: error: cannot find symbol
+    private static @Nullable String read() {
+                    ^
+  symbol:   class Nullable
+  location: class Shaders
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/Shaders.java:82: error: cannot find symbol
+    public static @Nullable String selected() {
+                   ^
+  symbol:   class Nullable
+  location: class Shaders
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/Shaders.java:86: error: cannot find symbol
+    public static void select(@Nullable String pack) {
+                               ^
+  symbol:   class Nullable
+  location: class Shaders
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/gui/ShadersScreen.java:36: error: cannot find symbol
+    private ClickableWidget pack(@Nullable String pack, String name) {
+                                  ^
+  symbol:   class Nullable
+  location: class ShadersScreen
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalSampler.java:28: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalSampler.java:33: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalSampler.java:38: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalSampler.java:43: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalSampler.java:48: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalSampler.java:53: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalSampler.java:58: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:1296: error: cannot find symbol
+            return MetalPipeline.build(kind == Transformer.Kind.TERRAIN ? net.minecraft.client.gl.RenderPipelines.SOLID_TERRAIN : base,
+                                                                                                                 ^
+  symbol:   variable SOLID_TERRAIN
+  location: class RenderPipelines
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:1399: error: incompatible types: possible lossy conversion from long to int
+                    pass.setUniform("ChunkSection", new GpuBufferSlice(this.sections, (long) c.index * align, 112));
+                                                                                                     ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/shaders/Frame.java:171: error: cannot find symbol
+        float sky = in.sky.sunAngle / (float) (Math.PI * 2);
+                          ^
+  symbol:   variable sunAngle
+  location: record component sky of type SkyRenderState
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/shaders/Frame.java:242: error: bad operand types for binary operator '=='
+        this.u.set("moonPhase", in.sky.moonPhase == null ? 0 : in.sky.moonPhase.ordinal());
+                                                 ^
+  first type:  int
+  second type: <null>
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/shaders/Frame.java:242: error: int cannot be dereferenced
+        this.u.set("moonPhase", in.sky.moonPhase == null ? 0 : in.sky.moonPhase.ordinal());
+                                                                               ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalBuffer.java:11: error: incompatible types: possible lossy conversion from long to int
+        super(usage, size);
+                     ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:26: error: MetalDevice is not abstract and does not override abstract method createBuffer(Supplier<String>,int,int) in GpuDevice
+public final class MetalDevice implements GpuDevice {
+             ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:82: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:126: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:214: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:26: error: MetalEncoder is not abstract and does not override abstract method copyTextureToBuffer(GpuTexture,GpuBuffer,int,Runnable,int,int,int,int,int) in CommandEncoder
+final class MetalEncoder implements CommandEncoder {
+      ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:245: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:250: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:313: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:315: error: cannot find symbol
+        return new GpuQuery() {
+                   ^
+  symbol:   class GpuQuery
+  location: class MetalEncoder
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:316: error: method does not override or implement a method from a supertype
+            @Override
+            ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:321: error: method does not override or implement a method from a supertype
+            @Override
+            ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:327: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPipeline.java:102: error: cannot find symbol
+            case POINTS -> 0;
+                 ^
+  symbol:   variable POINTS
+  location: class MetalPipeline
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:20: error: MetalPass is not abstract and does not override abstract method bindSampler(String,GpuTextureView) in RenderPass
+final class MetalPass implements RenderPass {
+      ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:56: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/gui/PackScreen.java:147: error: method builder in class CyclingButtonWidget<T#2> cannot be applied to given types;
+        return CyclingButtonWidget.<String>builder(v -> Text.literal(this.state.text("profile." + v, v)), now).values(names)
+                                  ^
+  required: Function<T#1,Text>
+  found:    (v)->Text.[...], v)),String
+  reason: actual and formal argument lists differ in length
+  where T#1,T#2 are type-variables:
+    T#1 extends Object declared in method <T#1>builder(Function<T#1,Text>)
+    T#2 extends Object declared in class CyclingButtonWidget
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/gui/PackScreen.java:164: error: method builder in class CyclingButtonWidget<T#2> cannot be applied to given types;
+        CyclingButtonWidget<String> b = CyclingButtonWidget.<String>builder(v -> o.toggle()
+                                                           ^
+  required: Function<T#1,Text>
+  found:    (v)->o.tog[...]ffix),String
+  reason: actual and formal argument lists differ in length
+  where T#1,T#2 are type-variables:
+    T#1 extends Object declared in method <T#1>builder(Function<T#1,Text>)
+    T#2 extends Object declared in class CyclingButtonWidget
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/mixin/SkyRenderingMixin.java:49: error: method write in class DynamicUniforms cannot be applied to given types;
+        GpuBufferSlice transforms = RenderSystem.getDynamicUniforms().write(
+                                                                     ^
+  required: Matrix4fc,Vector4fc,Vector3fc,Matrix4fc,float
+  found:    Matrix4f,Vector4f,Vector3f,Matrix4f
+  reason: actual and formal argument lists differ in length
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+105 errors
+
+> Task :compileJava FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798070152194.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/gui/PackScreen.java:147: error: method builder in class CyclingButtonWidget<T#2> cannot be applied to given types;
+          return CyclingButtonWidget.<String>builder(v -> Text.literal(this.state.text("profile." + v, v)), now).values(names)
+                                    ^
+    required: Function<T#1,Text>
+    found:    (v)->Text.[...], v)),String
+    reason: actual and formal argument lists differ in length
+    where T#1,T#2 are type-variables:
+      T#1 extends Object declared in method <T#1>builder(Function<T#1,Text>)
+      T#2 extends Object declared in class CyclingButtonWidget
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/gui/PackScreen.java:164: error: method builder in class CyclingButtonWidget<T#2> cannot be applied to given types;
+          CyclingButtonWidget<String> b = CyclingButtonWidget.<String>builder(v -> o.toggle()
+                                                             ^
+    required: Function<T#1,Text>
+    found:    (v)->o.tog[...]ffix),String
+    reason: actual and formal argument lists differ in length
+    where T#1,T#2 are type-variables:
+      T#1 extends Object declared in method <T#1>builder(Function<T#1,Text>)
+      T#2 extends Object declared in class CyclingButtonWidget
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/mixin/SkyRenderingMixin.java:49: error: method write in class DynamicUniforms cannot be applied to given types;
+          GpuBufferSlice transforms = RenderSystem.getDynamicUniforms().write(
+                                                                       ^
+    required: Matrix4fc,Vector4fc,Vector3fc,Matrix4fc,float
+    found:    Matrix4f,Vector4f,Vector3f,Matrix4f
+    reason: actual and formal argument lists differ in length
+  Note: Recompile with -Xlint:deprecation for details.
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:26: error: MetalDevice is not abstract and does not override abstract method createBuffer(Supplier<String>,int,int) in GpuDevice
+  public final class MetalDevice implements GpuDevice {
+               ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:26: error: MetalEncoder is not abstract and does not override abstract method copyTextureToBuffer(GpuTexture,GpuBuffer,int,Runnable,int,int,int,int,int) in CommandEncoder
+  final class MetalEncoder implements CommandEncoder {
+        ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:20: error: MetalPass is not abstract and does not override abstract method bindSampler(String,GpuTextureView) in RenderPass
+  final class MetalPass implements RenderPass {
+        ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:1399: error: incompatible types: possible lossy conversion from long to int
+                      pass.setUniform("ChunkSection", new GpuBufferSlice(this.sections, (long) c.index * align, 112));
+                                                                                                       ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalBuffer.java:11: error: incompatible types: possible lossy conversion from long to int
+          super(usage, size);
+                       ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalSampler.java:6: error: cannot find symbol
+  import net.minecraft.client.gl.GpuSampler;
+                                ^
+    symbol:   class GpuSampler
+    location: package net.minecraft.client.gl
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:853: error: cannot find symbol
+      public static void begin(Frame.Input in, ChunkBuilder.BuiltChunk @Nullable [] chunks) {
+                                                                        ^
+    symbol:   class Nullable
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:19: error: cannot find symbol
+  import net.minecraft.client.gl.GpuSampler;
+                                ^
+    symbol:   class GpuSampler
+    location: package net.minecraft.client.gl
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:20: error: cannot find symbol
+  import net.minecraft.client.gl.ShaderSourceGetter;
+                                ^
+    symbol:   class ShaderSourceGetter
+    location: package net.minecraft.client.gl
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:30: error: cannot find symbol
+      private final ShaderSourceGetter sources;
+                    ^
+    symbol:   class ShaderSourceGetter
+    location: class MetalDevice
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:7: error: cannot find symbol
+  import com.mojang.blaze3d.systems.GpuQuery;
+                                   ^
+    symbol:   class GpuQuery
+    location: package com.mojang.blaze3d.systems
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPipeline.java:15: error: cannot find symbol
+  import net.minecraft.client.gl.ShaderSourceGetter;
+                                ^
+    symbol:   class ShaderSourceGetter
+    location: package net.minecraft.client.gl
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:34: error: cannot find symbol
+      private MetalDevice(String name, ShaderSourceGetter sources) {
+                                       ^
+    symbol:   class ShaderSourceGetter
+    location: class MetalDevice
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:40: error: cannot find symbol
+      public static @Nullable MetalDevice create(long window, ShaderSourceGetter sources) {
+                                                              ^
+    symbol:   class ShaderSourceGetter
+    location: class MetalDevice
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:73: error: cannot find symbol
+      String @Nullable [] sources(RenderPipeline pipeline) {
+              ^
+    symbol:   class Nullable
+    location: class MetalDevice
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:83: error: cannot find symbol
+      public GpuSampler createSampler(AddressMode u, AddressMode v, FilterMode min, FilterMode mag, int maxAnisotropy, OptionalDouble maxLod) {
+             ^
+    symbol:   class GpuSampler
+    location: class MetalDevice
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:190: error: cannot find symbol
+      public CompiledRenderPipeline precompilePipeline(RenderPipeline pipeline, @Nullable ShaderSourceGetter sources) {
+                                                                                          ^
+    symbol:   class ShaderSourceGetter
+    location: class MetalDevice
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPipeline.java:30: error: cannot find symbol
+      static MetalPipeline create(RenderPipeline p, ShaderSourceGetter sources) {
+                                                    ^
+    symbol:   class ShaderSourceGetter
+    location: class MetalPipeline
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPipeline.java:39: error: cannot find symbol
+      static String @Nullable [] sources(RenderPipeline p, ShaderSourceGetter sources) {
+                                                           ^
+    symbol:   class ShaderSourceGetter
+    location: class MetalPipeline
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPipeline.java:39: error: cannot find symbol
+      static String @Nullable [] sources(RenderPipeline p, ShaderSourceGetter sources) {
+                     ^
+    symbol:   class Nullable
+    location: class MetalPipeline
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:13: error: cannot find symbol
+  import net.minecraft.client.gl.GpuSampler;
+                                ^
+    symbol:   class GpuSampler
+    location: package net.minecraft.client.gl
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:314: error: cannot find symbol
+      public GpuQuery timerQueryBegin() {
+             ^
+    symbol:   class GpuQuery
+    location: class MetalEncoder
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:328: error: cannot find symbol
+      public void timerQueryEnd(GpuQuery query) {
+                                ^
+    symbol:   class GpuQuery
+    location: class MetalEncoder
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:25: error: cannot find symbol
+      private VertexFormat.@Nullable IndexType indexType;
+                            ^
+    symbol:   class Nullable
+    location: class MetalPass
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:57: error: cannot find symbol
+      public void bindTexture(String name, @Nullable GpuTextureView view, @Nullable GpuSampler sampler) {
+                                                                                    ^
+    symbol:   class GpuSampler
+    location: class MetalPass
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:72: error: cannot find symbol
+      private void texture(String name, @Nullable GpuTextureView view, @Nullable GpuSampler sampler) {
+                                                                                 ^
+    symbol:   class GpuSampler
+    location: class MetalPass
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:153: error: cannot find symbol
+          Collection<RenderObject<T>> objects, @Nullable GpuBuffer buffer, VertexFormat.@Nullable IndexType type, Collection<String> skipped, T object
+                                                                                         ^
+    symbol:   class Nullable
+    location: class MetalPass
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/mixin/SectionRenderStateMixin.java:6: error: cannot find symbol
+  import net.minecraft.client.gl.GpuSampler;
+                                ^
+    symbol:   class GpuSampler
+    location: package net.minecraft.client.gl
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/mixin/SectionRenderStateMixin.java:17: error: cannot find symbol
+      private void crystall$beforeTranslucent(BlockRenderLayerGroup group, GpuSampler sampler, CallbackInfo info) {
+                                                                           ^
+    symbol:   class GpuSampler
+    location: class SectionRenderStateMixin
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/mixin/RenderSystemMixin.java:8: error: cannot find symbol
+  import net.minecraft.client.gl.SamplerCache;
+                                ^
+    symbol:   class SamplerCache
+    location: package net.minecraft.client.gl
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/mixin/RenderSystemMixin.java:9: error: cannot find symbol
+  import net.minecraft.client.gl.ShaderSourceGetter;
+                                ^
+    symbol:   class ShaderSourceGetter
+    location: package net.minecraft.client.gl
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/mixin/RenderSystemMixin.java:27: error: cannot find symbol
+      private static SamplerCache samplerCache;
+                     ^
+    symbol:   class SamplerCache
+    location: class RenderSystemMixin
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/mixin/RenderSystemMixin.java:30: error: cannot find symbol
+      private static void crystall$metal(long window, int debug, boolean sync, ShaderSourceGetter sources, boolean labels, CallbackInfo ci) {
+                                                                               ^
+    symbol:   class ShaderSourceGetter
+    location: class RenderSystemMixin
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:60: error: cannot find symbol
+      private static @Nullable ShaderRenderer active;
+                      ^
+    symbol:   class Nullable
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:121: error: cannot find symbol
+      private @Nullable Pass last;
+               ^
+    symbol:   class Nullable
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:134: error: cannot find symbol
+      private @Nullable MetalBuffer sections;
+               ^
+    symbol:   class Nullable
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:184: error: cannot find symbol
+      public static @Nullable ShaderRenderer current() {
+                     ^
+    symbol:   class Nullable
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:215: error: cannot find symbol
+      private @Nullable String broken() {
+               ^
+    symbol:   class Nullable
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:404: error: cannot find symbol
+      private @Nullable Code code(String name) {
+               ^
+    symbol:   class Nullable
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:422: error: cannot find symbol
+      private @Nullable String enabled(String name) {
+               ^
+    symbol:   class Nullable
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:431: error: cannot find symbol
+      private @Nullable Code resolve(String name) {
+               ^
+    symbol:   class Nullable
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:559: error: cannot find symbol
+      private @Nullable Pass pass(String name) {
+               ^
+    symbol:   class Nullable
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:1063: error: cannot find symbol
+      static boolean redirects(@Nullable GpuTexture color) {
+                                ^
+    symbol:   class Nullable
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:1067: error: cannot find symbol
+      static void beginPass(@Nullable GpuTextureView depth) {
+                             ^
+    symbol:   class Nullable
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:1087: error: cannot find symbol
+      static @Nullable String alias(String name) {
+              ^
+    symbol:   class Nullable
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:1208: error: cannot find symbol
+      private @Nullable String alphaTest(String program, String location) {
+               ^
+    symbol:   class Nullable
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:1283: error: cannot find symbol
+      private long buildShadow(RenderPipeline base, Code c, Transformer.Kind kind, @Nullable String alpha) {
+                                                                                    ^
+    symbol:   class Nullable
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:40: error: cannot find symbol
+      public static @Nullable MetalDevice create(long window, ShaderSourceGetter sources) {
+                     ^
+    symbol:   class Nullable
+    location: class MetalDevice
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:91: error: cannot find symbol
+      public GpuTexture createTexture(@Nullable Supplier<String> label, int usage, TextureFormat format, int width, int height, int layers, int mips) {
+                                       ^
+    symbol:   class Nullable
+    location: class MetalDevice
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:96: error: cannot find symbol
+      public GpuTexture createTexture(@Nullable String label, int usage, TextureFormat format, int width, int height, int layers, int mips) {
+                                       ^
+    symbol:   class Nullable
+    location: class MetalDevice
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:127: error: cannot find symbol
+      public GpuBuffer createBuffer(@Nullable Supplier<String> label, int usage, long size) {
+                                     ^
+    symbol:   class Nullable
+    location: class MetalDevice
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:135: error: cannot find symbol
+      public GpuBuffer createBuffer(@Nullable Supplier<String> label, int usage, ByteBuffer data) {
+                                     ^
+    symbol:   class Nullable
+    location: class MetalDevice
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:190: error: cannot find symbol
+      public CompiledRenderPipeline precompilePipeline(RenderPipeline pipeline, @Nullable ShaderSourceGetter sources) {
+                                                                                 ^
+    symbol:   class Nullable
+    location: class MetalDevice
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPipeline.java:88: error: cannot find symbol
+      static int[] target(RenderPipeline p, @Nullable BlendFunction blend) {
+                                             ^
+    symbol:   class Nullable
+    location: class MetalPipeline
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:52: error: cannot find symbol
+          Supplier<String> label, GpuTextureView color, OptionalInt clearColor, @Nullable GpuTextureView depth, OptionalDouble clearDepth
+                                                                                 ^
+    symbol:   class Nullable
+    location: class MetalEncoder
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:79: error: cannot find symbol
+      private void clear(int flags, @Nullable GpuTexture color, int argb, @Nullable GpuTexture depth, double z, int x, int y, int width, int height) {
+                                     ^
+    symbol:   class Nullable
+    location: class MetalEncoder
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:79: error: cannot find symbol
+      private void clear(int flags, @Nullable GpuTexture color, int argb, @Nullable GpuTexture depth, double z, int x, int y, int width, int height) {
+                                                                           ^
+    symbol:   class Nullable
+    location: class MetalEncoder
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:23: error: cannot find symbol
+      private @Nullable RenderPipeline pipeline;
+               ^
+    symbol:   class Nullable
+    location: class MetalPass
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:24: error: cannot find symbol
+      private @Nullable GpuBuffer vertices, indices;
+               ^
+    symbol:   class Nullable
+    location: class MetalPass
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:57: error: cannot find symbol
+      public void bindTexture(String name, @Nullable GpuTextureView view, @Nullable GpuSampler sampler) {
+                                            ^
+    symbol:   class Nullable
+    location: class MetalPass
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:57: error: cannot find symbol
+      public void bindTexture(String name, @Nullable GpuTextureView view, @Nullable GpuSampler sampler) {
+                                                                           ^
+    symbol:   class Nullable
+    location: class MetalPass
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:72: error: cannot find symbol
+      private void texture(String name, @Nullable GpuTextureView view, @Nullable GpuSampler sampler) {
+                                         ^
+    symbol:   class Nullable
+    location: class MetalPass
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:72: error: cannot find symbol
+      private void texture(String name, @Nullable GpuTextureView view, @Nullable GpuSampler sampler) {
+                                                                        ^
+    symbol:   class Nullable
+    location: class MetalPass
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:153: error: cannot find symbol
+          Collection<RenderObject<T>> objects, @Nullable GpuBuffer buffer, VertexFormat.@Nullable IndexType type, Collection<String> skipped, T object
+                                                ^
+    symbol:   class Nullable
+    location: class MetalPass
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/Shaders.java:26: error: cannot find symbol
+      private static @Nullable String selected = read();
+                      ^
+    symbol:   class Nullable
+    location: class Shaders
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/Shaders.java:27: error: cannot find symbol
+      private static @Nullable String dimension;
+                      ^
+    symbol:   class Nullable
+    location: class Shaders
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/Shaders.java:33: error: cannot find symbol
+      private static @Nullable String read() {
+                      ^
+    symbol:   class Nullable
+    location: class Shaders
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/Shaders.java:82: error: cannot find symbol
+      public static @Nullable String selected() {
+                     ^
+    symbol:   class Nullable
+    location: class Shaders
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/Shaders.java:86: error: cannot find symbol
+      public static void select(@Nullable String pack) {
+                                 ^
+    symbol:   class Nullable
+    location: class Shaders
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/gui/ShadersScreen.java:36: error: cannot find symbol
+      private ClickableWidget pack(@Nullable String pack, String name) {
+                                    ^
+    symbol:   class Nullable
+    location: class ShadersScreen
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:1296: error: cannot find symbol
+              return MetalPipeline.build(kind == Transformer.Kind.TERRAIN ? net.minecraft.client.gl.RenderPipelines.SOLID_TERRAIN : base,
+                                                                                                                   ^
+    symbol:   variable SOLID_TERRAIN
+    location: class RenderPipelines
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/shaders/Frame.java:171: error: cannot find symbol
+          float sky = in.sky.sunAngle / (float) (Math.PI * 2);
+                            ^
+    symbol:   variable sunAngle
+    location: record component sky of type SkyRenderState
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:315: error: cannot find symbol
+          return new GpuQuery() {
+                     ^
+    symbol:   class GpuQuery
+    location: class MetalEncoder
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPipeline.java:102: error: cannot find symbol
+              case POINTS -> 0;
+                   ^
+    symbol:   variable POINTS
+    location: class MetalPipeline
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/shaders/Frame.java:242: error: int cannot be dereferenced
+          this.u.set("moonPhase", in.sky.moonPhase == null ? 0 : in.sky.moonPhase.ordinal());
+                                                                                 ^
+  Note: Some input files use or override a deprecated API.
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/shaders/Frame.java:242: error: bad operand types for binary operator '=='
+          this.u.set("moonPhase", in.sky.moonPhase == null ? 0 : in.sky.moonPhase.ordinal());
+                                                   ^
+    first type:  int
+    second type: <null>
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalSampler.java:28: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalSampler.java:33: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalSampler.java:38: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalSampler.java:43: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalSampler.java:48: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalSampler.java:53: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalSampler.java:58: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:82: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:126: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:214: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:245: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:250: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:313: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:316: error: method does not override or implement a method from a supertype
+              @Override
+              ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:321: error: method does not override or implement a method from a supertype
+              @Override
+              ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:327: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:56: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  Note: Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalSampler.java:8: error: cannot find symbol
+  final class MetalSampler extends GpuSampler {
+                                   ^
+    symbol: class GpuSampler
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/ShaderRenderer.java:39: error: package org.jspecify.annotations does not exist
+  import org.jspecify.annotations.Nullable;
+                                 ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalDevice.java:21: error: package org.jspecify.annotations does not exist
+  import org.jspecify.annotations.Nullable;
+                                 ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalEncoder.java:18: error: package org.jspecify.annotations does not exist
+  import org.jspecify.annotations.Nullable;
+                                 ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPipeline.java:19: error: package org.jspecify.annotations does not exist
+  import org.jspecify.annotations.Nullable;
+                                 ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/MetalPass.java:14: error: package org.jspecify.annotations does not exist
+  import org.jspecify.annotations.Nullable;
+                                 ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/Shaders.java:19: error: package org.jspecify.annotations does not exist
+  import org.jspecify.annotations.Nullable;
+                                 ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/gui/ShadersScreen.java:16: error: package org.jspecify.annotations does not exist
+  import org.jspecify.annotations.Nullable;
+                                 ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/src/main/java/net/crystall/metal/shaders/Frame.java:40: error: package org.jspecify.annotations does not exist
+      private @org.jspecify.annotations.Nullable Vec3d shadowCamera;
+                                       ^
+  105 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+BUILD FAILED in 1m
+1 actionable task: 1 executed
