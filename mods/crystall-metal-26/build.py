@@ -16,7 +16,7 @@ sys.dont_write_bytecode = True
 import names
 
 # Where shader packs work. 26.4 draws the world and the sky in a new way
-PACKS = ["26.3"]
+PACKS = ["26.2", "26.3"]
 SHARED = os.path.join(HERE, "..", "crystall-metal", "src", "main", "java", "net", "crystall", "metal")
 
 
@@ -121,6 +121,9 @@ def packs(version, classes):
         name = os.path.basename(f)[:-5]
         parts = os.path.join(HERE, "packs", name + ".parts")
         out[f] = names.translate(name, read(os.path.join(SHARED, f)), choose(read(parts), version) if os.path.exists(parts) else "", classes)
+        out[f] = re.sub(r"\bmc\.(PrimitiveTopology|IndexType)\b", lambda m: classes[m.group(1)], out[f])
+        if version == "26.2":
+            out[f] = out[f].replace("com.mojang.blaze3d.Blaze3D.openPath(", "Util.getPlatform().openPath(")
     return out
 
 

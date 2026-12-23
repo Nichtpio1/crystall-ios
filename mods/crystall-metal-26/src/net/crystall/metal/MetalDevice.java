@@ -44,11 +44,13 @@ final class MetalDevice implements GpuDeviceBackend {
     //#if 26.2
     private final ShaderSource shaders;
     private final Map<RenderPipeline, MetalPipeline> pipelines = new IdentityHashMap<>();
+    static MetalDevice current;
     //#end
 
     MetalDevice(String name, @Nullable ShaderSource shaders) {
         //#if 26.2
         this.shaders = shaders;
+        current = this;
         //#end
         int most = Integer.MAX_VALUE;
         this.info = new DeviceInfo(

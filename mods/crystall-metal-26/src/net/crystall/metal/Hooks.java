@@ -99,8 +99,10 @@ public final class Hooks {
         WORLD.set(PROJECTION);
         LevelRenderState state = Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState;
         if (ShaderRenderer.isActive()) {
-            // Packs need the position of every piece of the world as a uniform
+            // Packs need the position of every piece of the world as a uniform (26.2 has nothing else)
+            //#if 26.3
             state.shouldUseMultiDrawIndirectForTerrain = false;
+            //#end
         }
     }
 
@@ -118,9 +120,14 @@ public final class Hooks {
             }
             // From Minecraft's depth, 1 to 0, to OpenGL's -1 to 1
             Matrix4f projection = new Matrix4f(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -2, 0, 0, 0, 1, 1).mul(WORLD);
+            //#if 26.3
+            float partial = camera.cameraEntityPartialTicks;
+            //#else
+            float partial = mc.gameRenderer.mainCamera().getCameraEntityPartialTicks(mc.getDeltaTracker());
+            //#end
             ShaderRenderer.begin(
                 new Frame.Input(mc.gameRenderer.mainCamera(), camera.pos, new Matrix4f(camera.viewRotationMatrix), projection, new Vector4f(camera.fogData.color),
-                    state.skyRenderState, camera.cameraEntityPartialTicks), mc.levelRenderer.viewArea()
+                    state.skyRenderState, partial), mc.levelRenderer.viewArea()
             );
         } catch (Throwable e) {
             failed("the start of the world", e);
@@ -150,10 +157,15 @@ public final class Hooks {
     static void drawEntities() {
         FeatureRenderDispatcher.PreparedFrame f = features;
         if (f != null) {
+            //#if 26.2
+            f.executeSolid();
+            f.executeTranslucent();
+            //#else
             try (RenderPass pass = pass("Shadows of entities")) {
                 f.executeSolid(pass);
                 f.executeTranslucent(pass);
             }
+            //#end
         }
     }
 
@@ -179,6 +191,25 @@ public final class Hooks {
     private static @Nullable ProjectionMatrixBuffer handProjection;
     private static final Projection HAND = new Projection();
 
+    //#if 26.2
+    /** All solid things are drawn. Packs light the hand with them and work on the picture before the water comes. */
+    public static void translucent() {
+        if (!ShaderRenderer.drawing()) {
+            return;
+        }
+        try {
+            hand();
+            ShaderRenderer.beforeTranslucent();
+        } catch (Throwable e) {
+            failed("the hand", e);
+        }
+    }
+
+    /** Minecraft's best transparency draws into pictures of its own; packs sort translucent things themselves. */
+    public static net.minecraft.client.renderer.@Nullable PostChain transparency(net.minecraft.client.renderer.@Nullable PostChain chain) {
+        return ShaderRenderer.isActive() ? null : chain;
+    }
+    //#else
     /** All solid things are drawn, in a pass that is still open. Packs light the hand with them and work on the picture before the water comes. */
     public static void translucent(RenderPass pass) {
         if (!ShaderRenderer.drawing()) {
@@ -203,6 +234,8 @@ public final class Hooks {
             failed("the hand", e);
         }
     }
+
+    //#end
 
     private static void hand() throws Exception {
         if (handDone) {
@@ -230,7 +263,11 @@ public final class Hooks {
         for (int k = 0; k < arguments.length; k++) {
             Class<?> type = draw.getParameterTypes()[k];
             arguments[k] = type == CameraRenderState.class ? camera : GpuTextureView.class.isAssignableFrom(type) ? r.mainRenderTarget().getDepthTextureView()
+                //#if 26.2
+                : type == float.class ? (Object) mc.getDeltaTracker().getGameTimeDeltaPartialTick(false) : camera.viewRotationMatrix;
+                //#else
                 : state.levelRenderState.playerRenderState;
+                //#end
         }
         Field features = GameRenderer.class.getDeclaredField("featureRenderDispatcher");
         features.setAccessible(true);
@@ -258,10 +295,12 @@ public final class Hooks {
         return handDone && !drawingHand;
     }
 
+    //#if 26.3
     /** Minecraft's best transparency draws into pictures of its own; packs sort translucent things themselves. */
     public static boolean transparency(boolean improved) {
         return improved && !ShaderRenderer.isActive();
     }
+    //#end
 
     // ---------------------------------------------------------------- the sky
 
@@ -285,12 +324,26 @@ public final class Hooks {
      * Minecraft's sky is a disc that ends a little above the horizon; below it is only the color the picture was cleared to.
      * Packs paint their sky where the sky is drawn, so they get the rest too, as with OptiFine and Iris.
      */
+    //#if 26.2
+    public static void sky() {
+        if (ShaderRenderer.drawing() && lowerSky != null) {
+            try (RenderPass pass = pass("Lower sky")) {
+                sky(pass);
+            }
+        }
+    }
+    //#end
+
     public static void sky(RenderPass pass) {
         if (!ShaderRenderer.drawing() || lowerSky == null) {
             return;
         }
         try {
+            //#if 26.2
+            pass.setPipeline(RenderPipelines.SKY);
+            //#else
             pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.SKY));
+            //#end
             // Without a sky of its own a pack gets Minecraft's, where everything this far away has the color of the fog
             pass.setUniform("DynamicTransforms", RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), ShaderRenderer.fogColor(new Vector4f())));
             pass.setVertexBuffer(0, lowerSky.slice());

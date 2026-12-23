@@ -15,9 +15,11 @@ import java.lang.constant.ClassDesc;
 import java.lang.constant.MethodTypeDesc;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Shader packs need to know when Minecraft draws what. These are the places, and what is called there (Hooks, next to the
@@ -46,19 +48,16 @@ final class Patches {
 
     private static final String C = "net/minecraft/client/", R = C + "renderer/", STATE = "Lnet/minecraft/world/level/block/state/BlockState;",
         FLUID = "Lnet/minecraft/world/level/material/FluidState;", BUILDER = "Lcom/mojang/blaze3d/vertex/BufferBuilder;", PASS = "Lcom/mojang/renderpearl/api/commands/RenderPass;",
-        LIGHTING = "Lnet/minecraft/world/level/CardinalLighting;", FRAME = "L" + R + "feature/FeatureRenderDispatcher$PreparedFrame;";
+        CHAIN = "L" + R + "PostChain;", LIGHTING = "Lnet/minecraft/world/level/CardinalLighting;", FRAME = "L" + R + "feature/FeatureRenderDispatcher$PreparedFrame;";
 
-    private static final List<Patch> ALL = List.of(
+    private static final List<Patch> BOTH = List.of(
         new Patch(R + "GameRenderer", "update", "", Place.START, "", "frame", "()V"),
         new Patch(R + "GameRenderer", "renderItemInHand", "", Place.UNLESS, "", "handDrawn", "()Z"),
-        new Patch(R + "GameRenderer", "useImprovedTransparency", "", Place.RESULT, "", "transparency", "(Z)Z"),
         new Patch(R + "ProjectionMatrixBuffer", "getBuffer", "(Lorg/joml/Matrix4f", Place.START, "", "projection", "(Lorg/joml/Matrix4fc;)V"),
         new Patch(R + "feature/FeatureRenderDispatcher", "prepareFrame", "", Place.RESULT, "", "prepared", "(" + FRAME + ")" + FRAME),
         new Patch(R + "LevelRenderer", "render", "", Place.START, "", "level", "()V"),
         new Patch(R + "LevelRenderer", "render", "", Place.BEFORE, "FrameGraphBuilder.execute", "begin", "()V"),
         new Patch(R + "LevelRenderer", "render", "", Place.AFTER, "FrameGraphBuilder.execute", "end", "()V"),
-        new Patch(R + "LevelRenderer", "executeClassicTransparency", "", Place.START, "", "translucent", "(" + PASS + ")V"),
-        new Patch(R + "SkyRenderer", "renderSkyDisc", "", Place.START, "", "sky", "(" + PASS + ")V"),
         new Patch(R + "chunk/SectionCompiler", "compile", "", Place.START, "", "section", "()V"),
         new Patch(R + "chunk/SectionCompiler", "compile", "", Place.AFTER, "RenderSectionRegion.getBlockState", "block", "(" + STATE + ")" + STATE),
         new Patch(R + "chunk/SectionCompiler", "compile", "", Place.BEFORE, "FluidRenderer.tesselate", "fluid", "(" + FLUID + ")" + FLUID),
@@ -68,9 +67,26 @@ final class Patches {
         new Patch(R + "chunk/RenderSectionRegion", "cardinalLighting", "", Place.RESULT, "", "lighting", "(" + LIGHTING + ")" + LIGHTING),
         new Patch(C + "gui/screens/options/VideoSettingsScreen", "addOptions", "", Place.START, "", "options", "(Lnet/minecraft/client/gui/screens/Screen;)V")
     );
-    private static final Set<String> OWNERS = ALL.stream().map(Patch::owner).collect(Collectors.toUnmodifiableSet());
+    // 26.2 opens a pass of its own for everything it draws, 26.3 one for the whole world
+    private static final Map<String, List<Patch>> OWN = Map.of(
+        "26.2", List.of(
+            new Patch(R + "LevelRenderer", "getTransparencyChain", "", Place.RESULT, "", "transparency", "(" + CHAIN + ")" + CHAIN),
+            new Patch(R + "LevelRenderer", "lambda$addMainPass$", "", Place.BEFORE, "FeatureRenderDispatcher$PreparedFrame.executeTranslucent", "translucent", "()V"),
+            new Patch(R + "SkyRenderer", "renderSkyDisc", "", Place.START, "", "sky", "()V")
+        ),
+        "26.3", List.of(
+            new Patch(R + "GameRenderer", "useImprovedTransparency", "", Place.RESULT, "", "transparency", "(Z)Z"),
+            new Patch(R + "LevelRenderer", "executeClassicTransparency", "", Place.START, "", "translucent", "(" + PASS + ")V"),
+            new Patch(R + "SkyRenderer", "renderSkyDisc", "", Place.START, "", "sky", "(" + PASS + ")V")
+        )
+    );
+    private static final Set<String> OWNERS = Stream.concat(BOTH.stream(), OWN.values().stream().flatMap(List::stream)).map(Patch::owner).collect(Collectors.toUnmodifiableSet());
 
     private Patches() {
+    }
+
+    static boolean supports(String version) {
+        return OWN.containsKey(version);
     }
 
     static boolean wants(String name) {
@@ -101,15 +117,15 @@ final class Patches {
         });
     }
 
-    static byte[] apply(String name, byte[] code, ClassLoader loader) {
+    static byte[] apply(String name, byte[] code, ClassLoader loader, String version) {
         ClassFile file = ClassFile.of(ClassFile.ClassHierarchyResolverOption.of(
             ClassHierarchyResolver.ofResourceParsing(loader).orElse(ClassHierarchyResolver.defaultResolver())
         ));
-        List<Patch> here = ALL.stream().filter(p -> p.owner.equals(name)).toList();
+        List<Patch> here = Stream.concat(BOTH.stream(), OWN.get(version).stream()).filter(p -> p.owner.equals(name)).toList();
         Set<Patch> done = new java.util.HashSet<>();
         byte[] result = file.transformClass(file.parse(code), (builder, element) -> {
             if (element instanceof MethodModel m && m.code().isPresent()) {
-                List<Patch> p = here.stream().filter(x -> m.methodName().equalsString(x.method) && m.methodType().stringValue().startsWith(x.start)).toList();
+                List<Patch> p = here.stream().filter(x -> named(m, x) && m.methodType().stringValue().startsWith(x.start)).toList();
                 if (!p.isEmpty()) {
                     builder.transformMethod(m, MethodTransform.transformingCode(new Insert(m, p, done)));
                     return;
@@ -123,6 +139,11 @@ final class Patches {
             missing(String.join(", ", left));
         }
         return result;
+    }
+
+    /** The names of lambdas end with a number that may change */
+    private static boolean named(MethodModel m, Patch p) {
+        return p.method.endsWith("$") ? m.methodName().stringValue().startsWith(p.method) : m.methodName().equalsString(p.method);
     }
 
     private record Insert(MethodModel method, List<Patch> patches, Set<Patch> done) implements CodeTransform {

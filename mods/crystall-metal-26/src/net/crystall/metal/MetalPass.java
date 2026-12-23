@@ -13,6 +13,7 @@ import mc.GpuBuffer;
 import mc.GpuBufferSlice;
 import mc.GpuQueryPool;
 import mc.GpuSampler;
+import mc.FilterMode;
 import mc.GpuTextureView;
 import mc.IndexType;
 import mc.RenderPass;
@@ -21,7 +22,6 @@ import org.jspecify.annotations.Nullable;
 import org.lwjgl.PointerBuffer;
 //#if 26.3
 import mc.BackendRenderPipeline;
-import mc.FilterMode;
 import mc.TextureViewAndSampler;
 //#if 26.4
 import mc.RenderPassDescriptor;
@@ -41,9 +41,11 @@ final class MetalPass implements RenderPassBackend {
         this.device = device;
     }
 
-    //#if 26.3
     /** Drawn with a shader pack */
     boolean pack;
+    private static final int GTEXTURE = Recorder.name("gtexture");
+
+    //#if 26.3
 
     /** After something else was drawn in between: nothing is bound any more */
     void again() {
@@ -70,8 +72,6 @@ final class MetalPass implements RenderPassBackend {
             }
         }
     }
-
-    private static final int GTEXTURE = Recorder.name("gtexture");
     //#end
 
     @Override
@@ -194,7 +194,13 @@ final class MetalPass implements RenderPassBackend {
     //#else
     @Override
     public void setPipeline(RenderPipeline pipeline) {
-        if (this.pipeline != pipeline) {
+        if (this.pipeline != pipeline && this.pack) {
+            this.pipeline = pipeline;
+            long p = ShaderRenderer.pipeline(this.device.pipeline(pipeline), this.device);
+            this.works = p != 0;
+            op(Recorder.PIPELINE, 0, 8);
+            l(p);
+        } else if (this.pipeline != pipeline) {
             this.use(pipeline, this.device.pipeline(pipeline));
         }
     }
@@ -202,6 +208,17 @@ final class MetalPass implements RenderPassBackend {
     @Override
     public void bindTexture(String name, @Nullable GpuTextureView view, @Nullable GpuSampler sampler) {
         texture(Recorder.name(name), view, sampler);
+        String alias = this.pack ? ShaderRenderer.alias(name) : null;
+        if (alias != null) {
+            int n = Recorder.name(alias);
+            texture(n, view, sampler);
+            if (view != null && sampler != null && n == GTEXTURE && sampler.getMagFilter() == FilterMode.LINEAR) {
+                // Minecraft's own shader makes the blocks crisp again, packs expect them to be
+                op(Recorder.TEXTURE, GTEXTURE, 16);
+                l(((MetalTextureView) view).pointer);
+                l(ShaderRenderer.crisp());
+            }
+        }
     }
 
     @Override

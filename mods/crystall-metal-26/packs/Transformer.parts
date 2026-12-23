@@ -10,14 +10,26 @@
 
             //#part blocks
             s.append(terrain ? """
+                //#if 26.2
+                layout(std140) uniform ChunkSection { mat4 cm_ViewMat; float cm_ChunkVisibility; ivec2 cm_TextureSize; ivec3 cm_ChunkPosition; };
+                //#else
                 layout(std140) uniform ChunkSection { ivec3 cm_ChunkPosition; float cm_ChunkVisibility; };
                 layout(std140) uniform TerrainUniform { mat4 cm_ViewMat; ivec2 cm_TextureSize; };
+                //#end
+                //#if 26.2
+                layout(std140) uniform Globals { ivec3 cm_CameraBlockPos; vec3 cm_CameraOffset; };
+                //#else
                 layout(std140) uniform Globals { ivec3 cm_CameraBlockPos; float cm_GlintAlpha; vec3 cm_CameraOffset; };
+                //#end
                 #define cm_ChunkOffset (vec3(cm_ChunkPosition - cm_CameraBlockPos) + cm_CameraOffset)
                 const mat4 cm_TextureMat = mat4(1.0);
                 const vec4 cm_Tint = vec4(1.0);
                 """ : """
+                //#if 26.2
+                layout(std140) uniform DynamicTransforms { mat4 cm_ViewMat; vec4 cm_Tint; vec3 cm_ModelOffset; mat4 cm_TextureMat; };
+                //#else
                 layout(std140) uniform DynamicTransforms { mat4 cm_ViewMat; mat4 cm_TextureMat; vec4 cm_Tint; vec3 cm_ModelOffset; };
+                //#end
                 #define cm_ChunkOffset cm_ModelOffset
                 """);
             //#end part

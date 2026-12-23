@@ -1,3 +1,8 @@
         //#part skyColor
+        //#if 26.2
+        int blue = in.sky.skyColor;
+        this.u.set("skyColor", (blue >> 16 & 255) / 255F, (blue >> 8 & 255) / 255F, (blue & 255) / 255F);
+        //#else
         this.u.set("skyColor", in.sky.skyColor.x(), in.sky.skyColor.y(), in.sky.skyColor.z());
+        //#end
         //#end part

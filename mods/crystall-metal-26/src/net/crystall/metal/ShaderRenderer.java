@@ -1,4 +1,3 @@
-//#if 26.3
 //#if packs
 //#else
 package net.crystall.metal;
@@ -39,5 +38,4 @@ final class ShaderRenderer {
         return 0;
     }
 }
-//#end
 //#end
