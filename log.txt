@@ -1,0 +1,38 @@
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.4.1.jar
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.4.1.jar
+26.4 javac 0 
+made build/agent.jar 58600
+mods/crystall-metal-26/test.sh: line 64:  1275 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
+title: 23 fps
+day: 121 fps
+far: 13 fps
+[04:01:36] [Driver/INFO]: [STDOUT]: [Driver] far busy 2 of 125: Minecraft.run < Main.main
+[04:01:36] [Driver/INFO]: [STDOUT]: [Driver] far busy 1 of 125: Minecraft.tick < Minecraft.runTick < Minecraft.run < Main.main
+[04:01:36] [Driver/INFO]: [STDOUT]: [Driver] far: 13 fps
+[04:01:36] [Server thread/INFO]: System chat: Set minecraft:overworld to 18000 tick(s)
+[04:01:36] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 18000 tick(s)]
+[04:01:39] [Driver/INFO]: [STDOUT]: [Driver] picture night
+[04:01:39] [Server thread/INFO]: System chat: Set Test's game mode to Creative Mode
+[04:01:39] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to Test
+[04:01:39] [Server thread/INFO]: System chat: Gave 12 [Grass Block] to Test
+[04:01:39] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[04:01:39] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
+[04:01:39] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
+[04:01:39] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
+[04:01:42] [Driver/INFO]: [STDOUT]: [Driver] picture hand
+[04:01:45] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
+[04:01:45] [Driver/INFO]: [STDERR]: java.lang.ClassNotFoundException: net.crystall.metal.Shaders
+[04:01:45] [Driver/INFO]: [STDERR]: 	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:580)
+[04:01:45] [Driver/INFO]: [STDERR]: 	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:490)
+[04:01:45] [Driver/INFO]: [STDERR]: 	at java.base/java.lang.Class.forName0(Native Method)
+[04:01:45] [Driver/INFO]: [STDERR]: 	at java.base/java.lang.Class.forName(Class.java:547)
+[04:01:45] [Driver/INFO]: [STDERR]: 	at Driver.packs(Driver.java:134)
+[04:01:45] [Driver/INFO]: [STDERR]: 	at Driver.play(Driver.java:256)
+[04:01:45] [Driver/INFO]: [STDERR]: 	at Driver.lambda$premain$0(Driver.java:32)
+[04:01:45] [Driver/INFO]: [STDERR]: 	at java.base/java.lang.Thread.run(Thread.java:1474)
+bsl-shaders https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
+complementary-reimagined https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
+complementary-unbound https://cdn.modrinth.com/data/R6NEzAwj/versions/6R8q1g3h/ComplementaryUnbound_r5.10.1.zip
+makeup-ultra-fast-shaders https://cdn.modrinth.com/data/izsIPI7a/versions/lmC9ppNR/MakeUp-UltraFast-9.6b.zip
+solas-shader https://cdn.modrinth.com/data/EpQFjzrQ/versions/wRYuBRyE/Solas%20Shader%20V3.10.zip
+the game ended with 3
