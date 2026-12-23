@@ -20,6 +20,7 @@ import mc.GpuTexture;
 import mc.GpuTextureView;
 //#if 26.4
 import mc.RenderPassLayout;
+import mc.IndexType;
 //#end
 import mc.RenderPass;
 import mc.RenderPassBackend;
@@ -52,7 +53,7 @@ final class MetalEncoder implements CommandEncoderBackend {
 
     static String drawn = "";
 
-    static void draws(java.util.Collection<? extends mc.RenderPass.Draw<?>> draws, GpuBuffer shared, mc.IndexType type) {
+    static void draws(java.util.Collection<? extends RenderPass.Draw<?>> draws, GpuBuffer shared, IndexType type) {
         if (frames % 40 != 39) {
             return;
         }
@@ -73,7 +74,7 @@ final class MetalEncoder implements CommandEncoderBackend {
                 where.append(" [").append(s.data.length / 28).append(" corners, ").append(d.indexCount()).append(" indices]");
             }
             GpuBuffer b = d.indexBuffer() == null ? shared : d.indexBuffer();
-            int w = (d.indexType() == null ? type : d.indexType()) == mc.IndexType.INT ? 4 : 2;
+            int w = (d.indexType() == null ? type : d.indexType()) == IndexType.INT ? 4 : 2;
             if ((d.firstIndex() + (long) d.indexCount()) * w > b.size()) {
                 index++;
             }
