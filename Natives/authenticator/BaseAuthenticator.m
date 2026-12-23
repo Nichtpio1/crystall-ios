@@ -29,6 +29,12 @@ static BaseAuthenticator *current = nil;
         return nil;
     }
 
+    // Without a name nothing can show or use it, and trying to would end Crystall at every start
+    if (![authData isKindOfClass:NSDictionary.class] || ![authData[@"username"] isKindOfClass:NSString.class] || [authData[@"username"] length] == 0) {
+        NSLog(@"[Account] %@ is damaged: sign in again", name);
+        return nil;
+    }
+
     if ([authData[@"expiresAt"] longValue] == 0) {
         return [[LocalAuthenticator alloc] initWithData:authData];
     } else { 
