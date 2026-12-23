@@ -15,9 +15,10 @@ typedef struct {
     void *queue;
     atomic_int waiting; // pictures the network has not taken yet
     atomic_bool skipping, any; // any: a picture came at all
+    uint8_t pointer[9]; // what the PC was told last about the pointer
 } Way;
 
-static void Size(void *context, int width, int height) {}
+static void SizeChanged(void *context, int width, int height) {}
 
 // A picture that would come late is worth nothing: when the network falls behind, everything up to the next picture
 // that stands alone is left out, instead of a delay that grows and stays
@@ -74,7 +75,7 @@ NSString *CrystallLinkStream(CrystallLinkPeer *peer, NSDictionary *wish, SenderE
     Way *way = calloc(1, sizeof(Way));
     way->peer = (__bridge void *) peer;
     way->queue = (__bridge void *) queue;
-    SenderOut out = {way, Size, Video, Audio};
+    SenderOut out = {way, SizeChanged, Video, Audio};
     if (![peer sendJSON:@{}]) {
         free(way);
         return nil;
@@ -86,7 +87,7 @@ NSString *CrystallLinkStream(CrystallLinkPeer *peer, NSDictionary *wish, SenderE
     }
 
     // Where the game's pointer is, and whether the game is still there
-    __block uint8_t last[9] = {2};
+    way->pointer[0] = 2;
     __block int tick = 0;
     dispatch_source_t timer = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, queue);
     dispatch_source_set_timer(timer, DISPATCH_TIME_NOW, 30 * NSEC_PER_MSEC, 5 * NSEC_PER_MSEC);
@@ -110,8 +111,8 @@ NSString *CrystallLinkStream(CrystallLinkPeer *peer, NSDictionary *wish, SenderE
         uint8_t now[9] = {at[2] || !at[3]};
         PutFloat(now + 1, at[4] > 0 ? (float) at[0] / at[4] : 0.5f);
         PutFloat(now + 5, at[5] > 0 ? (float) at[1] / at[5] : 0.5f);
-        if (memcmp(now, last, 9) == 0) return;
-        memcpy(last, now, 9);
+        if (memcmp(now, way->pointer, 9) == 0) return;
+        memcpy(way->pointer, now, 9);
         [peer send:LINK_POINTER bytes:now length:9];
     });
     dispatch_resume(timer);
