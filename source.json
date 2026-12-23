@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b92",
-          "buildVersion": "92",
-          "date": "2026-12-23T18:07:05Z",
-          "localizedDescription": "## Steam streaming no longer crashes\n\n- **Crash while playing from your PC:** Crystall could crash or get stuck a few seconds after you used the gamepad. Every button press is confirmed by the PC, and when that answer came at the wrong moment, two parts of Crystall cleaned up the same message.\n- **Ending and starting streams:** the same kind of mistake is fixed where a stream ends, and where a new one starts right after a search for PCs.\n\nTested with a test program on a Mac, not yet on an iPad.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b92/Crystall.ipa",
-          "size": 343826022,
+          "version": "1.0b93",
+          "buildVersion": "93",
+          "date": "2026-12-23T18:47:10Z",
+          "localizedDescription": "## Crystall for Windows (new, beta)\n\nA real program for your PC that talks to Crystall over your own Wi-Fi, encrypted and without Steam.\n\n- **Worlds:** see them all, start one on the iPad, back up one or all of them, and drop a world onto the window to put it on the iPad.\n- **Screenshots, mods and packs:** look at screenshots and save them, switch mods on or off, add or remove them.\n- **Streaming:** play Minecraft Legends, Dungeons or Java from the iPad in a window on the PC, with keyboard, mouse or an Xbox controller. You choose resolution, frame rate, quality and sound, and can take screenshots, record, or save the last seconds as a clip.\n- **Connecting:** download it at https://github.com/Nichtpio1/crystall-ios/releases/tag/windows, open Crystall on the iPad, choose the iPad on the PC and type the 6-digit code on the iPad. Settings → General has a switch for it and the address, if the PC does not find the iPad.\n\nMinecraft Java's sound stays on the iPad, and Java can be streamed with the Metal, MobileGlues and ANGLE renderers, not with Zink.\n\n## Metal and shader packs on Minecraft 26.2\n\n- **26.2:** the Metal renderer and shader packs now work here too, without Fabric or mods.\n- **26.3:** enchanted armour was black or invisible with shader packs. Fixed.\n\nAll of this was tested with test programs on a PC and a Mac, not yet on an iPad.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b93/Crystall.ipa",
+          "size": 344002034,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b92",
-      "versionDate": "2026-12-23T18:07:05Z",
-      "versionDescription": "## Steam streaming no longer crashes\n\n- **Crash while playing from your PC:** Crystall could crash or get stuck a few seconds after you used the gamepad. Every button press is confirmed by the PC, and when that answer came at the wrong moment, two parts of Crystall cleaned up the same message.\n- **Ending and starting streams:** the same kind of mistake is fixed where a stream ends, and where a new one starts right after a search for PCs.\n\nTested with a test program on a Mac, not yet on an iPad.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b92/Crystall.ipa",
-      "size": 343826022,
+      "version": "1.0b93",
+      "versionDate": "2026-12-23T18:47:10Z",
+      "versionDescription": "## Crystall for Windows (new, beta)\n\nA real program for your PC that talks to Crystall over your own Wi-Fi, encrypted and without Steam.\n\n- **Worlds:** see them all, start one on the iPad, back up one or all of them, and drop a world onto the window to put it on the iPad.\n- **Screenshots, mods and packs:** look at screenshots and save them, switch mods on or off, add or remove them.\n- **Streaming:** play Minecraft Legends, Dungeons or Java from the iPad in a window on the PC, with keyboard, mouse or an Xbox controller. You choose resolution, frame rate, quality and sound, and can take screenshots, record, or save the last seconds as a clip.\n- **Connecting:** download it at https://github.com/Nichtpio1/crystall-ios/releases/tag/windows, open Crystall on the iPad, choose the iPad on the PC and type the 6-digit code on the iPad. Settings → General has a switch for it and the address, if the PC does not find the iPad.\n\nMinecraft Java's sound stays on the iPad, and Java can be streamed with the Metal, MobileGlues and ANGLE renderers, not with Zink.\n\n## Metal and shader packs on Minecraft 26.2\n\n- **26.2:** the Metal renderer and shader packs now work here too, without Fabric or mods.\n- **26.3:** enchanted armour was black or invisible with shader packs. Fixed.\n\nAll of this was tested with test programs on a PC and a Mac, not yet on an iPad.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b93/Crystall.ipa",
+      "size": 344002034,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
