@@ -542,7 +542,8 @@ styleForMenuWithConfiguration:(UIContextMenuConfiguration *)configuration
     TarHeader currFileHeader;
     NSString *currFileName;
     NSOutputStream *currFileOut;
-    NSUInteger currFileOff, currFileSize;
+    NSUInteger currFileOff = 0, currFileSize = 0;
+    NSUInteger skipBlocks = 0; // data of entries that are not unpacked
 
     while (!progress.cancelled) {
         if (strm.avail_in == 0 && inFile.hasBytesAvailable) {
@@ -583,6 +584,8 @@ styleForMenuWithConfiguration:(UIContextMenuConfiguration *)configuration
                         if (msg) goto cleanup;
                     }
                 }
+            } else if (skipBlocks > 0) {
+                skipBlocks--;
             } else {
                 memcpy(&currFileHeader, outbuf, sizeof(outbuf));
                 if (currFileHeader.name[0] == '\0') {
@@ -604,9 +607,15 @@ styleForMenuWithConfiguration:(UIContextMenuConfiguration *)configuration
 
                         currFileOut = [NSOutputStream outputStreamToFileAtPath:absPath append:NO];
                         [currFileOut open];
+                        if (currFileSize == 0) {
+                            // No data follows an empty file, the next block already is the next entry
+                            [currFileOut close];
+                            currFileOut = nil;
+                        }
                     } break;
                     case '2': { // Symlink
-                        symlink(currFileHeader.linkname, currFileHeader.name);
+                        unlink(absPath.fileSystemRepresentation);
+                        symlink(currFileHeader.linkname, absPath.fileSystemRepresentation);
                         //NSLog(@"%s -> %s", currFileHeader.name, currFileHeader.linkname);
                     } break;
                     case '5': { // Folder
@@ -622,6 +631,7 @@ styleForMenuWithConfiguration:(UIContextMenuConfiguration *)configuration
                             msg = [NSString stringWithFormat:@"Invalid typeflag %c", currFileHeader.typeflag];
                             goto cleanup;
                         }
+                        skipBlocks = (strtoul(currFileHeader.size, NULL, 8) + 511) / 512;
                         NSLog(@"[RuntimeUnpack] Skipped %s (typeflag %c)", currFileHeader.name, currFileHeader.typeflag);
                         break;
                 }
