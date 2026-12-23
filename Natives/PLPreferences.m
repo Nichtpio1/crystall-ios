@@ -85,6 +85,7 @@
             @"language": @"en",
             @"loading_style": @"white",
             @"wallpaper": @"none",
+            @"christmas": @YES,
             // The controller focus ring (Settings > General > Focus ring)
             @"focus_ring": @"", // stub for the settings row
             @"focus_style": @"crystal",

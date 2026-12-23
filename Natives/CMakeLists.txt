@@ -160,6 +160,7 @@ add_executable(Crystall
   CrystallFocusStyle.m
   CrystallJavaDownloader.m
   CrystallBackdrop.m
+  CrystallSnow.m
   CrystallBuiltInJIT.m
   CrystallMoreRAM.m
   CrystallUpdateCheck.m

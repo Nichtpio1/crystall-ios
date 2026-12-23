@@ -165,6 +165,10 @@
 "preference.title.wallpaper-nebula" = "Nebel";
 "preference.title.wallpaper-silk" = "Seide";
 "preference.title.wallpaper-overworld" = "Oberwelt";
+"preference.title.wallpaper-winter" = "Winternacht";
+"preference.title.appicon-christmas" = "Weihnachten";
+"preference.title.christmas" = "Weihnachtslook";
+"preference.detail.christmas" = "Schnee, Lichter und eine Winternacht im ganzen Launcher. Er kommt im Dezember von selbst und geht nach dem 6. Januar. Das Weihnachts-Icon findest du unter App-Icon festlegen.";
 "crystall.shortcut.add" = "Zum Home-Bildschirm…";
 "crystall.shortcut.add.short" = "Home-Bildschirm";
 "crystall.shortcut.edit" = "Bearbeiten";

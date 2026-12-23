@@ -9,6 +9,7 @@
 #import "CrystallQuickInstall.h"
 #import "CrystallFocusStyle.h"
 #import "CrystallBackdrop.h"
+#import "CrystallSnow.h"
 #import "CrystallRemux.h"
 #import "CrystallShortcuts.h"
 #import "CrystallWorldViewer.h"
@@ -330,6 +331,7 @@ enum {
 
     NSDictionary *background = [self backgroundForPage];
     data[@"background"] = background ?: (id)NSNull.null;
+    data[@"christmas"] = CrystallSnowView.christmas ? @YES : @NO;
     id crystal = getPrefObject(@"general.loading_style");
     data[@"crystal"] = [crystal isKindOfClass:NSString.class] ? crystal : @"white";
     data[@"pad"] = @(CrystallControllerNav.isActive);
@@ -789,7 +791,7 @@ static NSString *const CrystallBackgroundKey = @"crystall.homeBackground";
             [NSNotificationCenter.defaultCenter postNotificationName:CrystallBackdropChangedNotification object:nil];
         }]];
     }
-    if ([NSUserDefaults.standardUserDefaults dictionaryForKey:CrystallBackgroundKey] || CrystallBackdrop.liveWallpaper) {
+    if ([NSUserDefaults.standardUserDefaults dictionaryForKey:CrystallBackgroundKey] || CrystallBackdrop.chosenWallpaper) {
         [sheet addAction:[UIAlertAction actionWithTitle:localize(@"crystall.background.reset", nil) style:UIAlertActionStyleDestructive handler:^(UIAlertAction *action) {
             [weakSelf saveBackground:nil];
         }]];

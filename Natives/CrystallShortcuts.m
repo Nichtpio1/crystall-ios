@@ -255,7 +255,7 @@ static id CSNBTRead(const uint8_t *b, size_t n, size_t *p, uint8_t type, int dep
 + (void)chooseLookFor:(NSString *)profileName world:(NSDictionary *)world from:(UIViewController *)vc sourceView:(UIView *)sourceView {
     UIAlertController *sheet = [UIAlertController alertControllerWithTitle:localize(@"crystall.shortcut.look", nil)
         message:nil preferredStyle:UIAlertControllerStyleActionSheet];
-    for (NSString *scene in @[@"overworld", @"aurora", @"nebula", @"silk"]) {
+    for (NSString *scene in @[@"overworld", @"winter", @"aurora", @"nebula", @"silk"]) {
         NSString *title = localize([@"preference.title.wallpaper-" stringByAppendingString:scene], nil);
         [sheet addAction:[UIAlertAction actionWithTitle:title style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
             [self makeShortcutFor:profileName world:world scene:scene from:vc sourceView:sourceView];

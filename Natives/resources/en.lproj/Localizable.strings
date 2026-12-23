@@ -177,6 +177,10 @@
 "preference.title.wallpaper-nebula" = "Nebula";
 "preference.title.wallpaper-silk" = "Silk";
 "preference.title.wallpaper-overworld" = "Overworld";
+"preference.title.wallpaper-winter" = "Winter night";
+"preference.title.appicon-christmas" = "Christmas";
+"preference.title.christmas" = "Christmas look";
+"preference.detail.christmas" = "Snow, lights and a winter night in the whole launcher. It comes by itself in December and leaves after January 6. The Christmas icon is under Set app icon.";
 "crystall.shortcut.add" = "Add to Home Screen…";
 "crystall.shortcut.add.short" = "Home Screen";
 "crystall.shortcut.edit" = "Edit";

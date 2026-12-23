@@ -104,6 +104,7 @@
               },
               @"pickKeys": @[
                   @"AppIcon-Light",
+                  @"AppIcon-Christmas",
                   @"AppIcon-Pixel",
                   @"AppIcon-Emerald",
                   @"AppIcon-Mono",
@@ -111,6 +112,7 @@
               ],
               @"pickList": @[
                   localize(@"preference.title.appicon-default", nil),
+                  localize(@"preference.title.appicon-christmas", nil),
                   localize(@"preference.title.appicon-pixel", nil),
                   localize(@"preference.title.appicon-emerald", nil),
                   localize(@"preference.title.appicon-mono", nil),
@@ -182,15 +184,27 @@
               @"icon": @"sparkles",
               @"type": self.typePickField,
               @"enableCondition": whenNotInGame,
-              @"pickKeys": @[@"none", @"aurora", @"nebula", @"silk", @"overworld"],
+              @"pickKeys": @[@"none", @"aurora", @"nebula", @"silk", @"overworld", @"winter"],
               @"pickList": @[
                   localize(@"preference.title.wallpaper-none", nil),
                   localize(@"preference.title.wallpaper-aurora", nil),
                   localize(@"preference.title.wallpaper-nebula", nil),
                   localize(@"preference.title.wallpaper-silk", nil),
-                  localize(@"preference.title.wallpaper-overworld", nil)
+                  localize(@"preference.title.wallpaper-overworld", nil),
+                  localize(@"preference.title.wallpaper-winter", nil)
               ],
               @"action": ^void(NSString *name) {
+                  [NSNotificationCenter.defaultCenter postNotificationName:CrystallBackdropChangedNotification object:nil];
+                  [NSNotificationCenter.defaultCenter postNotificationName:CrystallHomeNeedsRefreshNotification object:nil];
+              }
+            },
+            // Snow everywhere, in December and the first days of January (CrystallSnow.m)
+            @{@"key": @"christmas",
+              @"hasDetail": @YES,
+              @"icon": @"snowflake",
+              @"type": self.typeSwitch,
+              @"enableCondition": whenNotInGame,
+              @"action": ^void(BOOL on) {
                   [NSNotificationCenter.defaultCenter postNotificationName:CrystallBackdropChangedNotification object:nil];
                   [NSNotificationCenter.defaultCenter postNotificationName:CrystallHomeNeedsRefreshNotification object:nil];
               }

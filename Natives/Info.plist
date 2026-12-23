@@ -37,6 +37,13 @@
 					<string>AppIcon-Pixel60x60</string>
 				</array>
 			</dict>
+			<key>AppIcon-Christmas</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-Christmas60x60</string>
+				</array>
+			</dict>
 			<key>AppIcon-Emerald</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
@@ -89,6 +96,15 @@
 					<string>AppIcon-Pixel60x60</string>
 					<string>AppIcon-Pixel76x76</string>
 					<string>AppIcon-Pixel83.5x83.5</string>
+				</array>
+			</dict>
+			<key>AppIcon-Christmas</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-Christmas60x60</string>
+					<string>AppIcon-Christmas76x76</string>
+					<string>AppIcon-Christmas83.5x83.5</string>
 				</array>
 			</dict>
 			<key>AppIcon-Emerald</key>

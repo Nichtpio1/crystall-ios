@@ -342,6 +342,15 @@
     [self presentViewController:vc animated:YES completion:nil];
 }
 
+// The name stands a little to the right of the picture: without that room its last letter is cut off
+- (void)fitAccountButton {
+    [self.accountButton sizeToFit];
+    if (self.accountButton.currentAttributedTitle.length == 0) return;
+    CGRect frame = self.accountButton.frame;
+    frame.size.width += 10;
+    self.accountButton.frame = frame;
+}
+
 - (void)updateAccountInfo {
     // The Home page shows the account too
     [NSNotificationCenter.defaultCenter postNotificationName:@"CrystallHomeNeedsRefresh" object:nil];
@@ -355,7 +364,7 @@
             [self.accountButton setAttributedTitle:[NSAttributedString new] forState:UIControlStateNormal];
         }
         [self.accountButton setImage:[UIImage imageNamed:@"DefaultAccount"] forState:UIControlStateNormal];
-        [self.accountButton sizeToFit];
+        [self fitAccountButton];
         if (getenv("DEMO_LOCK")) {
             // The demo account was removed: leave its separate folder as well
             unsetenv("DEMO_LOCK");
@@ -410,9 +419,9 @@
         // Skip a skin that arrives after the user switched to another account
         if (!image || ![BaseAuthenticator.current.authData[@"username"] isEqual:accountName]) return;
         [weakSelf.accountButton setImage:image forState:UIControlStateNormal];
-        [weakSelf.accountButton sizeToFit];
+        [weakSelf fitAccountButton];
     });
-    [self.accountButton sizeToFit];
+    [self fitAccountButton];
 
     // Update profiles and local version list if needed
     if (shouldUpdateProfiles) {

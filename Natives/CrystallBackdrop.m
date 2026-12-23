@@ -3,6 +3,7 @@
 #import <WebKit/WebKit.h>
 #import <objc/runtime.h>
 #import "CrystallBackdrop.h"
+#import "CrystallSnow.h"
 #import "LauncherNewsViewController.h"
 #import "LauncherPreferences.h"
 
@@ -214,6 +215,7 @@ static const void *CBOriginalStyleKey = &CBOriginalStyleKey;
 @interface CrystallBackdrop ()
 @property(nonatomic, weak) UIViewController *split;
 @property(nonatomic) CrystallBackdropView *view;
+@property(nonatomic) CrystallSnowView *snow;
 @property(nonatomic) NSTimer *timer;
 @property(nonatomic) NSHashTable<UIView *> *changed;
 @property(nonatomic) BOOL active;
@@ -223,9 +225,31 @@ static CrystallBackdrop *shared;
 
 @implementation CrystallBackdrop
 
-+ (NSString *)liveWallpaper {
++ (NSString *)chosenWallpaper {
     id name = getPrefObject(@"general.wallpaper");
-    return [@[@"aurora", @"nebula", @"silk", @"overworld"] containsObject:name] ? name : nil;
+    return [@[@"aurora", @"nebula", @"silk", @"overworld", @"winter"] containsObject:name] ? name : nil;
+}
+
++ (NSString *)liveWallpaper {
+    NSString *chosen = self.chosenWallpaper;
+    if (chosen || !CrystallSnowView.christmas) return chosen;
+    return [[NSUserDefaults.standardUserDefaults dictionaryForKey:CBKey][@"kind"] isKindOfClass:NSString.class] ? nil : @"winter";
+}
+
+// The falling snow lies over every page of the launcher; it is gone behind a game
+- (void)updateSnow:(BOOL)shown {
+    UIView *over = self.split.view;
+    if (!shown || !CrystallSnowView.christmas || !over) {
+        [self.snow removeFromSuperview];
+        self.snow = nil;
+        return;
+    }
+    if (self.snow.superview != over) {
+        [self.snow removeFromSuperview];
+        self.snow = [[CrystallSnowView alloc] initWithFrame:over.bounds];
+        [over addSubview:self.snow];
+    }
+    if (over.subviews.lastObject != self.snow) [over bringSubviewToFront:self.snow];
 }
 
 + (BOOL)isShown { return shared.active; }
@@ -274,6 +298,7 @@ static CrystallBackdrop *shared;
         self.timer = [NSTimer scheduledTimerWithTimeInterval:0.4 repeats:YES block:^(NSTimer *t) { [weakSelf tick]; }];
         [self tick];
     } else {
+        [self updateSnow:NO];
         [self.view clear];
         self.view.loadedKey = nil;
         NSNumber *style = objc_getAssociatedObject(split, CBOriginalStyleKey);
@@ -328,7 +353,11 @@ static CrystallBackdrop *shared;
         table.backgroundView = nil;
         // Grouped lists get glass rows; plain ones (the sidebar) just float over the picture
         if (table.style != UITableViewStylePlain) {
-            for (UITableViewCell *cell in table.visibleCells) [self glassCell:cell];
+            BOOL christmas = CrystallSnowView.christmas;
+            for (UITableViewCell *cell in table.visibleCells) {
+                [self glassCell:cell];
+                [CrystallSnowView setSnow:christmas && [table indexPathForCell:cell].row == 0 onCell:cell];
+            }
         } else {
             for (UITableViewCell *cell in table.visibleCells) [self clearBackgroundOf:cell];
         }
@@ -339,7 +368,8 @@ static CrystallBackdrop *shared;
             web.opaque = NO;
             [self clearBackgroundOf:web];
             [self clearBackgroundOf:web.scrollView];
-            [web evaluateJavaScript:@"document.documentElement.classList.add('seethrough')" completionHandler:nil];
+            [web evaluateJavaScript:CrystallSnowView.christmas ? @"document.documentElement.classList.add('seethrough', 'xmas')"
+                : @"document.documentElement.classList.add('seethrough'); document.documentElement.classList.remove('xmas')" completionHandler:nil];
         }
     }
 }
@@ -362,10 +392,12 @@ static CrystallBackdrop *shared;
         // Behind a game nothing of it is needed, and the game needs the memory
         if (self.view.loadedKey && (self.view.live || !split.view.window)) { [self.view clear]; self.view.loadedKey = nil; }
         [self.view setShown:NO playing:NO];
+        [self updateSnow:NO];
         return;
     }
     if (UIApplication.sharedApplication.applicationState == UIApplicationStateBackground) {
         [self.view setShown:NO playing:NO];
+        [self updateSnow:NO];
         return;
     }
     NSString *live = CrystallBackdrop.liveWallpaper;
@@ -380,6 +412,7 @@ static CrystallBackdrop *shared;
         [self makeSeeThrough:nav.topViewController];
     }
     [split.view sendSubviewToBack:self.view];
+    [self updateSnow:YES];
 }
 
 - (void)restoreAll {
@@ -387,6 +420,7 @@ static CrystallBackdrop *shared;
         id original = objc_getAssociatedObject(view, CBOriginalColorKey);
         if ([original isEqual:@"glass"]) {
             UITableViewCell *cell = (UITableViewCell *)view;
+            [CrystallSnowView setSnow:NO onCell:cell];
             if (cell.backgroundConfiguration) {
                 cell.backgroundConfiguration = [UIBackgroundConfiguration listGroupedCellConfiguration];
             } else {
@@ -396,7 +430,7 @@ static CrystallBackdrop *shared;
             view.backgroundColor = [original isKindOfClass:UIColor.class] ? original : nil;
         }
         if ([view isKindOfClass:WKWebView.class]) {
-            [(WKWebView *)view evaluateJavaScript:@"document.documentElement.classList.remove('seethrough')" completionHandler:nil];
+            [(WKWebView *)view evaluateJavaScript:@"document.documentElement.classList.remove('seethrough', 'xmas')" completionHandler:nil];
         }
         objc_setAssociatedObject(view, CBOriginalColorKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }

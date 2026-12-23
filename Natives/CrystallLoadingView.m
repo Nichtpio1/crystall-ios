@@ -1,4 +1,5 @@
 #import "CrystallLoadingView.h"
+#import "CrystallSnow.h"
 #import "LauncherPreferences.h"
 #import "PLProfiles.h"
 #import "utils.h"
@@ -531,6 +532,7 @@ static CAShapeLayer *CLLineLayer(UIColor *color) {
     // The crystal is drawn over the whole screen (the shards fly in from the edges), centred on crystalBox
     self.crystal = [[CrystallCrystalView alloc] initWithFrame:self.bounds styleName:styleName];
     [self addSubview:self.crystal];
+    if (CrystallSnowView.christmas) [self addSubview:[[CrystallSnowView alloc] initWithFrame:self.bounds]];
     self.crystalBox = [[UIView alloc] initWithFrame:CGRectZero];
     self.crystalBox.translatesAutoresizingMaskIntoConstraints = NO;
     self.crystalBox.userInteractionEnabled = NO;
