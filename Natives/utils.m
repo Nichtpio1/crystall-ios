@@ -16,13 +16,13 @@ void* SecTaskCreateFromSelf(CFAllocatorRef allocator);
 
 BOOL getEntitlementValue(NSString *key) {
     void *secTask = SecTaskCreateFromSelf(NULL);
-    CFTypeRef value = SecTaskCopyValueForEntitlement(SecTaskCreateFromSelf(NULL), key, nil);
+    if (!secTask) return NO;
+    id value = (__bridge_transfer id)SecTaskCopyValueForEntitlement(secTask, key, nil);
     CFRelease(secTask);
     if (value == nil) {
         return NO;
     }
-    CFRelease(value);
-    return ![(__bridge id)value isKindOfClass:NSNumber.class] || [(__bridge id)value boolValue];
+    return ![value isKindOfClass:NSNumber.class] || [value boolValue];
 }
 
 BOOL isJITEnabled(BOOL checkCSFlags) {
@@ -44,6 +44,11 @@ BOOL isJITEnabled(BOOL checkCSFlags) {
 }
 
 void openLink(UIViewController* sender, NSURL* link) {
+    // The web view ends the app for anything else
+    if (![@[@"http", @"https"] containsObject:link.scheme.lowercaseString ?: @""]) {
+        NSLog(@"[Link] Not a web address: %@", link);
+        return;
+    }
     if (NSClassFromString(@"SFSafariViewController") == nil) {
         NSData *data = [link.absoluteString dataUsingEncoding:NSUTF8StringEncoding];
         CIFilter *filter = [CIFilter filterWithName:@"CIQRCodeGenerator"];
@@ -97,6 +102,10 @@ NSMutableDictionary* parseJSONFromFile(NSString *path) {
 }
 
 NSError* saveJSONToFile(NSDictionary *dict, NSString *path) {
+    // Writing anything else throws instead of returning an error
+    if (!dict || ![NSJSONSerialization isValidJSONObject:dict]) {
+        return [NSError errorWithDomain:NSCocoaErrorDomain code:NSFileWriteUnknownError userInfo:nil];
+    }
     // TODO: handle rename
     NSError *error;
     NSData *jsonData = [NSJSONSerialization dataWithJSONObject:dict options:NSJSONWritingPrettyPrinted error:&error];
@@ -233,7 +242,7 @@ void JIT26PrepareRegionForPatching(void *addr, size_t size) {
 }
 void JIT26SendJITScript(NSString* script) {
     NSCAssert(script, @"Script must not be nil");
-    BreakSendJITScript((char*)script.UTF8String, script.length);
+    BreakSendJITScript((char*)script.UTF8String, [script lengthOfBytesUsingEncoding:NSUTF8StringEncoding]);
 }
 
 BOOL JIT26IsLikelyDebuggerKeepAttached(void) {

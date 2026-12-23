@@ -90,7 +90,7 @@
 - (void)preProcessProperties {
     CGFloat currentScale = [((ControlLayout *)self.superview).layoutDictionary[@"scaledAt"] floatValue];
     CGFloat savedScale = getPrefFloat(@"control.button_scale");
-    if (currentScale != savedScale) {
+    if (currentScale > 0 && currentScale != savedScale) {
         self.properties[@"width"] = @([self.properties[@"width"] floatValue] * savedScale / currentScale);
         self.properties[@"height"] = @([self.properties[@"height"] floatValue] * savedScale / currentScale);
     }
@@ -112,6 +112,7 @@
 }
 
 - (CGFloat)calculateDynamicPos:(NSString *)string {
+    string = [string description]; // plain numbers in some layouts
     CGRect screenBounds = self.superview.bounds;
     NSAssert(self.superview, @"Why is it null");
     CGFloat screenScale = [[UIScreen mainScreen] scale];
@@ -138,9 +139,16 @@
     // NSLog(@"After insert: %@", string);
 
     // Calculate, since the dynamic position contains some math equations
+    // Layouts come from anywhere: one position that can't be read must not end the game
+    @try {
     NSExpression *expression = [NSExpression expressionWithFormat:string];
     NSDictionary<NSString*, NSNumber*> *variables = @{@"pi": @(M_PI)};
-    return [[expression expressionValueWithObject:variables context:nil] floatValue] / screenScale;
+    CGFloat position = [[expression expressionValueWithObject:variables context:nil] floatValue] / screenScale;
+    return isfinite(position) ? position : 0;
+    } @catch (NSException *exception) {
+        NSLog(@"[ControlButton] Unreadable position %@: %@", string, exception.reason);
+        return 0;
+    }
 }
 
 // NOTE: Unlike Android's impl, this method uses dp instead of px (no call to dpToPx)
