@@ -1,4 +1,4 @@
-Darwin sjc22-bm210-05b206fc-53c3-49b1-87ca-33871338875b-423E86FF09F1.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+Darwin sat12-bq161-ceba4dd6-69d1-4c6f-9ef6-52f74fc819ca-E26261716CE2.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
 ProductName:		macOS
 ProductVersion:		15.8.3
 BuildVersion:		24H241
@@ -18,11 +18,12 @@ complementary-reimagined: https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwH
 complementary-unbound: https://cdn.modrinth.com/data/R6NEzAwj/versions/6R8q1g3h/ComplementaryUnbound_r5.10.1.zip
 photon-shader: https://cdn.modrinth.com/data/lLqFfGNs/versions/BnGklH5y/photon_v1.4.zip
 solas-shader: https://cdn.modrinth.com/data/EpQFjzrQ/versions/wRYuBRyE/Solas%20Shader%20V3.10.zip
+shaders: no picture after 120 s
 shaders ended with 0
-title: 427 fps, median 1.36 ms, slowest 1% 12.84 ms, graphics chip 0.66 ms
-bsl day: 551 fps, median 0.70 ms, slowest 1% 11.25 ms, graphics chip 0.66 ms
-complementary-reimagined day: 446 fps, median 1.14 ms, slowest 1% 10.33 ms, graphics chip 1.12 ms
-complementary-unbound day: 479 fps, median 0.98 ms, slowest 1% 10.25 ms, graphics chip 0.94 ms
-makeup-ultra-fast day: 611 fps, median 0.85 ms, slowest 1% 6.46 ms, graphics chip 0.84 ms
-photon day: 336 fps, median 1.59 ms, slowest 1% 13.62 ms, graphics chip 1.41 ms
-solas day: 609 fps, median 0.69 ms, slowest 1% 6.89 ms, graphics chip 0.71 ms
+title: 167 fps, median 2.64 ms, slowest 1% 46.86 ms, graphics chip 0.98 ms
+bsl day: 583 fps, median 0.85 ms, slowest 1% 6.89 ms, graphics chip 0.80 ms
+complementary-reimagined day: 630 fps, median 0.85 ms, slowest 1% 6.55 ms, graphics chip 0.82 ms
+complementary-unbound day: 648 fps, median 0.74 ms, slowest 1% 6.33 ms, graphics chip 0.71 ms
+makeup-ultra-fast day: 536 fps, median 0.83 ms, slowest 1% 7.67 ms, graphics chip 0.73 ms
+photon day: 609 fps, median 0.70 ms, slowest 1% 6.79 ms, graphics chip 0.68 ms
+solas day: 600 fps, median 0.70 ms, slowest 1% 6.68 ms, graphics chip 0.68 ms

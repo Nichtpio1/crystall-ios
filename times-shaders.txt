@@ -1,7 +1,7 @@
-title: 427 fps, median 1.36 ms, slowest 1% 12.84 ms, graphics chip 0.66 ms
-bsl day: 551 fps, median 0.70 ms, slowest 1% 11.25 ms, graphics chip 0.66 ms
-complementary-reimagined day: 446 fps, median 1.14 ms, slowest 1% 10.33 ms, graphics chip 1.12 ms
-complementary-unbound day: 479 fps, median 0.98 ms, slowest 1% 10.25 ms, graphics chip 0.94 ms
-makeup-ultra-fast day: 611 fps, median 0.85 ms, slowest 1% 6.46 ms, graphics chip 0.84 ms
-photon day: 336 fps, median 1.59 ms, slowest 1% 13.62 ms, graphics chip 1.41 ms
-solas day: 609 fps, median 0.69 ms, slowest 1% 6.89 ms, graphics chip 0.71 ms
+title: 167 fps, median 2.64 ms, slowest 1% 46.86 ms, graphics chip 0.98 ms
+bsl day: 583 fps, median 0.85 ms, slowest 1% 6.89 ms, graphics chip 0.80 ms
+complementary-reimagined day: 630 fps, median 0.85 ms, slowest 1% 6.55 ms, graphics chip 0.82 ms
+complementary-unbound day: 648 fps, median 0.74 ms, slowest 1% 6.33 ms, graphics chip 0.71 ms
+makeup-ultra-fast day: 536 fps, median 0.83 ms, slowest 1% 7.67 ms, graphics chip 0.73 ms
+photon day: 609 fps, median 0.70 ms, slowest 1% 6.79 ms, graphics chip 0.68 ms
+solas day: 600 fps, median 0.70 ms, slowest 1% 6.68 ms, graphics chip 0.68 ms
