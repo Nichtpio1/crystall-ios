@@ -13,6 +13,18 @@ What is different in Minecraft 26.3 and later (see names.py). The names here are
         return new Transformer.Vertices(names, f.getVertexSize(), offsets, p.quads());
     }
 
+    //#if 26.3
+    /** Enchanted things and their shine are drawn at once: the matrix moves the shine, not the texture of the thing */
+    private static void steady(String[] text, String location) {
+        if (location.endsWith("_glint")) {
+            for (int n = 0; n < 2; n++) {
+                text[n] = text[n].replace("mat4 cm_TextureMat; vec4 cm_Tint; vec3 cm_ModelOffset; };",
+                    "mat4 cm_ShineMat; vec4 cm_Tint; vec3 cm_ModelOffset; };\nconst mat4 cm_TextureMat = mat4(1.0);");
+            }
+        }
+    }
+    //#end
+
     private long create(MetalPipeline p, MetalDevice device) {
         String location = p.path;
         if (phase == Phase.SHADOW_ENTITIES) {
@@ -42,7 +54,11 @@ What is different in Minecraft 26.3 and later (see names.py). The names here are
         }
         int[] targets = new int[set.length * 6];
         Transformer.Kind kind = TERRAIN.contains(location) ? Transformer.Kind.TERRAIN : p.lines() ? Transformer.Kind.LINES : Transformer.Kind.ENTITY;
+        //#if 26.3
+        String alpha = this.alphaTest(code.name, location.replace("_glint", "")); // the thing itself has see-through parts
+        //#else
         String alpha = this.alphaTest(code.name, location);
+        //#end
         Transformer.Result r = this.transformer.transform(code.vertex, code.fragment, kind, vertices(p), false, phase == Phase.HAND, alpha);
         for (int o : r.outputs) {
             int b = o < code.buffers.length ? index(set, code.buffers[o]) : -1;
@@ -62,13 +78,7 @@ What is different in Minecraft 26.3 and later (see names.py). The names here are
         this.blend(code.name, set, targets);
         String[] text = this.transformer.assemble(r, o -> o < code.buffers.length ? index(set, code.buffers[o]) : -1);
         //#if 26.3
-        if (location.endsWith("_glint")) {
-            // Enchanted things and their shine are drawn at once: the matrix moves the shine, not the texture of the thing
-            for (int n = 0; n < 2; n++) {
-                text[n] = text[n].replace("mat4 cm_TextureMat; vec4 cm_Tint; vec3 cm_ModelOffset; };",
-                    "mat4 cm_ShineMat; vec4 cm_Tint; vec3 cm_ModelOffset; };\nconst mat4 cm_TextureMat = mat4(1.0);");
-            }
-        }
+        steady(text, location);
         //#end
         return p.build(code.name + " for " + location + " in " + this.pack.name, text[0], text[1], targets, formats, p.cull());
     }
@@ -106,6 +116,9 @@ What is different in Minecraft 26.3 and later (see names.py). The names here are
             }
         }
         String[] text = this.transformer.assemble(r, o -> o < buffers.length ? index(this.shadowTargets, buffers[o]) : o < 2 && buffers.length == 1 ? index(this.shadowTargets, o) : -1);
+        //#if 26.3
+        steady(text, base.path);
+        //#end
         int[] formats = new int[this.shadowTargets.length];
         Arrays.fill(formats, 70);
         MetalPipeline state = kind == Transformer.Kind.TERRAIN ? MetalPipeline.of(ChunkSectionLayer.SOLID) : base;
