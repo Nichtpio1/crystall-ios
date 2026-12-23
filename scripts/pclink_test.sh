@@ -19,5 +19,6 @@ for i in $(seq 50); do [ -s "$D/port" ] && break; sleep 0.2; done
 bad=0
 PAD_ROOT="$D/pad" KEEP_H264="$D/stream.h264" dotnet "$D/check/Crystall.Check.dll" pad 127.0.0.1 "$(cat "$D/port")" || bad=1
 kill -0 $PAD 2>/dev/null || { echo "FAILED  Crystall's side ended by itself"; bad=1; }
-grep -E 'ERROR|runtime error|#[0-9]' "$D/pad.log" | head -20 && bad=1
+found=$(grep -E 'ERROR|runtime error|#[0-9]' "$D/pad.log" | head -20 || true)
+[ -z "$found" ] || { echo "$found"; bad=1; }
 exit $bad
