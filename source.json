@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b75",
-          "buildVersion": "75",
-          "date": "2026-12-22T16:08:57Z",
-          "localizedDescription": "**Beta.** Not tested on an iPad yet.\n\n### Java 8: Fabric's installer and Minecraft 1.16.5 and older\n\n- **Fixed: Java 8 crashed on iOS and iPadOS 26 and newer (SIGBUS in `G1ParCopyClosure`)** when it cleaned up its memory for the first time. It hit `.jar` installers such as Fabric's, and could end Minecraft 1.16.5 and older while playing. Crystall now uses another memory cleaner there, also when a profile's own Java options ask for G1. Newer Java versions are not affected.\n\n### Mod browser\n\n- When a mod needs another mod and looking that one up fails, Crystall now tries again and then tells you that it is missing. Before, it was left out without a word, and the game did not start.\n- Crystall now sees mods from Modrinth that are for another mod loader, such as NeoForge files in a Fabric profile. The mod browser shows a message with a button that replaces them with the right versions.\n- Mods can no longer be added to a profile without a mod loader. There, the file for the wrong loader was often picked.\n- A required mod is not added a second time when the profile already has another version of it.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b75/Crystall.ipa",
-          "size": 333463216,
+          "version": "1.0b79",
+          "buildVersion": "79",
+          "date": "2026-12-22T20:27:42Z",
+          "localizedDescription": "**Beta.** Not tested on an iPad yet.\n\n### Fixed: the controller in Legends and Dungeons\n\n- While Minecraft Legends, Dungeons, Dungeons II, a Switch version or a stream from your PC is running, a controller now works only in the game. Before, Crystall's colored selection ring could lie in the middle of the game, and buttons such as ZR also worked the hidden page behind it.\n\n### For builders\n\n- The PC game engine now builds from Crystall's own copies of its sources, because the original repositories are gone. Nothing changes in the games.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b79/Crystall.ipa",
+          "size": 333588813,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b75",
-      "versionDate": "2026-12-22T16:08:57Z",
-      "versionDescription": "**Beta.** Not tested on an iPad yet.\n\n### Java 8: Fabric's installer and Minecraft 1.16.5 and older\n\n- **Fixed: Java 8 crashed on iOS and iPadOS 26 and newer (SIGBUS in `G1ParCopyClosure`)** when it cleaned up its memory for the first time. It hit `.jar` installers such as Fabric's, and could end Minecraft 1.16.5 and older while playing. Crystall now uses another memory cleaner there, also when a profile's own Java options ask for G1. Newer Java versions are not affected.\n\n### Mod browser\n\n- When a mod needs another mod and looking that one up fails, Crystall now tries again and then tells you that it is missing. Before, it was left out without a word, and the game did not start.\n- Crystall now sees mods from Modrinth that are for another mod loader, such as NeoForge files in a Fabric profile. The mod browser shows a message with a button that replaces them with the right versions.\n- Mods can no longer be added to a profile without a mod loader. There, the file for the wrong loader was often picked.\n- A required mod is not added a second time when the profile already has another version of it.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b75/Crystall.ipa",
-      "size": 333463216,
+      "version": "1.0b79",
+      "versionDate": "2026-12-22T20:27:42Z",
+      "versionDescription": "**Beta.** Not tested on an iPad yet.\n\n### Fixed: the controller in Legends and Dungeons\n\n- While Minecraft Legends, Dungeons, Dungeons II, a Switch version or a stream from your PC is running, a controller now works only in the game. Before, Crystall's colored selection ring could lie in the middle of the game, and buttons such as ZR also worked the hidden page behind it.\n\n### For builders\n\n- The PC game engine now builds from Crystall's own copies of its sources, because the original repositories are gone. Nothing changes in the games.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b79/Crystall.ipa",
+      "size": 333588813,
       "appPermissions": {
         "entitlements": [
           "application-identifier",

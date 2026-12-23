@@ -182,7 +182,7 @@
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Crystall uses Bluetooth to connect game controllers, also for the Switch versions of the games.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Crystall uses the local network to find LAN servers and AltServer, and for built-in JIT: to reach this device through LocalDevVPN and to pair with it.</string>
+	<string>Crystall uses the local network to find LAN servers, AltServer and the PC you stream games from, and for built-in JIT: to reach this device through LocalDevVPN and to pair with it.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Crystall uses the microphone to enable support for voice chat mods.</string>
 	<key>UIApplicationSceneManifest</key>

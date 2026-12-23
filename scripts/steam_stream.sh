@@ -1,0 +1,72 @@
+#!/bin/bash
+# Builds the Steam streaming part (Natives/steamstream) with IHSlib (LGPL 3) and protobuf-c (BSD):
+# steam_stream.sh <working folder> <iPhoneOS SDK> : <working folder>/Crystall.app/Frameworks/libcrystallstream.dylib
+# steam_stream.sh <working folder> test           : builds it for this Mac and runs Natives/steamstream/test.c
+set -e
+W="$1"
+HERE="$(cd "$(dirname "$0")/.." && pwd)"
+SRC="$HERE/Natives/steamstream"
+IHSLIB=1881b9a05f2033a9e9c41252515e96b8af8185cf
+PROTOBUF_C=v1.5.2
+D="$W/steam-stream"
+rm -rf "$D"
+mkdir -p "$D/o" "$D/include/protobuf-c"
+git init -q "$D/ihslib"
+git -C "$D/ihslib" fetch -q --depth 1 https://github.com/mariotaku/ihslib "$IHSLIB"
+git -C "$D/ihslib" checkout -q FETCH_HEAD
+for f in protobuf-c.c protobuf-c.h; do
+  curl -fsSL --retry 3 "https://raw.githubusercontent.com/protobuf-c/protobuf-c/$PROTOBUF_C/protobuf-c/$f" -o "$D/include/protobuf-c/$f"
+done
+# The library asks for the PC's Big Picture; Crystall also names the game, so that the PC starts it
+R="$D/ihslib/src/client/streaming.c"
+perl -0pi -e 's/(    message\.has_stream_desktop = true;\n)    message\.stream_desktop = true;\n/$1    message.stream_desktop = CrystallStreamGame == 0;\n    message.has_gameid = CrystallStreamGame != 0;\n    message.gameid = CrystallStreamGame;\n/; s/(typedef struct IHS_StreamingState \{)/extern uint64_t CrystallStreamGame;\n\n$1/' "$R"
+[ "$(grep -c CrystallStreamGame "$R")" = 4 ] || { echo "The library's request looks different: the game was not added"; exit 1; }
+
+# A PC that stops answering must not hold the session forever: the library waits for the next packet without a limit,
+# and its sending thread can miss the end
+perl -0pi -e 's/(    assert\(s->mutex != NULL\);\n)/$1    IHS_UDPSocketSetRecvTimeout(s, 250000);\n/' "$D/ihslib/src/platforms/ihs_udp_posix.c"
+grep -q 'SetRecvTimeout(s, 250000)' "$D/ihslib/src/platforms/ihs_udp_posix.c"
+perl -0pi -e 's/(            \/\/ Wait till someone add item into the queue\n)/            if (session->base.interrupted) {\n                IHS_MutexUnlock(session->sendQueueMutex);\n                return;\n            }\n$1/; s/(    IHS_ThreadJoin\(session->sendThread\);)/    session->base.interrupted = true;\n    IHS_MutexLock(session->sendQueueMutex);\n    IHS_CondSignal(session->sendQueueCond);\n    IHS_MutexUnlock(session->sendQueueMutex);\n$1/' "$D/ihslib/src/session/session.c"
+[ "$(grep -c 'IHS_MutexUnlock(session->sendQueueMutex)' "$D/ihslib/src/session/session.c")" = 6 ] || { echo "The library's session looks different"; exit 1; }
+
+if [ "$2" = test ]; then
+  FLAGS="-arch $(uname -m) -g -fsanitize=address,undefined -fno-sanitize=function"
+else
+  FLAGS="-arch arm64 -isysroot $2 -miphoneos-version-min=14.0 -O2 -DNDEBUG"
+fi
+FLAGS="$FLAGS -fvisibility=hidden -I$SRC/include -I$D/ihslib/include -I$D/ihslib/src -I$D/ihslib -I$D/include -I$SRC"
+FILES=$(find "$D/ihslib/src" -name '*.c' ! -path '*/hid/sdl/*' ! -name '*_sdl.c' ! -path '*/crypto/*')
+pids=
+n=0
+for f in $FILES "$D/include/protobuf-c/protobuf-c.c"; do
+  n=$((n+1))
+  clang $FLAGS -std=gnu11 -w -c "$f" -o "$D/o/$n.o" & pids="$pids $!"
+done
+for f in platform pad; do
+  clang $FLAGS -std=gnu11 -Wall -c "$SRC/$f.c" -o "$D/o/$f.o" & pids="$pids $!"
+done
+if [ "$2" = test ]; then
+  clang $FLAGS -std=gnu11 -Wall -c "$SRC/test.c" -o "$D/o/test.o" & pids="$pids $!"
+else
+  clang $FLAGS -fobjc-arc -Wall -Wno-unguarded-availability-new -c "$SRC/CrystallStream.m" -o "$D/o/screen.o" & pids="$pids $!"
+fi
+for p in $pids; do wait $p; done
+
+if [ "$2" = test ]; then
+  clang $FLAGS "$D"/o/*.o -o "$D/test" -framework Security -framework CoreFoundation
+  openssl genrsa -out "$D/private.pem" 2048 2>/dev/null
+  openssl rsa -in "$D/private.pem" -pubout -outform DER -out "$D/public.der" 2>/dev/null
+  (cd "$D" && ./test)
+  # What the PC would read
+  openssl pkeyutl -decrypt -inkey "$D/private.pem" -pkeyopt rsa_padding_mode:oaep -in "$D/rsa.bin" | grep -qx 'for the PC'
+  openssl enc -d -aes-256-cbc -K "$(printf '07%.0s' {1..32})" -iv "$(printf '09%.0s' {1..16})" -in "$D/aes.bin" | grep -qx 'a message'
+  echo "Steam streaming test passed"
+  exit
+fi
+F="$W/Crystall.app/Frameworks"
+mkdir -p "$F"
+clang -arch arm64 -isysroot "$2" -miphoneos-version-min=14.0 -dynamiclib "$D"/o/*.o -o "$F/libcrystallstream.dylib" \
+  -install_name @rpath/libcrystallstream.dylib -Wl,-dead_strip -framework Foundation -framework UIKit -framework AVFoundation \
+  -framework AudioToolbox -framework CoreMedia -framework CoreFoundation -framework CoreGraphics -framework QuartzCore -framework GameController -framework Security
+nm -a "$F/libcrystallstream.dylib" | grep -q 'OBJC_CLASS_$_CrystallStreamEntry'
+echo "Steam streaming: $(stat -f %z "$F/libcrystallstream.dylib") bytes"

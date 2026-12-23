@@ -295,12 +295,14 @@ native: dep_mg
 	# - Minecraft Legends, Dungeons and Dungeons II: the Crystall Games engine (CrystallGamesEngine.dylib and its files)
 	# - The Switch versions of those games: Crystall NX (CrystallNXEngine.dylib and its files)
 	# - Crystall Metal: libcrystallmetal.dylib, the engine of the mod in Natives/resources/metal
+	# - Steam streaming from the PC: Crystall.app/Frameworks/libcrystallstream.dylib
 	mkdir -p "$(WORKINGDIR)/Crystall.app/Frameworks" "$(WORKINGDIR)/Crystall.app/PlugIns"
 	result=0; \
 	bash $(SOURCEDIR)/scripts/jit_helper.sh "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/jithelper" & \
 	bash $(SOURCEDIR)/scripts/ram_helper.sh "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/ramhelper" & \
 	bash $(SOURCEDIR)/scripts/games_engine.sh "$(WORKINGDIR)" & \
 	bash $(SOURCEDIR)/scripts/nx_engine.sh "$(WORKINGDIR)" & \
+	bash $(SOURCEDIR)/scripts/steam_stream.sh "$(WORKINGDIR)" "$(SDKPATH)" & \
 	bash $(SOURCEDIR)/scripts/metal_engine.sh "$(WORKINGDIR)" "$(SDKPATH)" || result=$$?; \
 	wait; exit $$result
 	rmdir "$(WORKINGDIR)/Crystall.app/PlugIns" 2>/dev/null || true

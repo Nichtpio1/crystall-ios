@@ -29,6 +29,11 @@
 // The engine's version ("0.1.1012"), or nil without the engine
 + (NSString *)engineVersion;
 
+// Streams the game from the Steam on the player's PC (Natives/steamstream, built by scripts/steam_stream.sh as
+// Crystall.app/Frameworks/libcrystallstream.dylib): the PC runs it, so it needs neither JIT nor game files here
++ (BOOL)streamInstalled;
++ (void)openStream:(NSString *)gameID from:(UIViewController *)presenter;
+
 // Loads the engine (the first time) and shows its screens for this game over the launcher
 + (void)openGame:(NSString *)gameID from:(UIViewController *)presenter;
 
@@ -45,6 +50,8 @@
 /// The engine's JIT script (madeira-jit.js) is attached to Crystall: it answers Java's debugger requests wrongly
 /// (Java's x16 = 2, 3 and 4 mean other things to it), so Java must not start under it.
 + (BOOL)engineJITAttached;
+// A game of the engine, of Crystall NX or streamed from a PC is on the screen right now (not only its page with Play)
++ (BOOL)gameRunningIn:(UIWindowScene *)scene;
 // The engine or Crystall NX was loaded in this app run (they cannot be unloaded again)
 + (BOOL)engineLoaded;
 /// Asks the engine's script to detach and waits for it (at most 3 s); JIT is then off and Java asks for it again

@@ -3,6 +3,8 @@
 #import "CrystallSteamFiles.h"
 #import "LauncherPreferences.h"
 #import "utils.h"
+#import <AVFoundation/AVFoundation.h>
+#import <QuartzCore/QuartzCore.h>
 #import <dlfcn.h>
 #import <fcntl.h>
 #import <unistd.h>
@@ -60,6 +62,58 @@ static NSDictionary *CGInfoDictionary(NSBundle *self, SEL _cmd) {
         return merged;
     }
     return info;
+}
+
+#pragma mark - Sound
+
+// The engines ask for sound of their own ("playback"). iOS then stops the sound of other apps, and the other way round:
+// music or a video started while the game loads silenced the game for the rest of the session. As for Java, only the
+// setting "Pause audio when game opens" keeps it like that; without it both are heard and neither stops the other.
+static AVAudioSessionCategoryOptions CGSoundOptions(AVAudioSessionCategory category, AVAudioSessionCategoryOptions options) {
+    BOOL both = [category isEqualToString:AVAudioSessionCategoryPlayback] && !getPrefBool(@"video.silence_other_audio");
+    return both ? options | AVAudioSessionCategoryOptionMixWithOthers : options;
+}
+
+static IMP originalSetCategory, originalSetCategoryOptions, originalSetCategoryMode;
+
+static BOOL CGSetCategory(AVAudioSession *self, SEL _cmd, AVAudioSessionCategory category, NSError **error) {
+    AVAudioSessionCategoryOptions options = CGSoundOptions(category, 0);
+    if (options) {
+        return ((BOOL (*)(id, SEL, id, NSUInteger, NSError **))originalSetCategoryOptions)
+            (self, @selector(setCategory:withOptions:error:), category, options, error);
+    }
+    return ((BOOL (*)(id, SEL, id, NSError **))originalSetCategory)(self, _cmd, category, error);
+}
+
+static BOOL CGSetCategoryOptions(AVAudioSession *self, SEL _cmd, AVAudioSessionCategory category,
+                                 AVAudioSessionCategoryOptions options, NSError **error) {
+    return ((BOOL (*)(id, SEL, id, NSUInteger, NSError **))originalSetCategoryOptions)
+        (self, _cmd, category, CGSoundOptions(category, options), error);
+}
+
+static BOOL CGSetCategoryMode(AVAudioSession *self, SEL _cmd, AVAudioSessionCategory category, AVAudioSessionMode mode,
+                              AVAudioSessionCategoryOptions options, NSError **error) {
+    return ((BOOL (*)(id, SEL, id, id, NSUInteger, NSError **))originalSetCategoryMode)
+        (self, _cmd, category, mode, CGSoundOptions(category, options), error);
+}
+
+static void CGPrepareSound(void) {
+    // The engine starts its sound again after a call, an alarm or an app switch. Off in the engine unless asked for
+    setenv("MADEIRA_AUDIO_RESUME", "1", 1);
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        Class session = AVAudioSession.class;
+        Method simple = class_getInstanceMethod(session, @selector(setCategory:error:));
+        Method options = class_getInstanceMethod(session, @selector(setCategory:withOptions:error:));
+        Method mode = class_getInstanceMethod(session, @selector(setCategory:mode:options:error:));
+        // The originals first: the new functions use them at once
+        originalSetCategory = method_getImplementation(simple);
+        originalSetCategoryOptions = method_getImplementation(options);
+        originalSetCategoryMode = method_getImplementation(mode);
+        method_setImplementation(simple, (IMP)CGSetCategory);
+        method_setImplementation(options, (IMP)CGSetCategoryOptions);
+        method_setImplementation(mode, (IMP)CGSetCategoryMode);
+    });
 }
 
 static void CGInstallVersionAnswer(void) {
@@ -479,24 +533,26 @@ API_AVAILABLE(ios(15.0))
 @property(nonatomic) UIStackView *shotsRow;
 @property(nonatomic) UILabel *source;
 @property(nonatomic) NSArray<NSDictionary *> *shots;
-// PC (Steam or Microsoft, the games engine) or Switch (Crystall NX): what Play opens
+// PC (Steam or Microsoft, the games engine), Switch (Crystall NX) or streamed from the PC: what Play opens
 @property(nonatomic) UISegmentedControl *version;
 @property(nonatomic) UILabel *kind;
 @property(nonatomic) UIButton *steamButton;
-@property(nonatomic) UIView *howPC, *howSwitch, *statePC, *stateSwitch;
+@property(nonatomic) UIView *howPC, *howSwitch, *howStream, *statePC, *stateSwitch, *stateStream;
 @end
 
 @implementation CrystallGamePage
 
 - (NSString *)versionKey { return [@"crystall.version." stringByAppendingString:self.game[@"id"]]; }
 - (BOOL)switchChosen { return self.version.selectedSegmentIndex == 1; }
+- (BOOL)streamChosen { return self.version.selectedSegmentIndex == 2; }
 
 - (void)showVersion {
-    BOOL sw = self.switchChosen;
-    self.kind.text = localize(sw ? @"crystall.switch.kind" : @"crystall.games.kind", nil);
+    BOOL sw = self.switchChosen, stream = self.streamChosen;
+    self.kind.text = localize(sw ? @"crystall.switch.kind" : stream ? @"crystall.stream.kind" : @"crystall.games.kind", nil);
     self.steamButton.hidden = sw;
-    self.howPC.hidden = self.statePC.hidden = sw;
+    self.howPC.hidden = self.statePC.hidden = sw || stream;
     self.howSwitch.hidden = self.stateSwitch.hidden = !sw;
+    self.howStream.hidden = self.stateStream.hidden = !stream;
 }
 
 - (NSString *)imageName { return self.game[@"symbol"]; }
@@ -561,10 +617,11 @@ API_AVAILABLE(ios(15.0))
                          weight:UIFontWeightMedium color:UIColor.secondaryLabelColor];
     self.kind = kind;
 
-    // Which version Play opens: the PC game (Steam or Microsoft) or your own Switch copy
+    // Which version Play opens: the PC game (Steam or Microsoft), your own Switch copy or the game on your PC
     self.version = [[UISegmentedControl alloc] initWithItems:@[
-        localize(@"crystall.switch.picker.pc", nil), localize(@"crystall.switch.picker.switch", nil)]];
-    self.version.selectedSegmentIndex = [NSUserDefaults.standardUserDefaults boolForKey:self.versionKey] ? 1 : 0;
+        localize(@"crystall.switch.picker.pc", nil), localize(@"crystall.switch.picker.switch", nil), localize(@"crystall.stream.picker", nil)]];
+    self.version.apportionsSegmentWidthsByContent = YES;
+    self.version.selectedSegmentIndex = MAX(0, MIN(2, [NSUserDefaults.standardUserDefaults integerForKey:self.versionKey]));
     self.version.selectedSegmentTintColor = CGAccentFill();
     [self.version setTitleTextAttributes:@{NSForegroundColorAttributeName: UIColor.whiteColor} forState:UIControlStateSelected];
     [self.version.heightAnchor constraintGreaterThanOrEqualToConstant:36].active = YES;
@@ -583,12 +640,14 @@ API_AVAILABLE(ios(15.0))
         [UIAction actionWithHandler:^(UIAction *action) {
             if (weakSelf.switchChosen) {
                 [CrystallGames openSwitchGame:weakSelf.game[@"id"] from:weakSelf];
+            } else if (weakSelf.streamChosen) {
+                [CrystallGames openStream:weakSelf.game[@"id"] from:weakSelf];
             } else {
                 [CrystallGames openGame:weakSelf.game[@"id"] from:weakSelf];
             }
         }]];
     [self.version addAction:[UIAction actionWithHandler:^(UIAction *action) {
-        [NSUserDefaults.standardUserDefaults setBool:weakSelf.switchChosen forKey:weakSelf.versionKey];
+        [NSUserDefaults.standardUserDefaults setInteger:weakSelf.version.selectedSegmentIndex forKey:weakSelf.versionKey];
         [UIView animateWithDuration:0.2 animations:^{ [weakSelf showVersion]; }];
     }] forControlEvents:UIControlEventValueChanged];
     [play.heightAnchor constraintGreaterThanOrEqualToConstant:54].active = YES;
@@ -662,6 +721,18 @@ API_AVAILABLE(ios(15.0))
         [self stepRow:@"play.circle" text:[NSString stringWithFormat:localize(@"crystall.games.step.play", nil), title]],
     ]];
 
+    UIView *howStream = [self card:@[
+        [self label:localize(@"crystall.games.how", nil) style:UIFontTextStyleHeadline weight:UIFontWeightSemibold color:UIColor.labelColor],
+        [self stepRow:@"desktopcomputer" text:[NSString stringWithFormat:localize(@"crystall.stream.step.pc", nil), title]],
+        [self stepRow:@"wifi" text:localize(@"crystall.stream.step.network", nil)],
+        [self stepRow:@"play.circle" text:localize(@"crystall.stream.step.play", nil)],
+    ]];
+    UIView *stateStream = [self card:@[
+        [self label:localize(@"crystall.games.state", nil) style:UIFontTextStyleHeadline weight:UIFontWeightSemibold color:UIColor.labelColor],
+        [self label:localize(@"crystall.stream.note", nil) style:UIFontTextStyleBody weight:UIFontWeightRegular color:UIColor.labelColor],
+        [self label:localize(@"crystall.stream.library", nil) style:UIFontTextStyleFootnote weight:UIFontWeightRegular color:UIColor.secondaryLabelColor],
+    ]];
+
     NSString *engine = CrystallGames.engineVersion;
     NSString *status = engine
         ? [NSString stringWithFormat:localize(@"crystall.games.engine", nil), engine]
@@ -680,10 +751,12 @@ API_AVAILABLE(ios(15.0))
     self.statePC = state;
     self.howSwitch = howSwitch;
     self.stateSwitch = stateSwitch;
+    self.howStream = howStream;
+    self.stateStream = stateStream;
     [self showVersion];
 
     UIStackView *page = [[UIStackView alloc] initWithArrangedSubviews:@[self.banner, kind, self.version, buttons, self.about, shotsSection,
-        how, howSwitch, state, stateSwitch, self.source]];
+        how, howSwitch, howStream, state, stateSwitch, stateStream, self.source]];
     page.axis = UILayoutConstraintAxisVertical;
     page.spacing = 16;
     [page setCustomSpacing:10 afterView:self.banner];
@@ -893,6 +966,46 @@ static UIImage *CGSidebarPicture(UIImage *image, CGFloat side) {
 
 static BOOL engineScriptAttached;
 
+// A picture drawn with Metal, or a video, that fills much of the screen
+static BOOL CGShowsPicture(UIView *view, CGFloat area, int depth) {
+    if (view.hidden || view.alpha < 0.01 || depth > 40) return NO;
+    BOOL picture = [view.layer isKindOfClass:CAMetalLayer.class] || [view.layer isKindOfClass:AVSampleBufferDisplayLayer.class];
+    if (picture && view.bounds.size.width * view.bounds.size.height > area) return YES;
+    for (UIView *child in view.subviews) {
+        if (CGShowsPicture(child, area, depth + 1)) return YES;
+    }
+    return NO;
+}
+
++ (BOOL)gameRunningIn:(UIWindowScene *)scene {
+    static int (*running)(void);
+    static void *asked;
+    if (engineHandle && asked != engineHandle) {
+        asked = engineHandle;
+        running = dlsym(engineHandle, "wine_process_is_running");
+    }
+    if (running && running()) return YES;
+    // Looked at four times a second: the controller code asks at every frame
+    static CFTimeInterval next;
+    static BOOL shown;
+    CFTimeInterval now = CACurrentMediaTime();
+    if (now < next) return shown;
+    next = now + 0.25;
+    shown = NO;
+    for (UIWindow *window in scene.windows) {
+        UIViewController *top = window.rootViewController;
+        while (top.presentedViewController) {
+            top = top.presentedViewController;
+            NSString *name = NSStringFromClass(top.class);
+            BOOL game = [name isEqualToString:@"CrystallGamesContainer"] || [name isEqualToString:@"CrystallStreamController"];
+            CGFloat area = window.bounds.size.width * window.bounds.size.height * 0.3;
+            // The engine puts its picture into the window itself
+            if (game && CGShowsPicture(engineHandle && !running ? window : top.view, area, 0)) shown = YES;
+        }
+    }
+    return shown;
+}
+
 + (BOOL)engineLoaded {
     return engineHandle != NULL || nxHandle != NULL;
 }
@@ -1005,6 +1118,7 @@ static BOOL engineScriptAttached;
         return;
     }
     CGInstallVersionAnswer();
+    CGPrepareSound();
     if (!engineHandle) {
         NSLog(@"[Games] Loading %@", CGEngineFile);
         CrystallReleaseSwitchAddressSpace(); // Wine needs the address space
@@ -1083,6 +1197,39 @@ static void CGNXStep(NSString *step) {
     return build ? [NSString stringWithFormat:@"%@", build] : @"?";
 }
 
++ (NSString *)streamPath {
+    return [NSBundle.mainBundle.privateFrameworksPath stringByAppendingPathComponent:@"libcrystallstream.dylib"];
+}
+
++ (BOOL)streamInstalled { return [NSFileManager.defaultManager fileExistsAtPath:self.streamPath]; }
+
++ (void)openStream:(NSString *)gameID from:(UIViewController *)presenter {
+    if (!self.streamInstalled) {
+        [self tell:presenter title:localize(@"crystall.games.missing.title", nil) message:localize(@"crystall.stream.missing", nil)];
+        return;
+    }
+    CGPrepareSound();
+    static void *handle;
+    if (!handle) handle = dlopen(self.streamPath.fileSystemRepresentation, RTLD_NOW | RTLD_LOCAL);
+    const char *error = handle ? NULL : dlerror();
+    Class entry = NSClassFromString(@"CrystallStreamEntry");
+    SEL make = NSSelectorFromString(@"makeViewController:strings:");
+    if (!entry || ![entry respondsToSelector:make]) {
+        [self tell:presenter title:localize(@"crystall.games.failed.title", nil)
+           message:[NSString stringWithFormat:localize(@"crystall.stream.failed.load", nil), error ? @(error) : @"CrystallStreamEntry"]];
+        return;
+    }
+    NSString *steam = nil;
+    for (NSDictionary *game in self.games) {
+        if ([game[@"id"] isEqual:gameID]) steam = game[@"steam"];
+    }
+    NSString *(^strings)(NSString *) = ^(NSString *key) { return localize(key, nil); };
+    UIViewController *screen = ((UIViewController *(*)(id, SEL, NSString *, id))objc_msgSend)(entry, make, steam, strings);
+    UIViewController *top = presenter.view.window.rootViewController ?: presenter;
+    while (top.presentedViewController) top = top.presentedViewController;
+    [top presentViewController:screen animated:YES completion:nil];
+}
+
 + (void)openSwitchGame:(NSString *)gameID from:(UIViewController *)presenter {
     if (!self.switchInstalled) {
         [self tell:presenter title:localize(@"crystall.games.missing.title", nil) message:localize(@"crystall.switch.missing", nil)];
@@ -1142,6 +1289,7 @@ static void CGNXStep(NSString *step) {
         return;
     }
     CGNXStep(@"5 starting Crystall NX");
+    CGPrepareSound();
     UIViewController *screen = ((UIViewController *(*)(id, SEL, NSString *))objc_msgSend)(entry, make, gameID);
     if (![screen isKindOfClass:UIViewController.class]) return;
     CGNXStep(@"6 showing the Switch screen");

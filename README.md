@@ -79,6 +79,8 @@ Thanks to everyone who built the original:
 
 ## Third party components and their licenses
 - [Caciocavallo](https://github.com/PojavLauncherTeam/caciocavallo): [GNU GPLv2 License](https://github.com/PojavLauncherTeam/caciocavallo/blob/master/LICENSE).
+- [IHSlib](https://github.com/mariotaku/ihslib) by mariotaku (streaming from Steam on a PC): [GNU LGPLv3 License](https://github.com/mariotaku/ihslib/blob/master/LICENSE).
+- [protobuf-c](https://github.com/protobuf-c/protobuf-c): [2-Clause BSD License](https://github.com/protobuf-c/protobuf-c/blob/master/LICENSE).
 - [jsr305](https://code.google.com/p/jsr-305): [3-Clause BSD License](http://opensource.org/licenses/BSD-3-Clause).
 - [Boardwalk](https://github.com/zhuowei/Boardwalk): [Apache 2.0 License](https://github.com/zhuowei/Boardwalk/blob/master/LICENSE) 
 - [GL4ES](https://github.com/ptitSeb/gl4es) by @lunixbochs @ptitSeb: [MIT License](https://github.com/ptitSeb/gl4es/blob/master/LICENSE).

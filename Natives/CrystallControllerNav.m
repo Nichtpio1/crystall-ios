@@ -6,6 +6,7 @@
 #import "CrystallControllerNav.h"
 #import "CrystallPadKeyboard.h"
 #import "CrystallFocusStyle.h"
+#import "CrystallGames.h"
 #import "CrystallWorldViewer.h"
 #import "JavaGUIViewController.h"
 #import "LauncherNavigationController.h"
@@ -408,6 +409,14 @@ static CrystallControllerNav *sharedNav;
     if (!top.isBeingPresented && !top.isBeingDismissed) self.transitionSince = 0;
     if ([top isKindOfClass:CrystallWorldViewer.class]) {
         // It takes the controller itself. A button still held when it closes does nothing here (as after the game)
+        _inLauncher = NO;
+        [self hideRing];
+        return;
+    }
+    if (![top isKindOfClass:UIAlertController.class] && [CrystallGames gameRunningIn:scene]) {
+        // Legends, Dungeons or a Switch game is over the launcher: the controller is the game's alone. Without this the
+        // ring lay over the game and its buttons (ZR scrolls a page) also worked the page behind it
+        if (_inLauncher) [self note:@"stopped: a game is running"];
         _inLauncher = NO;
         [self hideRing];
         return;
