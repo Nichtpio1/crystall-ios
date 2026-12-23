@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b87",
-          "buildVersion": "87",
-          "date": "2026-12-23T11:41:14Z",
-          "localizedDescription": "**Beta.** Not tested on an iPad yet.\n\n### Fixed: pairing with the Steam on your PC\n\n- \"Steam answered with error 7\" after typing the code: current versions of Steam pair in a new way (a key exchange), which Crystall did not know. It does now.\n- A code that was typed wrong is called that, instead of a number.\n\nThe new pairing is by Simone Caronni, for IHSlib.\n\n### Fixed: Minecraft 26.1 and 26.2 crashed while starting\n\n- The game stopped with \"NoClassDefFoundError: GLFWPreeditCallbackI\". Crystall now has the keyboard functions these versions ask for.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b87/Crystall.ipa",
-          "size": 342621894,
+          "version": "1.0b88",
+          "buildVersion": "88",
+          "date": "2026-12-23T12:56:31Z",
+          "localizedDescription": "**Beta.**\n\n### Fixed: controls while streaming from the Steam on your PC\n\n- The controls on the screen did nothing, and neither did a controller connected to the iPad: the PC saw the gamepad but never got its first complete report.\n\nNot tested on an iPad yet. Pairing and the picture work since v1.0b87.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b88/Crystall.ipa",
+          "size": 342621824,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b87",
-      "versionDate": "2026-12-23T11:41:14Z",
-      "versionDescription": "**Beta.** Not tested on an iPad yet.\n\n### Fixed: pairing with the Steam on your PC\n\n- \"Steam answered with error 7\" after typing the code: current versions of Steam pair in a new way (a key exchange), which Crystall did not know. It does now.\n- A code that was typed wrong is called that, instead of a number.\n\nThe new pairing is by Simone Caronni, for IHSlib.\n\n### Fixed: Minecraft 26.1 and 26.2 crashed while starting\n\n- The game stopped with \"NoClassDefFoundError: GLFWPreeditCallbackI\". Crystall now has the keyboard functions these versions ask for.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b87/Crystall.ipa",
-      "size": 342621894,
+      "version": "1.0b88",
+      "versionDate": "2026-12-23T12:56:31Z",
+      "versionDescription": "**Beta.**\n\n### Fixed: controls while streaming from the Steam on your PC\n\n- The controls on the screen did nothing, and neither did a controller connected to the iPad: the PC saw the gamepad but never got its first complete report.\n\nNot tested on an iPad yet. Pairing and the picture work since v1.0b87.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b88/Crystall.ipa",
+      "size": 342621824,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
