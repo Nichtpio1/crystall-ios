@@ -22,13 +22,13 @@ jobs:
     name: Pictures (${{ matrix.part }})
     # The Macs of GitHub have Metal but no OpenGL. Only the ones with Apple
     # silicon: the Intel ones stand still a while after Minecraft starts to draw. Two kinds, as either may be all in use
-    runs-on: ${{ (matrix.part == 'opengl' || matrix.part == 'iris' || startsWith(matrix.part, 'gl') || startsWith(matrix.part, 'dry')) && 'ubuntu-24.04' || contains(matrix.part, 'packs') && 'macos-15' || 'macos-15' }}
+    runs-on: ${{ (matrix.part == 'opengl' || matrix.part == 'iris' || startsWith(matrix.part, 'gl') || startsWith(matrix.part, 'dry') || startsWith(matrix.part, 'port')) && 'ubuntu-24.04' || contains(matrix.part, 'packs') && 'macos-15' || 'macos-15' }}
     timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
-        part: [v26.3-packs, v26.4.1, shaders]
+        part: [port-1.21.10]
     permissions:
       contents: write
     steps:
@@ -46,7 +46,7 @@ jobs:
         if: ${{ !contains(matrix.part, '26.') }}
         with:
           path: ~/.gradle/caches/fabric-loom
-          key: loom-1.21.11
+          key: loom-${{ startsWith(matrix.part, 'port') && matrix.part || '1.21.11' }}
       # The shader tools take some minutes to compile: once, then they are kept
       - uses: actions/cache/restore@v4
         id: tools
@@ -72,6 +72,7 @@ jobs:
           mkdir -p "$R"
           P=${{ matrix.part }}
           case $P in
+            port*) T="mods/crystall-metal/port.sh $R ${P#port-}" ;;
             dry26*) T="mods/crystall-metal-26/test.sh $R ${P#dry} dry" ;;
             v26*packs) V=${P#v}; T="mods/crystall-metal-26/test.sh $R ${V%-packs} metal packs" ;;
             v26*) T="mods/crystall-metal-26/test.sh $R ${P#v} metal" ;;

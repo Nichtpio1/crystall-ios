@@ -5,6 +5,18 @@ plugins {
 }
 
 version = "0.1.0"
+
+// -Pmc=1.21.10: the files of src/1.21.10 stand in for those of the same name in src/main
+val mc = providers.gradleProperty("mc").getOrElse("1.21.11")
+val mappingsBuild = mapOf("1.21.11" to "4", "1.21.10" to "3").getValue(mc)
+val fabricApi = mapOf("1.21.11" to "0.141.6+1.21.11", "1.21.10" to "0.138.4+1.21.10").getValue(mc)
+val older = file("src/$mc/java")
+if (older.isDirectory) sourceSets.main {
+    java.srcDir(older)
+    val replaced = fileTree(older).files.map { it.relativeTo(older).invariantSeparatorsPath }.toSet()
+    val common = file("src/main/java")
+    java.exclude { it.file.startsWith(common) && !it.isDirectory && it.file.relativeTo(common).invariantSeparatorsPath in replaced }
+}
 group = "net.crystall"
 
 repositories {
@@ -41,10 +53,10 @@ loom {
 }
 
 dependencies {
-    minecraft("com.mojang:minecraft:1.21.11")
-    mappings("net.fabricmc:yarn:1.21.11+build.4:v2")
+    minecraft("com.mojang:minecraft:$mc")
+    mappings("net.fabricmc:yarn:$mc+build.$mappingsBuild:v2")
     modImplementation("net.fabricmc:fabric-loader:0.20.1")
-    "modGametestImplementation"("net.fabricmc.fabric-api:fabric-api:0.141.6+1.21.11")
+    "modGametestImplementation"("net.fabricmc.fabric-api:fabric-api:$fabricApi")
 }
 
 java {
@@ -55,6 +67,7 @@ java {
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
     options.release.set(21)
+    options.compilerArgs.addAll(listOf("-Xmaxerrs", "1000"))
 }
 
 tasks.processResources {
