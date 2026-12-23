@@ -190,6 +190,8 @@ jobs:
 
       # The main download is small: Crystall fetches each Java once, the first time it is needed
       - name: Upload ipa
+        # A release brings the files itself: a timeout here must not stop it
+        continue-on-error: ${{ steps.release.outputs.publish == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: crystall-ios-ipa
@@ -199,6 +201,7 @@ jobs:
 
       # The same app with every Java built in, for playing without internet from the start
       - name: Upload ipa with Java
+        continue-on-error: ${{ steps.release.outputs.publish == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: crystall-ios-ipa-with-java
