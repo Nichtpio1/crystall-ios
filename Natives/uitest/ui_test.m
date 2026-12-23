@@ -1,0 +1,289 @@
+// Visits every menu of the launcher in Apple's simulator, upright and sideways, so scripts/ui_test.sh can take a picture of
+// each at the size of a phone. Never part of the app. Also says what does not fit: a control outside the screen, a cut-off text.
+#import <UIKit/UIKit.h>
+#import <WebKit/WebKit.h>
+#import <objc/runtime.h>
+#import "AppDelegate.h"
+#import "AccountListViewController.h"
+#import "ContentBrowserViewController.h"
+#import "CrystallFocusStyle.h"
+#import "CrystallGames.h"
+#import "CrystallJavaDownloader.h"
+#import "CrystallLoadingView.h"
+#import "CustomControlsViewController.h"
+#import "FileListViewController.h"
+#import "FolderBrowserViewController.h"
+#import "LauncherMenuViewController.h"
+#import "LauncherNavigationController.h"
+#import "LauncherPreferences.h"
+#import "LauncherPreferencesViewController.h"
+#import "LauncherPrefContCfgViewController.h"
+#import "LauncherPrefGameDirViewController.h"
+#import "LauncherPrefManageJREViewController.h"
+#import "LauncherProfileEditorViewController.h"
+#import "LauncherProfilesViewController.h"
+#import "PLProfiles.h"
+#import "SurfaceViewController.h"
+#import "UIKit+hook.h"
+#import "installer/FabricInstallViewController.h"
+#import "installer/ForgeInstallViewController.h"
+#import "installer/ModpackInstallViewController.h"
+#import "customcontrols/ControlButton.h"
+#import "utils.h"
+
+void init_setupHomeDirectory(void), init_setupMultiDir(void), init_setupAccounts(void), init_setupCustomControls(void), init_hookUIKitConstructor(void);
+
+static NSString *out;
+
+static void Main(void (^what)(void)) {
+    dispatch_sync(dispatch_get_main_queue(), ^{
+        @try { what(); } @catch (NSException *e) { fprintf(stderr, "UITEST exception %s\n", e.description.UTF8String); }
+    });
+}
+
+static UIViewController *Top(void) {
+    UIViewController *top = UIWindow.mainWindow.rootViewController;
+    while (top.presentedViewController && !top.presentedViewController.isBeingDismissed) top = top.presentedViewController;
+    return top;
+}
+
+static BOOL Scrolls(UIView *view, BOOL sideways) {
+    for (UIView *v = view.superview; v; v = v.superview) if ([v isKindOfClass:UIScrollView.class]) {
+        UIScrollView *s = (id)v;
+        if (sideways ? s.contentSize.width > s.bounds.size.width + 1 : s.contentSize.height > s.bounds.size.height - s.adjustedContentInset.top - s.adjustedContentInset.bottom - 1) return YES;
+    }
+    return NO;
+}
+
+static void Look(UIView *view, NSMutableArray *bad) {
+    if (view.hidden || view.alpha < 0.05 || [view isKindOfClass:WKWebView.class] || [NSStringFromClass(view.class) containsString:@"Keyboard"]) return;
+    UIWindow *window = view.window;
+    CGRect here = [view convertRect:view.bounds toView:nil], all = window.bounds;
+    NSString *name = [view isKindOfClass:UILabel.class] ? [(UILabel *)view text] : [view isKindOfClass:UIButton.class] ? [(UIButton *)view currentTitle] ?: view.accessibilityLabel : view.accessibilityLabel;
+    BOOL text = [view isKindOfClass:UILabel.class] && name.length, control = [view isKindOfClass:UIControl.class] && here.size.width > 1;
+    if (text || control) {
+        BOOL gone = !CGRectIntersectsRect(here, all);
+        if (!gone && (CGRectGetMinX(here) < -2 || CGRectGetMaxX(here) > all.size.width + 2) && !Scrolls(view, YES)) [bad addObject:[NSString stringWithFormat:@"beside the screen: %@ \"%@\" %@", view.class, name, NSStringFromCGRect(here)]];
+        if (CGRectGetMaxY(here) > all.size.height + 2 && !Scrolls(view, NO) && CGRectGetMinX(here) < all.size.width && CGRectGetMaxX(here) > 0) [bad addObject:[NSString stringWithFormat:@"below the screen: %@ \"%@\" %@", view.class, name, NSStringFromCGRect(here)]];
+        if (text && !gone) {
+            UILabel *label = (id)view;
+            CGSize need = [label sizeThatFits:CGSizeMake(label.numberOfLines == 1 ? CGFLOAT_MAX : label.bounds.size.width, CGFLOAT_MAX)];
+            CGFloat least = label.adjustsFontSizeToFitWidth ? MAX(label.minimumScaleFactor, 0.3) : 1;
+            if (label.numberOfLines == 1 ? need.width * least > label.bounds.size.width + 1.5 : need.height * least > label.bounds.size.height + 3) [bad addObject:[NSString stringWithFormat:@"cut off: \"%@\" has %.0f x %.0f, needs %.0f x %.0f", name, label.bounds.size.width, label.bounds.size.height, need.width, need.height]];
+        }
+    }
+    for (UIView *sub in view.subviews) Look(sub, bad);
+}
+
+// The script outside takes the picture and removes the file
+static void Shot(NSString *name, double wait) {
+    usleep((useconds_t)(wait * 1e6));
+    Main(^{
+        NSMutableArray *bad = [NSMutableArray new];
+        for (UIWindow *w in UIWindow.mainWindow.windowScene.windows) if (!w.hidden) Look(w, bad);
+        CGSize size = UIWindow.mainWindow.bounds.size;
+        name.length ? (void)0 : (void)0;
+        NSString *file = [NSString stringWithFormat:@"%@-%@", size.width > size.height ? @"wide" : @"tall", name];
+        for (NSString *b in [NSOrderedSet orderedSetWithArray:bad]) fprintf(stderr, "UITEST %s %s\n", file.UTF8String, [b stringByReplacingOccurrencesOfString:@"\n" withString:@" / "].UTF8String);
+        [file writeToFile:[out stringByAppendingPathComponent:@"ready.tmp"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        rename([out stringByAppendingPathComponent:@"ready.tmp"].fileSystemRepresentation, [out stringByAppendingPathComponent:@"ready"].fileSystemRepresentation);
+    });
+    for (int i = 0; i < 1500 && access([out stringByAppendingPathComponent:@"ready"].fileSystemRepresentation, F_OK) == 0; i++) usleep(20000);
+}
+
+static void Close(void) {
+    Main(^{ [UIWindow.mainWindow.rootViewController dismissViewControllerAnimated:NO completion:nil]; });
+    usleep(400000);
+}
+
+static void Present(UIViewController *(^make)(void), BOOL inNav) {
+    Main(^{
+        UIViewController *vc = make();
+        if (!vc) return;
+        [Top() presentViewController:inNav ? [[UINavigationController alloc] initWithRootViewController:vc] : vc animated:NO completion:nil];
+    });
+}
+
+// Lists that are longer than the screen: also their middle and end
+static void Down(NSString *name, UIScrollView *(^find)(void)) {
+    for (int page = 2; page < 9; page++) {
+        __block BOOL more = NO;
+        Main(^{
+            UIScrollView *s = find();
+            CGFloat last = s.contentSize.height + s.adjustedContentInset.bottom - s.bounds.size.height, at = s.contentOffset.y;
+            if (!s || at >= last - 4) return;
+            more = YES;
+            [s setContentOffset:CGPointMake(0, MIN(last, at + (s.bounds.size.height - s.adjustedContentInset.top - s.adjustedContentInset.bottom) * 0.9)) animated:NO];
+        });
+        if (!more) return;
+        Shot([NSString stringWithFormat:@"%@-%d", name, page], 0.4);
+    }
+}
+
+static UIScrollView *FirstList(UIView *in) {
+    if ([in isKindOfClass:WKWebView.class]) return [(WKWebView *)in scrollView];
+    if ([in isKindOfClass:UIScrollView.class] && ![in isKindOfClass:UITextView.class]) return (id)in;
+    for (UIView *sub in in.subviews) { UIScrollView *found = FirstList(sub); if (found) return found; }
+    return nil;
+}
+
+static UIView *WithTitle(UIView *in, NSString *title) {
+    if ([in isKindOfClass:UIButton.class] && ([[(UIButton *)in currentTitle] isEqualToString:title] || [in.accessibilityLabel isEqualToString:title])) return in;
+    for (UIView *sub in in.subviews) { UIView *found = WithTitle(sub, title); if (found) return found; }
+    return nil;
+}
+
+static void Visit(BOOL deep) {
+    LauncherNavigationController *(^content)(void) = ^{ return (LauncherNavigationController *)[(UISplitViewController *)UIWindow.mainWindow.rootViewController viewControllers].lastObject; };
+    LauncherMenuViewController *(^menu)(void) = ^{ return (LauncherMenuViewController *)[(UINavigationController *)[(UISplitViewController *)UIWindow.mainWindow.rootViewController viewControllers].firstObject viewControllers].firstObject; };
+    UIScrollView *(^page)(void) = ^{ return FirstList(content().topViewController.view); };
+    UIScrollView *(^top)(void) = ^{ UIViewController *t = Top(); return FirstList([t isKindOfClass:UINavigationController.class] ? [(UINavigationController *)t topViewController].view : t.view); };
+    Shot(@"01-home", 3);
+    Down(@"01-home", page);
+    Main(^{ [(UISplitViewController *)UIWindow.mainWindow.rootViewController showColumn:UISplitViewControllerColumnPrimary]; });
+    Shot(@"02-sidebar", 1);
+    __block NSArray *rows;
+    Main(^{ rows = [menu() valueForKey:@"options"]; });
+    int number = 3;
+    for (NSUInteger i = 1; i < rows.count; i++) {
+        LauncherMenuCustomItem *item = rows[i];
+        if (item.action) continue;
+        Main(^{
+            NSIndexPath *path = [NSIndexPath indexPathForRow:(NSInteger)i inSection:0];
+            [menu() tableView:menu().tableView didSelectRowAtIndexPath:path];
+            [(UISplitViewController *)UIWindow.mainWindow.rootViewController hideColumn:UISplitViewControllerColumnPrimary];
+        });
+        NSString *name = [NSString stringWithFormat:@"%02d-%@", number++, [NSStringFromClass(item.vcArray.firstObject.class) stringByReplacingOccurrencesOfString:@"ViewController" withString:@""]];
+        Shot(name, i == 1 ? 6 : 1.2);
+        if ([item.vcArray.firstObject isKindOfClass:LauncherPreferencesViewController.class]) Main(^{
+            PLPrefTableViewController *p = (id)content().topViewController;
+            for (NSUInteger s = 0; s < p.prefSectionsVisibility.count; s++) p.prefSectionsVisibility[s] = @YES;
+            [p.tableView reloadData];
+        });
+        Down(name, page);
+    }
+    // What the settings and the versions open
+    struct { const char *name; __unsafe_unretained Class class; BOOL nav; } more[] = {
+        {"20-accounts", AccountListViewController.class, YES}, {"21-focus-style", CrystallFocusStyleViewController.class, YES},
+        {"22-buttons", LauncherPrefContCfgViewController.class, YES}, {"23-folders", LauncherPrefGameDirViewController.class, YES},
+        {"24-java", LauncherPrefManageJREViewController.class, YES}, {"25-java-download", CrystallJavaDownloadViewController.class, YES},
+        {"26-fabric", FabricInstallViewController.class, YES}, {"27-forge", ForgeInstallViewController.class, YES}, {"28-modpack", ModpackInstallViewController.class, YES},
+    };
+    for (int i = 0; i < (int)(sizeof(more) / sizeof(*more)); i++) {
+        Class class = more[i].class;
+        BOOL nav = more[i].nav;
+        NSString *name = @(more[i].name);
+        Present(^UIViewController *{ return [class new]; }, nav);
+        Shot(name, i >= 5 ? 4 : 1);
+        Down(name, top);
+        Close();
+    }
+    Present(^UIViewController *{
+        LauncherProfileEditorViewController *vc = [LauncherProfileEditorViewController new];
+        vc.profile = PLProfiles.current.profiles.allValues.firstObject.mutableCopy;
+        return vc;
+    }, YES);
+    Shot(@"30-version-editor", 1);
+    Down(@"30-version-editor", top);
+    // Its version chooser, where the keyboard is
+    Main(^{
+        UIView *t = [(UINavigationController *)Top() topViewController].view;
+        UITableView *table = (id)FirstList(t);
+        for (UITableViewCell *cell in table.visibleCells) if ([cell.accessoryView isKindOfClass:UITextField.class] && [(UITextField *)cell.accessoryView inputView]) { [cell.accessoryView becomeFirstResponder]; break; }
+    });
+    Shot(@"31-version-chooser", 1.5);
+    Close();
+    Main(^{ [FolderBrowserViewController presentForPath:@(getenv("GAME_DIR"))]; });
+    Shot(@"32-files", 1);
+    Close();
+    Present(^UIViewController *{ return [CustomControlsViewController new]; }, NO);
+    Shot(@"33-touch-editor", 1.5);
+    Main(^{
+        CustomControlsViewController *vc = (id)Top();
+        CCMenuViewController *edit = [CCMenuViewController new];
+        for (UIView *v in vc.ctrlView.subviews) if ([v isKindOfClass:ControlButton.class]) { edit.targetButton = (id)v; break; }
+        edit.modalPresentationStyle = UIModalPresentationOverFullScreen;
+        edit.preferredContentSize = vc.view.frame.size;
+        [vc presentViewController:edit animated:NO completion:nil];
+    });
+    Shot(@"34-touch-button", 1);
+    Down(@"34-touch-button", top);
+    Close();
+    // The loading screen and the game with its controls and its menu; Java itself is not started
+    __block SurfaceViewController *game = nil;
+    __block UIViewController *before = nil;
+    Main(^{
+        before = UIWindow.mainWindow.rootViewController;
+        game = [[SurfaceViewController alloc] initWithMetadata:@{@"id": @"1.21.11"}];
+        UIWindow.mainWindow.rootViewController = game;
+    });
+    Shot(@"40-loading", 3);
+    Main(^{
+        for (UIView *v in [game.view.subviews arrayByAddingObjectsFromArray:game.rootView.subviews]) if ([v isKindOfClass:CrystallLoadingView.class]) [v removeFromSuperview];
+    });
+    Shot(@"41-game", 0.6);
+    Main(^{ [game actionOpenNavigationMenu]; });
+    Shot(@"42-game-menu", 1.2);
+    Main(^{ UIWindow.mainWindow.rootViewController = before; });
+    usleep(500000);
+    Main(^{ // back to Home for the other direction
+        [menu() tableView:menu().tableView didSelectRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:0]];
+        [(UISplitViewController *)UIWindow.mainWindow.rootViewController hideColumn:UISplitViewControllerColumnPrimary];
+    });
+}
+
+static void Turn(UIInterfaceOrientationMask to) {
+    Main(^{
+        if (@available(iOS 16.0, *)) {
+            [UIWindow.mainWindow.windowScene requestGeometryUpdateWithPreferences:[[UIWindowSceneGeometryPreferencesIOS alloc] initWithInterfaceOrientations:to] errorHandler:^(NSError *e) {
+                fprintf(stderr, "UITEST cannot turn: %s\n", e.localizedDescription.UTF8String);
+            }];
+        }
+    });
+    sleep(2);
+}
+
+@interface SurfaceViewController (UITest)
+@end
+@implementation SurfaceViewController (UITest)
+- (void)uitest_nothing {}
+@end
+
+static void Samples(void) {
+    NSString *home = @(getenv("AME_HOME"));
+    NSDictionary *profiles = @{@"selectedProfile": @"Fabric with shaders and many mods", @"profiles": @{
+        @"Fabric with shaders and many mods": @{@"name": @"Fabric with shaders and many mods", @"lastVersionId": @"fabric-loader-0.18.1-1.21.11"}.mutableCopy,
+        @"Survival": @{@"name": @"Survival", @"lastVersionId": @"26.3"}.mutableCopy,
+        @"(Default)": @{@"name": @"(Default)", @"lastVersionId": @"latest-release"}.mutableCopy,
+    }};
+    [[NSJSONSerialization dataWithJSONObject:profiles options:0 error:nil] writeToFile:[@(getenv("GAME_DIR")) stringByAppendingPathComponent:@"launcher_profiles.json"] atomically:YES];
+    [[NSJSONSerialization dataWithJSONObject:@{@"username": @"CrystalPlayer_16", @"profileId": @"00000000-0000-0000-0000-000000000000", @"accessToken": @"0"} options:0 error:nil]
+        writeToFile:[home stringByAppendingPathComponent:@"accounts/CrystalPlayer_16.json"] atomically:YES];
+    setPrefObject(@"internal.selected_account", @"CrystalPlayer_16");
+    for (NSString *folder in @[@"mods", @"screenshots", @"saves/My first world", @"resourcepacks"]) [NSFileManager.defaultManager createDirectoryAtPath:[@(getenv("GAME_DIR")) stringByAppendingPathComponent:folder] withIntermediateDirectories:YES attributes:nil error:nil];
+    [@"x" writeToFile:[@(getenv("GAME_DIR")) stringByAppendingPathComponent:@"mods/a-mod-with-a-really-long-file-name-fabric-1.21.11-2.4.1.jar"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+}
+
+int main(int argc, char *argv[]) {
+    out = @(getenv("UITEST_OUT"));
+    setenv("BUNDLE_PATH", NSBundle.mainBundle.bundlePath.UTF8String, 1);
+    init_setupHomeDirectory();
+    loadPreferences(NO);
+    init_hookUIKitConstructor();
+    init_setupMultiDir();
+    init_setupAccounts();
+    init_setupCustomControls();
+    Samples();
+    toggleIsolatedPref(NO);
+    [PLProfiles updateCurrent];
+    method_exchangeImplementations(class_getInstanceMethod(SurfaceViewController.class, NSSelectorFromString(@"launchMinecraft")), class_getInstanceMethod(SurfaceViewController.class, @selector(uitest_nothing)));
+    [NSThread detachNewThreadWithBlock:^{
+        while (!UIWindow.mainWindow) usleep(100000);
+        sleep(3);
+        Visit(YES);
+        Turn(UIInterfaceOrientationMaskLandscapeRight);
+        Visit(YES);
+        [@"" writeToFile:[out stringByAppendingPathComponent:@"done"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    }];
+    @autoreleasepool { return UIApplicationMain(argc, argv, nil, NSStringFromClass(AppDelegate.class)); }
+}

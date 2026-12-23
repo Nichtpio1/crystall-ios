@@ -1,0 +1,30 @@
+name: Menus on a phone
+on:
+  push:
+    branches: ['crystall-ui*']
+concurrency:
+  group: ui-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  pictures:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Visit every menu
+        run: |
+          R="$RUNNER_TEMP/results"; mkdir -p "$R"
+          bash scripts/ui_test.sh "$R" > "$R/log.txt" 2>&1 && echo ok > "$R/state.txt" || echo failed > "$R/state.txt"
+          echo "$GITHUB_SHA" >> "$R/state.txt"
+          tail -60 "$R/log.txt"
+      - name: Publish the pictures
+        run: |
+          R="$RUNNER_TEMP/results"; URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          cd "$RUNNER_TEMP"
+          git clone -q --depth 1 -b ui-pictures "$URL" out || { git init -q -b ui-pictures out; git -C out remote add origin "$URL"; }
+          cd out && rm -rf ./* && cp -R "$R"/* . && git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Pictures of ${GITHUB_SHA::8}"
+          git push -q origin HEAD:refs/heads/ui-pictures
+          head -1 state.txt | grep -q ok
