@@ -2,45 +2,43 @@
 /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.3.jar
 /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.4.1.jar
 /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.4.1.jar
-26.2 javac 0 Note: Some input files use or override a deprecated API.
-Note: Recompile with -Xlint:deprecation for details.
-
+26.2 javac 0 
 26.3 javac 0 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
 26.4 javac 0 
-made build/agent.jar 408390
-mods/crystall-metal-26/test.sh: line 64:  1363 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
-title: 22 fps
-day: 201 fps
-far: 210 fps
-[16:20:53] [Driver/INFO]: [STDOUT]: [Driver] day busy 5 of 125: LevelRenderer.extractSectionDrawGroups < LevelRenderer.prepareChunkRendersIndirect < LevelRenderer.render < GameRenderer.renderLevel
-[16:20:53] [Driver/INFO]: [STDOUT]: [Driver] day busy 2 of 125: LevelExtractor.extract < GameRenderer.extract < Minecraft.renderFrame < Minecraft.runTick
-[16:20:53] [Driver/INFO]: [STDOUT]: [Driver] day busy 2 of 125: JNI.invokePZ < SDLEvents.nSDL_PollEvent < SDLEvents.SDL_PollEvent < SDLEventHandler.pollEvents
-[16:20:53] [Driver/INFO]: [STDOUT]: [Driver] day: 201 fps
-[16:20:53] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 152.500000, -3.500000
-[16:20:53] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
-[16:20:55] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-23_16.20.55.png
-[16:20:55] [Driver/INFO]: [STDOUT]: [Driver] picture sky
-[16:20:55] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 175.000000, -29.500000
-[16:20:55] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 175.000000, -29.500000]
-[16:21:02] [Driver/INFO]: [STDOUT]: [Driver] picture far
-[16:21:13] [Driver/INFO]: [STDOUT]: [Driver] far busy 80 of 125: CM.await < Recorder.await < MetalEncoder$1.awaitCompletion < MappableRingBuffer.currentBuffer
-[16:21:13] [Driver/INFO]: [STDOUT]: [Driver] far busy 4 of 125: LevelRenderer.extractSectionDrawGroups < LevelRenderer.prepareChunkRendersIndirect < LevelRenderer.render < GameRenderer.renderLevel
-[16:21:13] [Driver/INFO]: [STDOUT]: [Driver] far busy 2 of 125: Object2IntMaps$UnmodifiableMap.getOrDefault < FrontendRenderPass.setUniform < HashMap.forEach < FrontendRenderPass.setPipeline
-[16:21:13] [Driver/INFO]: [STDOUT]: [Driver] far busy 2 of 125: Unsafe.allocateInstance < DirectMethodHandle.allocateInstance < LevelRenderer.addSkyPass < LevelRenderer.render
-[16:21:13] [Driver/INFO]: [STDOUT]: [Driver] far: 210 fps
-[16:21:13] [Server thread/INFO]: System chat: Set minecraft:overworld to 18000 tick(s)
-[16:21:13] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 18000 tick(s)]
-[16:21:17] [Driver/INFO]: [STDOUT]: [Driver] picture night
-[16:21:17] [Server thread/INFO]: System chat: Set Test's game mode to Creative Mode
-[16:21:17] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
-[16:21:17] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
-[16:21:17] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to Test
-[16:21:17] [Server thread/INFO]: System chat: Gave 12 [Grass Block] to Test
-[16:21:17] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
-[16:21:17] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
-[16:21:20] [Driver/INFO]: [STDOUT]: [Driver] picture hand
-[16:21:22] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
-[16:21:22] [Driver/INFO]: [STDOUT]: [Driver] finished
+made build/agent.jar 272084
+mods/crystall-metal-26/test.sh: line 64:  5493 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
+title: 15 fps
+day: 197 fps
+far: 166 fps
+[17:13:53] [Driver/INFO]: [STDOUT]: [Driver] day busy 4 of 125: JNI.invokePZ < SDLEvents.nSDL_PollEvent < SDLEvents.SDL_PollEvent < SDLEventHandler.pollEvents
+[17:13:53] [Driver/INFO]: [STDOUT]: [Driver] day busy 2 of 125: Minecraft.run < Main.main
+[17:13:53] [Driver/INFO]: [STDOUT]: [Driver] day busy 2 of 125: Unsafe.park < LockSupport.park < CompletableFuture$Signaller.block < ForkJoinPool.unmanagedBlock
+[17:13:53] [Driver/INFO]: [STDOUT]: [Driver] day: 197 fps
+[17:13:53] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 152.500000, -3.500000
+[17:13:53] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
+[17:13:55] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-23_17.13.55.png
+[17:13:55] [Driver/INFO]: [STDOUT]: [Driver] picture sky
+[17:13:55] [Server thread/INFO]: System chat: Teleported Test to 0.500000, 175.000000, -29.500000
+[17:13:56] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 175.000000, -29.500000]
+[17:14:03] [Driver/INFO]: [STDOUT]: [Driver] picture far
+[17:14:19] [Driver/INFO]: [STDOUT]: [Driver] far busy 80 of 125: CM.await < Recorder.await < MetalEncoder$1.awaitCompletion < MappableRingBuffer.currentBuffer
+[17:14:19] [Driver/INFO]: [STDOUT]: [Driver] far busy 4 of 125: LevelRenderer.extractSectionDrawGroups < LevelRenderer.prepareChunkRendersIndirect < LevelRenderer.render < GameRenderer.renderLevel
+[17:14:19] [Driver/INFO]: [STDOUT]: [Driver] far busy 2 of 125: Objects.equals < DynamicGpuData$Transform.equals < DynamicGpuDataStorageMapped.writeData < DynamicGpuData.writeTransform
+[17:14:19] [Driver/INFO]: [STDOUT]: [Driver] far busy 2 of 125: DynamicGpuData.writeChunkSectionsInstanced < LevelRenderer.prepareChunkRendersIndirect < LevelRenderer.render < GameRenderer.renderLevel
+[17:14:19] [Driver/INFO]: [STDOUT]: [Driver] far: 166 fps
+[17:14:19] [Server thread/INFO]: System chat: Set minecraft:overworld to 18000 tick(s)
+[17:14:19] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 18000 tick(s)]
+[17:14:23] [Driver/INFO]: [STDOUT]: [Driver] picture night
+[17:14:23] [Server thread/INFO]: System chat: Set Test's game mode to Creative Mode
+[17:14:23] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[17:14:23] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
+[17:14:23] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to Test
+[17:14:23] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
+[17:14:23] [Server thread/INFO]: System chat: Gave 12 [Grass Block] to Test
+[17:14:23] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
+[17:14:26] [Driver/INFO]: [STDOUT]: [Driver] picture hand
+[17:14:28] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
+[17:14:28] [Driver/INFO]: [STDOUT]: [Driver] finished
 the game ended with 0
