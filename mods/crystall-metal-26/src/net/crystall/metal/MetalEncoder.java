@@ -20,9 +20,7 @@ import mc.GpuTexture;
 import mc.GpuTextureView;
 //#if 26.4
 import mc.RenderPassLayout;
-import mc.IndexType;
 //#end
-import mc.IndexType;
 import mc.RenderPass;
 import mc.RenderPassBackend;
 import mc.RenderPassDescriptor;
@@ -52,35 +50,36 @@ final class MetalEncoder implements CommandEncoderBackend {
     private static final java.util.ArrayList<Sent> SENT = new java.util.ArrayList<>();
     private static int frames, copies;
 
-    static String drawn = "";
+    private static int draws, none, small, index, many;
+    private static final java.util.HashMap<Object, java.util.HashMap<Long, Sent>> AT = new java.util.HashMap<>();
+    private static final StringBuilder WHERE = new StringBuilder();
 
-    static void draws(java.util.Collection<? extends RenderPass.Draw<?>> draws, GpuBuffer shared, IndexType type) {
-        if (frames % 40 != 39) {
+    /** Every draw of 28 byte vertices in a big buffer */
+    static void draw(@Nullable GpuBufferSlice vertices, @Nullable GpuBuffer indices, boolean wide, int count, int first, int base) {
+        if (frames % 40 != 39 || vertices == null || vertices.buffer().size() < 1 << 20) {
             return;
         }
-        int none = 0, small = 0, index = 0;
-        StringBuilder where = new StringBuilder();
-        for (var d : draws) {
-            long at = d.baseVertex() * 28L;
-            Sent s = null;
+        if (AT.isEmpty()) {
             for (Sent x : SENT) {
-                if (x.to == d.vertexBuffer() && x.at == at) {
-                    s = x;
-                }
-            }
-            if (s == null) {
-                none++;
-            } else if (d.indexBuffer() == null && s.data.length / 28 * 6 / 4 != d.indexCount()) {
-                small++;
-                where.append(" [").append(s.data.length / 28).append(" corners, ").append(d.indexCount()).append(" indices]");
-            }
-            GpuBuffer b = d.indexBuffer() == null ? shared : d.indexBuffer();
-            int w = (d.indexType() == null ? type : d.indexType()) == IndexType.INT ? 4 : 2;
-            if ((d.firstIndex() + (long) d.indexCount()) * w > b.size()) {
-                index++;
+                AT.computeIfAbsent(x.to, k -> new java.util.HashMap<>()).put(x.at, x);
             }
         }
-        drawn += " | " + draws.size() + " draws, " + none + " of nothing sent, " + small + " other length, " + index + " past the indices" + (where.length() > 200 ? where.substring(0, 200) : where);
+        draws++;
+        Sent s = AT.getOrDefault(vertices.buffer(), new java.util.HashMap<>()).get(vertices.offset() + base * 28L);
+        String what = null;
+        if (s == null) {
+            none++;
+            what = "nothing sent";
+        } else if (s.data.length / 28 * 6 / 4 != count) {
+            small++;
+            what = s.data.length / 28 + " corners sent";
+        }
+        if (indices != null && (first + (long) count) * (wide ? 4 : 2) > indices.size()) {
+            index++;
+        }
+        if (what != null && many++ < 5) {
+            WHERE.append(" [").append(what).append(": base ").append(base).append(" first ").append(first).append(" count ").append(count).append(wide ? " wide" : "").append(']');
+        }
     }
 
     private static void check(GpuBufferSlice source, GpuBufferSlice target) {
@@ -117,8 +116,11 @@ final class MetalEncoder implements CommandEncoderBackend {
                 }
             }
         }
-        System.out.println("[Driver] far check " + System.getProperty("cm.check") + ": " + copies + " copies, " + SENT.size() + " there, " + bad + " wrong" + where + drawn);
-        drawn = "";
+        System.out.println("[Driver] far check " + System.getProperty("cm.check") + ": " + copies + " copies, " + SENT.size() + " there, " + bad + " wrong" + where);
+        System.out.println("[Driver] far draws " + System.getProperty("cm.check") + ": " + draws + ", " + none + " of nothing sent, " + small + " of another length, " + index + " past the indices" + WHERE);
+        draws = none = small = index = many = 0;
+        WHERE.setLength(0);
+        AT.clear();
     }
 
     /** The end of a frame */

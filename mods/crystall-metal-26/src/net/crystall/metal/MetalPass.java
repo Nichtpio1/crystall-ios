@@ -218,7 +218,6 @@ final class MetalPass implements RenderPassBackend {
     public <T> void drawMultipleIndexed(
         Collection<RenderPass.Draw<T>> draws, @Nullable GpuBuffer buffer, @Nullable IndexType type, Collection<String> dynamic, T argument
     ) {
-        MetalEncoder.draws(draws, buffer, type);
         for (RenderPass.Draw<T> draw : draws) {
             BiConsumer<T, RenderPass.UniformUploader> uniforms = draw.uniformUploaderConsumer();
             if (uniforms != null) {
@@ -240,6 +239,8 @@ final class MetalPass implements RenderPassBackend {
         i(height);
     }
 
+    private @Nullable GpuBufferSlice first;
+
     @Override
     public void disableScissor() {
         op(Recorder.SCISSOR, 0, 16);
@@ -249,6 +250,9 @@ final class MetalPass implements RenderPassBackend {
 
     @Override
     public void setVertexBuffer(int slot, @Nullable GpuBufferSlice buffer) {
+        if (slot == 0) {
+            this.first = buffer;
+        }
         op(Recorder.VERTICES_AT, slot, 16);
         l(buffer == null ? 0 : MetalBuffer.pointer(buffer));
         l(buffer == null ? 0 : buffer.offset());
@@ -267,6 +271,7 @@ final class MetalPass implements RenderPassBackend {
     @Override
     public void drawIndexed(int count, int instances, int first, int baseVertex, int firstInstance) {
         if (this.works) {
+            MetalEncoder.draw(this.first, this.indices, this.indexType == IndexType.INT, count, first, baseVertex);
             op(Recorder.DRAW_INDEXED_FULL, instances, 16);
             i(first);
             i(count);
