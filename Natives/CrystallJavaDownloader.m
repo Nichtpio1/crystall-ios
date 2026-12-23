@@ -134,13 +134,16 @@ static CrystallJavaDownloader *running;
             UIApplication.sharedApplication.idleTimerDisabled = NO;
             BOOL ok = error == nil && !self.cancelled;
             if (ok) [CrystallJavaDownloader registerDownloaded:self.version];
-            [self.alert dismissViewControllerAnimated:YES completion:^{
+            void (^closed)(void) = ^{
                 if (error && !self.cancelled) {
                     showDialog(localize(@"crystall.java.failed_title", nil), [NSString stringWithFormat:localize(@"crystall.java.failed", nil), self.version, error]);
                 }
                 running = nil;
                 if (done) done(ok);
-            }];
+            };
+            // After Cancel it is gone already
+            if (self.alert.presentingViewController) [self.alert dismissViewControllerAnimated:YES completion:closed];
+            else closed();
         });
     };
 
