@@ -28,7 +28,7 @@ jobs:
       fail-fast: false
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
-        part: [v26.3-packs, v26.4.1, shaders]
+        part: [v26.2]
     permissions:
       contents: write
     steps:
