@@ -8,8 +8,8 @@ version = "0.1.0"
 
 // 1.21.10: gradle -Pmc=1.21.10 -Psources=<the folder older.py made>
 val mc = providers.gradleProperty("mc").getOrElse("1.21.11")
-val mappingsBuild = mapOf("1.21.11" to "4", "1.21.10" to "3", "1.21.9" to "1", "1.21.8" to "1", "1.21.7" to "8", "1.21.6" to "1").getValue(mc)
-val fabricApi = mapOf("1.21.11" to "0.141.6+1.21.11", "1.21.10" to "0.138.4+1.21.10", "1.21.9" to "0.134.1+1.21.9", "1.21.8" to "0.136.1+1.21.8", "1.21.7" to "0.129.0+1.21.7", "1.21.6" to "0.128.2+1.21.6").getValue(mc)
+val mappingsBuild = mapOf("1.21.11" to "4", "1.21.10" to "3", "1.21.9" to "1", "1.21.8" to "1", "1.21.7" to "8", "1.21.6" to "1", "1.21.5" to "1").getValue(mc)
+val fabricApi = mapOf("1.21.11" to "0.141.6+1.21.11", "1.21.10" to "0.138.4+1.21.10", "1.21.9" to "0.134.1+1.21.9", "1.21.8" to "0.136.1+1.21.8", "1.21.7" to "0.129.0+1.21.7", "1.21.6" to "0.128.2+1.21.6", "1.21.5" to "0.128.2+1.21.5").getValue(mc)
 val sources = file(providers.gradleProperty("sources").getOrElse("."))
 sourceSets.main {
     java.setSrcDirs(listOf(sources.resolve("src/main/java")))
