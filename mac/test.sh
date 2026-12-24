@@ -23,10 +23,10 @@ for i in $(seq 50); do [ -s "$D/port" ] && break; sleep 0.2; done
 # The input as Crystall got it
 grep -hE '^(key|mouse|pad|text|move|place)' "$D/pad.log" "$D/pad"/*.txt 2>/dev/null | sort | uniq -c | head -20 || true
 # A film to look at the play window with
+dotnet "$D/check/Crystall.Check.dll" files "$D/pad2" > /dev/null
 "$D/test_link" "$D/pad2" > "$D/port2" 2> /dev/null &
 for i in $(seq 50); do [ -s "$D/port2" ] && break; sleep 0.2; done
-dotnet "$D/check/Crystall.Check.dll" files "$D/pad2" > /dev/null
-PAD_ROOT="$D/pad2" KEEP_H264="$P/stream.h264" dotnet "$D/check/Crystall.Check.dll" pad 127.0.0.1 "$(cat "$D/port2")" > "$D/check.log" 2>&1 || grep -a FAILED "$D/check.log" | sed "s/FAILED/not ok/"
+PAD_ROOT="$D/pad2" KEEP_H264="$P/stream.h264" dotnet "$D/check/Crystall.Check.dll" pad 127.0.0.1 "$(cat "$D/port2")" > "$D/check.log" 2>&1 || { grep -a FAILED "$D/check.log" | sed "s/FAILED/not ok/"; tail -5 "$D/check.log"; }
 ls -la "$P/stream.h264" || true
 exit $bad
 fi

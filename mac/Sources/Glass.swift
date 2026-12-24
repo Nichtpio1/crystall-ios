@@ -73,7 +73,8 @@ struct VersionPicker: View {
     }
 }
 extension Session {
-    var version: Instance? { library.flatMap { l in l.instances.first { $0.key == chosen } ?? l.instances.first } }
+    /// Until one is chosen: the one with the most in it
+    var version: Instance? { library.flatMap { l in l.instances.first { $0.key == chosen } ?? l.instances.max { $0.worlds + $0.mods < $1.worlds + $1.mods } } }
 }
 
 /// Shown while the iPad is not there.
