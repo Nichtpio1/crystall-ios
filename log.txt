@@ -1,4 +1,4 @@
-Darwin sat12-bq158-00c40866-155e-444e-bd53-a23d83853e49-4A1D2680E379.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+Darwin sjc22-be111-b99ed72f-f26d-43d6-9553-6d0bab0bd80b-BE57D73F7F02.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
 ProductName:		macOS
 ProductVersion:		15.8.3
 BuildVersion:		24H241
@@ -14,6 +14,7 @@ libspirv-cross-reflect.a
 libspirv-cross-util.a
 sources for 1.21.8 in /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older
 the iOS engine builds
-metal: no picture after 120 s
-metal ended with 1
-title: 504 fps, median 1.12 ms, slowest 1% 10.68 ms, graphics chip 0.56 ms
+metal ended with 0
+title: 338 fps, median 1.64 ms, slowest 1% 14.31 ms, graphics chip 1.02 ms
+day: 589 fps, median 0.78 ms, slowest 1% 10.15 ms, graphics chip 0.77 ms
+rain: 329 fps, median 1.50 ms, slowest 1% 17.16 ms, graphics chip 1.27 ms
