@@ -1,4 +1,4 @@
-Darwin iad20-eo1211-441f1362-725f-4e5a-9d3e-c744b7abe332-4A0261CA868C.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+Darwin sat12-bq150-d58448cf-112f-4520-89c9-41ec75a6aa73-D21656F75A2C.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
 ProductName:		macOS
 ProductVersion:		15.8.3
 BuildVersion:		24H241
@@ -17,7 +17,7 @@ bliss-shader: https://cdn.modrinth.com/data/ZvMtQlho/versions/kC2Y8q1P/Bliss_v2.
 photon-shader: https://cdn.modrinth.com/data/lLqFfGNs/versions/BnGklH5y/photon_v1.4.zip
 shaders: no picture after 120 s
 shaders ended with 0
-title: 296 fps, median 1.81 ms, slowest 1% 23.84 ms, graphics chip 1.05 ms
-bliss day: 507 fps, median 1.03 ms, slowest 1% 10.33 ms, graphics chip 0.91 ms
-makeup-ultra-fast day: 538 fps, median 0.88 ms, slowest 1% 10.21 ms, graphics chip 0.84 ms
-photon day: 570 fps, median 0.87 ms, slowest 1% 6.75 ms, graphics chip 0.88 ms
+title: 454 fps, median 1.57 ms, slowest 1% 10.95 ms, graphics chip 0.80 ms
+bliss day: 327 fps, median 1.68 ms, slowest 1% 12.18 ms, graphics chip 1.37 ms
+makeup-ultra-fast day: 663 fps, median 0.76 ms, slowest 1% 5.70 ms, graphics chip 0.77 ms
+photon day: 583 fps, median 0.93 ms, slowest 1% 6.44 ms, graphics chip 0.89 ms
