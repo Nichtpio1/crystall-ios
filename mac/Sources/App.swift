@@ -63,7 +63,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
                 }
             }
         Window("Log of the iPad", id: "log") { LogView().tint(.crystall) }.defaultSize(width: 860, height: 560)
-        MenuBarExtra("Crystall", systemImage: "cube.transparent", isInserted: Binding(get: { session.settings.stay }, set: { session.settings.stay = $0 })) {
+        MenuBarExtra("Crystall", systemImage: "cube.transparent", isInserted: Binding(get: { session.settings.stay }, set: { if session.settings.stay != $0 { session.settings.stay = $0 } })) { // SwiftUI sets it while it draws: said again each time, it would draw for ever
             Text(session.info.map { $0.game.map { "Running: \($0)" } ?? "\($0.name) is connected" } ?? "No iPad connected")
             Divider()
             Button("Open Crystall") { openWindow(id: "main"); NSApp.activate() }
@@ -84,7 +84,7 @@ struct MainView: View {
 
     var body: some View {
         NavigationSplitView {
-            List(selection: Binding(get: { session.page }, set: { if let page = $0 { session.page = page } })) {
+            List(selection: Binding(get: { session.page }, set: { if let page = $0, page != session.page { session.page = page } })) {
                 ForEach(Page.allCases) { page in Label(page.title, systemImage: page.symbol).tag(page) }
             }
             .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 280)

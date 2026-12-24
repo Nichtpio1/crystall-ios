@@ -52,10 +52,16 @@ front() {
   soon osascript -e 'tell application "System Events" to tell process "UserNotificationCenter" to click button "Allow" of window 1' > /dev/null 2>&1 || true
   soon osascript -e 'tell application "System Events" to set frontmost of (first process whose name is "Crystall") to true' || true
 }
+# Hundredths of a second of work so far
+used() { ps -o time= -p "$1" 2>/dev/null | awk -F'[:.]' '{print ($1 * 60 + $2) * 100 + $3}'; }
 look() { # name, page, seconds, [light]
   soon osascript -e "tell application \"System Events\" to tell appearance preferences to set dark mode to $([ "$4" = light ] && echo false || echo true)" || true
   CRYSTALL_PAGE=$2 "$APP" > "$D/$1.log" 2>&1 & local pid=$!
   sleep 4; front; sleep "$3"
+  # A page that nobody touches has nothing to do
+  local a b; a=$(used $pid); sleep 3; b=$(used $pid)
+  echo "$1: $(((b - a) / 3)) % of a processor"
+  [ $(((b - a) / 3)) -lt 60 ] || [ "$2" = play ] || { echo "FAILED  $1 never rests"; bad=1; }
   if kill -0 $pid 2>/dev/null; then soon screencapture -x "$P/$1.png" || echo "no picture of $1"; kill $pid; wait $pid 2>/dev/null || true
   else echo "FAILED  $1: the app ended by itself"; tail -20 "$D/$1.log"; bad=1; fi
 }

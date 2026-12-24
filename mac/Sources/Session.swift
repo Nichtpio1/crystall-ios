@@ -4,7 +4,7 @@ import SwiftUI
 /// The iPad this app belongs to: keeps in touch with it and tells the pages when something changed.
 @MainActor final class Session: ObservableObject {
     static let shared = Session()
-    @Published var settings = Settings.load() { didSet { settings.save() } }
+    @Published var settings = Settings.load() { didSet { if settings != oldValue { settings.save() } } }
     @Published private(set) var paired: PairedPad?
     @Published private(set) var info: PadInfo?
     @Published private(set) var library: Library?
@@ -67,7 +67,7 @@ import SwiftUI
                 // After a game there may be other worlds and screenshots
                 let fresh = library == nil || info?.game != nil && state.game == nil
                 if info != state { info = state }
-                problem = nil
+                if problem != nil { problem = nil }
                 finder.stop()
                 if state.name != one.name || other != nil { one.name = state.name; keep(one) }
                 (tried, other) = ([], nil)
@@ -75,8 +75,8 @@ import SwiftUI
                 AutoBackup.look()
             } catch {
                 guard mine == round else { return }
-                info = nil
-                library = nil
+                if info != nil { info = nil }
+                if library != nil { library = nil }
                 pad?.close()
                 pad = nil
                 let forgotten = error as? PadError == .notPaired
@@ -90,7 +90,8 @@ import SwiftUI
                     other = (there.address, there.port)
                     continue
                 }
-                problem = forgotten ? error.localizedDescription : nil
+                let why = forgotten ? error.localizedDescription : nil
+                if problem != why { problem = why }
                 (tried, other) = ([], nil)
             }
             let seconds = info == nil ? 2 : 4

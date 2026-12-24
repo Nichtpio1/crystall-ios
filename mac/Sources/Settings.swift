@@ -3,11 +3,11 @@ import AppKit
 struct PairedPad: Codable, Identifiable, Equatable {
     var id: Data, name: String, address: String, port: UInt16, key: Data
 }
-struct Copied: Codable { var world: Double, at: Double }
+struct Copied: Codable, Equatable { var world: Double, at: Double }
 
 /// What the app remembers, in ~/Library/Application Support/Crystall. The file is only for this user: it holds the pairing keys.
 /// Not in the keychain: that asks for a password after every update of an app without Apple's paid signature.
-struct Settings: Codable {
+struct Settings: Codable, Equatable {
     var me = Data((0..<16).map { _ in UInt8.random(in: 0...255) })
     var pads: [PairedPad] = []
     var last: Data?
