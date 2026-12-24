@@ -1,40 +1,34 @@
-For more details see https://docs.gradle.org/9.2.1/release-notes.html
 
-Starting a Gradle Daemon (subsequent builds will be faster)
+Running kernel seems to be up-to-date.
 
-> Configure project :
-Fabric Loom: 1.14.10
+No services need to be restarted.
 
-> Task :compileJava
-/home/runner/work/crystall-ios/crystall-ios/mods/crystall-bench/build/older/src/main/java/net/crystall/bench/Bench.java:274: error: method disconnect in class MinecraftClient cannot be applied to given types;
-        client.disconnect(ClientWorld.QUITTING_MULTIPLAYER_TEXT);
-              ^
-  required: Screen,boolean
-  found:    Text
-  reason: actual and formal argument lists differ in length
-1 error
+No containers need to be restarted.
 
-> Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798117234197.json
+No user sessions are running outdated binaries.
 
-[Incubating] Problems report is available at: file:///home/runner/work/crystall-ios/crystall-ios/mods/crystall-bench/build/reports/problems/problems-report.html
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-bench/run-test/mods:
+total 4264
+-rw-r--r-- 1 runner runner 2742813 Dec 24 13:07 iris.jar
+-rw-r--r-- 1 runner runner 1621285 Dec 24 13:07 sodium.jar
 
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':compileJava'.
-> Compilation failed; see the compiler output below.
-  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-bench/build/older/src/main/java/net/crystall/bench/Bench.java:274: error: method disconnect in class MinecraftClient cannot be applied to given types;
-          client.disconnect(ClientWorld.QUITTING_MULTIPLAYER_TEXT);
-                ^
-    required: Screen,boolean
-    found:    Text
-    reason: actual and formal argument lists differ in length
-  1 error
-
-* Try:
-> Check your code and dependencies to fix the compilation error(s)
-> Run with --scan to generate a Build Scan (powered by Develocity).
-
-BUILD FAILED in 55s
-1 actionable task: 1 executed
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-bench/run-test/shaderpacks:
+total 400
+-rw-r--r-- 1 runner runner 406863 Dec 24 13:07 makeup.zip
+mogrify-im6.q16: unable to open image `/home/runner/work/crystall-ios/crystall-ios/mods/crystall-bench/run-test/screenshots/*.png': No such file or directory @ error/blob.c/OpenBlob/2964.
+cp: cannot stat '/home/runner/work/crystall-ios/crystall-ios/mods/crystall-bench/run-test/screenshots/*.jpg': No such file or directory
+#This file stores configuration options for Iris, such as the currently active shaderpack
+#Thu Dec 24 13:10:26 UTC 2026
+allowUnknownShaders=false
+colorSpace=SRGB
+disableUpdateMessage=false
+enableDebugOptions=false
+enableShaders=false
+maxShadowRenderDistance=32
+shaderPack=makeup.zip
+{"minecraft":"1.21.8","date":1798117703409,"done":true,"results":[{"id":"own","name":"Your settings","fps":33.2,"low":14.2,"limit":0,"heat":1},{"id":"fast","name":"Fast","fps":55.8,"low":25.3,"limit":0,"heat":1},{"id":"beautiful","name":"Beautiful","fps":19.7,"low":6.2,"limit":0,"heat":1},{"id":"pack:makeup.zip","name":"MakeUp Ultra Fast","fps":4.8,"low":2.3,"limit":0,"heat":1}]}enableVsync:true
+maxFps:120
+particles:0
+renderClouds:"true"
+renderDistance:6

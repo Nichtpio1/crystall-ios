@@ -1,48 +1,16 @@
-
-Welcome to Gradle 9.2.1!
-
-Here are the highlights of this release:
- - Windows ARM support
- - Improved publishing APIs
- - Better guidance for dependency verification failures
-
-For more details see https://docs.gradle.org/9.2.1/release-notes.html
-
 Starting a Gradle Daemon (subsequent builds will be faster)
 
 > Configure project :
 Fabric Loom: 1.14.10
 
 > Task :compileJava
-/home/runner/work/crystall-ios/crystall-ios/mods/crystall-bench/build/older/src/main/java/net/crystall/bench/Bench.java:274: error: method disconnect in class MinecraftClient cannot be applied to given types;
-        client.disconnect(ClientWorld.QUITTING_MULTIPLAYER_TEXT);
-              ^
-  required: Screen,boolean
-  found:    Text
-  reason: actual and formal argument lists differ in length
-1 error
+> Task :processResources
+> Task :classes
+> Task :jar
+> Task :processIncludeJars
+> Task :remapJar
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798117654194.json
 
-> Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798117234197.json
-
-[Incubating] Problems report is available at: file:///home/runner/work/crystall-ios/crystall-ios/mods/crystall-bench/build/reports/problems/problems-report.html
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':compileJava'.
-> Compilation failed; see the compiler output below.
-  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-bench/build/older/src/main/java/net/crystall/bench/Bench.java:274: error: method disconnect in class MinecraftClient cannot be applied to given types;
-          client.disconnect(ClientWorld.QUITTING_MULTIPLAYER_TEXT);
-                ^
-    required: Screen,boolean
-    found:    Text
-    reason: actual and formal argument lists differ in length
-  1 error
-
-* Try:
-> Check your code and dependencies to fix the compilation error(s)
-> Run with --scan to generate a Build Scan (powered by Develocity).
-
-BUILD FAILED in 55s
-1 actionable task: 1 executed
+BUILD SUCCESSFUL in 15s
+5 actionable tasks: 5 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.2.1/userguide/configuration_cache_enabling.html
