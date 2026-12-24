@@ -122,9 +122,10 @@ final class Decoder {
             let p = raw.bindMemory(to: UInt8.self), n = p.count
             var all: [Data] = [], start = -1, i = 0
             func add(_ end: Int) {
+                guard start >= 0 else { return }
                 var end = end
                 while end > start && p[end - 1] == 0 { end -= 1 }
-                if start >= 0 && end > start { all.append(Data(p[start..<end])) }
+                if end > start { all.append(Data(p[start..<end])) }
             }
             while i + 2 < n {
                 if p[i + 2] > 1 { i += 3; continue }
