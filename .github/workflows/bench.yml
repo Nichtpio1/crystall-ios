@@ -1,0 +1,61 @@
+name: Test the benchmark
+
+# Builds the benchmark mod (mods/crystall-bench) and plays Minecraft with it. The pictures and the mod go to the
+# branches crystall-bench-results-<version>.
+
+on:
+  push:
+    branches: ['crystall-bench']
+    paths:
+      - 'mods/crystall-bench/**'
+      - '.github/workflows/bench.yml'
+
+concurrency:
+  group: bench-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Minecraft ${{ matrix.version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['1.21.11', '1.21.10', '1.21.8']
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.2.1
+          cache-read-only: false
+      - uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches/fabric-loom
+          key: loom-bench-${{ matrix.version }}
+      - name: Build and play
+        run: |
+          R="$RUNNER_TEMP/results"
+          mkdir -p "$R"
+          bash mods/crystall-bench/test.sh "$R" ${{ matrix.version }} > "$R/log.txt" 2>&1 && echo ok > "$R/state.txt" || echo failed > "$R/state.txt"
+          echo "$GITHUB_SHA" >> "$R/state.txt"
+          tail -30 "$R/log.txt"
+      - name: Publish the results
+        if: always()
+        run: |
+          B=crystall-bench-results-${{ matrix.version }}
+          U="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+          cd "$RUNNER_TEMP"
+          git clone -q --depth 1 -b $B "$U" out || { mkdir out; cd out; git init -q -b $B; git remote add origin "$U"; cd ..; }
+          cd out
+          rm -rf ./*
+          cp -R ../results/* .
+          git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Results of ${GITHUB_SHA::8}"
+          git push -q origin HEAD:$B

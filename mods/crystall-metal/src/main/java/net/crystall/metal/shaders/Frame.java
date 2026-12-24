@@ -328,9 +328,12 @@ public final class Frame {
         if (t == null) {
             return null;
         }
-        double[] r = new double[t.contains("vec") ? t.charAt(t.length() - 1) - '0' : 1];
+        int n = t.charAt(t.length() - 1) - '0';
+        boolean matrix = t.startsWith("mat");
+        double[] r = new double[matrix ? n * n : t.contains("vec") ? n : 1];
         for (int i = 0; i < r.length; i++) {
-            r[i] = this.u.get(name, i);
+            // Every column of a matrix takes the room of four numbers
+            r[i] = this.u.get(name, matrix ? i / n * 4 + i % n : i);
         }
         return r;
     }

@@ -20,6 +20,7 @@ public sealed class FakePad
     readonly HashSet<Guid> _blocked = [];
     readonly List<SecureLink> _links = [];
     bool _day;
+    int _measured = 6;
     readonly Guid _me = new("11111111-2222-3333-4444-555555555555");
     public string? Typed;
     public readonly List<byte> Got = [];
@@ -211,6 +212,23 @@ public sealed class FakePad
             case "get": Get(link, ask, kind, file); return false;
             case "put": Put(link, ask, kind, file); return false;
             case "stream": Stream(link, ask); return false;
+            case "benchmark":
+                if (ask["tests"] is JsonArray tests) { if (tests.Count == 0) throw new PadException("Nothing was chosen."); _measured = 0; Json(link, new JsonObject()); break; }
+                // Every question brings the next result
+                string[] names = ["Your settings", "Fast", "Balanced", "Beautiful", "MakeUp Ultra Fast", "Photon"];
+                double[] fps = [47, 60, 55, 38, 41, 22];
+                int done = Math.Min(_measured++, names.Length);
+                JsonObject Test(int i) => new() { ["id"] = names[i].ToLowerInvariant(), ["name"] = names[i] };
+                Json(link, new JsonObject
+                {
+                    ["profile"] = "Fabric 1.21.11", ["playing"] = done < names.Length, ["settings"] = new JsonArray(Test(1), Test(2), Test(3)), ["packs"] = new JsonArray(Test(4), Test(5)),
+                    ["report"] = new JsonObject
+                    {
+                        ["minecraft"] = "1.21.11", ["date"] = Unix(DateTime.UtcNow) * 1000, ["done"] = done == names.Length, ["running"] = done < names.Length ? names[done].ToLowerInvariant() : null,
+                        ["results"] = new JsonArray([.. Enumerable.Range(0, done).Select(i => { JsonObject r = Test(i); (r["fps"], r["low"], r["limit"], r["heat"]) = (fps[i], fps[i] * 0.6, 60, i == 5 ? 2 : 1); return (JsonNode)r; })]),
+                    },
+                });
+                break;
             default: throw new PadException("This Crystall cannot do that.");
         }
         return true;

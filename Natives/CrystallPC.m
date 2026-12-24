@@ -5,6 +5,7 @@
 #import <ifaddrs.h>
 #import <net/if.h>
 #import <sys/utsname.h>
+#import "CrystallBenchmark.h"
 #import "CrystallGames.h"
 #import "CrystallShortcuts.h"
 #import "LauncherPreferences.h"
@@ -395,6 +396,23 @@ static CrystallLinkKnown *Known(void) {
         if (![CrystallShortcuts handleURL:[NSURL URLWithString:link]]) problem = @"This version could not be started.";
     });
     return problem;
+}
+
+- (id)benchmark:(NSDictionary *)ask {
+    __block id answer;
+    OnMain(^{
+        BOOL playing = JavaRuns() || CrystallGames.openedGame;
+        if (!ask[@"tests"]) {
+            NSMutableDictionary *state = [[CrystallBenchmark state] mutableCopy];
+            state[@"playing"] = playing ? @YES : @NO;
+            answer = state;
+        } else if (playing || UIWindow.mainWindow.rootViewController.presentedViewController) {
+            answer = @"Something is already open on the iPad. Close it there first.";
+        } else {
+            answer = [CrystallBenchmark start:ask[@"tests"] length:[ask[@"length"] isKindOfClass:NSNumber.class] ? [ask[@"length"] integerValue] : 1] ?: @{};
+        }
+    });
+    return answer;
 }
 
 - (NSString *)codeForPC:(NSString *)name gone:(BOOL (^)(void))gone {

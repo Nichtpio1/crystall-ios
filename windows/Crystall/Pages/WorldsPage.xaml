@@ -15,6 +15,7 @@
     <Button DockPanel.Dock="Right" Content="Play" Padding="18,6" Tag="{Binding}" Click="Play" AutomationProperties.Name="{Binding PlayName}"/>
     <Button DockPanel.Dock="Right" Content="Back up" Padding="14,6" Margin="0,0,8,0" Tag="{Binding}" Click="BackUp" AutomationProperties.Name="{Binding BackUpName}"/>
     <Button DockPanel.Dock="Right" Content="Save as…" Padding="14,6" Margin="0,0,8,0" Tag="{Binding}" Click="SaveAs"/>
+    <Button DockPanel.Dock="Right" Content="To this PC" Padding="14,6" Margin="0,0,8,0" Tag="{Binding}" Click="ToThisPC" ToolTip="Copy it into Minecraft on this PC and play on there" AutomationProperties.Name="{Binding ToPcName}"/>
     <Border Width="52" Height="52" CornerRadius="7" Background="#3A3044" Margin="0,0,14,0"><Grid><TextBlock Text="&#xE909;" Style="{StaticResource IconText}" FontSize="20" Foreground="{StaticResource AccentText}" HorizontalAlignment="Center"/><p:PadImage Remote="{Binding Picture}" Width="52" Height="52"/></Grid></Border>
     <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding World.Folder}" Style="{StaticResource Strong}"/><TextBlock Text="{Binding More}" Style="{StaticResource Quiet}" FontSize="13"/></StackPanel>
   </DockPanel></Border>

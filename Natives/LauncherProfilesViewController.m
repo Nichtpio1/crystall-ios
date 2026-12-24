@@ -2,6 +2,7 @@
 #import "CrystallLoadingView.h"
 #import "CrystallBestSettings.h"
 #import "CrystallWatch.h"
+#import "CrystallBenchmark.h"
 #import "CrystallWorldViewer.h"
 #import "CrystallShortcuts.h"
 #import "LauncherNavigationController.h"
@@ -154,7 +155,7 @@ typedef NS_ENUM(NSUInteger, LauncherProfilesTableSection) {
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
     switch (section) {
         case kInstances: return 2;
-        case kTools: return 3;
+        case kTools: return 4;
         case kProfiles: return [PLProfiles.current.profiles count];
     }
     return 0;
@@ -185,9 +186,9 @@ typedef NS_ENUM(NSUInteger, LauncherProfilesTableSection) {
 
 // What can be done with the chosen profile
 - (void)setupToolCell:(UITableViewCell *)cell atRow:(NSInteger)row {
-    cell.imageView.image = [UIImage systemImageNamed:@[@"wand.and.stars", @"ipad.and.iphone", @"cube.transparent"][row]];
-    cell.textLabel.text = localize(@[@"preference.title.best_settings", @"crystall.tools.worlds", @"crystall.tools.viewer"][row], nil);
-    cell.detailTextLabel.text = localize(@[@"preference.detail.best_settings", @"crystall.tools.worlds.detail", @"crystall.tools.viewer.detail"][row], nil);
+    cell.imageView.image = [UIImage systemImageNamed:@[@"wand.and.stars", @"ipad.and.iphone", @"cube.transparent", @"speedometer"][row]];
+    cell.textLabel.text = localize(@[@"preference.title.best_settings", @"crystall.tools.worlds", @"crystall.tools.viewer", @"crystall.bench.title"][row], nil);
+    cell.detailTextLabel.text = localize(@[@"preference.detail.best_settings", @"crystall.tools.worlds.detail", @"crystall.tools.viewer.detail", @"crystall.bench.detail"][row], nil);
 }
 
 - (void)setupProfileCell:(UITableViewCell *) cell atRow:(NSInteger)row {
@@ -244,7 +245,8 @@ typedef NS_ENUM(NSUInteger, LauncherProfilesTableSection) {
     if (indexPath.section == kTools) {
         if (indexPath.row == 0) [CrystallBestSettings askFrom:self changed:^{}];
         else if (indexPath.row == 1) [CrystallWatch openWorldsFrom:self];
-        else [CrystallWorldViewer presentFrom:self];
+        else if (indexPath.row == 2) [CrystallWorldViewer presentFrom:self];
+        else [CrystallBenchmark openFrom:self];
         return;
     }
 

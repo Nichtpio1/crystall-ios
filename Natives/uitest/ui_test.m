@@ -10,6 +10,7 @@
 #import "CrystallGames.h"
 #import "CrystallJavaDownloader.h"
 #import "CrystallLoadingView.h"
+#import "CrystallBenchmark.h"
 #import "CrystallPCPage.h"
 #import "CrystallWatch.h"
 #import "CustomControlsViewController.h"
@@ -173,6 +174,10 @@ static void Visit(BOOL deep) {
     Main(^{ [CrystallPCPage openFrom:Top()]; });
     Shot(@"17-pc", 1.5);
     Down(@"17-pc", top);
+    Close();
+    Main(^{ [CrystallBenchmark openFrom:Top()]; });
+    Shot(@"18-benchmark", 1.5);
+    Down(@"18-benchmark", top);
     Close();
     // What the settings and the versions open
     struct { const char *name; __unsafe_unretained Class class; BOOL nav; } more[] = {
