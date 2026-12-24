@@ -257,6 +257,10 @@ static CrystallBackdrop *shared;
 
 + (BOOL)isShown { return shared.active; }
 
++ (void)pageComing:(UIViewController *)page {
+    if (shared.active) [shared makeSeeThrough:page];
+}
+
 + (void)installIn:(UIViewController *)split {
     if (!shared) {
         shared = [CrystallBackdrop new];

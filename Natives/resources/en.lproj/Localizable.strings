@@ -613,8 +613,8 @@
 "crystall.games.shots" = "Screenshots";
 "crystall.games.source" = "Pictures and description from the game's Steam store page.";
 "crystall.games.state" = "How well it runs";
-"crystall.games.note.legends" = "Not tested on an iPad yet. Crystall starts it with MetalFX upscaling: set a lower resolution in the game for more frames per second.";
-"crystall.games.note.dungeons" = "Not tested on an iPad yet. Crystall starts it with MetalFX upscaling: set a lower resolution in the game for more frames per second.";
+"crystall.games.note.legends" = "It runs, but slowly: an iPad Air with M1 had about 17 frames per second in the open world before the latest speed-ups. A lower resolution in the game helps.";
+"crystall.games.note.dungeons" = "Nobody has reported its speed yet. A lower resolution in the game gives more frames per second.";
 "crystall.games.note.dungeons2" = "In BCD's tests it reached the main menu and online play, with graphics glitches and a low frame rate.";
 "crystall.games.engine" = "Game engine %@ (based on BCD)";
 "crystall.games.engine.missing" = "This build of Crystall doesn't have the game engine yet. It comes with a later update.";

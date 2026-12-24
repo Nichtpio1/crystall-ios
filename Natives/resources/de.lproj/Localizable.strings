@@ -621,8 +621,8 @@
 "crystall.games.shots" = "Bilder aus dem Spiel";
 "crystall.games.source" = "Bilder und Beschreibung von der Steam-Seite des Spiels.";
 "crystall.games.state" = "Wie gut es läuft";
-"crystall.games.note.legends" = "Noch nicht auf einem iPad getestet. Crystall startet es mit MetalFX-Hochskalierung: Stell im Spiel eine niedrigere Auflösung ein, dann gibt es mehr Bilder pro Sekunde.";
-"crystall.games.note.dungeons" = "Noch nicht auf einem iPad getestet. Crystall startet es mit MetalFX-Hochskalierung: Stell im Spiel eine niedrigere Auflösung ein, dann gibt es mehr Bilder pro Sekunde.";
+"crystall.games.note.legends" = "Es läuft, aber langsam: Ein iPad Air mit M1 hatte in der offenen Welt etwa 17 Bilder pro Sekunde, vor den letzten Verbesserungen. Eine niedrigere Auflösung im Spiel hilft.";
+"crystall.games.note.dungeons" = "Zur Geschwindigkeit gibt es noch keine Rückmeldung. Eine niedrigere Auflösung im Spiel bringt mehr Bilder pro Sekunde.";
 "crystall.games.note.dungeons2" = "In den Tests von BCD kam es bis ins Hauptmenü und ins Online-Spiel, mit Grafikfehlern und wenigen Bildern pro Sekunde.";
 "crystall.games.engine" = "Spiel-Engine %@ (basiert auf BCD)";
 "crystall.games.engine.missing" = "Diese Version von Crystall hat die Spiel-Engine noch nicht. Sie kommt mit einem späteren Update.";

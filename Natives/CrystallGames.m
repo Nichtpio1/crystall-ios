@@ -600,8 +600,9 @@ API_AVAILABLE(ios(15.0))
     [NSLayoutConstraint activateConstraints:@[
         [scroll.topAnchor constraintEqualToAnchor:self.view.topAnchor],
         [scroll.bottomAnchor constraintEqualToAnchor:self.view.bottomAnchor],
-        [scroll.leadingAnchor constraintEqualToAnchor:self.view.leadingAnchor],
-        [scroll.trailingAnchor constraintEqualToAnchor:self.view.trailingAnchor],
+        // Beside the sidebar, which lies over the page's view on iPadOS 26
+        [scroll.leadingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.leadingAnchor],
+        [scroll.trailingAnchor constraintEqualToAnchor:self.view.safeAreaLayoutGuide.trailingAnchor],
         [page.topAnchor constraintEqualToAnchor:content.topAnchor constant:16],
         [page.bottomAnchor constraintEqualToAnchor:content.bottomAnchor constant:-24],
         [page.centerXAnchor constraintEqualToAnchor:frame.centerXAnchor],
