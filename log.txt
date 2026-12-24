@@ -21,39 +21,54 @@ No VM guests are running outdated hypervisor (qemu) binaries on this host.
 /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.1.2.jar
 /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.1.2.jar
 /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.1.2.jar
-26.1 javac 0 
-made build/agent.jar 49472
-title: 60 fps
-day: 2279 fps
-far: 3830 fps
+26.1 javac 0 Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+made build/agent.jar 181412
+title: 59 fps
+day: 3557 fps
+far: 4074 fps
+pack bsl-shaders IS NOT ON
+pack complementary-reimagined IS NOT ON
+pack complementary-unbound IS NOT ON
+pack makeup-ultra-fast-shaders IS NOT ON
+pack solas-shader IS NOT ON
 [Dry] vertex data that is not there: minecraft:pipeline/crumbling
-[02:02:38] [Driver/INFO]: [STDOUT]: [Driver] far busy 14 of 125: BufferBuilder.addVertex < ModelPart$Cube.compile < ModelPart.compile < ModelPart.render
-[02:02:38] [Driver/INFO]: [STDOUT]: [Driver] far busy 11 of 125: CM.submit < Recorder.flush < Recorder.commit < Recorder.endFrame
-[02:02:38] [Driver/INFO]: [STDOUT]: [Driver] far: 3830 fps
-[02:02:38] [Server thread/INFO]: Set minecraft:overworld to 18000 tick(s)
-[02:02:38] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 18000 tick(s)]
-[02:02:42] [Driver/INFO]: [STDOUT]: [Driver] picture night
-[02:02:42] [Server thread/INFO]: Set Test's game mode to Creative Mode
-[02:02:42] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
-[02:02:42] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
-[02:02:42] [Server thread/INFO]: Gave 1 [Diamond Sword] to Test
-[02:02:42] [Server thread/INFO]: Gave 12 [Grass Block] to Test
-[02:02:42] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
-[02:02:42] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
-[02:02:44] [Driver/INFO]: [STDOUT]: [Driver] picture hand
-[02:02:46] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
-[02:02:46] [Driver/INFO]: [STDERR]: java.lang.ClassNotFoundException: net.crystall.metal.Shaders
-[02:02:46] [Driver/INFO]: [STDERR]: 	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:580)
-[02:02:46] [Driver/INFO]: [STDERR]: 	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:490)
-[02:02:46] [Driver/INFO]: [STDERR]: 	at java.base/java.lang.Class.forName0(Native Method)
-[02:02:46] [Driver/INFO]: [STDERR]: 	at java.base/java.lang.Class.forName(Class.java:547)
-[02:02:46] [Driver/INFO]: [STDERR]: 	at Driver.packs(Driver.java:139)
-[02:02:46] [Driver/INFO]: [STDERR]: 	at Driver.play(Driver.java:261)
-[02:02:46] [Driver/INFO]: [STDERR]: 	at Driver.lambda$premain$0(Driver.java:32)
-[02:02:46] [Driver/INFO]: [STDERR]: 	at java.base/java.lang.Thread.run(Thread.java:1474)
+[Dry] more than 16 textures: deferred1 22
+[Dry] more than 16 textures: composite 22
+[Dry] more than 16 textures: composite1 22
+[Dry] more than 16 textures: composite4 22
+[Dry] more than 16 textures: composite5 22
+[Dry] more than 16 textures: final 22
+[Dry] more than 16 textures: gbuffers_skybasic for sky in complementary-reimagined.zip 22
+[Dry] more than 16 textures: gbuffers_skybasic for sky in complementary-unbound.zip 22
+[02:06:49] [Render thread/INFO]: Shader pack complementary-unbound.zip: 21 programs, buffers [0, 3, 4, 6] then [0, 3, 4, 6, 13], 8 passes
+[02:06:49] [Render thread/INFO]: Loaded complementary-unbound.zip in 557 ms
+[Dry] more than 16 textures: gbuffers_skybasic for sky in complementary-unbound.zip 22
+[02:06:49] [Render thread/ERROR]: Shader pack turned off, the sky failed
+java.lang.IllegalStateException: Close the existing render pass before performing additional commands
+	at com.mojang.blaze3d.systems.CommandEncoder.mapBuffer(CommandEncoder.java:165)
+	at net.minecraft.client.renderer.DynamicUniformStorage.writeUniform(DynamicUniformStorage.java:70)
+	at net.minecraft.client.renderer.DynamicUniforms.writeTransform(DynamicUniforms.java:50)
+	at net.minecraft.client.renderer.SkyRenderer.renderSkyDisc(SkyRenderer.java)
+	at net.minecraft.client.renderer.LevelRenderer.lambda$addSkyPass$0(LevelRenderer.java:1207)
+	at com.mojang.blaze3d.framegraph.FrameGraphBuilder.execute(FrameGraphBuilder.java:67)
+	at net.minecraft.client.renderer.LevelRenderer.renderLevel(LevelRenderer.java:556)
+	at net.minecraft.client.renderer.GameRenderer.renderLevel(GameRenderer.java:730)
+	at net.minecraft.client.renderer.GameRenderer.render(GameRenderer.java:443)
+	at net.minecraft.client.Minecraft.renderFrame(Minecraft.java:1433)
+[02:07:09] [Driver/INFO]: [STDOUT]: [Driver] pack complementary-unbound IS NOT ON
+[02:07:09] [Render thread/INFO]: Shader pack makeup-ultra-fast-shaders.zip: 19 programs, buffers [0, 1, 2] then [0, 1, 2], 6 passes
+[02:07:09] [Render thread/INFO]: Loaded makeup-ultra-fast-shaders.zip in 236 ms
+[02:07:29] [Driver/INFO]: [STDOUT]: [Driver] pack makeup-ultra-fast-shaders IS NOT ON
+[02:07:29] [Render thread/INFO]: Shader pack solas-shader.zip: 14 programs, buffers [0, 1, 3, 6, 7] then [0, 1, 3, 6, 7], 9 passes
+[02:07:29] [Render thread/INFO]: Loaded solas-shader.zip in 428 ms
+[02:07:49] [Driver/INFO]: [STDOUT]: [Driver] pack solas-shader IS NOT ON
+[02:07:57] [Driver/INFO]: [STDOUT]: [Driver] picture after
+[02:07:57] [Driver/INFO]: [STDOUT]: [Driver] finished
 bsl-shaders https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
 complementary-reimagined https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
 complementary-unbound https://cdn.modrinth.com/data/R6NEzAwj/versions/6R8q1g3h/ComplementaryUnbound_r5.10.1.zip
 makeup-ultra-fast-shaders https://cdn.modrinth.com/data/izsIPI7a/versions/lmC9ppNR/MakeUp-UltraFast-9.6b.zip
 solas-shader https://cdn.modrinth.com/data/EpQFjzrQ/versions/wRYuBRyE/Solas%20Shader%20V3.10.zip
-the game ended with 3
+the game ended with 0

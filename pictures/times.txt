@@ -1,3 +1,8 @@
-title: 60 fps
-day: 2279 fps
-far: 3830 fps
+title: 59 fps
+day: 3557 fps
+far: 4074 fps
+pack bsl-shaders IS NOT ON
+pack complementary-reimagined IS NOT ON
+pack complementary-unbound IS NOT ON
+pack makeup-ultra-fast-shaders IS NOT ON
+pack solas-shader IS NOT ON
