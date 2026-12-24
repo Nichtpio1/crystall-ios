@@ -113,8 +113,8 @@ extern NSMutableDictionary *prefDict;
 }
 
 + (UIBarButtonItem *)sidebarItemFor:(UISplitViewController *)split {
-    // An iPhone on iOS 26 puts it into the bar itself; a second one is an empty circle
-    if (_UISolariumEnabled && _UISolariumEnabled() && UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPhone) return nil;
+    // iOS 26 puts it into the bar itself; a second one is an empty circle
+    if (_UISolariumEnabled && _UISolariumEnabled()) return nil;
     return split.displayModeButtonItem;
 }
 

@@ -19,5 +19,7 @@ extern NSString *const CrystallBackdropMutedKey;
 + (NSString *)liveWallpaper;
 // A picture is behind the launcher right now
 + (BOOL)isShown;
+// A page that is about to appear turns see-through at once instead of a moment later
++ (void)pageComing:(UIViewController *)page;
 
 @end
