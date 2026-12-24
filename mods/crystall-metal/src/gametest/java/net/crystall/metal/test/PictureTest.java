@@ -121,7 +121,7 @@ public class PictureTest implements FabricClientGameTest {
             context.runOnClient(client -> select(pack));
             context.waitTicks(10);
             chunks(context, world);
-            context.waitTicks(80);
+            settle(context, 80);
             picture(context, name + "-day");
             time(context, name + " day");
             // A lake with a shallow and a deep part, and plants: twice, to see them move
@@ -139,14 +139,14 @@ public class PictureTest implements FabricClientGameTest {
             fly(context, true);
             // From below: the surface shows the ground, and the sky through a hole
             run(world, "execute at @e[tag=lake] run tp @p ~2 ~-5 ~9 0 -25");
-            context.waitTicks(40);
+            settle(context, 40);
             picture(context, name + "-under");
             run(world, "tp @p @e[tag=back,limit=1]", "execute at @p run tp @p ~ ~ ~ 30 20", "kill @e[tag=back]");
             run(world, "time set 13000");
-            context.waitTicks(40);
+            settle(context, 40);
             picture(context, name + "-evening");
             run(world, "time set 18000");
-            context.waitTicks(40);
+            settle(context, 40);
             picture(context, name + "-night");
         }
         if (!IRIS) {
@@ -163,6 +163,11 @@ public class PictureTest implements FabricClientGameTest {
         chunks(context, world);
         context.waitTicks(20);
         picture(context, "off-again");
+    }
+
+    /** Packs follow the time of day over about a hundred frames. Iris is drawn by the processor in the test, with ten ticks in each frame. */
+    private static void settle(ClientGameTestContext context, int ticks) {
+        context.waitTicks(IRIS ? 1000 : ticks);
     }
 
     private static void fly(ClientGameTestContext context, boolean on) {
