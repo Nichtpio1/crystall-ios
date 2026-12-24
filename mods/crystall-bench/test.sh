@@ -12,7 +12,7 @@ fi
 gradle remapJar --console=plain $OLDER > "$R/compile.txt" 2>&1 || { tail -40 "$R/compile.txt"; exit 1; }
 cp build/libs/*.jar "$R/"
 sudo apt-get update -q >/dev/null
-sudo apt-get install -y -q --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 imagemagick >/dev/null
+sudo apt-get install -y -q --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 xdotool imagemagick >/dev/null
 W="$PWD/run-test"
 mkdir -p "$W/mods" "$W/shaderpacks" "$W/plan"
 get() { curl -s -A crystall-test -G "https://api.modrinth.com/v2/project/$1/version" "${@:2}" | python3 -c 'import json,sys; print(next(f["url"] for f in json.load(sys.stdin)[0]["files"] if f["primary"]))'; }
@@ -31,10 +31,12 @@ gradle runClient --console=plain $OLDER -Pplan="$W/plan/plan.json" -PrunDir=run-
 G=$!
 for i in $(seq 1 130); do
   sleep 5
-  import -window root -quality 70 "$R/$(printf %03d $((i * 5))).jpg" 2>/dev/null
+  xdotool key F2 # a picture by Minecraft itself, taken from outside they are black
   kill -0 $G 2>/dev/null || break
   if grep -q '"done":true' "$W/plan/result.json" 2>/dev/null; then
-    sleep 6; import -window root -quality 85 "$R/end.jpg"
+    sleep 4; xdotool key F2; sleep 2
+    # "Use" in the line of the second test: its settings stay, the world is left
+    xdotool mousemove 870 160 click 1; sleep 12; xdotool key F2; sleep 2
     break
   fi
 done
@@ -42,5 +44,9 @@ cp "$W/plan/result.json" "$R/" 2>/dev/null
 cp "$W/options.txt" "$R/" 2>/dev/null
 cp "$W"/crash-reports/* "$R/" 2>/dev/null
 pkill -f devlaunchinjector.Main
+mogrify -format jpg -quality 75 "$W"/screenshots/*.png
+cp "$W"/screenshots/*.jpg "$R/"
+cat "$W/config/iris.properties"
 cat "$R/result.json"
-grep -q '"done":true' "$R/result.json"
+grep -E '^(renderDistance|maxFps|enableVsync|renderClouds|particles):' "$R/options.txt"
+grep -q '"done":true' "$R/result.json" && grep -q '"taken":"fast"' "$R/result.json" && grep -q '^renderDistance:5$' "$R/options.txt"

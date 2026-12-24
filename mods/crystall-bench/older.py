@@ -23,5 +23,7 @@ change(MAIN + "Look.java",
     ("return o.getCutoutLeaves();", "return o.getGraphicsMode();"),
     ("set(o.getCutoutLeaves(), fancy);", "set(o.getGraphicsMode(), fancy ? GraphicsMode.FANCY : GraphicsMode.FAST);"))
 if version == "1.21.8":
-    change(MAIN + "Bench.java", (".parseAndExecute(", ".executeWithPrefix("))
+    change(MAIN + "Bench.java", (".parseAndExecute(", ".executeWithPrefix("),
+        ("client.disconnect(ClientWorld.QUITTING_MULTIPLAYER_TEXT);",
+         "client.world.disconnect(ClientWorld.QUITTING_MULTIPLAYER_TEXT);\n        client.disconnectWithSavingScreen();\n        client.setScreen(new TitleScreen());"))
 change("src/main/resources/fabric.mod.json", ('"~1.21.11"', '">=1.21.9 <=1.21.10"' if version == "1.21.10" else '">=1.21.6 <=1.21.8"'))
