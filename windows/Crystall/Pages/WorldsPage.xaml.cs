@@ -34,9 +34,11 @@ public partial class WorldsPage : PadPage
         Off.Visibility = If(Session.Library is null);
         All.Visibility = If(Session.Library is not null);
         if (Session.Library is not { } library || library == _shown) return;
+        bool again = _shown is not null;
         _shown = library;
         Version.ItemsSource = library.Instances;
         Version.SelectedItem = library.Instances.FirstOrDefault(i => i.Key == Session.Chosen) ?? library.Instances.OrderByDescending(i => i.Worlds).FirstOrDefault();
+        if (again) _ = LoadAsync(); // the same version is no new choice
     }
 
     void VersionChosen(object sender, SelectionChangedEventArgs e) { if (Chosen is { } one) { Session.Chosen = one.Key; _ = LoadAsync(); } }

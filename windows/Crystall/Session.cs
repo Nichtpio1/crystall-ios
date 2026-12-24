@@ -43,7 +43,8 @@ static class Session
 
     static async Task Follow(PairedPad pad, int round)
     {
-        bool searched = false;
+        bool searched = false, moved = false;
+        var tried = new HashSet<string>();
         while (round == _round)
         {
             try
@@ -51,19 +52,22 @@ static class Session
                 Pad ??= new Pad(pad.Address, pad.Port, Settings.Now.Me, pad.OpenKey(), Environment.MachineName);
                 PadInfo info = await Pad.StateAsync();
                 if (round != _round) return;
-                bool fresh = Info is null || Library is null;
+                // After a game there may be other worlds and screenshots
+                bool fresh = Library is null || Info is null || Info.Game is not null && info.Game is null;
                 Info = info;
                 Problem = null;
                 searched = false;
-                if (info.Name != pad.Name) { pad.Name = info.Name; Settings.Save(); }
+                tried.Clear();
+                if (moved || info.Name != pad.Name) { pad.Name = info.Name; moved = false; Settings.Save(); }
                 if (fresh) Library = await Pad.LibraryAsync();
                 if (round != _round) return;
                 Changed?.Invoke();
             }
-            catch (Exception e) when (e is IOException or SocketException or OperationCanceledException or PadException or ObjectDisposedException or System.Security.Cryptography.CryptographicException)
+            catch (Exception e) when (e is IOException or SocketException or OperationCanceledException or PadException or ObjectDisposedException or System.Security.Cryptography.CryptographicException or System.Text.Json.JsonException)
             {
                 if (round != _round) return;
-                bool forgotten = e is LinkBrokenException { Message: "not paired" };
+                // Another iPad may have its address or its name now: that one does not know this PC
+                bool forgotten = e is LinkBrokenException { Message: "not paired" } no && no.Peer == pad.Id;
                 Info = null;
                 Library = null;
                 Problem = forgotten ? "This PC was removed on the iPad, or the pairing ended. Remove the iPad in Settings and pair again." : null;
@@ -73,8 +77,15 @@ static class Session
                 // Its address may be another one today
                 if (!forgotten)
                 {
-                    foreach (FoundPad found in await Finder.SearchAsync(TimeSpan.FromSeconds(searched ? 4 : 2)))
-                        if (found.Name == pad.Name || Settings.Now.Pads.Count == 1) { (pad.Address, pad.Port) = (found.Address, found.Port); Settings.Save(); }
+                    tried.Add($"{pad.Address}:{pad.Port}");
+                    List<FoundPad> found = await Finder.SearchAsync(TimeSpan.FromSeconds(searched ? 4 : 2));
+                    if (round != _round) return;
+                    if (found.Where(f => f.Name == pad.Name || Settings.Now.Pads.Count == 1 || f.Name.StartsWith(pad.Name + " (", StringComparison.Ordinal)).OrderByDescending(f => f.Name == pad.Name).FirstOrDefault(f => !tried.Contains($"{f.Address}:{f.Port}")) is { } next)
+                    {
+                        (pad.Address, pad.Port, moved) = (next.Address, next.Port, true);
+                        continue;
+                    }
+                    tried.Clear();
                     if (!searched) { searched = true; continue; }
                 }
             }
@@ -101,7 +112,7 @@ static class Session
         try { Library = await Pad.LibraryAsync(); Changed?.Invoke(); } catch (Exception e) when (Expected(e)) { }
     }
 
-    public static bool Expected(Exception e) => e is IOException or SocketException or OperationCanceledException or PadException or ObjectDisposedException or UnauthorizedAccessException or InvalidOperationException or InvalidDataException;
+    public static bool Expected(Exception e) => e is IOException or SocketException or OperationCanceledException or PadException or ObjectDisposedException or UnauthorizedAccessException or InvalidOperationException or InvalidDataException or System.Text.Json.JsonException;
 
     /// <summary>Runs something with the iPad and says in plain words what went wrong.</summary>
     public static async Task<bool> Try(Func<Pad, Task> what)

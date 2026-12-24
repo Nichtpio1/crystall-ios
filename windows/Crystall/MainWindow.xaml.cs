@@ -95,6 +95,7 @@ public partial class MainWindow : Window
         content.Children.Add(picture);
         content.Children.Add(new TextBlock { Text = name, VerticalAlignment = VerticalAlignment.Center });
         var button = new Button { Style = (Style)FindResource("Plain"), Content = content, Padding = new(13, 9, 8, 9), Margin = new(0, 0, 0, 2) };
+        System.Windows.Automation.AutomationProperties.SetName(button, name);
         int index = _links.Count;
         button.Click += (_, _) => Open(index);
         Links.Children.Add(button);

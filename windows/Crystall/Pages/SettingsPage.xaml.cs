@@ -28,7 +28,7 @@ public partial class SettingsPage : PadPage
         (Settings.Now.DailyBackup, Settings.Now.StayInTray) = (BackupBox.IsChecked == true, TrayBox.IsChecked == true);
         Settings.Save();
         if (sender == StartBox) Startup.On = StartBox.IsChecked == true;
-        AutoBackup.Look();
+        if (sender == BackupBox) AutoBackup.Now();
     }
 
     async void LookForUpdate(object sender, RoutedEventArgs e)

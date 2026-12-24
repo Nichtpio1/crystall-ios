@@ -41,6 +41,7 @@ public partial class PairPanel : UserControl
     void ConnectTyped(object sender, RoutedEventArgs e)
     {
         string[] parts = Typed.Text.Trim().Split(':');
+        if (parts is [{ Length: > 0 }]) parts = [parts[0], "51515"]; // the usual one
         if (parts is [{ Length: > 0 } host, var port] && int.TryParse(port, out int number) && number is > 0 and < 65536) _ = PairAsync(new(host, host, number));
         else Session.Say("Write the address as Crystall shows it on the iPad, for example 192.168.1.20:51515.");
     }
@@ -78,6 +79,6 @@ public partial class PairPanel : UserControl
                 _ => "The iPad stopped pairing.",
             });
         }
-        finally { CodeBox.Visibility = Visibility.Collapsed; Search.Visibility = Visibility.Visible; }
+        finally { if (_pair == pair) { CodeBox.Visibility = Visibility.Collapsed; Search.Visibility = Visibility.Visible; } }
     }
 }

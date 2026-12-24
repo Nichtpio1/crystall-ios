@@ -20,7 +20,9 @@ public static class Finder
         var sockets = new List<UdpClient>();
         try
         {
-            foreach (NetworkInterface net in NetworkInterface.GetAllNetworkInterfaces())
+            NetworkInterface[] all;
+            try { all = NetworkInterface.GetAllNetworkInterfaces(); } catch (NetworkInformationException) { all = []; }
+            foreach (NetworkInterface net in all)
             {
                 if (net.OperationalStatus != OperationalStatus.Up || !net.SupportsMulticast) continue;
                 foreach (UnicastIPAddressInformation own in net.GetIPProperties().UnicastAddresses)
@@ -65,7 +67,7 @@ public static class Finder
                 lock (records) records.Read(got.Buffer, got.RemoteEndPoint.Address);
             }
             catch (OperationCanceledException) { return; }
-            catch (SocketException) { } // a network said the port is closed: go on listening
+            catch (SocketException) { await Task.Delay(50, CancellationToken.None).ConfigureAwait(false); } // a network said the port is closed: go on listening
         }
     }
 

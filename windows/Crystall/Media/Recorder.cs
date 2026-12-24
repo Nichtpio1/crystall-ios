@@ -93,7 +93,12 @@ sealed class Recorder : IDisposable
                 mp4.Finish();
                 return file;
             }
-            finally { mp4?.Dispose(); }
+            finally
+            {
+                // Full disk: nothing more is collected for it
+                lock (_lock) _waiting = null;
+                mp4?.Dispose();
+            }
         });
     }
 

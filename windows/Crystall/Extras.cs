@@ -84,6 +84,8 @@ static class Startup
 static class AutoBackup
 {
     static bool _works;
+    static DateTime _next;
+    static PairedPad? _device;
     public static string Folder => Path.Combine(Settings.Now.Backups, "Automatic");
 
     public static string Safe(string name)
@@ -94,8 +96,12 @@ static class AutoBackup
 
     public static void Look()
     {
-        // A world that is being played changes while it is copied
-        if (_works || !Settings.Now.DailyBackup || Session.Library is null || Session.Info is not { Game: null } || Session.Paired is not { } device) return;
+        // A world that is being played changes while it is copied; afterwards is the best moment
+        if (Session.Info is { Game: not null }) { _next = default; return; }
+        if (_works || !Settings.Now.DailyBackup || Session.Library is null || Session.Info is null || Session.Paired is not { } device) return;
+        // Looking through all worlds is work for the iPad: only now and then
+        if (_device == device && DateTime.UtcNow < _next) return;
+        _device = device;
         _ = RunAsync(device);
     }
 
@@ -103,6 +109,7 @@ static class AutoBackup
     {
         _works = true;
         int count = 0;
+        bool whole = false;
         try
         {
             var seen = new HashSet<string>(); // versions may share a folder
@@ -124,14 +131,23 @@ static class AutoBackup
                     Thin(home, Settings.Now.KeepBackups);
                 }
             }
+            whole = true;
         }
-        catch (Exception e) when (Session.Expected(e)) { }
+        catch (Exception e) when (Session.Expected(e))
+        {
+            // No room (0x70, 0x27) or no such place; a lost connection is nothing to talk about
+            if (e is UnauthorizedAccessException or DirectoryNotFoundException or IOException { HResult: unchecked((int)0x80070070) or unchecked((int)0x80070027) }) Session.Say("The daily backup did not work: " + e.Message);
+        }
         finally
         {
             _works = false;
+            _next = DateTime.UtcNow.AddMinutes(whole ? 60 : 10);
             if (count > 0) Session.Say($"{Words.Many(count, "world")} backed up by itself.");
         }
     }
+
+    /// <summary>At once, for example when it was just switched on.</summary>
+    public static void Now() { _next = default; Look(); }
 
     /// <summary>Keeps the newest; only files with a name as given above are ever deleted.</summary>
     static void Thin(string home, int keep)

@@ -155,6 +155,7 @@ public partial class PlayWindow : Window
             stream.Start();
             if (_pads is null) { _pads = new Thread(Gamepads) { IsBackground = true, Name = "Crystall gamepads" }; _pads.Start(); }
             _second.Start();
+            SetThreadExecutionState(0x80000003); // a controller alone does not keep the screen on
             _hideTools.Start();
             _started = Environment.TickCount64;
             Catch();
@@ -178,6 +179,7 @@ public partial class PlayWindow : Window
     void StopStream()
     {
         _second.Stop();
+        SetThreadExecutionState(0x80000000);
         StatsBox.Visibility = Visibility.Collapsed;
         PadStream? stream = _stream;
         _stream = null;
@@ -187,6 +189,8 @@ public partial class PlayWindow : Window
         _speaker?.Dispose();
         _speaker = null;
         _keys.Clear();
+        _buttons.Clear();
+        Root.ReleaseMouseCapture();
         if (_recorder.Recording) _ = StopRecordingAsync();
         // The window lets go of the last picture before its texture goes
         _latest = null;
@@ -259,6 +263,7 @@ public partial class PlayWindow : Window
         StatsBox.Visibility = Settings.Now.Stats && !_mini && _latest is not null ? Visibility.Visible : Visibility.Collapsed;
         string battery = Session.Info is { } info ? $"     iPad  {info.Battery} %" : "";
         StatsText.Text = $"Speed  {pictures} fps     Delay  {(count > 0 ? (sum / count / 1000).ToString() : "–")} ms     {bytes * 8 / 1e6:0.0} Mbit/s{battery}";
+        if (_speaker is { } speaker) speaker.Volume = Settings.Now.Volume / 100f;
         if (_recorder.Recording) RecordText.Text = TimeSpan.FromMilliseconds(Environment.TickCount64 - _recordStart).ToString(@"m\:ss");
         if (_latest is null && _stream is not null && Environment.TickCount64 - _started > 8000)
             MiddleText.Text = _java ? "No picture yet. If the game is on the screen of the iPad, this version's renderer cannot be shown on a PC; Crystall Metal can." : "No picture yet. The game may still be loading.";
@@ -267,7 +272,7 @@ public partial class PlayWindow : Window
     // ---- Pictures and clips
 
     void Say(string text) { NoteText.Text = text; Note.Visibility = Visibility.Visible; _hideNote.Stop(); _hideNote.Start(); }
-    static string FileName(string folder, string end) => Path.Combine(folder, $"{(Session.Info?.Game ?? "Crystall").Replace(':', ' ')} {DateTime.Now:yyyy-MM-dd HH-mm-ss}{end}");
+    static string FileName(string folder, string end) => Path.Combine(folder, $"{AutoBackup.Safe(Session.Info?.Game ?? "Crystall")} {DateTime.Now:yyyy-MM-dd HH-mm-ss}{end}");
 
     void TakePicture()
     {
@@ -400,8 +405,8 @@ public partial class PlayWindow : Window
         }
         if (key == Key.F11 || Middle.Visibility == Visibility.Visible && _stream is null) return;
         // Java wants the letters too: those come as text, so the key must go on
-        e.Handled = !_java || key is Key.Tab or Key.LeftAlt or Key.RightAlt or Key.F10 or Key.Space or Key.Up or Key.Down or Key.Left or Key.Right && false;
-        if (e.Handled && _java && key == Key.Space && down) _stream?.Text(" ");
+        // (not those without a letter: Windows would open the window's menu with Alt and F10)
+        e.Handled = !_java || key is Key.Tab or Key.LeftAlt or Key.RightAlt or Key.F10 or Key.Up or Key.Down or Key.Left or Key.Right;
         int code = KeyInterop.VirtualKeyFromKey(key);
         if (code is <= 0 or > 255 || down && e.IsRepeat && !_java) return;
         if (down) _keys.Add(code); else _keys.Remove(code);
@@ -486,20 +491,24 @@ public partial class PlayWindow : Window
         uint* last = stackalloc uint[4];
         bool* there = stackalloc bool[4];
         PadStream? told = null;
+        bool here = _active;
         for (int tick = 0; !_over; tick++, Thread.Sleep(4))
         {
             PadStream? stream = _stream;
             if (stream != told) { told = stream; for (int i = 0; i < 4; i++) there[i] = false; }
             if (stream is null) continue;
+            // Held sticks and buttons are let go when another window comes to the front
+            bool changed = here != _active;
+            here = _active;
             for (int i = 0; i < 4; i++)
             {
                 // Asking for one that is not there takes long: only now and then
                 if (!there[i] && tick % 500 != i * 10) continue;
                 if (Native.XInputGetState(i, state) != 0) { if (there[i]) { there[i] = false; stream.Gamepad(i, []); } continue; }
                 uint number = *(uint*)state;
-                if (there[i] && number == last[i]) continue;
+                if (there[i] && number == last[i] && !changed) continue;
                 (there[i], last[i]) = (true, number);
-                stream.Gamepad(i, _active ? new ReadOnlySpan<byte>(state + 4, 12) : new byte[12]);
+                stream.Gamepad(i, here ? new ReadOnlySpan<byte>(state + 4, 12) : new byte[12]);
             }
         }
     }
@@ -510,4 +519,5 @@ public partial class PlayWindow : Window
     [DllImport("user32")] static extern unsafe int GetRawInputData(IntPtr input, int command, byte* data, ref int size, int header);
     [DllImport("user32")] static extern bool ClipCursor(ref Area area);
     [DllImport("user32")] static extern bool ClipCursor(IntPtr none);
+    [DllImport("kernel32")] static extern uint SetThreadExecutionState(uint what);
 }

@@ -6,7 +6,11 @@ using System.Text;
 namespace Crystall.Link;
 
 /// <summary>The other side is not the one it was paired with, or a message was changed on its way.</summary>
-public sealed class LinkBrokenException(string why) : IOException(why);
+public sealed class LinkBrokenException(string why, Guid peer = default) : IOException(why)
+{
+    /// <summary>Who said no, if it said so.</summary>
+    public Guid Peer => peer;
+}
 
 /// <summary>What a message carries. The same numbers are in Natives/pclink/link.h.</summary>
 public static class Kind
@@ -115,7 +119,7 @@ public sealed class SecureLink : IDisposable
         byte[] answer = new byte[Magic.Length + 1 + IdLength + PointLength + NonceLength];
         stream.ReadExactly(answer);
         if (!answer.AsSpan(0, Magic.Length).SequenceEqual(Magic)) throw new LinkBrokenException("this is not Crystall");
-        if (answer[Magic.Length] != 0) throw new LinkBrokenException(answer[Magic.Length] == 1 ? "not paired" : "busy");
+        if (answer[Magic.Length] != 0) throw new LinkBrokenException(answer[Magic.Length] == 1 ? "not paired" : "busy", new Guid(answer.AsSpan(Magic.Length + 1, IdLength)));
         if (pairing) stream.Write(nonce);
         byte[] transcript = SHA256.HashData((byte[])[.. first, .. answer, .. pairing ? nonce : []]);
         int at = Magic.Length + 1;
