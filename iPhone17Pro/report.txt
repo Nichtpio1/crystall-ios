@@ -1,5 +1,5 @@
-tall-04-LauncherProfiles cut off: "Fabric with shaders and many mods" has 253 x 20, needs 273 x 20
 tall-04-LauncherProfiles-2 cut off: "Fabric with shaders and many mods" has 253 x 20, needs 273 x 20
+tall-04-LauncherProfiles-3 cut off: "Fabric with shaders and many mods" has 253 x 20, needs 273 x 20
 tall-22-buttons-2 cut off: "Right thumbstick click" has 166 x 20, needs 168 x 20
 tall-22-buttons-3 cut off: "Right thumbstick click" has 166 x 20, needs 168 x 20
 tall-22-buttons-4 cut off: "Right thumbstick click" has 166 x 20, needs 168 x 20
