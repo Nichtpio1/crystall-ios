@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b101",
-          "buildVersion": "101",
-          "date": "2026-12-24T01:47:15Z",
-          "localizedDescription": "**Crystall Metal on more versions**\n\n- Crystall Metal, the renderer made for Apple's graphics chips, now also runs Minecraft **1.21.8, 1.21.9 and 1.21.10** with Fabric. Until now it was only 1.21.11, and 26.2 or newer.\n- Shader packs work there too: BSL, both Complementary packs, MakeUp Ultra Fast and Solas. Photon does not work on these versions.\n- Choose it as the renderer in Profiles. As before, Sodium and Iris wait in a folder while it is on.\n\n1.21.8 and 1.21.10 were tested on a Mac with pictures of real worlds, 1.21.9 uses the very same file as 1.21.10. None of them has been tried on an iPhone or iPad yet.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b101/Crystall.ipa",
-          "size": 344884942,
+          "version": "1.0b102",
+          "buildVersion": "102",
+          "date": "2026-12-24T03:43:39Z",
+          "localizedDescription": "**Crystall Metal on Minecraft 1.21.6, 1.21.7 and 26.1**\n\n- Crystall Metal, the renderer made for Apple's graphics chips, now also runs Minecraft **1.21.6 and 1.21.7** with Fabric, and **26.1, 26.1.1 and 26.1.2** without any mod. Together with the versions it had before, that is 1.21.6 to 1.21.11 and everything from 26.1 on.\n- Shader packs work on all of the new ones.\n- Choose it as the renderer in Profiles.\n\n**Fixed**\n\n- Shift-click in the inventory with a real keyboard and mouse on Minecraft 1.21.9 and newer.\n\nTested on a Mac with pictures of real worlds, not on an iPhone or iPad yet. Not possible for now: 1.21.5 would need a version of its own, and anything older than that is tied to OpenGL. Use MobileGlues there.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b102/Crystall.ipa",
+          "size": 345041983,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b101",
-      "versionDate": "2026-12-24T01:47:15Z",
-      "versionDescription": "**Crystall Metal on more versions**\n\n- Crystall Metal, the renderer made for Apple's graphics chips, now also runs Minecraft **1.21.8, 1.21.9 and 1.21.10** with Fabric. Until now it was only 1.21.11, and 26.2 or newer.\n- Shader packs work there too: BSL, both Complementary packs, MakeUp Ultra Fast and Solas. Photon does not work on these versions.\n- Choose it as the renderer in Profiles. As before, Sodium and Iris wait in a folder while it is on.\n\n1.21.8 and 1.21.10 were tested on a Mac with pictures of real worlds, 1.21.9 uses the very same file as 1.21.10. None of them has been tried on an iPhone or iPad yet.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b101/Crystall.ipa",
-      "size": 344884942,
+      "version": "1.0b102",
+      "versionDate": "2026-12-24T03:43:39Z",
+      "versionDescription": "**Crystall Metal on Minecraft 1.21.6, 1.21.7 and 26.1**\n\n- Crystall Metal, the renderer made for Apple's graphics chips, now also runs Minecraft **1.21.6 and 1.21.7** with Fabric, and **26.1, 26.1.1 and 26.1.2** without any mod. Together with the versions it had before, that is 1.21.6 to 1.21.11 and everything from 26.1 on.\n- Shader packs work on all of the new ones.\n- Choose it as the renderer in Profiles.\n\n**Fixed**\n\n- Shift-click in the inventory with a real keyboard and mouse on Minecraft 1.21.9 and newer.\n\nTested on a Mac with pictures of real worlds, not on an iPhone or iPad yet. Not possible for now: 1.21.5 would need a version of its own, and anything older than that is tied to OpenGL. Use MobileGlues there.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b102/Crystall.ipa",
+      "size": 345041983,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
