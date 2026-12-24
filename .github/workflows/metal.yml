@@ -26,9 +26,10 @@ jobs:
     timeout-minutes: 50
     strategy:
       fail-fast: false
+      max-parallel: 2
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
-        part: [metal-1.21.10, shaders-1.21.10, metal-1.21.8, shaders-1.21.8]
+        part: [shaders-1.21.8, metal-1.21.8, metal-1.21.10, shaders-1.21.10]
     permissions:
       contents: write
     steps:

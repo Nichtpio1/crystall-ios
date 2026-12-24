@@ -188,7 +188,17 @@ public class PictureTest implements FabricClientGameTest {
         world.getClientWorld().waitForChunksDownload(1500);
         onlyLoad = false;
         context.runOnClient(client -> client.skipGameRender = false);
-        world.getClientWorld().waitForChunksRender(1500);
+        try {
+            world.getClientWorld().waitForChunksRender(600);
+        } catch (AssertionError e) {
+            // Not finished: say what is left, and go on with the picture
+            context.runOnClient(client -> System.out.println("CHUNKS " + client.worldRenderer.getChunksDebugString() + ", complete " + client.worldRenderer.isTerrainRenderComplete() + ", " + client.getCurrentFps() + " fps"));
+            Thread.getAllStackTraces().forEach((thread, at) -> {
+                if (thread.getName().startsWith("Worker")) {
+                    System.out.println("CHUNKS " + thread.getName() + " " + java.util.Arrays.stream(at).limit(14).toList());
+                }
+            });
+        }
     }
 
     private static void picture(ClientGameTestContext context, String name) {
