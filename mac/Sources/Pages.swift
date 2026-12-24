@@ -66,20 +66,22 @@ struct HomePage: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title).font(.title2.bold())
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 14)], spacing: 14) {
-                ForEach(all) { one in
-                    Row(title: one.name, more: one.more) {
-                        PadPicture(version: one.version ?? "", kind: "icon", file: "", symbol: one.game == nil ? "cube" : "gamecontroller").icon()
-                    } buttons: {
-                        if let steam = one.steam, !steam.isEmpty, steam.allSatisfy({ $0.isASCII && $0.isNumber }) {
-                            Menu { Button("Play without the iPad") { alone(one.name, steam) } } label: { Image(systemName: "ellipsis") }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().accessibilityLabel("More for \(one.name)")
-                        }
-                        Button("Start") { start(one) }.glassButton().disabled(session.info?.game != nil).accessibilityLabel("Start \(one.name)")
-                    }
-                    .padding(.horizontal, 14).padding(.vertical, 6)
-                    .background(.quinary, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                }
+                ForEach(all) { one in tile(one) }
             }
         }
+    }
+
+    private func tile(_ one: Entry) -> some View {
+        Row(title: one.name, more: one.more) {
+            PadPicture(version: one.version ?? "", kind: "icon", file: "", symbol: one.game == nil ? "cube" : "gamecontroller").icon()
+        } buttons: {
+            if let steam = one.steam, !steam.isEmpty, steam.allSatisfy({ $0.isASCII && $0.isNumber }) {
+                Menu { Button("Play without the iPad") { alone(one.name, steam) } } label: { Image(systemName: "ellipsis") }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().accessibilityLabel("More for \(one.name)")
+            }
+            Button("Start") { start(one) }.glassButton().disabled(session.info?.game != nil).accessibilityLabel("Start \(one.name)")
+        }
+        .padding(.horizontal, 14).padding(.vertical, 6)
+        .background(.quinary, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     private func start(_ one: Entry) {
@@ -187,15 +189,7 @@ struct WorldsPage: View {
             if let version = session.version, session.info != nil {
                 List {
                     if let worlds {
-                        ForEach(worlds) { world in
-                            Row(title: world.name.isEmpty ? world.folder : world.name, more: "\(Words.when(world.date)) · \(Words.size(world.size))") {
-                                PadPicture(version: version.key, kind: "world", file: world.folder, symbol: "globe.europe.africa").icon()
-                            } buttons: {
-                                Button("Back up") { Task { await backUp(version, [world]) } }.glassButton()
-                                Button("Play") { play(version, world) }.glassButton(prominent: true).disabled(session.info?.game != nil)
-                                Menu { Button("Save as…") { saveAs(version, world) } } label: { Image(systemName: "ellipsis") }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().accessibilityLabel("More for \(world.name)")
-                            }
-                        }
+                        ForEach(worlds) { world in row(version, world) }
                     }
                 }
                 .listStyle(.inset)
@@ -218,6 +212,16 @@ struct WorldsPage: View {
                     Button("Show backups", systemImage: "folder") { open(folder: session.settings.backups) }.help("Show the backups")
                 }
             }
+        }
+    }
+
+    private func row(_ version: Instance, _ world: World) -> some View {
+        Row(title: world.name.isEmpty ? world.folder : world.name, more: "\(Words.when(world.date)) · \(Words.size(world.size))") {
+            PadPicture(version: version.key, kind: "world", file: world.folder, symbol: "globe.europe.africa").icon()
+        } buttons: {
+            Button("Back up") { Task { await backUp(version, [world]) } }.glassButton()
+            Button("Play") { play(version, world) }.glassButton(prominent: true).disabled(session.info?.game != nil)
+            Menu { Button("Save as…") { saveAs(version, world) } } label: { Image(systemName: "ellipsis") }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().accessibilityLabel("More for \(world.name)")
         }
     }
 
@@ -278,14 +282,7 @@ struct ModsPage: View {
         Group {
             if let version = session.version, session.info != nil {
                 List {
-                    ForEach(all ?? []) { one in
-                        Row(title: one.file, more: Words.size(one.size)) {
-                            Image(systemName: kind.symbol).font(.title3).foregroundStyle(one.on ? .primary : .tertiary).frame(width: 34).accessibilityHidden(true)
-                        } buttons: {
-                            if kind == .mods { Toggle("Use \(one.file)", isOn: Binding(get: { one.on }, set: { turn(version, one, $0) })).labelsHidden().toggleStyle(.switch) }
-                            Button("Remove", systemImage: "trash") { removing = one }.labelStyle(.iconOnly).buttonStyle(.borderless).help("Remove from the iPad").accessibilityLabel("Remove \(one.file)")
-                        }
-                    }
+                    ForEach(all ?? []) { one in row(version, one) }
                 }
                 .listStyle(.inset)
                 .overlay {
@@ -309,6 +306,15 @@ struct ModsPage: View {
                 ToolbarItem { VersionPicker() }
                 ToolbarItem { Button("Add files", systemImage: "plus") { Task { await add(version, Ask.files("Choose files for \(version.name)", folders: false, types: kind.ends)) } }.help("Add files") }
             }
+        }
+    }
+
+    private func row(_ version: Instance, _ one: AddOn) -> some View {
+        Row(title: one.file, more: Words.size(one.size)) {
+            Image(systemName: kind.symbol).font(.title3).foregroundStyle(one.on ? .primary : .tertiary).frame(width: 34).accessibilityHidden(true)
+        } buttons: {
+            if kind == .mods { Toggle("Use \(one.file)", isOn: Binding(get: { one.on }, set: { turn(version, one, $0) })).labelsHidden().toggleStyle(.switch) }
+            Button("Remove", systemImage: "trash") { removing = one }.labelStyle(.iconOnly).buttonStyle(.borderless).help("Remove from the iPad").accessibilityLabel("Remove \(one.file)")
         }
     }
 
@@ -346,16 +352,7 @@ struct GetPage: View {
             if let version = session.version, session.info != nil {
                 let fits = Modrinth.read(version.version)
                 List {
-                    ForEach(hits ?? []) { one in
-                        Row(title: one.title, more: one.description) {
-                            AsyncImage(url: one.icon) { $0.resizable().scaledToFill() } placeholder: { ZStack { Rectangle().fill(.quaternary); Image(systemName: kind.symbol).foregroundStyle(.secondary) } }
-                                .frame(width: 46, height: 46).clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous)).accessibilityHidden(true)
-                        } buttons: {
-                            Text(one.downloads.formatted(.number.notation(.compactName))).font(.caption).foregroundStyle(.secondary).help("Downloads").accessibilityLabel("\(one.downloads) downloads")
-                            if sent.contains(one.id + version.key) { Label("Sent", systemImage: "checkmark").foregroundStyle(.secondary) }
-                            else { Button("Send to iPad") { Task { await send(one, version) } }.glassButton().accessibilityLabel("Send \(one.title) to the iPad") }
-                        }
-                    }
+                    ForEach(hits ?? []) { one in row(version, one) }
                 }
                 .listStyle(.inset)
                 .overlay {
@@ -374,6 +371,17 @@ struct GetPage: View {
                 ToolbarItem { Picker("Kind", selection: $kind) { ForEach(Kind.allCases) { Text($0.title).tag($0) } }.pickerStyle(.segmented) }
                 ToolbarItem { VersionPicker() }
             }
+        }
+    }
+
+    private func row(_ version: Instance, _ one: Modrinth.Project) -> some View {
+        Row(title: one.title, more: one.description) {
+            AsyncImage(url: one.icon) { $0.resizable().scaledToFill() } placeholder: { ZStack { Rectangle().fill(.quaternary); Image(systemName: kind.symbol).foregroundStyle(.secondary) } }
+                .frame(width: 46, height: 46).clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous)).accessibilityHidden(true)
+        } buttons: {
+            Text(one.downloads.formatted(.number.notation(.compactName))).font(.caption).foregroundStyle(.secondary).help("Downloads").accessibilityLabel("\(one.downloads) downloads")
+            if sent.contains(one.id + version.key) { Label("Sent", systemImage: "checkmark").foregroundStyle(.secondary) }
+            else { Button("Send to iPad") { Task { await send(one, version) } }.glassButton().accessibilityLabel("Send \(one.title) to the iPad") }
         }
     }
 
@@ -434,18 +442,7 @@ struct ShotsPage: View {
     private var pad: some View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 16)], spacing: 16) {
-                ForEach(shots ?? []) { one in
-                    Button { big = one } label: {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Color.clear.aspectRatio(16 / 10, contentMode: .fit).overlay { PadPicture(version: one.instance, kind: "shot", file: one.file, symbol: "photo", width: 480) }.clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                            Text(Words.when(one.date)).font(.callout)
-                            Text("\(session.library?.instances.first { $0.key == one.instance }?.name ?? one.instance) · \(Words.size(one.size))").font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                        }.contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .contextMenu { Button("Save to this Mac") { save(one) } }
-                    .accessibilityLabel("Screenshot, \(Words.when(one.date))")
-                }
+                ForEach(shots ?? []) { one in tile(one) }
             }.padding(24)
         }
         .overlay {
@@ -454,19 +451,23 @@ struct ShotsPage: View {
         .task(id: session.paired?.id) { await session.attempt { shots = try await $0.shots().sorted { $0.date > $1.date } } }
     }
 
+    private func tile(_ one: Shot) -> some View {
+        Button { big = one } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                Color.clear.aspectRatio(16 / 10, contentMode: .fit).overlay { PadPicture(version: one.instance, kind: "shot", file: one.file, symbol: "photo", width: 480) }.clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                Text(Words.when(one.date)).font(.callout)
+                Text("\(session.library?.instances.first { $0.key == one.instance }?.name ?? one.instance) · \(Words.size(one.size))").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }.contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .contextMenu { Button("Save to this Mac") { save(one) } }
+        .accessibilityLabel("Screenshot, \(Words.when(one.date))")
+    }
+
     private var local: some View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 16)], spacing: 16) {
-                ForEach(files, id: \.self) { url in
-                    Button { NSWorkspace.shared.open(url) } label: {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Color.clear.aspectRatio(16 / 10, contentMode: .fit).overlay { LocalPicture(url: url) }.clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                            Text(url.deletingPathExtension().lastPathComponent).font(.callout).lineLimit(1).truncationMode(.middle)
-                        }.contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .contextMenu { Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) } }
-                }
+                ForEach(files, id: \.self) { url in tile(url) }
             }.padding(24)
         }
         .overlay { if files.isEmpty { ContentUnavailableView("Nothing saved yet", systemImage: "photo.on.rectangle", description: Text("Saved screenshots, clips and recordings appear here.")) } }
@@ -476,6 +477,17 @@ struct ShotsPage: View {
                 .filter { ["png", "jpg", "mp4"].contains($0.pathExtension.lowercased()) }
                 .map { ($0, (try? $0.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast) }.sorted { $0.1 > $1.1 }.map(\.0)
         }
+    }
+
+    private func tile(_ url: URL) -> some View {
+        Button { NSWorkspace.shared.open(url) } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                Color.clear.aspectRatio(16 / 10, contentMode: .fit).overlay { LocalPicture(url: url) }.clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                Text(url.deletingPathExtension().lastPathComponent).font(.callout).lineLimit(1).truncationMode(.middle)
+            }.contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .contextMenu { Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) } }
     }
 
     private func save(_ one: Shot) {
@@ -524,31 +536,43 @@ struct StreamingPage: View {
     @ObservedObject private var session = Session.shared
     var body: some View {
         Form {
-            Section("Picture") {
-                Picker(selection: $session.settings.height) {
-                    Text("1200p (sharpest)").tag(1200); Text("1080p").tag(1080); Text("900p").tag(900); Text("720p (weak Wi-Fi)").tag(720); Text("540p").tag(540)
-                } label: { Text("Resolution"); Text("Never more than the game draws on the iPad") }
-                Picker("Pictures a second", selection: $session.settings.framerate) { Text("60 fps").tag(60); Text("30 fps (saves the iPad's battery)").tag(30) }
-                slider("Quality", "More looks better and needs better Wi-Fi", $session.settings.megabits, 3...40, 1, "Mbit/s")
-                Picker(selection: $session.settings.gameSize) { Text("This screen's shape, fast").tag(1); Text("This screen's resolution").tag(2); Text("As on the iPad").tag(0) } label: { Text("Size of the game"); Text("For games you start from this Mac. Minecraft Java: while the iPad is black") }
-                Toggle(isOn: $session.settings.dark) { Text("Black iPad screen"); Text("Only this Mac shows the game; the iPad stays cooler") }
-                Toggle(isOn: $session.settings.fullScreen) { Text("Start in full screen"); Text("⌘F switches any time") }
-                Toggle("Show speed and delay", isOn: $session.settings.stats)
-            }
-            Section("Sound") {
-                Picker("Play the sound on", selection: $session.settings.sound) { Text("This Mac").tag(0); Text("The iPad").tag(1); Text("Both").tag(2) }
-                slider("Volume", nil, $session.settings.volume, 0...100, 1, "%")
-            }
-            Section {
-                slider("Mouse speed", "While looking around in the game", $session.settings.mouseSpeed, 20...300, 5, "%")
-                LabeledContent { Text("Xbox, PlayStation and others").foregroundStyle(.secondary) } label: { Text("Controllers"); Text("Connect up to four to this Mac and they work in the game") }
-            } header: { Text("Controls") } footer: { Text("While you play, hold ⌘ to get the mouse back. A click gives it to the game again.") }
-            Section("Clips") {
-                Picker(selection: $session.settings.keepSeconds) { Text("Off").tag(0); Text("15 seconds").tag(15); Text("30 seconds").tag(30); Text("1 minute").tag(60); Text("2 minutes").tag(120) } label: { Text("Keep what just happened"); Text("⌘E saves it as a clip, even if you were not recording") }
-            }
+            picture
+            sound
+            controls
+            clips
         }
         .formStyle(.grouped)
         .navigationTitle("Streaming")
+    }
+    @ViewBuilder private var picture: some View {
+        Section("Picture") {
+            Picker(selection: $session.settings.height) {
+                Text("1200p (sharpest)").tag(1200); Text("1080p").tag(1080); Text("900p").tag(900); Text("720p (weak Wi-Fi)").tag(720); Text("540p").tag(540)
+            } label: { Text("Resolution"); Text("Never more than the game draws on the iPad") }
+            Picker("Pictures a second", selection: $session.settings.framerate) { Text("60 fps").tag(60); Text("30 fps (saves the iPad's battery)").tag(30) }
+            slider("Quality", "More looks better and needs better Wi-Fi", $session.settings.megabits, 3...40, 1, "Mbit/s")
+            Picker(selection: $session.settings.gameSize) { Text("This screen's shape, fast").tag(1); Text("This screen's resolution").tag(2); Text("As on the iPad").tag(0) } label: { Text("Size of the game"); Text("For games you start from this Mac. Minecraft Java: while the iPad is black") }
+            Toggle(isOn: $session.settings.dark) { Text("Black iPad screen"); Text("Only this Mac shows the game; the iPad stays cooler") }
+            Toggle(isOn: $session.settings.fullScreen) { Text("Start in full screen"); Text("⌘F switches any time") }
+            Toggle("Show speed and delay", isOn: $session.settings.stats)
+        }
+    }
+    @ViewBuilder private var sound: some View {
+        Section("Sound") {
+            Picker("Play the sound on", selection: $session.settings.sound) { Text("This Mac").tag(0); Text("The iPad").tag(1); Text("Both").tag(2) }
+            slider("Volume", nil, $session.settings.volume, 0...100, 1, "%")
+        }
+    }
+    @ViewBuilder private var controls: some View {
+        Section {
+            slider("Mouse speed", "While looking around in the game", $session.settings.mouseSpeed, 20...300, 5, "%")
+            LabeledContent { Text("Xbox, PlayStation and others").foregroundStyle(.secondary) } label: { Text("Controllers"); Text("Connect up to four to this Mac and they work in the game") }
+        } header: { Text("Controls") } footer: { Text("While you play, hold ⌘ to get the mouse back. A click gives it to the game again.") }
+    }
+    @ViewBuilder private var clips: some View {
+        Section("Clips") {
+            Picker(selection: $session.settings.keepSeconds) { Text("Off").tag(0); Text("15 seconds").tag(15); Text("30 seconds").tag(30); Text("1 minute").tag(60); Text("2 minutes").tag(120) } label: { Text("Keep what just happened"); Text("⌘E saves it as a clip, even if you were not recording") }
+        }
     }
     private func slider(_ title: String, _ more: String?, _ value: Binding<Double>, _ range: ClosedRange<Double>, _ step: Double, _ unit: String) -> some View {
         LabeledContent {
@@ -575,44 +599,11 @@ struct SettingsPage: View {
 
     var body: some View {
         Form {
-            Section("Your devices") {
-                ForEach(session.settings.pads) { one in
-                    LabeledContent {
-                        if one.id != session.paired?.id { Button("Use") { session.choose(one) } }
-                        Button("Remove…") { removing = one }
-                    } label: { Text(one.name); Text(one.id == session.paired?.id ? session.info == nil ? "Not connected" : "Connected" : one.address) }
-                }
-                Button("Connect another…") { connecting = true }
-            }
-            if let pcs, session.info != nil {
-                Section("Computers paired with \(session.info?.name ?? "the iPad")") {
-                    ForEach(pcs.pcs) { one in
-                        LabeledContent {
-                            if one.blocked { Button("Unblock") { change { try await $0.block(one.id, false) } } }
-                            else if !one.me { Button("Remove") { change { try await $0.forget(one.id) } }; Button("Block") { change { try await $0.block(one.id, true) } } }
-                        } label: { Text(one.name); Text(one.me ? "This Mac" : one.blocked ? "Blocked" : one.on ? "Connected now" : "Last here \(Words.when(one.seen))") }
-                    }
-                    Toggle(isOn: Binding(get: { pcs.day }, set: { on in change { try await $0.day(on) } })) { Text("Pairings last 1 day"); Text("A computer needs a new code after a day. Off: it stays paired until you remove it.") }
-                }
-            }
-            Section("On this Mac") {
-                Toggle(isOn: $session.settings.dailyBackup) { Text("Back up worlds by itself"); Text("Copies every world you played to this Mac, once a day and while no game runs. The newest 7 copies of each world stay.") }
-                Toggle(isOn: $session.settings.stay) { Text("Keep running when I close the window"); Text("Crystall stays in the menu bar, so backups go on.") }
-                Toggle(isOn: Binding(get: { login }, set: { Login.on = $0; login = Login.on; if login != $0 { session.say("macOS did not allow this. Move Crystall into Applications first.") } })) { Text("Open at login") }
-            }
-            Section("Folders") {
-                folder("Screenshots", $session.settings.pictures)
-                folder("Clips", $session.settings.clips)
-                folder("World backups", $session.settings.backups)
-            }
-            Section {
-                if let update = updater.ready { UpdateRow(update: update) }
-                Toggle("Look for updates every day", isOn: $session.settings.lookForUpdates)
-                LabeledContent { Button("Look now") { Task { updateText = await updater.look() } } } label: { Text("Updates"); if let updateText { Text(updateText) } }
-                LabeledContent { Button("Open") { openWindow(id: "log") }.disabled(session.info == nil) } label: { Text("Log of the iPad"); Text("What Crystall and the game wrote down, for when something does not work.") }
-            } header: { Text("About") } footer: {
-                Text("Crystall for Mac \(Updater.mine). Free software under the GPL 3. The connection to your iPad is encrypted and stays in your own network. Not affiliated with Mojang, Microsoft, Valve or Apple.").foregroundStyle(.secondary)
-            }
+            devices
+            computers
+            thisMac
+            folders
+            about
         }
         .formStyle(.grouped)
         .navigationTitle("Settings")
@@ -621,6 +612,55 @@ struct SettingsPage: View {
         .confirmationDialog("Remove \(removing?.name ?? "")?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), presenting: removing) { one in
             Button("Remove", role: .destructive) { Task { await session.remove(one) } }
         } message: { _ in Text("To connect again you need a new code. Backups and screenshots on this Mac stay.") }
+    }
+
+    @ViewBuilder private var devices: some View {
+        Section("Your devices") {
+            ForEach(session.settings.pads) { one in
+                LabeledContent {
+                    if one.id != session.paired?.id { Button("Use") { session.choose(one) } }
+                    Button("Remove…") { removing = one }
+                } label: { Text(one.name); Text(one.id == session.paired?.id ? session.info == nil ? "Not connected" : "Connected" : one.address) }
+            }
+            Button("Connect another…") { connecting = true }
+        }
+    }
+    @ViewBuilder private var computers: some View {
+        if let pcs, session.info != nil {
+            Section("Computers paired with \(session.info?.name ?? "the iPad")") {
+                ForEach(pcs.pcs) { one in
+                    LabeledContent {
+                        if one.blocked { Button("Unblock") { change { try await $0.block(one.id, false) } } }
+                        else if !one.me { Button("Remove") { change { try await $0.forget(one.id) } }; Button("Block") { change { try await $0.block(one.id, true) } } }
+                    } label: { Text(one.name); Text(one.me ? "This Mac" : one.blocked ? "Blocked" : one.on ? "Connected now" : "Last here \(Words.when(one.seen))") }
+                }
+                Toggle(isOn: Binding(get: { pcs.day }, set: { on in change { try await $0.day(on) } })) { Text("Pairings last 1 day"); Text("A computer needs a new code after a day. Off: it stays paired until you remove it.") }
+            }
+        }
+    }
+    @ViewBuilder private var thisMac: some View {
+        Section("On this Mac") {
+            Toggle(isOn: $session.settings.dailyBackup) { Text("Back up worlds by itself"); Text("Copies every world you played to this Mac, once a day and while no game runs. The newest 7 copies of each world stay.") }
+            Toggle(isOn: $session.settings.stay) { Text("Keep running when I close the window"); Text("Crystall stays in the menu bar, so backups go on.") }
+            Toggle(isOn: Binding(get: { login }, set: { Login.on = $0; login = Login.on; if login != $0 { session.say("macOS did not allow this. Move Crystall into Applications first.") } })) { Text("Open at login") }
+        }
+    }
+    @ViewBuilder private var folders: some View {
+        Section("Folders") {
+            folder("Screenshots", $session.settings.pictures)
+            folder("Clips", $session.settings.clips)
+            folder("World backups", $session.settings.backups)
+        }
+    }
+    @ViewBuilder private var about: some View {
+        Section {
+            if let update = updater.ready { UpdateRow(update: update) }
+            Toggle("Look for updates every day", isOn: $session.settings.lookForUpdates)
+            LabeledContent { Button("Look now") { Task { updateText = await updater.look() } } } label: { Text("Updates"); if let updateText { Text(updateText) } }
+            LabeledContent { Button("Open") { openWindow(id: "log") }.disabled(session.info == nil) } label: { Text("Log of the iPad"); Text("What Crystall and the game wrote down, for when something does not work.") }
+        } header: { Text("About") } footer: {
+            Text("Crystall for Mac \(Updater.mine). Free software under the GPL 3. The connection to your iPad is encrypted and stays in your own network. Not affiliated with Mojang, Microsoft, Valve or Apple.").foregroundStyle(.secondary)
+        }
     }
 
     private func load() async { pcs = try? await session.pad?.computers() }
