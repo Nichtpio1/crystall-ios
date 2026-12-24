@@ -1,0 +1,3 @@
+UITEST tall-07-CrystallGamePage cut off: "A new threat descends upon the Overworld..." has 403 x 0, needs 344 x 20
+UITEST tall-07-CrystallGamePage cut off: "Screenshots" has 403 x 0, needs 100 x 20
+UITEST tall-07-CrystallGamePage cut off: "Pictures and description from the game's Steam store page." has 403 x 0, needs 340 x 14
