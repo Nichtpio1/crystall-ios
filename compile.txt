@@ -4,33 +4,24 @@ Starting a Gradle Daemon (subsequent builds will be faster)
 Fabric Loom: 1.14.10
 
 > Task :compileJava
-/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:169: error: method does not override or implement a method from a supertype
-    @Override
-    ^
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
-1 error
 
-> Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798076077700.json
+> Task :processResources
+> Task :classes
+> Task :jar
+> Task :processIncludeJars
+> Task :remapJar
+> Task :compileGametestJava
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798077365348.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/reports/problems/problems-report.html
 
-FAILURE: Build failed with an exception.
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
 
-* What went wrong:
-Execution failed for task ':compileJava'.
-> Compilation failed; see the compiler output below.
-  Note: Recompile with -Xlint:deprecation for details.
-  Note: Some input files use or override a deprecated API.
-  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:169: error: method does not override or implement a method from a supertype
-      @Override
-      ^
-  1 error
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
 
-* Try:
-> Check your code and dependencies to fix the compilation error(s)
-> Run with --scan to generate a Build Scan (powered by Develocity).
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 19s
-1 actionable task: 1 executed
+BUILD SUCCESSFUL in 21s
+6 actionable tasks: 6 executed
