@@ -1,137 +1,137 @@
 /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/natives-1.21.1/libglfw_real.dylib: replacing existing signature
-[15:46:43] [Datafixer Bootstrap/INFO]: 226 Datafixer optimizations took 193 milliseconds
-[15:46:46] [Render thread/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
-[15:46:46] [Render thread/INFO]: Setting user: Test
-[15:46:46] [Render thread/INFO]: Backend library: LWJGL version 3.3.3+5
-2026-12-24 15:46:47.372 java[1709:7959] Metal API Validation Enabled
-2026-12-24 15:46:47.632 java[1709:7959] [CrystallGL] OpenGL 3.3 on Apple Paravirtual device
-[15:46:48] [Render thread/INFO]: Reloading ResourceManager: vanilla
-[15:46:48] [Worker-Main-1/INFO]: Found unifont_all_no_pua-15.1.05.hex, loading
-[15:46:49] [Worker-Main-1/INFO]: Found unifont_jp_patch-15.1.05.hex, loading
+[17:02:25] [Datafixer Bootstrap/INFO]: 226 Datafixer optimizations took 224 milliseconds
+[17:02:29] [Render thread/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[17:02:29] [Render thread/INFO]: Setting user: Test
+[17:02:29] [Render thread/INFO]: Backend library: LWJGL version 3.3.3+5
+2026-12-24 17:02:30.287 java[1736:8310] Metal API Validation Enabled
+2026-12-24 17:02:30.699 java[1736:8310] [CrystallGL] OpenGL 3.3 on Apple Paravirtual device
+[17:02:31] [Render thread/INFO]: Reloading ResourceManager: vanilla
+[17:02:32] [Worker-Main-2/INFO]: Found unifont_all_no_pua-15.1.05.hex, loading
+[17:02:32] [Worker-Main-2/INFO]: Found unifont_jp_patch-15.1.05.hex, loading
 [Shim] focus
 [Shim] wait 14
-[15:46:50] [Render thread/WARN]: Missing sound for event: minecraft:item.goat_horn.play
-[15:46:50] [Render thread/WARN]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
-[15:46:51] [Render thread/INFO]: OpenAL initialized on device Apple Virtual Sound Device
-[15:46:51] [Render thread/INFO]: Sound engine started
-[15:46:51] [Render thread/INFO]: Created: 1024x512x4 minecraft:textures/atlas/blocks.png-atlas
-[15:46:51] [Render thread/INFO]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
-[15:46:51] [Render thread/INFO]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
-[15:46:51] [Render thread/INFO]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
-[15:46:51] [Render thread/INFO]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
-[15:46:51] [Render thread/INFO]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
-[15:46:51] [Render thread/INFO]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
-[15:46:51] [Render thread/INFO]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
-[15:46:51] [Render thread/INFO]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
-[15:46:51] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
-[15:46:51] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
-[15:46:51] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
-[15:46:51] [Render thread/INFO]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
-[15:46:51] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
-[15:46:52] [Render thread/INFO]: Loaded 1290 recipes
-[15:46:53] [Render thread/INFO]: Loaded 1399 advancements
-[15:46:53] [Server thread/INFO]: Starting integrated minecraft server version 1.21.1
-[15:46:53] [Server thread/INFO]: Generating keypair
-[15:46:59] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld
-[15:46:59] [Render thread/INFO]: Preparing spawn area: 2%
-[15:47:00] [Render thread/INFO]: Preparing spawn area: 2%
-[15:47:00] [Render thread/INFO]: Preparing spawn area: 2%
+[17:02:35] [Render thread/WARN]: Missing sound for event: minecraft:item.goat_horn.play
+[17:02:35] [Render thread/WARN]: Missing sound for event: minecraft:entity.goat.screaming.horn_break
+[17:02:35] [Render thread/INFO]: OpenAL initialized on device Apple Virtual Sound Device
+[17:02:35] [Render thread/INFO]: Sound engine started
+[17:02:35] [Render thread/INFO]: Created: 1024x512x4 minecraft:textures/atlas/blocks.png-atlas
+[17:02:35] [Render thread/INFO]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[17:02:35] [Render thread/INFO]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[17:02:35] [Render thread/INFO]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[17:02:35] [Render thread/INFO]: Created: 1024x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[17:02:35] [Render thread/INFO]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[17:02:35] [Render thread/INFO]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[17:02:35] [Render thread/INFO]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[17:02:35] [Render thread/INFO]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[17:02:35] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[17:02:35] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[17:02:35] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[17:02:35] [Render thread/INFO]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[17:02:35] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[17:02:37] [Render thread/INFO]: Loaded 1290 recipes
+[17:02:37] [Render thread/INFO]: Loaded 1399 advancements
+[17:02:38] [Server thread/INFO]: Starting integrated minecraft server version 1.21.1
+[17:02:38] [Server thread/INFO]: Generating keypair
+[17:02:47] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld
+[17:02:47] [Render thread/INFO]: Preparing spawn area: 2%
+[17:02:47] [Render thread/INFO]: Preparing spawn area: 2%
 [Shim] save /Users/runner/work/_temp/results/1.21.1/01-title.png
 [Shim] picture /Users/runner/work/_temp/results/1.21.1/01-title.png ok
 [Shim] ingame
-[15:47:05] [Render thread/INFO]: Time elapsed: 5567 ms
-[15:47:05] [Server thread/INFO]: Changing view distance to 8, from 10
-[15:47:05] [Server thread/INFO]: Changing simulation distance to 6, from 0
-[15:47:06] [Server thread/INFO]: Test[local:E:70cc2f20] logged in with entity id 49 at (112.5, 65.0, 347.5)
-[15:47:06] [Server thread/INFO]: Test joined the game
-[15:47:06] [Render thread/INFO]: Loaded 2 advancements
+[17:02:48] [Render thread/INFO]: Preparing spawn area: 2%
+[17:02:53] [Server thread/INFO]: Changing view distance to 8, from 10
+[17:02:53] [Server thread/INFO]: Changing simulation distance to 6, from 0
+[17:02:53] [Render thread/INFO]: Time elapsed: 6272 ms
+[17:02:53] [Server thread/INFO]: Test[local:E:c4940fe9] logged in with entity id 49 at (106.5, 68.0, 346.5)
+[17:02:54] [Server thread/INFO]: Test joined the game
+[17:02:54] [Render thread/INFO]: Loaded 2 advancements
 [Shim] wait 20
-[15:47:09] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2994ms or 59 ticks behind
+[17:03:00] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 6339ms or 126 ticks behind
 [Shim] save /Users/runner/work/_temp/results/1.21.1/03-spawn.png
 [Shim] picture /Users/runner/work/_temp/results/1.21.1/03-spawn.png ok
 [Shim] key 84
 [Shim] wait 0.3
 [Shim] text /time set 5000
 [Shim] key 257
-[15:47:30] [Server thread/INFO]: [Test: Set the time to 5000]
+[17:03:17] [Server thread/INFO]: [Test: Set the time to 5000]
 [Shim] wait 0.3
 [Shim] key 84
 [Shim] wait 0.3
 [Shim] text /execute at @s run tp @s ~ ~2 ~ 30 0
-[15:47:31] [Server thread/INFO]: [Test: Teleported Test to 112.500000, 67.000000, 347.500000]
+[17:03:19] [Server thread/INFO]: [Test: Teleported Test to 106.500000, 70.000000, 346.500000]
 [Shim] text /summon cow ^-2 ^0.5 ^5 {NoAI:1b,NoGravity:1b}
-[15:47:33] [Server thread/INFO]: [Test: Summoned new Cow]
+[17:03:20] [Server thread/INFO]: [Test: Summoned new Cow]
 [Shim] text /summon sheep ^ ^0.5 ^5 {NoAI:1b,NoGravity:1b,Color:14b}
-[15:47:35] [Server thread/INFO]: [Test: Summoned new Sheep]
+[17:03:22] [Server thread/INFO]: [Test: Summoned new Sheep]
 [Shim] text /setblock ^2 ^1 ^5 red_stained_glass
-[15:47:36] [Server thread/INFO]: [Test: Changed the block at 111, 66, 352]
+[17:03:23] [Server thread/INFO]: [Test: Changed the block at 105, 69, 351]
 [Shim] text /setblock ^3 ^1 ^6 glowstone
-[15:47:38] [Server thread/INFO]: [Test: Changed the block at 112, 66, 354]
+[17:03:25] [Server thread/INFO]: [Test: Changed the block at 106, 69, 353]
 [Shim] text /setblock ^1 ^2 ^6 enchanting_table
-[15:47:39] [Server thread/INFO]: [Test: Changed the block at 110, 67, 353]
+[17:03:26] [Server thread/INFO]: [Test: Changed the block at 104, 70, 352]
 [Shim] text /setblock ^-1 ^1 ^5 chest
 [Shim] text /give @s diamond_sword
-[15:47:42] [Server thread/INFO]: [Test: Gave 1 [Diamond Sword] to Test]
+[17:03:29] [Server thread/INFO]: [Test: Gave 1 [Diamond Sword] to Test]
 [Shim] text /enchant @s sharpness
-[15:47:43] [Server thread/INFO]: [Test: Applied enchantment Sharpness I to Test's item]
+[17:03:30] [Server thread/INFO]: [Test: Applied enchantment Sharpness I to Test's item]
 [Shim] wait 3
 [Shim] save /Users/runner/work/_temp/results/1.21.1/04-things.png
 [Shim] picture /Users/runner/work/_temp/results/1.21.1/04-things.png ok
 [Shim] time things
-[Shim] TIME things: 97 fps
+[Shim] TIME things: 92 fps
 [Shim] save /Users/runner/work/_temp/results/1.21.1/05-inventory.png
 [Shim] picture /Users/runner/work/_temp/results/1.21.1/05-inventory.png ok
 [Shim] save /Users/runner/work/_temp/results/1.21.1/06-f3.png
 [Shim] picture /Users/runner/work/_temp/results/1.21.1/06-f3.png ok
 [Shim] text /time set 18000
-[15:47:58] [Server thread/INFO]: [Test: Set the time to 18000]
+[17:03:45] [Server thread/INFO]: [Test: Set the time to 18000]
 [Shim] save /Users/runner/work/_temp/results/1.21.1/07-night.png
 [Shim] picture /Users/runner/work/_temp/results/1.21.1/07-night.png ok
 [Shim] text /time set 5000
-[15:48:02] [Server thread/INFO]: [Test: Set the time to 5000]
+[17:03:49] [Server thread/INFO]: [Test: Set the time to 5000]
 [Shim] text /weather rain
-[15:48:03] [Server thread/INFO]: [Test: Set the weather to rain]
+[17:03:50] [Server thread/INFO]: [Test: Set the weather to rain]
 [Shim] save /Users/runner/work/_temp/results/1.21.1/08-rain.png
 [Shim] picture /Users/runner/work/_temp/results/1.21.1/08-rain.png ok
 [Shim] text /weather clear
-[15:48:11] [Server thread/INFO]: [Test: Set the weather to clear]
+[17:03:58] [Server thread/INFO]: [Test: Set the weather to clear]
 [Shim] text /gamemode spectator
-[15:48:13] [Server thread/INFO]: [Test: Set own game mode to Spectator Mode]
+[17:04:00] [Server thread/INFO]: [Test: Set own game mode to Spectator Mode]
 [Shim] text /execute at @s run tp @s ~ ~40 ~ 30 25
-[15:48:14] [Server thread/INFO]: [Test: Teleported Test to 112.500000, 105.000000, 347.500000]
+[17:04:01] [Server thread/INFO]: [Test: Teleported Test to 106.500000, 108.000000, 346.500000]
 [Shim] save /Users/runner/work/_temp/results/1.21.1/09-above.png
 [Shim] picture /Users/runner/work/_temp/results/1.21.1/09-above.png ok
 [Shim] time above
-[Shim] TIME above: 124 fps
+[Shim] TIME above: 154 fps
 [Shim] text /execute in minecraft:the_nether run tp @s 0 70 0 0 10
-[15:48:36] [Server thread/INFO]: Test has made the advancement [We Need to Go Deeper]
-[15:48:36] [Server thread/INFO]: [Test: Teleported Test to 0.500000, 70.000000, 0.500000]
-[15:50:04] [Render thread/INFO]: [System] [CHAT] Test has made the advancement [We Need to Go Deeper]
-[15:50:04] [Render thread/INFO]: Loaded 30 advancements
-[15:50:04] [Render thread/WARN]: Received passengers for unknown entity
+[17:04:23] [Server thread/INFO]: Test has made the advancement [We Need to Go Deeper]
+[17:04:23] [Server thread/INFO]: [Test: Teleported Test to 0.500000, 70.000000, 0.500000]
+[17:06:05] [Render thread/INFO]: [System] [CHAT] Test has made the advancement [We Need to Go Deeper]
+[17:06:05] [Render thread/INFO]: Loaded 30 advancements
+[17:06:05] [Render thread/WARN]: Received passengers for unknown entity
 [Shim] save /Users/runner/work/_temp/results/1.21.1/10-nether.png
 [Shim] picture /Users/runner/work/_temp/results/1.21.1/10-nether.png ok
 [Shim] text /execute in minecraft:the_end run tp @s 60 75 0 90 10
-[15:50:21] [Server thread/INFO]: Test has made the advancement [The End?]
-[15:50:24] [Server thread/INFO]: Scanning for legacy world dragon fight...
-[15:50:24] [Server thread/INFO]: Found that the dragon has not yet been killed in this world.
-[15:50:25] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 3699ms or 73 ticks behind
-[15:50:58] [Render thread/INFO]: [System] [CHAT] Test has made the advancement [The End?]
+[17:06:22] [Server thread/INFO]: Test has made the advancement [The End?]
+[17:06:24] [Server thread/INFO]: Scanning for legacy world dragon fight...
+[17:06:24] [Server thread/INFO]: Found that the dragon has not yet been killed in this world.
+[17:06:25] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 3212ms or 64 ticks behind
+[17:07:09] [Render thread/INFO]: [System] [CHAT] Test has made the advancement [The End?]
 [Shim] save /Users/runner/work/_temp/results/1.21.1/11-end.png
 [Shim] picture /Users/runner/work/_temp/results/1.21.1/11-end.png ok
 [Shim] quit
-[15:51:12] [Render thread/INFO]: Stopping!
-[15:51:12] [Server thread/INFO]: Test lost connection: Disconnected
-[15:51:12] [Server thread/INFO]: Test left the game
-[15:51:12] [Server thread/INFO]: Stopping singleplayer server as player logged out
-[15:51:12] [Server thread/INFO]: Stopping server
-[15:51:12] [Server thread/INFO]: Saving players
-[15:51:12] [Server thread/INFO]: Saving worlds
-[15:51:13] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:overworld
-[15:51:13] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_end
-[15:51:13] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_nether
-[15:51:13] [Server thread/INFO]: ThreadedAnvilChunkStorage (test): All chunks are saved
-[15:51:13] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[15:51:13] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[15:51:13] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[17:07:23] [Render thread/INFO]: Stopping!
+[17:07:23] [Server thread/INFO]: Test lost connection: Disconnected
+[17:07:23] [Server thread/INFO]: Test left the game
+[17:07:23] [Server thread/INFO]: Stopping singleplayer server as player logged out
+[17:07:23] [Server thread/INFO]: Stopping server
+[17:07:23] [Server thread/INFO]: Saving players
+[17:07:23] [Server thread/INFO]: Saving worlds
+[17:07:25] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:overworld
+[17:07:25] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_end
+[17:07:25] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_nether
+[17:07:25] [Server thread/INFO]: ThreadedAnvilChunkStorage (test): All chunks are saved
+[17:07:25] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[17:07:25] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[17:07:25] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
 the game ended with 0
