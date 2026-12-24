@@ -34,32 +34,32 @@ Note: Recompile with -Xlint:deprecation for details.
 Note: Recompile with -Xlint:deprecation for details.
 
 26.4 javac 0 
-made build/agent.jar 606969
+made build/agent.jar 607582
 title: 60 fps
-day: 7136 fps
-far: 7672 fps
-[13:28:00] [Driver/INFO]: [STDOUT]: [Driver] far: 7672 fps
-[13:28:00] [Server thread/INFO]: System chat: Set minecraft:overworld to 18000 tick(s)
-[13:28:00] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 18000 tick(s)]
-[13:28:03] [Driver/INFO]: [STDOUT]: [Driver] picture night
-[13:28:03] [Server thread/INFO]: System chat: Set Test's game mode to Creative Mode
-[13:28:03] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
-[13:28:03] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
-[13:28:03] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to Test
-[13:28:03] [Server thread/INFO]: System chat: Gave 12 [Grass Block] to Test
-[13:28:03] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
-[13:28:03] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
-[13:28:06] [Driver/INFO]: [STDOUT]: [Driver] picture hand
-[13:28:08] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
-[13:28:08] [Driver/INFO]: [STDERR]: java.lang.ClassNotFoundException: net.crystall.metal.Shaders
-[13:28:08] [Driver/INFO]: [STDERR]: 	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:580)
-[13:28:08] [Driver/INFO]: [STDERR]: 	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:490)
-[13:28:08] [Driver/INFO]: [STDERR]: 	at java.base/java.lang.Class.forName0(Native Method)
-[13:28:08] [Driver/INFO]: [STDERR]: 	at java.base/java.lang.Class.forName(Class.java:547)
-[13:28:08] [Driver/INFO]: [STDERR]: 	at Driver.packs(Driver.java:139)
-[13:28:08] [Driver/INFO]: [STDERR]: 	at Driver.play(Driver.java:261)
-[13:28:08] [Driver/INFO]: [STDERR]: 	at Driver.lambda$premain$0(Driver.java:32)
-[13:28:08] [Driver/INFO]: [STDERR]: 	at java.base/java.lang.Thread.run(Thread.java:1474)
+day: 5592 fps
+far: 6209 fps
+[16:17:05] [Driver/INFO]: [STDOUT]: [Driver] far: 6209 fps
+[16:17:05] [Server thread/INFO]: System chat: Set minecraft:overworld to 18000 tick(s)
+[16:17:05] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 18000 tick(s)]
+[16:17:09] [Driver/INFO]: [STDOUT]: [Driver] picture night
+[16:17:09] [Server thread/INFO]: System chat: Set Test's game mode to Creative Mode
+[16:17:09] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[16:17:09] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
+[16:17:09] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to Test
+[16:17:09] [Server thread/INFO]: System chat: Gave 12 [Grass Block] to Test
+[16:17:09] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
+[16:17:09] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
+[16:17:11] [Driver/INFO]: [STDOUT]: [Driver] picture hand
+[16:17:13] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
+[16:17:13] [Driver/INFO]: [STDERR]: java.lang.ClassNotFoundException: net.crystall.metal.Shaders
+[16:17:13] [Driver/INFO]: [STDERR]: 	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:580)
+[16:17:13] [Driver/INFO]: [STDERR]: 	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:490)
+[16:17:13] [Driver/INFO]: [STDERR]: 	at java.base/java.lang.Class.forName0(Native Method)
+[16:17:13] [Driver/INFO]: [STDERR]: 	at java.base/java.lang.Class.forName(Class.java:547)
+[16:17:13] [Driver/INFO]: [STDERR]: 	at Driver.packs(Driver.java:139)
+[16:17:13] [Driver/INFO]: [STDERR]: 	at Driver.play(Driver.java:261)
+[16:17:13] [Driver/INFO]: [STDERR]: 	at Driver.lambda$premain$0(Driver.java:32)
+[16:17:13] [Driver/INFO]: [STDERR]: 	at java.base/java.lang.Thread.run(Thread.java:1474)
 bsl-shaders https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
 complementary-reimagined https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
 complementary-unbound https://cdn.modrinth.com/data/R6NEzAwj/versions/6R8q1g3h/ComplementaryUnbound_r5.10.1.zip
