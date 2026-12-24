@@ -82,6 +82,7 @@ CALLBACK(glfwSetWindowFocusCallback, FocusFn, focusFn)
 typedef void (*ErrorFn)(int, const char *);
 static ErrorFn errorFn;
 static void onError(int code, const char *text) {
+    if (code == 0x1000c) return;  // "windows have no icons on macOS": only this newer GLFW says so, and 1.17 stops there
     fprintf(stderr, "[Shim] GLFW error %x: %s\n", code, text ? text : "");
     if (errorFn) errorFn(code, text);
 }
