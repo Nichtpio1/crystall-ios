@@ -1,0 +1,6 @@
+title: 268 fps, median 2.11 ms, slowest 1% 29.49 ms, graphics chip 1.21 ms
+bsl day: 283 fps, median 1.99 ms, slowest 1% 14.80 ms, graphics chip 1.52 ms
+complementary-reimagined day: 317 fps, median 1.74 ms, slowest 1% 11.45 ms, graphics chip 1.41 ms
+complementary-unbound day: 264 fps, median 2.33 ms, slowest 1% 10.93 ms, graphics chip 1.67 ms
+makeup-ultra-fast day: 565 fps, median 0.89 ms, slowest 1% 7.24 ms, graphics chip 0.87 ms
+photon day: 545 fps, median 1.15 ms, slowest 1% 7.65 ms, graphics chip 1.13 ms
