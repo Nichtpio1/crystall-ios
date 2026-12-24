@@ -396,18 +396,21 @@ static NSString *useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
     NSString *modsDir = [gameDir stringByAppendingPathComponent:@"mods"];
     NSString *waitingDir = [modsDir stringByAppendingPathComponent:@"crystall-metal-off"];
     NSString *installed = [modsDir stringByAppendingPathComponent:modName];
-    NSString *bundled = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:[@"metal" stringByAppendingPathComponent:modName]];
     BOOL chosen = [[PLProfiles resolveKeyForCurrentProfile:@"renderer"] isEqual:@ RENDERER_NAME_METAL];
     NSString *version = launchTarget[@"inheritsFrom"] ?: launchTarget[@"id"];
     NSString *mainClass = launchTarget[@"mainClass"];
-    BOOL fits = [version isKindOfClass:NSString.class] && [version isEqualToString:@"1.21.11"]
-        && [mainClass isKindOfClass:NSString.class] && [mainClass containsString:@"fabricmc"];
+    // 1.21.9 and 1.21.10 share one build of the mod: the drawing classes are the same
+    NSDictionary *builds = @{@"1.21.11": modName, @"1.21.10": @"crystall-metal-1.21.10.jar", @"1.21.9": @"crystall-metal-1.21.10.jar",
+        @"1.21.8": @"crystall-metal-1.21.8.jar"};
+    NSString *build = [version isKindOfClass:NSString.class] ? builds[version] : nil;
+    NSString *bundled = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:[@"metal" stringByAppendingPathComponent:build ?: modName]];
+    BOOL fits = build && [mainClass isKindOfClass:NSString.class] && [mainClass containsString:@"fabricmc"];
     NSString *agent = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"metal/crystall-metal-agent.jar"];
     NSArray<NSString *> *numbers = [version isKindOfClass:NSString.class] ? [version componentsSeparatedByString:@"."] : @[];
     BOOL usesAgent = numbers.count >= 2 && numbers[0].intValue >= 26 && (numbers[0].intValue > 26 || numbers[1].intValue >= 2)
         && [fm fileExistsAtPath:agent];
     if (chosen && !usesAgent && (!fits || ![fm fileExistsAtPath:bundled])) {
-        NSLog(@"[JavaLauncher] Crystall Metal needs Minecraft 26.2 or later, or Fabric 1.21.11. Using MobileGlues");
+        NSLog(@"[JavaLauncher] Crystall Metal needs Minecraft 26.2 or later, or Fabric 1.21.8 to 1.21.11. Using MobileGlues");
         chosen = NO;
     }
 

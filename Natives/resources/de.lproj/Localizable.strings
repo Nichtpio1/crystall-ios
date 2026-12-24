@@ -346,7 +346,7 @@
 "login.warn.message.ios19_jitdead" = "Aufgrund von Änderungen in iOS, die das Aktivieren von JIT verhindern, kann Crystall in seinem aktuellen Zustand nicht funktionieren.\n\nMit OK wird die App geschlossen.";
 "Profiles" = "Profile";
 "preference.title.renderer.release.mg" = "MobileGlues";
-"preference.title.renderer.debug.metal" = "Crystall Metal (ab 26.2; Fabric 1.21.11) – ohne OpenGL, mit Shader-Packs, BETA";
+"preference.title.renderer.debug.metal" = "Crystall Metal (ab 26.2; Fabric 1.21.8 bis 1.21.11) – ohne OpenGL, mit Shader-Packs, BETA";
 "preference.title.renderer.debug.mg" = "MobileGlues (1.17+) – stellt OpenGL 4.0 bereit, EXPERIMENTELL";
 "preference.title.performance_hud" = "Leistungsanzeige einblenden";
 "preference.detail.performance_hud" = "Zeigt, wenn verfügbar, die Leistungsüberwachung als Overlay an.";
