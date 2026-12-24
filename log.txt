@@ -24,54 +24,111 @@ No VM guests are running outdated hypervisor (qemu) binaries on this host.
 26.3 javac 0 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-made build/agent.jar 197858
+made build/agent.jar 202789
 title: 60 fps
-day: 1377 fps
-far: 327 fps
-pack plainseparate IS NOT ON
-plainseparate-day: 30 fps
-pack plainseparate WAS TURNED OFF
-pack plainfull IS NOT ON
-plainfull-day: 30 fps
-pack plainfull WAS TURNED OFF
-pack plainwait IS NOT ON
-plainwait-day: 30 fps
-pack plainwait WAS TURNED OFF
-pack none is on
-none-day: 30 fps
+day: 6409 fps
+far: 7508 fps
+pack bliss-shader is on
+bliss-shader-day: 2637 fps
+pack bsl-shaders is on
+bsl-shaders-day: 2756 fps
+pack complementary-reimagined is on
+complementary-reimagined-day: 994 fps
+pack complementary-unbound is on
+complementary-unbound-day: 968 fps
+pack makeup-ultra-fast-shaders is on
+makeup-ultra-fast-shaders-day: 3041 fps
+pack photon-shader is on
+photon-shader-day: 2551 fps
+pack solas-shader is on
+solas-shader-day: 2866 fps
+[Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in bliss-shader.zip
+[Dry] NOT BOUND: buffer TerrainUniform of shadow for solid_terrain in bliss-shader.zip
+[Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in bliss-shader.zip
+[Dry] NOT BOUND: buffer TerrainUniform of shadow for cutout_terrain in bliss-shader.zip
+[Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in bliss-shader.zip
+[Dry] NOT BOUND: buffer TerrainUniform of shadow for translucent_terrain in bliss-shader.zip
 [Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer TerrainUniform of shadow for solid_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer TerrainUniform of shadow for cutout_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer TerrainUniform of shadow for translucent_terrain in bsl-shaders.zip
-[03:29:08] [Render thread/INFO]: [STDOUT]: [Driver] far check none: 68320 copies, 763 there, 763 wrong [size 28 first 0 bytes 28 of 160] [size 28 first 0 bytes 28 of 160] [size 28 first 0 bytes 24 of 160] [size 28 first 0 bytes 24 of 160]
-[03:29:08] [Render thread/INFO]: [STDOUT]: [Driver] far draws none: 0, 0 of nothing sent, 0 of another length, 0 past the indices
-[03:29:09] [Render thread/INFO]: [STDOUT]: [Driver] far pieces none: 0 drawn, 0 places, 0 places more than 4 times, 0 without place, 0 bad indices, 0 bad corners, {}
-[03:29:09] [Render thread/INFO]: [STDOUT]: [Driver] far check none: 68400 copies, 763 there, 763 wrong [size 28 first 0 bytes 28 of 160] [size 28 first 0 bytes 28 of 160] [size 28 first 0 bytes 24 of 160] [size 28 first 0 bytes 24 of 160]
-[03:29:09] [Render thread/INFO]: [STDOUT]: [Driver] far draws none: 0, 0 of nothing sent, 0 of another length, 0 past the indices
-[03:29:11] [Render thread/INFO]: Shader pack bsl-shaders.zip: 19 programs, buffers [0, 1, 3] then [0, 1, 3], 9 passes
-[03:29:11] [Render thread/INFO]: Loaded bsl-shaders.zip in 721 ms
-[03:29:11] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 16.
-[03:29:11] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
-[Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in bsl-shaders.zip
-[Dry] NOT BOUND: buffer TerrainUniform of shadow for solid_terrain in bsl-shaders.zip
-[Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in bsl-shaders.zip
-[Dry] NOT BOUND: buffer TerrainUniform of shadow for cutout_terrain in bsl-shaders.zip
-[Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in bsl-shaders.zip
-[Dry] NOT BOUND: buffer TerrainUniform of shadow for translucent_terrain in bsl-shaders.zip
-[03:29:12] [Render thread/INFO]: [STDOUT]: [Driver] far pieces none: 319 drawn, 134 places, 0 places more than 4 times, 0 without place, 0 bad indices, 0 bad corners, {pack short indices of 33554432 inside=81, pack wide indices of 1759728 start=238} {0,144,-16,1063004406 @0+16 of 4096} {0,144,0,1063004406 @16+16 of 4096} {0,64,80,1011129254 @32+16 of 4096} {16,64,80,1011129254 @48+16 of 4096}
-[03:29:14] [Render thread/INFO]: [STDOUT]: [Driver] far pieces none: 413 drawn, 171 places, 0 places more than 4 times, 0 without place, 0 bad indices, 0 bad corners, {pack short indices of 33554432 inside=108, pack wide indices of 1759728 start=305} {0,144,-16,1065353216 @0+16 of 4096} {0,144,0,1065353216 @16+16 of 4096} {0,64,80,1065353216 @32+16 of 4096} {16,64,80,1065353216 @48+16 of 4096}
-[03:29:15] [Render thread/INFO]: [STDOUT]: [Driver] far pieces none: 413 drawn, 171 places, 0 places more than 4 times, 0 without place, 0 bad indices, 0 bad corners, {pack short indices of 33554432 inside=108, pack wide indices of 1759728 start=305} {0,144,-16,1065353216 @0+16 of 4096} {0,144,0,1065353216 @16+16 of 4096} {0,64,80,1065353216 @32+16 of 4096} {16,64,80,1065353216 @48+16 of 4096}
-[03:29:30] [Driver/INFO]: [STDOUT]: [Driver] pack none is on
-[03:29:33] [Driver/INFO]: [STDOUT]: [Driver] picture none-day
-[03:29:38] [Driver/INFO]: [STDOUT]: [Driver] none-day: 30 fps
-[03:29:43] [Driver/INFO]: [STDOUT]: [Driver] picture none-far
-[03:29:52] [Driver/INFO]: [STDOUT]: [Driver] picture after
-[03:29:52] [Driver/INFO]: [STDOUT]: [Driver] finished
+[Dry] NOT BOUND: texture colortex0 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture normals of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture specular of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_skybasic for sky in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_skybasic for sky in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_skybasic for sky in complementary-reimagined.zip
+[Dry] NOT BOUND: texture gtexture of gbuffers_skybasic for sky in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_skytextured for celestial in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_skytextured for celestial in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_skytextured for celestial in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_skybasic for stars in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_skybasic for stars in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_skybasic for stars in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_textured for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_textured for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_textured for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex8 of deferred1
+[Dry] NOT BOUND: texture colortex12 of deferred1
+[Dry] NOT BOUND: texture colortex14 of deferred1
+[Dry] NOT BOUND: texture normals of deferred1
+[Dry] NOT BOUND: texture specular of deferred1
+[Dry] NOT BOUND: texture gtexture of deferred1
+[Dry] NOT BOUND: texture colortex8 of composite
+[Dry] NOT BOUND: texture colortex12 of composite
+[Dry] NOT BOUND: texture colortex14 of composite
+[Dry] NOT BOUND: texture normals of composite
+[Dry] NOT BOUND: texture specular of composite
+[Dry] NOT BOUND: texture gtexture of composite
+[Dry] NOT BOUND: texture colortex8 of composite1
+[Dry] NOT BOUND: texture colortex12 of composite1
+[Dry] NOT BOUND: texture colortex14 of composite1
+[Dry] NOT BOUND: texture normals of composite1
+[Dry] NOT BOUND: texture specular of composite1
+[Dry] NOT BOUND: texture gtexture of composite1
+[Dry] NOT BOUND: texture normals of composite4
+[Dry] NOT BOUND: texture specular of composite4
+[Dry] NOT BOUND: texture gtexture of composite4
+[Dry] NOT BOUND: texture normals of composite5
+[Dry] NOT BOUND: texture specular of composite5
+[Dry] NOT BOUND: texture gtexture of composite5
+[13:15:03] [Driver/INFO]: [STDOUT]: [Driver] picture photon-shader-night
+[13:15:04] [Render thread/INFO]: Shader pack solas-shader.zip: 14 programs, buffers [0, 1, 3, 6, 7] then [0, 1, 3, 6, 7], 9 passes
+[13:15:04] [Render thread/INFO]: Loaded solas-shader.zip in 324 ms
+[Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in solas-shader.zip
+[Dry] NOT BOUND: buffer TerrainUniform of shadow for solid_terrain in solas-shader.zip
+[Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in solas-shader.zip
+[Dry] NOT BOUND: buffer TerrainUniform of shadow for cutout_terrain in solas-shader.zip
+[Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in solas-shader.zip
+[Dry] NOT BOUND: buffer TerrainUniform of shadow for translucent_terrain in solas-shader.zip
+[13:15:23] [Driver/INFO]: [STDOUT]: [Driver] pack solas-shader is on
+[13:15:26] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-day
+[13:15:31] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 19 of 125: ShaderRenderer.drawShadows < ShaderRenderer.begin < Hooks.begin < LevelRenderer.render
+[13:15:31] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 17 of 125: CM.submit < Recorder.flush < Recorder.passEnded < Hooks.translucent
+[13:15:31] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 6 of 125: CM.submit < Recorder.flush < Recorder.commit < Recorder.endFrame
+[13:15:31] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 4 of 125: Object2IntMaps$UnmodifiableMap.getOrDefault < FrontendRenderPass.setUniform < FrontendRenderPass.setUniform < LevelRenderer.lambda$prepareChunkRenders$2
+[13:15:31] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day: 2866 fps
+[13:15:35] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-far
+[13:15:38] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-sky
+[13:15:40] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-hand
+[13:15:44] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-night
+[13:15:52] [Driver/INFO]: [STDOUT]: [Driver] picture after
+[13:15:52] [Driver/INFO]: [STDOUT]: [Driver] finished
 bsl-shaders https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
 complementary-reimagined https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
 complementary-unbound https://cdn.modrinth.com/data/R6NEzAwj/versions/6R8q1g3h/ComplementaryUnbound_r5.10.1.zip
 makeup-ultra-fast-shaders https://cdn.modrinth.com/data/izsIPI7a/versions/lmC9ppNR/MakeUp-UltraFast-9.6b.zip
 solas-shader https://cdn.modrinth.com/data/EpQFjzrQ/versions/wRYuBRyE/Solas%20Shader%20V3.10.zip
+bliss-shader https://cdn.modrinth.com/data/ZvMtQlho/versions/kC2Y8q1P/Bliss_v2.1.2_%28Chocapic13_Shaders_edit%29.zip
+photon-shader https://cdn.modrinth.com/data/lLqFfGNs/versions/BnGklH5y/photon_v1.4.zip
 the game ended with 0

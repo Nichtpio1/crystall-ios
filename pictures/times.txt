@@ -1,14 +1,17 @@
 title: 60 fps
-day: 1377 fps
-far: 327 fps
-pack plainseparate IS NOT ON
-plainseparate-day: 30 fps
-pack plainseparate WAS TURNED OFF
-pack plainfull IS NOT ON
-plainfull-day: 30 fps
-pack plainfull WAS TURNED OFF
-pack plainwait IS NOT ON
-plainwait-day: 30 fps
-pack plainwait WAS TURNED OFF
-pack none is on
-none-day: 30 fps
+day: 6409 fps
+far: 7508 fps
+pack bliss-shader is on
+bliss-shader-day: 2637 fps
+pack bsl-shaders is on
+bsl-shaders-day: 2756 fps
+pack complementary-reimagined is on
+complementary-reimagined-day: 994 fps
+pack complementary-unbound is on
+complementary-unbound-day: 968 fps
+pack makeup-ultra-fast-shaders is on
+makeup-ultra-fast-shaders-day: 3041 fps
+pack photon-shader is on
+photon-shader-day: 2551 fps
+pack solas-shader is on
+solas-shader-day: 2866 fps
