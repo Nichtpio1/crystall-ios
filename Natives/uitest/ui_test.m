@@ -278,6 +278,8 @@ static void Samples(void) {
     [[NSJSONSerialization dataWithJSONObject:@{@"username": @"CrystalPlayer_16", @"profileId": @"00000000-0000-0000-0000-000000000000", @"accessToken": @"0"} options:0 error:nil]
         writeToFile:[home stringByAppendingPathComponent:@"accounts/CrystalPlayer_16.json"] atomically:YES];
     setPrefObject(@"internal.selected_account", @"CrystalPlayer_16");
+    // The falling snow keeps a Mac without a graphics chip busy for longer than the test waits
+    setPrefObject(@"general.christmas", @NO);
     for (NSString *folder in @[@"mods", @"screenshots", @"saves/My first world", @"resourcepacks"]) [NSFileManager.defaultManager createDirectoryAtPath:[@(getenv("GAME_DIR")) stringByAppendingPathComponent:folder] withIntermediateDirectories:YES attributes:nil error:nil];
     [@"x" writeToFile:[@(getenv("GAME_DIR")) stringByAppendingPathComponent:@"mods/a-mod-with-a-really-long-file-name-fabric-1.21.11-2.4.1.jar"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
 }
