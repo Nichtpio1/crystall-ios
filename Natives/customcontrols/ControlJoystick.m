@@ -89,6 +89,9 @@ NSMutableDictionary* createButton(NSString* name, int* keycodes, NSString* dynam
     CGFloat deadzone = 0.35;
     if (!isGrabbing || radius >= maxRadius*deadzone) {
         [self callbackMoveX:((center.x / self.frame.size.width)*2-1) Y:((-center.y / self.frame.size.height)*2+1)];
+    } else if (radius < maxRadius*0.25) {
+        // Back in the middle: stand still. Between the two it keeps the direction, or it would flicker at the edge
+        [self callbackMoveX:0 Y:0];
     }
 
 #ifdef DEBUG_JOYSTICK

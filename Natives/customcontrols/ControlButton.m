@@ -139,7 +139,12 @@
     // NSLog(@"After insert: %@", string);
 
     // Calculate, since the dynamic position contains some math equations
-    // Layouts come from anywhere: one position that can't be read must not end the game
+    // Layouts come from anywhere: one position that can't be read must not end the game, and one with more than
+    // sums in it (quotes would let it call anything in the app) is not read at all
+    if ([string rangeOfCharacterFromSet:[NSCharacterSet characterSetWithCharactersInString:@"\"'%@\\{}[]:;=#"]].location != NSNotFound) {
+        NSLog(@"[ControlButton] Not a position: %@", string);
+        return 0;
+    }
     @try {
     NSExpression *expression = [NSExpression expressionWithFormat:string];
     NSDictionary<NSString*, NSNumber*> *variables = @{@"pi": @(M_PI)};
