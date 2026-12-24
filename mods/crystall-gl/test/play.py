@@ -71,8 +71,41 @@ def script(new, out):
     return s
 
 
+def online(url):
+    import urllib.request
+    return json.loads(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "crystall-test"}), timeout=60).read())
+
+
+def fabric(version, game):
+    """Fabric with Sodium, Iris and one shader pack: (main class, more of the classpath)"""
+    loader = online("https://meta.fabricmc.net/v2/versions/loader/" + version)[0]["loader"]["version"]
+    profile = online("https://meta.fabricmc.net/v2/versions/loader/%s/%s/profile/json" % (version, loader))
+    paths = []
+    for lib in profile["libraries"]:
+        group, name, v = lib["name"].split(":")[:3]
+        path = "%s/%s/%s/%s-%s.jar" % (group.replace(".", "/"), name, v, name, v)
+        paths.append(mojang["fetch"](lib["url"] + path, os.path.join(WORK, "libraries", path)))
+
+    def modrinth(slug, folder, query):
+        versions = online("https://api.modrinth.com/v2/project/%s/version%s" % (slug, query))
+        best = next((x for x in versions if x["version_type"] == "release"), versions[0])
+        f = next((f for f in best["files"] if f["primary"]), best["files"][0])
+        print("[Test]", slug, best["version_number"])
+        mojang["fetch"](f["url"], os.path.join(game, folder, f["filename"].replace(" ", "_")))
+        return f["filename"].replace(" ", "_")
+    only = "?loaders=%%5B%%22fabric%%22%%5D&game_versions=%%5B%%22%s%%22%%5D" % version
+    for slug in ("sodium", "iris"):
+        modrinth(slug, "mods", only)
+    pack = modrinth(os.environ.get("PACK", "makeup-ultra-fast-shaders"), "shaderpacks", "")
+    os.makedirs(os.path.join(game, "config"), exist_ok=True)
+    open(os.path.join(game, "config", "iris.properties"), "w").write("enableShaders=true\nshaderPack=%s\n" % pack)
+    return profile["mainClass"], paths
+
+
 def main():
     version, out = sys.argv[1], os.path.abspath(sys.argv[2])
+    iris = version.endswith("-iris")
+    version = version.removesuffix("-iris")
     os.makedirs(out, exist_ok=True)
     info, paths = mojang["get"](version)
     number = tuple(int(x) for x in version.split("."))
@@ -87,6 +120,10 @@ def main():
     open(os.path.join(game, "options.txt"), "w").write(
         "onboardAccessibility:false\ntutorialStep:none\nmaxFps:260\nenableVsync:false\nrenderDistance:8\nsimulationDistance:6\npauseOnLostFocus:false\nguiScale:2\n"
         "skipMultiplayerWarning:true\nnarrator:0\nautoJump:false\n")
+    main_class = info["mainClass"]
+    if iris:
+        main_class, more = fabric(version, game)
+        paths = more + paths
     new = number >= (1, 20)
     run = os.path.join(WORK, version + ".txt")
     open(run, "w").write("\n".join(script(new, out)) + "\n")
@@ -108,7 +145,7 @@ def main():
                     "-Wl,-reexport_library," + glfw, "-L" + BUILD, "-lcrystallgl", "-framework", "AppKit", "-framework", "QuartzCore"], check=True)
     java = os.path.join(os.environ["JAVA_HOME"], "bin", "java")
     args = [java, "-Xmx3G", "-XstartOnFirstThread", "-Dorg.lwjgl.glfw.libname=" + shim, "-Dorg.lwjgl.opengl.libname=" + os.path.join(BUILD, "libcrystallgl.dylib"),
-            "-cp", os.pathsep.join(paths), info["mainClass"], "--username", "Test", "--version", version, "--gameDir", game, "--assetsDir", os.path.join(WORK, "assets"),
+            "-cp", os.pathsep.join(paths), main_class, "--username", "Test", "--version", version, "--gameDir", game, "--assetsDir", os.path.join(WORK, "assets"),
             "--assetIndex", info["assetIndex"]["id"], "--uuid", "00000000000000000000000000000001", "--accessToken", "0", "--versionType", "release",
             "--width", "1280", "--height", "640", "--userType", "legacy", "--userProperties", "{}"]
     if new:

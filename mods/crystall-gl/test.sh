@@ -25,7 +25,7 @@ for v in ${2//,/ }; do
   # The same message three times is enough
   awk '{k = $0; gsub(/0x[0-9a-f]+|[0-9]+/, "#", k)} ++seen[k] <= 3' "$R/game-$v.full" > "$R/game-$v.txt"; rm "$R/game-$v.full"
   for f in "$R/$v"/*.png; do [ -f "$f" ] && sips -s format jpeg -s formatOptions 80 "$f" --out "${f%.png}.jpg" >/dev/null && rm "$f"; done
-  cp build/play/run-$v/crash-reports/* build/play/run-$v/hs_err* "$R/" 2>/dev/null
-  echo "== $v"; grep -hE "\[Shim\] (TIME|NOT|MESSAGE|GLFW)|\[CrystallGL\]|FAILED|ended with" "$R/game-$v.txt" | cut -c1-300 | head -60
+  cp build/play/run-${v%-iris}/crash-reports/* build/play/run-${v%-iris}/hs_err* "$R/" 2>/dev/null
+  echo "== $v"; grep -hE "\[Shim\] (TIME|NOT|MESSAGE|GLFW)|\[Test\]|\[CrystallGL\]|FAILED|ended with" "$R/game-$v.txt" | cut -c1-300 | head -60
 done
 exit $E
