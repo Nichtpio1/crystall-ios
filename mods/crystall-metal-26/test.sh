@@ -39,12 +39,13 @@ else
     AGENT=build/agent.jar
     python3 test/play.py get "$V"
     python3 test/api.py "build/play/versions/$V.jar" "$JAVA_HOME" > "$R/api.txt" || true
-    export DRY_DRAWS="$R/draws.txt" PACKS="bsl-shaders complementary-reimagined complementary-unbound makeup-ultra-fast-shaders solas-shader"
+    export DRY_DRAWS="$R/draws.txt" PACKS="bsl-shaders complementary-reimagined complementary-unbound makeup-ultra-fast-shaders solas-shader bliss-shader photon-shader"
   fi
   # Quick answer whether the backend still compiles
   for v in $ALL "$V"; do python3 test/play.py get $v; done
   P=build/play
   python3 build.py build/agent.jar "$JAVA_HOME" $P/libraries $(for v in $ALL; do echo $(echo $v | cut -d. -f1,2)=$P/versions/$v.jar; done)
+  cp build/agent.jar "$R/"
   RUN=screen
   screen() { xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" "$@"; }
 fi
