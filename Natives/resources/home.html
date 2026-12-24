@@ -347,6 +347,7 @@
         <button class="sc" data-action="runJar"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h8l5 5v13H7z"/><path d="M15 4v5h5"/><path d="M11.5 13.5 15 16l-3.5 2.5z" fill="currentColor"/></svg><span data-t="runJar"></span></button>
         <button class="sc" data-action="sendLogs"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3.5v12M8.5 8 13 3.5 17.5 8"/><path d="M8 11.5H6.5v11h13v-11H18"/></svg><span data-t="sendLogs"></span></button>
         <button class="sc wide" data-action="worldViewer"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3l9 5-9 5-9-5z"/><path d="M4 8v10l9 5 9-5V8M13 13v10"/><path d="M8.500 15.500v3M17.500 15.500v3"/></svg><span><b data-t="worldViewer"></b><i data-t="worldViewerSub"></i></span></button>
+        <button class="sc wide" data-action="benchmark"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.500 20.500a10 10 0 1 1 15 0"/><path d="M13 14l4.500-5"/><circle cx="13" cy="14" r="1.500" fill="currentColor"/></svg><span><b data-t="bench"></b><i data-t="benchSub"></i></span></button>
       </div>
     </section>
   </div>
@@ -401,7 +402,7 @@
       controls: "Touch controls", settings: "Settings", runJar: "Run a .jar", sendLogs: "Send logs", worldViewer: "World Viewer", worldViewerSub: "Fly through your worlds in 3D, without starting Minecraft",
       devices: "Your devices", watch: "Play from another device", watchSub: "Shows a game from your other iPhone or iPad here",
       worlds: "Copy worlds", worldsSub: "Between this device and another iPhone or iPad", pc: "My PC", pcSub: "Connect Crystall for Windows, see paired PCs",
-      best: "Best settings", bestSub: "Set up for this device", checkUpdate: "Check for updates",
+      bench: "Benchmark", benchSub: "See which settings and shaders run best", best: "Best settings", bestSub: "Set up for this device", checkUpdate: "Check for updates",
       tip: "Tip", next: "Next", whatsNew: "What's new",
       memoryShort: "Memory", mods: "Mods", account: "Account",
       license: "Free software under the GNU GPL v3, based on the work of the PojavLauncher and AngelAuraMC teams.",
@@ -430,6 +431,7 @@
         "Settings › General › Loading screen picks the colour of the crystal you see while the game starts."
       ],
       news: [
+        ["Benchmark", "Minecraft flies through a world and measures your settings and shader packs, one after another. Then you take the ones you like best. For Fabric 1.21.6 to 1.21.11.", "beta"],
         ["A look for every event", "Fireworks at New Year, hearts on Valentine's Day, a spring morning at Easter, a haunted house at Halloween. Each look comes with its event, together with an app icon, and goes again. Off switch: Settings › General › Event looks."],
         ["Everything in its place", "Playing from another device, copying worlds and your PC are on Home now, under Your devices. Best settings is on Home and in Profiles. Settings only has settings."],
         ["World Viewer", "Fly through your own worlds in 3D without starting Minecraft, now from every version, Classic to 26.3: X-ray for ores, slice the world open, full bright, photos. You find it under Shortcuts.", "beta"],
@@ -451,7 +453,7 @@
       controls: "Touch-Steuerung", settings: "Einstellungen", runJar: ".jar ausführen", sendLogs: "Logs senden", worldViewer: "Welt-Ansicht", worldViewerSub: "Flieg in 3D durch deine Welten, ohne Minecraft zu starten",
       devices: "Deine Geräte", watch: "Von anderem Gerät spielen", watchSub: "Zeigt hier ein Spiel von deinem anderen iPhone oder iPad",
       worlds: "Welten kopieren", worldsSub: "Zwischen diesem und einem anderen iPhone oder iPad", pc: "Mein PC", pcSub: "Crystall für Windows verbinden, gekoppelte PCs",
-      best: "Beste Einstellungen", bestSub: "Für dieses Gerät einrichten", checkUpdate: "Nach Updates suchen",
+      bench: "Benchmark", benchSub: "Welche Einstellungen und Shader laufen am besten?", best: "Beste Einstellungen", bestSub: "Für dieses Gerät einrichten", checkUpdate: "Nach Updates suchen",
       tip: "Tipp", next: "Weiter", whatsNew: "Neu in Crystall",
       memoryShort: "Speicher", mods: "Mods", account: "Konto",
       license: "Freie Software unter der GNU GPL v3, basierend auf der Arbeit der Teams von PojavLauncher und AngelAuraMC.",
@@ -480,6 +482,7 @@
         "Einstellungen › Allgemein › Ladebildschirm wählt die Farbe des Kristalls beim Spielstart."
       ],
       news: [
+        ["Benchmark", "Minecraft fliegt durch eine Welt und misst nacheinander deine Einstellungen und Shader. Danach nimmst du, was dir am besten gefällt. Für Fabric 1.21.6 bis 1.21.11.", "beta"],
         ["Ein Look für jedes Event", "Feuerwerk zu Neujahr, Herzen am Valentinstag, ein Frühlingsmorgen zu Ostern, ein Spukhaus an Halloween. Jeder Look kommt mit seinem Event, samt App-Icon, und geht danach wieder. Ausschalten: Einstellungen › Allgemein › Event-Looks."],
         ["Alles an seinem Platz", "Von einem anderen Gerät spielen, Welten kopieren und dein PC sind jetzt auf der Startseite unter Deine Geräte. Beste Einstellungen findest du dort und bei den Profilen. In den Einstellungen sind nur noch Einstellungen."],
         ["Welt-Ansicht", "Flieg in 3D durch deine eigenen Welten, ohne Minecraft zu starten, jetzt aus jeder Version, Classic bis 26.3: Röntgen für Erze, Welt aufschneiden, ganz hell, Fotos. Du findest sie im Schnellzugriff.", "Beta"],

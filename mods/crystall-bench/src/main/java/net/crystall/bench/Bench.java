@@ -185,6 +185,8 @@ public final class Bench {
         for (Plan.Test t : plan.tests) {
             first.view = Math.max(first.view, t.view);
         }
+        report.running = "prepare";
+        Plan.write(folder.resolve("result.json"), report);
         look.apply(first, true);
         go(Step.LOAD);
     }

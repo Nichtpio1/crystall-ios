@@ -12,6 +12,7 @@
 #import "CrystallSnow.h"
 #import "CrystallRemux.h"
 #import "CrystallShortcuts.h"
+#import "CrystallBenchmark.h"
 #import "CrystallWorldViewer.h"
 #import "CrystallBestSettings.h"
 #import "CrystallPCPage.h"
@@ -490,6 +491,8 @@ enum {
         [self showNewProfileMenuFromRect:[self rectFromMessage:body]];
     } else if ([action isEqualToString:@"installMod"]) {
         [self openSidebarRow:CrystallSidebarRowBrowse];
+    } else if ([action isEqualToString:@"benchmark"]) {
+        [CrystallBenchmark openFrom:self];
     } else if ([action isEqualToString:@"worldViewer"]) {
         [CrystallWorldViewer presentFrom:self];
     } else if ([action isEqualToString:@"watch"]) {
