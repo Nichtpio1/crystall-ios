@@ -19,33 +19,43 @@ No user sessions are running outdated binaries.
 
 No VM guests are running outdated hypervisor (qemu) binaries on this host.
 /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.3.jar
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.1.2.jar
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.2.jar
 /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.3.jar
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.4.1.jar
 /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.3.jar
+26.1 javac 0 Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+26.2 javac 0 Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
 26.3 javac 0 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-made build/agent.jar 202789
+26.4 javac 0 
+made build/agent.jar 606969
 title: 60 fps
-day: 6409 fps
-far: 7508 fps
+day: 3450 fps
+far: 4277 fps
 pack bliss-shader is on
-bliss-shader-day: 2637 fps
+bliss-shader-day: 2111 fps
 pack bsl-shaders is on
-bsl-shaders-day: 2756 fps
+bsl-shaders-day: 2219 fps
 pack complementary-reimagined is on
-complementary-reimagined-day: 994 fps
+complementary-reimagined-day: 795 fps
 pack complementary-unbound is on
-complementary-unbound-day: 968 fps
+complementary-unbound-day: 768 fps
 pack makeup-ultra-fast-shaders is on
-makeup-ultra-fast-shaders-day: 3041 fps
+makeup-ultra-fast-shaders-day: 2445 fps
 pack photon-shader is on
-photon-shader-day: 2551 fps
+photon-shader-day: 1994 fps
 pack solas-shader is on
-solas-shader-day: 2866 fps
-[Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in bliss-shader.zip
-[Dry] NOT BOUND: buffer TerrainUniform of shadow for solid_terrain in bliss-shader.zip
+solas-shader-day: 2303 fps
 [Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in bliss-shader.zip
 [Dry] NOT BOUND: buffer TerrainUniform of shadow for cutout_terrain in bliss-shader.zip
+[Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in bliss-shader.zip
+[Dry] NOT BOUND: buffer TerrainUniform of shadow for solid_terrain in bliss-shader.zip
 [Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in bliss-shader.zip
 [Dry] NOT BOUND: buffer TerrainUniform of shadow for translucent_terrain in bliss-shader.zip
 [Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in bsl-shaders.zip
@@ -102,28 +112,28 @@ solas-shader-day: 2866 fps
 [Dry] NOT BOUND: texture normals of composite5
 [Dry] NOT BOUND: texture specular of composite5
 [Dry] NOT BOUND: texture gtexture of composite5
-[13:15:03] [Driver/INFO]: [STDOUT]: [Driver] picture photon-shader-night
-[13:15:04] [Render thread/INFO]: Shader pack solas-shader.zip: 14 programs, buffers [0, 1, 3, 6, 7] then [0, 1, 3, 6, 7], 9 passes
-[13:15:04] [Render thread/INFO]: Loaded solas-shader.zip in 324 ms
+[13:25:00] [Driver/INFO]: [STDOUT]: [Driver] picture photon-shader-night
+[13:25:01] [Render thread/INFO]: Shader pack solas-shader.zip: 14 programs, buffers [0, 1, 3, 6, 7] then [0, 1, 3, 6, 7], 9 passes
+[13:25:01] [Render thread/INFO]: Loaded solas-shader.zip in 423 ms
 [Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in solas-shader.zip
 [Dry] NOT BOUND: buffer TerrainUniform of shadow for solid_terrain in solas-shader.zip
 [Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in solas-shader.zip
 [Dry] NOT BOUND: buffer TerrainUniform of shadow for cutout_terrain in solas-shader.zip
 [Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in solas-shader.zip
 [Dry] NOT BOUND: buffer TerrainUniform of shadow for translucent_terrain in solas-shader.zip
-[13:15:23] [Driver/INFO]: [STDOUT]: [Driver] pack solas-shader is on
-[13:15:26] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-day
-[13:15:31] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 19 of 125: ShaderRenderer.drawShadows < ShaderRenderer.begin < Hooks.begin < LevelRenderer.render
-[13:15:31] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 17 of 125: CM.submit < Recorder.flush < Recorder.passEnded < Hooks.translucent
-[13:15:31] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 6 of 125: CM.submit < Recorder.flush < Recorder.commit < Recorder.endFrame
-[13:15:31] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 4 of 125: Object2IntMaps$UnmodifiableMap.getOrDefault < FrontendRenderPass.setUniform < FrontendRenderPass.setUniform < LevelRenderer.lambda$prepareChunkRenders$2
-[13:15:31] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day: 2866 fps
-[13:15:35] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-far
-[13:15:38] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-sky
-[13:15:40] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-hand
-[13:15:44] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-night
-[13:15:52] [Driver/INFO]: [STDOUT]: [Driver] picture after
-[13:15:52] [Driver/INFO]: [STDOUT]: [Driver] finished
+[13:25:20] [Driver/INFO]: [STDOUT]: [Driver] pack solas-shader is on
+[13:25:23] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-day
+[13:25:28] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 23 of 125: CM.submit < Recorder.flush < Recorder.passEnded < Hooks.translucent
+[13:25:28] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 13 of 125: ShaderRenderer.drawShadows < ShaderRenderer.begin < Hooks.begin < LevelRenderer.render
+[13:25:28] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 8 of 125: CM.submit < Recorder.flush < Recorder.commit < Recorder.endFrame
+[13:25:28] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 5 of 125: JNI.invokePZ < SDLEvents.nSDL_PollEvent < SDLEvents.SDL_PollEvent < SDLEventHandler.pollEvents
+[13:25:28] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day: 2303 fps
+[13:25:33] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-far
+[13:25:35] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-sky
+[13:25:37] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-hand
+[13:25:41] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-night
+[13:25:50] [Driver/INFO]: [STDOUT]: [Driver] picture after
+[13:25:50] [Driver/INFO]: [STDOUT]: [Driver] finished
 bsl-shaders https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
 complementary-reimagined https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
 complementary-unbound https://cdn.modrinth.com/data/R6NEzAwj/versions/6R8q1g3h/ComplementaryUnbound_r5.10.1.zip
