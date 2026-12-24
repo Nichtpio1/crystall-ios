@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b108",
-          "buildVersion": "108",
-          "date": "2026-12-24T12:36:02Z",
-          "localizedDescription": "**Minecraft Legends, Dungeons and Dungeons II start again: the real cause**\n\n- In 1.0b106 these games could stay at \"Connecting\" and \"Signing in\" for more than a minute and then not start. Right at launch, Crystall asked for about 60 GB of address space by mistake and never gave it back, so Steam's part of the game had almost no room left. A log from an iPad showed it, and the mistake is gone.\n- The change in 1.0b107 was aimed at something else and is taken out again.\n- Minecraft Java needs the same room, so it has more of it again too.\n- Not tried on a device yet. If a game still does not start, please tell us which step it stops at.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b108/Crystall.ipa",
-          "size": 311000442,
+          "version": "1.0b109",
+          "buildVersion": "109",
+          "date": "2026-12-24T13:38:13Z",
+          "localizedDescription": "**Benchmark: which settings and shader packs run best on your device?**\n\n- Minecraft flies the same way through a world once for every setting and every shader pack you pick, and measures the FPS: on average and in the slowest moments.\n- At the end you see everything in one list. Tap \"Use\" to keep the settings you like best, or keep your own.\n- The flight has a world of its own. Your worlds and settings stay as they are, also when the game closes in the middle.\n- You find it on Home under World Viewer, and under Profiles.\n- Works with Fabric and Minecraft 1.21.6 to 1.21.11. Shader packs need Iris or the Crystall Metal renderer.\n- Crystall for Windows can start it too and shows the results as bars.\n\n**Crystall Metal: shader packs**\n\n- Bliss and MakeUp look much closer to Iris now, by day and under water.\n- The sun of Photon and the light of Bliss at night are corrected too. We have not compared these two with Iris again yet.\n- No shader packs on Minecraft 26.4 yet.\n\nTested with real Minecraft on a computer, not yet on an iPhone or iPad. Tell us how it runs on yours.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b109/Crystall.ipa",
+          "size": 311155180,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b108",
-      "versionDate": "2026-12-24T12:36:02Z",
-      "versionDescription": "**Minecraft Legends, Dungeons and Dungeons II start again: the real cause**\n\n- In 1.0b106 these games could stay at \"Connecting\" and \"Signing in\" for more than a minute and then not start. Right at launch, Crystall asked for about 60 GB of address space by mistake and never gave it back, so Steam's part of the game had almost no room left. A log from an iPad showed it, and the mistake is gone.\n- The change in 1.0b107 was aimed at something else and is taken out again.\n- Minecraft Java needs the same room, so it has more of it again too.\n- Not tried on a device yet. If a game still does not start, please tell us which step it stops at.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b108/Crystall.ipa",
-      "size": 311000442,
+      "version": "1.0b109",
+      "versionDate": "2026-12-24T13:38:13Z",
+      "versionDescription": "**Benchmark: which settings and shader packs run best on your device?**\n\n- Minecraft flies the same way through a world once for every setting and every shader pack you pick, and measures the FPS: on average and in the slowest moments.\n- At the end you see everything in one list. Tap \"Use\" to keep the settings you like best, or keep your own.\n- The flight has a world of its own. Your worlds and settings stay as they are, also when the game closes in the middle.\n- You find it on Home under World Viewer, and under Profiles.\n- Works with Fabric and Minecraft 1.21.6 to 1.21.11. Shader packs need Iris or the Crystall Metal renderer.\n- Crystall for Windows can start it too and shows the results as bars.\n\n**Crystall Metal: shader packs**\n\n- Bliss and MakeUp look much closer to Iris now, by day and under water.\n- The sun of Photon and the light of Bliss at night are corrected too. We have not compared these two with Iris again yet.\n- No shader packs on Minecraft 26.4 yet.\n\nTested with real Minecraft on a computer, not yet on an iPhone or iPad. Tell us how it runs on yours.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b109/Crystall.ipa",
+      "size": 311155180,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
