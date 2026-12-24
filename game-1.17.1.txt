@@ -1,6 +1,6 @@
 /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/natives-1.17.1/libglfw_real.dylib: replacing existing signature
-[17:07:10] [Render thread/INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
-[17:07:11] [Render thread/ERROR]: Failed to verify authentication
+[19:10:26] [Render thread/INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[19:10:27] [Render thread/ERROR]: Failed to verify authentication
 com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
 	at com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:56) ~[authlib-2.3.31.jar:?]
 	at com.mojang.authlib.yggdrasil.YggdrasilSocialInteractionsService.checkPrivileges(YggdrasilSocialInteractionsService.java:112) ~[authlib-2.3.31.jar:?]
@@ -14,10 +14,24 @@ Caused by: com.mojang.authlib.exceptions.MinecraftClientHttpException: Status: 4
 	at com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:47) ~[authlib-2.3.31.jar:?]
 	at com.mojang.authlib.yggdrasil.YggdrasilSocialInteractionsService.checkPrivileges(YggdrasilSocialInteractionsService.java:104) ~[authlib-2.3.31.jar:?]
 	... 5 more
-[17:07:11] [Render thread/INFO]: Setting user: Test
-[17:07:11] [Render thread/INFO]: Backend library: LWJGL version 3.3.1 build 7
-2026-12-24 17:07:12.001 java[1682:7866] Metal API Validation Enabled
-2026-12-24 17:07:12.264 java[1682:7866] [CrystallGL] OpenGL 3.3 on Apple Paravirtual device
-[17:07:12] [Render thread/INFO]: [STDERR]: [LWJGL] [ThreadLocalUtil] Unsupported JNI version detected, this may result in a crash. Please inform LWJGL developers.
-2026-12-24 17:07:13.027 osascript[1792:8252] Metal API Validation Enabled
-the game ended with 9
+[19:10:27] [Render thread/INFO]: Setting user: Test
+[19:10:27] [Render thread/INFO]: Backend library: LWJGL version 3.3.1 build 7
+2026-12-24 19:10:27.640 java[1773:8163] Metal API Validation Enabled
+2026-12-24 19:10:27.908 java[1773:8163] [CrystallGL] OpenGL 3.3 on Apple Paravirtual device
+[19:10:28] [Render thread/INFO]: [STDERR]: [LWJGL] [ThreadLocalUtil] Unsupported JNI version detected, this may result in a crash. Please inform LWJGL developers.
+[Shim] GLFW error 1000c: Cocoa: Regular windows do not have icons on macOS
+[Shim] MESSAGE -e set osver to system version of (system info)
+[Shim] MESSAGE -e tell application "System Events" -e Activate -e try -e set {vButton} to {button returned} of ( display dialog "GLFW error 65548: Cocoa: Regular windows do not have icons on macOS.
+
+Please make sure you have up-to-date drivers (see aka.ms/mcdriver for instructions)." with title "Minecraft" with icon stop buttons {"OK"} default button "OK" ) -e if vButton is "Yes" then -e return 1 -e else if vButton is "OK" then -e return 1 -e else if vButton is "No" then -e return 2 -e else -e return 0 -e end if -e on error number -128 -e 0 -e end try -e end tell
+[19:10:28] [Render thread/WARN]: Failed to create window: 
+dpr$a: GLFW error 65548: Cocoa: Regular windows do not have icons on macOS
+	at dpr.b(SourceFile:218) ~[1.17.1.jar:?]
+	at org.lwjgl.glfw.GLFWErrorCallbackI.callback(GLFWErrorCallbackI.java:43) ~[lwjgl-glfw-3.3.1.jar:build 7]
+	at org.lwjgl.system.JNI.invokePPV(Native Method) ~[lwjgl-3.3.1.jar:build 7]
+	at org.lwjgl.glfw.GLFW.nglfwSetWindowIcon(GLFW.java:2336) ~[lwjgl-glfw-3.3.1.jar:build 7]
+	at org.lwjgl.glfw.GLFW.glfwSetWindowIcon(GLFW.java:2368) ~[lwjgl-glfw-3.3.1.jar:build 7]
+	at dpr.a(SourceFile:180) ~[1.17.1.jar:?]
+	at dvp.<init>(SourceFile:486) ~[1.17.1.jar:?]
+	at net.minecraft.client.main.Main.main(SourceFile:179) [1.17.1.jar:?]
+the game ended with 0

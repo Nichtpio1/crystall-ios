@@ -1,16 +1,17 @@
 345 functions
 == 1.17.1
-2026-12-24 17:07:12.264 java[1682:7866] [CrystallGL] OpenGL 3.3 on Apple Paravirtual device
-the game ended with 9
+2026-12-24 19:10:27.908 java[1773:8163] [CrystallGL] OpenGL 3.3 on Apple Paravirtual device
+[Shim] GLFW error 1000c: Cocoa: Regular windows do not have icons on macOS
+[Shim] MESSAGE -e set osver to system version of (system info)
+[Shim] MESSAGE -e tell application "System Events" -e Activate -e try -e set {vButton} to {button returned} of ( display dialog "GLFW error 65548: Cocoa: Regular windows do not have icons on macOS.
+the game ended with 0
 == 1.18.2
-2026-12-24 17:14:22.473 java[10352:32068] [CrystallGL] OpenGL 3.3 on Apple Paravirtual device
-[Shim] NOT IN THE GAME
-[Shim] TIME things: 12 fps
-[Shim] TIME above: 12 fps
+2026-12-24 19:10:41.282 java[1871:8739] [CrystallGL] OpenGL 3.3 on Apple Paravirtual device
+[Shim] TIME things: 137 fps
+[Shim] TIME above: 120 fps
 the game ended with 0
 == 1.19.4
-2026-12-24 17:19:27.793 java[18435:50314] [CrystallGL] OpenGL 3.3 on Apple Paravirtual device
-[Shim] NOT IN THE GAME
-[Shim] TIME things: 12 fps
-[Shim] TIME above: 12 fps
+2026-12-24 19:17:30.862 java[10134:31963] [CrystallGL] OpenGL 3.3 on Apple Paravirtual device
+[Shim] TIME things: 154 fps
+[Shim] TIME above: 175 fps
 the game ended with 0
