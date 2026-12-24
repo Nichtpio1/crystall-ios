@@ -1,0 +1,12 @@
+345 functions
+== 1.17.1-iris
+2026-12-24 20:58:26.520 java[7986:23277] [CrystallGL] OpenGL 3.3 on Apple Paravirtual device
+2026-12-24 20:58:32.077 java[7986:23277] [CrystallGL] a program does not link: vertex:41: error: '' :  syntax error, unexpected TEXTURE2D, expecting COMMA or SEMICOLON
+[Shim] TIME things: 84 fps
+[Shim] TIME above: 162 fps
+2026-12-24 21:00:44.454 java[7986:23277] [CrystallGL] a program does not link: vertex:41: error: '' :  syntax error, unexpected TEXTURE2D, expecting COMMA or SEMICOLON
+2026-12-24 21:01:01.170 java[7986:23277] [CrystallGL] a program does not link: vertex:41: error: '' :  syntax error, unexpected TEXTURE2D, expecting COMMA or SEMICOLON
+[Test] sodium mc1.17.1-0.3.4
+[Test] iris 1.17.x-v1.2.7
+[Test] makeup-ultra-fast-shaders 9.6b
+the game ended with 0
