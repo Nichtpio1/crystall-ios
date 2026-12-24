@@ -1,17 +1,17 @@
 title: 60 fps
-day: 3450 fps
-far: 4277 fps
+day: 3045 fps
+far: 4071 fps
 pack bliss-shader is on
-bliss-shader-day: 2111 fps
+bliss-shader-day: 2103 fps
 pack bsl-shaders is on
-bsl-shaders-day: 2219 fps
+bsl-shaders-day: 2263 fps
 pack complementary-reimagined is on
-complementary-reimagined-day: 795 fps
+complementary-reimagined-day: 850 fps
 pack complementary-unbound is on
-complementary-unbound-day: 768 fps
+complementary-unbound-day: 826 fps
 pack makeup-ultra-fast-shaders is on
-makeup-ultra-fast-shaders-day: 2445 fps
+makeup-ultra-fast-shaders-day: 2427 fps
 pack photon-shader is on
-photon-shader-day: 1994 fps
+photon-shader-day: 1953 fps
 pack solas-shader is on
-solas-shader-day: 2303 fps
+solas-shader-day: 2157 fps
