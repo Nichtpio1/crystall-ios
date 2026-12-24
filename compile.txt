@@ -9,8 +9,8 @@ Fabric Loom: 1.14.10
 > Task :jar
 > Task :processIncludeJars
 > Task :remapJar
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798117654194.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798117979355.json
 
-BUILD SUCCESSFUL in 15s
+BUILD SUCCESSFUL in 9s
 5 actionable tasks: 5 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.2.1/userguide/configuration_cache_enabling.html
