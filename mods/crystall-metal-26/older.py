@@ -45,10 +45,73 @@ public final class MetalBackend implements GpuBackend {
 }
 """
 
+# The same as in 26.2, for the shader pack code
+PIPELINE = """final class MetalPipeline implements CompiledRenderPipeline {
+    private final long pointer;
+    private final RenderPipeline origin;
+    private final String @Nullable [] code;
+    /** Its name without "minecraft:pipeline/" */
+    final String path;
+
+    private MetalPipeline(long pointer, RenderPipeline origin, String @Nullable [] code) {
+        this.pointer = pointer;
+        this.origin = origin;
+        this.code = code;
+        this.path = origin.getLocation().getPath().replace("pipeline/", "");
+    }
+
+    long pointer() {
+        return this.pointer;
+    }
+
+    static MetalPipeline of(net.minecraft.client.renderer.chunk.ChunkSectionLayer layer) {
+        return of(layer.pipeline());
+    }
+
+    static MetalPipeline of(RenderPipeline p) {
+        return MetalDevice.current.pipeline(p);
+    }
+
+    /** null: without vertices */
+    @Nullable VertexFormat format() {
+        return this.origin.getVertexFormat().getElements().isEmpty() ? null : this.origin.getVertexFormat();
+    }
+
+    boolean quads() {
+        return this.origin.getVertexFormatMode() == VertexFormat.Mode.QUADS;
+    }
+
+    boolean lines() {
+        return this.origin.getVertexFormatMode() == VertexFormat.Mode.LINES;
+    }
+
+    boolean cull() {
+        return this.origin.isCull();
+    }
+
+    boolean writesDepth() {
+        return this.origin.getDepthStencilState() != null && this.origin.getDepthStencilState().writeDepth();
+    }
+
+    int[] target() {
+        return target(this.origin, this.origin.getColorTargetState().blendFunction().orElse(null));
+    }
+
+    long build(String label, String vertex, String fragment, int[] targets, int[] formats, boolean cull) {
+        return build(this.origin, label, vertex, fragment, targets, formats, cull);
+    }
+
+    /** Minecraft's own shaders for the buffers of a pack: they draw into the first one only */
+    long own(String label, int[] formats) {
+        return this.code == null ? 0 : build(this.origin, label, this.code[0], this.code[1], java.util.Arrays.copyOf(this.target(), Math.max(1, formats.length) * 6), formats, this.cull());
+    }
+"""
+
 # file: (old, new, how often)
 CHANGES = {
     "MetalDevice": [
         ("implements GpuDevice {", "implements GpuDeviceBackend {", 1),
+        ("    private MetalDevice(String name, ShaderSource sources) {\n", "    static MetalDevice current;\n\n    private MetalDevice(String name, ShaderSource sources) {\n        current = this;\n", 1),
         ("public CommandEncoder createCommandEncoder", "public CommandEncoderBackend createCommandEncoder", 1),
         ("    /** Minecraft swaps the window's buffers here. */\n    public static void endFrame()", "    @Override\n    public void presentFrame()", 1),
         ("    public static void setVsync(", "    @Override\n    public boolean isZZeroToOne() {\n        return false;\n    }\n\n    @Override\n    public void setVsync(", 1),
@@ -73,6 +136,10 @@ CHANGES = {
         ("    private void open() {", "    @Override\n    public boolean isClosed() {\n        return this.closed;\n    }\n\n    private void open() {", 1),
     ],
     "MetalPipeline": [
+        ("record MetalPipeline(long pointer) implements CompiledRenderPipeline {\n    static final MetalPipeline INVALID = new MetalPipeline(0);\n", PIPELINE, 1),
+        ("return this.pointer != 0;", "return this.pointer() != 0;", 1),
+        ("return INVALID;", "return new MetalPipeline(0, p, null);", 1),
+        ("new int[0], p.isCull()));", "new int[0], p.isCull()), p, code);", 1),
         ("GlslPreprocessor.addDefines(", "GlslPreprocessor.injectDefines(", 2),
         ("p.getBlendFunction().orElse(null)", "p.getColorTargetState().blendFunction().orElse(null)", 1),
         ("        boolean test = p.getDepthTestFunction() != DepthTestFunction.NO_DEPTH_TEST;\n", "        DepthStencilState depth = p.getDepthStencilState();\n", 1),
@@ -111,3 +178,28 @@ def make(read, classes):
         lines = ["import %s;" % classes[n] for n in sorted(used) if n in classes and re.search(r"\b%s\b" % n, body)]
         out[name + ".java"] = head + "\n\n" + "\n".join(lines) + "\n" + body
     return out
+
+
+# The shader pack code of 26.2 with the names of 26.1 (after names.py): whole expressions
+TEXT = [
+    ("mc.levelExtractor.allChanged()", "mc.levelRenderer.allChanged()"),
+    ("Minecraft.getInstance().levelExtractor.allChanged()", "Minecraft.getInstance().levelRenderer.allChanged()"),
+    ("gameRenderer.mainRenderTarget()", "getMainRenderTarget()"),
+    ("r.mainRenderTarget()", "mc.getMainRenderTarget()"),
+    (".gameRenderState()", ".getGameRenderState()"),
+    (".mainCamera()", ".getMainCamera()"),
+    (".nightVisionScale(", ".getNightVisionScale("),
+    ("this.list.addBig(w)", "this.list.addSmall(w, null)"),
+    ("mc.gui.hud.isHidden()", "mc.options.hideGui"),
+    ("this.minecraft.gui.setScreen(", "this.minecraft.setScreen("),
+    ("Minecraft.getInstance().gui.setScreen(", "Minecraft.getInstance().setScreen("),
+    ("client.levelRenderer.sectionRenderDispatcher()", "client.levelRenderer.getSectionRenderDispatcher()"),
+    ("area.size()", "area.sections.length"),
+    ("names.add(e.name());\n            offsets.put(e.name(), e.offset());", "names.add(f.getElementName(e));\n            offsets.put(f.getElementName(e), f.getOffset(e));"),
+]
+
+
+def rename(text):
+    for a, b in TEXT:
+        text = text.replace(a, b)
+    return text

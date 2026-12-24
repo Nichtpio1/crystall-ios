@@ -54,10 +54,6 @@ final class Patches {
         new Patch(R + "GameRenderer", "update", "", Place.START, "", "frame", "()V"),
         new Patch(R + "GameRenderer", "renderItemInHand", "", Place.UNLESS, "", "handDrawn", "()Z"),
         new Patch(R + "ProjectionMatrixBuffer", "getBuffer", "(Lorg/joml/Matrix4f", Place.START, "", "projection", "(Lorg/joml/Matrix4fc;)V"),
-        new Patch(R + "feature/FeatureRenderDispatcher", "prepareFrame", "", Place.RESULT, "", "prepared", "(" + FRAME + ")" + FRAME),
-        new Patch(R + "LevelRenderer", "render", "", Place.START, "", "level", "()V"),
-        new Patch(R + "LevelRenderer", "render", "", Place.BEFORE, "FrameGraphBuilder.execute", "begin", "()V"),
-        new Patch(R + "LevelRenderer", "render", "", Place.AFTER, "FrameGraphBuilder.execute", "end", "()V"),
         new Patch(R + "chunk/SectionCompiler", "compile", "", Place.START, "", "section", "()V"),
         new Patch(R + "chunk/SectionCompiler", "compile", "", Place.AFTER, "RenderSectionRegion.getBlockState", "block", "(" + STATE + ")" + STATE),
         new Patch(R + "chunk/SectionCompiler", "compile", "", Place.BEFORE, "FluidRenderer.tesselate", "fluid", "(" + FLUID + ")" + FLUID),
@@ -67,14 +63,30 @@ final class Patches {
         new Patch(R + "chunk/RenderSectionRegion", "cardinalLighting", "", Place.RESULT, "", "lighting", "(" + LIGHTING + ")" + LIGHTING),
         new Patch(C + "gui/screens/options/VideoSettingsScreen", "addOptions", "", Place.START, "", "options", "(Lnet/minecraft/client/gui/screens/Screen;)V")
     );
-    // 26.2 opens a pass of its own for everything it draws, 26.3 one for the whole world
+    /** The drawing of the world, whose method got another name */
+    private static List<Patch> world(String method, Patch... more) {
+        List<Patch> all = new ArrayList<>(List.of(more));
+        all.add(new Patch(R + "LevelRenderer", method, "", Place.START, "", "level", "()V"));
+        all.add(new Patch(R + "LevelRenderer", method, "", Place.BEFORE, "FrameGraphBuilder.execute", "begin", "()V"));
+        all.add(new Patch(R + "LevelRenderer", method, "", Place.AFTER, "FrameGraphBuilder.execute", "end", "()V"));
+        return List.copyOf(all);
+    }
+
+    private static final Patch PREPARED = new Patch(R + "feature/FeatureRenderDispatcher", "prepareFrame", "", Place.RESULT, "", "prepared", "(" + FRAME + ")" + FRAME);
+
+    // 26.1 draws things at once, 26.2 prepares them first. 26.2 opens a pass of its own for everything it draws, 26.3 one for the whole world
     private static final Map<String, List<Patch>> OWN = Map.of(
-        "26.2", List.of(
+        "26.1", world("renderLevel",
+            new Patch(R + "LevelRenderer", "getTransparencyChain", "", Place.RESULT, "", "transparency", "(" + CHAIN + ")" + CHAIN),
+            new Patch(R + "LevelRenderer", "lambda$addMainPass$", "", Place.BEFORE, "FeatureRenderDispatcher.renderTranslucentFeatures", "translucent", "()V"),
+            new Patch(R + "SkyRenderer", "renderSkyDisc", "", Place.START, "", "sky", "()V")
+        ),
+        "26.2", world("render", PREPARED,
             new Patch(R + "LevelRenderer", "getTransparencyChain", "", Place.RESULT, "", "transparency", "(" + CHAIN + ")" + CHAIN),
             new Patch(R + "LevelRenderer", "lambda$addMainPass$", "", Place.BEFORE, "FeatureRenderDispatcher$PreparedFrame.executeTranslucent", "translucent", "()V"),
             new Patch(R + "SkyRenderer", "renderSkyDisc", "", Place.START, "", "sky", "()V")
         ),
-        "26.3", List.of(
+        "26.3", world("render", PREPARED,
             new Patch(R + "GameRenderer", "useImprovedTransparency", "", Place.RESULT, "", "transparency", "(Z)Z"),
             new Patch(R + "LevelRenderer", "executeClassicTransparency", "", Place.START, "", "translucent", "(" + PASS + ")V"),
             new Patch(R + "SkyRenderer", "renderSkyDisc", "", Place.START, "", "sky", "(" + PASS + ")V")

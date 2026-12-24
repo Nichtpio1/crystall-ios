@@ -4,7 +4,7 @@
 build.py <out.jar> <java home> <libraries folder> <version>=<client.jar>...
 
 The sources are written once. "import mc.X" finds the class X in the Minecraft jar at hand (Mojang moves them between
-versions), and //#if 26.3 ... //#else ... //#end separates what really differs (26.3: that version or later, 26.2: only it,
+versions), and //#if 26.3 ... //#else ... //#end separates what really differs (26.3: that version or later, 26.2: it and 26.1, 26.1: only it,
 packs: the versions with shader packs).
 The code for shader packs is the one of crystall-metal: names.py translates it, packs/*.parts replaces what is different.
 26.1 is made from crystall-metal alone, see older.py.
@@ -17,7 +17,7 @@ sys.dont_write_bytecode = True
 import names, older
 
 # Where shader packs work. 26.4 draws the world and the sky in a new way
-PACKS = ["26.2", "26.3"]
+PACKS = ["26.1", "26.2", "26.3"]
 SHARED = os.path.join(HERE, "..", "crystall-metal", "src", "main", "java", "net", "crystall", "metal")
 
 
@@ -31,7 +31,7 @@ def choose(text, version):
         s = line.strip()
         if s.startswith("//#if"):
             what = s.split()[1]
-            on.append(version in PACKS if what == "packs" else version <= "26.2" if what == "26.2" else version >= what)
+            on.append(version in PACKS if what == "packs" else version == what if what == "26.1" else version <= "26.2" if what == "26.2" else version >= what)
         elif s == "//#else":
             on[-1] = not on[-1]
         elif s == "//#end":
@@ -123,8 +123,10 @@ def packs(version, classes):
         parts = os.path.join(HERE, "packs", name + ".parts")
         out[f] = names.translate(name, read(os.path.join(SHARED, f)), choose(read(parts), version) if os.path.exists(parts) else "", classes)
         out[f] = re.sub(r"\bmc\.(PrimitiveTopology|IndexType)\b", lambda m: classes[m.group(1)], out[f])
-        if version == "26.2":
+        if version <= "26.2":
             out[f] = out[f].replace("com.mojang.blaze3d.Blaze3D.openPath(", "Util.getPlatform().openPath(")
+        if version == "26.1":
+            out[f] = older.rename(out[f])
     return out
 
 
@@ -152,14 +154,18 @@ def main():
                     # The interfaces for all backends win over those of one
                     if simple not in classes or "vulkan" in classes[simple] or "opengl" in classes[simple]:
                         classes[simple] = path
+            if version == "26.1":
+                classes["PrimitiveTopology"] = classes["VertexFormat"] + ".Mode"
             files = glob.glob(os.path.join(HERE, "src", "net", "crystall", "metal", "*.java"))
             files += [os.path.join(SHARED, "CM.java"), os.path.join(SHARED, "Recorder.java")]
             if version == "26.1":
-                files = files[-2:] + [f for f in files if os.path.basename(f) == "ShaderRenderer.java"]
+                files = files[-2:] + [f for f in files if os.path.basename(f) in ("ShaderRenderer.java", "Hooks.java")]
                 for f, text in older.make(lambda n: read(os.path.join(SHARED, n + ".java")), classes).items():
                     open(os.path.join(src, f), "w", encoding="utf-8").write(text)
             for f in files:
                 text = resolve(choose(read(f), version), classes)
+                if version == "26.1":
+                    text = older.rename(text)
                 text = text.replace("net.minecraft.client.util.TextureAllocationException", "IllegalStateException")
                 if "WINDOW_ERROR" in text:
                     text = text.replace("WINDOW_ERROR", "com.mojang.blaze3d.GLFWErrorCapture.Error")

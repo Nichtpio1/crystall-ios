@@ -26,10 +26,10 @@ jobs:
     timeout-minutes: 50
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 3
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
-        part: [dry26.1.2, v26.1.2]
+        part: [dry26.1.2, v26.1.2, v26.1.2-packs]
     permissions:
       contents: write
     steps:
