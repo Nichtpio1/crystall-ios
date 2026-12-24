@@ -22,7 +22,7 @@ jobs:
     name: Pictures (${{ matrix.part }})
     # The Macs of GitHub have Metal but no OpenGL. Only the ones with Apple
     # silicon: the Intel ones stand still a while after Minecraft starts to draw. Two kinds, as either may be all in use
-    runs-on: ${{ (matrix.part == 'opengl' || matrix.part == 'iris' || startsWith(matrix.part, 'gl') || startsWith(matrix.part, 'dry') || startsWith(matrix.part, 'port')) && 'ubuntu-24.04' || contains(matrix.part, 'packs') && 'macos-15' || contains(matrix.part, '1.21.10') && 'macos-26' || 'macos-15' }}
+    runs-on: ${{ (matrix.part == 'opengl' || matrix.part == 'iris' || startsWith(matrix.part, 'gl') || startsWith(matrix.part, 'dry') || startsWith(matrix.part, 'port')) && 'ubuntu-24.04' || contains(matrix.part, 'packs') && 'macos-15' || 'macos-15' }}
     timeout-minutes: 50
     strategy:
       fail-fast: false
