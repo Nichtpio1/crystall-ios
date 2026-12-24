@@ -1,0 +1,247 @@
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.1.2.jar
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.1.2.jar
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.1.2.jar
+26.1 javac 1 /MetalDevice.java:35: error: cannot find symbol
+    private final DeviceInfo info;
+                  ^
+  symbol:   class DeviceInfo
+  location: class MetalDevice
+/MetalDevice.java:49: error: cannot find symbol
+    public GpuSurfaceBackend createSurface(long window) {
+           ^
+  symbol:   class GpuSurfaceBackend
+  location: class MetalDevice
+/MetalDevice.java:54: error: cannot find symbol
+    public GpuTexture createTexture(@Nullable Supplier<String> label, int usage, GpuFormat format, int width, int height, int layers, int mips) {
+                                                                                 ^
+  symbol:   class GpuFormat
+  location: class MetalDevice
+/MetalDevice.java:99: error: cannot find symbol
+    public GpuTexture createTexture(@Nullable String label, int usage, GpuFormat format, int width, int height, int layers, int mips) {
+                                                                       ^
+  symbol:   class GpuFormat
+  location: class MetalDevice
+/MetalDevice.java:131: error: cannot find symbol
+    public GpuQueryPool createTimestampQueryPool(int size) {
+           ^
+  symbol:   class GpuQueryPool
+  location: class MetalDevice
+/MetalDevice.java:136: error: cannot find symbol
+    public DeviceInfo getDeviceInfo() {
+           ^
+  symbol:   class DeviceInfo
+  location: class MetalDevice
+/MetalMemory.java:12: error: cannot find symbol
+final class MetalMemory implements TransientMemory {
+                                   ^
+  symbol: class TransientMemory
+/MetalEncoder.java:56: error: cannot find symbol
+    public TransientMemory transientMemory() {
+           ^
+  symbol:   class TransientMemory
+  location: class MetalEncoder
+/MetalEncoder.java:69: error: cannot find symbol
+        boolean keep, RenderPass.@Nullable RenderArea area, @Nullable GpuTextureView depth, @Nullable Double clearDepth, @Nullable GpuTextureView[] colors, @Nullable Vector4fc[] clear
+                                ^
+  symbol:   class RenderArea
+  location: class RenderPass
+/MetalEncoder.java:101: error: cannot find symbol
+    public RenderPassBackend createRenderPass(RenderPassDescriptor descriptor) {
+                                              ^
+  symbol:   class RenderPassDescriptor
+  location: class MetalEncoder
+/MetalEncoder.java:296: error: cannot find symbol
+    public void writeTimestamp(GpuQueryPool pool, int index) {
+                               ^
+  symbol:   class GpuQueryPool
+  location: class MetalEncoder
+/MetalTexture.java:11: error: cannot find symbol
+    MetalTexture(int usage, String label, GpuFormat format, int width, int height, int layers, int mips) {
+                                          ^
+  symbol:   class GpuFormat
+  location: class MetalTexture
+/MetalMemory.java:66: error: cannot find symbol
+    public GpuBufferSlice.MappedView allocateStaging(long size, long alignment, int usage, long minimum, long element) {
+                         ^
+  symbol:   class MappedView
+  location: class GpuBufferSlice
+/MetalMemory.java:76: error: cannot find symbol
+    public GpuBufferSlice.MappedView allocateGpuMapped(long size, long alignment, int usage, long minimum, long element) {
+                         ^
+  symbol:   class MappedView
+  location: class GpuBufferSlice
+/MetalBuffer.java:39: error: cannot find symbol
+    public GpuBufferSlice.MappedView map(long offset, long length, boolean read, boolean write) {
+                         ^
+  symbol:   class MappedView
+  location: class GpuBufferSlice
+/MetalPipeline.java:158: error: cannot find symbol
+        PrimitiveTopology mode, boolean cull, PolygonMode polygon, @Nullable DepthStencilState depth, byte[] vertex, byte[] fragment, String[] names, int[] numbers,
+        ^
+  symbol:   class PrimitiveTopology
+  location: class Origin
+/Formats.java:15: error: cannot find symbol
+    static int pixel(GpuFormat f) {
+                     ^
+  symbol:   class GpuFormat
+  location: class Formats
+/Formats.java:65: error: cannot find symbol
+    static int vertex(GpuFormat f) {
+                      ^
+  symbol:   class GpuFormat
+  location: class Formats
+/Formats.java:94: error: cannot find symbol
+    static int mode(PrimitiveTopology t) {
+                    ^
+  symbol:   class PrimitiveTopology
+  location: class Formats
+/Formats.java:120: error: cannot find symbol
+    static int factor(BlendFactor f) {
+                      ^
+  symbol:   class BlendFactor
+  location: class Formats
+/Formats.java:141: error: cannot find symbol
+    static int op(BlendOp op) {
+                  ^
+  symbol:   class BlendOp
+  location: class Formats
+/MetalPass.java:230: error: cannot find symbol
+    public void writeTimestamp(GpuQueryPool pool, int index) {
+                               ^
+  symbol:   class GpuQueryPool
+  location: class MetalPass
+/MetalQueryPool.java:7: error: cannot find symbol
+final class MetalQueryPool implements GpuQueryPool {
+                                      ^
+  symbol: class GpuQueryPool
+/MetalSurface.java:11: error: cannot find symbol
+final class MetalSurface implements GpuSurfaceBackend {
+                                    ^
+  symbol: class GpuSurfaceBackend
+/MetalSurface.java:12: error: package GpuSurface does not exist
+    private static final List<GpuSurface.PresentMode> MODES = List.of(GpuSurface.PresentMode.FIFO, GpuSurface.PresentMode.IMMEDIATE, GpuSurface.PresentMode.MAILBOX);
+                                        ^
+/MetalSurface.java:20: error: package GpuSurface does not exist
+    public void configure(GpuSurface.Configuration config) {
+                                    ^
+/MetalSurface.java:47: error: package GpuSurface does not exist
+    public Collection<GpuSurface.PresentMode> supportedPresentModes() {
+                                ^
+/MetalPipeline.java:72: error: cannot find symbol
+                r[i * 8 + 2] = Formats.factor(b.color().sourceFactor());
+                                               ^
+  symbol:   method color()
+  location: variable b of type BlendFunction
+/MetalPipeline.java:73: error: cannot find symbol
+                r[i * 8 + 3] = Formats.factor(b.color().destFactor());
+                                               ^
+  symbol:   method color()
+  location: variable b of type BlendFunction
+/MetalPipeline.java:74: error: cannot find symbol
+                r[i * 8 + 4] = Formats.factor(b.alpha().sourceFactor());
+                                               ^
+  symbol:   method alpha()
+  location: variable b of type BlendFunction
+/MetalPipeline.java:75: error: cannot find symbol
+                r[i * 8 + 5] = Formats.factor(b.alpha().destFactor());
+                                               ^
+  symbol:   method alpha()
+  location: variable b of type BlendFunction
+/MetalPipeline.java:76: error: cannot find symbol
+                r[i * 8 + 6] = Formats.op(b.color().op());
+                                           ^
+  symbol:   method color()
+  location: variable b of type BlendFunction
+/MetalPipeline.java:77: error: cannot find symbol
+                r[i * 8 + 7] = Formats.op(b.alpha().op());
+                                           ^
+  symbol:   method alpha()
+  location: variable b of type BlendFunction
+/MetalPipeline.java:101: error: cannot find symbol
+        VertexFormat[] formats = p.getVertexFormatBindings();
+                                  ^
+  symbol:   method getVertexFormatBindings()
+  location: variable p of type RenderPipeline
+/MetalPipeline.java:107: error: cannot find symbol
+            buffers[slot * 2 + 1] = formats[slot].getStepRate();
+                                                 ^
+  symbol:   method getStepRate()
+  location: class VertexFormat
+/MetalPipeline.java:109: error: cannot find symbol
+                names.add(e.name());
+                           ^
+  symbol:   method name()
+  location: variable e of type VertexFormatElement
+/MetalPipeline.java:110: error: cannot find symbol
+                numbers.addAll(List.of(Formats.vertex(e.format()), e.offset(), slot, -1));
+                                                       ^
+  symbol:   method format()
+  location: variable e of type VertexFormatElement
+/MetalPipeline.java:110: error: cannot find symbol
+                numbers.addAll(List.of(Formats.vertex(e.format()), e.offset(), slot, -1));
+                                                                    ^
+  symbol:   method offset()
+  location: variable e of type VertexFormatElement
+/MetalPipeline.java:115: error: cannot find symbol
+        for (BindGroupLayout.UniformDescription u : BindGroupLayout.flattenUniforms(p.getBindGroupLayouts())) {
+                                                    ^
+  symbol:   variable BindGroupLayout
+  location: class MetalPipeline
+/MetalPipeline.java:115: error: cannot find symbol
+        for (BindGroupLayout.UniformDescription u : BindGroupLayout.flattenUniforms(p.getBindGroupLayouts())) {
+                                                                                     ^
+  symbol:   method getBindGroupLayouts()
+  location: variable p of type RenderPipeline
+/MetalPipeline.java:115: error: package BindGroupLayout does not exist
+        for (BindGroupLayout.UniformDescription u : BindGroupLayout.flattenUniforms(p.getBindGroupLayouts())) {
+                            ^
+/MetalPipeline.java:123: error: cannot find symbol
+            p.getPrimitiveTopology(), p.isCull(), p.getPolygonMode(), depth, null, null, names.toArray(new String[0]), numbers.stream().mapToInt(Integer::intValue).toArray(),
+             ^
+  symbol:   method getPrimitiveTopology()
+  location: variable p of type RenderPipeline
+/MetalPipeline.java:124: error: cannot find symbol
+            buffers, bindings.toArray(new String[0]), texel.stream().mapToInt(Integer::intValue).toArray(), targets(Arrays.asList(p.getColorTargetStates())),
+                                                                                                                                   ^
+  symbol:   method getColorTargetStates()
+  location: variable p of type RenderPipeline
+/MetalPipeline.java:142: error: cannot find symbol
+        return MetalDevice.current.pipeline(p);
+                          ^
+  symbol:   variable current
+  location: class MetalDevice
+/MetalDevice.java:34: error: MetalDevice is not abstract and does not override abstract method isZZeroToOne() in GpuDeviceBackend
+final class MetalDevice implements GpuDeviceBackend {
+      ^
+/MetalDevice.java:40: error: cannot find symbol
+        this.info = new DeviceInfo(
+                        ^
+  symbol:   class DeviceInfo
+  location: class MetalDevice
+/MetalDevice.java:42: error: cannot find symbol
+            new DeviceLimits(16, CM.limit(1), CM.limit(0), 1L << 30, most, 8),
+                ^
+  symbol:   class DeviceLimits
+  location: class MetalDevice
+/MetalDevice.java:43: error: cannot find symbol
+            new DeviceF
