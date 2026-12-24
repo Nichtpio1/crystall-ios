@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b98",
-          "buildVersion": "98",
-          "date": "2026-12-24T00:48:16Z",
-          "localizedDescription": "**Everything in its place**\n\n- The new features were hidden in Settings. They are on **Home** now, under **Your devices**: play from another iPhone or iPad, copy worlds, and **My PC** with the switch for Crystall for Windows, this device's address and your paired PCs.\n- **Best settings** is on Home under \"This profile\" and in **Profiles**, together with Copy worlds and the World Viewer.\n- **Check for updates** is at the bottom of Home.\n- Settings only has settings.\n- \"My PC\" is one page: you see right away who is paired and can remove or block a PC there. It updates by itself when a new PC pairs.\n\nThe menus were checked in Apple's simulator, not yet on real devices.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b98/Crystall.ipa",
-          "size": 344191952,
+          "version": "1.0b99",
+          "buildVersion": "99",
+          "date": "2026-12-24T01:12:46Z",
+          "localizedDescription": "**A look for every event**\n\n- **New Year** (December 31 and January 1): a city by the river at midnight, fireworks, falling confetti and tinsel.\n- **Valentine's Day** (February 7 to 14): a sunset with a heart-shaped tree and balloons, falling hearts.\n- **Easter** (from nine days before Easter Sunday to Easter Monday): a spring morning with a windmill, painted eggs and a rabbit, falling petals.\n- **Halloween** (October 17 to November 1): a crooked house, pumpkins, bats and a ghost, falling leaves, slime on the cards.\n- **Christmas** stays from December to January 6.\n\nEach look comes by itself and is there only while its event is. Its **app icon** can be chosen in Settings, General, Set app icon during that time. The switch \"Christmas look\" is called **Event looks** now and turns all of them off. If you chose your own background, it stays.\n\nThe pictures were checked in a browser, not yet on real devices.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b99/Crystall.ipa",
+          "size": 344522949,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b98",
-      "versionDate": "2026-12-24T00:48:16Z",
-      "versionDescription": "**Everything in its place**\n\n- The new features were hidden in Settings. They are on **Home** now, under **Your devices**: play from another iPhone or iPad, copy worlds, and **My PC** with the switch for Crystall for Windows, this device's address and your paired PCs.\n- **Best settings** is on Home under \"This profile\" and in **Profiles**, together with Copy worlds and the World Viewer.\n- **Check for updates** is at the bottom of Home.\n- Settings only has settings.\n- \"My PC\" is one page: you see right away who is paired and can remove or block a PC there. It updates by itself when a new PC pairs.\n\nThe menus were checked in Apple's simulator, not yet on real devices.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b98/Crystall.ipa",
-      "size": 344191952,
+      "version": "1.0b99",
+      "versionDate": "2026-12-24T01:12:46Z",
+      "versionDescription": "**A look for every event**\n\n- **New Year** (December 31 and January 1): a city by the river at midnight, fireworks, falling confetti and tinsel.\n- **Valentine's Day** (February 7 to 14): a sunset with a heart-shaped tree and balloons, falling hearts.\n- **Easter** (from nine days before Easter Sunday to Easter Monday): a spring morning with a windmill, painted eggs and a rabbit, falling petals.\n- **Halloween** (October 17 to November 1): a crooked house, pumpkins, bats and a ghost, falling leaves, slime on the cards.\n- **Christmas** stays from December to January 6.\n\nEach look comes by itself and is there only while its event is. Its **app icon** can be chosen in Settings, General, Set app icon during that time. The switch \"Christmas look\" is called **Event looks** now and turns all of them off. If you chose your own background, it stays.\n\nThe pictures were checked in a browser, not yet on real devices.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b99/Crystall.ipa",
+      "size": 344522949,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
