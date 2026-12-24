@@ -94,3 +94,4 @@ look b-worlds-light worlds 12 light
 cat "$D"/*.log | grep -iE 'fatal|crash|error' | grep -v ' 0 Error' | head -10 || true
 tail -8 "$D/fake.log" || true
 exit $bad
+
