@@ -12,7 +12,7 @@ Note: Recompile with -Xlint:deprecation for details.
 1 error
 
 > Task :compileJava FAILED
-gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798071056875.json
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798076077700.json
 
 [Incubating] Problems report is available at: file:///home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/reports/problems/problems-report.html
 
@@ -32,5 +32,5 @@ Execution failed for task ':compileJava'.
 > Check your code and dependencies to fix the compilation error(s)
 > Run with --scan to generate a Build Scan (powered by Develocity).
 
-BUILD FAILED in 47s
+BUILD FAILED in 19s
 1 actionable task: 1 executed
