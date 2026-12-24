@@ -109,6 +109,12 @@ static void Play(void) {
 - (NSData *)logBefore:(BOOL)before { return [before ? @"the time before\n" : @"Crystall 1.0\nüber\n" dataUsingEncoding:NSUTF8StringEncoding]; }
 - (NSData *)iconOfVersion:(NSString *)key { return nil; }
 - (NSString *)play:(NSDictionary *)ask { return nil; }
+- (id)benchmark:(NSDictionary *)ask {
+    if (ask[@"tests"]) return [ask[@"tests"] isKindOfClass:NSArray.class] && [ask[@"tests"] count] ? (id) @{} : @"Nothing was chosen.";
+    return @{@"profile": @"one", @"playing": @NO, @"settings": @[@{@"id": @"fast", @"name": @"Fast"}, @{@"id": @"balanced", @"name": @"Balanced"}, @{@"id": @"beautiful", @"name": @"Beautiful"}],
+        @"packs": @[@{@"id": @"makeup.zip", @"name": @"makeup"}], @"report": @{@"minecraft": @"1.21.11", @"date": @1798117717019, @"done": @YES,
+            @"results": @[@{@"id": @"own", @"name": @"Yours", @"fps": @33, @"low": @14.2, @"limit": @60, @"heat": @1}, @{@"id": @"fast", @"name": @"Fast", @"fps": @56.1, @"low": @26, @"limit": @60, @"heat": @1}]}};
+}
 - (NSString *)stream:(NSDictionary *)wish to:(CrystallLinkPeer *)peer {
     SenderEngine engine = {OnKey, OnPointer, OnPad, Look, SetTap, OnText};
     LinkSender sender = {CrystallDirectStart, CrystallDirectInput, CrystallDirectStop};

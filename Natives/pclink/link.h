@@ -28,6 +28,9 @@ enum { LINK_JSON = 1, LINK_BYTES = 2, LINK_VIDEO = 3, LINK_AUDIO = 4, LINK_INPUT
 - (NSData *)logBefore:(BOOL)before;
 // {instance, world} or {game}; returns what went wrong, or nil
 - (NSString *)play:(NSDictionary *)ask;
+// Without tests: what the benchmark can try and its last results, as a dictionary. {tests, length} starts it.
+// A text says what went wrong
+- (id)benchmark:(NSDictionary *)ask;
 // Asks the player for the code this PC shows; nil: refused. Returns when that is over, or `gone` says the PC left
 - (NSString *)codeForPC:(NSString *)name gone:(BOOL (^)(void))gone;
 // Who is paired, removed or blocked

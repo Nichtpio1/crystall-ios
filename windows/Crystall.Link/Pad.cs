@@ -20,13 +20,21 @@ public sealed record Pc(string Id, string Name, long Seen, bool Me, bool On, boo
 /// <summary>Day: pairings end after a day.</summary>
 public sealed record PcList(bool Day, List<Pc> Pcs);
 
+/// <summary>Something the benchmark can try.</summary>
+public sealed record BenchTest(string Id, string Name);
+/// <summary>Average FPS, and the slowest hundredth. Limit: what the iPad's screen can show, 0 if not known; heat: 0 cool to 3 critical.</summary>
+public sealed record BenchResult(string Id, string Name, double Fps, double Low, int Limit, int Heat);
+/// <summary>Running: the test that is on, or that the game closed in.</summary>
+public sealed record BenchReport(string Minecraft, long Date, bool Done, string? Running, string? Taken, List<BenchResult> Results);
+public sealed record BenchState(string Profile, string? Problem, string? PackProblem, bool Playing, List<BenchTest> Settings, List<BenchTest> Packs, BenchReport? Report);
+
 /// <summary>Crystall on the iPad said no; the message is for the player.</summary>
 public sealed class PadException(string message) : Exception(message);
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(PadInfo)), JsonSerializable(typeof(Library)), JsonSerializable(typeof(List<World>)), JsonSerializable(typeof(List<Shot>))]
 [JsonSerializable(typeof(List<AddOn>)), JsonSerializable(typeof(Dictionary<string, object>)), JsonSerializable(typeof(int)), JsonSerializable(typeof(bool)), JsonSerializable(typeof(long)), JsonSerializable(typeof(string))]
-[JsonSerializable(typeof(PcList)), JsonSerializable(typeof(Update)), JsonSerializable(typeof(JsonElement)), JsonSerializable(typeof(FileHead)), JsonSerializable(typeof(StreamWish))]
+[JsonSerializable(typeof(BenchState)), JsonSerializable(typeof(List<string>)), JsonSerializable(typeof(PcList)), JsonSerializable(typeof(Update)), JsonSerializable(typeof(JsonElement)), JsonSerializable(typeof(FileHead)), JsonSerializable(typeof(StreamWish))]
 partial class LinkJson : JsonSerializerContext;
 sealed record FileHead(string Path, long Size);
 
@@ -126,6 +134,11 @@ public sealed class Pad(string address, int port, Guid me, byte[] key, string pc
     public Task RemoveAsync(string instance, string kind, string file) => DoAsync("remove", ("instance", instance), ("kind", kind), ("file", file));
     public Task PlayAsync(string instance, string? world = null) => world is null ? DoAsync("play", ("instance", instance)) : DoAsync("play", ("instance", instance), ("world", world));
     public Task PlayGameAsync(string id, int width = 0, int height = 0) => DoAsync("play", ("game", id), ("gameWidth", width), ("gameHeight", height));
+
+    /// <summary>What the benchmark can try on the iPad's selected version, and what came out last. Needs Crystall 1.0b109.</summary>
+    public Task<BenchState> BenchmarkAsync(CancellationToken cancel = default) => JsonAsync(LinkJson.Default.BenchState, cancel, "benchmark");
+    /// <summary>Length: 0 short, 1 normal, 2 long.</summary>
+    public Task StartBenchmarkAsync(List<string> tests, int length) => DoAsync("benchmark", ("tests", tests), ("length", length));
 
     /// <summary>The end of Crystall's log; before: that of the time before.</summary>
     public Task<string> LogAsync(bool before, CancellationToken cancel = default) =>

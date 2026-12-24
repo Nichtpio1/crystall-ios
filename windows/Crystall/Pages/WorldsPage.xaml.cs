@@ -13,6 +13,7 @@ public partial class WorldsPage : PadPage
         public string Picture => $"{Instance}|world|{World.Folder}";
         public string More => $"Played {Words.When(World.Date)}, {Words.Size(World.Size)}";
         public string PlayName => "Play " + World.Folder;
+        public string ToPcName => $"Copy {World.Folder} to this PC";
         public string BackUpName => "Back up " + World.Folder;
     }
 
@@ -114,6 +115,29 @@ public partial class WorldsPage : PadPage
         var dialog = new SaveFileDialog { FileName = entry.World.Folder + ".zip", Filter = "Zip file|*.zip" };
         if (dialog.ShowDialog(_window) != true) return;
         if (await WorkAsync("Saving " + entry.World.Folder, (pad, p, c) => pad.GetAsync(entry.Instance, "world", entry.World.Folder, dialog.FileName, p, c))) Session.Say("Saved " + dialog.FileName);
+    }
+
+    // Asks which Minecraft on this PC it should go into
+    async void ToThisPC(object sender, RoutedEventArgs e)
+    {
+        var button = (Button)sender;
+        Entry entry = Of(sender);
+        List<PcProfile> all = await Task.Run(PcMinecraft.Find);
+        if (all.Count == 0) { Session.Say("No Minecraft Java was found on this PC."); return; }
+        var menu = new ContextMenu { PlacementTarget = button, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        foreach (PcProfile to in all.OrderByDescending(p => p.Folder == Settings.Now.PcFolder))
+        {
+            var item = new MenuItem { Header = new TextBlock { Text = to.Title + (to.Version.Length > 0 ? ", " + to.Version : "") } };
+            item.Click += async (_, _) =>
+            {
+                Settings.Now.PcFolder = to.Folder;
+                string folder = "";
+                if (await WorkAsync($"Copying {entry.World.Folder} to {to.Name}", async (pad, p, c) => folder = await PcMinecraft.BringAsync(pad, entry.Instance, entry.World.Folder, to, p, c)))
+                    Session.Say($"{Path.GetFileName(folder)} is in {to.Name} now. Open it with the same Minecraft version or a newer one.");
+            };
+            menu.Items.Add(item);
+        }
+        menu.IsOpen = true;
     }
 
     async void Add(object sender, RoutedEventArgs e)

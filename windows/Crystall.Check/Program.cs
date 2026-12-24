@@ -100,6 +100,43 @@ using (ZipArchive z = ZipFile.Open(Path.Combine(temp, "evil", "w.zip"), ZipArchi
 try { await pad2.PutAsync(one, "world", Path.Combine(temp, "evil", "w.zip")); Check(false, "a zip that climbs out is refused"); }
 catch (PadException) { Check(!Directory.EnumerateFiles(root, "out.txt", SearchOption.AllDirectories).Any(), "a zip that climbs out is refused"); }
 Check(!Directory.EnumerateFileSystemEntries(root, ".crystall-in*", SearchOption.AllDirectories).Any(), "nothing half sent stays");
+BenchState bench = await pad2.BenchmarkAsync();
+Check(bench.Settings.Count == 3 && bench.Packs.Count > 0 && bench.Report is { Results.Count: > 1 } && bench.Report.Results[1] is { Fps: > 50, Low: > 20 }, $"benchmark: {bench.Profile}, {string.Join(", ", bench.Report?.Results ?? [])}");
+await pad2.StartBenchmarkAsync(["fast"], 0);
+try { await pad2.StartBenchmarkAsync([], 0); Check(false, "a benchmark of nothing is refused"); } catch (PadException) { Check(true, "a benchmark of nothing is refused"); }
+
+// Minecraft on this PC, made up
+string data = Path.Combine(temp, "appdata"), prism = Path.Combine(data, "PrismLauncher", "instances", "a"), game = Path.Combine(prism, "minecraft");
+Directory.CreateDirectory(Path.Combine(data, ".minecraft", "saves"));
+Directory.CreateDirectory(Path.Combine(temp, "elsewhere"));
+Directory.CreateDirectory(Path.Combine(game, "saves", "Home"));
+Directory.CreateDirectory(Path.Combine(game, "mods"));
+Directory.CreateDirectory(Path.Combine(data, "ModrinthApp", "profiles", "Pack"));
+File.WriteAllText(Path.Combine(prism, "instance.cfg"), "[General]\nname=My 1.21\n");
+File.WriteAllText(Path.Combine(prism, "mmc-pack.json"), """{"components":[{"uid":"net.minecraft","version":"1.21.11"},{"uid":"net.fabricmc.fabric-loader","version":"0.18.1"}]}""");
+File.WriteAllText(Path.Combine(data, ".minecraft", "launcher_profiles.json"), "{\"profiles\":{\"x\":{\"name\":\"Far\",\"lastVersionId\":\"1.20.1\",\"gameDir\":" + System.Text.Json.JsonSerializer.Serialize(Path.Combine(temp, "elsewhere")) + "},\"y\":{\"name\":\"\"}}}");
+File.WriteAllBytes(Path.Combine(game, "mods", "on.jar"), new byte[10]);
+File.WriteAllBytes(Path.Combine(game, "mods", "off.jar.disabled"), new byte[10]);
+using (var gz = new GZipStream(File.Create(Path.Combine(game, "saves", "Home", "level.dat")), CompressionMode.Compress))
+    gz.Write([10, 0, 0, 10, 0, 4, .. "Data"u8, 10, 0, 7, .. "Version"u8, 1, 0, 8, .. "Snapshot"u8, 0, 8, 0, 4, .. "Name"u8, 0, 7, .. "1.21.11"u8, 0, 0, 0]);
+List<PcProfile> profiles = PcMinecraft.Find(data, temp);
+Check(profiles.Count == 4 && profiles.Any(p => p is { Name: "My 1.21", Launcher: "Prism Launcher", Version: "Fabric 1.21.11" }) && profiles.Any(p => p is { Name: "Far", Version: "1.20.1" }), "launchers on this PC: " + string.Join(", ", profiles.Select(p => p.Title)));
+PcProfile prismOne = profiles.First(p => p.Name == "My 1.21");
+Check(PcMinecraft.Worlds(prismOne) is [{ Name: "Home", Version: "1.21.11", Size: > 0 }], "its worlds, with their version");
+Check(PcMinecraft.Files(prismOne, "mods") is [{ Name: "off.jar.disabled", On: false }, { Name: "on.jar", On: true }], "its mods");
+string brought = await PcMinecraft.BringAsync(pad2, one, worlds[0].Folder, prismOne), again = await PcMinecraft.BringAsync(pad2, one, worlds[0].Folder, prismOne);
+Check(Path.GetFileName(brought) == worlds[0].Folder && Path.GetFileName(again) == worlds[0].Folder + " (2)" && File.Exists(Path.Combine(again, "region", "r.0.0.mca")), "a world comes into it, and a second time beside it");
+Check(Directory.GetFileSystemEntries(Path.Combine(game, "saves")).Length == 3, "nothing else stays there");
+bool gone = false;
+try { await PcMinecraft.BringAsync(pad2, one, "not there", prismOne); } catch (PadException) { gone = true; }
+Check(gone && Directory.GetFileSystemEntries(Path.Combine(game, "saves")).Length == 3, "nor after a mistake");
+if (OperatingSystem.IsWindows())
+{
+    string lockFile = Path.Combine(brought, "session.lock");
+    File.WriteAllText(lockFile, "x");
+    bool before = PcMinecraft.IsOpen(brought);
+    using (new FileStream(lockFile, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite)) Check(!before && PcMinecraft.IsOpen(brought), "a world that is open is noticed");
+}
 try { await pad2.PlayAsync("nothing"); Check(false, "an unknown version is refused"); } catch (PadException) { Check(true, "an unknown version is refused"); }
 
 // The stream

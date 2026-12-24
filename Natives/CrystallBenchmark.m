@@ -110,6 +110,10 @@ static void PutBack(NSString *gameDir) {
     [super viewDidLoad];
     self.title = Say(@"title");
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemClose target:self action:@selector(leave)];
+    [self readWhilePlaying:NO];
+}
+
+- (void)readWhilePlaying:(BOOL)playing {
     double gigabytes = NSProcessInfo.processInfo.physicalMemory / 1e9;
     int size = gigabytes > 7 ? 2 : gigabytes > 5 ? 1 : 0;
     _settings = @[
@@ -120,7 +124,7 @@ static void PutBack(NSString *gameDir) {
     _length = 1;
 
     NSString *gameDir = [CrystallQuickInstall gameFolder];
-    PutBack(gameDir);
+    if (!playing) PutBack(gameDir);
     _report = Read([Folder(gameDir) stringByAppendingPathComponent:@"result.json"]);
     if (![_report[@"results"] isKindOfClass:NSArray.class]) _report = nil;
 
@@ -142,6 +146,32 @@ static void PutBack(NSString *gameDir) {
 
     _chosen = [NSMutableSet setWithObjects:@"fast", @"balanced", @"beautiful", nil];
     if (!_packProblem) [_chosen addObjectsFromArray:[packs subarrayWithRange:NSMakeRange(0, MIN(packs.count, 4))]];
+}
+
++ (NSDictionary *)stateWhilePlaying:(BOOL)playing {
+    CrystallBenchmark *page = [[self alloc] initWithStyle:UITableViewStyleInsetGrouped];
+    [page readWhilePlaying:playing];
+    NSMutableArray *settings = [NSMutableArray new], *packs = [NSMutableArray new];
+    for (NSDictionary *one in page->_settings) [settings addObject:@{@"id": one[@"id"], @"name": one[@"name"]}];
+    if (!page->_packProblem) for (NSString *pack in page->_packs) if (packs.count < MostPacks) [packs addObject:@{@"id": [@"pack:" stringByAppendingString:pack], @"name": [page nameOf:pack]}];
+    NSMutableDictionary *state = [@{@"profile": Text(PLProfiles.current.selectedProfile[@"name"]).length ? PLProfiles.current.selectedProfile[@"name"] : @"Minecraft",
+        @"settings": settings, @"packs": packs} mutableCopy];
+    state[@"problem"] = page->_problem;
+    state[@"packProblem"] = page->_packProblem;
+    state[@"report"] = page->_report;
+    return state;
+}
+
++ (NSString *)start:(NSArray *)tests length:(NSInteger)length {
+    CrystallBenchmark *page = [[self alloc] initWithStyle:UITableViewStyleInsetGrouped];
+    [page readWhilePlaying:NO];
+    if (page->_problem) return page->_problem;
+    page->_length = MIN(MAX(length, 0), 2);
+    [page->_chosen removeAllObjects];
+    if ([tests isKindOfClass:NSArray.class]) for (id one in tests) if ([one isKindOfClass:NSString.class]) [page->_chosen addObject:[one hasPrefix:@"pack:"] ? [one substringFromIndex:5] : one];
+    NSString *profile = [page writePlan];
+    if (!profile || ![CrystallShortcuts handleURL:[NSURL URLWithString:[CrystallShortcuts playLinkFor:profile world:nil]]]) return @"The benchmark could not be started.";
+    return nil;
 }
 
 - (void)leave { [self dismissViewControllerAnimated:YES completion:nil]; }
@@ -299,15 +329,22 @@ static void PutBack(NSString *gameDir) {
     }
 }
 
-- (void)start {
+// The profile to start, or nil
+- (NSString *)writePlan {
     NSString *folder = Folder([CrystallQuickInstall gameFolder]);
     [fm createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
     NSMutableDictionary *words = [NSMutableDictionary new];
     for (NSString *key in @[@"title", @"prepare", @"use", @"keep", @"hint"]) words[key] = Say(key);
     NSData *plan = [NSJSONSerialization dataWithJSONObject:@{@"seconds": @([self seconds]), @"tests": [self tests], @"words": words} options:0 error:nil];
     NSString *profile = PLProfiles.current.selectedProfileName;
-    if (!profile || ![plan writeToFile:[folder stringByAppendingPathComponent:@"plan.json"] atomically:YES]) return;
+    if (!profile || ![plan writeToFile:[folder stringByAppendingPathComponent:@"plan.json"] atomically:YES]) return nil;
     [Text([CrystallQuickInstall targetOfSelectedProfile][@"mc"]) writeToFile:[folder stringByAppendingPathComponent:@"asked"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    return profile;
+}
+
+- (void)start {
+    NSString *profile = [self writePlan];
+    if (!profile) return;
     [self dismissViewControllerAnimated:YES completion:^{
         [CrystallShortcuts handleURL:[NSURL URLWithString:[CrystallShortcuts playLinkFor:profile world:nil]]];
     }];

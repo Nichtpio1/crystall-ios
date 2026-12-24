@@ -1,0 +1,25 @@
+<p:PadPage x:Class="Crystall.Pages.PcPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:Crystall" xmlns:p="clr-namespace:Crystall.Pages"><ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="28,22,28,28" MaxWidth="900">
+<TextBlock Text="Minecraft on this PC" Style="{StaticResource Title}"/>
+<TextBlock x:Name="None" Style="{StaticResource Quiet}" Text="No Minecraft Java was found on this PC. Crystall looks for the Minecraft Launcher, Prism Launcher, PolyMC, MultiMC, the Modrinth App and CurseForge." Visibility="Collapsed"/>
+<StackPanel x:Name="All" Visibility="Collapsed">
+<DockPanel LastChildFill="False">
+  <ComboBox x:Name="Profile" MinWidth="230" MaxWidth="330" DisplayMemberPath="Title" SelectionChanged="Chose" AutomationProperties.Name="Version on this PC"/>
+  <ComboBox x:Name="KindBox" MinWidth="150" Margin="8,0,0,0" SelectedIndex="0" SelectionChanged="Chose" AutomationProperties.Name="Kind"><ComboBoxItem Content="Worlds" Tag="world"/><ComboBoxItem Content="Mods" Tag="mods"/><ComboBoxItem Content="Resource packs" Tag="resourcepacks"/><ComboBoxItem Content="Shader packs" Tag="shaderpacks"/></ComboBox>
+  <Button DockPanel.Dock="Right" x:Name="AllButton" Content="Send all" Padding="16,6" Click="SendAll"/>
+</DockPanel>
+<DockPanel LastChildFill="False" Margin="0,12,0,16">
+  <TextBlock x:Name="ToText" Style="{StaticResource Quiet}" VerticalAlignment="Center" Margin="0,0,10,0" Text="Send to"/>
+  <ComboBox x:Name="Target" MinWidth="230" DisplayMemberPath="Name" SelectionChanged="TargetChosen" AutomationProperties.Name="Version on the iPad"/>
+</DockPanel>
+<Border x:Name="Busy" Style="{StaticResource Row}" Visibility="Collapsed" Margin="0,0,0,14"><DockPanel><Button DockPanel.Dock="Right" Content="Stop" Padding="14,5" Click="Stop"/><StackPanel Margin="0,0,16,0"><TextBlock x:Name="BusyText" Style="{StaticResource Strong}"/><ProgressBar x:Name="BusyBar" Maximum="1" Height="4" Margin="0,8,0,0"/></StackPanel></DockPanel></Border>
+<TextBlock x:Name="Empty" Style="{StaticResource Quiet}" Visibility="Collapsed"/>
+<ItemsControl x:Name="List" Focusable="False"><ItemsControl.ItemTemplate><DataTemplate>
+  <Border Style="{StaticResource Row}"><DockPanel>
+    <Button DockPanel.Dock="Right" Content="To the iPad" Padding="16,6" Tag="{Binding}" Click="SendOne" AutomationProperties.Name="{Binding SendName}"/>
+    <Button DockPanel.Dock="Right" Style="{StaticResource Plain}" Padding="9,7" Margin="0,0,8,0" Tag="{Binding}" Click="OpenFolder" ToolTip="Show in Explorer" AutomationProperties.Name="{Binding FolderName}"><TextBlock Text="&#xE838;" Style="{StaticResource IconText}"/></Button>
+    <Border Width="44" Height="44" CornerRadius="7" Background="#3A3044" Margin="0,0,14,0" Visibility="{Binding IsWorld}"><Grid><TextBlock Text="&#xE909;" Style="{StaticResource IconText}" FontSize="18" Foreground="{StaticResource AccentText}" HorizontalAlignment="Center"/><Image Source="{Binding Picture}" Width="44" Height="44" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="NearestNeighbor"/></Grid></Border>
+    <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Name}" Style="{StaticResource Strong}"/><TextBlock Text="{Binding More}" Style="{StaticResource Quiet}" FontSize="13"/></StackPanel>
+  </DockPanel></Border>
+</DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+</StackPanel>
+</StackPanel></ScrollViewer></p:PadPage>
