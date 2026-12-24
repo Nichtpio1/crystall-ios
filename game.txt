@@ -1,0 +1,754 @@
+[Crystall Metal] Metal takes the place of OpenGL (backend for 26.2)
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.lwjgl.system.MemoryUtil (file:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/build/play/libraries/org/lwjgl/lwjgl/3.4.1/lwjgl-3.4.1-unsafe.jar)
+WARNING: Please consider reporting this to the maintainers of class org.lwjgl.system.MemoryUtil
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[00:15:58] [Datafixer Bootstrap #0/INFO]: 295 Datafixer optimizations took 533 milliseconds
+[00:16:03] [Render thread/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[00:16:03] [Render thread/INFO]: Setting user: Test
+[00:16:03] [Render thread/INFO]: Backend library: LWJGL version 3.4.1+2
+[00:16:03] [Render thread/INFO]: Drawing with Metal on Dry run
+[00:16:03] [Render thread/INFO]: Using graphics backend Metal, using drivers: Crystall Metal
+[00:16:03] [Render thread/INFO]: Using graphics device: Dry run (Apple)
+[00:16:03] [Render thread/INFO]: Using graphics device extensions: 
+[00:16:04] [Download-2/ERROR]: Failed to fetch user properties
+com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
+	at com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:70)
+	at com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:173)
+	at net.minecraft.client.Minecraft.lambda$new$1(Minecraft.java:438)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+Caused by: MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/attributes, error=null, errorMessage=null, details=null]]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:147)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.getWithEtag(MinecraftClient.java:81)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:65)
+	at com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:123)
+	... 5 more
+[00:16:04] [Render thread/ERROR]: Error while loading the narrator
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:82)
+	at com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:19)
+	at com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41)
+	at net.minecraft.client.GameNarrator.<init>(GameNarrator.java:20)
+	at net.minecraft.client.Minecraft.<init>(Minecraft.java:733)
+	at net.minecraft.client.main.Main.main(Main.java:278)
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.2.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/at/yawk/lz4/lz4-java/1.10.1/lz4-java-1.10.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/azure/azure-json/1.4.0/azure-json-1.4.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/github/oshi/oshi-core/6.9.0/oshi-core-6.9.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/google/guava/guava/33.6.0-jre/guava-33.6.0-jre.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/ibm/icu/icu4j/78.3/icu4j-78.3.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/microsoft/azure/msal4j/1.24.1/msal4j-1.24.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/authlib/9.0.75/authlib-9.0.75.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/datafixerupper/10.0.21/datafixerupper-10.0.21.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/jtracy/1.0.37/jtracy-1.0.37.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/jtracy/1.0.37/jtracy-1.0.37-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/logging/1.7.12/logging-1.7.12.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/text2speech/1.19.12/text2speech-1.19.12.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/commons-io/commons-io/2.20.0/commons-io-2.20.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-buffer/4.2.15.Final/netty-buffer-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-codec-base/4.2.15.Final/netty-codec-base-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-codec-compression/4.2.15.Final/netty-codec-compression-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-codec-http/4.2.15.Final/netty-codec-http-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-common/4.2.15.Final/netty-common-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-handler/4.2.15.Final/netty-handler-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-resolver/4.2.15.Final/netty-resolver-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport-classes-epoll/4.2.15.Final/netty-transport-classes-epoll-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport-classes-kqueue/4.2.15.Final/netty-transport-classes-kqueue-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport-native-epoll/4.2.15.Final/netty-transport-native-epoll-4.2.15.Final-linux-aarch_64.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport-native-epoll/4.2.15.Final/netty-transport-native-epoll-4.2.15.Final-linux-x86_64.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport-native-unix-common/4.2.15.Final/netty-transport-native-unix-common-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport/4.2.15.Final/netty-transport-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/it/unimi/dsi/fastutil/8.5.18/fastutil-8.5.18.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/net/java/dev/jna/jna-platform/5.17.0/jna-platform-5.17.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/apache/commons/commons-lang3/3.20.0/commons-lang3-3.20.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/apache/logging/log4j/log4j-api/2.26.0/log4j-api-2.26.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/apache/logging/log4j/log4j-core/2.26.0/log4j-core-2.26.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.26.0/log4j-slf4j2-impl-2.26.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/joml/joml/1.10.8/joml-1.10.8.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-freetype/3.4.1-mojang-2.15.0.3/lwjgl-freetype-3.4.1-mojang-2.15.0.3.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-freetype/3.4.1-mojang-2.15.0.3/lwjgl-freetype-3.4.1-mojang-2.15.0.3-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-glfw/3.4.1/lwjgl-glfw-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-glfw/3.4.1/lwjgl-glfw-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-jemalloc/3.4.1/lwjgl-jemalloc-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-jemalloc/3.4.1/lwjgl-jemalloc-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-openal/3.4.1/lwjgl-openal-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-openal/3.4.1/lwjgl-openal-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-opengl/3.4.1/lwjgl-opengl-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-opengl/3.4.1/lwjgl-opengl-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-shaderc/3.4.1/lwjgl-shaderc-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-shaderc/3.4.1/lwjgl-shaderc-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-spvc/3.4.1/lwjgl-spvc-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-spvc/3.4.1/lwjgl-spvc-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-stb/3.4.1/lwjgl-stb-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-stb/3.4.1/lwjgl-stb-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-tinyfd/3.4.1/lwjgl-tinyfd-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-tinyfd/3.4.1/lwjgl-tinyfd-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-vma/3.4.1/lwjgl-vma-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-vma/3.4.1/lwjgl-vma-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-vulkan/3.4.1/lwjgl-vulkan-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl/3.4.1/lwjgl-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl/3.4.1/lwjgl-3.4.1-unsafe.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar)
+	at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325)
+	at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481)
+	at com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423)
+	at com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:80)
+	... 5 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at com.sun.jna.Native.open(Native Method)
+		at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213)
+		... 8 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at com.sun.jna.Native.open(Native Method)
+		at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226)
+		... 8 more
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.2.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/at/yawk/lz4/lz4-java/1.10.1/lz4-java-1.10.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/azure/azure-json/1.4.0/azure-json-1.4.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/github/oshi/oshi-core/6.9.0/oshi-core-6.9.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/google/guava/guava/33.6.0-jre/guava-33.6.0-jre.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/ibm/icu/icu4j/78.3/icu4j-78.3.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/microsoft/azure/msal4j/1.24.1/msal4j-1.24.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/authlib/9.0.75/authlib-9.0.75.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/datafixerupper/10.0.21/datafixerupper-10.0.21.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/jtracy/1.0.37/jtracy-1.0.37.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/jtracy/1.0.37/jtracy-1.0.37-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/logging/1.7.12/logging-1.7.12.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/com/mojang/text2speech/1.19.12/text2speech-1.19.12.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/commons-io/commons-io/2.20.0/commons-io-2.20.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-buffer/4.2.15.Final/netty-buffer-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-codec-base/4.2.15.Final/netty-codec-base-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-codec-compression/4.2.15.Final/netty-codec-compression-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-codec-http/4.2.15.Final/netty-codec-http-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-common/4.2.15.Final/netty-common-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-handler/4.2.15.Final/netty-handler-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-resolver/4.2.15.Final/netty-resolver-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport-classes-epoll/4.2.15.Final/netty-transport-classes-epoll-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport-classes-kqueue/4.2.15.Final/netty-transport-classes-kqueue-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport-native-epoll/4.2.15.Final/netty-transport-native-epoll-4.2.15.Final-linux-aarch_64.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport-native-epoll/4.2.15.Final/netty-transport-native-epoll-4.2.15.Final-linux-x86_64.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport-native-unix-common/4.2.15.Final/netty-transport-native-unix-common-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/io/netty/netty-transport/4.2.15.Final/netty-transport-4.2.15.Final.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/it/unimi/dsi/fastutil/8.5.18/fastutil-8.5.18.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/net/java/dev/jna/jna-platform/5.17.0/jna-platform-5.17.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/apache/commons/commons-compress/1.28.0/commons-compress-1.28.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/apache/commons/commons-lang3/3.20.0/commons-lang3-3.20.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/apache/logging/log4j/log4j-api/2.26.0/log4j-api-2.26.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/apache/logging/log4j/log4j-core/2.26.0/log4j-core-2.26.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.26.0/log4j-slf4j2-impl-2.26.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/joml/joml/1.10.8/joml-1.10.8.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-freetype/3.4.1-mojang-2.15.0.3/lwjgl-freetype-3.4.1-mojang-2.15.0.3.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-freetype/3.4.1-mojang-2.15.0.3/lwjgl-freetype-3.4.1-mojang-2.15.0.3-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-glfw/3.4.1/lwjgl-glfw-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-glfw/3.4.1/lwjgl-glfw-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-jemalloc/3.4.1/lwjgl-jemalloc-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-jemalloc/3.4.1/lwjgl-jemalloc-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-openal/3.4.1/lwjgl-openal-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-openal/3.4.1/lwjgl-openal-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-opengl/3.4.1/lwjgl-opengl-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-opengl/3.4.1/lwjgl-opengl-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-shaderc/3.4.1/lwjgl-shaderc-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-shaderc/3.4.1/lwjgl-shaderc-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-spvc/3.4.1/lwjgl-spvc-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-spvc/3.4.1/lwjgl-spvc-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-stb/3.4.1/lwjgl-stb-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-stb/3.4.1/lwjgl-stb-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-tinyfd/3.4.1/lwjgl-tinyfd-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-tinyfd/3.4.1/lwjgl-tinyfd-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-vma/3.4.1/lwjgl-vma-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-vma/3.4.1/lwjgl-vma-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl-vulkan/3.4.1/lwjgl-vulkan-3.4.1.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl/3.4.1/lwjgl-3.4.1-natives-linux.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/lwjgl/lwjgl/3.4.1/lwjgl-3.4.1-unsafe.jar:/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/libraries/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar)
+		at com.sun.jna.Native.extractFromResourcePath(Native.java:1141)
+		at com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297)
+		... 8 more
+[00:16:04] [Render thread/INFO]: Reloading ResourceManager: vanilla
+[00:16:04] [Download-2/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[00:16:04] [Download-2/ERROR]: Failed to fetch Realms feature flags
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: 0'
+	at com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:528)
+	at com.mojang.realmsclient.client.RealmsClient.fetchFeatureFlags(RealmsClient.java:187)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[00:16:04] [Render thread/ERROR]: Couldn't find the shaders of pipeline minecraft:pipeline/mojang_logo
+[00:16:05] [Worker-Main-1/INFO]: Found unifont_pua-17.0.01.hex, loading
+[00:16:05] [Worker-Main-2/INFO]: Found unifont_all_no_pua-17.0.01.hex, loading
+[00:16:05] [Worker-Main-2/INFO]: Found unifont_jp_patch-17.0.01.hex, loading
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) cannot find card '0'
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) error evaluating strings
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) error evaluating name
+ALSA lib conf.c:5208:(_snd_config_evaluate) function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5731:(snd_config_expand) Evaluate error: No such file or directory
+ALSA lib pcm.c:2721:(snd_pcm_open_noupdate) Unknown PCM default
+[00:16:07] [Render thread/ERROR]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at com.mojang.blaze3d.audio.Library.openDeviceOrFallback(Library.java:275)
+	at com.mojang.blaze3d.audio.Library.init(Library.java:150)
+	at net.minecraft.client.sounds.SoundEngine.loadLibrary(SoundEngine.java:120)
+	at net.minecraft.client.sounds.SoundEngine.reload(SoundEngine.java:109)
+	at net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:122)
+	at net.minecraft.client.sounds.SoundManager.apply(SoundManager.java:41)
+	at net.minecraft.server.packs.resources.SimplePreparableReloadListener.lambda$reload$1(SimplePreparableReloadListener.java:15)
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:739)
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:503)
+	at net.minecraft.server.packs.resources.SimpleReloadInstance.lambda$prepareTasks$3(SimpleReloadInstance.java:59)
+	at net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:173)
+	at net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23)
+	at net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:147)
+	at net.minecraft.util.thread.BlockableEventLoop.runAllTasks(BlockableEventLoop.java:127)
+	at net.minecraft.client.Minecraft.runTick(Minecraft.java:1235)
+	at net.minecraft.client.Minecraft.run(Minecraft.java:959)
+	at net.minecraft.client.main.Main.main(Main.java:292)
+[00:16:07] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[00:16:07] [Render thread/INFO]: Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[00:16:07] [Render thread/INFO]: Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[00:16:07] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[00:16:07] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[00:16:07] [Render thread/INFO]: Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[00:16:07] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[00:16:07] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[00:16:07] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[00:16:07] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/items.png-atlas
+[00:16:07] [Render thread/INFO]: Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[00:16:07] [Render thread/INFO]: Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[00:16:07] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[00:16:07] [Download-2/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[00:16:07] [Download-2/ERROR]: Couldn't connect to realms
+com.mojang.realmsclient.exception.RealmsServiceException: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: 0'
+	at com.mojang.realmsclient.client.RealmsClient.execute(RealmsClient.java:528)
+	at com.mojang.realmsclient.client.RealmsClient.clientCompatible(RealmsClient.java:308)
+	at com.mojang.realmsclient.RealmsAvailability.lambda$check$0(RealmsAvailability.java:48)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1789)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.base/java.lang.Thread.run(Thread.java:1474)
+[00:16:09] [Render thread/ERROR]: ########## GL ERROR ##########
+[00:16:09] [Render thread/ERROR]: @ Render
+[00:16:09] [Render thread/ERROR]: 65547: X11: Standard cursor shape unavailable
+[00:16:09] [Driver/INFO]: [STDOUT]: [Driver] title screen
+[00:16:12] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-24_00.16.12.png
+[00:16:13] [Driver/INFO]: [STDOUT]: [Driver] picture title
+[00:16:18] [Driver/INFO]: [STDOUT]: [Driver] title busy 120 of 125: Unsafe.park < LockSupport.parkNanos < FramerateLimiter.limitDisplayFPS < Minecraft.renderFrame
+[00:16:18] [Driver/INFO]: [STDOUT]: [Driver] title busy 4 of 125: FramerateLimiter.limitDisplayFPS < Minecraft.renderFrame < Minecraft.runTick < Minecraft.run
+[00:16:18] [Driver/INFO]: [STDOUT]: [Driver] title busy 1 of 125: ArrayListDeque.peekFirst < RenderSystem.executePendingTasks < Minecraft.renderFrame < Minecraft.runTick
+[00:16:18] [Driver/INFO]: [STDOUT]: [Driver] title: 59 fps
+[00:16:20] [Render thread/INFO]: Loaded 1585 recipes
+[00:16:20] [Render thread/INFO]: Loaded 1688 advancements
+[00:16:20] [Server thread/INFO]: Starting integrated minecraft server version 26.2
+[00:16:20] [Server thread/INFO]: Generating keypair
+[00:16:20] [Server thread/INFO]: Selecting global world spawn...
+[00:16:25] [Server thread/INFO]: Loading 0 persistent chunks...
+[00:16:25] [Server thread/INFO]: Preparing spawn area: 16%
+[00:16:25] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:overworld
+[00:16:25] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_end
+[00:16:25] [Server thread/INFO]: Saving chunks for level 'ServerLevel[test]'/minecraft:the_nether
+[00:16:25] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[00:16:25] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[00:16:25] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[00:16:25] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[00:16:27] [Server thread/INFO]: Loading 47 chunks for player spawn...
+[00:16:27] [Server thread/INFO]: Preparing spawn area: 16%
+[00:16:27] [Server thread/INFO]: Preparing spawn area: 16%
+[00:16:31] [Server thread/INFO]: Time elapsed: 11071 ms
+[00:16:32] [Server thread/INFO]: Test[local:E:d676ab91] logged in with entity id 60 at (-116.5, 64.0, -3.5)
+[00:16:32] [Server thread/INFO]: Test joined the game
+[00:16:32] [Server thread/INFO]: Changing view distance to 8, from 10
+[00:16:32] [Server thread/INFO]: Changing simulation distance to 12, from 0
+[00:16:32] [Render thread/INFO]: Loaded 2 advancements
+[00:16:32] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[00:16:32] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[00:16:32] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[00:16:32] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[00:16:32] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[00:16:32] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[00:16:33] [Download-2/ERROR]: Failed to retrieve profile key pair
+MinecraftClientHttpException[type=HTTP_ERROR, status=401, response=ErrorResponse[path=/player/certificates, error=null, errorMessage=null, details=null]]
+	at com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:170)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:147)
+	at com.mojang.authlib.minecraft.client.MinecraftClient.post(MinecraftClient.java:89)
+	at com.mojang.authlib.yggdrasil.YggdrasilUserApiService.getKeyPair(YggdrasilUserApiService.java:62)
+	at net.minecraft.client.multiplayer.AccountProfileKeyPairManager.fetchProfileKeyPair(AccountProfileKeyPairManager.java:128)
+	at net.minecraft.client.multiplayer.AccountProfileKeyPairManager.lambda$readOrFetchProfileKeyPair$0(AccountProfileKeyPairManager.java:77)
+[00:16:33] [Driver/INFO]: [STDOUT]: [Driver] in the world
+[00:16:33] [Server thread/INFO]: Set minecraft:overworld to 6000 tick(s)
+[00:16:33] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 6000 tick(s)]
+[00:16:33] [Server thread/INFO]: Set the weather to clear
+[00:16:33] [Server thread/INFO]: Set Test's game mode to Spectator Mode
+[00:16:33] [Render thread/INFO]: [System] [CHAT] [Server: Set the weather to clear]
+[00:16:33] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[00:16:33] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Spectator Mode]
+[00:16:37] [Server thread/INFO]: Marked 25 chunks in minecraft:overworld from [-2, -2] to [2, 2] to be force loaded
+[00:16:37] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 3574ms or 71 ticks behind
+[00:16:37] [Render thread/INFO]: [System] [CHAT] [Server: Marked 25 chunks in minecraft:overworld from [-2, -2] to [2, 2] to be force loaded]
+[00:16:37] [Server thread/INFO]: Successfully filled 625 block(s)
+[00:16:37] [Render thread/INFO]: [System] [CHAT] [Server: Successfully filled 625 block(s)]
+[00:16:37] [Server thread/INFO]: Successfully filled 21 block(s)
+[00:16:37] [Server thread/INFO]: Successfully filled 9 block(s)
+[00:16:37] [Server thread/INFO]: Changed the block at 5, 151, 4
+[00:16:37] [Server thread/INFO]: Changed the block at -4, 151, 3
+[00:16:37] [Server thread/INFO]: Changed the block at 4, 151, 2
+[00:16:37] [Server thread/INFO]: Changed the block at 6, 151, 1
+[00:16:37] [Server thread/INFO]: Changed the block at -2, 151, 3
+[00:16:37] [Render thread/INFO]: [System] [CHAT] [Server: Successfully filled 21 block(s)]
+[00:16:37] [Render thread/INFO]: [System] [CHAT] [Server: Successfully filled 9 block(s)]
+[00:16:37] [Render thread/INFO]: [System] [CHAT] [Server: Changed the block at 5, 151, 4]
+[00:16:37] [Render thread/INFO]: [System] [CHAT] [Server: Changed the block at -4, 151, 3]
+[00:16:37] [Render thread/INFO]: [System] [CHAT] [Server: Changed the block at 4, 151, 2]
+[00:16:37] [Render thread/INFO]: [System] [CHAT] [Server: Changed the block at 6, 151, 1]
+[00:16:37] [Render thread/INFO]: [System] [CHAT] [Server: Changed the block at -2, 151, 3]
+[00:16:37] [Server thread/INFO]: Summoned new Cow
+[00:16:37] [Render thread/INFO]: [System] [CHAT] [Server: Summoned new Cow]
+[00:16:37] [Server thread/INFO]: Summoned new Villager
+[00:16:37] [Server thread/INFO]: Summoned new Armor Stand
+[00:16:37] [Render thread/INFO]: [System] [CHAT] [Server: Summoned new Villager]
+[00:16:37] [Render thread/INFO]: [System] [CHAT] [Server: Summoned new Armor Stand]
+[00:16:37] [Server thread/INFO]: Replaced a slot on Armor Stand with [Diamond Helmet]
+[00:16:37] [Server thread/ERROR]: Block-attached entity at invalid position: null
+[00:16:37] [Server thread/INFO]: Summoned new Item Frame
+[00:16:37] [Render thread/INFO]: [System] [CHAT] [Server: Replaced a slot on Armor Stand with [Diamond Helmet]]
+[00:16:37] [Server thread/INFO]: Teleported Test to 0.500000, 152.500000, -3.500000
+[00:16:37] [Render thread/INFO]: [System] [CHAT] [Server: Summoned new Item Frame]
+[00:16:37] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
+[00:16:52] [Server thread/INFO]: Set minecraft:overworld to 6000 tick(s)
+[00:16:52] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 6000 tick(s)]
+[00:16:53] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-24_00.16.53.png
+[00:16:53] [Driver/INFO]: [STDOUT]: [Driver] picture day
+[00:16:58] [Driver/INFO]: [STDOUT]: [Driver] day busy 21 of 125: JNI.invokeV < GLFW.glfwPollEvents < RenderSystem.pollEvents < Minecraft.run
+[00:16:58] [Driver/INFO]: [STDOUT]: [Driver] day busy 9 of 125: LevelRenderer.prepareChunkRenders < LevelRenderer.render < GameRenderer.renderLevel < GameRenderer.render
+[00:16:58] [Driver/INFO]: [STDOUT]: [Driver] day busy 8 of 125: ModelPart.compile < ModelPart.render < ModelPart.render < Model.renderToBuffer
+[00:16:58] [Driver/INFO]: [STDOUT]: [Driver] day busy 5 of 125: JNI.invokeD < GLFW.glfwGetTime < GLX.lambda$_initGlfw$1 < Util.getNanos
+[00:16:58] [Driver/INFO]: [STDOUT]: [Driver] day: 1523 fps
+[00:16:58] [Server thread/INFO]: Teleported Test to 0.500000, 152.500000, -3.500000
+[00:16:58] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
+[00:17:00] [Render thread/INFO]: [System] [CHAT] Saved screenshot as 2026-12-24_00.17.00.png
+[00:17:00] [Driver/INFO]: [STDOUT]: [Driver] picture sky
+[00:17:00] [Server thread/INFO]: Teleported Test to 0.500000, 175.000000, -29.500000
+[00:17:00] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 175.000000, -29.500000]
+[00:17:07] [Driver/INFO]: [STDOUT]: [Driver] picture far
+[00:17:12] [Driver/INFO]: [STDOUT]: [Driver] far busy 15 of 125: JNI.invokeV < GLFW.glfwPollEvents < RenderSystem.pollEvents < Minecraft.run
+[00:17:12] [Driver/INFO]: [STDOUT]: [Driver] far busy 10 of 125: CM.submit < Recorder.flush < Recorder.passEnded < MetalEncoder.submitRenderPass
+[00:17:12] [Driver/INFO]: [STDOUT]: [Driver] far busy 10 of 125: LevelRenderer.prepareChunkRenders < LevelRenderer.render < GameRenderer.renderLevel < GameRenderer.render
+[00:17:12] [Driver/INFO]: [STDOUT]: [Driver] far busy 9 of 125: ModelPart.compile < ModelPart.render < ModelPart.render < Model.renderToBuffer
+[00:17:12] [Driver/INFO]: [STDOUT]: [Driver] far: 2862 fps
+[00:17:12] [Server thread/INFO]: Set minecraft:overworld to 18000 tick(s)
+[00:17:12] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 18000 tick(s)]
+[00:17:16] [Driver/INFO]: [STDOUT]: [Driver] picture night
+[00:17:16] [Server thread/INFO]: Set Test's game mode to Creative Mode
+[00:17:16] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[00:17:16] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
+[00:17:16] [Server thread/INFO]: Gave 1 [Diamond Sword] to Test
+[00:17:16] [Server thread/INFO]: Gave 12 [Grass Block] to Test
+[00:17:16] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
+[00:17:16] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
+[00:17:18] [Driver/INFO]: [STDOUT]: [Driver] picture hand
+[00:17:20] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
+[00:17:20] [Server thread/INFO]: Set the weather to clear
+[00:17:20] [Render thread/INFO]: [System] [CHAT] [Server: Set the weather to clear]
+[00:17:20] [Server thread/INFO]: Applied effect Night Vision to Test
+[00:17:20] [Render thread/INFO]: [System] [CHAT] [Server: Applied effect Night Vision to Test]
+[00:17:20] [Server thread/INFO]: Set Test's game mode to Spectator Mode
+[00:17:20] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[00:17:20] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Spectator Mode]
+[00:17:21] [Render thread/INFO]: Shader pack bsl-shaders.zip: 19 programs, buffers [0, 1, 3] then [0, 1, 3], 9 passes
+[00:17:21] [Render thread/INFO]: Loaded bsl-shaders.zip in 680 ms
+[Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in bsl-shaders.zip
+[Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in bsl-shaders.zip
+[Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in bsl-shaders.zip
+[00:17:40] [Driver/INFO]: [STDOUT]: [Driver] pack bsl-shaders is on
+[00:17:43] [Driver/INFO]: [STDOUT]: [Driver] picture bsl-shaders-day
+[00:17:48] [Driver/INFO]: [STDOUT]: [Driver] bsl-shaders-day busy 16 of 125: ShaderRenderer.drawShadows < ShaderRenderer.begin < Hooks.begin < LevelRenderer.render
+[00:17:48] [Driver/INFO]: [STDOUT]: [Driver] bsl-shaders-day busy 15 of 125: CM.submit < Recorder.flush < Recorder.passEnded < MetalEncoder.submitRenderPass
+[00:17:48] [Driver/INFO]: [STDOUT]: [Driver] bsl-shaders-day busy 14 of 125: JNI.invokeV < GLFW.glfwPollEvents < RenderSystem.pollEvents < Minecraft.run
+[00:17:48] [Driver/INFO]: [STDOUT]: [Driver] bsl-shaders-day busy 6 of 125: CM.submit < Recorder.flush < Recorder.commit < Recorder.endFrame
+[00:17:48] [Driver/INFO]: [STDOUT]: [Driver] bsl-shaders-day: 1948 fps
+[00:17:53] [Driver/INFO]: [STDOUT]: [Driver] picture bsl-shaders-far
+[00:17:55] [Driver/INFO]: [STDOUT]: [Driver] picture bsl-shaders-sky
+[00:17:55] [Server thread/INFO]: Set Test's game mode to Creative Mode
+[00:17:55] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[00:17:55] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
+[00:17:57] [Driver/INFO]: [STDOUT]: [Driver] picture bsl-shaders-hand
+[00:17:57] [Server thread/INFO]: Set Test's game mode to Spectator Mode
+[00:17:57] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[00:17:57] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Spectator Mode]
+[00:18:01] [Driver/INFO]: [STDOUT]: [Driver] picture bsl-shaders-night
+[Dry] more than 16 textures: deferred1 22
+[Dry] more than 16 textures: composite 22
+[Dry] more than 16 textures: composite1 22
+[Dry] more than 16 textures: composite4 22
+[Dry] more than 16 textures: composite5 22
+[Dry] more than 16 textures: final 22
+[00:18:02] [Render thread/INFO]: Shader pack complementary-reimagined.zip: 21 programs, buffers [0, 3, 4, 6] then [0, 3, 4, 6, 13], 8 passes
+[00:18:02] [Render thread/INFO]: Loaded complementary-reimagined.zip in 1400 ms
+[Dry] more than 16 textures: shadow for opaque_particle in complementary-reimagined.zip 22
+[Dry] more than 16 textures: gbuffers_skybasic for sky in complementary-reimagined.zip 22
+[Dry] more than 16 textures: gbuffers_skytextured for celestial in complementary-reimagined.zip 22
+[Dry] more than 16 textures: gbuffers_skybasic for stars in complementary-reimagined.zip 22
+[Dry] more than 16 textures: gbuffers_terrain for solid_terrain in complementary-reimagined.zip 22
+[Dry] more than 16 textures: gbuffers_terrain for cutout_terrain in complementary-reimagined.zip 22
+[Dry] more than 16 textures: gbuffers_textured for opaque_particle in complementary-reimagined.zip 22
+[Dry] more than 16 textures: gbuffers_water for translucent_terrain in complementary-reimagined.zip 22
+[Dry] NOT BOUND: texture colortex0 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture normals of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture specular of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_skybasic for sky in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_skybasic for sky in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_skybasic for sky in complementary-reimagined.zip
+[Dry] NOT BOUND: texture gtexture of gbuffers_skybasic for sky in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_skytextured for celestial in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_skytextured for celestial in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_skytextured for celestial in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_skybasic for stars in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_skybasic for stars in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_skybasic for stars in complementary-reimagined.zip
+[Dry] NOT BOUND: texture gtexture of gbuffers_skybasic for stars in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_textured for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_textured for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_textured for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex8 of deferred1
+[Dry] NOT BOUND: texture colortex12 of deferred1
+[Dry] NOT BOUND: texture colortex14 of deferred1
+[Dry] NOT BOUND: texture normals of deferred1
+[Dry] NOT BOUND: texture specular of deferred1
+[Dry] NOT BOUND: texture gtexture of deferred1
+[Dry] NOT BOUND: texture colortex8 of composite
+[Dry] NOT BOUND: texture colortex12 of composite
+[Dry] NOT BOUND: texture colortex14 of composite
+[Dry] NOT BOUND: texture normals of composite
+[Dry] NOT BOUND: texture specular of composite
+[Dry] NOT BOUND: texture gtexture of composite
+[Dry] NOT BOUND: texture colortex8 of composite1
+[Dry] NOT BOUND: texture colortex12 of composite1
+[Dry] NOT BOUND: texture colortex14 of composite1
+[Dry] NOT BOUND: texture normals of composite1
+[Dry] NOT BOUND: texture specular of composite1
+[Dry] NOT BOUND: texture gtexture of composite1
+[Dry] NOT BOUND: texture normals of composite4
+[Dry] NOT BOUND: texture specular of composite4
+[Dry] NOT BOUND: texture gtexture of composite4
+[Dry] NOT BOUND: texture normals of composite5
+[Dry] NOT BOUND: texture specular of composite5
+[Dry] NOT BOUND: texture gtexture of composite5
+[Dry] NOT BOUND: texture colortex8 of final
+[Dry] NOT BOUND: texture colortex12 of final
+[Dry] NOT BOUND: texture colortex14 of final
+[Dry] NOT BOUND: texture normals of final
+[Dry] NOT BOUND: texture specular of final
+[Dry] NOT BOUND: texture gtexture of final
+[Dry] more than 16 textures: shadow for solid_terrain in complementary-reimagined.zip 22
+[Dry] more than 16 textures: shadow for cutout_terrain in complementary-reimagined.zip 22
+[Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of shadow for solid_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for solid_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for solid_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for solid_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for solid_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture normals of shadow for solid_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture specular of shadow for solid_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for solid_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for solid_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for solid_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for solid_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of shadow for cutout_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for cutout_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for cutout_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for cutout_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for cutout_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture normals of shadow for cutout_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture specular of shadow for cutout_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for cutout_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for cutout_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for cutout_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for cutout_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_terrain for solid_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_terrain for solid_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_terrain for solid_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_terrain for cutout_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_terrain for cutout_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_terrain for cutout_terrain in complementary-reimagined.zip
+[Dry] more than 16 textures: gbuffers_entities for item_cutout in complementary-reimagined.zip 23
+[Dry] NOT BOUND: texture colortex0 of gbuffers_entities for item_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_entities for item_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_entities for item_cutout in complementary-reimagined.zip
+[Dry] more than 16 textures: gbuffers_entities for entity_cutout in complementary-reimagined.zip 23
+[Dry] more than 16 textures: gbuffers_entities for entity_solid in complementary-reimagined.zip 23
+[Dry] more than 16 textures: gbuffers_entities for entity_solid_offset_forward in complementary-reimagined.zip 23
+[Dry] more than 16 textures: gbuffers_entities for armor_cutout_no_cull in complementary-reimagined.zip 23
+[Dry] more than 16 textures: gbuffers_armor_glint for glint in complementary-reimagined.zip 22
+[Dry] NOT BOUND: texture colortex0 of gbuffers_entities for entity_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_entities for entity_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_entities for entity_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_entities for entity_solid in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_entities for entity_solid in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_entities for entity_solid in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_entities for entity_solid_offset_forward in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_entities for entity_solid_offset_forward in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_entities for entity_solid_offset_forward in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_entities for armor_cutout_no_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_entities for armor_cutout_no_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_entities for armor_cutout_no_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_armor_glint for glint in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_armor_glint for glint in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_armor_glint for glint in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_water for translucent_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_water for translucent_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_water for translucent_terrain in complementary-reimagined.zip
+[Dry] more than 16 textures: shadow for item_cutout in complementary-reimagined.zip 22
+[Dry] more than 16 textures: shadow for entity_cutout in complementary-reimagined.zip 22
+[Dry] more than 16 textures: shadow for entity_solid in complementary-reimagined.zip 22
+[Dry] more than 16 textures: shadow for entity_solid_offset_forward in complementary-reimagined.zip 22
+[Dry] more than 16 textures: shadow for armor_cutout_no_cull in complementary-reimagined.zip 22
+[Dry] more than 16 textures: shadow for translucent_terrain in complementary-reimagined.zip 22
+[Dry] NOT BOUND: texture colortex0 of shadow for item_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for item_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for item_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for item_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for item_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture normals of shadow for item_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture specular of shadow for item_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for item_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for item_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for item_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for item_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of shadow for entity_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for entity_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for entity_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for entity_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for entity_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture normals of shadow for entity_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture specular of shadow for entity_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for entity_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for entity_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for entity_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for entity_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of shadow for entity_solid in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for entity_solid in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for entity_solid in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for entity_solid in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for entity_solid in complementary-reimagined.zip
+[Dry] NOT BOUND: texture normals of shadow for entity_solid in complementary-reimagined.zip
+[Dry] NOT BOUND: texture specular of shadow for entity_solid in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for entity_solid in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for entity_solid in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for entity_solid in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for entity_solid in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of shadow for entity_solid_offset_forward in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for entity_solid_offset_forward in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for entity_solid_offset_forward in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for entity_solid_offset_forward in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for entity_solid_offset_forward in complementary-reimagined.zip
+[Dry] NOT BOUND: texture normals of shadow for entity_solid_offset_forward in complementary-reimagined.zip
+[Dry] NOT BOUND: texture specular of shadow for entity_solid_offset_forward in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for entity_solid_offset_forward in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for entity_solid_offset_forward in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for entity_solid_offset_forward in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for entity_solid_offset_forward in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of shadow for armor_cutout_no_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for armor_cutout_no_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for armor_cutout_no_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for armor_cutout_no_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for armor_cutout_no_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture normals of shadow for armor_cutout_no_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture specular of shadow for armor_cutout_no_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for armor_cutout_no_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for armor_cutout_no_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for armor_cutout_no_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for armor_cutout_no_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of shadow for translucent_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for translucent_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for translucent_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for translucent_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for translucent_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture normals of shadow for translucent_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture specular of shadow for translucent_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for translucent_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for translucent_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for translucent_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for translucent_terrain in complementary-reimagined.zip
+[Dry] more than 16 textures: gbuffers_entities for entity_cutout_cull in complementary-reimagined.zip 23
+[Dry] NOT BOUND: texture colortex0 of gbuffers_entities for entity_cutout_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_entities for entity_cutout_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_entities for entity_cutout_cull in complementary-reimagined.zip
+[Dry] more than 16 textures: shadow for entity_cutout_cull in complementary-reimagined.zip 22
+[Dry] NOT BOUND: texture colortex0 of shadow for entity_cutout_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for entity_cutout_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for entity_cutout_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for entity_cutout_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for entity_cutout_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture normals of shadow for entity_cutout_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture specular of shadow for entity_cutout_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for entity_cutout_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for entity_cutout_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for entity_cutout_cull in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for entity_cutout_cull in complementary-reimagined.zip
+[00:18:21] [Driver/INFO]: [STDOUT]: [Driver] pack complementary-reimagined is on
+[00:18:24] [Driver/INFO]: [STDOUT]: [Driver] picture complementary-reimagined-day
+[00:18:29] [Driver/INFO]: [STDOUT]: [Driver] complementary-reimagined-day busy 70 of 125: CM.submit < Recorder.flush < Recorder.passEnded < MetalEncoder.submitRenderPass
+[00:18:29] [Driver/INFO]: [STDOUT]: [Driver] complementary-reimagined-day busy 7 of 125: CM.submit < Recorder.flush < Recorder.commit < Recorder.endFrame
+[00:18:29] [Driver/INFO]: [STDOUT]: [Driver] complementary-reimagined-day busy 6 of 125: JNI.invokeV < GLFW.glfwPollEvents < RenderSystem.pollEvents < Minecraft.run
+[00:18:29] [Driver/INFO]: [STDOUT]: [Driver] complementary-reimagined-day busy 3 of 125: SpriteCoordinateExpander.addVertex < ModelPart$Cube.compile < ModelPart.compile < ModelPart.render
+[00:18:29] [Driver/INFO]: [STDOUT]: [Driver] complementary-reimagined-day: 721 fps
+[00:18:33] [Driver/INFO]: [STDOUT]: [Driver] picture complementary-reimagined-far
+[00:18:35] [Driver/INFO]: [STDOUT]: [Driver] picture complementary-reimagined-sky
+[00:18:35] [Server thread/INFO]: Set Test's game mode to Creative Mode
+[00:18:35] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[00:18:35] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
+[Dry] more than 16 textures: gbuffers_hand for item_cutout in complementary-reimagined.zip 23
+[Dry] NOT BOUND: texture colortex0 of gbuffers_hand for item_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_hand for item_cutout in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_hand for item_cutout in complementary-reimagined.zip
+[00:18:38] [Driver/INFO]: [STDOUT]: [Driver] picture complementary-reimagined-hand
+[00:18:42] [Driver/INFO]: [STDOUT]: [Driver] picture complementary-reimagined-night
+[00:18:42] [Render thread/INFO]: Shader pack complementary-unbound.zip: 21 programs, buffers [0, 3, 4, 6] then [0, 3, 4, 6, 13], 8 passes
+[00:18:42] [Render thread/INFO]: Loaded complementary-unbound.zip in 745 ms
+[Dry] more than 16 textures: shadow for opaque_particle in complementary-unbound.zip 22
+[Dry] more than 16 textures: gbuffers_skybasic for sky in complementary-unbound.zip 22
+[Dry] more than 16 textures: gbuffers_skytextured for celestial in complementary-unbound.zip 22
+[Dry] more than 16 textures: gbuffers_skybasic for stars in complementary-unbound.zip 22
+[Dry] more than 16 textures: gbuffers_terrain for solid_terrain in complementary-unbound.zip 22
+[Dry] more than 16 textures: gbuffers_terrain for cutout_terrain in complementary-unbound.zip 22
+[Dry] more than 16 textures: gbuffers_textured for opaque_particle in complementary-unbound.zip 22
+[Dry] more than 16 textures: gbuffers_water for translucent_terrain in complementary-unbound.zip 22
+[Dry] NOT BOUND: texture colortex0 of shadow for opaque_particle in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for opaque_particle in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for opaque_particle in complementary-unbound.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for opaque_particle in complementary-unbound.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for opaque_particle in complementary-unbound.zip
+[Dry] NOT BOUND: texture normals of shadow for opaque_particle in complementary-unbound.zip
+[Dry] NOT BOUND: texture specular of shadow for opaque_particle in complementary-unbound.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for opaque_particle in complementary-unbound.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for opaque_particle in complementary-unbound.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for opaque_particle in complementary-unbound.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for opaque_particle in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_skybasic for sky in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_skybasic for sky in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_skybasic for sky in complementary-unbound.zip
+[Dry] NOT BOUND: texture gtexture of gbuffers_skybasic for sky in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_skytextured for celestial in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_skytextured for celestial in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_skytextured for celestial in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_skybasic for stars in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_skybasic for stars in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_skybasic for stars in complementary-unbound.zip
+[Dry] NOT BOUND: texture gtexture of gbuffers_skybasic for stars in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_textured for opaque_particle in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_textured for opaque_particle in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_textured for opaque_particle in complementary-unbound.zip
+[Dry] more than 16 textures: shadow for solid_terrain in complementary-unbound.zip 22
+[Dry] more than 16 textures: shadow for cutout_terrain in complementary-unbound.zip 22
+[Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex0 of shadow for solid_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for solid_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for solid_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for solid_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for solid_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture normals of shadow for solid_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture specular of shadow for solid_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for solid_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for solid_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for solid_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for solid_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex0 of shadow for cutout_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for cutout_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for cutout_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for cutout_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for cutout_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture normals of shadow for cutout_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture specular of shadow for cutout_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for cutout_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for cutout_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for cutout_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for cutout_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_terrain for solid_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_terrain for solid_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_terrain for solid_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_terrain for cutout_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_terrain for cutout_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_terrain for cutout_terrain in complementary-unbound.zip
+[Dry] more than 16 textures: gbuffers_entities for item_cutout in complementary-unbound.zip 23
+[Dry] more than 16 textures: gbuffers_entities for entity_cutout in complementary-unbound.zip 23
+[Dry] more than 16 textures: gbuffers_entities for entity_solid in complementary-unbound.zip 23
+[Dry] more than 16 textures: gbuffers_entities for entity_solid_offset_forward in complementary-unbound.zip 23
+[Dry] more than 16 textures: gbuffers_entities for armor_cutout_no_cull in complementary-unbound.zip 23
+[Dry] more than 16 textures: gbuffers_armor_glint for glint in complementary-unbound.zip 22
+[Dry] NOT BOUND: texture colortex0 of gbuffers_entities for item_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_entities for item_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_entities for item_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_entities for entity_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_entities for entity_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_entities for entity_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_entities for entity_solid in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_entities for entity_solid in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_entities for entity_solid in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_entities for entity_solid_offset_forward in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_entities for entity_solid_offset_forward in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_entities for entity_solid_offset_forward in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_entities for armor_cutout_no_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_entities for armor_cutout_no_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_entities for armor_cutout_no_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_armor_glint for glint in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_armor_glint for glint in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_armor_glint for glint in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_water for translucent_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_water for translucent_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_water for translucent_terrain in complementary-unbound.zip
+[Dry] more than 16 textures: shadow for item_cutout in complementary-unbound.zip 22
+[Dry] more than 16 textures: shadow for entity_cutout in complementary-unbound.zip 22
+[Dry] more than 16 textures: shadow for entity_solid in complementary-unbound.zip 22
+[Dry] more than 16 textures: shadow for entity_solid_offset_forward in complementary-unbound.zip 22
+[Dry] more than 16 textures: shadow for armor_cutout_no_cull in complementary-unbound.zip 22
+[Dry] more than 16 textures: shadow for translucent_terrain in complementary-unbound.zip 22
+[Dry] NOT BOUND: texture colortex0 of shadow for item_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for item_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for item_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for item_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for item_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture normals of shadow for item_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture specular of shadow for item_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for item_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for item_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for item_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for item_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex0 of shadow for entity_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for entity_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for entity_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for entity_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for entity_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture normals of shadow for entity_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture specular of shadow for entity_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for entity_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for entity_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for entity_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for entity_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex0 of shadow for entity_solid in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for entity_solid in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for entity_solid in complementary-unbound.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for entity_solid in complementary-unbound.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for entity_solid in complementary-unbound.zip
+[Dry] NOT BOUND: texture normals of shadow for entity_solid in complementary-unbound.zip
+[Dry] NOT BOUND: texture specular of shadow for entity_solid in complementary-unbound.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for entity_solid in complementary-unbound.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for entity_solid in complementary-unbound.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for entity_solid in complementary-unbound.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for entity_solid in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex0 of shadow for entity_solid_offset_forward in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for entity_solid_offset_forward in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for entity_solid_offset_forward in complementary-unbound.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for entity_solid_offset_forward in complementary-unbound.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for entity_solid_offset_forward in complementary-unbound.zip
+[Dry] NOT BOUND: texture normals of shadow for entity_solid_offset_forward in complementary-unbound.zip
+[Dry] NOT BOUND: texture specular of shadow for entity_solid_offset_forward in complementary-unbound.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for entity_solid_offset_forward in complementary-unbound.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for entity_solid_offset_forward in complementary-unbound.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for entity_solid_offset_forward in complementary-unbound.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for entity_solid_offset_forward in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex0 of shadow for armor_cutout_no_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for armor_cutout_no_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for armor_cutout_no_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for armor_cutout_no_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for armor_cutout_no_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture normals of shadow for armor_cutout_no_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture specular of shadow for armor_cutout_no_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for armor_cutout_no_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for armor_cutout_no_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for armor_cutout_no_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for armor_cutout_no_cull in complementary-unbound.zip
+[Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex0 of shadow for translucent_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for translucent_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for translucent_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for translucent_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for translucent_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture normals of shadow for translucent_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture specular of shadow for translucent_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for translucent_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for translucent_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for translucent_terrain in complementary-unbound.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for translucent_terrain in complementary-unbound.zip
+[Dry] more than 16 textures: gbuffers_entities for entity_cutout_cull in complementary-unbound.zip 23
+[Dry] NOT BOUND: texture colortex0 of gbuffers_entities for entity_cutout_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_entities for entity_cutout_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_entities for entity_cutout_cull in complementary-unbound.zip
+[Dry] more than 16 textures: shadow for entity_cutout_cull in complementary-unbound.zip 22
+[Dry] NOT BOUND: texture colortex0 of shadow for entity_cutout_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for entity_cutout_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for entity_cutout_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for entity_cutout_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for entity_cutout_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture normals of shadow for entity_cutout_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture specular of shadow for entity_cutout_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for entity_cutout_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for entity_cutout_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for entity_cutout_cull in complementary-unbound.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for entity_cutout_cull in complementary-unbound.zip
+[00:19:02] [Driver/INFO]: [STDOUT]: [Driver] pack complementary-unbound is on
+[00:19:04] [Driver/INFO]: [STDOUT]: [Driver] picture complementary-unbound-day
+[00:19:09] [Driver/INFO]: [STDOUT]: [Driver] complementary-unbound-day busy 68 of 125: CM.submit < Recorder.flush < Recorder.passEnded < MetalEncoder.submitRenderPass
+[00:19:09] [Driver/INFO]: [STDOUT]: [Driver] complementary-unbound-day busy 12 of 125: CM.submit < Recorder.flush < Recorder.commit < Recorder.endFrame
+[00:19:09] [Driver/INFO]: [STDOUT]: [Driver] complementary-unbound-day busy 7 of 125: ShaderRenderer.drawShadows < ShaderRenderer.begin < Hooks.begin < LevelRenderer.render
+[00:19:09] [Driver/INFO]: [STDOUT]: [Driver] complementary-unbound-day busy 3 of 125: LevelRenderer.prepareChunkRenders < LevelRenderer.render < GameRenderer.renderLevel < GameRenderer.render
+[00:19:09] [Driver/INFO]: [STDOUT]: [Driver] complementary-unbound-day: 706 fps
+[00:19:14] [Driver/INFO]: [STDOUT]: [Driver] picture complementary-unbound-far
+[00:19:16] [Driver/INFO]: [STDOUT]: [Driver] picture complementary-unbound-sky
+[Dry] more than 16 textures: gbuffers_hand for item_cutout in complementary-unbound.zip 23
+[Dry] NOT BOUND: texture colortex0 of gbuffers_hand for item_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_hand for item_cutout in complementary-unbound.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_hand for item_cutout in complementary-unbound.zip
+[00:19:19] [Driver/INFO]: [STDOUT]: [Driver] picture complementary-unbound-hand
+[00:19:22] [Driver/INFO]: [STDOUT]: [Driver] picture complementary-unbound-night
+[00:19:22] [Render thread/INFO]: Shader pack makeup-ultra-fast-shaders.zip: 19 programs, buffers [0, 1, 2] then [0, 1, 2], 6 passes
+[00:19:22] [Render thread/INFO]: Loaded makeup-ultra-fast-shaders.zip in 224 ms
+[Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in makeup-ultra-fast-shaders.zip
+[Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in makeup-ultra-fast-shaders.zip
+[Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in makeup-ultra-fast-shaders.zip
+[00:19:42] [Driver/INFO]: [STDOUT]: [Driver] pack makeup-ultra-fast-shaders is on
+[00:19:45] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-day
+[00:19:50] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day busy 10 of 125: ShaderRenderer.drawShadows < ShaderRenderer.begin < Hooks.begin < LevelRenderer.render
+[00:19:50] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day busy 9 of 125: CM.submit < Recorder.flush < Recorder.commit < Recorder.endFrame
+[00:19:50] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day busy 8 of 125: CM.submit < Recorder.flush < Recorder.passEnded < MetalEncoder.submitRenderPass
+[00:19:50] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day busy 6 of 125: JNI.invokeV < GLFW.glfwPollEvents < RenderSystem.pollEvents < Minecraft.run
+[00:19:50] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day: 2065 fps
+[00:19:54] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-far
+[00:19:57] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-sky
+[00:19:59] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-hand
+[00:20:03] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-night
+[00:20:03] [Render thread/INFO]: Shader pack solas-shader.zip: 14 programs, buffers [0, 1, 3, 6, 7] then [0, 1, 3, 6, 7], 9 passes
+[00:20:03] [Render thread/INFO]: Loaded solas-shader.zip in 454 ms
+[Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in solas-shader.zip
+[Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in solas-shader.zip
+[Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in solas-shader.zip
+[00:20:23] [Driver/INFO]: [STDOUT]: [Driver] pack solas-shader is on
+[00:20:25] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-day
+[00:20:30] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 17 of 125: JNI.invokeV < GLFW.glfwPollEvents < RenderSystem.pollEvents < Minecraft.run
+[00:20:30] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 10 of 125: ShaderRenderer.drawShadows < ShaderRenderer.begin < Hooks.begin < LevelRenderer.render
+[00:20:30] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 8 of 125: CM.submit < Recorder.flush < Recorder.commit < Recorder.endFrame
+[00:20:30] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 8 of 125: LevelRenderer.prepareChunkRenders < LevelRenderer.render < GameRenderer.renderLevel < GameRenderer.render
+[00:20:30] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day: 1952 fps
+[00:20:35] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-far
+[00:20:37] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-sky
+[00:20:40] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-hand
+[00:20:43] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-night
+[00:20:52] [Driver/INFO]: [STDOUT]: [Driver] picture after
+[00:20:52] [Driver/INFO]: [STDOUT]: [Driver] finished
+bsl-shaders https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
+complementary-reimagined https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
+complementary-unbound https://cdn.modrinth.com/data/R6NEzAwj/versions/6R8q1g3h/ComplementaryUnbound_r5.10.1.zip
+makeup-ultra-fast-shaders https://cdn.modrinth.com/data/izsIPI7a/versions/lmC9ppNR/MakeUp-UltraFast-9.6b.zip
+solas-shader https://cdn.modrinth.com/data/EpQFjzrQ/versions/wRYuBRyE/Solas%20Shader%20V3.10.zip
+the game ended with 0
