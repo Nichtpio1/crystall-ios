@@ -13,38 +13,38 @@ Note: Recompile with -Xlint:deprecation for details.
 Note: Recompile with -Xlint:deprecation for details.
 
 26.4 javac 0 
-made build/agent.jar 574272
-mods/crystall-metal-26/test.sh: line 64:  1362 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
-title: 21 fps
-day: 132 fps
-far: 153 fps
-[02:30:49] [Driver/INFO]: [STDOUT]: [Driver] day busy 73 of 125: CM.await < Recorder.await < MetalEncoder$1.awaitCompletion < MappableRingBuffer.currentBuffer
-[02:30:49] [Driver/INFO]: [STDOUT]: [Driver] day busy 4 of 125: Unsafe.unpark < LockSupport.unpark < BlockableEventLoop.schedule < SoundEngineExecutor.schedule
-[02:30:49] [Driver/INFO]: [STDOUT]: [Driver] day busy 3 of 125: JNI.invokeV < GLFW.glfwPollEvents < RenderSystem.pollEvents < Minecraft.run
-[02:30:49] [Driver/INFO]: [STDOUT]: [Driver] day busy 2 of 125: Invokers.checkExactType < MemoryUtil.memPutInt < Recorder.i < MetalEncoder.clear
-[02:30:49] [Driver/INFO]: [STDOUT]: [Driver] day: 132 fps
-[02:30:49] [Server thread/INFO]: Teleported Test to 0.500000, 152.500000, -3.500000
-[02:30:49] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
-[02:30:51] [Driver/INFO]: [STDOUT]: [Driver] picture sky
-[02:30:51] [Server thread/INFO]: Teleported Test to 0.500000, 175.000000, -29.500000
-[02:30:51] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 175.000000, -29.500000]
-[02:30:58] [Driver/INFO]: [STDOUT]: [Driver] picture far
-[02:31:08] [Driver/INFO]: [STDOUT]: [Driver] far busy 93 of 125: CM.await < Recorder.await < MetalEncoder$1.awaitCompletion < MappableRingBuffer.currentBuffer
-[02:31:08] [Driver/INFO]: [STDOUT]: [Driver] far busy 3 of 125: JNI.invokeV < GLFW.glfwPollEvents < RenderSystem.pollEvents < Minecraft.run
-[02:31:08] [Driver/INFO]: [STDOUT]: [Driver] far busy 2 of 125: LivingEntityRenderer.getBoundingBoxForCulling < EntityRenderer.shouldRender < EntityRenderDispatcher.shouldRender < LevelRenderer.extractVisibleEntities
-[02:31:08] [Driver/INFO]: [STDOUT]: [Driver] far busy 2 of 125: Object2IntOpenHashMap.getInt < Recorder.name < MetalPass.uniform < MetalPass.setUniform
-[02:31:08] [Driver/INFO]: [STDOUT]: [Driver] far: 153 fps
-[02:31:08] [Server thread/INFO]: Set minecraft:overworld to 18000 tick(s)
-[02:31:08] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 18000 tick(s)]
-[02:31:12] [Driver/INFO]: [STDOUT]: [Driver] picture night
-[02:31:12] [Server thread/INFO]: Set Test's game mode to Creative Mode
-[02:31:12] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
-[02:31:12] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
-[02:31:12] [Server thread/INFO]: Gave 1 [Diamond Sword] to Test
-[02:31:12] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
-[02:31:12] [Server thread/INFO]: Gave 12 [Grass Block] to Test
-[02:31:12] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
-[02:31:15] [Driver/INFO]: [STDOUT]: [Driver] picture hand
-[02:31:17] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
-[02:31:17] [Driver/INFO]: [STDOUT]: [Driver] finished
+made build/agent.jar 574285
+mods/crystall-metal-26/test.sh: line 64:  1460 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
+title: 20 fps
+day: 89 fps
+far: 106 fps
+[03:20:30] [Driver/INFO]: [STDOUT]: [Driver] day busy 79 of 125: CM.await < Recorder.await < MetalEncoder$1.awaitCompletion < MappableRingBuffer.currentBuffer
+[03:20:30] [Driver/INFO]: [STDOUT]: [Driver] day busy 2 of 125: LevelReader.getChunk < Level.getChunk < Level.getChunkAt < Level.getFluidState
+[03:20:30] [Driver/INFO]: [STDOUT]: [Driver] day busy 2 of 125: LevelRenderer.prepareChunkRenders < LevelRenderer.extractLevel < GameRenderer.extract < Minecraft.renderFrame
+[03:20:30] [Driver/INFO]: [STDOUT]: [Driver] day busy 2 of 125: AbstractMemorySegmentImpl.<init> < NativeMemorySegmentImpl.<init> < SegmentFactories.makeNativeSegmentUnchecked < MemorySegment.ofAddress
+[03:20:30] [Driver/INFO]: [STDOUT]: [Driver] day: 89 fps
+[03:20:30] [Server thread/INFO]: Teleported Test to 0.500000, 152.500000, -3.500000
+[03:20:30] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 152.500000, -3.500000]
+[03:20:32] [Driver/INFO]: [STDOUT]: [Driver] picture sky
+[03:20:32] [Server thread/INFO]: Teleported Test to 0.500000, 175.000000, -29.500000
+[03:20:32] [Render thread/INFO]: [System] [CHAT] [Server: Teleported Test to 0.500000, 175.000000, -29.500000]
+[03:20:39] [Driver/INFO]: [STDOUT]: [Driver] picture far
+[03:20:49] [Driver/INFO]: [STDOUT]: [Driver] far busy 98 of 125: CM.await < Recorder.await < MetalEncoder$1.awaitCompletion < MappableRingBuffer.currentBuffer
+[03:20:49] [Driver/INFO]: [STDOUT]: [Driver] far busy 2 of 125: JNI.invokeV < GLFW.glfwPollEvents < RenderSystem.pollEvents < Minecraft.run
+[03:20:49] [Driver/INFO]: [STDOUT]: [Driver] far busy 2 of 125: Unsafe.park < LockSupport.park < CompletableFuture$Signaller.block < ForkJoinPool.unmanagedBlock
+[03:20:49] [Driver/INFO]: [STDOUT]: [Driver] far busy 1 of 125: Window.getAppropriateLineWidth < GameRenderer.extractWindow < GameRenderer.extract < Minecraft.renderFrame
+[03:20:49] [Driver/INFO]: [STDOUT]: [Driver] far: 106 fps
+[03:20:49] [Server thread/INFO]: Set minecraft:overworld to 18000 tick(s)
+[03:20:49] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 18000 tick(s)]
+[03:20:53] [Driver/INFO]: [STDOUT]: [Driver] picture night
+[03:20:53] [Server thread/INFO]: Set Test's game mode to Creative Mode
+[03:20:53] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[03:20:53] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
+[03:20:53] [Server thread/INFO]: Gave 1 [Diamond Sword] to Test
+[03:20:53] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
+[03:20:53] [Server thread/INFO]: Gave 12 [Grass Block] to Test
+[03:20:53] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
+[03:20:56] [Driver/INFO]: [STDOUT]: [Driver] picture hand
+[03:20:58] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
+[03:20:58] [Driver/INFO]: [STDOUT]: [Driver] finished
 the game ended with 0
