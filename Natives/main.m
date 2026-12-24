@@ -315,6 +315,8 @@ int main(int argc, char *argv[]) {
     // news, controller navigation) reserves a "Gigacage" of tens of GB. Without extended virtual addressing that
     // left Java 2.5 GB instead of 60 GB, and Minecraft crashed. The pages themselves run in WebKit's own processes.
     setenv("GIGACAGE_ENABLED", "0", 1);
+    // First, while the room below 64 GB is still free (released when Java or a game of the engine starts)
+    CrystallReserveJITRoom();
     setenv("BUNDLE_PATH", dirname(argv[0]), 1);
     isJailbroken = init_checkForJailbreak();
     init_setupHomeDirectory();

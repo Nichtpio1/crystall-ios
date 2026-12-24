@@ -70,6 +70,9 @@ void JIT26SetDetachAfterFirstBr(BOOL value);
 void JIT26SendJITScript(NSString* script);
 // asks the attached JIT script to detach (CMD_DETACH, x16 = 0)
 void JIT26DetachDebugger(void);
+// Room for the games engine's JIT memory, kept free from launch until Java or the engine starts
+void CrystallReserveJITRoom(void);
+void CrystallReleaseJITRoom(void);
 BOOL JIT26IsLikelyDebuggerKeepAttached(void);
 
 // Device JIT flags

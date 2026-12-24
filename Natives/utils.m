@@ -328,3 +328,32 @@ JITFlags DeviceGetJITFlags(BOOL refresh) {
 BOOL DeviceHasJITFlags(JITFlags flags) {
     return (DeviceGetJITFlags(NO) & flags) == flags;
 }
+
+static void *jitRoom;
+static const size_t jitRoomSize = 544ull << 20;
+
+// Legends, Dungeons and Dungeons II need more than 500 MB of JIT memory in one piece and low in the address space
+// (the debugger only prepares pages below 64 GB, and the engine looks for a hole there). Crystall itself, web views and
+// frameworks can fill that room while the launcher is open; the engine then takes a smaller piece and runs slowly. So a piece is taken
+// first thing at launch, without using any memory, and given back right before the engine or Java looks for its own.
+// Up to 1.0b105 the Switch games' reservation did this by accident. It went in 1.0b106, and a player reported that Legends
+// no longer starts there (it stays at Connecting and Signing in); that this is the cause is likely, not proven.
+void CrystallReserveJITRoom(void) {
+    const uintptr_t limit = 0x1000000000ull;
+    // From the top down, right under the limit: the room below stays in one piece
+    for (uintptr_t hint = limit - jitRoomSize; hint >= 0x100000000ull; hint -= 0x40000000ull) {
+        void *map = mmap((void *)hint, jitRoomSize, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+        if (map == MAP_FAILED) continue;
+        if ((uintptr_t)map >= hint && (uintptr_t)map + jitRoomSize <= limit) {
+            jitRoom = map;
+            return;
+        }
+        munmap(map, jitRoomSize);
+    }
+    NSLog(@"[Games] No room below 64 GB for the JIT memory");
+}
+
+void CrystallReleaseJITRoom(void) {
+    if (jitRoom) munmap(jitRoom, jitRoomSize);
+    jitRoom = NULL;
+}
