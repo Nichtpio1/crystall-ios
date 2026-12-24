@@ -11,6 +11,7 @@
 #import "PLProfiles.h"
 #import "SurfaceViewController.h"
 #import "UIKit+hook.h"
+#import "input/ControllerInput.h"
 #import "environ.h"
 #import "glfw_keycodes.h"
 #import "pclink/link_stream.h"
@@ -101,7 +102,22 @@ static void JavaOnPointer(int x, int y, unsigned flags, unsigned data) {
     });
 }
 
+// One player: the first controller
+static void JavaOnPad(int index, const SenderPad *pad) {
+    if (index != 0) return;
+    if (!pad) {
+        [ControllerInput farButtons:NULL triggers:NULL sticks:NULL];
+        return;
+    }
+    const uint8_t triggers[2] = {pad->leftTrigger, pad->rightTrigger};
+    const int16_t sticks[4] = {pad->lx, pad->ly, pad->rx, pad->ry};
+    [ControllerInput farButtons:&pad->buttons triggers:triggers sticks:sticks];
+}
+
 static void JavaLook(int out[6]) {
+    // A controller moves the pointer too: the PC shows it there
+    out[0] = isGrabbing ? 0 : (int) MAX(0, MIN(cursorX, windowWidth - 1));
+    out[1] = isGrabbing ? 0 : (int) MAX(0, MIN(cursorY, windowHeight - 1));
     out[2] = !isGrabbing;
     out[3] = 1;
     out[4] = windowWidth;
@@ -460,7 +476,7 @@ static CrystallLinkKnown *Known(void) {
     LinkSender sender = {0};
     if (library) sender = (LinkSender) {dlsym(library, "CrystallDirectStart"), dlsym(library, "CrystallDirectInput"), dlsym(library, "CrystallDirectStop")};
     if (!sender.start || !sender.input || !sender.stop) return @"This Crystall was built without streaming.";
-    SenderEngine engine = {JavaOnKey, JavaOnPointer, NULL, JavaLook, CrystallTapGameSound, JavaText};
+    SenderEngine engine = {JavaOnKey, JavaOnPointer, JavaOnPad, JavaLook, CrystallTapGameSound, JavaText};
     if (!java) {
         engine = (SenderEngine) {
             .key = dlsym(RTLD_DEFAULT, "winios_post_key"), .pointer = dlsym(RTLD_DEFAULT, "winios_pointer"),

@@ -111,7 +111,11 @@ import SwiftUI
             }
         }
         one.audio = { speaker?.add($0); recorder.audio(Data($0), at: PadStream.now) }
-        one.pointer = { shown in DispatchQueue.main.async { [weak self] in if let self, self.round == mine { self.screen.pointerShown = shown } } }
+        one.pointer = { shown, x, y in DispatchQueue.main.async { [weak self] in
+            guard let self, self.round == mine else { return }
+            self.screen.pointerShown = shown
+            if shown && self.stickMoves { self.screen.follow(x, y) }
+        } }
         one.ended = { why in DispatchQueue.main.async { [weak self] in if let self, self.round == mine { self.end(why) } } }
         one.start()
         started = .now
@@ -274,12 +278,17 @@ import SwiftUI
     var wantsText: Bool { java }
     var mouseSpeed: Double { session.settings.mouseSpeed / 100 }
 
+    /// In Minecraft's menus the left stick moves the pointer on the iPad, and the one here goes with it
+    private var stickAt = Date.distantPast
+    var stickMoves: Bool { java && Date.now.timeIntervalSince(stickAt) < 0.3 }
+
     // Asked 250 times a second; only changes are sent
     private func askGamepads() {
         guard let stream, phase == .playing else { return }
         let there = GCController.controllers().filter { $0.extendedGamepad != nil }.prefix(4)
         for (i, one) in there.enumerated() {
             let state = window.isKeyWindow ? Play.bytes(one.extendedGamepad!) : [UInt8](repeating: 0, count: 12), index = UInt8(i)
+            if i == 0, window.isKeyWindow, let stick = one.extendedGamepad?.leftThumbstick, hypot(stick.xAxis.value, stick.yAxis.value) > 0.24 { stickAt = .now }
             if padStates[index] != state { padStates[index] = state; stream.gamepad(index, state) }
         }
         for index in padStates.keys where index >= there.count { padStates[index] = nil; stream.gamepad(index, []) }
@@ -409,10 +418,17 @@ final class GameView: NSView {
         let x = (at.x - (bounds.width - width) / 2) / width, y = 1 - (at.y - (bounds.height - height) / 2) / height
         play?.live?.place(Float(min(max(x, 0), 1)), Float(min(max(y, 0), 1)))
     }
+    func follow(_ x: Float, _ y: Float) {
+        guard !away, pointerShown, let window, window.isKeyWindow, let main = NSScreen.screens.first else { return }
+        let scale = min(bounds.width / max(shape.width, 1), bounds.height / max(shape.height, 1)), width = shape.width * scale, height = shape.height * scale
+        let place = NSPoint(x: (bounds.width - width) / 2 + CGFloat(x) * width, y: (bounds.height - height) / 2 + (1 - CGFloat(y)) * height)
+        let at = window.convertPoint(toScreen: convert(place, to: nil))
+        CGWarpMouseCursorPosition(CGPoint(x: at.x, y: main.frame.maxY - at.y))
+    }
     private func moved(_ event: NSEvent) {
         if away || pointerShown && convert(event.locationInWindow, from: nil).y > bounds.height - 70 { play?.showTools() }
         guard !away, let play, let stream = play.live else { return }
-        if pointerShown { place(event); return }
+        if pointerShown { if !play.stickMoves { place(event) }; return }
         moveX += event.deltaX * play.mouseSpeed
         moveY += event.deltaY * play.mouseSpeed
         let x = moveX.rounded(.towardZero), y = moveY.rounded(.towardZero)

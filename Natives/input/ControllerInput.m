@@ -60,7 +60,63 @@ BOOL leftShiftHeld;
 CGFloat lastXValue, lastYValue;
 static CFTimeInterval lastJoystickTick;
 
+// What the controller at the PC says, while the game is shown there
+static struct { BOOL there; uint16_t buttons; uint8_t triggers[2]; int16_t sticks[4]; } farPad;
+
+// Read once per frame, whichever controller it is
+typedef struct { BOOL pressed[PB_COUNT]; float lx, ly, rx, ry; } PadState;
+
+// A stick at rest says up to a quarter of the way: the same dead zones as in Windows' games
+static void FarStick(int16_t x, int16_t y, float dead, float *outX, float *outY) {
+    float length = sqrtf((float) x * x + (float) y * y);
+    float now = length > dead ? MIN(1, (length - dead) / (32767 - dead)) : 0;
+    *outX = now > 0 ? x / length * now : 0;
+    *outY = now > 0 ? y / length * now : 0;
+}
+
 @implementation ControllerInput
+
++ (void)farButtons:(const uint16_t *)held triggers:(const uint8_t *)triggers sticks:(const int16_t *)sticks {
+    BOOL there = held != NULL;
+    uint16_t mask = there ? *held : 0;
+    uint8_t lt = there ? triggers[0] : 0, rt = there ? triggers[1] : 0;
+    int16_t lx = there ? sticks[0] : 0, ly = there ? sticks[1] : 0, rx = there ? sticks[2] : 0, ry = there ? sticks[3] : 0;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        farPad.there = there;
+        farPad.buttons = mask;
+        farPad.triggers[0] = lt; farPad.triggers[1] = rt;
+        farPad.sticks[0] = lx; farPad.sticks[1] = ly; farPad.sticks[2] = rx; farPad.sticks[3] = ry;
+    });
+}
+
+// The one at the PC counts before one that lies beside this device
++ (BOOL)read:(PadState *)out from:(GCExtendedGamepad *)pad {
+    float lt = buttons[PB_LT].down ? 0.2 : 0.35, rt = buttons[PB_RT].down ? 0.2 : 0.35;
+    if (farPad.there) {
+        static const uint16_t bits[PB_COUNT] = {0x1000, 0x2000, 0x4000, 0x8000, 0x100, 0x200, 0, 0, 0x20, 0x10, 0x40, 0x80, 1, 8, 2, 4};
+        for (int i = 0; i < PB_COUNT; i++) out->pressed[i] = (farPad.buttons & bits[i]) != 0;
+        out->pressed[PB_LT] = farPad.triggers[0] / 255.0f > lt;
+        out->pressed[PB_RT] = farPad.triggers[1] / 255.0f > rt;
+        FarStick(farPad.sticks[0], farPad.sticks[1], 7849, &out->lx, &out->ly);
+        FarStick(farPad.sticks[2], farPad.sticks[3], 8689, &out->rx, &out->ry);
+        return YES;
+    }
+    if (!pad) return NO;
+    BOOL now[PB_COUNT] = {
+        pad.buttonA.isPressed, pad.buttonB.isPressed, pad.buttonX.isPressed, pad.buttonY.isPressed,
+        pad.leftShoulder.isPressed, pad.rightShoulder.isPressed,
+        pad.leftTrigger.value > lt, pad.rightTrigger.value > rt,
+        pad.buttonOptions.isPressed, pad.buttonMenu.isPressed,
+        pad.leftThumbstickButton.isPressed, pad.rightThumbstickButton.isPressed,
+        pad.dpad.up.isPressed, pad.dpad.right.isPressed, pad.dpad.down.isPressed, pad.dpad.left.isPressed
+    };
+    memcpy(out->pressed, now, sizeof(now));
+    out->lx = pad.leftThumbstick.xAxis.value;
+    out->ly = pad.leftThumbstick.yAxis.value;
+    out->rx = pad.rightThumbstick.xAxis.value;
+    out->ry = pad.rightThumbstick.yAxis.value;
+    return NO;
+}
 
 + (void)initKeycodeTable {
     if (gameMap && menuMap) {
@@ -86,7 +142,7 @@ static CFTimeInterval lastJoystickTick;
 }
 
 + (void)unregisterControllerCallbacks:(GCController *)controller {
-    if (![self gamepad]) {
+    if (![self gamepad] && !farPad.there) {
         [self releaseEverything];
     }
 }
@@ -150,7 +206,7 @@ static CFTimeInterval lastJoystickTick;
             if (pressed) {
                 if (CrystallPadKeyboard.current) {
                     [CrystallPadKeyboard.current dismiss];
-                } else {
+                } else if (!farPad.there) { // the PC has a keyboard of its own
                     [self showPadKeyboardIn:[self surface]];
                 }
             }
@@ -216,7 +272,7 @@ static CFTimeInterval lastJoystickTick;
     CFTimeInterval now = CACurrentMediaTime();
     CFTimeInterval dt = lastTick > 0 ? MIN(0.05, now - lastTick) : 1.0 / 60;
     lastTick = now;
-    if (!pad) {
+    if (!pad && !farPad.there) {
         if (haveState) [self releaseEverything];
         return;
     }
@@ -225,15 +281,9 @@ static CFTimeInterval lastJoystickTick;
     [self initKeycodeTable];
 
     BOOL grabbing = isGrabbing == JNI_TRUE;
-    BOOL pressed[PB_COUNT] = {
-        pad.buttonA.isPressed, pad.buttonB.isPressed, pad.buttonX.isPressed, pad.buttonY.isPressed,
-        pad.leftShoulder.isPressed, pad.rightShoulder.isPressed,
-        pad.leftTrigger.value > (buttons[PB_LT].down ? 0.2 : 0.35),
-        pad.rightTrigger.value > (buttons[PB_RT].down ? 0.2 : 0.35),
-        pad.buttonOptions.isPressed, pad.buttonMenu.isPressed,
-        pad.leftThumbstickButton.isPressed, pad.rightThumbstickButton.isPressed,
-        pad.dpad.up.isPressed, pad.dpad.right.isPressed, pad.dpad.down.isPressed, pad.dpad.left.isPressed
-    };
+    PadState state = {0};
+    BOOL far = [self read:&state from:pad];
+    BOOL *pressed = state.pressed;
 
     if (!haveState) {
         // First frame with this controller: buttons already held do nothing until let go
@@ -243,9 +293,11 @@ static CFTimeInterval lastJoystickTick;
             buttons[i].down = pressed[i];
             buttons[i].heldKey = GLFW_KEY_UNKNOWN;
         }
-        virtualMouseEnabled = YES;
-        vc.mousePointerView.hidden = grabbing;
-        [self greetController:pad in:vc];
+        if (!far) {
+            virtualMouseEnabled = YES;
+            vc.mousePointerView.hidden = grabbing;
+            [self greetController:pad in:vc];
+        }
         return;
     }
 
@@ -314,7 +366,7 @@ static CFTimeInterval lastJoystickTick;
                 keyboardFocus = YES;
             }
             if (grabbing && (key == GLFW_KEY_T || key == GLFW_KEY_SLASH)) {
-                keyboardWanted = now + 1.0;
+                keyboardWanted = far ? 0 : now + 1.0;
             }
             b->heldKey = key;
             [self send:key pressed:YES];
@@ -333,8 +385,7 @@ static CFTimeInterval lastJoystickTick;
         }
     }
 
-    float lx = pad.leftThumbstick.xAxis.value, ly = pad.leftThumbstick.yAxis.value;
-    float rx = pad.rightThumbstick.xAxis.value, ry = pad.rightThumbstick.yAxis.value;
+    float lx = state.lx, ly = state.ly, rx = state.rx, ry = state.ry;
     float leftMag = sqrtf(lx * lx + ly * ly), rightMag = sqrtf(rx * rx + ry * ry);
 
     if (keyboard) {
@@ -401,7 +452,12 @@ static CFTimeInterval lastJoystickTick;
         if (leftMag > 0.12 && !clickSettling) {
             float strength = MIN(1, (leftMag - 0.12) / 0.83);
             float speed = (160 + 1150 * powf(strength, 1.7)) * getPrefFloat(@"control.controller_cursor_speed") / 100.0;
-            [vc controllerMoveCursorBy:CGPointMake(lx / leftMag * speed * dt, -ly / leftMag * speed * dt)];
+            CGPoint by = CGPointMake(lx / leftMag * speed * dt, -ly / leftMag * speed * dt);
+            if (far) {
+                // From where the PC's mouse left it; the PC's pointer follows (JavaLook in CrystallPC.m)
+                CGFloat scale = windowHeight / 800.0;
+                CallbackBridge_nativeSendCursorPos(ACTION_MOVE, clamp(cursorX + by.x * scale, 0, windowWidth - 1), clamp(cursorY + by.y * scale, 0, windowHeight - 1));
+            } else [vc controllerMoveCursorBy:by];
             keyboardFocus = NO;
             anyInput = YES;
         }
@@ -421,7 +477,7 @@ static CFTimeInterval lastJoystickTick;
         }
     }
 
-    if (anyInput) {
+    if (anyInput && !far) {
         [self showHintIn:vc];
     }
 }

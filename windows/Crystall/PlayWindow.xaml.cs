@@ -150,7 +150,11 @@ public partial class PlayWindow : Window
             };
             Speaker? speaker = _speaker;
             stream.Audio = data => { speaker?.Add(data.Span); _recorder.Audio(data.Span); };
-            stream.Pointer = (shown, _, _) => { if (shown != _pointerShown) Dispatcher.BeginInvoke(() => { _pointerShown = shown; Catch(); }); };
+            stream.Pointer = (shown, x, y) =>
+            {
+                if (shown != _pointerShown) Dispatcher.BeginInvoke(() => { _pointerShown = shown; Catch(); });
+                if (shown && StickMoves) Dispatcher.BeginInvoke(() => Follow(x, y));
+            };
             stream.Ended = why => { try { units.CompleteAdding(); } catch (ObjectDisposedException) { } Dispatcher.BeginInvoke(() => Ended(round, why)); };
             stream.Start();
             if (_pads is null) { _pads = new Thread(Gamepads) { IsBackground = true, Name = "Crystall gamepads" }; _pads.Start(); }
@@ -444,7 +448,18 @@ public partial class PlayWindow : Window
     void OnMove(object sender, MouseEventArgs e)
     {
         if (e.GetPosition(Root).Y < 60 && (_pointerShown || _away) || _stream is null || _away) ShowTools(true);
-        if (_stream is not null && !_away && _pointerShown && !Tools.IsMouseOver) SendPlace(e.GetPosition(Screen));
+        if (_stream is not null && !_away && _pointerShown && !Tools.IsMouseOver && !StickMoves) SendPlace(e.GetPosition(Screen));
+    }
+
+    /// <summary>In Minecraft's menus the left stick moves the pointer on the iPad, and the one here goes with it.</summary>
+    long _stick = -1000;
+    bool StickMoves => _java && Environment.TickCount64 - Interlocked.Read(ref _stick) < 300;
+
+    void Follow(float x, float y)
+    {
+        if (!_active || _away || !_pointerShown || !Screen.IsLoaded || Screen.ActualWidth < 1) return;
+        Point at = Screen.PointToScreen(new(x * Screen.ActualWidth, y * Screen.ActualHeight));
+        SetCursorPos((int)at.X, (int)at.Y);
     }
 
     void SendPlace(Point at)
@@ -506,6 +521,8 @@ public partial class PlayWindow : Window
                 if (!there[i] && tick % 500 != i * 10) continue;
                 if (Native.XInputGetState(i, state) != 0) { if (there[i]) { there[i] = false; stream.Gamepad(i, []); } continue; }
                 uint number = *(uint*)state;
+                short stickX = *(short*)(state + 8), stickY = *(short*)(state + 10);
+                if (i == 0 && here && (double)stickX * stickX + (double)stickY * stickY > 7849.0 * 7849) Interlocked.Exchange(ref _stick, Environment.TickCount64);
                 if (there[i] && number == last[i] && !changed) continue;
                 (there[i], last[i]) = (true, number);
                 stream.Gamepad(i, here ? new ReadOnlySpan<byte>(state + 4, 12) : new byte[12]);
@@ -519,5 +536,6 @@ public partial class PlayWindow : Window
     [DllImport("user32")] static extern unsafe int GetRawInputData(IntPtr input, int command, byte* data, ref int size, int header);
     [DllImport("user32")] static extern bool ClipCursor(ref Area area);
     [DllImport("user32")] static extern bool ClipCursor(IntPtr none);
+    [DllImport("user32")] static extern bool SetCursorPos(int x, int y);
     [DllImport("kernel32")] static extern uint SetThreadExecutionState(uint what);
 }

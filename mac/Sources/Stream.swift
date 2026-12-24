@@ -13,7 +13,7 @@ final class PadStream: @unchecked Sendable {
     var video: (Data, Bool, Int64) -> Void = { _, _, _ in }
     /// 16-bit stereo at 48 kHz
     var audio: (Data) -> Void = { _ in }
-    var pointer: (Bool) -> Void = { _ in }
+    var pointer: (Bool, Float, Float) -> Void = { _, _, _ in }
     /// With the reason, or nil after close
     var ended: (String?) -> Void = { _ in }
     private let link: MacLink, sending = DispatchQueue(label: "crystall.input", qos: .userInteractive), lock = NSLock()
@@ -60,7 +60,9 @@ final class PadStream: @unchecked Sendable {
                 switch kind {
                 case 3 where m.count > 10: video(m.dropFirst(10), m[1] == 1, m.big64(2))
                 case 4 where m.count > 1: audio(m.dropFirst())
-                case 8 where m.count == 10: pointer(m[1] == 1)
+                case 8 where m.count == 10:
+                    let at = m.big64(2)
+                    pointer(m[1] == 1, Float(bitPattern: UInt32(truncatingIfNeeded: at >> 32)), Float(bitPattern: UInt32(truncatingIfNeeded: at)))
                 case 7 where m.count == 17:
                     let sent = m.big64(1), pad = m.big64(9), now = PadStream.now, trip = now - sent
                     // The quickest answer compares the clocks best; it counts less as time goes by
