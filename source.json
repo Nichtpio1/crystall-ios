@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b107",
-          "buildVersion": "107",
-          "date": "2026-12-24T12:16:22Z",
-          "localizedDescription": "**Minecraft Legends, Dungeons and Dungeons II: fix for hanging at the start**\n\n- In 1.0b106 Minecraft Legends could stay at \"Connecting\" and \"Signing in\" for a long time and not start. Removing the Switch option had also removed a piece of memory that was kept free for these games. It is kept free again, as in 1.0b105.\n- This is the most likely cause, but it is not confirmed on a device yet. If a game still does not start, please tell us which step it stops at.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b107/Crystall.ipa",
-          "size": 311000439,
+          "version": "1.0b108",
+          "buildVersion": "108",
+          "date": "2026-12-24T12:36:02Z",
+          "localizedDescription": "**Minecraft Legends, Dungeons and Dungeons II start again: the real cause**\n\n- In 1.0b106 these games could stay at \"Connecting\" and \"Signing in\" for more than a minute and then not start. Right at launch, Crystall asked for about 60 GB of address space by mistake and never gave it back, so Steam's part of the game had almost no room left. A log from an iPad showed it, and the mistake is gone.\n- The change in 1.0b107 was aimed at something else and is taken out again.\n- Minecraft Java needs the same room, so it has more of it again too.\n- Not tried on a device yet. If a game still does not start, please tell us which step it stops at.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b108/Crystall.ipa",
+          "size": 311000442,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b107",
-      "versionDate": "2026-12-24T12:16:22Z",
-      "versionDescription": "**Minecraft Legends, Dungeons and Dungeons II: fix for hanging at the start**\n\n- In 1.0b106 Minecraft Legends could stay at \"Connecting\" and \"Signing in\" for a long time and not start. Removing the Switch option had also removed a piece of memory that was kept free for these games. It is kept free again, as in 1.0b105.\n- This is the most likely cause, but it is not confirmed on a device yet. If a game still does not start, please tell us which step it stops at.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b107/Crystall.ipa",
-      "size": 311000439,
+      "version": "1.0b108",
+      "versionDate": "2026-12-24T12:36:02Z",
+      "versionDescription": "**Minecraft Legends, Dungeons and Dungeons II start again: the real cause**\n\n- In 1.0b106 these games could stay at \"Connecting\" and \"Signing in\" for more than a minute and then not start. Right at launch, Crystall asked for about 60 GB of address space by mistake and never gave it back, so Steam's part of the game had almost no room left. A log from an iPad showed it, and the mistake is gone.\n- The change in 1.0b107 was aimed at something else and is taken out again.\n- Minecraft Java needs the same room, so it has more of it again too.\n- Not tried on a device yet. If a game still does not start, please tell us which step it stops at.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b108/Crystall.ipa",
+      "size": 311000442,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
