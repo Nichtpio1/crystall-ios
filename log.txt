@@ -1,40 +1,40 @@
-dyld[1719]: symbol '_kFigCaptionRegionDisplayAlign_Before' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigCaptionRegionDisplayAlign_After' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigCaptionRegionDisplayAlign_Center' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigCaptionTextAlign_Start' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigCaptionTextAlign_End' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigCaptionTextAlign_Center' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigCaptionTextAlign_Left' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigCaptionTextAlign_Right' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigEndpointNotification_AuthenticationSucceeded' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigEndpointNotification_iOSUIRequested' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigEndpointNotification_SiriRequested' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigEndPointNotification_EnhancedSiriParametersChanged' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigEndpointNotification_NightModeChanged' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigEndpointNotification_LimitedUIChanged' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigEndpointNotification_PerformanceReportPosted' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigEndpointNotification_UnhandledRemoteEvent' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigEndpointNotification_CarPlayTest' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigVideoQueueNotification_NowBelowLowWaterLevel' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigVideoQueueNotification_DecodeError' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigVideoQueueNotification_Failed' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigVideoQueueNotification_ExternalProtectionStatusChanged' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigVideoQueueNotification_FlushComplete' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigVideoQueueNotification_CompletedDecodeForPreroll' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigVideoQueueNotification_FirstVideoFrameEnqueued' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_kFigVideoQueueNotification_LostDecoderState' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_OBJC_CLASS_$_FigBaseCALayer' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1719]: symbol '_OBJC_METACLASS_$_FigBaseCALayer' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigCaptionRegionDisplayAlign_Before' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigCaptionRegionDisplayAlign_After' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigCaptionRegionDisplayAlign_Center' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigCaptionTextAlign_Start' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigCaptionTextAlign_End' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigCaptionTextAlign_Center' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigCaptionTextAlign_Left' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigCaptionTextAlign_Right' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigEndpointNotification_AuthenticationSucceeded' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigEndpointNotification_iOSUIRequested' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigEndpointNotification_SiriRequested' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigEndPointNotification_EnhancedSiriParametersChanged' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigEndpointNotification_NightModeChanged' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigEndpointNotification_LimitedUIChanged' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigEndpointNotification_PerformanceReportPosted' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigEndpointNotification_UnhandledRemoteEvent' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigEndpointNotification_CarPlayTest' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigVideoQueueNotification_NowBelowLowWaterLevel' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigVideoQueueNotification_DecodeError' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigVideoQueueNotification_Failed' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigVideoQueueNotification_ExternalProtectionStatusChanged' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigVideoQueueNotification_FlushComplete' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigVideoQueueNotification_CompletedDecodeForPreroll' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigVideoQueueNotification_FirstVideoFrameEnqueued' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_kFigVideoQueueNotification_LostDecoderState' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_OBJC_CLASS_$_FigBaseCALayer' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1669]: symbol '_OBJC_METACLASS_$_FigBaseCALayer' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
 /* com.apple.actool.compilation-results */
 /Users/runner/work/crystall-ios/crystall-ios/out/Crystall.app/Contents/Resources/Assets.car
 /Users/runner/work/crystall-ios/crystall-ios/out/Crystall.app/Contents/Resources/Crystall.icns
 /Users/runner/work/crystall-ios/crystall-ios/out/icon.plist
 
 total 3984
-drwxr-xr-x  4 runner  staff      128 Dec 24 02:18 .
-drwxr-xr-x  4 runner  staff      128 Dec 24 02:17 ..
--rw-r--r--  1 runner  staff  1968936 Dec 24 02:18 Assets.car
--rw-r--r--  1 runner  staff    69415 Dec 24 02:18 Crystall.icns
+drwxr-xr-x  4 runner  staff      128 Dec 24 03:19 .
+drwxr-xr-x  4 runner  staff      128 Dec 24 03:19 ..
+-rw-r--r--  1 runner  staff  1968936 Dec 24 03:19 Assets.car
+-rw-r--r--  1 runner  staff    69415 Dec 24 03:19 Crystall.icns
 {
 
 }
@@ -121,8 +121,8 @@ ok      the right code pairs
 ok      a wrong key is refused: This Mac was removed on the iPad, or the pairing ended. Remove the iPad in Settings and pair again.
 ok      state: PadInfo(name: "iPad on a Mac", model: "Mac", version: "1.0", battery: 82.0, charging: false, free: 1000000000.0, game: Optional("Test"), streamable: true, java: Optional(false))
 ok      library: Library(instances: [test.Instance(key: "one", name: "one", version: "1.21.11", folder: "one", worlds: 1.0, mods: 1.0), test.Instance(key: "two", name: "two", version: "1.21.11", folder: "two", worlds: 0.0, mods: 0.0)], games: [test.Game(id: "a", title: "A", steam: nil), test.Game(id: "b", title: "B", steam: nil), test.Game(id: "c", title: "C", steam: nil)])
-ok      worlds: [test.World(folder: "Über den Wolken", name: "Über den Wolken", date: 1798078959.0, size: 400006.0)]
-ok      screenshots: [test.Shot(instance: "one", file: "2026-12-23_18.00.00.png", date: 1798078959.0, size: 296373.0)]
+ok      worlds: [test.World(folder: "Über den Wolken", name: "Über den Wolken", date: 1798082561.0, size: 400006.0)]
+ok      screenshots: [test.Shot(instance: "one", file: "2026-12-23_18.00.00.png", date: 1798082561.0, size: 296373.0)]
 ok      a small screenshot
 ok      a world comes over whole
 ok      progress reaches the end: 1.0
@@ -137,14 +137,14 @@ ok      a file that is not there: This is not there any more.
 ok      a stopped copy: Stopped.
 ok      this Mac is in the list of computers
 ok      secrets are taken out of a log
-ok      recording: 3.7 s, ["vide", "soun"]
+ok      recording: 3.9 s, ["vide", "soun"]
 ok      recording can be played: 1280 x 720
-ok      clip: 3.8 s, ["vide", "soun"]
+ok      clip: 4.0 s, ["vide", "soun"]
 ok      clip can be played: 1280 x 720
 ok      the end: closed
-ok      pictures: 71 of 1280 x 720, 120 made, 83 came, 0 broken
-ok      sound: 1.5 of 1.7 s made
-ok      a picture is ready after 10 ms, 576 ms after it was made
+ok      pictures: 102 of 1280 x 720, 181 made, 135 came, 0 broken
+ok      sound: 1.9 of 2.3 s made
+ok      a picture is ready after 6 ms, 398 ms after it was made
 ok      versions are read
 ok      only newer versions are offered
 ok      keys
@@ -158,7 +158,7 @@ ok      the newest 7 backups stay, other files too
 All fine
 ok      switched off, it lasts again
 ok      a PC can leave by itself
-5 failed
--rw-r--r--  1 runner  staff  14255 Dec 24 02:22 /Users/runner/work/crystall-ios/crystall-ios/pictures/stream.h264
+7 failed
+-rw-r--r--  1 runner  staff  13751 Dec 24 03:23 /Users/runner/work/crystall-ios/crystall-ios/pictures/stream.h264
+FAILED  not paired
 port 51515
-code 992436
