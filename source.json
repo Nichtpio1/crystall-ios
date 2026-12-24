@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b97",
-          "buildVersion": "97",
-          "date": "2026-12-24T00:08:00Z",
-          "localizedDescription": "**Worlds from device to device**\n\n- Send a Minecraft Java world to another iPhone or iPad, or get one from there: **Settings > Play from another device**, choose the device, then **Minecraft Java worlds**. Both devices need this version and the same Wi-Fi.\n- A world is only copied. One with the same name is never overwritten; the new one gets a number.\n\n**Why did Minecraft crash?**\n\n- When Minecraft closes with an error, Crystall now looks for the reason and says it in plain words: a missing mod, a mod for another Minecraft version, two mods that do not work together, a damaged file, too little memory or storage.\n- Where it can, it offers a button that fixes it: get the missing mod from Modrinth, get the right version, switch the mod off, or change the memory. It does not know every crash; then you see the log as before.\n\n**Best settings**\n\n- New button in **Settings > Video**: picks renderer, resolution, memory and view distance for your device. It shows what it will set and asks first.\n\n**Sound of Minecraft Java when streaming**\n\n- The game's sound now goes to the PC or the other phone too. Voice chat and mods that play their own music stay on the device that runs the game. On a PC you need Crystall for Windows 0.2.20 or newer.\n\n**Minecraft Legends**\n\n- New graphics settings let the graphics chip do more at once and move less data. How much faster it is on an iPad is not measured yet. If the picture flickers, set `fence-chain = 1` in the game's settings. If you changed the game's settings yourself, tap Reset to Recommended to get them.\n- The ◀ ▶ touch buttons no longer cover the subtitles; they are at the sides now.\n\nThese were tested with test programs on a Mac, not yet on real devices.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b97/Crystall.ipa",
-          "size": 344188212,
+          "version": "1.0b98",
+          "buildVersion": "98",
+          "date": "2026-12-24T00:48:16Z",
+          "localizedDescription": "**Everything in its place**\n\n- The new features were hidden in Settings. They are on **Home** now, under **Your devices**: play from another iPhone or iPad, copy worlds, and **My PC** with the switch for Crystall for Windows, this device's address and your paired PCs.\n- **Best settings** is on Home under \"This profile\" and in **Profiles**, together with Copy worlds and the World Viewer.\n- **Check for updates** is at the bottom of Home.\n- Settings only has settings.\n- \"My PC\" is one page: you see right away who is paired and can remove or block a PC there. It updates by itself when a new PC pairs.\n\nThe menus were checked in Apple's simulator, not yet on real devices.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b98/Crystall.ipa",
+          "size": 344191952,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b97",
-      "versionDate": "2026-12-24T00:08:00Z",
-      "versionDescription": "**Worlds from device to device**\n\n- Send a Minecraft Java world to another iPhone or iPad, or get one from there: **Settings > Play from another device**, choose the device, then **Minecraft Java worlds**. Both devices need this version and the same Wi-Fi.\n- A world is only copied. One with the same name is never overwritten; the new one gets a number.\n\n**Why did Minecraft crash?**\n\n- When Minecraft closes with an error, Crystall now looks for the reason and says it in plain words: a missing mod, a mod for another Minecraft version, two mods that do not work together, a damaged file, too little memory or storage.\n- Where it can, it offers a button that fixes it: get the missing mod from Modrinth, get the right version, switch the mod off, or change the memory. It does not know every crash; then you see the log as before.\n\n**Best settings**\n\n- New button in **Settings > Video**: picks renderer, resolution, memory and view distance for your device. It shows what it will set and asks first.\n\n**Sound of Minecraft Java when streaming**\n\n- The game's sound now goes to the PC or the other phone too. Voice chat and mods that play their own music stay on the device that runs the game. On a PC you need Crystall for Windows 0.2.20 or newer.\n\n**Minecraft Legends**\n\n- New graphics settings let the graphics chip do more at once and move less data. How much faster it is on an iPad is not measured yet. If the picture flickers, set `fence-chain = 1` in the game's settings. If you changed the game's settings yourself, tap Reset to Recommended to get them.\n- The ◀ ▶ touch buttons no longer cover the subtitles; they are at the sides now.\n\nThese were tested with test programs on a Mac, not yet on real devices.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b97/Crystall.ipa",
-      "size": 344188212,
+      "version": "1.0b98",
+      "versionDate": "2026-12-24T00:48:16Z",
+      "versionDescription": "**Everything in its place**\n\n- The new features were hidden in Settings. They are on **Home** now, under **Your devices**: play from another iPhone or iPad, copy worlds, and **My PC** with the switch for Crystall for Windows, this device's address and your paired PCs.\n- **Best settings** is on Home under \"This profile\" and in **Profiles**, together with Copy worlds and the World Viewer.\n- **Check for updates** is at the bottom of Home.\n- Settings only has settings.\n- \"My PC\" is one page: you see right away who is paired and can remove or block a PC there. It updates by itself when a new PC pairs.\n\nThe menus were checked in Apple's simulator, not yet on real devices.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b98/Crystall.ipa",
+      "size": 344191952,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
