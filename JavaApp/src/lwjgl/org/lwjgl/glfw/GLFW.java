@@ -25,6 +25,7 @@ import static org.lwjgl.system.JNI.*;
 import static org.lwjgl.system.MemoryStack.*;
 import static org.lwjgl.system.MemoryUtil.*;
 import java.util.*;
+import java.util.concurrent.locks.LockSupport;
 
 import sun.misc.Unsafe;
 
@@ -1086,17 +1087,23 @@ public class GLFW
 
     public static void glfwWaitEvents() {}
 
-    public static void glfwWaitEventsTimeout(double timeout) {
-        // Boardwalk: this isn't how you do a frame limiter, but oh well
-        // System.out.println("Frame limiter");
-    /*
-        try {
-            Thread.sleep((long)(timeout * 1000));
-        } catch (InterruptedException ie) {
-        }
-    */
-        // System.out.println("Out of the frame limiter");
+    // How late the system wakes this thread up, learned from the last frames
+    private static long wakeUpDelay = 1000000L;
 
+    /**
+     * Minecraft waits here between two frames when an FPS limit is set, and asks again until the time is over.
+     * It has to sleep: without that a processor core counts at full speed the whole time and heats up the device.
+     */
+    public static void glfwWaitEventsTimeout(double timeout) {
+        // The very last bit is not slept, or the frame would come too late
+        long sleep = (long) (Math.min(timeout, 0.1) * 1.e9) - wakeUpDelay;
+        if (sleep < 100000L) return;
+        long start = System.nanoTime();
+        LockSupport.parkNanos(sleep);
+        long late = System.nanoTime() - start - sleep;
+        if (late < 0) return; // woken up early
+        long wanted = Math.max(200000L, Math.min(late + late / 4, 4000000L));
+        wakeUpDelay = wanted > wakeUpDelay ? wanted : wakeUpDelay - (wakeUpDelay - wanted) / 32;
     }
 
     public static void glfwPostEmptyEvent() {}
