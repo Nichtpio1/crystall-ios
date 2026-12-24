@@ -28,7 +28,7 @@ jobs:
       fail-fast: false
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
-        part: [port-1.21.9, port-1.21.8, port-1.21.5]
+        part: [port-1.21.8, port-1.21.6]
     permissions:
       contents: write
     steps:

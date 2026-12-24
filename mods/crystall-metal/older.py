@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Makes the sources for Minecraft 1.21.9 and 1.21.10 out of those for 1.21.11: older.py <new folder>
+"""Makes the sources for an older Minecraft out of those for 1.21.11: older.py <new folder> <version>
+1.21.10 also fits 1.21.9, and 1.21.8 also 1.21.6 and 1.21.7.
 Every change below must fit exactly as often as it says, so that a change in src/ is noticed here."""
 import os, re, shutil, sys
 
-out = sys.argv[1]
+out, version = sys.argv[1:3]
 here = os.path.dirname(os.path.abspath(__file__))
 shutil.rmtree(out, ignore_errors=True)
 shutil.copytree(os.path.join(here, "src"), os.path.join(out, "src"))
@@ -130,4 +131,75 @@ change("src/gametest/java/net/crystall/metal/test/PictureTest.java",
     ("gamerule advance_time false", "gamerule doDaylightCycle false"),
     ("gamerule advance_weather false", "gamerule doWeatherCycle false"),
     ("gamerule spawn_mobs false", "gamerule doMobSpawning false"))
-print("sources for 1.21.10 in", out)
+
+if version in ("1.21.6", "1.21.7", "1.21.8"):
+    # The world is drawn directly, without collecting what is to be drawn (states and command queues) first
+    os.remove(os.path.join(out, MAIN + "mixin/GpuDeviceInfoMixin.java"))
+    change("src/main/resources/crystall-metal.mixins.json", ('    "GpuDeviceInfoMixin",\n', ""))
+    change("src/main/resources/fabric.mod.json", (">=1.21.9 <=1.21.10", ">=1.21.6 <=1.21.8"))
+    add(MAIN + "shaders/SkyRenderState.java", """package net.crystall.metal.shaders;
+
+import net.minecraft.client.render.Camera;
+import net.minecraft.client.world.ClientWorld;
+
+public final class SkyRenderState {
+    final float solarAngle;
+    final int moonPhase, skyColor;
+
+    public SkyRenderState(ClientWorld world, Camera camera, float tick) {
+        this.solarAngle = world.getSkyAngleRadians(tick);
+        this.moonPhase = world.getMoonPhase();
+        this.skyColor = world.getSkyColor(camera.getPos(), tick);
+    }
+}
+""")
+    change(MAIN + "shaders/Frame.java", ("import net.minecraft.client.render.state.SkyRenderState;\n", ""))
+    change(MAIN + "MetalEncoder.java",
+        ("GpuTexture target, ByteBuffer source, NativeImage.Format", "GpuTexture target, java.nio.IntBuffer source, NativeImage.Format"),
+        ("(long) width * height * channels > source.remaining()", "(long) width * height * channels > source.remaining() * 4L"),
+        ('" + source.remaining() + " bytes for', '" + source.remaining() * 4L + " bytes for'))
+    change(MAIN + "mixin/GameRendererMixin.java",
+        ("import net.minecraft.client.render.command.RenderDispatcher;\n", ""),
+        ("    @Shadow\n    @Final\n    private RenderDispatcher entityRenderDispatcher;\n", ""),
+        ("        this.entityRenderDispatcher.render();\n", "", 2),
+        ("Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lcom", "Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lcom"))
+    path = MAIN + "mixin/WorldRendererMixin.java"
+    change(path,
+        ("import net.minecraft.client.render.state.WorldRenderState;\n", ""),
+        ("    @Shadow\n    @Final\n    private WorldRenderState worldRenderState;\n", "    @Shadow\n    private net.minecraft.client.world.ClientWorld world;\n    @org.spongepowered.asm.mixin.Unique\n    private RenderTickCounter crystall$counter;\n    @org.spongepowered.asm.mixin.Unique\n    private Camera crystall$camera;\n"),
+        ("Matrix4f projection, Matrix4f culling,", "Matrix4f projection,"),
+        ("        if (ShaderRenderer.isActive()) {\n            ShaderRenderer.begin(", "        this.crystall$counter = counter;\n        this.crystall$camera = camera;\n        if (ShaderRenderer.isActive()) {\n            ShaderRenderer.begin("),
+        ("this.worldRenderState.skyRenderState", "new net.crystall.metal.shaders.SkyRenderState(this.world, camera, counter.getTickProgress(false))"))
+    p = os.path.join(out, path)
+    s = open(p, encoding="utf-8").read()
+    start = "    @Shadow\n    @Final\n    private net.minecraft.client.render.command.OrderedRenderCommandQueueImpl"
+    assert s.count(start) == 1
+    s = s[:s.index(start)] + """    @Shadow
+    @Final
+    private net.minecraft.client.render.BufferBuilderStorage bufferBuilders;
+    @Shadow
+    @Final
+    private java.util.List<net.minecraft.entity.Entity> renderedEntities;
+
+    @Shadow
+    private void renderEntities(net.minecraft.client.util.math.MatrixStack matrices, net.minecraft.client.render.VertexConsumerProvider.Immediate consumers, Camera camera, RenderTickCounter counter, java.util.List<net.minecraft.entity.Entity> entities) {
+    }
+
+    @Shadow
+    private void renderBlockEntities(net.minecraft.client.util.math.MatrixStack matrices, net.minecraft.client.render.VertexConsumerProvider.Immediate consumers, net.minecraft.client.render.VertexConsumerProvider.Immediate effects, Camera camera, float tick) {
+    }
+
+    @Override
+    public void crystall$drawEntities() {
+        var matrices = new net.minecraft.client.util.math.MatrixStack();
+        var consumers = this.bufferBuilders.getEntityVertexConsumers();
+        this.renderEntities(matrices, consumers, this.crystall$camera, this.crystall$counter, this.renderedEntities);
+        this.renderBlockEntities(matrices, consumers, this.bufferBuilders.getEffectVertexConsumers(), this.crystall$camera, this.crystall$counter.getTickProgress(false));
+        consumers.draw();
+        this.bufferBuilders.getEffectVertexConsumers().draw();
+        this.bufferBuilders.getOutlineVertexConsumers().draw();
+    }
+}
+"""
+    open(p, "w", encoding="utf-8", newline="\n").write(s)
+print("sources for", version, "in", out)

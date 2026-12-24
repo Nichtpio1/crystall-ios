@@ -3,7 +3,7 @@
 # port.sh <folder for the results> <version>
 R="$1"
 cd "$(dirname "$0")"
-python3 older.py "$PWD/build/older" || exit 1
+python3 older.py "$PWD/build/older" "$2" || exit 1
 gradle remapJar compileGametestJava -Pmc="$2" -Psources="$PWD/build/older" --console=plain > "$R/compile.txt" 2>&1
 E=$?
 JAR=$(find ~/.gradle/caches/fabric-loom .gradle -name "minecraft-*.jar" | grep -v sources | xargs ls -S | grep -E "merged|client" | head -1)

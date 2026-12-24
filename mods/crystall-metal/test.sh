@@ -28,7 +28,7 @@ fi
 LIB="$PWD/build/native/libcrystallmetal.dylib"
 VERSION=
 if [ -n "$OLDER" ]; then
-  python3 older.py "$PWD/build/older"
+  python3 older.py "$PWD/build/older" "$OLDER"
   VERSION="-Pmc=$OLDER -Psources=$PWD/build/older"
 fi
 
