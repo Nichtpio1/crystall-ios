@@ -45,7 +45,7 @@ def world(folder):
 
 
 def script(new, out):
-    s = ["focus", "wait 6", "save %s/01-title.png" % out]
+    s = ["focus", "wait 14", "save %s/01-title.png" % out]
     if not new:
         s += ["click 640 296", "wait 2", "save %s/02-worlds.png" % out, "click 640 132", "wait 0.5", "click 482 636"]
     s += ["ingame", "wait 20", "save %s/03-spawn.png" % out]
@@ -53,8 +53,8 @@ def script(new, out):
     def command(*lines):
         for c in lines:
             s.extend(["key 84", "wait 0.3", "text /" + c, "key 257", "wait 0.3"])
-    command("time set 5000", "execute at @s run tp @s ~ ~ ~ 30 15", "summon cow ^-2 ^1 ^6 {NoAI:1b,NoGravity:1b}", "summon sheep ^ ^1 ^6 {NoAI:1b,NoGravity:1b,Color:14b}",
-            "setblock ^2 ^1 ^5 red_stained_glass", "setblock ^3 ^1 ^6 glowstone", "setblock ^1 ^1 ^6 enchanting_table", "setblock ^-1 ^1 ^5 chest", "give @s diamond_sword",
+    command("time set 5000", "execute at @s run tp @s ~ ~2 ~ 30 0", "summon cow ^-2 ^0.5 ^5 {NoAI:1b,NoGravity:1b}", "summon sheep ^ ^0.5 ^5 {NoAI:1b,NoGravity:1b,Color:14b}",
+            "setblock ^2 ^1 ^5 red_stained_glass", "setblock ^3 ^1 ^6 glowstone", "setblock ^1 ^2 ^6 enchanting_table", "setblock ^-1 ^1 ^5 chest", "give @s diamond_sword",
             "enchant @s sharpness")
     s += ["wait 3", "save %s/04-things.png" % out, "time things"]
     s += ["key 69", "wait 1.5", "save %s/05-inventory.png" % out, "key 256", "wait 0.5", "key 292", "wait 1.5", "save %s/06-f3.png" % out, "key 292"]
