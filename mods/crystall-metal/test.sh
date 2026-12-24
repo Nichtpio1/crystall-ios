@@ -134,6 +134,26 @@ for slug in ${PACKS:-makeup-ultra-fast-shaders bsl-shaders complementary-reimagi
   curl -sL -A crystall-test "$url" -o "run-shaders/shaderpacks/$slug.zip" || true
 done
 if [ "$PART" = shaders ]; then
+  ( cd run-shaders/shaderpacks && python3 - <<'PY'
+import zipfile,re
+src='photon-shader.zip'
+z=zipfile.ZipFile(src); files={n:z.read(n) for n in z.namelist() if not n.endswith('/')}
+def variant(name,**ch):
+    out=dict(files)
+    for path,fn in ch['edits']:
+        k=[n for n in files if n.endswith(path)]; assert k,path
+        s=out[k[0]].decode(); r=fn(s); assert r!=s,(name,path); out[k[0]]=r.encode()
+    with zipfile.ZipFile('photon-'+name+'.zip','w',zipfile.ZIP_DEFLATED) as o:
+        for n,d in out.items(): o.writestr(n,d)
+S='shaders/settings.glsl'; F='shaders/program/gbuffers_all_solid.fsh'; V='shaders/program/gbuffers_all_solid.vsh'; E='shaders/program/final.fsh'
+view=lambda s: s.replace('#define DEBUG_VIEW DEBUG_VIEW_NONE','#define DEBUG_VIEW DEBUG_VIEW_SAMPLER')
+variant('a-gbuffer',edits=[(S,view)])
+variant('b-depth',edits=[(S,lambda s: view(s).replace('#define DEBUG_SAMPLER colortex1','#define DEBUG_SAMPLER depthtex1')),(E,lambda s: s.replace('fragment_color = texelFetch(DEBUG_SAMPLER, texel, 0).rgb;','fragment_color = vec3(fract(1.0 / (1.00005 - texelFetch(DEBUG_SAMPLER, texel, 0).r) * 0.02));'))])
+variant('c-nodiscard',edits=[(F,lambda s: s.replace('#elif !defined PROGRAM_GBUFFERS_TERRAIN_SOLID','#elif 0'))])
+variant('d-notaa',edits=[(S,lambda s: re.sub(r'(?m)^(\s*)#define TAA\b(?!U)',r'\1//#define TAA',s))])
+variant('e-plain',edits=[(V,lambda s: s.replace('tbn = get_tbn_matrix();','tbn = mat3(1.0);'))])
+PY
+  ) || echo "error: variants"
   play shaders "$LIB" -Ppacks=true || E=1
 else
   # Iris itself, for pictures to compare with. The Metal mod stays out of the way.

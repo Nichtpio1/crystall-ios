@@ -1499,6 +1499,17 @@ public final class ShaderRenderer {
                         x += MemoryUtil.memGetFloat(v + k * 32L) / 4;
                     }
                     int id = MemoryUtil.memGetByte(v + 25) & 255 | (MemoryUtil.memGetByte(v + 27) & 255) << 8;
+                    float z = MemoryUtil.memGetFloat(v + 8);
+                    if (layer == BlockRenderLayer.CUTOUT && o.getZ() == 16 && o.getY() == 64 && x > 6 && x < 12 && z < 4 && MemoryUtil.memGetByte(v + 30) < -90) {
+                        StringBuilder s = new StringBuilder();
+                        for (int k = 0; k < 4; k++) {
+                            long w = v + k * 32L;
+                            s.append(MemoryUtil.memGetFloat(w)).append(' ').append(MemoryUtil.memGetFloat(w + 4)).append(' ').append(MemoryUtil.memGetFloat(w + 8)).append(" c ")
+                                .append(Integer.toHexString(MemoryUtil.memGetInt(w + 12))).append(" uv ").append(MemoryUtil.memGetFloat(w + 16)).append(' ').append(MemoryUtil.memGetFloat(w + 20))
+                                .append(" l ").append(Integer.toHexString(MemoryUtil.memGetInt(w + 24))).append(" n ").append(Integer.toHexString(MemoryUtil.memGetInt(w + 28))).append(" | ");
+                        }
+                        CM.LOGGER.warn("QUAD {} {}", q, s);
+                    }
                     found.merge((x < 7 ? "x<7" : "x>7") + " id " + (id - 1) + " alpha " + (MemoryUtil.memGetByte(v + 15) & 255) / 64 + " normal "
                         + MemoryUtil.memGetByte(v + 28) / 100 + "," + MemoryUtil.memGetByte(v + 29) / 100 + "," + MemoryUtil.memGetByte(v + 30) / 100, 1, Integer::sum);
                 }
