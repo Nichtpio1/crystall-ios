@@ -276,6 +276,8 @@ public final class ShaderPack implements Closeable {
         p.define("MC_SHADOW_QUALITY", "1.0");
         p.define("MC_HAND_DEPTH", "0.125");
         p.define("MC_MIPMAP_LEVEL", "4");
+        p.define("MC_NORMAL_MAP", "");
+        p.define("MC_SPECULAR_MAP", "");
         p.define("IS_IRIS", "");
         p.define("IRIS_VERSION", "11005");
         p.define("IS_CRYSTALL", "");

@@ -61,6 +61,8 @@ public final class CM {
         String[] attributeNames, int[] attributes, int[] buffers, String[] bindings, int[] texelFormats, int[] targets, int[] formats
     );
 
+    static native long newCompute(String label, String source);
+
     static native boolean pipelineOk(long pipeline);
 
     static native int blockSize();

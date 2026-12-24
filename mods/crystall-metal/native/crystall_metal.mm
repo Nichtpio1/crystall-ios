@@ -98,6 +98,7 @@ struct Bind {
     bool tex;
     int texelFormat;  // 0: not a texel buffer
     int vs = -1, fs = -1;
+    int vsSampler = -1, fsSampler = -1;
     cm::Texture::Kind kind = cm::Texture::FLAT;
 };
 
@@ -120,6 +121,9 @@ struct Pipe {
     cm::Options opt;
     bool push = false;
     bool depthOnly = false;  // its fragment shader does nothing but let the depth through
+    bool compute = false;    // no drawing: vs is a compute shader, its slots are the ones of the fragment shader
+    int local[3] = {1, 1, 1};
+    id<MTLComputePipelineState> kernel;
 
     std::vector<Bind> binds;
     MTLVertexDescriptor *vd;
@@ -236,6 +240,7 @@ static void addBinds(Pipe *p, const cm::Shader &s, bool vertex) {
     for (size_t i = 0; i < s.textures.size(); i++) {
         Bind &b = find(s.textures[i].name, true);
         (vertex ? b.vs : b.fs) = (int)i;
+        (vertex ? b.vsSampler : b.fsSampler) = s.textures[i].sampler;
         b.kind = s.textures[i].kind;
     }
 }
@@ -302,7 +307,7 @@ static id<MTLRenderPipelineState> variant(Pipe *p, const Formats &f) {
 
 // ---- translated shaders are kept on disk: translating them takes much longer than reading them
 
-static const int CACHE_VERSION = 1;  // to be raised when the translator (translate.cpp) changes what it writes
+static const int CACHE_VERSION = 2;  // to be raised when the translator (translate.cpp) changes what it writes
 static NSString *cacheFolder;
 
 struct Packer {
@@ -350,6 +355,7 @@ static std::string cacheKey(Pipe *p) {
     const cm::Options &o = p->opt;
     k.i(o.points), k.i(o.orReverse), k.i(o.zeroToOne), k.i(o.pushSlot), k.i(TARGET_OS_IPHONE);
     if (o.mirrored) k.i(1);
+    if (p->compute) k.i(2);
     for (auto &w : o.spirv) k.t(std::string((const char *)w.data(), w.size() * 4));
     for (auto &b : o.bindings) k.t(b);
     unsigned char h[CC_SHA256_DIGEST_LENGTH];
@@ -377,6 +383,7 @@ static bool readCache(const std::string &key, cm::Program &out) {
             cm::Texture t;
             t.name = u.t();
             t.kind = (cm::Texture::Kind)u.i();
+            t.sampler = (int)u.i();
             s->textures.push_back(t);
         }
     }
@@ -389,6 +396,7 @@ static bool readCache(const std::string &key, cm::Program &out) {
         g.inputs.push_back(in);
     }
     g.push = u.i();
+    for (int &l : g.local) l = (int)u.i();
     if (!u.ok) return false;
     out = std::move(g);
     return true;
@@ -405,11 +413,13 @@ static void writeCache(const std::string &key, const cm::Program &g) {
         for (auto &t : s->textures) {
             w.t(t.name);
             w.i(t.kind);
+            w.i(t.sampler);
         }
     }
     w.i((int64_t)g.inputs.size());
     for (auto &in : g.inputs) w.i(in.location), w.i(in.attribute), w.i(in.isInt), w.i(in.isUint);
     w.i(g.push);
+    for (int l : g.local) w.i(l);
     unsigned char h[CC_SHA256_DIGEST_LENGTH];
     CC_SHA256(w.s.data(), (CC_LONG)w.s.size(), h);
     w.s.append((const char *)h, sizeof h);
@@ -424,6 +434,29 @@ static void openCache() {
     // Trying many packs leaves many files: start again before they take much space
     if ([m contentsOfDirectoryAtPath:f error:nil].count > 3000) [m removeItemAtPath:f error:nil];
     if ([m createDirectoryAtPath:f withIntermediateDirectories:YES attributes:nil error:nil]) cacheFolder = f;
+}
+
+static void compileCompute(Pipe *p) {
+    @autoreleasepool {
+        cm::Program prog;
+        std::string error, key = cacheKey(p);
+        bool known = readCache(key, prog);
+        if (!known && !cm::translateCompute(p->vs, p->opt, prog, error)) {
+            LOG(@"%s: %s", p->label.c_str(), error.c_str());
+        } else {
+            addBinds(p, prog.vertex, false);
+            memcpy(p->local, prog.local, sizeof p->local);
+            NSError *err = nil;
+            id<MTLFunction> f = compileMSL(prog.vertex.msl, p->label, "compute");
+            if (f) p->kernel = [dev newComputePipelineStateWithFunction:f error:&err];
+            if (err && !p->kernel) LOG(@"compute pipeline %s: %@", p->label.c_str(), err.localizedDescription);
+            if (!known && p->kernel) writeCache(key, prog);
+            std::string().swap(p->vs);
+        }
+        std::lock_guard<std::mutex> g(readyLock);
+        p->state = p->kernel ? 1 : 2;
+        readyCond.notify_all();
+    }
 }
 
 static void compilePipe(Pipe *p) {
@@ -512,7 +545,8 @@ enum Op {
     OP_WRITE_BUF, OP_COPY_BUF, OP_WRITE_TEX, OP_TEX_TO_BUF, OP_TEX_TO_TEX, OP_PRESENT, OP_DELETE, OP_COMMIT, OP_BEGIN_MULTI,
     OP_MIPS, OP_CLEAR_FLOAT,
     // Minecraft 26.2 and later
-    OP_BEGIN_PASS, OP_VERTICES_AT, OP_DRAWI_FULL, OP_DRAW_FULL, OP_DRAWI_INDIRECT, OP_DRAW_INDIRECT, OP_PUSH, OP_CLEAR_AREA, OP_VIEWPORT
+    OP_BEGIN_PASS, OP_VERTICES_AT, OP_DRAWI_FULL, OP_DRAW_FULL, OP_DRAWI_INDIRECT, OP_DRAW_INDIRECT, OP_PUSH, OP_CLEAR_AREA, OP_VIEWPORT,
+    OP_DISPATCH
 };
 enum Kind { K_BUF = 1, K_TEX, K_VIEW, K_SAMP, K_PIPE, K_MEMORY };
 
@@ -977,13 +1011,13 @@ static bool prepare() {
             if (b.texelFormat) continue;
             if (!sm) sm = dummySampler;
             void *sp = (__bridge void *)sm;
-            if (b.vs >= 0 && b.vs < MAX_SAMPLERS && es.vs[b.vs].a != sp) {
-                es.vs[b.vs].a = sp;
-                [enc setVertexSamplerState:sm atIndex:b.vs];
+            if (b.vsSampler >= 0 && b.vsSampler < MAX_SAMPLERS && es.vs[b.vsSampler].a != sp) {
+                es.vs[b.vsSampler].a = sp;
+                [enc setVertexSamplerState:sm atIndex:b.vsSampler];
             }
-            if (b.fs >= 0 && b.fs < MAX_SAMPLERS && es.fs[b.fs].a != sp) {
-                es.fs[b.fs].a = sp;
-                [enc setFragmentSamplerState:sm atIndex:b.fs];
+            if (b.fsSampler >= 0 && b.fsSampler < MAX_SAMPLERS && es.fs[b.fsSampler].a != sp) {
+                es.fs[b.fsSampler].a = sp;
+                [enc setFragmentSamplerState:sm atIndex:b.fsSampler];
             }
         } else {
             id<MTLBuffer> u = zeroBuffer;
@@ -1291,6 +1325,39 @@ static void setClear(Tex *t, uint32_t argb, double depth) {
     t->clearPending = true;
 }
 
+// A compute shader with the textures and uniforms of this pass
+static void dispatch(int x, int y, int z) {
+    Pipe *p = ps.pipe;
+    if (!p || !p->compute || !waitReady(p) || x <= 0 || y <= 0 || z <= 0) return;
+    for (auto &b : p->binds) {
+        if (!b.tex) continue;
+        View *v = textures[b.name].pass == passNo ? textures[b.name].v : nullptr;
+        if (v) flushClear(v->tex);
+        else if (b.kind == cm::Texture::IMAGE) return;
+    }
+    endRender();
+    endBlit();
+    id<MTLComputeCommandEncoder> c = [mainCommands() computeCommandEncoder];
+    [c setComputePipelineState:p->kernel];
+    for (auto &b : p->binds) {
+        if (b.tex) {
+            View *v = textures[b.name].pass == passNo ? textures[b.name].v : nullptr;
+            Samp *s = v ? textures[b.name].s : nullptr;
+            if (v) v->tex->lastUse = cur;
+            [c setTexture:v ? v->t : b.kind == cm::Texture::CUBE ? dummyCube : b.kind == cm::Texture::VOLUME ? dummyVolume
+                        : b.kind == cm::Texture::DEPTH ? dummyDepth : dummyTexture atIndex:b.fs];
+            if (b.fsSampler >= 0) [c setSamplerState:s ? s->s : dummySampler atIndex:b.fsSampler];
+        } else if (uniforms[b.name].pass == passNo) {
+            uniforms[b.name].b->lastUse = cur;
+            [c setBuffer:uniforms[b.name].b->b offset:uniforms[b.name].off atIndex:b.fs];
+        } else {
+            [c setBuffer:zeroBuffer offset:0 atIndex:b.fs];
+        }
+    }
+    [c dispatchThreadgroups:MTLSizeMake(x, y, z) threadsPerThreadgroup:MTLSizeMake(p->local[0], p->local[1], p->local[2])];
+    [c endEncoding];
+}
+
 static void run(const uint8_t *data, size_t len) {
     Reader r = {data};
     const uint8_t *end = data + len;
@@ -1338,6 +1405,12 @@ static void run(const uint8_t *data, size_t len) {
                 flushClear(t);
                 if (t->mips > 1) [mainBlit() generateMipmapsForTexture:t->t];
                 t->lastUse = cur;
+                break;
+            }
+            case OP_DISPATCH: {
+                int x = r.i(), y = r.i(), z = r.i();
+                r.i();
+                dispatch(x, y, z);
                 break;
             }
             case OP_CLEAR_FLOAT: {
@@ -1549,8 +1622,9 @@ static void run(const uint8_t *data, size_t len) {
                 if (w <= 0 || h <= 0 || (a & 255) >= t->mips) break;
                 flushClear(t);
                 id<MTLBlitCommandEncoder> e = uploadBlit(t->lastUse);
+                int deep = t->t.textureType == MTLTextureType3D ? t->layers : 1;  // always all of it
                 [e copyFromBuffer:src->b sourceOffset:off sourceBytesPerRow:row sourceBytesPerImage:row * h
-                       sourceSize:MTLSizeMake(w, h, 1) toTexture:t->t destinationSlice:(a >> 8) destinationLevel:(a & 255)
+                       sourceSize:MTLSizeMake(w, h, deep) toTexture:t->t destinationSlice:(a >> 8) destinationLevel:(a & 255)
                 destinationOrigin:MTLOriginMake(x, y, 0)];
                 if (e == blit) t->lastUse = cur;
                 break;
@@ -1782,7 +1856,9 @@ JFN(jlong, contents)(JNIEnv *, jclass, jlong b) { return (jlong)((Buf *)b)->p; }
 JFN(jlong, newTexture)(JNIEnv *env, jclass, jint format, jint w, jint h, jint layers, jint mips, jint usage, jstring label) {
     @autoreleasepool {
         MTLTextureDescriptor *d = [MTLTextureDescriptor new];
-        d.textureType = (usage & 16) ? MTLTextureTypeCube : MTLTextureType2D;
+        // Bits Minecraft does not use: 32 a volume with "layers" as its depth, 64 compute shaders write into it
+        d.textureType = (usage & 16) ? MTLTextureTypeCube : (usage & 32) ? MTLTextureType3D : MTLTextureType2D;
+        if (usage & 32) d.depth = layers;
         d.pixelFormat = (MTLPixelFormat)format;
         d.width = w;
         d.height = h;
@@ -1792,7 +1868,7 @@ JFN(jlong, newTexture)(JNIEnv *env, jclass, jint format, jint w, jint h, jint la
         mips = std::min(mips, most);
         d.mipmapLevelCount = mips;
         d.storageMode = MTLStorageModePrivate;
-        d.usage = MTLTextureUsageShaderRead | ((usage & 8) ? MTLTextureUsageRenderTarget : 0);
+        d.usage = MTLTextureUsageShaderRead | ((usage & 8) ? MTLTextureUsageRenderTarget : 0) | ((usage & 64) ? MTLTextureUsageShaderWrite : 0);
         id<MTLTexture> t = [dev newTextureWithDescriptor:d];
         if (!t) return 0;
         t.label = [NSString stringWithUTF8String:str(env, label).c_str()];
@@ -1839,6 +1915,7 @@ JFN(jlong, newSampler)(JNIEnv *, jclass, jboolean clampU, jboolean clampV, jbool
         MTLSamplerDescriptor *d = [MTLSamplerDescriptor new];
         d.sAddressMode = clampU ? MTLSamplerAddressModeClampToEdge : MTLSamplerAddressModeRepeat;
         d.tAddressMode = clampV ? MTLSamplerAddressModeClampToEdge : MTLSamplerAddressModeRepeat;
+        d.rAddressMode = d.sAddressMode;
         d.minFilter = linearMin ? MTLSamplerMinMagFilterLinear : MTLSamplerMinMagFilterNearest;
         d.magFilter = linearMag ? MTLSamplerMinMagFilterLinear : MTLSamplerMinMagFilterNearest;
         d.mipFilter = MTLSamplerMipFilterLinear;
@@ -1890,6 +1967,18 @@ JFN(jlong, newPipeline)(JNIEnv *env, jclass, jstring label, jstring vs, jstring 
         }
         env->ReleaseIntArrayElements(texelFormats, tf, JNI_ABORT);
         [compileQueue addOperationWithBlock:^{ compilePipe(p); }];
+        return (jlong)p;
+    }
+}
+
+// A compute shader; it is used and thrown away like the others
+JFN(jlong, newCompute)(JNIEnv *env, jclass, jstring label, jstring source) {
+    @autoreleasepool {
+        Pipe *p = new Pipe();
+        p->label = str(env, label);
+        p->vs = str(env, source);
+        p->compute = true;
+        [compileQueue addOperationWithBlock:^{ compileCompute(p); }];
         return (jlong)p;
     }
 }

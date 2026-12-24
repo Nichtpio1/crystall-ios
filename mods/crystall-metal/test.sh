@@ -127,7 +127,7 @@ for f in "$R"/times-*.txt; do echo "== $(basename $f .txt)"; cat $f; done > "$R/
 shaders|iris)
 # Shader packs come straight from where their authors publish them and are not kept
 mkdir -p run-shaders/shaderpacks
-for slug in makeup-ultra-fast-shaders bsl-shaders complementary-reimagined complementary-unbound photon-shader solas-shader; do
+for slug in ${PACKS:-makeup-ultra-fast-shaders bsl-shaders complementary-reimagined complementary-unbound photon-shader bliss-shader solas-shader}; do
   url=$(curl -s -A crystall-test "https://api.modrinth.com/v2/project/$slug/version" | python3 -c 'import json,sys; v=json.load(sys.stdin); print(next(f["url"] for x in v if x["version_type"]=="release" for f in x["files"] if f["primary"]))')
   echo "$slug: $url"
   curl -sL -A crystall-test "$url" -o "run-shaders/shaderpacks/$slug.zip" || true

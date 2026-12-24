@@ -17,7 +17,7 @@ enum Op {
     OP_BEGIN = 1, OP_END, OP_PIPELINE, OP_UNIFORM, OP_TEXTURE, OP_SCISSOR, OP_VB, OP_IB, OP_DRAWI, OP_DRAW, OP_CLEAR,
     OP_WRITE_BUF, OP_COPY_BUF, OP_WRITE_TEX, OP_TEX_TO_BUF, OP_TEX_TO_TEX, OP_PRESENT, OP_DELETE, OP_COMMIT, OP_BEGIN_MULTI,
     OP_MIPS, OP_CLEAR_FLOAT, OP_BEGIN_PASS, OP_VERTICES_AT, OP_DRAWI_FULL, OP_DRAW_FULL, OP_DRAWI_INDIRECT, OP_DRAW_INDIRECT, OP_PUSH,
-    OP_CLEAR_AREA, OP_VIEWPORT
+    OP_CLEAR_AREA, OP_VIEWPORT, OP_DISPATCH
 };
 struct Buf { int64_t size; uint8_t *p; };
 struct Pipe {
@@ -86,7 +86,9 @@ static jlong make(const std::string &label, const std::string &vs, const std::st
         for (auto &t : s->textures) p->textures.push_back(id(t.name));
         // What Metal does not take
         if (s->buffers.size() > 24) say("TOO MANY BUFFERS " + label);
-        if (s->textures.size() > 16) say("more than 16 textures: " + label + " " + std::to_string(s->textures.size()));
+        int samplers = 0;
+        for (auto &t : s->textures) samplers = std::max(samplers, t.sampler + 1);
+        if (samplers > 16 || s->textures.size() > 31) say("TOO MANY TEXTURES " + label + " " + std::to_string(s->textures.size()));
     }
     for (auto &in : prog.inputs) {
         if (in.attribute < 0) say("vertex data that is not there: " + label);
@@ -199,6 +201,7 @@ static void run(const uint8_t *data, size_t len) {
             case OP_PUSH: r.p += (a + 7) & ~7; break;
             case OP_CLEAR_AREA: r.p += 56; break;
             case OP_CLEAR: r.p += 48; break;
+            case OP_DISPATCH: r.p += 16; draw(false, 0, 0); break;
             case OP_WRITE_BUF: case OP_COPY_BUF: r.p += 40; break;
             case OP_WRITE_TEX: r.p += 48; break;
             case OP_TEX_TO_BUF: r.p += 40; break;
@@ -239,6 +242,20 @@ JFN(jlong, newTexture)(JNIEnv *, jclass, jint, jint, jint, jint, jint, jint, jst
 JFN(jlong, newView)(JNIEnv *, jclass, jlong, jint, jint) { return (jlong) new int64_t; }
 JFN(jlong, newSampler)(JNIEnv *, jclass, jboolean, jboolean, jboolean, jboolean, jint, jfloat, jboolean) { return (jlong) new int64_t; }
 
+JFN(jlong, newCompute)(JNIEnv *e, jclass, jstring label, jstring source) {
+    Pipe *p = new Pipe();
+    p->label = str(e, label);
+    cm::Program prog;
+    cm::Options opt;
+    std::string error;
+    p->ok = cm::translateCompute(str(e, source), opt, prog, error);
+    std::lock_guard<std::mutex> g(lock);
+    if (!p->ok) say("DOES NOT TRANSLATE " + p->label + ": " + error.substr(0, 1500));
+    for (auto &b : prog.vertex.buffers) p->buffers.push_back(id(b));
+    for (auto &t : prog.vertex.textures) p->textures.push_back(id(t.name));
+    pipes.push_back(p);
+    return (jlong)p;
+}
 JFN(jlong, newPipeline)(JNIEnv *e, jclass, jstring label, jstring vs, jstring fs, jintArray state, jfloat, jfloat, jobjectArray an, jintArray ai,
                         jobjectArray, jintArray, jintArray, jintArray) {
     std::vector<std::string> n = strings(e, an);

@@ -32,6 +32,8 @@ public final class Transformer {
     public static final class Result {
         public String vertex;
         public String fragment;
+        /** Of a compute shader: its text, with the mark for the uniform block */
+        public String compute;
         /** Draw buffer index of every output of the fragment shader, in the order of the text marks. */
         public final List<Integer> outputs = new ArrayList<>();
         public final Map<String, String> samplers = new LinkedHashMap<>();
@@ -151,6 +153,9 @@ public final class Transformer {
         final Set<String> words = new HashSet<>();
         final Set<Integer> fragData = new HashSet<>();
         final Set<String> seen = new HashSet<>();
+        /** The contents of the last layout(...), and the one with the size of a compute shader's groups */
+        private String layout = "";
+        String local = "layout(local_size_x = 1) in;\n";
 
         Stage(Source s, boolean vertex) {
             this.vertex = vertex;
@@ -272,11 +277,13 @@ public final class Transformer {
             String rest = s;
             StringBuilder qualifiers = new StringBuilder();
             int location = -1;
+            this.layout = "";
             while (true) {
                 rest = rest.stripLeading();
                 if (rest.startsWith("layout")) {
                     int o = rest.indexOf('(');
                     int e = Preprocessor.close(rest, o);
+                    this.layout = rest.substring(o + 1, e).strip();
                     Matcher m = Pattern.compile("location\\s*=\\s*(\\d+)").matcher(rest.substring(o, e));
                     if (m.find()) {
                         location = Integer.parseInt(m.group(1));
@@ -310,6 +317,9 @@ public final class Transformer {
             }
             Matcher m = WORD.matcher(rest);
             if (!m.lookingAt()) {
+                if (this.layout.contains("local_size")) {
+                    this.local = "layout(" + this.layout + ") in;\n";
+                }
                 return;
             }
             String type = m.group();
@@ -361,6 +371,26 @@ public final class Transformer {
                     this.samplers.put(hw, v.type);
                     this.macros.append("#define ").append(v.name).append(' ').append(hw).append('\n');
                     this.body.append("uniform ").append(v.type).append(' ').append(hw).append(v.array).append(";\n");
+                    return;
+                }
+                if (v.type.contains("image")) {
+                    StringBuilder q = new StringBuilder();
+                    for (String s : new String[]{"readonly", "writeonly", "coherent", "volatile", "restrict"}) {
+                        if (List.of(v.qualifiers.split(" ")).contains(s)) {
+                            q.append(s).append(' ');
+                        }
+                    }
+                    this.samplers.put(v.name, v.type);
+                    this.body.append(this.layout.isEmpty() ? "" : "layout(" + this.layout + ") ").append("uniform ").append(q).append(v.type).append(' ')
+                        .append(v.name).append(v.array).append(";\n");
+                    return;
+                }
+                if (v.type.endsWith("sampler3D")) {
+                    // A pack may put a volume in the place of a buffer, and read the buffer itself in the next shader
+                    String name = "cm_3d_" + v.name;
+                    this.samplers.put(name, v.type);
+                    this.macros.append("#define ").append(v.name).append(' ').append(name).append('\n');
+                    this.body.append("uniform ").append(v.type).append(' ').append(name).append(";\n");
                     return;
                 }
                 this.samplers.put(v.name, v.type);
@@ -496,6 +526,14 @@ public final class Transformer {
         return r;
     }
 
+    public Result transform(Source compute) {
+        Stage c = new Stage(compute, false);
+        Result r = new Result();
+        r.samplers.putAll(c.samplers);
+        r.compute = "#version 450 core\n@BLOCK@" + ZEROS + FRAGMENT_COMMON + c.macros + c.local + c.body + "\nvoid main() {\n    cm_main();\n}\n";
+        return r;
+    }
+
     private static String interpolation(Var v) {
         StringBuilder q = new StringBuilder();
         for (String s : new String[]{"flat", "noperspective", "centroid"}) {
@@ -509,6 +547,10 @@ public final class Transformer {
         return q.toString();
     }
 
+    public String assemble(Result r) {
+        return clashes(r.compute).replace("@BLOCK@", this.block.glsl());
+    }
+
     /** Puts the final attachment numbers and the uniform block in. Outputs without an attachment become plain variables. */
     public String[] assemble(Result r, java.util.function.IntUnaryOperator attachment) {
         String f = r.fragment;
@@ -517,7 +559,7 @@ public final class Transformer {
             f = a < 0 ? f.replace("layout(location = @" + o + "@) out ", "") : f.replace("@" + o + "@", String.valueOf(a));
         }
         String b = this.block.glsl();
-        return new String[]{r.vertex.replace("@BLOCK@", b), f.replace("@BLOCK@", b)};
+        return new String[]{clashes(r.vertex).replace("@BLOCK@", b), clashes(f).replace("@BLOCK@", b)};
     }
 
     // ---------------------------------------------------------------- the text around a pack's code
@@ -655,8 +697,19 @@ public final class Transformer {
                     }
                     """);
             }
+            // The surface of water has a second side for looking up from below. Minecraft gives it the same direction as the
+            // upper side, Iris (and so the packs) the one it really has
+            boolean under = terrain && format.quads && a.contains("UV0") && a.contains("Normal") && (v.uses("cm_Tangent") || v.uses("cm_MidTexCoord") || v.uses("cm_MidBlock"));
+            if (under) {
+                s.append("vec3 cm_SideNormal;\nvoid cm_sideNormal() { cm_SideNormal = cm_Normal; }\n#undef cm_Normal\n#define cm_Normal cm_SideNormal\n");
+            }
             this.quadFunctions(s, v, format, terrain);
-            s.append("void cm_setup() {}\n");
+            s.append(under ? """
+                void cm_setup() {
+                    cm_sideNormal();
+                    if (cm_SideNormal.y > 0.9 && cross(cm_quadPos(1) - cm_quadPos(0), cm_quadPos(2) - cm_quadPos(0)).y < 0.0) cm_SideNormal = -cm_SideNormal;
+                }
+                """ : "void cm_setup() {}\n");
         }
         s.append("vec4 cm_ftransform() { return cm_ModelViewProjectionMatrix * cm_Vertex; }\n");
         String body = v.body.toString();
@@ -691,6 +744,13 @@ public final class Transformer {
             s.append("    gl_Position.z *= 0.125;\n");
         }
         return s.append("}\n").toString();
+    }
+
+    /** Names of Metal's own that OpenGL leaves to the packs: outside of a function they would mean two things. */
+    private static final Pattern CLASHES = Pattern.compile("\\b(bias|level|filter|coord|access|address|component)\\b");
+
+    private static String clashes(String s) {
+        return CLASHES.matcher(s).replaceAll("cm_n_$1");
     }
 
     //#part quads

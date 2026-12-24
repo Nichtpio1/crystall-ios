@@ -1,4 +1,4 @@
-// GLSL → SPIR-V → Metal shading language, for a vertex and a fragment shader that belong together.
+// GLSL → SPIR-V → Metal shading language, for a vertex and a fragment shader that belong together, or a compute shader.
 #pragma once
 #include <cstdint>
 #include <string>
@@ -15,15 +15,16 @@ struct Attribute {
 };
 
 struct Texture {
-    enum Kind { FLAT, CUBE, VOLUME, DEPTH };
+    enum Kind { FLAT, CUBE, VOLUME, DEPTH, IMAGE };  // IMAGE: a compute shader writes into it
     std::string name;
     Kind kind;
+    int sampler = -1;  // its sampler index; -1: the shader has the sampler built in, or needs none
 };
 
 struct Shader {
     std::string msl;
     std::vector<std::string> buffers;   // uniform blocks; the position is the buffer index
-    std::vector<Texture> textures;      // samplers; the position is the texture and sampler index
+    std::vector<Texture> textures;      // samplers; the position is the texture index
 };
 
 struct Input {
@@ -36,6 +37,7 @@ struct Program {
     Shader vertex, fragment;
     std::vector<Input> inputs;
     bool push = false;  // it reads push constants
+    int local[3] = {1, 1, 1};  // of a compute shader (in vertex): how many run together
 };
 
 struct Options {
@@ -51,5 +53,6 @@ struct Options {
 
 bool translate(const std::string &vs, const std::string &fs, const std::vector<Attribute> &attrs, const Options &opt,
                Program &out, std::string &error);
+bool translateCompute(const std::string &src, const Options &opt, Program &out, std::string &error);
 
 }  // namespace cm

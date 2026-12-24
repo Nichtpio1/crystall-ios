@@ -67,6 +67,7 @@ jobs:
         env:
           HOMEBREW_NO_AUTO_UPDATE: 1
           HOMEBREW_NO_INSTALL_CLEANUP: 1
+          PACKS: ${{ (matrix.part == 'iris' || matrix.part == 'shaders') && 'makeup-ultra-fast-shaders bliss-shader photon-shader' || '' }}
           OLD: 225a603363c9dbe8c48551c34bf88c9fdf4497b3  # for the part compare: the version before
         run: |
           R="$RUNNER_TEMP/results"

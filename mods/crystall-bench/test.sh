@@ -4,6 +4,7 @@
 R="$1"
 V="$2"
 cd "$(dirname "$0")"
+unset CI # Loom would open the game on a screen of its own
 OLDER=
 if [ "$V" != 1.21.11 ]; then
   python3 older.py "$PWD/build/older" "$V" || exit 1
@@ -31,12 +32,12 @@ gradle runClient --console=plain $OLDER -Pplan="$W/plan/plan.json" -PrunDir=run-
 G=$!
 for i in $(seq 1 130); do
   sleep 5
-  xdotool key F2 # a picture by Minecraft itself, taken from outside they are black
+  import -window root -quality 70 "$R/$(printf %03d $((i * 5))).jpg" 2>/dev/null
   kill -0 $G 2>/dev/null || break
   if grep -q '"done":true' "$W/plan/result.json" 2>/dev/null; then
-    sleep 4; xdotool key F2; sleep 2
+    sleep 4; import -window root -quality 85 "$R/end.jpg"
     # "Use" in the line of the second test: its settings stay, the world is left
-    xdotool mousemove 870 160 click 1; sleep 12; xdotool key F2; sleep 2
+    xdotool mousemove 870 160 click 1; sleep 12; import -window root -quality 85 "$R/left.jpg"
     break
   fi
 done
@@ -44,8 +45,6 @@ cp "$W/plan/result.json" "$R/" 2>/dev/null
 cp "$W/options.txt" "$R/" 2>/dev/null
 cp "$W"/crash-reports/* "$R/" 2>/dev/null
 pkill -f devlaunchinjector.Main
-mogrify -format jpg -quality 75 "$W"/screenshots/*.png
-cp "$W"/screenshots/*.jpg "$R/"
 cat "$W/config/iris.properties"
 cat "$R/result.json"
 grep -E '^(renderDistance|maxFps|enableVsync|renderClouds|particles):' "$R/options.txt"
