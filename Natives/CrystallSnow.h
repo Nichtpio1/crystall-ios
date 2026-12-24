@@ -1,12 +1,18 @@
 #import <UIKit/UIKit.h>
 
-// The Christmas look (Settings > General): a winter night behind the launcher, falling snow in front of it
-// and snow on the cards. Only from December to the first days of January.
+// The looks of the events (Settings > General > Event looks): a picture behind the launcher, something that falls in front
+// of it and something on the cards. Each one is there only while its event is; the website has the same days (index.html).
 @interface CrystallSnowView : UIView
 
-// Switched on, and it is the time of the year for it
-+ (BOOL)christmas;
-// Snow lying on the top edge of a card; on: NO takes it away again
-+ (void)setSnow:(BOOL)on onCell:(UITableViewCell *)cell;
+// The event of today: christmas, newyear, valentine, easter or halloween; nil on other days or when the looks are switched off
++ (NSString *)event;
+// The same, whether they are switched on or not
++ (NSString *)eventOn:(NSDate *)date;
+// Its picture behind the launcher, for wallpaper.html
++ (NSString *)scene;
+// What lies on the top edge of a card; event: nil takes it away again
++ (void)decorate:(UITableViewCell *)cell for:(NSString *)event;
+// Dresses a page with events.css
++ (NSString *)script;
 
 @end

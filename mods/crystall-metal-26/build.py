@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds crystall-metal-agent.jar: the Metal backend for Minecraft 26.2 and later, with the agent that adds it.
+"""Builds crystall-metal-agent.jar: the Metal backend for Minecraft 26.1 and later, with the agent that adds it.
 
 build.py <out.jar> <java home> <libraries folder> <version>=<client.jar>...
 
@@ -7,13 +7,14 @@ The sources are written once. "import mc.X" finds the class X in the Minecraft j
 versions), and //#if 26.3 ... //#else ... //#end separates what really differs (26.3: that version or later, 26.2: only it,
 packs: the versions with shader packs).
 The code for shader packs is the one of crystall-metal: names.py translates it, packs/*.parts replaces what is different.
+26.1 is made from crystall-metal alone, see older.py.
 """
 import glob, os, re, shutil, struct, subprocess, sys, tempfile, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.dont_write_bytecode = True
-import names
+import names, older
 
 # Where shader packs work. 26.4 draws the world and the sky in a new way
 PACKS = ["26.2", "26.3"]
@@ -30,7 +31,7 @@ def choose(text, version):
         s = line.strip()
         if s.startswith("//#if"):
             what = s.split()[1]
-            on.append(version in PACKS if what == "packs" else version == "26.2" if what == "26.2" else version >= what)
+            on.append(version in PACKS if what == "packs" else version <= "26.2" if what == "26.2" else version >= what)
         elif s == "//#else":
             on[-1] = not on[-1]
         elif s == "//#end":
@@ -153,6 +154,10 @@ def main():
                         classes[simple] = path
             files = glob.glob(os.path.join(HERE, "src", "net", "crystall", "metal", "*.java"))
             files += [os.path.join(SHARED, "CM.java"), os.path.join(SHARED, "Recorder.java")]
+            if version == "26.1":
+                files = files[-2:] + [f for f in files if os.path.basename(f) == "ShaderRenderer.java"]
+                for f, text in older.make(lambda n: read(os.path.join(SHARED, n + ".java")), classes).items():
+                    open(os.path.join(src, f), "w", encoding="utf-8").write(text)
             for f in files:
                 text = resolve(choose(read(f), version), classes)
                 text = text.replace("net.minecraft.client.util.TextureAllocationException", "IllegalStateException")

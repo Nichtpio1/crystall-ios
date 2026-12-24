@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b96",
-          "buildVersion": "96",
-          "date": "2026-12-23T23:11:46Z",
-          "localizedDescription": "**Stream from phone to phone**\n\n- Play a game that runs in Crystall on another iPhone or iPad. Open **Steam > From another iPhone or iPad** (or Settings > Play from another device), choose the device and type the code once.\n- You can start Minecraft Java, Legends or Dungeons on the other device from here. This device shows the picture and is the controller: touch buttons, gamepad, keyboard and mouse.\n- The menu while playing has Esc and **Black screen there**, which turns the other screen black to save battery.\n- Both devices need this version, the same Wi-Fi, and Crystall open. The sound of Minecraft Java stays on the device that runs it. It was tested with test programs on a Mac, not yet with two real devices.\n\n**Who may connect from a PC**\n\n- Settings has a new entry, **Paired PCs**: everyone who paired Crystall for Windows with your device, with the PC's name and when it last connected. Remove or block each one; it is disconnected right away.\n- A blocked PC cannot connect and cannot ask for a code any more. You can unblock it in the same place.\n- New switch **Pairings last 1 day**: a PC then needs a new code after a day. It is off, so a pairing lasts until you remove it.\n- Crystall for Windows has the same list and buttons in its Settings, and removing a device there now also removes the PC on the device.\n\n**Crystall for Windows is now an installer**\n\n- It installs like any other program, updates itself, and can make daily world backups, get mods from Modrinth and show this device's log.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b96/Crystall.ipa",
-          "size": 344150473,
+          "version": "1.0b101",
+          "buildVersion": "101",
+          "date": "2026-12-24T01:47:15Z",
+          "localizedDescription": "**Crystall Metal on more versions**\n\n- Crystall Metal, the renderer made for Apple's graphics chips, now also runs Minecraft **1.21.8, 1.21.9 and 1.21.10** with Fabric. Until now it was only 1.21.11, and 26.2 or newer.\n- Shader packs work there too: BSL, both Complementary packs, MakeUp Ultra Fast and Solas. Photon does not work on these versions.\n- Choose it as the renderer in Profiles. As before, Sodium and Iris wait in a folder while it is on.\n\n1.21.8 and 1.21.10 were tested on a Mac with pictures of real worlds, 1.21.9 uses the very same file as 1.21.10. None of them has been tried on an iPhone or iPad yet.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b101/Crystall.ipa",
+          "size": 344884942,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b96",
-      "versionDate": "2026-12-23T23:11:46Z",
-      "versionDescription": "**Stream from phone to phone**\n\n- Play a game that runs in Crystall on another iPhone or iPad. Open **Steam > From another iPhone or iPad** (or Settings > Play from another device), choose the device and type the code once.\n- You can start Minecraft Java, Legends or Dungeons on the other device from here. This device shows the picture and is the controller: touch buttons, gamepad, keyboard and mouse.\n- The menu while playing has Esc and **Black screen there**, which turns the other screen black to save battery.\n- Both devices need this version, the same Wi-Fi, and Crystall open. The sound of Minecraft Java stays on the device that runs it. It was tested with test programs on a Mac, not yet with two real devices.\n\n**Who may connect from a PC**\n\n- Settings has a new entry, **Paired PCs**: everyone who paired Crystall for Windows with your device, with the PC's name and when it last connected. Remove or block each one; it is disconnected right away.\n- A blocked PC cannot connect and cannot ask for a code any more. You can unblock it in the same place.\n- New switch **Pairings last 1 day**: a PC then needs a new code after a day. It is off, so a pairing lasts until you remove it.\n- Crystall for Windows has the same list and buttons in its Settings, and removing a device there now also removes the PC on the device.\n\n**Crystall for Windows is now an installer**\n\n- It installs like any other program, updates itself, and can make daily world backups, get mods from Modrinth and show this device's log.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b96/Crystall.ipa",
-      "size": 344150473,
+      "version": "1.0b101",
+      "versionDate": "2026-12-24T01:47:15Z",
+      "versionDescription": "**Crystall Metal on more versions**\n\n- Crystall Metal, the renderer made for Apple's graphics chips, now also runs Minecraft **1.21.8, 1.21.9 and 1.21.10** with Fabric. Until now it was only 1.21.11, and 26.2 or newer.\n- Shader packs work there too: BSL, both Complementary packs, MakeUp Ultra Fast and Solas. Photon does not work on these versions.\n- Choose it as the renderer in Profiles. As before, Sodium and Iris wait in a folder while it is on.\n\n1.21.8 and 1.21.10 were tested on a Mac with pictures of real worlds, 1.21.9 uses the very same file as 1.21.10. None of them has been tried on an iPhone or iPad yet.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b101/Crystall.ipa",
+      "size": 344884942,
       "appPermissions": {
         "entitlements": [
           "application-identifier",

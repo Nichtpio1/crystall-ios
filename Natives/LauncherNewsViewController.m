@@ -13,6 +13,10 @@
 #import "CrystallRemux.h"
 #import "CrystallShortcuts.h"
 #import "CrystallWorldViewer.h"
+#import "CrystallBestSettings.h"
+#import "CrystallPCPage.h"
+#import "CrystallUpdateCheck.h"
+#import "CrystallWatch.h"
 #import "authenticator/BaseAuthenticator.h"
 #import "config.h"
 #import "installer/FabricInstallViewController.h"
@@ -331,7 +335,7 @@ enum {
 
     NSDictionary *background = [self backgroundForPage];
     data[@"background"] = background ?: (id)NSNull.null;
-    data[@"christmas"] = CrystallSnowView.christmas ? @YES : @NO;
+    data[@"event"] = CrystallSnowView.event ?: @"";
     id crystal = getPrefObject(@"general.loading_style");
     data[@"crystal"] = [crystal isKindOfClass:NSString.class] ? crystal : @"white";
     data[@"pad"] = @(CrystallControllerNav.isActive);
@@ -488,6 +492,17 @@ enum {
         [self openSidebarRow:CrystallSidebarRowBrowse];
     } else if ([action isEqualToString:@"worldViewer"]) {
         [CrystallWorldViewer presentFrom:self];
+    } else if ([action isEqualToString:@"watch"]) {
+        [CrystallWatch openFrom:self];
+    } else if ([action isEqualToString:@"worlds"]) {
+        [CrystallWatch openWorldsFrom:self];
+    } else if ([action isEqualToString:@"pc"]) {
+        [CrystallPCPage openFrom:self];
+    } else if ([action isEqualToString:@"bestSettings"]) {
+        __weak LauncherNewsViewController *weakSelf = self;
+        [CrystallBestSettings askFrom:self changed:^{ [weakSelf setNeedsHomeRefresh]; }];
+    } else if ([action isEqualToString:@"checkUpdate"]) {
+        [CrystallUpdateCheck checkNowFrom:self];
     } else if ([action isEqualToString:@"controls"]) {
         [nav enterCustomControls];
     } else if ([action isEqualToString:@"profiles"]) {

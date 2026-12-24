@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="color-scheme" content="light dark">
 <title>Crystall</title>
+<link rel="stylesheet" href="events.css">
 <style>
   /* Colours follow iOS: grouped background, white/dark cards, one accent. */
   :root {
@@ -204,6 +205,7 @@
   .sc { background: var(--card); border-radius: 16px; padding: 14px 6px 12px; display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; text-align: center; box-shadow: inset 0 0 0 1px var(--line); }
   .sc.wide { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; gap: 14px; padding: 13px 18px; text-align: left; }
   .sc.wide b { display: block; font-size: 15px; font-weight: 600; } .sc.wide i { font-style: normal; font-weight: 400; color: var(--label2); }
+  .devs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .devs .sc.wide { grid-column: auto; }
   .sc svg { flex: none; width: 26px; height: 26px; color: var(--accent); }
 
   /* ---------- tip ---------- */
@@ -225,7 +227,7 @@
 
   @media (max-width: 760px) {
     .stats { grid-template-columns: 1fr 1fr; }
-    .cols { grid-template-columns: 1fr; }
+    .cols, .devs { grid-template-columns: 1fr; }
   }
   @media (max-width: 600px) {
     body { padding: 8px 16px 24px; }
@@ -243,16 +245,16 @@
     .sv { font-size: 21px; }
   }
 
-  /* ---------- Christmas (Settings > General > Christmas look): snow on the cards, a string of lights, a red Play ---------- */
-  html.xmas .card:not(.hero), html.xmas .stat, html.xmas .ptile:not(.add), html.xmas .sc { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='20'%3E%3Cg transform='translate(0 2)'%3E%3Cpath d='M0 1H160V6C151 6 151 9.5 142 9.5C134 9.5 134 6 126 6C115 6 115 12 104 12C93 12 93 6.5 82 6.5C71 6.5 71 13 60 13C49 13 49 6 38 6C29 6 29 10 20 10C10 10 10 6 0 6z' fill='%23f3f6fc'/%3E%3C/g%3E%3C/svg%3E"); background-repeat: repeat-x; background-position: var(--drift, 0) -4px; }
-  html.xmas .stat:nth-child(2n), html.xmas .ptile:nth-child(2n), html.xmas .sc:nth-child(2n) { --drift: -70px; }
-  html.xmas .ptile:nth-child(3n), html.xmas .sc:nth-child(3n) { --drift: -115px; }
-  html.xmas .scene::before { content: ""; position: absolute; z-index: 1; top: 0; left: 0; right: 0; height: 24px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='24'%3E%3Cpath d='M0 3Q20 15 40 3T80 3' fill='none'/%3E%3Cpath d='M0 3Q20 15 40 3Q60 15 80 3Q100 15 120 3Q140 15 160 3' fill='none' stroke='%23332b3d' stroke-width='1.6'/%3E%3Crect x='18' y='9' width='4' height='3' fill='%23332b3d'/%3E%3Cellipse cx='20' cy='16' rx='3.6' ry='5' fill='%23e5484d'/%3E%3Crect x='58' y='9' width='4' height='3' fill='%23332b3d'/%3E%3Cellipse cx='60' cy='16' rx='3.6' ry='5' fill='%23f2b544' opacity='.35'/%3E%3Crect x='98' y='9' width='4' height='3' fill='%23332b3d'/%3E%3Cellipse cx='100' cy='16' rx='3.6' ry='5' fill='%234fae7c'/%3E%3Crect x='138' y='9' width='4' height='3' fill='%23332b3d'/%3E%3Cellipse cx='140' cy='16' rx='3.6' ry='5' fill='%235bb0f0' opacity='.35'/%3E%3C/svg%3E") repeat-x; pointer-events: none; }
-  html.xmas .bgbtn { top: 32px; }
-  html.xmas .btn.play { background: #b52a35; animation: none; }
+  /* ---------- the events (Settings > General > Event looks): something on the cards, a string of lights, a Play button that fits ---------- */
+  html.ev .card:not(.hero), html.ev .stat, html.ev .ptile:not(.add), html.ev .sc { background-image: var(--cap); background-repeat: repeat-x; background-position: var(--drift, 0) -4px; }
+  html.ev .stat:nth-child(2n), html.ev .ptile:nth-child(2n), html.ev .sc:nth-child(2n) { --drift: -70px; }
+  html.ev .ptile:nth-child(3n), html.ev .sc:nth-child(3n) { --drift: -115px; }
+  html.ev .scene::before { content: ""; position: absolute; z-index: 1; top: 0; left: 0; right: 0; height: 24px; background: var(--string) repeat-x; pointer-events: none; }
+  html.ev .bgbtn { top: 32px; }
+  html.ev .btn.play { background: var(--play); animation: none; }
   @media (prefers-reduced-motion: no-preference) {
-    html.xmas .scene::before { animation: bulbs 2.4s steps(1) infinite; }
-    @keyframes bulbs { 50% { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='24'%3E%3Cpath d='M0 3Q20 15 40 3T80 3' fill='none'/%3E%3Cpath d='M0 3Q20 15 40 3Q60 15 80 3Q100 15 120 3Q140 15 160 3' fill='none' stroke='%23332b3d' stroke-width='1.6'/%3E%3Crect x='18' y='9' width='4' height='3' fill='%23332b3d'/%3E%3Cellipse cx='20' cy='16' rx='3.6' ry='5' fill='%23e5484d' opacity='.35'/%3E%3Crect x='58' y='9' width='4' height='3' fill='%23332b3d'/%3E%3Cellipse cx='60' cy='16' rx='3.6' ry='5' fill='%23f2b544'/%3E%3Crect x='98' y='9' width='4' height='3' fill='%23332b3d'/%3E%3Cellipse cx='100' cy='16' rx='3.6' ry='5' fill='%234fae7c' opacity='.35'/%3E%3Crect x='138' y='9' width='4' height='3' fill='%23332b3d'/%3E%3Cellipse cx='140' cy='16' rx='3.6' ry='5' fill='%235bb0f0'/%3E%3C/svg%3E"); } }
+    html.ev .scene::before { animation: bulbs 2.4s steps(1) infinite; }
+    @keyframes bulbs { 50% { background-image: var(--string2); } }
   }
 </style>
 </head>
@@ -313,6 +315,15 @@
     </button>
   </div>
 
+  <section>
+    <div class="head"><h2 data-t="devices"></h2></div>
+    <div class="devs">
+      <button class="sc wide" data-action="watch"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="15" height="18" rx="2.500"/><rect x="15" y="10" width="8" height="13" rx="2" fill="var(--card)"/><path d="M9 10.500v5l4-2.500z" fill="currentColor"/></svg><span><b data-t="watch"></b><i data-t="watchSub"></i></span></button>
+      <button class="sc wide" data-action="worlds"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M16 4.500 20.500 9 16 13.500M22 17H6M10 12.500 5.500 17 10 21.500"/></svg><span><b data-t="worlds"></b><i data-t="worldsSub"></i></span></button>
+      <button class="sc wide" data-action="pc"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="20" height="14" rx="2"/><path d="M13 18v4M8.500 22h9"/></svg><span><b data-t="pc"></b><i data-t="pcSub"></i></span></button>
+    </div>
+  </section>
+
   <div class="cols">
     <section>
       <div class="head"><h2 data-t="thisProfile"></h2></div>
@@ -320,6 +331,7 @@
         <div class="row"><span class="k" data-t="version"></span><span class="v" id="vVersion">–</span></div>
         <div class="row"><span class="k" data-t="loader"></span><span class="v" id="vLoader">–</span></div>
         <button class="row tap" data-action="settings"><span class="k" data-t="renderer"></span><span class="v" id="vRenderer">–</span><svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="row tap" data-action="bestSettings"><span class="k" data-t="best"></span><span class="v" data-t="bestSub"></span><svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <div class="row"><span class="k" data-t="lastPlayed"></span><span class="v" id="vLast">–</span></div>
         <div class="row"><span class="k" data-t="playTime"></span><span class="v" id="vTime">–</span></div>
         <button class="row tap" data-action="profiles"><span class="k" data-t="installed"></span><span class="v" id="vVersions">–</span><svg class="chev" viewBox="0 0 8 13"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -369,7 +381,7 @@
   </section>
 
   <footer>
-    <span id="build">Crystall</span><br>
+    <span id="build">Crystall</span> · <button class="more" data-action="checkUpdate" data-t="checkUpdate"></button><br>
     <span data-t="license"></span>
     <a href="https://github.com/Nichtpio1/crystall-ios">GitHub</a>
   </footer>
@@ -387,6 +399,9 @@
       renderer: "Renderer", lastPlayed: "Last played", installed: "Installed versions",
       profiles: "Profiles", seeAll: "See all", shortcuts: "Shortcuts", newProfile: "New profile", installMod: "Mods & more",
       controls: "Touch controls", settings: "Settings", runJar: "Run a .jar", sendLogs: "Send logs", worldViewer: "World Viewer", worldViewerSub: "Fly through your worlds in 3D, without starting Minecraft",
+      devices: "Your devices", watch: "Play from another device", watchSub: "Shows a game from your other iPhone or iPad here",
+      worlds: "Copy worlds", worldsSub: "Between this device and another iPhone or iPad", pc: "My PC", pcSub: "Connect Crystall for Windows, see paired PCs",
+      best: "Best settings", bestSub: "Set up for this device", checkUpdate: "Check for updates",
       tip: "Tip", next: "Next", whatsNew: "What's new",
       memoryShort: "Memory", mods: "Mods", account: "Account",
       license: "Free software under the GNU GPL v3, based on the work of the PojavLauncher and AngelAuraMC teams.",
@@ -415,6 +430,8 @@
         "Settings › General › Loading screen picks the colour of the crystal you see while the game starts."
       ],
       news: [
+        ["A look for every event", "Fireworks at New Year, hearts on Valentine's Day, a spring morning at Easter, a haunted house at Halloween. Each look comes with its event, together with an app icon, and goes again. Off switch: Settings › General › Event looks."],
+        ["Everything in its place", "Playing from another device, copying worlds and your PC are on Home now, under Your devices. Best settings is on Home and in Profiles. Settings only has settings."],
         ["World Viewer", "Fly through your own worlds in 3D without starting Minecraft: X-ray for ores, slice the world open, full bright, photos. You find it under Shortcuts.", "beta"],
         ["Voice chat and more", "Simple Voice Chat and Plasmo Voice can hear you: the microphone turns on by itself when one of them is installed. Home now shows your play time and your latest screenshots; tap one to view or share it."],
         ["Controller support", "Move through the whole launcher with a game controller: A selects, B goes back, LB and RB switch pages, ☰ starts the game. In the game the sticks walk and look smoothly, RT attacks, LT uses, and Settings has look speed, pointer speed and aiming by tilting the controller. Text boxes and chat open a keyboard you can type on with the controller."],
@@ -432,6 +449,9 @@
       renderer: "Renderer", lastPlayed: "Zuletzt gespielt", installed: "Installierte Versionen",
       profiles: "Profile", seeAll: "Alle", shortcuts: "Schnellzugriff", newProfile: "Neues Profil", installMod: "Mods & mehr",
       controls: "Touch-Steuerung", settings: "Einstellungen", runJar: ".jar ausführen", sendLogs: "Logs senden", worldViewer: "Welt-Ansicht", worldViewerSub: "Flieg in 3D durch deine Welten, ohne Minecraft zu starten",
+      devices: "Deine Geräte", watch: "Von anderem Gerät spielen", watchSub: "Zeigt hier ein Spiel von deinem anderen iPhone oder iPad",
+      worlds: "Welten kopieren", worldsSub: "Zwischen diesem und einem anderen iPhone oder iPad", pc: "Mein PC", pcSub: "Crystall für Windows verbinden, gekoppelte PCs",
+      best: "Beste Einstellungen", bestSub: "Für dieses Gerät einrichten", checkUpdate: "Nach Updates suchen",
       tip: "Tipp", next: "Weiter", whatsNew: "Neu in Crystall",
       memoryShort: "Speicher", mods: "Mods", account: "Konto",
       license: "Freie Software unter der GNU GPL v3, basierend auf der Arbeit der Teams von PojavLauncher und AngelAuraMC.",
@@ -460,6 +480,8 @@
         "Einstellungen › Allgemein › Ladebildschirm wählt die Farbe des Kristalls beim Spielstart."
       ],
       news: [
+        ["Ein Look für jedes Event", "Feuerwerk zu Neujahr, Herzen am Valentinstag, ein Frühlingsmorgen zu Ostern, ein Spukhaus an Halloween. Jeder Look kommt mit seinem Event, samt App-Icon, und geht danach wieder. Ausschalten: Einstellungen › Allgemein › Event-Looks."],
+        ["Alles an seinem Platz", "Von einem anderen Gerät spielen, Welten kopieren und dein PC sind jetzt auf der Startseite unter Deine Geräte. Beste Einstellungen findest du dort und bei den Profilen. In den Einstellungen sind nur noch Einstellungen."],
         ["Welt-Ansicht", "Flieg in 3D durch deine eigenen Welten, ohne Minecraft zu starten: Röntgen für Erze, Welt aufschneiden, ganz hell, Fotos. Du findest sie im Schnellzugriff.", "Beta"],
         ["Voice-Chat und mehr", "Simple Voice Chat und Plasmo Voice hören dich jetzt: Das Mikrofon schaltet sich von selbst ein, wenn eine davon installiert ist. Die Startseite zeigt deine Spielzeit und deine neuesten Screenshots; tippe einen an, um ihn anzusehen oder zu teilen."],
         ["Controller-Steuerung", "Der ganze Launcher lässt sich mit einem Controller bedienen: A wählt aus, B geht zurück, LB und RB wechseln die Seite, ☰ startet das Spiel. Im Spiel laufen und schauen die Sticks flüssig, RT greift an, LT benutzt, und in den Einstellungen gibt es Blick- und Zeigergeschwindigkeit und Zielen durch Kippen. Textfelder und der Chat öffnen eine Tastatur, auf der du mit dem Controller tippst."],
@@ -798,7 +820,11 @@
     if (data.counts) $("vVersions").textContent = data.counts.versions;
     renderProfiles(data.profiles);
     if (data.build) $("build").textContent = "Crystall " + data.build;
-    if ("christmas" in data) document.documentElement.classList.toggle("xmas", !!data.christmas);
+    if ("event" in data) { // events.css
+      var l = document.documentElement.classList;
+      Array.prototype.slice.call(l).forEach(function (c) { if (/^ev(-|$)/.test(c)) l.remove(c); });
+      if (data.event) l.add("ev", "ev-" + data.event);
+    }
     if ("background" in data) applyBackground(data.background);
     if (data.crystal !== state.crystal) { state.crystal = data.crystal; if (!crystal.running) runCrystal(); }
   }
@@ -1108,7 +1134,7 @@
       renderer: "auto", memory: { allocated: 2048, total: 8192 }, jit: true, mods: 23,
       account: { name: "Player", kind: "local" },
       counts: { versions: 4, profiles: 3 }, build: "1.0 · 271802d",
-      crystal: params.get("crystal") || "pink",
+      crystal: params.get("crystal") || "pink", event: params.get("event") || "",
       shots: demoShots(), shotCount: 14,
       quick: { loader: "fabric", mc: "1.21.11", pack: params.get("pack") || "available", mods: [
         { slug: "fabric-api", name: "Fabric API", state: "installed" }, { slug: "sodium", name: "Sodium", state: "installing" },

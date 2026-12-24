@@ -216,6 +216,7 @@ static const void *CBOriginalStyleKey = &CBOriginalStyleKey;
 @property(nonatomic, weak) UIViewController *split;
 @property(nonatomic) CrystallBackdropView *view;
 @property(nonatomic) CrystallSnowView *snow;
+@property(nonatomic) NSString *snowEvent;
 @property(nonatomic) NSTimer *timer;
 @property(nonatomic) NSHashTable<UIView *> *changed;
 @property(nonatomic) BOOL active;
@@ -232,19 +233,21 @@ static CrystallBackdrop *shared;
 
 + (NSString *)liveWallpaper {
     NSString *chosen = self.chosenWallpaper;
-    if (chosen || !CrystallSnowView.christmas) return chosen;
-    return [[NSUserDefaults.standardUserDefaults dictionaryForKey:CBKey][@"kind"] isKindOfClass:NSString.class] ? nil : @"winter";
+    if (chosen || !CrystallSnowView.event) return chosen;
+    return [[NSUserDefaults.standardUserDefaults dictionaryForKey:CBKey][@"kind"] isKindOfClass:NSString.class] ? nil : CrystallSnowView.scene;
 }
 
-// The falling snow lies over every page of the launcher; it is gone behind a game
+// What falls at an event (snow, hearts, leaves) lies over every page of the launcher; it is gone behind a game
 - (void)updateSnow:(BOOL)shown {
     UIView *over = self.split.view;
-    if (!shown || !CrystallSnowView.christmas || !over) {
+    NSString *event = CrystallSnowView.event;
+    if (!shown || !event || !over) {
         [self.snow removeFromSuperview];
         self.snow = nil;
         return;
     }
-    if (self.snow.superview != over) {
+    if (self.snow.superview != over || ![self.snowEvent isEqualToString:event]) {
+        self.snowEvent = event;
         [self.snow removeFromSuperview];
         self.snow = [[CrystallSnowView alloc] initWithFrame:over.bounds];
         [over addSubview:self.snow];
@@ -253,6 +256,10 @@ static CrystallBackdrop *shared;
 }
 
 + (BOOL)isShown { return shared.active; }
+
++ (void)pageComing:(UIViewController *)page {
+    if (shared.active) [shared makeSeeThrough:page];
+}
 
 + (void)installIn:(UIViewController *)split {
     if (!shared) {
@@ -353,10 +360,10 @@ static CrystallBackdrop *shared;
         table.backgroundView = nil;
         // Grouped lists get glass rows; plain ones (the sidebar) just float over the picture
         if (table.style != UITableViewStylePlain) {
-            BOOL christmas = CrystallSnowView.christmas;
+            NSString *event = CrystallSnowView.event;
             for (UITableViewCell *cell in table.visibleCells) {
                 [self glassCell:cell];
-                [CrystallSnowView setSnow:christmas && [table indexPathForCell:cell].row == 0 onCell:cell];
+                [CrystallSnowView decorate:cell for:[table indexPathForCell:cell].row == 0 ? event : nil];
             }
         } else {
             for (UITableViewCell *cell in table.visibleCells) [self clearBackgroundOf:cell];
@@ -368,8 +375,7 @@ static CrystallBackdrop *shared;
             web.opaque = NO;
             [self clearBackgroundOf:web];
             [self clearBackgroundOf:web.scrollView];
-            [web evaluateJavaScript:CrystallSnowView.christmas ? @"document.documentElement.classList.add('seethrough', 'xmas')"
-                : @"document.documentElement.classList.add('seethrough'); document.documentElement.classList.remove('xmas')" completionHandler:nil];
+            [web evaluateJavaScript:[@"document.documentElement.classList.add('seethrough'); " stringByAppendingString:CrystallSnowView.script] completionHandler:nil];
         }
     }
 }
@@ -420,7 +426,7 @@ static CrystallBackdrop *shared;
         id original = objc_getAssociatedObject(view, CBOriginalColorKey);
         if ([original isEqual:@"glass"]) {
             UITableViewCell *cell = (UITableViewCell *)view;
-            [CrystallSnowView setSnow:NO onCell:cell];
+            [CrystallSnowView decorate:cell for:nil];
             if (cell.backgroundConfiguration) {
                 cell.backgroundConfiguration = [UIBackgroundConfiguration listGroupedCellConfiguration];
             } else {
@@ -430,7 +436,7 @@ static CrystallBackdrop *shared;
             view.backgroundColor = [original isKindOfClass:UIColor.class] ? original : nil;
         }
         if ([view isKindOfClass:WKWebView.class]) {
-            [(WKWebView *)view evaluateJavaScript:@"document.documentElement.classList.remove('seethrough', 'xmas')" completionHandler:nil];
+            [(WKWebView *)view evaluateJavaScript:@"document.documentElement.classList.remove('seethrough', 'ev')" completionHandler:nil];
         }
         objc_setAssociatedObject(view, CBOriginalColorKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }

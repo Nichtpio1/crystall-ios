@@ -10,6 +10,8 @@
 #import "CrystallGames.h"
 #import "CrystallJavaDownloader.h"
 #import "CrystallLoadingView.h"
+#import "CrystallPCPage.h"
+#import "CrystallWatch.h"
 #import "CustomControlsViewController.h"
 #import "FileListViewController.h"
 #import "FolderBrowserViewController.h"
@@ -161,6 +163,17 @@ static void Visit(BOOL deep) {
         });
         Down(name, page);
     }
+    // What Home opens for other devices
+    Main(^{ [CrystallWatch openFrom:Top()]; });
+    Shot(@"15-watch", 1.5);
+    Close();
+    Main(^{ [CrystallWatch openWorldsFrom:Top()]; });
+    Shot(@"16-worlds", 1.5);
+    Close();
+    Main(^{ [CrystallPCPage openFrom:Top()]; });
+    Shot(@"17-pc", 1.5);
+    Down(@"17-pc", top);
+    Close();
     // What the settings and the versions open
     struct { const char *name; __unsafe_unretained Class class; BOOL nav; } more[] = {
         {"20-accounts", AccountListViewController.class, YES}, {"21-focus-style", CrystallFocusStyleViewController.class, YES},

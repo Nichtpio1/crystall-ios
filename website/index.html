@@ -9,14 +9,28 @@
 <meta property="og:description" content="Play Minecraft: Java Edition on your iPhone and iPad.">
 <meta name="theme-color" content="#17131c">
 <link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="events.css">
 <script>
-// The Christmas look: December until January 6, and only if it was not switched off here
-{
-  const day = new Date(), season = day.getMonth() === 11 || (day.getMonth() === 0 && day.getDate() <= 6);
+// The looks of the events: each one only while its event is, on the same days as in the app (CrystallSnow.m)
+const eventOf = day => {
+  const y = day.getFullYear(), m = day.getMonth() + 1, d = day.getDate(), whole = Math.floor;
+  if ((m === 12 && d === 31) || (m === 1 && d === 1)) return 'newyear';
+  if (m === 12 || (m === 1 && d <= 6)) return 'christmas';
+  if (m === 2 && d >= 7 && d <= 14) return 'valentine';
+  if ((m === 10 && d >= 17) || (m === 11 && d === 1)) return 'halloween';
+  // Easter Sunday as a day of March (32 is April 1): from nine days before to Easter Monday
+  const a = y % 19, b = whole(y / 100), c = y % 100, h = (19 * a + b - whole(b / 4) - whole((b - whole((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * whole(c / 4) - h - c % 4) % 7, sunday = h + l - 7 * whole((a + 11 * h + 22 * l) / 451) + 22;
+  const today = m === 3 ? d : m === 4 ? d + 31 : -99;
+  return today >= sunday - 9 && today <= sunday + 1 ? 'easter' : '';
+};
+// ?event=… is for trying them out on the own computer
+const eventName = (location.hostname === 'localhost' && new URLSearchParams(location.search).get('event')) || eventOf(new Date());
+if (eventName) {
   let off = false;
   try { off = localStorage.getItem('snow') === 'off'; } catch {}
-  if (season) document.documentElement.classList.add('season');
-  if (season && !off) document.documentElement.classList.add('xmas');
+  document.documentElement.classList.add('season', 'ev-' + eventName);
+  if (!off) document.documentElement.classList.add('ev');
 }
 </script>
 <style>
@@ -78,16 +92,17 @@ details{border-bottom:1px solid var(--line)}
 summary{padding:18px 0;font-weight:600;cursor:pointer}
 details p{color:var(--soft);padding-bottom:20px;max-width:44em}
 .winter,.snow,.lights,#snow{display:none}
-.xmas .sky{display:none}
-.xmas .winter{display:block;position:absolute;inset:0;z-index:-2;width:100%;max-width:none;height:100%;object-fit:cover;object-position:96% 100%;image-rendering:pixelated}
-.xmas header::after{background:linear-gradient(#0b102930,#0b102966 40%,#0b102980 72%,#17131c)}
-.xmas header h1,.xmas header p,.xmas header small,.xmas nav,.xmas .counts{text-shadow:0 1px 4px #0b1029,0 0 14px #0b1029b0}
-.xmas .lights{display:block;position:absolute;top:0;left:0;right:0;height:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='24'%3E%3Cpath d='M0 3Q20 15 40 3T80 3' fill='none'/%3E%3Cpath d='M0 3Q20 15 40 3Q60 15 80 3Q100 15 120 3Q140 15 160 3' fill='none' stroke='%23332b3d' stroke-width='1.6'/%3E%3Crect x='18' y='9' width='4' height='3' fill='%23332b3d'/%3E%3Cellipse cx='20' cy='16' rx='3.6' ry='5' fill='%23e5484d'/%3E%3Crect x='58' y='9' width='4' height='3' fill='%23332b3d'/%3E%3Cellipse cx='60' cy='16' rx='3.6' ry='5' fill='%23f2b544' opacity='.35'/%3E%3Crect x='98' y='9' width='4' height='3' fill='%23332b3d'/%3E%3Cellipse cx='100' cy='16' rx='3.6' ry='5' fill='%234fae7c'/%3E%3Crect x='138' y='9' width='4' height='3' fill='%23332b3d'/%3E%3Cellipse cx='140' cy='16' rx='3.6' ry='5' fill='%235bb0f0' opacity='.35'/%3E%3C/svg%3E") repeat-x}
-.xmas .card{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='20'%3E%3Cg transform='translate(0 2)'%3E%3Cpath d='M0 1H160V6C151 6 151 9.5 142 9.5C134 9.5 134 6 126 6C115 6 115 12 104 12C93 12 93 6.5 82 6.5C71 6.5 71 13 60 13C49 13 49 6 38 6C29 6 29 10 20 10C10 10 10 6 0 6z' fill='%23f3f6fc'/%3E%3C/g%3E%3C/svg%3E");background-repeat:repeat-x;background-position:0 -4px;overflow:hidden}
-.xmas .card:nth-child(2n){background-position-x:-70px}
-.xmas .snow{display:block;position:fixed;inset:0;z-index:5;width:100%;height:100%;pointer-events:none}
+.ev .sky{display:none}
+.ev .winter{display:block;position:absolute;inset:0;z-index:-2;width:100%;max-width:none;height:100%;object-fit:cover;object-position:var(--at,96%) 100%;image-rendering:pixelated}
+.ev header::after{background:linear-gradient(#0b102930,#0b102966 40%,#0b102980 72%,#17131c)}
+.ev header h1,.ev header p,.ev header small,.ev nav,.ev .counts{text-shadow:0 1px 4px #0b1029,0 0 14px #0b1029b0}
+.ev-newyear{--at:22%}.ev-valentine,.ev-halloween{--at:84%}.ev-easter{--at:16%}
+.ev .lights{display:block;position:absolute;top:0;left:0;right:0;height:24px;background:var(--string) repeat-x}
+.ev .card{background-image:var(--cap);background-repeat:repeat-x;background-position:0 -4px;overflow:hidden}
+.ev .card:nth-child(2n){background-position-x:-70px}
+.ev .snow{display:block;position:fixed;inset:0;z-index:5;width:100%;height:100%;pointer-events:none}
 .season #snow{display:inline;padding:10px 0;border:0;background:none;color:var(--light);font:inherit;text-decoration:underline;cursor:pointer}
-@media (prefers-reduced-motion:no-preference){.xmas .lights{animation:lights 2.4s steps(1) infinite}@keyframes lights{50%{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='24'%3E%3Cpath d='M0 3Q20 15 40 3T80 3' fill='none'/%3E%3Cpath d='M0 3Q20 15 40 3Q60 15 80 3Q100 15 120 3Q140 15 160 3' fill='none' stroke='%23332b3d' stroke-width='1.6'/%3E%3Crect x='18' y='9' width='4' height='3' fill='%23332b3d'/%3E%3Cellipse cx='20' cy='16' rx='3.6' ry='5' fill='%23e5484d' opacity='.35'/%3E%3Crect x='58' y='9' width='4' height='3' fill='%23332b3d'/%3E%3Cellipse cx='60' cy='16' rx='3.6' ry='5' fill='%23f2b544'/%3E%3Crect x='98' y='9' width='4' height='3' fill='%23332b3d'/%3E%3Cellipse cx='100' cy='16' rx='3.6' ry='5' fill='%234fae7c' opacity='.35'/%3E%3Crect x='138' y='9' width='4' height='3' fill='%23332b3d'/%3E%3Cellipse cx='140' cy='16' rx='3.6' ry='5' fill='%235bb0f0'/%3E%3C/svg%3E")}}}
+@media (prefers-reduced-motion:no-preference){.ev .lights{animation:lights 2.4s steps(1) infinite}@keyframes lights{50%{background-image:var(--string2)}}}
 footer{border-top:1px solid var(--line);padding:34px 0 50px;font-size:15px;color:var(--soft)}
 footer p+p{margin-top:10px}
 @media(max-width:700px){.two,.list{grid-template-columns:minmax(0,1fr)}.card{padding:22px}header .pill{width:100%;justify-content:center}}
@@ -97,7 +112,7 @@ footer p+p{margin-top:10px}
 <body>
 <header>
   <img class="sky" src="sky.jpg" alt="">
-  <img class="winter" src="winter.png" width="400" height="190" alt="" loading="lazy">
+  <img class="winter" id="scene" width="400" height="190" alt="">
   <div class="lights" aria-hidden="true"></div>
   <div class="wrap">
     <img class="icon" id="icon" src="crystall.png" width="168" height="168" alt="">
@@ -192,7 +207,7 @@ footer p+p{margin-top:10px}
   <p>Crystall is based on <a href="https://github.com/AngelAuraMC/Amethyst-iOS">Amethyst</a> by AngelAuraMC, which grew out of PojavLauncher. Legends and Dungeons: includes work from BCD by <a href="https://github.com/thebcd69/bcd-games">thebcd69</a>.</p>
   <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
   <p>The visitor counter counts each browser once. It runs on <a href="https://abacus.jasoncameron.dev/">Abacus</a>, which gets a request from your browser for it. The download numbers come from GitHub, include updates and are refreshed about every hour.</p>
-  <button id="snow" type="button">Turn the snow off</button>
+  <button id="snow" type="button">Turn off the snow</button>
 </div></footer>
 <canvas class="snow" id="flakes" aria-hidden="true"></canvas>
 <script>
@@ -256,35 +271,51 @@ footer p+p{margin-top:10px}
       count('visitors', value);
     }).catch(() => {});
 
-  // The Christmas look
+  // The look of the event
   const root = document.documentElement, snow = document.getElementById('snow'), canvas = document.getElementById('flakes'), icon = document.getElementById('icon');
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), g = canvas.getContext('2d');
   let flakes = [], going = 0, before = 0;
+  // What falls: nothing here means round flakes of snow
+  const falls = {
+    newyear: ['M-3 -5h6v10h-6z', '#f6cf57', '#f0f2fa', '#ff6b7d', '#58cdf5', '#b58bff'],
+    valentine: ['M0 6C-12 -2 -6 -9 0 -4C6 -9 12 -2 0 6z', '#e0466f', '#ff8fab', '#ffc6d4'],
+    easter: ['M0 -6C6 -3 4 6 0 6C-4 6 -6 -3 0 -6z', '#ffd6e2', '#f2aac1', '#fff3f6'],
+    halloween: ['M0 -7L1.5 -3.5 4.300 -4.700 3.700 -1.500 7 -1 4.200 1.200 5 3.500 1 3 .5 7H-.5L-1 3-5 3.500-4.200 1.200-7 -1-3.700 -1.500-4.300 -4.700-1.500 -3.500z', '#d9691e', '#b0421c', '#e0a02e']
+  }[eventName];
+  const piece = falls && new Path2D(falls[0]);
   const fall = now => {
-    if (!root.classList.contains('xmas') || document.hidden || calm.matches) { going = 0; g.clearRect(0, 0, canvas.width, canvas.height); return; }
+    if (!root.classList.contains('ev') || document.hidden || calm.matches) { going = 0; g.clearRect(0, 0, canvas.width, canvas.height); return; }
     const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2), passed = Math.min((now - before) / 1000, .1);
     before = now;
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
-    const wanted = Math.min(130, Math.round(w * h / 11000));
+    const wanted = Math.min(130, Math.round(w * h / (piece ? 24000 : 11000)));
     while (flakes.length < wanted) { const near = Math.random(); flakes.push({ x: Math.random(), y: Math.random() * h, near, sway: Math.random() * 7 }); }
     flakes.length = wanted;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.fillStyle = '#fff';
     for (const f of flakes) {
       f.y += (24 + 46 * f.near) * passed;
-      if (f.y > h + 5) { f.y = -5; f.x = Math.random(); }
+      if (f.y > h + 10) { f.y = -10; f.x = Math.random(); }
       g.globalAlpha = .3 + .5 * f.near;
+      if (piece) {
+        const size = .6 + .6 * f.near, turn = now / 1500 * (f.x > .5 ? 1 : -1) + f.sway;
+        g.save(); g.globalAlpha += .15; g.fillStyle = falls[1 + Math.floor(f.sway * 10) % (falls.length - 1)];
+        g.translate(f.x * w + Math.sin(now / 1400 + f.sway) * 18 * f.near, f.y); g.rotate(turn * .6);
+        g.scale(size * (eventName === 'newyear' ? Math.cos(turn * 3) : 1), size); g.fill(piece); g.restore();
+        continue;
+      }
       g.beginPath(); g.arc(f.x * w + Math.sin(now / 1400 + f.sway) * 12 * f.near, f.y, 1 + 2 * f.near, 0, 7); g.fill();
     }
     going = requestAnimationFrame(fall);
   };
   const dress = () => {
-    const on = root.classList.contains('xmas');
-    icon.src = on ? 'christmas.png' : 'crystall.png';
-    snow.textContent = on ? 'Turn the snow off' : 'Turn the snow on';
+    const on = root.classList.contains('ev');
+    icon.src = !on ? 'crystall.png' : eventName === 'christmas' ? 'christmas.png' : eventName + '-icon.png';
+    if (on) document.getElementById('scene').src = eventName === 'christmas' ? 'winter.png' : eventName + '.png';
+    snow.textContent = (on ? 'Turn off ' : 'Turn on ') + (piece ? 'the event look' : 'the snow');
     if (on && !going) { before = performance.now(); going = requestAnimationFrame(fall); }
   };
   snow.onclick = () => {
-    const on = root.classList.toggle('xmas');
+    const on = root.classList.toggle('ev');
     try { localStorage.setItem('snow', on ? 'on' : 'off'); } catch {}
     dress();
   };

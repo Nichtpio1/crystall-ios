@@ -4,7 +4,7 @@
 set -u
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 R=$1; shift
-[ $# -gt 0 ] || set -- "iPhone SE (3rd generation)" "iPhone 17 Pro|iPhone 16 Pro|iPhone 15 Pro"
+[ $# -gt 0 ] || set -- "iPad Air 11-inch (M3)|iPad Air 11-inch (M2)|iPad Air (5th generation)" "iPhone SE (3rd generation)" "iPhone 17 Pro|iPhone 16 Pro|iPhone 15 Pro"
 ARCH=$(uname -m)
 case $ARCH in arm64) ZERO='mov x0, #0';; *) ZERO='xorl %eax, %eax';; esac
 W=$(mktemp -d)

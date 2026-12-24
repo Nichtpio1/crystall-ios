@@ -179,8 +179,12 @@
 "preference.title.wallpaper-overworld" = "Overworld";
 "preference.title.wallpaper-winter" = "Winter night";
 "preference.title.appicon-christmas" = "Christmas";
-"preference.title.christmas" = "Christmas look";
-"preference.detail.christmas" = "Snow, lights and a winter night in the whole launcher. It comes by itself in December and leaves after January 6. The Christmas icon is under Set app icon.";
+"preference.title.appicon-newyear" = "New Year";
+"preference.title.appicon-valentine" = "Valentine's Day";
+"preference.title.appicon-easter" = "Easter";
+"preference.title.appicon-halloween" = "Halloween";
+"preference.title.christmas" = "Event looks";
+"preference.detail.christmas" = "The launcher dresses up for Christmas, New Year, Valentine's Day, Easter and Halloween. Each look comes and goes by itself with its event, and so does its icon under Set app icon.";
 "crystall.shortcut.add" = "Add to Home Screen…";
 "crystall.shortcut.add.short" = "Home Screen";
 "crystall.shortcut.edit" = "Edit";
@@ -222,7 +226,7 @@
 "preference.title.renderer.debug.auto" = "Auto: gl4es or ANGLE";
 "preference.title.renderer.debug.gl4es" = "holy gl4es - exports OpenGL 2.1";
 "preference.title.renderer.debug.angle" = "ANGLE (1.17+) - exports OpenGL 3.2 (Core Profile, limited)";
-"preference.title.renderer.debug.metal" = "Crystall Metal (26.2 and later; Fabric 1.21.11) - no OpenGL, BETA";
+"preference.title.renderer.debug.metal" = "Crystall Metal (26.2 and later; Fabric 1.21.8 to 1.21.11) - no OpenGL, BETA";
 "preference.title.renderer.debug.mg" = "MobileGlues (1.17+) - exports OpenGL 4.0, EXPERIMENTAL";
 "preference.title.renderer.debug.zink" = "Zink (Mesa 21.0) - exports OpenGL 4.1";
 
@@ -609,8 +613,8 @@
 "crystall.games.shots" = "Screenshots";
 "crystall.games.source" = "Pictures and description from the game's Steam store page.";
 "crystall.games.state" = "How well it runs";
-"crystall.games.note.legends" = "Not tested on an iPad yet. Crystall starts it with MetalFX upscaling: set a lower resolution in the game for more frames per second.";
-"crystall.games.note.dungeons" = "Not tested on an iPad yet. Crystall starts it with MetalFX upscaling: set a lower resolution in the game for more frames per second.";
+"crystall.games.note.legends" = "It runs, but slowly: an iPad Air with M1 had about 17 frames per second in the open world before the latest speed-ups. A lower resolution in the game helps.";
+"crystall.games.note.dungeons" = "Nobody has reported its speed yet. A lower resolution in the game gives more frames per second.";
 "crystall.games.note.dungeons2" = "In BCD's tests it reached the main menu and online play, with graphics glitches and a low frame rate.";
 "crystall.games.engine" = "Game engine %@ (based on BCD)";
 "crystall.games.engine.missing" = "This build of Crystall doesn't have the game engine yet. It comes with a later update.";
@@ -757,7 +761,14 @@
 "crystall.watch.search" = "Looking for devices";
 "crystall.watch.how" = "Open Crystall on the other iPhone or iPad, in the same Wi-Fi. It runs the game; this device shows it and controls it.";
 "crystall.watch.address" = "Enter its address";
-"crystall.watch.address.note" = "The other device shows it in Settings under \"Address for the PC\".";
+"crystall.watch.address.note" = "The other device shows it on Home under \"My PC\".";
+"crystall.watch.worlds.how" = "Open Crystall on the other iPhone or iPad, in the same Wi-Fi. Worlds are copied; nothing is deleted or overwritten.";
+"crystall.pc.page" = "My PC";
+"crystall.tools" = "For \"%@\"";
+"crystall.tools.worlds" = "Copy worlds";
+"crystall.tools.worlds.detail" = "Send a world to another iPhone or iPad, or get one from there.";
+"crystall.tools.viewer" = "World Viewer";
+"crystall.tools.viewer.detail" = "Fly through your worlds in 3D, without starting Minecraft.";
 "crystall.watch.address.wrong" = "This is not an address like 192.168.1.20:51515.";
 "crystall.watch.code" = "Type this code on %@. You only do this once.";
 "crystall.watch.failed" = "That didn't work";

@@ -137,6 +137,16 @@ if version in ("1.21.6", "1.21.7", "1.21.8"):
     os.remove(os.path.join(out, MAIN + "mixin/GpuDeviceInfoMixin.java"))
     change("src/main/resources/crystall-metal.mixins.json", ('    "GpuDeviceInfoMixin",\n', ""))
     change("src/main/resources/fabric.mod.json", (">=1.21.9 <=1.21.10", ">=1.21.6 <=1.21.8"))
+    # The square that covers the screen is made at the start here, for the effects after the world (blurred menus)
+    change(MAIN + "mixin/RenderSystemMixin.java",
+        ("    @Shadow\n    private static DynamicUniforms dynamicUniforms;\n", "    @Shadow\n    private static DynamicUniforms dynamicUniforms;\n    @Shadow\n    private static com.mojang.blaze3d.buffers.GpuBuffer QUAD_VERTEX_BUFFER;\n"),
+        ("        dynamicUniforms = new DynamicUniforms();\n", """        dynamicUniforms = new DynamicUniforms();
+        java.nio.ByteBuffer corners = java.nio.ByteBuffer.allocateDirect(48).order(java.nio.ByteOrder.nativeOrder());
+        for (float f : new float[] {0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0}) {
+            corners.putFloat(f);
+        }
+        QUAD_VERTEX_BUFFER = device.createBuffer(() -> "Quad", com.mojang.blaze3d.buffers.GpuBuffer.USAGE_VERTEX, corners.flip());
+"""))
     add(MAIN + "shaders/SkyRenderState.java", """package net.crystall.metal.shaders;
 
 import net.minecraft.client.render.Camera;

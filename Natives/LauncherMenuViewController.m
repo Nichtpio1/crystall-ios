@@ -347,7 +347,7 @@
     [self.accountButton sizeToFit];
     if (self.accountButton.currentAttributedTitle.length == 0) return;
     CGRect frame = self.accountButton.frame;
-    frame.size.width += 10;
+    frame.size.width += 20;
     self.accountButton.frame = frame;
 }
 

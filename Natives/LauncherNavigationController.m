@@ -1,6 +1,7 @@
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #include <signal.h>
 #import "CrystallLoadingView.h"
+#import "CrystallBackdrop.h"
 #import "CrystallBuiltInJIT.h"
 #import "CrystallGames.h"
 #import "authenticator/BaseAuthenticator.h"
@@ -172,6 +173,52 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     if (!viewControllers.firstObject.toolbarItems && self.globalToolbarItems) {
         viewControllers.firstObject.toolbarItems = self.globalToolbarItems;
     }
+}
+
+#pragma mark - Pages over the picture
+
+// Pages are see-through over the launcher's picture. While one slides over the other, both would be readable
+// at once: the one that leaves fades away quickly, the other one appears.
+- (void)fadePages {
+    id<UIViewControllerTransitionCoordinator> move = self.transitionCoordinator;
+    if (!move.animated || !CrystallBackdrop.isShown) return;
+    UIViewController *old = [move viewControllerForKey:UITransitionContextFromViewControllerKey];
+    UIViewController *next = [move viewControllerForKey:UITransitionContextToViewControllerKey];
+    if (!old || !next || old == next || old.navigationController == nil && next.navigationController == nil) return;
+    [CrystallBackdrop pageComing:next];
+    next.view.alpha = 0;
+    if (move.isInteractive) {
+        // Follows the finger
+        [move animateAlongsideTransition:^(id<UIViewControllerTransitionCoordinatorContext> context) {
+            old.view.alpha = 0;
+            next.view.alpha = 1;
+        } completion:nil];
+    } else {
+        [UIView animateWithDuration:0.12 delay:0 options:UIViewAnimationOptionCurveEaseOut animations:^{ old.view.alpha = 0; } completion:nil];
+        [UIView animateWithDuration:0.2 delay:0.08 options:UIViewAnimationOptionCurveEaseOut animations:^{ next.view.alpha = 1; } completion:nil];
+    }
+    [move animateAlongsideTransition:nil completion:^(id<UIViewControllerTransitionCoordinatorContext> context) {
+        // Also after a swipe back that was let go of
+        old.view.alpha = next.view.alpha = 1;
+        [CrystallBackdrop pageComing:context.isCancelled ? old : next];
+    }];
+}
+
+- (void)pushViewController:(UIViewController *)page animated:(BOOL)animated {
+    [super pushViewController:page animated:animated];
+    if (animated) [self fadePages];
+}
+
+- (UIViewController *)popViewControllerAnimated:(BOOL)animated {
+    UIViewController *page = [super popViewControllerAnimated:animated];
+    if (animated && page) [self fadePages];
+    return page;
+}
+
+- (NSArray<UIViewController *> *)popToRootViewControllerAnimated:(BOOL)animated {
+    NSArray *pages = [super popToRootViewControllerAnimated:animated];
+    if (animated && pages.count) [self fadePages];
+    return pages;
 }
 
 - (BOOL)isVersionInstalled:(NSString *)versionId {
