@@ -1,0 +1,19 @@
+Darwin sat12-bq158-00c40866-155e-444e-bd53-a23d83853e49-4A1D2680E379.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+libshaderc_shared.1.dylib
+libshaderc_shared.dylib
+libspirv-cross-c.a
+libspirv-cross-core.a
+libspirv-cross-cpp.a
+libspirv-cross-glsl.a
+libspirv-cross-hlsl.a
+libspirv-cross-msl.a
+libspirv-cross-reflect.a
+libspirv-cross-util.a
+sources for 1.21.8 in /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older
+the iOS engine builds
+metal: no picture after 120 s
+metal ended with 1
+title: 504 fps, median 1.12 ms, slowest 1% 10.68 ms, graphics chip 0.56 ms

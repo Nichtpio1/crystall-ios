@@ -1,0 +1,1 @@
+title: 504 fps, median 1.12 ms, slowest 1% 10.68 ms, graphics chip 0.56 ms
