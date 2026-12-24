@@ -1,0 +1,40 @@
+For more details see https://docs.gradle.org/9.2.1/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :
+Fabric Loom: 1.14.10
+
+> Task :compileJava
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-bench/build/older/src/main/java/net/crystall/bench/Bench.java:274: error: method disconnect in class MinecraftClient cannot be applied to given types;
+        client.disconnect(ClientWorld.QUITTING_MULTIPLAYER_TEXT);
+              ^
+  required: Screen,boolean
+  found:    Text
+  reason: actual and formal argument lists differ in length
+1 error
+
+> Task :compileJava FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798117234197.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/crystall-ios/crystall-ios/mods/crystall-bench/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-bench/build/older/src/main/java/net/crystall/bench/Bench.java:274: error: method disconnect in class MinecraftClient cannot be applied to given types;
+          client.disconnect(ClientWorld.QUITTING_MULTIPLAYER_TEXT);
+                ^
+    required: Screen,boolean
+    found:    Text
+    reason: actual and formal argument lists differ in length
+  1 error
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+BUILD FAILED in 55s
+1 actionable task: 1 executed
