@@ -1,40 +1,40 @@
-dyld[1593]: symbol '_kFigCaptionRegionDisplayAlign_Before' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigCaptionRegionDisplayAlign_After' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigCaptionRegionDisplayAlign_Center' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigCaptionTextAlign_Start' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigCaptionTextAlign_End' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigCaptionTextAlign_Center' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigCaptionTextAlign_Left' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigCaptionTextAlign_Right' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigEndpointNotification_AuthenticationSucceeded' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigEndpointNotification_iOSUIRequested' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigEndpointNotification_SiriRequested' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigEndPointNotification_EnhancedSiriParametersChanged' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigEndpointNotification_NightModeChanged' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigEndpointNotification_LimitedUIChanged' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigEndpointNotification_PerformanceReportPosted' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigEndpointNotification_UnhandledRemoteEvent' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigEndpointNotification_CarPlayTest' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigVideoQueueNotification_NowBelowLowWaterLevel' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigVideoQueueNotification_DecodeError' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigVideoQueueNotification_Failed' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigVideoQueueNotification_ExternalProtectionStatusChanged' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigVideoQueueNotification_FlushComplete' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigVideoQueueNotification_CompletedDecodeForPreroll' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigVideoQueueNotification_FirstVideoFrameEnqueued' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_kFigVideoQueueNotification_LostDecoderState' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_OBJC_CLASS_$_FigBaseCALayer' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
-dyld[1593]: symbol '_OBJC_METACLASS_$_FigBaseCALayer' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigCaptionRegionDisplayAlign_Before' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigCaptionRegionDisplayAlign_After' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigCaptionRegionDisplayAlign_Center' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigCaptionTextAlign_Start' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigCaptionTextAlign_End' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigCaptionTextAlign_Center' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigCaptionTextAlign_Left' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigCaptionTextAlign_Right' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigEndpointNotification_AuthenticationSucceeded' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigEndpointNotification_iOSUIRequested' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigEndpointNotification_SiriRequested' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigEndPointNotification_EnhancedSiriParametersChanged' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigEndpointNotification_NightModeChanged' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigEndpointNotification_LimitedUIChanged' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigEndpointNotification_PerformanceReportPosted' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigEndpointNotification_UnhandledRemoteEvent' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigEndpointNotification_CarPlayTest' missing from root that overrides /System/Library/Frameworks/CoreMedia.framework/Versions/A/CoreMedia. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigVideoQueueNotification_NowBelowLowWaterLevel' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigVideoQueueNotification_DecodeError' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigVideoQueueNotification_Failed' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigVideoQueueNotification_ExternalProtectionStatusChanged' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigVideoQueueNotification_FlushComplete' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigVideoQueueNotification_CompletedDecodeForPreroll' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigVideoQueueNotification_FirstVideoFrameEnqueued' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_kFigVideoQueueNotification_LostDecoderState' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_OBJC_CLASS_$_FigBaseCALayer' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
+dyld[1581]: symbol '_OBJC_METACLASS_$_FigBaseCALayer' missing from root that overrides /System/Library/Frameworks/MediaToolbox.framework/Versions/A/MediaToolbox. Use of that symbol in /System/Library/PrivateFrameworks/AVFCore.framework/Versions/A/AVFCore is being set to 0xBAD4007.
 /* com.apple.actool.compilation-results */
 /Users/runner/work/crystall-ios/crystall-ios/out/Crystall.app/Contents/Resources/Assets.car
 /Users/runner/work/crystall-ios/crystall-ios/out/Crystall.app/Contents/Resources/Crystall.icns
 /Users/runner/work/crystall-ios/crystall-ios/out/icon.plist
 
 total 3984
-drwxr-xr-x  4 runner  staff      128 Dec 24 01:54 .
-drwxr-xr-x  4 runner  staff      128 Dec 24 01:53 ..
--rw-r--r--  1 runner  staff  1968936 Dec 24 01:54 Assets.car
--rw-r--r--  1 runner  staff    69415 Dec 24 01:54 Crystall.icns
+drwxr-xr-x  4 runner  staff      128 Dec 24 02:00 .
+drwxr-xr-x  4 runner  staff      128 Dec 24 01:59 ..
+-rw-r--r--  1 runner  staff  1968936 Dec 24 02:00 Assets.car
+-rw-r--r--  1 runner  staff    69415 Dec 24 02:00 Crystall.icns
 {
 
 }
@@ -47,17 +47,99 @@ drwxr-xr-x  4 runner  staff      128 Dec 24 01:53 ..
 {
 
 }
-/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:468:9: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-466 | 
-467 |     private var local: some View {
-468 |         ScrollView {
-    |         `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-469 |             LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 16)], spacing: 16) {
-470 |                 ForEach(files, id: \.self) { url in tile(url) }
-/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:468:9: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-466 | 
-467 |     private var local: some View {
-468 |         ScrollView {
-    |         `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
-469 |             LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 16)], spacing: 16) {
-470 |                 ForEach(files, id: \.self) { url in tile(url) }
+/Users/runner/work/crystall-ios/crystall-ios/mac/Test/Test.swift:111:64: warning: call to main actor-isolated static method 'virtualKey' in a synchronous nonisolated context [#ActorIsolatedCall]
+109 |             && Modrinth.read("neoforge-21.0.3-beta") == ("1.21", "neoforge") && Modrinth.read("neoforge-26.2.0.5") == ("26.2", "neoforge") && Modrinth.read("26.3").loader == nil, "versions are read")
+110 |         check(Updater.newer("0.1.30", than: "0.1.9") && !Updater.newer("0.1.9", than: "0.1.30") && !Updater.newer("0.1.9", than: "0.1.9") && !Updater.newer("x", than: "0.1"), "only newer versions are offered")
+111 |         check(GameView.virtualKey(13, "w") == 0x57 && GameView.virtualKey(6, "y") == 0x59 && GameView.virtualKey(18, "1") == 0x31 && GameView.virtualKey(49, " ") == 0x20, "keys")
+    |                                                                `- warning: call to main actor-isolated static method 'virtualKey' in a synchronous nonisolated context [#ActorIsolatedCall]
+112 |         do {
+113 |             let hits = try await Modrinth.search("mod menu", "mods", "fabric-loader-0.18.1-1.21.11")
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Play.swift:364:17: note: calls to static method 'virtualKey' from outside of its actor context are implicitly asynchronous
+362 |         27: 0xBD, 24: 0xBB, 33: 0xDB, 30: 0xDD, 42: 0xDC, 41: 0xBA, 39: 0xDE, 43: 0xBC, 47: 0xBE, 44: 0xBF, 50: 0xC0, 10: 0xE2,
+363 |         82: 0x60, 83: 0x61, 84: 0x62, 85: 0x63, 86: 0x64, 87: 0x65, 88: 0x66, 89: 0x67, 91: 0x68, 92: 0x69, 65: 0x6E, 67: 0x6A, 69: 0x6B, 75: 0x6F, 78: 0x6D, 76: 0x0D]
+364 |     static func virtualKey(_ code: UInt16, _ letters: String?) -> UInt8? {
+    |                 |- note: calls to static method 'virtualKey' from outside of its actor context are implicitly asynchronous
+    |                 `- note: main actor isolation inferred from inheritance from class 'NSView'
+365 |         // Letters as they are printed on this keyboard, everything else by its place
+366 |         if places[code] == nil || code == 33 || code == 41 || code == 39, let c = letters?.uppercased().utf8.first, letters?.utf8.count == 1, (65...90).contains(c) { return c }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Test/Test.swift:111:103: warning: call to main actor-isolated static method 'virtualKey' in a synchronous nonisolated context [#ActorIsolatedCall]
+109 |             && Modrinth.read("neoforge-21.0.3-beta") == ("1.21", "neoforge") && Modrinth.read("neoforge-26.2.0.5") == ("26.2", "neoforge") && Modrinth.read("26.3").loader == nil, "versions are read")
+110 |         check(Updater.newer("0.1.30", than: "0.1.9") && !Updater.newer("0.1.9", than: "0.1.30") && !Updater.newer("0.1.9", than: "0.1.9") && !Updater.newer("x", than: "0.1"), "only newer versions are offered")
+111 |         check(GameView.virtualKey(13, "w") == 0x57 && GameView.virtualKey(6, "y") == 0x59 && GameView.virtualKey(18, "1") == 0x31 && GameView.virtualKey(49, " ") == 0x20, "keys")
+    |                                                                                                       `- warning: call to main actor-isolated static method 'virtualKey' in a synchronous nonisolated context [#ActorIsolatedCall]
+112 |         do {
+113 |             let hits = try await Modrinth.search("mod menu", "mods", "fabric-loader-0.18.1-1.21.11")
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Play.swift:364:17: note: calls to static method 'virtualKey' from outside of its actor context are implicitly asynchronous
+362 |         27: 0xBD, 24: 0xBB, 33: 0xDB, 30: 0xDD, 42: 0xDC, 41: 0xBA, 39: 0xDE, 43: 0xBC, 47: 0xBE, 44: 0xBF, 50: 0xC0, 10: 0xE2,
+363 |         82: 0x60, 83: 0x61, 84: 0x62, 85: 0x63, 86: 0x64, 87: 0x65, 88: 0x66, 89: 0x67, 91: 0x68, 92: 0x69, 65: 0x6E, 67: 0x6A, 69: 0x6B, 75: 0x6F, 78: 0x6D, 76: 0x0D]
+364 |     static func virtualKey(_ code: UInt16, _ letters: String?) -> UInt8? {
+    |                 |- note: calls to static method 'virtualKey' from outside of its actor context are implicitly asynchronous
+    |                 `- note: main actor isolation inferred from inheritance from class 'NSView'
+365 |         // Letters as they are printed on this keyboard, everything else by its place
+366 |         if places[code] == nil || code == 33 || code == 41 || code == 39, let c = letters?.uppercased().utf8.first, letters?.utf8.count == 1, (65...90).contains(c) { return c }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Test/Test.swift:111:143: warning: call to main actor-isolated static method 'virtualKey' in a synchronous nonisolated context [#ActorIsolatedCall]
+109 |             && Modrinth.read("neoforge-21.0.3-beta") == ("1.21", "neoforge") && Modrinth.read("neoforge-26.2.0.5") == ("26.2", "neoforge") && Modrinth.read("26.3").loader == nil, "versions are read")
+110 |         check(Updater.newer("0.1.30", than: "0.1.9") && !Updater.newer("0.1.9", than: "0.1.30") && !Updater.newer("0.1.9", than: "0.1.9") && !Updater.newer("x", than: "0.1"), "only newer versions are offered")
+111 |         check(GameView.virtualKey(13, "w") == 0x57 && GameView.virtualKey(6, "y") == 0x59 && GameView.virtualKey(18, "1") == 0x31 && GameView.virtualKey(49, " ") == 0x20, "keys")
+    |                                                                                                                                               `- warning: call to main actor-isolated static method 'virtualKey' in a synchronous nonisolated context [#ActorIsolatedCall]
+112 |         do {
+113 |             let hits = try await Modrinth.search("mod menu", "mods", "fabric-loader-0.18.1-1.21.11")
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Play.swift:364:17: note: calls to static method 'virtualKey' from outside of its actor context are implicitly asynchronous
+362 |         27: 0xBD, 24: 0xBB, 33: 0xDB, 30: 0xDD, 42: 0xDC, 41: 0xBA, 39: 0xDE, 43: 0xBC, 47: 0xBE, 44: 0xBF, 50: 0xC0, 10: 0xE2,
+363 |         82: 0x60, 83: 0x61, 84: 0x62, 85: 0x63, 86: 0x64, 87: 0x65, 88: 0x66, 89: 0x67, 91: 0x68, 92: 0x69, 65: 0x6E, 67: 0x6A, 69: 0x6B, 75: 0x6F, 78: 0x6D, 76: 0x0D]
+364 |     static func virtualKey(_ code: UInt16, _ letters: String?) -> UInt8? {
+    |                 |- note: calls to static method 'virtualKey' from outside of its actor context are implicitly asynchronous
+    |                 `- note: main actor isolation inferred from inheritance from class 'NSView'
+365 |         // Letters as they are printed on this keyboard, everything else by its place
+366 |         if places[code] == nil || code == 33 || code == 41 || code == 39, let c = letters?.uppercased().utf8.first, letters?.utf8.count == 1, (65...90).contains(c) { return c }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Test/Test.swift:65:23: warning: main actor-isolated static method 'clean' cannot be called from outside of the actor; this is an error in the Swift 6 language mode
+ 63 |         await fails("a stopped copy") { _ = try await pad.put(one, "mods", mod, stop: stop) }
+ 64 |         check(try await pad.computers().pcs.contains { $0.me }, "this Mac is in the list of computers")
+ 65 |         check(LogView.clean("x --accessToken eyJhbGciOiJIUzI1NiJ9.abcdefghijklmnop y") == "x --accessToken (removed) y", "secrets are taken out of a log")
+    |                       `- warning: main actor-isolated static method 'clean' cannot be called from outside of the actor; this is an error in the Swift 6 language mode
+ 66 | 
+ 67 |         // ---- The stream
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Test/Test.swift:111:24: warning: main actor-isolated static method 'virtualKey' cannot be called from outside of the actor; this is an error in the Swift 6 language mode
+109 |             && Modrinth.read("neoforge-21.0.3-beta") == ("1.21", "neoforge") && Modrinth.read("neoforge-26.2.0.5") == ("26.2", "neoforge") && Modrinth.read("26.3").loader == nil, "versions are read")
+110 |         check(Updater.newer("0.1.30", than: "0.1.9") && !Updater.newer("0.1.9", than: "0.1.30") && !Updater.newer("0.1.9", than: "0.1.9") && !Updater.newer("x", than: "0.1"), "only newer versions are offered")
+111 |         check(GameView.virtualKey(13, "w") == 0x57 && GameView.virtualKey(6, "y") == 0x59 && GameView.virtualKey(18, "1") == 0x31 && GameView.virtualKey(49, " ") == 0x20, "keys")
+    |                        `- warning: main actor-isolated static method 'virtualKey' cannot be called from outside of the actor; this is an error in the Swift 6 language mode
+112 |         do {
+113 |             let hits = try await Modrinth.search("mod menu", "mods", "fabric-loader-0.18.1-1.21.11")
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+ok      a wrong code is refused: The code was not right. Try again with the new one.
+ok      an unknown Mac is refused: This Mac was removed on the iPad, or the pairing ended. Remove the iPad in Settings and pair again.
+ok      the right code pairs
+ok      a wrong key is refused: This Mac was removed on the iPad, or the pairing ended. Remove the iPad in Settings and pair again.
+ok      state: PadInfo(name: "iPad on a Mac", model: "Mac", version: "1.0", battery: 82.0, charging: false, free: 1000000000.0, game: Optional("Test"), streamable: true, java: Optional(false))
+ok      library: Library(instances: [test.Instance(key: "one", name: "one", version: "1.21.11", folder: "one", worlds: 1.0, mods: 1.0), test.Instance(key: "two", name: "two", version: "1.21.11", folder: "two", worlds: 0.0, mods: 0.0)], games: [test.Game(id: "a", title: "A", steam: nil), test.Game(id: "b", title: "B", steam: nil), test.Game(id: "c", title: "C", steam: nil)])
+ok      worlds: [test.World(folder: "Über den Wolken", name: "Über den Wolken", date: 1798077869.0, size: 400006.0)]
+ok      screenshots: [test.Shot(instance: "one", file: "2026-12-23_18.00.00.png", date: 1798077869.0, size: 296373.0)]
+ok      a small screenshot
+ok      a world comes over whole
+ok      progress reaches the end: 1.0
+ok      the same world goes back beside it: Über den Wolken (2)
+ok      and is there
+ok      a folder without a world is refused: There is no level.dat in this folder, so it is not a Minecraft Java world.
+ok      a folder goes over too
+ok      a mod goes over whole
+ok      a mod is switched off
+ok      and removed
+ok      a file that is not there: This is not there any more.
+ok      a stopped copy: Stopped.
+ok      this Mac is in the list of computers
+ok      secrets are taken out of a log
+Swift/x86_64-apple-macos.swiftinterface:45808: Fatal error
+mac/test.sh: line 31:  6706 Illegal instruction: 4  "$D/test" "$(cat "$D/port")" "$D/pad"
+ok      switched off, it lasts again
+ok      a PC can leave by itself
+6 failed
+-rw-r--r--  1 runner  staff  13386 Dec 24 02:04 /Users/runner/work/crystall-ios/crystall-ios/pictures/stream.h264
