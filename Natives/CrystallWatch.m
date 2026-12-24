@@ -81,6 +81,7 @@ static void Tell(UIViewController *screen, NSString *text) {
 
 @interface CrystallWatchDevice : UITableViewController
 @property(nonatomic) CrystallWatchPlace *place;
+@property(nonatomic) BOOL onlyWorlds;
 @end
 
 @implementation CrystallWatchDevice {
@@ -330,13 +331,17 @@ static NSArray<NSDictionary *> *Places(NSArray<NSDictionary *> *versions) {
 
 #pragma mark The list
 
-- (NSInteger)numberOfSectionsInTableView:(UITableView *)table { return _state ? 4 : 1; }
-- (NSInteger)tableView:(UITableView *)table numberOfRowsInSection:(NSInteger)section { return section == 0 ? 1 : section == 1 ? _games.count : section == 2 ? _versions.count : 2; }
+- (NSInteger)numberOfSectionsInTableView:(UITableView *)table { return !_state ? 1 : self.onlyWorlds ? 2 : 4; }
+// Without games and versions the worlds come second
+- (NSInteger)part:(NSInteger)section { return section == 1 && self.onlyWorlds ? 3 : section; }
+- (NSInteger)tableView:(UITableView *)table numberOfRowsInSection:(NSInteger)section { section = [self part:section]; return section == 0 ? 1 : section == 1 ? _games.count : section == 2 ? _versions.count : 2; }
 - (NSString *)tableView:(UITableView *)table titleForHeaderInSection:(NSInteger)section {
+    section = [self part:section];
     return section == 0 ? Say(@"now") : section == 1 ? (_games.count ? Say(@"games") : nil) : section == 3 ? Say(@"worlds") : _versions.count ? Say(@"versions") : nil;
 }
 - (NSString *)tableView:(UITableView *)table titleForFooterInSection:(NSInteger)section {
-    return section == 0 && _state ? Say(_wants ? @"starting" : @"open") : nil;
+    if ([self part:section] == 3) return Say(@"worlds.closed");
+    return section == 0 && _state && !self.onlyWorlds ? Say(_wants ? @"starting" : @"open") : nil;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)table cellForRowAtIndexPath:(NSIndexPath *)at {
@@ -357,7 +362,7 @@ static NSArray<NSDictionary *> *Places(NSArray<NSDictionary *> *versions) {
         cell.accessibilityTraits = ready ? UIAccessibilityTraitButton : UIAccessibilityTraitNone;
         return cell;
     }
-    if (at.section == 3) {
+    if ([self part:at.section] == 3) {
         cell.textLabel.text = Say(at.row ? @"worlds.put" : @"worlds.get");
         cell.imageView.image = [UIImage systemImageNamed:at.row ? @"square.and.arrow.up" : @"square.and.arrow.down"];
         cell.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
@@ -378,7 +383,7 @@ static NSArray<NSDictionary *> *Places(NSArray<NSDictionary *> *versions) {
         if (Yes(_state[@"streamable"])) [self play];
         return;
     }
-    if (at.section == 3) {
+    if ([self part:at.section] == 3) {
         if (at.row) [self putWorld];
         else [self getWorld];
         return;
@@ -396,6 +401,7 @@ static NSArray<NSDictionary *> *Places(NSArray<NSDictionary *> *versions) {
 #pragma mark - The devices in the network
 
 @interface CrystallWatchList : UITableViewController <NSNetServiceBrowserDelegate, NSNetServiceDelegate>
+@property(nonatomic) BOOL onlyWorlds;
 @end
 
 @implementation CrystallWatchList {
@@ -407,7 +413,7 @@ static NSArray<NSDictionary *> *Places(NSArray<NSDictionary *> *versions) {
 
 - (void)viewDidLoad {
     [super viewDidLoad];
-    self.title = Say(@"title");
+    self.title = Say(self.onlyWorlds ? @"worlds" : @"title");
     _services = [NSMutableArray new];
     _places = [NSMutableArray new];
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemClose target:self action:@selector(leave)];
@@ -456,7 +462,7 @@ static NSArray<NSDictionary *> *Places(NSArray<NSDictionary *> *versions) {
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)table { return 2; }
 - (NSInteger)tableView:(UITableView *)table numberOfRowsInSection:(NSInteger)section { return section == 0 ? MAX(_places.count, 1) : 1; }
-- (NSString *)tableView:(UITableView *)table titleForFooterInSection:(NSInteger)section { return section == 0 ? Say(@"how") : nil; }
+- (NSString *)tableView:(UITableView *)table titleForFooterInSection:(NSInteger)section { return section == 0 ? Say(self.onlyWorlds ? @"worlds.how" : @"how") : nil; }
 
 - (UITableViewCell *)tableView:(UITableView *)table cellForRowAtIndexPath:(NSIndexPath *)at {
     UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleDefault reuseIdentifier:nil];
@@ -537,6 +543,7 @@ static NSArray<NSDictionary *> *Places(NSArray<NSDictionary *> *versions) {
     _busy = NO;
     CrystallWatchDevice *device = [[CrystallWatchDevice alloc] initWithStyle:UITableViewStyleInsetGrouped];
     device.place = place;
+    device.onlyWorlds = self.onlyWorlds;
     [self.navigationController pushViewController:device animated:YES];
 }
 
@@ -579,8 +586,12 @@ static NSArray<NSDictionary *> *Places(NSArray<NSDictionary *> *versions) {
 
 @implementation CrystallWatch
 
-+ (void)openFrom:(UIViewController *)presenter {
++ (void)openFrom:(UIViewController *)presenter { [self open:NO from:presenter]; }
++ (void)openWorldsFrom:(UIViewController *)presenter { [self open:YES from:presenter]; }
+
++ (void)open:(BOOL)worlds from:(UIViewController *)presenter {
     CrystallWatchList *list = [[CrystallWatchList alloc] initWithStyle:UITableViewStyleInsetGrouped];
+    list.onlyWorlds = worlds;
     UINavigationController *screen = [[UINavigationController alloc] initWithRootViewController:list];
     screen.modalPresentationStyle = UIModalPresentationFormSheet;
     [presenter presentViewController:screen animated:YES completion:nil];

@@ -1,5 +1,8 @@
 #import "LauncherMenuViewController.h"
 #import "CrystallLoadingView.h"
+#import "CrystallBestSettings.h"
+#import "CrystallWatch.h"
+#import "CrystallWorldViewer.h"
 #import "CrystallShortcuts.h"
 #import "LauncherNavigationController.h"
 #import "LauncherPreferences.h"
@@ -22,6 +25,7 @@
 
 typedef NS_ENUM(NSUInteger, LauncherProfilesTableSection) {
     kInstances,
+    kTools,
     kProfiles
 };
 
@@ -135,21 +139,23 @@ typedef NS_ENUM(NSUInteger, LauncherProfilesTableSection) {
 #pragma mark Table view
 
 - (NSInteger)numberOfSectionsInTableView:(UITableView *)tableView {
-    return 2;
+    return 3;
 }
 
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
     switch (section) {
-        case 0: return localize(@"profile.section.instance", nil);
-        case 1: return localize(@"profile.section.profiles", nil);
+        case kInstances: return localize(@"profile.section.instance", nil);
+        case kTools: return [NSString stringWithFormat:localize(@"crystall.tools", nil), [PLProfiles.current.selectedProfile[@"name"] isKindOfClass:NSString.class] ? PLProfiles.current.selectedProfile[@"name"] : @"Minecraft"];
+        case kProfiles: return localize(@"profile.section.profiles", nil);
     }
     return nil;
 }
 
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section {
     switch (section) {
-        case 0: return 2;
-        case 1: return [PLProfiles.current.profiles count];
+        case kInstances: return 2;
+        case kTools: return 3;
+        case kProfiles: return [PLProfiles.current.profiles count];
     }
     return 0;
 }
@@ -177,6 +183,13 @@ typedef NS_ENUM(NSUInteger, LauncherProfilesTableSection) {
     }
 }
 
+// What can be done with the chosen profile
+- (void)setupToolCell:(UITableViewCell *)cell atRow:(NSInteger)row {
+    cell.imageView.image = [UIImage systemImageNamed:@[@"wand.and.stars", @"ipad.and.iphone", @"cube.transparent"][row]];
+    cell.textLabel.text = localize(@[@"preference.title.best_settings", @"crystall.tools.worlds", @"crystall.tools.viewer"][row], nil);
+    cell.detailTextLabel.text = localize(@[@"preference.detail.best_settings", @"crystall.tools.worlds.detail", @"crystall.tools.viewer.detail"][row], nil);
+}
+
 - (void)setupProfileCell:(UITableViewCell *) cell atRow:(NSInteger)row {
     NSMutableDictionary *profile = PLProfiles.current.profiles.allValues[row];
 
@@ -190,7 +203,7 @@ typedef NS_ENUM(NSUInteger, LauncherProfilesTableSection) {
 
 - (UITableViewCell *)tableView:(nonnull UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    NSString *cellID = indexPath.section == kInstances ? @"InstanceCell" : @"ProfileCell";
+    NSString *cellID = indexPath.section == kProfiles ? @"ProfileCell" : @"InstanceCell";
     UITableViewCell *cell = [tableView dequeueReusableCellWithIdentifier:cellID];
     if (cell == nil) {
         cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:cellID];
@@ -209,6 +222,8 @@ typedef NS_ENUM(NSUInteger, LauncherProfilesTableSection) {
 
     if (indexPath.section == kInstances) {
         [self setupInstanceCell:cell atRow:indexPath.row];
+    } else if (indexPath.section == kTools) {
+        [self setupToolCell:cell atRow:indexPath.row];
     } else {
         [self setupProfileCell:cell atRow:indexPath.row];
     }
@@ -224,6 +239,12 @@ typedef NS_ENUM(NSUInteger, LauncherProfilesTableSection) {
         if (indexPath.row == 0) {
             [self.navigationController pushViewController:[LauncherPrefGameDirViewController new] animated:YES];
         }
+        return;
+    }
+    if (indexPath.section == kTools) {
+        if (indexPath.row == 0) [CrystallBestSettings askFrom:self changed:^{}];
+        else if (indexPath.row == 1) [CrystallWatch openWorldsFrom:self];
+        else [CrystallWorldViewer presentFrom:self];
         return;
     }
 
@@ -300,7 +321,7 @@ typedef NS_ENUM(NSUInteger, LauncherProfilesTableSection) {
 
 - (UITableViewCellEditingStyle)tableView:(UITableView *)tableView editingStyleForRowAtIndexPath:(NSIndexPath *)indexPath
 {
-    if (indexPath.section == kInstances || PLProfiles.current.profiles.count==1) {
+    if (indexPath.section != kProfiles || PLProfiles.current.profiles.count==1) {
         return UITableViewCellEditingStyleNone;
     }
     return UITableViewCellEditingStyleDelete;

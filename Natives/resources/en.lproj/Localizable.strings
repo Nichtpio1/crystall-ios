@@ -757,7 +757,14 @@
 "crystall.watch.search" = "Looking for devices";
 "crystall.watch.how" = "Open Crystall on the other iPhone or iPad, in the same Wi-Fi. It runs the game; this device shows it and controls it.";
 "crystall.watch.address" = "Enter its address";
-"crystall.watch.address.note" = "The other device shows it in Settings under \"Address for the PC\".";
+"crystall.watch.address.note" = "The other device shows it on Home under \"My PC\".";
+"crystall.watch.worlds.how" = "Open Crystall on the other iPhone or iPad, in the same Wi-Fi. Worlds are copied; nothing is deleted or overwritten.";
+"crystall.pc.page" = "My PC";
+"crystall.tools" = "For \"%@\"";
+"crystall.tools.worlds" = "Copy worlds";
+"crystall.tools.worlds.detail" = "Send a world to another iPhone or iPad, or get one from there.";
+"crystall.tools.viewer" = "World Viewer";
+"crystall.tools.viewer.detail" = "Fly through your worlds in 3D, without starting Minecraft.";
 "crystall.watch.address.wrong" = "This is not an address like 192.168.1.20:51515.";
 "crystall.watch.code" = "Type this code on %@. You only do this once.";
 "crystall.watch.failed" = "That didn't work";

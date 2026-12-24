@@ -173,6 +173,7 @@ add_executable(Crystall
   pclink/link.m
   pclink/link_client.m
   CrystallWatch.m
+  CrystallPCPage.m
   CrystallCrashReason.m
   CrystallCrashHelp.m
   CrystallBestSettings.m
