@@ -9,6 +9,7 @@ on:
     paths:
       - 'mods/crystall-metal/**'
       - 'mods/crystall-metal-26/**'
+      - 'mods/crystall-gl/**'
       - '.github/workflows/metal.yml'
       - 'scripts/metal_engine.sh'
   workflow_dispatch:
@@ -29,7 +30,7 @@ jobs:
       max-parallel: 2
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
-        part: [shaders, iris]
+        part: [old1.20.1]
     permissions:
       contents: write
     steps:
@@ -74,6 +75,7 @@ jobs:
           mkdir -p "$R"
           P=${{ matrix.part }}
           case $P in
+            old*) T="mods/crystall-gl/test.sh $R ${P#old}" ;;
             port*) T="mods/crystall-metal/port.sh $R ${P#port-}" ;;
             dry26*) T="mods/crystall-metal-26/test.sh $R ${P#dry} dry" ;;
             v26*packs) V=${P#v}; T="mods/crystall-metal-26/test.sh $R ${V%-packs} metal packs" ;;
