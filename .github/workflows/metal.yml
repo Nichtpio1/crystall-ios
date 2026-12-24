@@ -29,7 +29,7 @@ jobs:
       max-parallel: 2
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
-        part: [shaders, iris]
+        part: [shaders, v26.3-packs]
     permissions:
       contents: write
     steps:
@@ -67,7 +67,7 @@ jobs:
         env:
           HOMEBREW_NO_AUTO_UPDATE: 1
           HOMEBREW_NO_INSTALL_CLEANUP: 1
-          PACKS: ${{ matrix.part == 'iris' && 'makeup-ultra-fast-shaders bliss-shader photon-shader' || '' }}
+          PACKS: ${{ (matrix.part == 'iris' || matrix.part == 'shaders') && 'makeup-ultra-fast-shaders bliss-shader photon-shader' || '' }}
           OLD: 225a603363c9dbe8c48551c34bf88c9fdf4497b3  # for the part compare: the version before
         run: |
           R="$RUNNER_TEMP/results"

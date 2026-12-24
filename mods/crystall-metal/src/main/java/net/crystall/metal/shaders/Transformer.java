@@ -548,7 +548,7 @@ public final class Transformer {
     }
 
     public String assemble(Result r) {
-        return r.compute.replace("@BLOCK@", this.block.glsl());
+        return clashes(r.compute).replace("@BLOCK@", this.block.glsl());
     }
 
     /** Puts the final attachment numbers and the uniform block in. Outputs without an attachment become plain variables. */
@@ -559,7 +559,7 @@ public final class Transformer {
             f = a < 0 ? f.replace("layout(location = @" + o + "@) out ", "") : f.replace("@" + o + "@", String.valueOf(a));
         }
         String b = this.block.glsl();
-        return new String[]{r.vertex.replace("@BLOCK@", b), f.replace("@BLOCK@", b)};
+        return new String[]{clashes(r.vertex).replace("@BLOCK@", b), clashes(f).replace("@BLOCK@", b)};
     }
 
     // ---------------------------------------------------------------- the text around a pack's code
@@ -697,8 +697,19 @@ public final class Transformer {
                     }
                     """);
             }
+            // The surface of water has a second side for looking up from below. Minecraft gives it the same direction as the
+            // upper side, Iris (and so the packs) the one it really has
+            boolean under = terrain && format.quads && a.contains("UV0") && a.contains("Normal") && (v.uses("cm_Tangent") || v.uses("cm_MidTexCoord") || v.uses("cm_MidBlock"));
+            if (under) {
+                s.append("vec3 cm_SideNormal;\nvoid cm_sideNormal() { cm_SideNormal = cm_Normal; }\n#undef cm_Normal\n#define cm_Normal cm_SideNormal\n");
+            }
             this.quadFunctions(s, v, format, terrain);
-            s.append("void cm_setup() {}\n");
+            s.append(under ? """
+                void cm_setup() {
+                    cm_sideNormal();
+                    if (cm_SideNormal.y > 0.9 && cross(cm_quadPos(1) - cm_quadPos(0), cm_quadPos(2) - cm_quadPos(0)).y < 0.0) cm_SideNormal = -cm_SideNormal;
+                }
+                """ : "void cm_setup() {}\n");
         }
         s.append("vec4 cm_ftransform() { return cm_ModelViewProjectionMatrix * cm_Vertex; }\n");
         String body = v.body.toString();
@@ -733,6 +744,13 @@ public final class Transformer {
             s.append("    gl_Position.z *= 0.125;\n");
         }
         return s.append("}\n").toString();
+    }
+
+    /** Names of Metal's own that OpenGL leaves to the packs: outside of a function they would mean two things. */
+    private static final Pattern CLASHES = Pattern.compile("\\b(bias|level|filter|coord|access|address|component)\\b");
+
+    private static String clashes(String s) {
+        return CLASHES.matcher(s).replaceAll("cm_n_$1");
     }
 
     //#part quads

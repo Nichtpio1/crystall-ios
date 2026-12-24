@@ -310,11 +310,13 @@ public final class ShaderRenderer {
         Set<Integer> translucent = new LinkedHashSet<>();
         opaque.add(0);
         translucent.add(0);
+        boolean first = false;
         for (String n : gbuffers) {
             if (n.startsWith("shadow")) {
                 continue;
             }
             for (int b : this.code(n).buffers) {
+                first |= b == 0;
                 boolean late = n.contains("water") || n.contains("translucent") || n.contains("weather") || n.contains("clouds") || n.contains("particles");
                 if (!late) {
                     opaque.add(b);
@@ -324,8 +326,8 @@ public final class ShaderRenderer {
                 }
             }
         }
-        this.opaqueSet = limit(opaque);
-        this.translucentSet = limit(translucent);
+        this.opaqueSet = limit(opaque, first);
+        this.translucentSet = limit(translucent, first);
         for (int n : this.opaqueSet) {
             this.colors[n].used = true;
         }
@@ -414,7 +416,10 @@ public final class ShaderRenderer {
             Arrays.toString(this.translucentSet), this.prepare.size() + this.deferred.size() + this.composite.size() + 1);
     }
 
-    private static int[] limit(Set<Integer> s) {
+    private static int[] limit(Set<Integer> s, boolean first) {
+        if (s.size() > 8 && !first) {
+            s.remove(0); // no program of the pack draws into it
+        }
         int[] r = s.stream().mapToInt(Integer::intValue).sorted().toArray();
         if (r.length > 8) {
             CM.LOGGER.warn("The pack draws into {} buffers at once, 8 are possible", r.length);
@@ -1328,7 +1333,7 @@ public final class ShaderRenderer {
         if (own) {
             // Minecraft's own shaders, into the picture only
             String[] text = device.sources(p);
-            if (text == null) {
+            if (text == null || index(set, 0) != 0) {
                 return 0;
             }
             System.arraycopy(MetalPipeline.target(p, blend), 0, targets, 0, 6);

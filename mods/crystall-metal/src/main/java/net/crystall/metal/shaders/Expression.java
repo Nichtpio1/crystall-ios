@@ -160,8 +160,23 @@ public final class Expression {
             while (this.p < this.s.length() && Character.isLetterOrDigit(this.s.charAt(this.p))) {
                 this.p++;
             }
-            int[] parts = this.s.substring(b, this.p).chars().map(c -> "xyzw".indexOf(c) >= 0 ? "xyzw".indexOf(c) : Math.max(0, "rgba".indexOf(c))).toArray();
+            String part = this.s.substring(b, this.p);
             Node x = a;
+            if (!part.isEmpty() && part.chars().allMatch(Character::isDigit)) {
+                // gbufferModelView.1.2: one column of a matrix, one number of a column
+                int at = Integer.parseInt(part);
+                a = n -> {
+                    double[] v = x.eval(n);
+                    int size = v.length == 16 ? 4 : v.length == 9 ? 3 : 1;
+                    double[] r = new double[size];
+                    for (int i = 0; i < size; i++) {
+                        r[i] = at * size + i < v.length ? v[at * size + i] : 0;
+                    }
+                    return r;
+                };
+                continue;
+            }
+            int[] parts = part.chars().map(c -> "xyzw".indexOf(c) >= 0 ? "xyzw".indexOf(c) : Math.max(0, "rgba".indexOf(c))).toArray();
             a = n -> {
                 double[] v = x.eval(n);
                 double[] r = new double[parts.length];
