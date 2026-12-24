@@ -1,4 +1,5 @@
 cannot turn: The current windowing mode does not allow for programmatic changes to interface orientation.
+tall-23-folders cut off: "8 KB" has 13 x 18, needs 33 x 18
 tall-28-modpack cut off: "僵尸入侵 100 天（高版本惊变重制）—— Same as Forge Labs 100 Days Zombie Apocalypse in new Minecraft" has 485 x 18, needs 734 x 18
 tall-28-modpack cut off: "A compilation of Vanilla Plus mods & packs to perfect the Minecraft experience without drifting too far from the feel of the base game!" has 477 x 18, needs 915 x 18
 tall-28-modpack cut off: "A compilation of Vanilla Plus mods & packs to perfect the Minecraft experience without drifting too far from the feel of the base game!" has 485 x 18, needs 915 x 18
