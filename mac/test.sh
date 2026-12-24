@@ -27,6 +27,7 @@ done
 # The input as Crystall got it
 grep -hE '^(key|mouse|pad|text|move|place)' "$D/pad.log" "$D/pad"/*.txt 2>/dev/null | sort | uniq -c | head -20 || true
 # A film to look at the play window with
+kill $PAD; wait $PAD 2>/dev/null || true # both want the same port
 dotnet "$D/check/Crystall.Check.dll" files "$D/pad2" > /dev/null
 "$D/test_link" "$D/pad2" > "$D/port2" 2> /dev/null &
 for i in $(seq 50); do [ -s "$D/port2" ] && break; sleep 0.2; done
@@ -94,4 +95,3 @@ look b-worlds-light worlds 12 light
 cat "$D"/*.log | grep -iE 'fatal|crash|error' | grep -v ' 0 Error' | head -10 || true
 tail -8 "$D/fake.log" || true
 exit $bad
-
