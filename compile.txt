@@ -1,0 +1,154 @@
+
+Welcome to Gradle 9.2.1!
+
+Here are the highlights of this release:
+ - Windows ARM support
+ - Improved publishing APIs
+ - Better guidance for dependency verification failures
+
+For more details see https://docs.gradle.org/9.2.1/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :
+Fabric Loom: 1.14.10
+
+> Task :compileJava
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/shaders/Frame.java:13: error: package net.minecraft.client.render.state does not exist
+import net.minecraft.client.render.state.SkyRenderState;
+                                        ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/shaders/Frame.java:27: error: cannot find symbol
+    public record Input(Camera camera0, Vec3d camera, Matrix4f view, Matrix4f projection, Vector4f fogColor, SkyRenderState sky, float tick) {
+                                                                                                             ^
+  symbol:   class SkyRenderState
+  location: class Input
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/GpuDeviceInfoMixin.java:4: error: cannot find symbol
+import net.minecraft.client.gl.GpuDeviceInfo;
+                              ^
+  symbol:   class GpuDeviceInfo
+  location: package net.minecraft.client.gl
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:11: error: package net.minecraft.client.render.state does not exist
+import net.minecraft.client.render.state.WorldRenderState;
+                                        ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:27: error: cannot find symbol
+    private WorldRenderState worldRenderState;
+            ^
+  symbol:   class WorldRenderState
+  location: class WorldRendererMixin
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:54: error: package net.minecraft.client.render.command does not exist
+    private net.minecraft.client.render.command.OrderedRenderCommandQueueImpl entityRenderCommandQueue;
+                                               ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:57: error: package net.minecraft.client.render.command does not exist
+    private net.minecraft.client.render.command.RenderDispatcher entityRenderDispatcher;
+                                               ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:63: error: package net.minecraft.client.render.state does not exist
+    private void pushEntityRenders(net.minecraft.client.util.math.MatrixStack matrices, net.minecraft.client.render.state.WorldRenderState state, net.minecraft.client.render.command.OrderedRenderCommandQueue queue) {
+                                                                                                                         ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:63: error: package net.minecraft.client.render.command does not exist
+    private void pushEntityRenders(net.minecraft.client.util.math.MatrixStack matrices, net.minecraft.client.render.state.WorldRenderState state, net.minecraft.client.render.command.OrderedRenderCommandQueue queue) {
+                                                                                                                                                                                     ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:67: error: package net.minecraft.client.render.state does not exist
+    private void renderBlockEntities(net.minecraft.client.util.math.MatrixStack matrices, net.minecraft.client.render.state.WorldRenderState state, net.minecraft.client.render.command.OrderedRenderCommandQueueImpl queue) {
+                                                                                                                           ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:67: error: package net.minecraft.client.render.command does not exist
+    private void renderBlockEntities(net.minecraft.client.util.math.MatrixStack matrices, net.minecraft.client.render.state.WorldRenderState state, net.minecraft.client.render.command.OrderedRenderCommandQueueImpl queue) {
+                                                                                                                                                                                       ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/GameRendererMixin.java:14: error: package net.minecraft.client.render.command does not exist
+import net.minecraft.client.render.command.RenderDispatcher;
+                                          ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/GameRendererMixin.java:39: error: cannot find symbol
+    private RenderDispatcher entityRenderDispatcher;
+            ^
+  symbol:   class RenderDispatcher
+  location: class GameRendererMixin
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/GpuDeviceInfoMixin.java:10: error: cannot find symbol
+@Mixin(GpuDeviceInfo.class)
+       ^
+  symbol: class GpuDeviceInfo
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:25: error: MetalEncoder is not abstract and does not override abstract method writeToTexture(GpuTexture,IntBuffer,Format,int,int,int,int,int,int) in CommandEncoder
+final class MetalEncoder implements CommandEncoder {
+      ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:203: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+16 errors
+
+> Task :compileJava FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798070779689.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  Note: Recompile with -Xlint:deprecation for details.
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:25: error: MetalEncoder is not abstract and does not override abstract method writeToTexture(GpuTexture,IntBuffer,Format,int,int,int,int,int,int) in CommandEncoder
+  final class MetalEncoder implements CommandEncoder {
+        ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/shaders/Frame.java:27: error: cannot find symbol
+      public record Input(Camera camera0, Vec3d camera, Matrix4f view, Matrix4f projection, Vector4f fogColor, SkyRenderState sky, float tick) {
+                                                                                                               ^
+    symbol:   class SkyRenderState
+    location: class Input
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/GpuDeviceInfoMixin.java:4: error: cannot find symbol
+  import net.minecraft.client.gl.GpuDeviceInfo;
+                                ^
+    symbol:   class GpuDeviceInfo
+    location: package net.minecraft.client.gl
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:27: error: cannot find symbol
+      private WorldRenderState worldRenderState;
+              ^
+    symbol:   class WorldRenderState
+    location: class WorldRendererMixin
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/GameRendererMixin.java:39: error: cannot find symbol
+      private RenderDispatcher entityRenderDispatcher;
+              ^
+    symbol:   class RenderDispatcher
+    location: class GameRendererMixin
+  Note: Some input files use or override a deprecated API.
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:203: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/GpuDeviceInfoMixin.java:10: error: cannot find symbol
+  @Mixin(GpuDeviceInfo.class)
+         ^
+    symbol: class GpuDeviceInfo
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/shaders/Frame.java:13: error: package net.minecraft.client.render.state does not exist
+  import net.minecraft.client.render.state.SkyRenderState;
+                                          ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:11: error: package net.minecraft.client.render.state does not exist
+  import net.minecraft.client.render.state.WorldRenderState;
+                                          ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:54: error: package net.minecraft.client.render.command does not exist
+      private net.minecraft.client.render.command.OrderedRenderCommandQueueImpl entityRenderCommandQueue;
+                                                 ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:57: error: package net.minecraft.client.render.command does not exist
+      private net.minecraft.client.render.command.RenderDispatcher entityRenderDispatcher;
+                                                 ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:63: error: package net.minecraft.client.render.state does not exist
+      private void pushEntityRenders(net.minecraft.client.util.math.MatrixStack matrices, net.minecraft.client.render.state.WorldRenderState state, net.minecraft.client.render.command.OrderedRenderCommandQueue queue) {
+                                                                                                                           ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:63: error: package net.minecraft.client.render.command does not exist
+      private void pushEntityRenders(net.minecraft.client.util.math.MatrixStack matrices, net.minecraft.client.render.state.WorldRenderState state, net.minecraft.client.render.command.OrderedRenderCommandQueue queue) {
+                                                                                                                                                                                       ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:67: error: package net.minecraft.client.render.state does not exist
+      private void renderBlockEntities(net.minecraft.client.util.math.MatrixStack matrices, net.minecraft.client.render.state.WorldRenderState state, net.minecraft.client.render.command.OrderedRenderCommandQueueImpl queue) {
+                                                                                                                             ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:67: error: package net.minecraft.client.render.command does not exist
+      private void renderBlockEntities(net.minecraft.client.util.math.MatrixStack matrices, net.minecraft.client.render.state.WorldRenderState state, net.minecraft.client.render.command.OrderedRenderCommandQueueImpl queue) {
+                                                                                                                                                                                         ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/GameRendererMixin.java:14: error: package net.minecraft.client.render.command does not exist
+  import net.minecraft.client.render.command.RenderDispatcher;
+                                            ^
+  16 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+BUILD FAILED in 1m 3s
+1 actionable task: 1 executed
