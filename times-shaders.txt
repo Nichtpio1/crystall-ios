@@ -1,4 +1,4 @@
-title: 454 fps, median 1.57 ms, slowest 1% 10.95 ms, graphics chip 0.80 ms
-bliss day: 327 fps, median 1.68 ms, slowest 1% 12.18 ms, graphics chip 1.37 ms
-makeup-ultra-fast day: 663 fps, median 0.76 ms, slowest 1% 5.70 ms, graphics chip 0.77 ms
-photon day: 583 fps, median 0.93 ms, slowest 1% 6.44 ms, graphics chip 0.89 ms
+title: 120 fps, median 5.00 ms, slowest 1% 61.37 ms, graphics chip 2.15 ms
+bliss day: 223 fps, median 2.14 ms, slowest 1% 27.44 ms, graphics chip 2.26 ms
+makeup-ultra-fast day: 230 fps, median 2.32 ms, slowest 1% 16.29 ms, graphics chip 2.68 ms
+photon day: 590 fps, median 0.93 ms, slowest 1% 6.43 ms, graphics chip 0.91 ms
