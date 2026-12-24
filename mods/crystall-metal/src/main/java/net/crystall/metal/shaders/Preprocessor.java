@@ -55,8 +55,11 @@ public final class Preprocessor {
         StringBuilder pending = null;
         for (int n = 0; n < lines.length; n++) {
             String raw = lines[n];
-            while (!this.properties && raw.endsWith("\\") && n + 1 < lines.length) {
-                raw = raw.substring(0, raw.length() - 1) + lines[++n];
+            // Only a \ right before the end of its own line continues it: a comment may end in several, before an empty line
+            boolean more = raw.endsWith("\\");
+            while (!this.properties && more && n + 1 < lines.length) {
+                more = lines[++n].endsWith("\\");
+                raw = raw.substring(0, raw.length() - 1) + lines[n];
             }
             String line = raw;
             if (!this.properties) {

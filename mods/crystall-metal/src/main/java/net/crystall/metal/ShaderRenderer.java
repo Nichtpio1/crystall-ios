@@ -26,6 +26,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.crystall.metal.shaders.BlockIds;
 import net.crystall.metal.shaders.Frame;
+import net.crystall.metal.shaders.RawTexture;
 import net.crystall.metal.shaders.ShaderPack;
 import net.crystall.metal.shaders.Transformer;
 import net.crystall.metal.shaders.UniformBlock;
@@ -82,6 +83,19 @@ public final class ShaderRenderer {
         long pipeline;
         /** Targets it covers completely, one bit each: the old picture does not have to be loaded. The second ones get an alpha of 1. */
         int whole, wholeOne;
+        /** Compute shaders that run before it. A pass can also be nothing but these. */
+        final List<Compute> computes = new ArrayList<>();
+    }
+
+    private static final class Compute {
+        String name;
+        Transformer.Source source;
+        Transformer.Result result;
+        long pipeline;
+        /** How many groups run; relative: for the size of the picture */
+        final double[] groups = {1, 1, 1};
+        boolean relative;
+        final int[] local = {1, 1};
     }
 
     private static final class Buffer {
@@ -95,12 +109,21 @@ public final class ShaderRenderer {
         boolean fresh = true;
         /** No pass writes it, so it needs no second side */
         boolean single;
+        /** Compute shaders write into it */
+        boolean image;
     }
 
     /** A texture in a format Minecraft does not know */
     private record MetalTextureRef(long texture, long view, int width, int height, int mips) {
+        /** More bits for the use of a texture, see newTexture in crystall_metal.mm */
+        static final int VOLUME = 32, WRITTEN = 64;
+
         static MetalTextureRef create(int format, int width, int height, int mips, String label) {
-            long t = CM.newTexture(format, width, height, 1, mips, GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING, label);
+            return create(format, width, height, 1, mips, GpuTexture.USAGE_RENDER_ATTACHMENT, label);
+        }
+
+        static MetalTextureRef create(int format, int width, int height, int depth, int mips, int usage, String label) {
+            long t = CM.newTexture(format, width, height, depth, mips, usage | GpuTexture.USAGE_TEXTURE_BINDING, label);
             if (t == 0) {
                 throw new IllegalStateException("No memory for " + label + " (" + width + "x" + height + ")");
             }
@@ -215,6 +238,11 @@ public final class ShaderRenderer {
     private @Nullable String broken() {
         for (List<Pass> passes : List.of(this.prepare, this.deferred, this.composite, List.of(this.last))) {
             for (Pass p : passes) {
+                for (Compute c : p.computes) {
+                    if (!CM.pipelineOk(c.pipeline)) {
+                        return c.name;
+                    }
+                }
                 if (p.pipeline != 0 && !CM.pipelineOk(p.pipeline)) {
                     return p.name;
                 }
@@ -263,9 +291,20 @@ public final class ShaderRenderer {
         }
         for (Code c : this.codes.values()) {
             if (c != null) {
-                this.configure(c);
+                this.configure(c.vertex);
+                this.configure(c.fragment);
             }
         }
+        this.eachCompute(c -> {
+            this.configure(c.source);
+            Matcher m = Pattern.compile("\\bcolorimg(\\d+)\\b").matcher(c.source.code());
+            while (m.find()) {
+                int n = Integer.parseInt(m.group(1));
+                if (n < COLORS) {
+                    this.colors[n].image = this.colors[n].used = true;
+                }
+            }
+        });
 
         Set<Integer> opaque = new LinkedHashSet<>();
         Set<Integer> translucent = new LinkedHashSet<>();
@@ -323,6 +362,11 @@ public final class ShaderRenderer {
             this.usesDepth2 |= text.contains("depthtex2");
             this.usesDepth1 |= text.contains("depthtex1") || e.getKey().startsWith("gbuffers_") && (text.contains("depthtex0") || text.contains("gdepthtex"));
         }
+        this.eachCompute(c -> {
+            this.usesShadow1 |= c.source.code().contains("shadowtex1");
+            this.usesDepth2 |= c.source.code().contains("depthtex2");
+            this.usesDepth1 |= c.source.code().contains("depthtex1");
+        });
         if (this.last != null) {
             for (int b : this.last.mipmaps) {
                 this.colors[b].mips = true;
@@ -335,9 +379,12 @@ public final class ShaderRenderer {
         this.customUniforms();
         for (List<Pass> l : List.of(this.prepare, this.deferred, this.composite, List.of(this.last))) {
             for (Pass p : l) {
-                p.result = this.transformer.transform(p.code.vertex, p.code.fragment, Transformer.Kind.FULLSCREEN, null, false, false, null);
+                if (p.code != null) {
+                    p.result = this.transformer.transform(p.code.vertex, p.code.fragment, Transformer.Kind.FULLSCREEN, null, false, false, null);
+                }
             }
         }
+        this.eachCompute(c -> c.result = this.transformer.transform(c.source));
         for (String n : gbuffers) {
             this.collectUniforms(this.code(n));
         }
@@ -354,9 +401,12 @@ public final class ShaderRenderer {
         this.uniforms = new MetalBuffer(GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, this.uniformSlot * 5L);
         for (List<Pass> l : List.of(this.prepare, this.deferred, this.composite)) {
             for (Pass p : l) {
-                p.pipeline = this.compile(p);
+                if (p.code != null) {
+                    p.pipeline = this.compile(p);
+                }
             }
         }
+        this.eachCompute(c -> c.pipeline = CM.newCompute(c.name, this.transformer.assemble(c.result)));
         String[] text = this.transformer.assemble(this.last.result, o -> o == 0 ? 0 : -1);
         this.last.pipeline = MetalPipeline.fullscreen("final", text[0], text[1], new int[]{15, 0, 1, 0, 1, 0}, new int[]{70});
         this.last.whole = covers(this.last) && this.last.result.outputs.contains(0) ? 1 : 0;
@@ -457,8 +507,16 @@ public final class ShaderRenderer {
         return r == null ? new int[]{0} : r;
     }
 
-    private void configure(Code c) {
-        for (Transformer.Source s : new Transformer.Source[]{c.vertex, c.fragment}) {
+    private void eachCompute(java.util.function.Consumer<Compute> what) {
+        for (List<Pass> l : List.of(this.prepare, this.deferred, this.composite, this.last == null ? List.<Pass>of() : List.of(this.last))) {
+            for (Pass p : l) {
+                p.computes.forEach(what);
+            }
+        }
+    }
+
+    private void configure(Transformer.Source s) {
+        {
             for (String text : new String[]{s.comments(), s.code()}) {
                 Matcher m = FORMAT.matcher(text);
                 while (m.find()) {
@@ -558,11 +616,16 @@ public final class ShaderRenderer {
 
     private @Nullable Pass pass(String name) {
         Code c = this.code(name);
-        if (c == null) {
+        Pass p = new Pass();
+        this.computes(name, p.computes);
+        if (c == null && (p.computes.isEmpty() || name.equals("final"))) {
             return null;
         }
-        Pass p = new Pass();
         p.name = name;
+        p.targets = new int[0];
+        if (c == null) {
+            return p;
+        }
         p.code = c;
         p.targets = Arrays.stream(c.buffers).distinct().limit(8).toArray();
         Matcher m = Pattern.compile("const\\s+bool\\s+(\\w+)MipmapEnabled\\s*=\\s*true").matcher(c.fragment.code() + c.vertex.code());
@@ -578,6 +641,35 @@ public final class ShaderRenderer {
             }
         }
         return p;
+    }
+
+    private static final Pattern GROUPS = Pattern.compile("\\b(workGroups|workGroupsRender)\\s*=\\s*[iu]?vec[23]\\s*\\(([^)]*)\\)");
+    private static final Pattern LOCAL = Pattern.compile("\\blocal_size_([xy])\\s*=\\s*(\\d+)");
+
+    /** "deferred4.csh", "deferred4_a.csh" to "deferred4_z.csh" */
+    private void computes(String name, List<Compute> to) {
+        for (int k = 0; k <= 26; k++) {
+            String n = k == 0 ? name : name + "_" + (char) ('a' + k - 1);
+            if (!this.pack.exists(this.folder + n + ".csh") || "false".equals(this.enabled(n))) {
+                continue;
+            }
+            Compute c = new Compute();
+            c.name = n;
+            c.source = this.pack.shader(this.folder + n + ".csh");
+            Matcher m = LOCAL.matcher(c.source.code());
+            while (m.find()) {
+                c.local[m.group(1).equals("x") ? 0 : 1] = Integer.parseInt(m.group(2));
+            }
+            m = GROUPS.matcher(c.source.code());
+            while (m.find()) {
+                c.relative = m.group(1).equals("workGroupsRender");
+                String[] v = m.group(2).split(",");
+                for (int i = 0; i < Math.min(3, v.length); i++) {
+                    c.groups[i] = Double.parseDouble(v[i].strip().replaceAll("[uUfF]$", ""));
+                }
+            }
+            to.add(c);
+        }
     }
 
     private Pass builtinFinal() {
@@ -695,6 +787,24 @@ public final class ShaderRenderer {
         return t;
     }
 
+    private static MetalTextureRef upload(RawTexture r, String label) {
+        MetalTextureRef t = MetalTextureRef.create(r.format(), r.width(), r.height(), r.depth(), 1, r.volume() ? MetalTextureRef.VOLUME : 0, label);
+        int size = r.data().remaining();
+        Recorder.upload(size);
+        MemoryUtil.memByteBuffer(Recorder.upAddress, size).put(r.data());
+        op(Recorder.WRITE_TEXTURE, 0, 48);
+        l(t.texture);
+        l(Recorder.upBuffer);
+        l(Recorder.upOffset);
+        i(0);
+        i(0);
+        i(r.width());
+        i(r.height());
+        l((long) r.width() * r.pixel());
+        Recorder.uploaded();
+        return t;
+    }
+
     /** @param abgr the color as it lies in memory */
     private static MetalTextureRef single(int abgr) {
         try (NativeImage n = new NativeImage(1, 1, false)) {
@@ -721,7 +831,7 @@ public final class ShaderRenderer {
             String name;
             if (k.equals("texture.noise")) {
                 name = "noisetex";
-            } else if (p.length == 3 && p[0].equals("texture")) {
+            } else if ((p.length == 3 || p.length == 4 && p[3].matches("\\d+")) && p[0].equals("texture")) {
                 stage = p[1];
                 name = p[2];
             } else if (p.length == 2 && p[0].equals("customTexture")) {
@@ -729,14 +839,17 @@ public final class ShaderRenderer {
             } else {
                 continue;
             }
-            String file = e.getValue().split("\\s+")[0];
-            if (!file.endsWith(".png") || file.contains(":")) {
+            String[] v = e.getValue().split("\\s+");
+            String file = v[0];
+            if (file.contains(":")) {
                 CM.LOGGER.warn("Texture {} = {} is not supported yet", k, e.getValue());
                 continue;
             }
-            try (InputStream in = this.pack.open(file); NativeImage image = NativeImage.read(in)) {
-                boolean smooth = true;
-                boolean clamp = false;
+            // Two pictures for the same name, one flat and one a volume: "colortex6" and "colortex6.1"
+            try (InputStream in = this.pack.open(file)) {
+                boolean raw = v.length > 1;
+                boolean smooth = raw;
+                boolean clamp = raw;
                 if (this.pack.exists(file + ".mcmeta")) {
                     try (InputStream meta = this.pack.open(file + ".mcmeta")) {
                         String t = new String(meta.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).replaceAll("\\s", "");
@@ -744,7 +857,21 @@ public final class ShaderRenderer {
                         clamp = t.contains("\"clamp\":true");
                     }
                 }
-                Extra x = new Extra(upload(image, file), clamp ? smooth ? this.linear : this.nearest : smooth ? this.repeat : this.repeatNearest);
+                MetalTextureRef picture;
+                if (raw) {
+                    RawTexture r = RawTexture.read(v, in.readAllBytes(), FORMATS);
+                    picture = upload(r, file);
+                    if (r.volume()) {
+                        // Shaders call volumes by another name, see Transformer
+                        int n = color(name);
+                        name = "cm_3d_" + (n >= 0 ? "colortex" + n : name);
+                    }
+                } else {
+                    try (NativeImage image = NativeImage.read(in)) {
+                        picture = upload(image, file);
+                    }
+                }
+                Extra x = new Extra(picture, clamp ? smooth ? this.linear : this.nearest : smooth ? this.repeat : this.repeatNearest);
                 if (stage == null) {
                     this.custom.put(name, x);
                 } else {
@@ -780,8 +907,9 @@ public final class ShaderRenderer {
                 }
             }
             int mips = b.mips && !whole(b.format) ? 32 - Integer.numberOfLeadingZeros(Math.max(bw, bh)) : 1;
-            b.sides[0] = MetalTextureRef.create(b.format, bw, bh, mips, "colortex" + n);
-            b.sides[1] = b.single ? b.sides[0] : MetalTextureRef.create(b.format, bw, bh, mips, "colortex" + n);
+            int usage = GpuTexture.USAGE_RENDER_ATTACHMENT | (b.image ? MetalTextureRef.WRITTEN : 0);
+            b.sides[0] = MetalTextureRef.create(b.format, bw, bh, 1, mips, usage, "colortex" + n);
+            b.sides[1] = b.single ? b.sides[0] : MetalTextureRef.create(b.format, bw, bh, 1, mips, usage, "colortex" + n);
             b.fresh = true;
         }
         this.depth1 = MetalTextureRef.create(252, w, h, 1, "depthtex1");
@@ -813,6 +941,7 @@ public final class ShaderRenderer {
         for (List<Pass> l : List.of(this.prepare, this.deferred, this.composite, List.of(this.last))) {
             l.forEach(p -> deletePipeline(p.pipeline));
         }
+        this.eachCompute(c -> deletePipeline(c.pipeline));
         for (long p : this.shadowPipelines) {
             deletePipeline(p);
         }
@@ -924,6 +1053,7 @@ public final class ShaderRenderer {
         r.run(r.composite, "composite");
         Framebuffer main = MinecraftClient.getInstance().getFramebuffer();
         r.mipmaps(r.last);
+        r.compute(r.last, "composite", ((MetalTextureView) main.getDepthAttachmentView()).pointer);
         op(Recorder.BEGIN_MULTI, 1 | r.last.whole << 8, 16);
         l(0);
         l(((MetalTextureView) main.getColorAttachmentView()).pointer);
@@ -980,6 +1110,10 @@ public final class ShaderRenderer {
         long depth = ((MetalTextureView) MinecraftClient.getInstance().getFramebuffer().getDepthAttachmentView()).pointer;
         for (Pass p : passes) {
             this.mipmaps(p);
+            this.compute(p, stage, depth);
+            if (p.code == null) {
+                continue;
+            }
             boolean same = true; // targets of different sizes are only covered in part
             for (int n : p.targets) {
                 same &= this.colors[n].sides[0].width == this.colors[p.targets[0]].sides[0].width
@@ -999,6 +1133,27 @@ public final class ShaderRenderer {
                     this.colors[n].side ^= 1;
                 }
             }
+        }
+    }
+
+    private void compute(Pass p, String stage, long depth) {
+        for (Compute c : p.computes) {
+            op(Recorder.BEGIN_MULTI, 0, 8);
+            l(0);
+            this.bind(stage, new int[0], depth, p.mipmaps);
+            for (int n = 0; n < COLORS; n++) {
+                if (this.colors[n].image) {
+                    texture("colorimg" + n, this.colors[n].sides[this.colors[n].side].view, this.nearest);
+                }
+            }
+            op(Recorder.PIPELINE, 0, 8);
+            l(c.pipeline);
+            op(Recorder.DISPATCH, 0, 16);
+            i(c.relative ? (int) Math.ceil(Math.ceil(this.width * c.groups[0]) / c.local[0]) : (int) c.groups[0]);
+            i(c.relative ? (int) Math.ceil(Math.ceil(this.height * c.groups[1]) / c.local[1]) : (int) c.groups[1]);
+            i(c.relative ? 1 : (int) c.groups[2]);
+            i(0);
+            Recorder.passEnded();
         }
     }
 

@@ -137,6 +137,10 @@ public class PictureTest implements FabricClientGameTest {
             context.takeScreenshot(name + "-lake-walking");
             context.getInput().releaseKey(o -> o.backKey);
             fly(context, true);
+            // From below: the surface shows the ground, and the sky through a hole
+            run(world, "execute at @e[tag=lake] run tp @p ~2 ~-5 ~9 0 -25");
+            context.waitTicks(40);
+            picture(context, name + "-under");
             run(world, "tp @p @e[tag=back,limit=1]", "execute at @p run tp @p ~ ~ ~ 30 20", "kill @e[tag=back]");
             run(world, "time set 13000");
             context.waitTicks(40);
