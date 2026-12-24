@@ -10,17 +10,16 @@ static NSString *Say(NSString *key) { return localize([@"crystall.best." stringB
 
 @implementation CrystallBestSettings
 
-// Crystall Metal draws 1.21.6 to 1.21.11 with Fabric, and 26.1 and newer (JavaLauncher.m). It switches Sodium and Iris off,
-// so who has shader packs keeps the renderer that can show them
+// Crystall Metal draws 1.17 and newer (metalWay in JavaLauncher.m). It switches Iris off, so who has shader packs keeps the renderer that can show them
 static BOOL MetalFits(void) {
     NSDictionary *target = [CrystallQuickInstall targetOfSelectedProfile];
     NSString *mc = target[@"mc"], *mods = [[CrystallQuickInstall gameFolder] stringByAppendingPathComponent:@"mods"];
     if (!mc.length) return NO;
     for (NSString *file in [NSFileManager.defaultManager contentsOfDirectoryAtPath:mods error:nil])
         if ([file.lowercaseString hasPrefix:@"iris"] && [file.lowercaseString hasSuffix:@".jar"]) return NO;
-    if ([@[@"1.21.6", @"1.21.7", @"1.21.8", @"1.21.9", @"1.21.10", @"1.21.11"] containsObject:mc]) return [target[@"loader"] isEqualToString:@"fabric"];
     NSArray<NSString *> *parts = [mc componentsSeparatedByString:@"."];
-    return parts.count >= 2 && parts[0].intValue == 26 && parts[1].intValue >= 1;
+    int major = parts[0].intValue, minor = parts.count > 1 ? parts[1].intValue : 0;
+    return (major == 26 && minor >= 1) || (major == 1 && minor >= 17 && minor <= 21);
 }
 
 // options.txt: only these lines, the rest stays as it is

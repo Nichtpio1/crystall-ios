@@ -193,6 +193,38 @@ static BOOL versionRecompilesShadersWithSPIRVCross(id launchTarget) {
     return [vanilla isKindOfClass:NSDictionary.class] && !vanilla[@"NSErrorObject"] && librariesContain(vanilla, prefix);
 }
 
+// How Crystall Metal draws a version of Minecraft
+typedef NS_ENUM(NSInteger, MetalWay) {
+    MetalWayNone,     // it can't: MobileGlues
+    MetalWayMod,      // the Fabric mod for 1.21.6 to 1.21.11 (mods/crystall-metal)
+    MetalWayAgent,    // the agent for 26.1 and later (mods/crystall-metal-26)
+    MetalWayLibrary,  // OpenGL drawn with Metal, for everything from 1.17 to 1.21.11, any mod loader (mods/crystall-gl)
+};
+
+static NSString *metalModFor(NSString *version) {
+    // 1.21.9 and 1.21.10 share one build of the mod: the drawing classes are the same
+    return @{@"1.21.11": @"crystall-metal.jar", @"1.21.10": @"crystall-metal-1.21.10.jar", @"1.21.9": @"crystall-metal-1.21.10.jar",
+        @"1.21.8": @"crystall-metal-1.21.8.jar", @"1.21.7": @"crystall-metal-1.21.8.jar", @"1.21.6": @"crystall-metal-1.21.8.jar"}[version];
+}
+
+static NSString *metalFile(NSString *name) {
+    return [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:[@"metal" stringByAppendingPathComponent:name]];
+}
+
+static MetalWay metalWay(id launchTarget) {
+    if (![launchTarget isKindOfClass:NSDictionary.class]) return MetalWayNone;
+    NSString *version = launchTarget[@"inheritsFrom"] ?: launchTarget[@"id"], *mainClass = launchTarget[@"mainClass"];
+    if (![version isKindOfClass:NSString.class]) return MetalWayNone;
+    NSFileManager *files = NSFileManager.defaultManager;
+    NSArray<NSString *> *numbers = [version componentsSeparatedByString:@"."];
+    int major = numbers[0].intValue, minor = numbers.count > 1 ? numbers[1].intValue : 0;
+    if (major >= 26) return (major > 26 || minor >= 1) && [files fileExistsAtPath:metalFile(@"crystall-metal-agent.jar")] ? MetalWayAgent : MetalWayNone;
+    NSString *mod = metalModFor(version);
+    if (mod && [mainClass isKindOfClass:NSString.class] && [mainClass containsString:@"fabricmc"] && [files fileExistsAtPath:metalFile(mod)]) return MetalWayMod;
+    BOOL library = [files fileExistsAtPath:[NSBundle.mainBundle.privateFrameworksPath stringByAppendingPathComponent:@ RENDERER_NAME_CRYSTALL_GL]];
+    return library && major == 1 && minor >= 17 && minor <= 21 ? MetalWayLibrary : MetalWayNone;
+}
+
 NSString *rendererForLaunch(id launchTarget) {
     NSString *renderer = [PLProfiles resolveKeyForCurrentProfile:@"renderer"];
     BOOL isAngle = [renderer isEqualToString:@ RENDERER_NAME_MTL_ANGLE];
@@ -206,8 +238,8 @@ NSString *rendererForLaunch(id launchTarget) {
         return @ RENDERER_NAME_MOBILEGLUES;
     }
     if ([renderer isEqualToString:@ RENDERER_NAME_METAL]) {
-        // The Metal mod draws without OpenGL. MobileGlues stands by for versions the mod is not made for.
-        return @ RENDERER_NAME_MOBILEGLUES;
+        // The mod and the agent draw without OpenGL, MobileGlues only stands by. It also draws the versions Metal can't
+        return metalWay(launchTarget) == MetalWayLibrary ? @ RENDERER_NAME_CRYSTALL_GL : @ RENDERER_NAME_MOBILEGLUES;
     }
     if ([renderer hasPrefix:@"libOSMesa"] && versionRecompilesShadersWithSPIRVCross(launchTarget)) {
         // The bundled Mesa 21 Zink runs on MoltenVK, which has no transform feedback, so Mesa
@@ -350,8 +382,10 @@ static NSDictionary *fabricModInfo(NSString *path) {
 
 // The mods that cannot run with Crystall Metal: the ones that change the OpenGL drawing, and every mod that
 // depends on one of them (Podium needs Sodium, for example). Fabric does not start with a dependency missing.
-static NSArray<NSString *> *modsThatNeedOpenGL(NSString *modsDir) {
-    NSSet *openGLMods = [NSSet setWithObjects:@"sodium", @"iris", @"vulkanmod", @"nvidium", @"indium", nil];
+// The library draws the OpenGL of Sodium as well: only what needs more than OpenGL 3.3 waits then.
+static NSArray<NSString *> *modsThatNeedOpenGL(NSString *modsDir, BOOL library) {
+    NSArray<NSString *> *all = library ? @[@"iris", @"oculus", @"vulkanmod", @"nvidium"] : @[@"sodium", @"iris", @"vulkanmod", @"nvidium", @"indium"];
+    NSSet *openGLMods = [NSSet setWithArray:all];
     NSMutableDictionary<NSString *, NSSet *> *names = [NSMutableDictionary new], *needs = [NSMutableDictionary new];
     NSMutableArray<NSString *> *off = [NSMutableArray new];
     NSMutableSet *gone = openGLMods.mutableCopy;
@@ -362,8 +396,8 @@ static NSArray<NSString *> *modsThatNeedOpenGL(NSString *modsDir) {
         NSMutableSet *own = [NSMutableSet new];
         if ([info[@"id"] isKindOfClass:NSString.class]) [own addObject:info[@"id"]];
         if ([info[@"provides"] isKindOfClass:NSArray.class]) [own addObjectsFromArray:info[@"provides"]];
-        BOOL byName = [lower containsString:@"sodium"] || [lower hasPrefix:@"iris"] || [lower containsString:@"vulkanmod"]
-            || [lower containsString:@"nvidium"] || [lower hasPrefix:@"indium"];
+        BOOL byName = (!library && ([lower containsString:@"sodium"] || [lower hasPrefix:@"indium"])) || [lower hasPrefix:@"iris"]
+            || (library && [lower hasPrefix:@"oculus"]) || [lower containsString:@"vulkanmod"] || [lower containsString:@"nvidium"];
         if (byName || [own intersectsSet:openGLMods]) {
             [off addObject:file];
             [gone unionSet:own];
@@ -391,6 +425,8 @@ static NSArray<NSString *> *modsThatNeedOpenGL(NSString *modsDir) {
 //
 // Minecraft 26.1 and later need no mod and no mod loader: a Java agent (mods/crystall-metal-26) puts Metal into
 // Minecraft's own list of graphics backends. Returns the path of the agent when it is to be used.
+//
+// 1.17 to 1.21.5, and 1.21.6 to 1.21.11 without Fabric, get neither: a library takes the place of OpenGL (rendererForLaunch).
 static NSString *useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
     static NSString *const modName = @"crystall-metal.jar";
     NSString *modsDir = [gameDir stringByAppendingPathComponent:@"mods"];
@@ -398,31 +434,21 @@ static NSString *useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
     NSString *installed = [modsDir stringByAppendingPathComponent:modName];
     BOOL chosen = [[PLProfiles resolveKeyForCurrentProfile:@"renderer"] isEqual:@ RENDERER_NAME_METAL];
     NSString *version = launchTarget[@"inheritsFrom"] ?: launchTarget[@"id"];
-    NSString *mainClass = launchTarget[@"mainClass"];
-    // 1.21.9 and 1.21.10 share one build of the mod: the drawing classes are the same
-    NSDictionary *builds = @{@"1.21.11": modName, @"1.21.10": @"crystall-metal-1.21.10.jar", @"1.21.9": @"crystall-metal-1.21.10.jar",
-        @"1.21.8": @"crystall-metal-1.21.8.jar", @"1.21.7": @"crystall-metal-1.21.8.jar", @"1.21.6": @"crystall-metal-1.21.8.jar"};
-    NSString *build = [version isKindOfClass:NSString.class] ? builds[version] : nil;
-    NSString *bundled = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:[@"metal" stringByAppendingPathComponent:build ?: modName]];
-    BOOL fits = build && [mainClass isKindOfClass:NSString.class] && [mainClass containsString:@"fabricmc"];
-    NSString *agent = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"metal/crystall-metal-agent.jar"];
-    NSArray<NSString *> *numbers = [version isKindOfClass:NSString.class] ? [version componentsSeparatedByString:@"."] : @[];
-    BOOL usesAgent = numbers.count >= 2 && numbers[0].intValue >= 26 && (numbers[0].intValue > 26 || numbers[1].intValue >= 1)
-        && [fm fileExistsAtPath:agent];
-    if (chosen && !usesAgent && (!fits || ![fm fileExistsAtPath:bundled])) {
-        NSLog(@"[JavaLauncher] Crystall Metal needs Minecraft 26.1 or later, or Fabric 1.21.6 to 1.21.11. Using MobileGlues");
+    MetalWay way = metalWay(launchTarget);
+    if (chosen && way == MetalWayNone) {
+        NSLog(@"[JavaLauncher] Crystall Metal needs Minecraft 1.17 or later. Using MobileGlues");
         chosen = NO;
     }
 
-    if (!chosen) {
+    if (!chosen || way == MetalWayLibrary) {
         [fm removeItemAtPath:installed error:nil];
         for (NSString *file in [fm contentsOfDirectoryAtPath:waitingDir error:nil]) {
             NSString *back = [modsDir stringByAppendingPathComponent:file];
             if (![fm fileExistsAtPath:back]) [fm moveItemAtPath:[waitingDir stringByAppendingPathComponent:file] toPath:back error:nil];
         }
-        return nil;
+        if (!chosen) return nil;
     }
-    for (NSString *file in modsThatNeedOpenGL(modsDir)) {
+    for (NSString *file in modsThatNeedOpenGL(modsDir, way == MetalWayLibrary)) {
         [fm createDirectoryAtPath:waitingDir withIntermediateDirectories:YES attributes:nil error:nil];
         NSString *target = [waitingDir stringByAppendingPathComponent:file];
         [fm removeItemAtPath:target error:nil];
@@ -430,10 +456,12 @@ static NSString *useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
             NSLog(@"[JavaLauncher] %@ waits in mods/crystall-metal-off while Crystall Metal draws", file);
         }
     }
-    if (usesAgent) {
+    if (way == MetalWayLibrary) return nil;
+    if (way == MetalWayAgent) {
         [fm removeItemAtPath:installed error:nil];
-        return agent;
+        return metalFile(@"crystall-metal-agent.jar");
     }
+    NSString *bundled = metalFile(metalModFor(version));
     if ([fm contentsEqualAtPath:bundled andPath:installed]) return nil;
     [fm createDirectoryAtPath:modsDir withIntermediateDirectories:YES attributes:nil error:nil];
     [fm removeItemAtPath:installed error:nil];
@@ -547,7 +575,9 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
         // Setup RENDERER
         NSString *profileRenderer = [PLProfiles resolveKeyForCurrentProfile:@"renderer"];
         NSString *renderer = rendererForLaunch(launchTarget);
-        if ([profileRenderer isEqualToString:@ RENDERER_NAME_METAL]) {
+        if ([renderer isEqualToString:@ RENDERER_NAME_CRYSTALL_GL]) {
+            NSLog(@"[JavaLauncher] Crystall Metal draws this version's OpenGL");
+        } else if ([profileRenderer isEqualToString:@ RENDERER_NAME_METAL]) {
             NSLog(@"[JavaLauncher] Crystall Metal is chosen, MobileGlues stands by");
         } else if (profileRenderer && ![renderer isEqualToString:profileRenderer]) {
             NSLog(@"[JavaLauncher] %@ cannot run the shaders of this version, using MobileGlues", profileRenderer);

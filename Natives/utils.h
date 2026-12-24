@@ -40,6 +40,8 @@
 #define RENDERER_NAME_VK_ZINK "libOSMesa.8.dylib"
 // Not a library: Crystall's own Metal mod draws, see useMetalMod in JavaLauncher.m
 #define RENDERER_NAME_METAL "crystall_metal"
+// Crystall Metal for the versions without the mod: OpenGL drawn directly with Metal (mods/crystall-gl)
+#define RENDERER_NAME_CRYSTALL_GL "libcrystallgl.dylib"
 
 #define SPECIALBTN_KEYBOARD -1
 #define SPECIALBTN_TOGGLECTRL -2
