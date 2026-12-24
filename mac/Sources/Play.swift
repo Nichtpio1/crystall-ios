@@ -8,7 +8,12 @@ import SwiftUI
     static private(set) var open: Play?
     enum Phase: Equatable { case waiting(String), playing, over(String) }
     @Published var phase = Phase.waiting("Connecting to your iPad…")
-    @Published var tools = true, stats = "", note: String?, recording: Date?, mini = false, dark = false
+    @Published var tools = true
+    @Published var stats = ""
+    @Published var note: String?
+    @Published var recording: Date?
+    @Published var mini = false
+    @Published var dark = false
     let session = Session.shared, screen = GameView()
     private let window: NSWindow
     private var stream: PadStream?, speaker: Speaker?, recorder = Recorder(), pipe: Pipe?

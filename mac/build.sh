@@ -7,6 +7,17 @@ OUT=$(cd "$1" && pwd)
 APP="$OUT/Crystall.app" SDK=$(xcrun --sdk macosx --show-sdk-path)
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+# The glass icon, and a plain one for older systems
+xcrun actool "$HERE/Crystall.icon" --compile "$APP/Contents/Resources" --app-icon Crystall --output-partial-info-plist "$OUT/icon.plist" \
+  --platform macosx --target-device mac --minimum-deployment-target 14.0 --enable-on-demand-resources NO --output-format human-readable-text
+ls -la "$APP/Contents/Resources"
+[ -f "$APP/Contents/Resources/Assets.car" ] && [ -f "$APP/Contents/Resources/Crystall.icns" ]
+PICTURE="$(xcode-select -p)/../Applications/Icon Composer.app/Contents/Executables/ictool"
+mkdir -p "$OUT/icon"
+sips -s format png "$APP/Contents/Resources/Crystall.icns" --out "$OUT/icon/icon-old.png" > /dev/null || true
+for look in Default Dark TintedDark ClearLight; do
+  "$PICTURE" "$HERE/Crystall.icon" --export-image --output-file "$OUT/icon/icon-$look.png" --platform macOS --rendition $look --width 1024 --height 1024 --scale 1 || true
+done
 make_one() {
   local arch=$1 objects="$OUT/objects-$1"
   mkdir -p "$objects"
@@ -23,10 +34,6 @@ lipo -create "$OUT/Crystall-arm64" "$OUT/Crystall-x86_64" -output "$APP/Contents
 cp "$HERE/../website/sky.jpg" "$APP/Contents/Resources/sky.jpg"
 cp "$HERE/../LICENSE" "$APP/Contents/Resources/LICENSE" 2>/dev/null || true
 sed "s/VERSION/$2/g" "$HERE/Info.plist" > "$APP/Contents/Info.plist"
-xcrun actool "$HERE/Crystall.icon" --compile "$APP/Contents/Resources" --app-icon Crystall --output-partial-info-plist "$OUT/icon.plist" \
-  --platform macosx --target-device mac --minimum-deployment-target 14.0 --enable-on-demand-resources NO --output-format human-readable-text
-ls -la "$APP/Contents/Resources"
-[ -f "$APP/Contents/Resources/Assets.car" ] && [ -f "$APP/Contents/Resources/Crystall.icns" ]
 # Not signed by Apple: that costs money every year. This signature only says that the app is whole
 codesign --force --sign - "$APP"
 codesign --verify --deep --strict "$APP"

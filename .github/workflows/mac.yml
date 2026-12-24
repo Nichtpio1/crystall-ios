@@ -19,7 +19,7 @@ jobs:
       - name: Build
         run: |
           xcodebuild -version
-          bash mac/build.sh out "0.1.$GITHUB_RUN_NUMBER" 2>&1 | tee log; r=${PIPESTATUS[0]}; mkdir -p pictures; cp log pictures/log.txt; exit $r
+          bash mac/build.sh out "0.1.$GITHUB_RUN_NUMBER" 2>&1 | tee log; r=${PIPESTATUS[0]}; mkdir -p pictures; cp log pictures/log.txt; cp out/icon/*.png pictures/ || true; exit $r
       - name: Test
         run: |
           mkdir -p pictures; bash mac/test.sh out pictures 2>&1 | tee -a log; r=${PIPESTATUS[0]}; cp log pictures/log.txt; exit $r

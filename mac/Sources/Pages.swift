@@ -104,7 +104,11 @@ extension View {
 struct PairPanel: View {
     @ObservedObject private var session = Session.shared
     @StateObject private var finder = Finder()
-    @State private var code: String?, address = "", problem: String?, busy = false, stop = Stopper()
+    @State private var code: String?
+    @State private var address = ""
+    @State private var problem: String?
+    @State private var busy = false
+    @State private var stop = Stopper()
     var done: () -> Void = {}
 
     var body: some View {
@@ -175,7 +179,8 @@ struct PairPanel: View {
 
 struct WorldsPage: View {
     @ObservedObject private var session = Session.shared
-    @State private var worlds: [World]?, over = false
+    @State private var worlds: [World]?
+    @State private var over = false
 
     var body: some View {
         Group {
@@ -264,7 +269,10 @@ enum Kind: String, CaseIterable, Identifiable {
 
 struct ModsPage: View {
     @ObservedObject private var session = Session.shared
-    @State private var kind = Kind.mods, all: [AddOn]?, removing: AddOn?, over = false
+    @State private var kind = Kind.mods
+    @State private var all: [AddOn]?
+    @State private var removing: AddOn?
+    @State private var over = false
 
     var body: some View {
         Group {
@@ -327,7 +335,11 @@ struct ModsPage: View {
 
 struct GetPage: View {
     @ObservedObject private var session = Session.shared
-    @State private var kind = Kind.mods, words = "", hits: [Modrinth.Project]?, problem: String?, sent: Set<String> = []
+    @State private var kind = Kind.mods
+    @State private var words = ""
+    @State private var hits: [Modrinth.Project]?
+    @State private var problem: String?
+    @State private var sent: Set<String> = []
 
     var body: some View {
         Group {
@@ -402,7 +414,10 @@ struct GetPage: View {
 
 struct ShotsPage: View {
     @ObservedObject private var session = Session.shared
-    @State private var here = false, shots: [Shot]?, files: [URL] = [], big: Shot?
+    @State private var here = false
+    @State private var shots: [Shot]?
+    @State private var files: [URL] = []
+    @State private var big: Shot?
 
     var body: some View {
         Group {
@@ -552,7 +567,11 @@ struct SettingsPage: View {
     @ObservedObject private var session = Session.shared
     @ObservedObject private var updater = Updater.shared
     @Environment(\.openWindow) private var openWindow
-    @State private var pcs: Computers?, connecting = false, removing: PairedPad?, updateText: String?, login = Login.on
+    @State private var pcs: Computers?
+    @State private var connecting = false
+    @State private var removing: PairedPad?
+    @State private var updateText: String?
+    @State private var login = Login.on
 
     var body: some View {
         Form {
@@ -629,7 +648,8 @@ struct UpdateRow: View {
 
 struct LogView: View {
     @ObservedObject private var session = Session.shared
-    @State private var before = false, text = ""
+    @State private var before = false
+    @State private var text = ""
     var body: some View {
         ScrollViewReader { reader in
             ScrollView { Text(text).font(.system(.caption, design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(14); Color.clear.frame(height: 1).id("end") }
