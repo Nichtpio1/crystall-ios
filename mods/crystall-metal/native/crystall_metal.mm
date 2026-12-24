@@ -158,10 +158,12 @@ static void markDone(uint64_t serial) {
 static std::mutex &nameLock = *new std::mutex;
 static std::unordered_map<std::string, int> &nameIds = *new std::unordered_map<std::string, int>;
 
+static bool testSlow = false;
 static int nameId(const std::string &s) {
     std::lock_guard<std::mutex> g(nameLock);
     auto it = nameIds.find(s);
     if (it != nameIds.end()) return it->second;
+    if (s == "cm_test_slow") testSlow = true;
     int id = (int)nameIds.size();
     if (id >= MAX_NAMES) {
         LOG(@"too many shader names, ignoring %s", s.c_str());
@@ -896,9 +898,10 @@ static void fragmentBuffer(id<MTLBuffer> b, uint64_t off, int slot) {
     o = {v, off};
 }
 
+
 // The world is thousands of draws that differ only in their buffers
 static bool prepareSame() {
-    if (!ps.clean || !enc) return false;
+    if (testSlow || !ps.clean || !enc) return false;
     Pipe *p = ps.pipe;
     for (int i = 0; i < ps.changes; i++) {
         for (auto &b : p->binds) {

@@ -1001,7 +1001,11 @@ public final class ShaderRenderer {
         r.resize(main.textureWidth, main.textureHeight);
         float center = MemoryUtil.memGetFloat(CM.contents(r.depthReadback.pointer));
         r.block.begin();
-        boolean shadow = r.frame.fill(in, r.width, r.height, center, r.shadows && chunks != null);
+        if (testDump && chunks != null) {
+            testDump = false;
+            dump(chunks);
+        }
+        boolean shadow = r.frame.fill(in, r.width, r.height, center, r.shadows && chunks != null) && !testNoShadow;
         r.writeUniforms();
         if (shadow) {
             phase = Phase.SHADOW;
@@ -1468,6 +1472,41 @@ public final class ShaderRenderer {
     private final List<ChunkBuilder.BuiltChunk> shadowChunks = new ArrayList<>(512);
 
     //#part drawShadows
+    public static volatile boolean testNoShadow, testDump;
+
+    public static void testSlow() {
+        CM.name("cm_test_slow");
+    }
+
+    private static void dump(ChunkBuilder.BuiltChunk[] chunks) {
+        for (ChunkBuilder.BuiltChunk c : chunks) {
+            BlockPos o = c.getOrigin();
+            if (o.getX() != 0 || o.getY() < 48 || o.getY() > 80 || o.getZ() < 0 || o.getZ() > 16) {
+                continue;
+            }
+            for (BlockRenderLayer layer : BlockRenderLayer.values()) {
+                Buffers b = c.getCurrentRenderData().getBuffersForLayer(layer);
+                if (b == null) {
+                    continue;
+                }
+                long p = CM.contents(((MetalBuffer) b.getVertexBuffer()).pointer);
+                int quads = b.getIndexCount() / 6;
+                java.util.TreeMap<String, Integer> found = new java.util.TreeMap<>();
+                for (int q = 0; q < quads; q++) {
+                    long v = p + q * 128L;
+                    float x = 0;
+                    for (int k = 0; k < 4; k++) {
+                        x += MemoryUtil.memGetFloat(v + k * 32L) / 4;
+                    }
+                    int id = MemoryUtil.memGetByte(v + 25) & 255 | (MemoryUtil.memGetByte(v + 27) & 255) << 8;
+                    found.merge((x < 7 ? "x<7" : "x>7") + " id " + (id - 1) + " alpha " + (MemoryUtil.memGetByte(v + 15) & 255) / 64 + " normal "
+                        + MemoryUtil.memGetByte(v + 28) / 100 + "," + MemoryUtil.memGetByte(v + 29) / 100 + "," + MemoryUtil.memGetByte(v + 30) / 100, 1, Integer::sum);
+                }
+                CM.LOGGER.warn("DUMP {} {} quads {} buffer {} index {}: {}", o.toShortString(), layer, quads, b.getVertexBuffer().size(), b.getIndexBuffer() == null, found);
+            }
+        }
+    }
+
     private void drawShadows(ChunkBuilder.BuiltChunk[] chunks, Frame.Input in) {
         int align = MinecraftClient.getInstance() == null ? 256 : Math.max(112, RenderSystem.getDevice().getUniformOffsetAlignment() + 127 & -RenderSystem.getDevice().getUniformOffsetAlignment());
         if (this.sections == null || this.sectionPositions.length != chunks.length) {
