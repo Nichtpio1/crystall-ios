@@ -1,0 +1,1182 @@
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:632:5: error: property wrapper can only apply to a single variable
+630 | struct LogView: View {
+631 |     @ObservedObject private var session = Session.shared
+632 |     @State private var before = false, text = ""
+    |     `- error: property wrapper can only apply to a single variable
+633 |     var body: some View {
+634 |         ScrollViewReader { reader in
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:632:5: error: property wrapper can only apply to a single variable
+630 | struct LogView: View {
+631 |     @ObservedObject private var session = Session.shared
+632 |     @State private var before = false, text = ""
+    |     `- error: property wrapper can only apply to a single variable
+633 |     var body: some View {
+634 |         ScrollViewReader { reader in
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:178:5: error: property wrapper can only apply to a single variable
+176 | struct WorldsPage: View {
+177 |     @ObservedObject private var session = Session.shared
+178 |     @State private var worlds: [World]?, over = false
+    |     `- error: property wrapper can only apply to a single variable
+179 | 
+180 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:178:5: error: property wrapper can only apply to a single variable
+176 | struct WorldsPage: View {
+177 |     @ObservedObject private var session = Session.shared
+178 |     @State private var worlds: [World]?, over = false
+    |     `- error: property wrapper can only apply to a single variable
+179 | 
+180 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:267:5: error: property wrapper can only apply to a single variable
+265 | struct ModsPage: View {
+266 |     @ObservedObject private var session = Session.shared
+267 |     @State private var kind = Kind.mods, all: [AddOn]?, removing: AddOn?, over = false
+    |     `- error: property wrapper can only apply to a single variable
+268 | 
+269 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:267:5: error: property wrapper can only apply to a single variable
+265 | struct ModsPage: View {
+266 |     @ObservedObject private var session = Session.shared
+267 |     @State private var kind = Kind.mods, all: [AddOn]?, removing: AddOn?, over = false
+    |     `- error: property wrapper can only apply to a single variable
+268 | 
+269 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:267:5: error: property wrapper can only apply to a single variable
+265 | struct ModsPage: View {
+266 |     @ObservedObject private var session = Session.shared
+267 |     @State private var kind = Kind.mods, all: [AddOn]?, removing: AddOn?, over = false
+    |     `- error: property wrapper can only apply to a single variable
+268 | 
+269 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:267:5: error: property wrapper can only apply to a single variable
+265 | struct ModsPage: View {
+266 |     @ObservedObject private var session = Session.shared
+267 |     @State private var kind = Kind.mods, all: [AddOn]?, removing: AddOn?, over = false
+    |     `- error: property wrapper can only apply to a single variable
+268 | 
+269 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:330:5: error: property wrapper can only apply to a single variable
+328 | struct GetPage: View {
+329 |     @ObservedObject private var session = Session.shared
+330 |     @State private var kind = Kind.mods, words = "", hits: [Modrinth.Project]?, problem: String?, sent: Set<String> = []
+    |     `- error: property wrapper can only apply to a single variable
+331 | 
+332 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:330:5: error: property wrapper can only apply to a single variable
+328 | struct GetPage: View {
+329 |     @ObservedObject private var session = Session.shared
+330 |     @State private var kind = Kind.mods, words = "", hits: [Modrinth.Project]?, problem: String?, sent: Set<String> = []
+    |     `- error: property wrapper can only apply to a single variable
+331 | 
+332 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:330:5: error: property wrapper can only apply to a single variable
+328 | struct GetPage: View {
+329 |     @ObservedObject private var session = Session.shared
+330 |     @State private var kind = Kind.mods, words = "", hits: [Modrinth.Project]?, problem: String?, sent: Set<String> = []
+    |     `- error: property wrapper can only apply to a single variable
+331 | 
+332 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:330:5: error: property wrapper can only apply to a single variable
+328 | struct GetPage: View {
+329 |     @ObservedObject private var session = Session.shared
+330 |     @State private var kind = Kind.mods, words = "", hits: [Modrinth.Project]?, problem: String?, sent: Set<String> = []
+    |     `- error: property wrapper can only apply to a single variable
+331 | 
+332 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:330:5: error: property wrapper can only apply to a single variable
+328 | struct GetPage: View {
+329 |     @ObservedObject private var session = Session.shared
+330 |     @State private var kind = Kind.mods, words = "", hits: [Modrinth.Project]?, problem: String?, sent: Set<String> = []
+    |     `- error: property wrapper can only apply to a single variable
+331 | 
+332 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:405:5: error: property wrapper can only apply to a single variable
+403 | struct ShotsPage: View {
+404 |     @ObservedObject private var session = Session.shared
+405 |     @State private var here = false, shots: [Shot]?, files: [URL] = [], big: Shot?
+    |     `- error: property wrapper can only apply to a single variable
+406 | 
+407 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:405:5: error: property wrapper can only apply to a single variable
+403 | struct ShotsPage: View {
+404 |     @ObservedObject private var session = Session.shared
+405 |     @State private var here = false, shots: [Shot]?, files: [URL] = [], big: Shot?
+    |     `- error: property wrapper can only apply to a single variable
+406 | 
+407 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:405:5: error: property wrapper can only apply to a single variable
+403 | struct ShotsPage: View {
+404 |     @ObservedObject private var session = Session.shared
+405 |     @State private var here = false, shots: [Shot]?, files: [URL] = [], big: Shot?
+    |     `- error: property wrapper can only apply to a single variable
+406 | 
+407 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:405:5: error: property wrapper can only apply to a single variable
+403 | struct ShotsPage: View {
+404 |     @ObservedObject private var session = Session.shared
+405 |     @State private var here = false, shots: [Shot]?, files: [URL] = [], big: Shot?
+    |     `- error: property wrapper can only apply to a single variable
+406 | 
+407 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:555:5: error: property wrapper can only apply to a single variable
+553 |     @ObservedObject private var updater = Updater.shared
+554 |     @Environment(\.openWindow) private var openWindow
+555 |     @State private var pcs: Computers?, connecting = false, removing: PairedPad?, updateText: String?, login = Login.on
+    |     `- error: property wrapper can only apply to a single variable
+556 | 
+557 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:555:5: error: property wrapper can only apply to a single variable
+553 |     @ObservedObject private var updater = Updater.shared
+554 |     @Environment(\.openWindow) private var openWindow
+555 |     @State private var pcs: Computers?, connecting = false, removing: PairedPad?, updateText: String?, login = Login.on
+    |     `- error: property wrapper can only apply to a single variable
+556 | 
+557 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:555:5: error: property wrapper can only apply to a single variable
+553 |     @ObservedObject private var updater = Updater.shared
+554 |     @Environment(\.openWindow) private var openWindow
+555 |     @State private var pcs: Computers?, connecting = false, removing: PairedPad?, updateText: String?, login = Login.on
+    |     `- error: property wrapper can only apply to a single variable
+556 | 
+557 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:555:5: error: property wrapper can only apply to a single variable
+553 |     @ObservedObject private var updater = Updater.shared
+554 |     @Environment(\.openWindow) private var openWindow
+555 |     @State private var pcs: Computers?, connecting = false, removing: PairedPad?, updateText: String?, login = Login.on
+    |     `- error: property wrapper can only apply to a single variable
+556 | 
+557 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:555:5: error: property wrapper can only apply to a single variable
+553 |     @ObservedObject private var updater = Updater.shared
+554 |     @Environment(\.openWindow) private var openWindow
+555 |     @State private var pcs: Computers?, connecting = false, removing: PairedPad?, updateText: String?, login = Login.on
+    |     `- error: property wrapper can only apply to a single variable
+556 | 
+557 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:107:5: error: property wrapper can only apply to a single variable
+105 |     @ObservedObject private var session = Session.shared
+106 |     @StateObject private var finder = Finder()
+107 |     @State private var code: String?, address = "", problem: String?, busy = false, stop = Stopper()
+    |     `- error: property wrapper can only apply to a single variable
+108 |     var done: () -> Void = {}
+109 | 
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:107:5: error: property wrapper can only apply to a single variable
+105 |     @ObservedObject private var session = Session.shared
+106 |     @StateObject private var finder = Finder()
+107 |     @State private var code: String?, address = "", problem: String?, busy = false, stop = Stopper()
+    |     `- error: property wrapper can only apply to a single variable
+108 |     var done: () -> Void = {}
+109 | 
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:107:5: error: property wrapper can only apply to a single variable
+105 |     @ObservedObject private var session = Session.shared
+106 |     @StateObject private var finder = Finder()
+107 |     @State private var code: String?, address = "", problem: String?, busy = false, stop = Stopper()
+    |     `- error: property wrapper can only apply to a single variable
+108 |     var done: () -> Void = {}
+109 | 
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:107:5: error: property wrapper can only apply to a single variable
+105 |     @ObservedObject private var session = Session.shared
+106 |     @StateObject private var finder = Finder()
+107 |     @State private var code: String?, address = "", problem: String?, busy = false, stop = Stopper()
+    |     `- error: property wrapper can only apply to a single variable
+108 |     var done: () -> Void = {}
+109 | 
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:107:5: error: property wrapper can only apply to a single variable
+105 |     @ObservedObject private var session = Session.shared
+106 |     @StateObject private var finder = Finder()
+107 |     @State private var code: String?, address = "", problem: String?, busy = false, stop = Stopper()
+    |     `- error: property wrapper can only apply to a single variable
+108 |     var done: () -> Void = {}
+109 | 
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:132:81: error: cannot find '$address' in scope
+130 |                 }
+131 |                 HStack {
+132 |                     TextField("Or its address, for example 192.168.1.20", text: $address).textFieldStyle(.roundedBorder).onSubmit(byAddress)
+    |                                                                                 `- error: cannot find '$address' in scope
+133 |                     Button("Connect", action: byAddress).glassButton().disabled(busy || address.isEmpty)
+134 |                 }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:146:13: error: cannot assign to property: 'self' is immutable
+144 |             // For the pictures that are made of the app while it is built
+145 |             guard let test = ProcessInfo.processInfo.environment["CRYSTALL_PAIR"] else { return }
+146 |             address = test
+    |             `- error: cannot assign to property: 'self' is immutable
+147 |             try? await Task.sleep(for: .seconds(4))
+148 |             byAddress()
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:160:10: error: cannot assign to property: 'self' is immutable
+156 |     }
+157 | 
+158 |     private func pair(_ name: String, _ address: String, _ port: UInt16) {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+159 |         guard !busy else { return }
+160 |         (busy, problem, stop) = (true, nil, Stopper())
+    |          `- error: cannot assign to property: 'self' is immutable
+161 |         let me = session.settings.me
+162 |         Task {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:160:16: error: cannot assign to property: 'self' is immutable
+156 |     }
+157 | 
+158 |     private func pair(_ name: String, _ address: String, _ port: UInt16) {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+159 |         guard !busy else { return }
+160 |         (busy, problem, stop) = (true, nil, Stopper())
+    |                `- error: cannot assign to property: 'self' is immutable
+161 |         let me = session.settings.me
+162 |         Task {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:160:25: error: cannot assign to property: 'self' is immutable
+156 |     }
+157 | 
+158 |     private func pair(_ name: String, _ address: String, _ port: UInt16) {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+159 |         guard !busy else { return }
+160 |         (busy, problem, stop) = (true, nil, Stopper())
+    |                         `- error: cannot assign to property: 'self' is immutable
+161 |         let me = session.settings.me
+162 |         Task {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:164:152: error: cannot assign to property: 'self' is immutable
+156 |     }
+157 | 
+158 |     private func pair(_ name: String, _ address: String, _ port: UInt16) {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+159 |         guard !busy else { return }
+160 |         (busy, problem, stop) = (true, nil, Stopper())
+    :
+162 |         Task {
+163 |             do {
+164 |                 let key = try await Pad.pair(address: address, port: port, me: me, stop: stop) { text in Task { @MainActor in withAnimation(.smooth) { code = text } } }
+    |                                                                                                                                                        `- error: cannot assign to property: 'self' is immutable
+165 |                 session.add(PairedPad(id: key.peer, name: name, address: address, port: port, key: key.key))
+166 |                 done()
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:191:225: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+189 |                                 Button("Back up") { Task { await backUp(version, [world]) } }.glassButton()
+190 |                                 Button("Play") { play(version, world) }.glassButton(prominent: true).disabled(session.info?.game != nil)
+191 |                                 Menu { Button("Save as…") { saveAs(version, world) } } label: { Image(systemName: "ellipsis") }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().accessibilityLabel("More for \(world.name)")
+    |                                                                                                                                                                                                                               `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+192 |                             }
+193 |                         }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:219:152: error: cannot assign to property: 'self' is immutable
+217 |     }
+218 | 
+219 |     private func load(_ version: Instance) async { await session.attempt { let all = try await $0.worlds(version.key); if session.version == version { worlds = all } } }
+    |             |                                                                                                                                          `- error: cannot assign to property: 'self' is immutable
+    |             `- note: mark method 'mutating' to make 'self' mutable
+220 | 
+221 |     private func play(_ version: Instance, _ world: World) {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:300:57: error: cannot find '$kind' in scope
+298 |         .toolbar {
+299 |             if let version = session.version, session.info != nil {
+300 |                 ToolbarItem { Picker("Kind", selection: $kind) { ForEach(Kind.allCases) { Text($0.title).tag($0) } }.pickerStyle(.segmented) }
+    |                                                         `- error: cannot find '$kind' in scope
+301 |                 ToolbarItem { VersionPicker() }
+302 |                 ToolbarItem { Button("Add files", systemImage: "plus") { Task { await add(version, Ask.files("Choose files for \(version.name)", folders: false, types: kind.ends)) } }.help("Add files") }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:278:201: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+276 |                         } buttons: {
+277 |                             if kind == .mods { Toggle("Use \(one.file)", isOn: Binding(get: { one.on }, set: { turn(version, one, $0) })).labelsHidden().toggleStyle(.switch) }
+278 |                             Button("Remove", systemImage: "trash") { removing = one }.labelStyle(.iconOnly).buttonStyle(.borderless).help("Remove from the iPad").accessibilityLabel("Remove \(one.file)")
+    |                                                                                                                                                                                                         `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+279 |                         }
+280 |                     }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:309:143: error: cannot assign to property: 'self' is immutable
+305 |     }
+306 | 
+307 |     private func load(_ version: Instance) async {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+308 |         let kind = kind
+309 |         await session.attempt { let now = try await $0.addOns(version.key, kind.rawValue); if session.version == version, self.kind == kind { all = now } }
+    |                                                                                                                                               `- error: cannot assign to property: 'self' is immutable
+310 |     }
+311 |     private func turn(_ version: Instance, _ one: AddOn, _ on: Bool) {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:312:55: error: cannot assign to property: 'self' is immutable
+309 |         await session.attempt { let now = try await $0.addOns(version.key, kind.rawValue); if session.version == version, self.kind == kind { all = now } }
+310 |     }
+311 |     private func turn(_ version: Instance, _ one: AddOn, _ on: Bool) {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+312 |         if let i = all?.firstIndex(of: one) { all?[i].on = on }
+    |                                                       `- error: cannot assign to property: 'self' is immutable
+313 |         Task { await session.attempt { try await $0.turn(version.key, one.file, on) }; await load(version) }
+314 |     }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:356:35: error: cannot find '$words' in scope
+354 |                 }
+355 |                 .task(id: "\(version.key)|\(kind.rawValue)|\(words)") { await search(version, fits) }
+356 |                 .searchable(text: $words, prompt: "Search Modrinth")
+    |                                   `- error: cannot find '$words' in scope
+357 |             } else { Missing(what: "Mods that fit your versions") }
+358 |         }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:362:57: error: cannot find '$kind' in scope
+360 |         .toolbar {
+361 |             if session.version != nil, session.info != nil {
+362 |                 ToolbarItem { Picker("Kind", selection: $kind) { ForEach(Kind.allCases) { Text($0.title).tag($0) } }.pickerStyle(.segmented) }
+    |                                                         `- error: cannot find '$kind' in scope
+363 |                 ToolbarItem { VersionPicker() }
+364 |             }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:342:173: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+340 |                                 .frame(width: 46, height: 46).clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous)).accessibilityHidden(true)
+341 |                         } buttons: {
+342 |                             Text(one.downloads.formatted(.number.notation(.compactName))).font(.caption).foregroundStyle(.secondary).help("Downloads").accessibilityLabel("\(one.downloads) downloads")
+    |                                                                                                                                                                             `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+343 |                             if sent.contains(one.id + version.key) { Label("Sent", systemImage: "checkmark").foregroundStyle(.secondary) }
+344 |                             else { Button("Send to iPad") { Task { await send(one, version) } }.glassButton().accessibilityLabel("Send \(one.title) to the iPad") }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:369:10: error: cannot assign to property: 'self' is immutable
+366 |     }
+367 | 
+368 |     private func search(_ version: Instance, _ fits: (minecraft: String, loader: String?)) async {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+369 |         (hits, problem) = (nil, nil)
+    |          `- error: cannot assign to property: 'self' is immutable
+370 |         guard kind != .mods || fits.loader != nil else { hits = []; return }
+371 |         if !words.isEmpty { try? await Task.sleep(for: .seconds(0.35)) }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:369:16: error: cannot assign to property: 'self' is immutable
+366 |     }
+367 | 
+368 |     private func search(_ version: Instance, _ fits: (minecraft: String, loader: String?)) async {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+369 |         (hits, problem) = (nil, nil)
+    |                `- error: cannot assign to property: 'self' is immutable
+370 |         guard kind != .mods || fits.loader != nil else { hits = []; return }
+371 |         if !words.isEmpty { try? await Task.sleep(for: .seconds(0.35)) }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:370:58: error: cannot assign to property: 'self' is immutable
+366 |     }
+367 | 
+368 |     private func search(_ version: Instance, _ fits: (minecraft: String, loader: String?)) async {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+369 |         (hits, problem) = (nil, nil)
+370 |         guard kind != .mods || fits.loader != nil else { hits = []; return }
+    |                                                          `- error: cannot assign to property: 'self' is immutable
+371 |         if !words.isEmpty { try? await Task.sleep(for: .seconds(0.35)) }
+372 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:373:115: error: cannot assign to property: 'self' is immutable
+366 |     }
+367 | 
+368 |     private func search(_ version: Instance, _ fits: (minecraft: String, loader: String?)) async {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+369 |         (hits, problem) = (nil, nil)
+370 |         guard kind != .mods || fits.loader != nil else { hits = []; return }
+371 |         if !words.isEmpty { try? await Task.sleep(for: .seconds(0.35)) }
+372 |         guard !Task.isCancelled else { return }
+373 |         do { let found = try await Modrinth.search(words, kind.rawValue, version.version); if !Task.isCancelled { hits = found } }
+    |                                                                                                                   `- error: cannot assign to property: 'self' is immutable
+374 |         catch { if !Task.isCancelled { problem = error.localizedDescription } }
+375 |     }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:374:40: error: cannot assign to property: 'self' is immutable
+366 |     }
+367 | 
+368 |     private func search(_ version: Instance, _ fits: (minecraft: String, loader: String?)) async {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+369 |         (hits, problem) = (nil, nil)
+370 |         guard kind != .mods || fits.loader != nil else { hits = []; return }
+    :
+372 |         guard !Task.isCancelled else { return }
+373 |         do { let found = try await Modrinth.search(words, kind.rawValue, version.version); if !Task.isCancelled { hits = found } }
+374 |         catch { if !Task.isCancelled { problem = error.localizedDescription } }
+    |                                        `- error: cannot assign to property: 'self' is immutable
+375 |     }
+376 | 
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:394:18: error: cannot use mutating member on immutable value: 'self' is immutable
+375 |     }
+376 | 
+377 |     private func send(_ one: Modrinth.Project, _ version: Instance) async {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+378 |         let kind = kind
+379 |         var names: [String] = []
+    :
+392 |             }
+393 |         }) {
+394 |             sent.insert(one.id + version.key)
+    |                  `- error: cannot use mutating member on immutable value: 'self' is immutable
+395 |             session.say(names.count == 1 ? "\(one.title) is on your iPad." : "\(one.title) and \(Words.many(names.count - 1, "file")) it needs are on your iPad.")
+396 |             await session.reload()
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:413:54: error: cannot find '$here' in scope
+411 |         .navigationTitle("Screenshots")
+412 |         .toolbar {
+413 |             ToolbarItem { Picker("Where", selection: $here) { Text("On the iPad").tag(false); Text("On this Mac").tag(true) }.pickerStyle(.segmented) }
+    |                                                      `- error: cannot find '$here' in scope
+414 |             ToolbarItem { Button("Show the folder", systemImage: "folder") { open(folder: session.settings.pictures) }.help("Show the folder with saved screenshots") }
+415 |         }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:416:22: error: cannot find '$big' in scope
+414 |             ToolbarItem { Button("Show the folder", systemImage: "folder") { open(folder: session.settings.pictures) }.help("Show the folder with saved screenshots") }
+415 |         }
+416 |         .sheet(item: $big) { one in ShotView(shot: one) { save(one) } }
+    |                      `- error: cannot find '$big' in scope
+417 |     }
+418 | 
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:413:27: error: generic parameter 'SelectionValue' could not be inferred
+411 |         .navigationTitle("Screenshots")
+412 |         .toolbar {
+413 |             ToolbarItem { Picker("Where", selection: $here) { Text("On the iPad").tag(false); Text("On this Mac").tag(true) }.pickerStyle(.segmented) }
+    |                           |- error: generic parameter 'SelectionValue' could not be inferred
+    |                           `- note: explicitly specify the generic arguments to fix this issue
+414 |             ToolbarItem { Button("Show the folder", systemImage: "folder") { open(folder: session.settings.pictures) }.help("Show the folder with saved screenshots") }
+415 |         }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:416:30: error: cannot infer type of closure parameter 'one' without a type annotation
+414 |             ToolbarItem { Button("Show the folder", systemImage: "folder") { open(folder: session.settings.pictures) }.help("Show the folder with saved screenshots") }
+415 |         }
+416 |         .sheet(item: $big) { one in ShotView(shot: one) { save(one) } }
+    |                              `- error: cannot infer type of closure parameter 'one' without a type annotation
+417 |     }
+418 | 
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:432:77: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+430 |                     .buttonStyle(.plain)
+431 |                     .contextMenu { Button("Save to this Mac") { save(one) } }
+432 |                     .accessibilityLabel("Screenshot, \(Words.when(one.date))")
+    |                                                                             `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+433 |                 }
+434 |             }.padding(24)
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:460:13: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+458 |         .onAppear {
+459 |             let folders = Set([session.settings.pictures, session.settings.clips]).map { URL(fileURLWithPath: $0) }
+460 |             files = folders.flatMap { (try? FileManager.default.contentsOfDirectory(at: $0, includingPropertiesForKeys: [.contentModificationDateKey])) ?? [] }
+    |             `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+461 |                 .filter { ["png", "jpg", "mp4"].contains($0.pathExtension.lowercased()) }
+462 |                 .map { ($0, (try? $0.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast) }.sorted { $0.1 > $1.1 }.map(\.0)
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:468:245: error: cannot assign to property: 'self' is immutable
+464 |     }
+465 | 
+466 |     private func save(_ one: Shot) {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+467 |         let to = URL(fileURLWithPath: session.settings.pictures).appendingPathComponent(Files.safe(one.file))
+468 |         Task { if await Work.shared.run("Saving \(one.file)", { try await $0.get(one.instance, "shot", one.file, size: one.size, to: to, stop: $1, progress: $2) }) { session.say("Saved to \(to.deletingLastPathComponent().lastPathComponent)."); big = nil } }
+    |                                                                                                                                                                                                                                                     `- error: cannot assign to property: 'self' is immutable
+469 |     }
+470 | }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:601:29: error: cannot find '$connecting' in scope
+599 |         .navigationTitle("Settings")
+600 |         .task(id: session.info?.name) { await load() }
+601 |         .sheet(isPresented: $connecting) { VStack(spacing: 14) { PairPanel { connecting = false }; Button("Close") { connecting = false }.keyboardShortcut(.cancelAction) }.padding(24) }
+    |                             `- error: cannot find '$connecting' in scope
+602 |         .confirmationDialog("Remove \(removing?.name ?? "")?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), presenting: removing) { one in
+603 |             Button("Remove", role: .destructive) { Task { await session.remove(one) } }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:564:48: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+562 |                         if one.id != session.paired?.id { Button("Use") { session.choose(one) } }
+563 |                         Button("Remove…") { removing = one }
+564 |                     } label: { Text(one.name); Text(one.id == session.paired?.id ? session.info == nil ? "Not connected" : "Connected" : one.address) }
+    |                                                `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+565 |                 }
+566 |                 Button("Connect another…") { connecting = true }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:607:33: error: cannot assign to property: 'self' is immutable
+605 |     }
+606 | 
+607 |     private func load() async { pcs = try? await session.pad?.computers() }
+    |             |                   `- error: cannot assign to property: 'self' is immutable
+    |             `- note: mark method 'mutating' to make 'self' mutable
+608 |     private func change(_ what: @escaping (Pad) async throws -> Void) { Task { await session.attempt(what); await load() } }
+609 |     private func folder(_ title: String, _ path: Binding<String>) -> some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:639:54: error: cannot find '$before' in scope
+637 |         }
+638 |         .toolbar {
+639 |             ToolbarItem { Picker("Which", selection: $before) { Text("Newest").tag(false); Text("The one before").tag(true) }.pickerStyle(.segmented) }
+    |                                                      `- error: cannot find '$before' in scope
+640 |             ToolbarItemGroup {
+641 |                 Button("Load again", systemImage: "arrow.clockwise") { Task { await load() } }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:639:27: error: generic parameter 'SelectionValue' could not be inferred
+637 |         }
+638 |         .toolbar {
+639 |             ToolbarItem { Picker("Which", selection: $before) { Text("Newest").tag(false); Text("The one before").tag(true) }.pickerStyle(.segmented) }
+    |                           |- error: generic parameter 'SelectionValue' could not be inferred
+    |                           `- note: explicitly specify the generic arguments to fix this issue
+640 |             ToolbarItemGroup {
+641 |                 Button("Load again", systemImage: "arrow.clockwise") { Task { await load() } }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:647:116: error: cannot assign to property: 'self' is immutable
+645 |         }
+646 |     }
+647 |     private func load() async { await session.attempt { let now = LogView.clean(try await $0.log(before: before)); text = now.isEmpty ? "There is no log." : now } }
+    |             |                                                                                                      `- error: cannot assign to property: 'self' is immutable
+    |             `- note: mark method 'mutating' to make 'self' mutable
+648 | 
+649 |     /// A log is often shown to others: nothing that opens an account may be in it.
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Play.swift:11:5: error: property wrapper can only apply to a single variable
+  9 |     enum Phase: Equatable { case waiting(String), playing, over(String) }
+ 10 |     @Published var phase = Phase.waiting("Connecting to your iPad…")
+ 11 |     @Published var tools = true, stats = "", note: String?, recording: Date?, mini = false, dark = false
+    |     `- error: property wrapper can only apply to a single variable
+ 12 |     let session = Session.shared, screen = GameView()
+ 13 |     private let window: NSWindow
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Play.swift:11:5: error: property wrapper can only apply to a single variable
+  9 |     enum Phase: Equatable { case waiting(String), playing, over(String) }
+ 10 |     @Published var phase = Phase.waiting("Connecting to your iPad…")
+ 11 |     @Published var tools = true, stats = "", note: String?, recording: Date?, mini = false, dark = false
+    |     `- error: property wrapper can only apply to a single variable
+ 12 |     let session = Session.shared, screen = GameView()
+ 13 |     private let window: NSWindow
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Play.swift:11:5: error: property wrapper can only apply to a single variable
+  9 |     enum Phase: Equatable { case waiting(String), playing, over(String) }
+ 10 |     @Published var phase = Phase.waiting("Connecting to your iPad…")
+ 11 |     @Published var tools = true, stats = "", note: String?, recording: Date?, mini = false, dark = false
+    |     `- error: property wrapper can only apply to a single variable
+ 12 |     let session = Session.shared, screen = GameView()
+ 13 |     private let window: NSWindow
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Play.swift:11:5: error: property wrapper can only apply to a single variable
+  9 |     enum Phase: Equatable { case waiting(String), playing, over(String) }
+ 10 |     @Published var phase = Phase.waiting("Connecting to your iPad…")
+ 11 |     @Published var tools = true, stats = "", note: String?, recording: Date?, mini = false, dark = false
+    |     `- error: property wrapper can only apply to a single variable
+ 12 |     let session = Session.shared, screen = GameView()
+ 13 |     private let window: NSWindow
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Play.swift:11:5: error: property wrapper can only apply to a single variable
+  9 |     enum Phase: Equatable { case waiting(String), playing, over(String) }
+ 10 |     @Published var phase = Phase.waiting("Connecting to your iPad…")
+ 11 |     @Published var tools = true, stats = "", note: String?, recording: Date?, mini = false, dark = false
+    |     `- error: property wrapper can only apply to a single variable
+ 12 |     let session = Session.shared, screen = GameView()
+ 13 |     private let window: NSWindow
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Play.swift:11:5: error: property wrapper can only apply to a single variable
+  9 |     enum Phase: Equatable { case waiting(String), playing, over(String) }
+ 10 |     @Published var phase = Phase.waiting("Connecting to your iPad…")
+ 11 |     @Published var tools = true, stats = "", note: String?, recording: Date?, mini = false, dark = false
+    |     `- error: property wrapper can only apply to a single variable
+ 12 |     let session = Session.shared, screen = GameView()
+ 13 |     private let window: NSWindow
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:632:5: error: property wrapper can only apply to a single variable
+630 | struct LogView: View {
+631 |     @ObservedObject private var session = Session.shared
+632 |     @State private var before = false, text = ""
+    |     `- error: property wrapper can only apply to a single variable
+633 |     var body: some View {
+634 |         ScrollViewReader { reader in
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:632:5: error: property wrapper can only apply to a single variable
+630 | struct LogView: View {
+631 |     @ObservedObject private var session = Session.shared
+632 |     @State private var before = false, text = ""
+    |     `- error: property wrapper can only apply to a single variable
+633 |     var body: some View {
+634 |         ScrollViewReader { reader in
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:178:5: error: property wrapper can only apply to a single variable
+176 | struct WorldsPage: View {
+177 |     @ObservedObject private var session = Session.shared
+178 |     @State private var worlds: [World]?, over = false
+    |     `- error: property wrapper can only apply to a single variable
+179 | 
+180 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:178:5: error: property wrapper can only apply to a single variable
+176 | struct WorldsPage: View {
+177 |     @ObservedObject private var session = Session.shared
+178 |     @State private var worlds: [World]?, over = false
+    |     `- error: property wrapper can only apply to a single variable
+179 | 
+180 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:267:5: error: property wrapper can only apply to a single variable
+265 | struct ModsPage: View {
+266 |     @ObservedObject private var session = Session.shared
+267 |     @State private var kind = Kind.mods, all: [AddOn]?, removing: AddOn?, over = false
+    |     `- error: property wrapper can only apply to a single variable
+268 | 
+269 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:267:5: error: property wrapper can only apply to a single variable
+265 | struct ModsPage: View {
+266 |     @ObservedObject private var session = Session.shared
+267 |     @State private var kind = Kind.mods, all: [AddOn]?, removing: AddOn?, over = false
+    |     `- error: property wrapper can only apply to a single variable
+268 | 
+269 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:267:5: error: property wrapper can only apply to a single variable
+265 | struct ModsPage: View {
+266 |     @ObservedObject private var session = Session.shared
+267 |     @State private var kind = Kind.mods, all: [AddOn]?, removing: AddOn?, over = false
+    |     `- error: property wrapper can only apply to a single variable
+268 | 
+269 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:267:5: error: property wrapper can only apply to a single variable
+265 | struct ModsPage: View {
+266 |     @ObservedObject private var session = Session.shared
+267 |     @State private var kind = Kind.mods, all: [AddOn]?, removing: AddOn?, over = false
+    |     `- error: property wrapper can only apply to a single variable
+268 | 
+269 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:330:5: error: property wrapper can only apply to a single variable
+328 | struct GetPage: View {
+329 |     @ObservedObject private var session = Session.shared
+330 |     @State private var kind = Kind.mods, words = "", hits: [Modrinth.Project]?, problem: String?, sent: Set<String> = []
+    |     `- error: property wrapper can only apply to a single variable
+331 | 
+332 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:330:5: error: property wrapper can only apply to a single variable
+328 | struct GetPage: View {
+329 |     @ObservedObject private var session = Session.shared
+330 |     @State private var kind = Kind.mods, words = "", hits: [Modrinth.Project]?, problem: String?, sent: Set<String> = []
+    |     `- error: property wrapper can only apply to a single variable
+331 | 
+332 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:330:5: error: property wrapper can only apply to a single variable
+328 | struct GetPage: View {
+329 |     @ObservedObject private var session = Session.shared
+330 |     @State private var kind = Kind.mods, words = "", hits: [Modrinth.Project]?, problem: String?, sent: Set<String> = []
+    |     `- error: property wrapper can only apply to a single variable
+331 | 
+332 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:330:5: error: property wrapper can only apply to a single variable
+328 | struct GetPage: View {
+329 |     @ObservedObject private var session = Session.shared
+330 |     @State private var kind = Kind.mods, words = "", hits: [Modrinth.Project]?, problem: String?, sent: Set<String> = []
+    |     `- error: property wrapper can only apply to a single variable
+331 | 
+332 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:330:5: error: property wrapper can only apply to a single variable
+328 | struct GetPage: View {
+329 |     @ObservedObject private var session = Session.shared
+330 |     @State private var kind = Kind.mods, words = "", hits: [Modrinth.Project]?, problem: String?, sent: Set<String> = []
+    |     `- error: property wrapper can only apply to a single variable
+331 | 
+332 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:405:5: error: property wrapper can only apply to a single variable
+403 | struct ShotsPage: View {
+404 |     @ObservedObject private var session = Session.shared
+405 |     @State private var here = false, shots: [Shot]?, files: [URL] = [], big: Shot?
+    |     `- error: property wrapper can only apply to a single variable
+406 | 
+407 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:405:5: error: property wrapper can only apply to a single variable
+403 | struct ShotsPage: View {
+404 |     @ObservedObject private var session = Session.shared
+405 |     @State private var here = false, shots: [Shot]?, files: [URL] = [], big: Shot?
+    |     `- error: property wrapper can only apply to a single variable
+406 | 
+407 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:405:5: error: property wrapper can only apply to a single variable
+403 | struct ShotsPage: View {
+404 |     @ObservedObject private var session = Session.shared
+405 |     @State private var here = false, shots: [Shot]?, files: [URL] = [], big: Shot?
+    |     `- error: property wrapper can only apply to a single variable
+406 | 
+407 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:405:5: error: property wrapper can only apply to a single variable
+403 | struct ShotsPage: View {
+404 |     @ObservedObject private var session = Session.shared
+405 |     @State private var here = false, shots: [Shot]?, files: [URL] = [], big: Shot?
+    |     `- error: property wrapper can only apply to a single variable
+406 | 
+407 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:555:5: error: property wrapper can only apply to a single variable
+553 |     @ObservedObject private var updater = Updater.shared
+554 |     @Environment(\.openWindow) private var openWindow
+555 |     @State private var pcs: Computers?, connecting = false, removing: PairedPad?, updateText: String?, login = Login.on
+    |     `- error: property wrapper can only apply to a single variable
+556 | 
+557 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:555:5: error: property wrapper can only apply to a single variable
+553 |     @ObservedObject private var updater = Updater.shared
+554 |     @Environment(\.openWindow) private var openWindow
+555 |     @State private var pcs: Computers?, connecting = false, removing: PairedPad?, updateText: String?, login = Login.on
+    |     `- error: property wrapper can only apply to a single variable
+556 | 
+557 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:555:5: error: property wrapper can only apply to a single variable
+553 |     @ObservedObject private var updater = Updater.shared
+554 |     @Environment(\.openWindow) private var openWindow
+555 |     @State private var pcs: Computers?, connecting = false, removing: PairedPad?, updateText: String?, login = Login.on
+    |     `- error: property wrapper can only apply to a single variable
+556 | 
+557 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:555:5: error: property wrapper can only apply to a single variable
+553 |     @ObservedObject private var updater = Updater.shared
+554 |     @Environment(\.openWindow) private var openWindow
+555 |     @State private var pcs: Computers?, connecting = false, removing: PairedPad?, updateText: String?, login = Login.on
+    |     `- error: property wrapper can only apply to a single variable
+556 | 
+557 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:555:5: error: property wrapper can only apply to a single variable
+553 |     @ObservedObject private var updater = Updater.shared
+554 |     @Environment(\.openWindow) private var openWindow
+555 |     @State private var pcs: Computers?, connecting = false, removing: PairedPad?, updateText: String?, login = Login.on
+    |     `- error: property wrapper can only apply to a single variable
+556 | 
+557 |     var body: some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:107:5: error: property wrapper can only apply to a single variable
+105 |     @ObservedObject private var session = Session.shared
+106 |     @StateObject private var finder = Finder()
+107 |     @State private var code: String?, address = "", problem: String?, busy = false, stop = Stopper()
+    |     `- error: property wrapper can only apply to a single variable
+108 |     var done: () -> Void = {}
+109 | 
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:107:5: error: property wrapper can only apply to a single variable
+105 |     @ObservedObject private var session = Session.shared
+106 |     @StateObject private var finder = Finder()
+107 |     @State private var code: String?, address = "", problem: String?, busy = false, stop = Stopper()
+    |     `- error: property wrapper can only apply to a single variable
+108 |     var done: () -> Void = {}
+109 | 
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:107:5: error: property wrapper can only apply to a single variable
+105 |     @ObservedObject private var session = Session.shared
+106 |     @StateObject private var finder = Finder()
+107 |     @State private var code: String?, address = "", problem: String?, busy = false, stop = Stopper()
+    |     `- error: property wrapper can only apply to a single variable
+108 |     var done: () -> Void = {}
+109 | 
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:107:5: error: property wrapper can only apply to a single variable
+105 |     @ObservedObject private var session = Session.shared
+106 |     @StateObject private var finder = Finder()
+107 |     @State private var code: String?, address = "", problem: String?, busy = false, stop = Stopper()
+    |     `- error: property wrapper can only apply to a single variable
+108 |     var done: () -> Void = {}
+109 | 
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:107:5: error: property wrapper can only apply to a single variable
+105 |     @ObservedObject private var session = Session.shared
+106 |     @StateObject private var finder = Finder()
+107 |     @State private var code: String?, address = "", problem: String?, busy = false, stop = Stopper()
+    |     `- error: property wrapper can only apply to a single variable
+108 |     var done: () -> Void = {}
+109 | 
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:132:81: error: cannot find '$address' in scope
+130 |                 }
+131 |                 HStack {
+132 |                     TextField("Or its address, for example 192.168.1.20", text: $address).textFieldStyle(.roundedBorder).onSubmit(byAddress)
+    |                                                                                 `- error: cannot find '$address' in scope
+133 |                     Button("Connect", action: byAddress).glassButton().disabled(busy || address.isEmpty)
+134 |                 }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:146:13: error: cannot assign to property: 'self' is immutable
+144 |             // For the pictures that are made of the app while it is built
+145 |             guard let test = ProcessInfo.processInfo.environment["CRYSTALL_PAIR"] else { return }
+146 |             address = test
+    |             `- error: cannot assign to property: 'self' is immutable
+147 |             try? await Task.sleep(for: .seconds(4))
+148 |             byAddress()
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:160:10: error: cannot assign to property: 'self' is immutable
+156 |     }
+157 | 
+158 |     private func pair(_ name: String, _ address: String, _ port: UInt16) {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+159 |         guard !busy else { return }
+160 |         (busy, problem, stop) = (true, nil, Stopper())
+    |          `- error: cannot assign to property: 'self' is immutable
+161 |         let me = session.settings.me
+162 |         Task {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:160:16: error: cannot assign to property: 'self' is immutable
+156 |     }
+157 | 
+158 |     private func pair(_ name: String, _ address: String, _ port: UInt16) {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+159 |         guard !busy else { return }
+160 |         (busy, problem, stop) = (true, nil, Stopper())
+    |                `- error: cannot assign to property: 'self' is immutable
+161 |         let me = session.settings.me
+162 |         Task {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:160:25: error: cannot assign to property: 'self' is immutable
+156 |     }
+157 | 
+158 |     private func pair(_ name: String, _ address: String, _ port: UInt16) {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+159 |         guard !busy else { return }
+160 |         (busy, problem, stop) = (true, nil, Stopper())
+    |                         `- error: cannot assign to property: 'self' is immutable
+161 |         let me = session.settings.me
+162 |         Task {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:164:152: error: cannot assign to property: 'self' is immutable
+156 |     }
+157 | 
+158 |     private func pair(_ name: String, _ address: String, _ port: UInt16) {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+159 |         guard !busy else { return }
+160 |         (busy, problem, stop) = (true, nil, Stopper())
+    :
+162 |         Task {
+163 |             do {
+164 |                 let key = try await Pad.pair(address: address, port: port, me: me, stop: stop) { text in Task { @MainActor in withAnimation(.smooth) { code = text } } }
+    |                                                                                                                                                        `- error: cannot assign to property: 'self' is immutable
+165 |                 session.add(PairedPad(id: key.peer, name: name, address: address, port: port, key: key.key))
+166 |                 done()
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:191:225: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+189 |                                 Button("Back up") { Task { await backUp(version, [world]) } }.glassButton()
+190 |                                 Button("Play") { play(version, world) }.glassButton(prominent: true).disabled(session.info?.game != nil)
+191 |                                 Menu { Button("Save as…") { saveAs(version, world) } } label: { Image(systemName: "ellipsis") }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().accessibilityLabel("More for \(world.name)")
+    |                                                                                                                                                                                                                               `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+192 |                             }
+193 |                         }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:219:152: error: cannot assign to property: 'self' is immutable
+217 |     }
+218 | 
+219 |     private func load(_ version: Instance) async { await session.attempt { let all = try await $0.worlds(version.key); if session.version == version { worlds = all } } }
+    |             |                                                                                                                                          `- error: cannot assign to property: 'self' is immutable
+    |             `- note: mark method 'mutating' to make 'self' mutable
+220 | 
+221 |     private func play(_ version: Instance, _ world: World) {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:300:57: error: cannot find '$kind' in scope
+298 |         .toolbar {
+299 |             if let version = session.version, session.info != nil {
+300 |                 ToolbarItem { Picker("Kind", selection: $kind) { ForEach(Kind.allCases) { Text($0.title).tag($0) } }.pickerStyle(.segmented) }
+    |                                                         `- error: cannot find '$kind' in scope
+301 |                 ToolbarItem { VersionPicker() }
+302 |                 ToolbarItem { Button("Add files", systemImage: "plus") { Task { await add(version, Ask.files("Choose files for \(version.name)", folders: false, types: kind.ends)) } }.help("Add files") }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:278:201: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+276 |                         } buttons: {
+277 |                             if kind == .mods { Toggle("Use \(one.file)", isOn: Binding(get: { one.on }, set: { turn(version, one, $0) })).labelsHidden().toggleStyle(.switch) }
+278 |                             Button("Remove", systemImage: "trash") { removing = one }.labelStyle(.iconOnly).buttonStyle(.borderless).help("Remove from the iPad").accessibilityLabel("Remove \(one.file)")
+    |                                                                                                                                                                                                         `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+279 |                         }
+280 |                     }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:309:143: error: cannot assign to property: 'self' is immutable
+305 |     }
+306 | 
+307 |     private func load(_ version: Instance) async {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+308 |         let kind = kind
+309 |         await session.attempt { let now = try await $0.addOns(version.key, kind.rawValue); if session.version == version, self.kind == kind { all = now } }
+    |                                                                                                                                               `- error: cannot assign to property: 'self' is immutable
+310 |     }
+311 |     private func turn(_ version: Instance, _ one: AddOn, _ on: Bool) {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:312:55: error: cannot assign to property: 'self' is immutable
+309 |         await session.attempt { let now = try await $0.addOns(version.key, kind.rawValue); if session.version == version, self.kind == kind { all = now } }
+310 |     }
+311 |     private func turn(_ version: Instance, _ one: AddOn, _ on: Bool) {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+312 |         if let i = all?.firstIndex(of: one) { all?[i].on = on }
+    |                                                       `- error: cannot assign to property: 'self' is immutable
+313 |         Task { await session.attempt { try await $0.turn(version.key, one.file, on) }; await load(version) }
+314 |     }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:356:35: error: cannot find '$words' in scope
+354 |                 }
+355 |                 .task(id: "\(version.key)|\(kind.rawValue)|\(words)") { await search(version, fits) }
+356 |                 .searchable(text: $words, prompt: "Search Modrinth")
+    |                                   `- error: cannot find '$words' in scope
+357 |             } else { Missing(what: "Mods that fit your versions") }
+358 |         }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:362:57: error: cannot find '$kind' in scope
+360 |         .toolbar {
+361 |             if session.version != nil, session.info != nil {
+362 |                 ToolbarItem { Picker("Kind", selection: $kind) { ForEach(Kind.allCases) { Text($0.title).tag($0) } }.pickerStyle(.segmented) }
+    |                                                         `- error: cannot find '$kind' in scope
+363 |                 ToolbarItem { VersionPicker() }
+364 |             }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:342:173: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+340 |                                 .frame(width: 46, height: 46).clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous)).accessibilityHidden(true)
+341 |                         } buttons: {
+342 |                             Text(one.downloads.formatted(.number.notation(.compactName))).font(.caption).foregroundStyle(.secondary).help("Downloads").accessibilityLabel("\(one.downloads) downloads")
+    |                                                                                                                                                                             `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+343 |                             if sent.contains(one.id + version.key) { Label("Sent", systemImage: "checkmark").foregroundStyle(.secondary) }
+344 |                             else { Button("Send to iPad") { Task { await send(one, version) } }.glassButton().accessibilityLabel("Send \(one.title) to the iPad") }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:369:10: error: cannot assign to property: 'self' is immutable
+366 |     }
+367 | 
+368 |     private func search(_ version: Instance, _ fits: (minecraft: String, loader: String?)) async {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+369 |         (hits, problem) = (nil, nil)
+    |          `- error: cannot assign to property: 'self' is immutable
+370 |         guard kind != .mods || fits.loader != nil else { hits = []; return }
+371 |         if !words.isEmpty { try? await Task.sleep(for: .seconds(0.35)) }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:369:16: error: cannot assign to property: 'self' is immutable
+366 |     }
+367 | 
+368 |     private func search(_ version: Instance, _ fits: (minecraft: String, loader: String?)) async {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+369 |         (hits, problem) = (nil, nil)
+    |                `- error: cannot assign to property: 'self' is immutable
+370 |         guard kind != .mods || fits.loader != nil else { hits = []; return }
+371 |         if !words.isEmpty { try? await Task.sleep(for: .seconds(0.35)) }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:370:58: error: cannot assign to property: 'self' is immutable
+366 |     }
+367 | 
+368 |     private func search(_ version: Instance, _ fits: (minecraft: String, loader: String?)) async {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+369 |         (hits, problem) = (nil, nil)
+370 |         guard kind != .mods || fits.loader != nil else { hits = []; return }
+    |                                                          `- error: cannot assign to property: 'self' is immutable
+371 |         if !words.isEmpty { try? await Task.sleep(for: .seconds(0.35)) }
+372 |         guard !Task.isCancelled else { return }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:373:115: error: cannot assign to property: 'self' is immutable
+366 |     }
+367 | 
+368 |     private func search(_ version: Instance, _ fits: (minecraft: String, loader: String?)) async {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+369 |         (hits, problem) = (nil, nil)
+370 |         guard kind != .mods || fits.loader != nil else { hits = []; return }
+371 |         if !words.isEmpty { try? await Task.sleep(for: .seconds(0.35)) }
+372 |         guard !Task.isCancelled else { return }
+373 |         do { let found = try await Modrinth.search(words, kind.rawValue, version.version); if !Task.isCancelled { hits = found } }
+    |                                                                                                                   `- error: cannot assign to property: 'self' is immutable
+374 |         catch { if !Task.isCancelled { problem = error.localizedDescription } }
+375 |     }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:374:40: error: cannot assign to property: 'self' is immutable
+366 |     }
+367 | 
+368 |     private func search(_ version: Instance, _ fits: (minecraft: String, loader: String?)) async {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+369 |         (hits, problem) = (nil, nil)
+370 |         guard kind != .mods || fits.loader != nil else { hits = []; return }
+    :
+372 |         guard !Task.isCancelled else { return }
+373 |         do { let found = try await Modrinth.search(words, kind.rawValue, version.version); if !Task.isCancelled { hits = found } }
+374 |         catch { if !Task.isCancelled { problem = error.localizedDescription } }
+    |                                        `- error: cannot assign to property: 'self' is immutable
+375 |     }
+376 | 
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:394:18: error: cannot use mutating member on immutable value: 'self' is immutable
+375 |     }
+376 | 
+377 |     private func send(_ one: Modrinth.Project, _ version: Instance) async {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+378 |         let kind = kind
+379 |         var names: [String] = []
+    :
+392 |             }
+393 |         }) {
+394 |             sent.insert(one.id + version.key)
+    |                  `- error: cannot use mutating member on immutable value: 'self' is immutable
+395 |             session.say(names.count == 1 ? "\(one.title) is on your iPad." : "\(one.title) and \(Words.many(names.count - 1, "file")) it needs are on your iPad.")
+396 |             await session.reload()
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:413:54: error: cannot find '$here' in scope
+411 |         .navigationTitle("Screenshots")
+412 |         .toolbar {
+413 |             ToolbarItem { Picker("Where", selection: $here) { Text("On the iPad").tag(false); Text("On this Mac").tag(true) }.pickerStyle(.segmented) }
+    |                                                      `- error: cannot find '$here' in scope
+414 |             ToolbarItem { Button("Show the folder", systemImage: "folder") { open(folder: session.settings.pictures) }.help("Show the folder with saved screenshots") }
+415 |         }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:416:22: error: cannot find '$big' in scope
+414 |             ToolbarItem { Button("Show the folder", systemImage: "folder") { open(folder: session.settings.pictures) }.help("Show the folder with saved screenshots") }
+415 |         }
+416 |         .sheet(item: $big) { one in ShotView(shot: one) { save(one) } }
+    |                      `- error: cannot find '$big' in scope
+417 |     }
+418 | 
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:413:27: error: generic parameter 'SelectionValue' could not be inferred
+411 |         .navigationTitle("Screenshots")
+412 |         .toolbar {
+413 |             ToolbarItem { Picker("Where", selection: $here) { Text("On the iPad").tag(false); Text("On this Mac").tag(true) }.pickerStyle(.segmented) }
+    |                           |- error: generic parameter 'SelectionValue' could not be inferred
+    |                           `- note: explicitly specify the generic arguments to fix this issue
+414 |             ToolbarItem { Button("Show the folder", systemImage: "folder") { open(folder: session.settings.pictures) }.help("Show the folder with saved screenshots") }
+415 |         }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:416:30: error: cannot infer type of closure parameter 'one' without a type annotation
+414 |             ToolbarItem { Button("Show the folder", systemImage: "folder") { open(folder: session.settings.pictures) }.help("Show the folder with saved screenshots") }
+415 |         }
+416 |         .sheet(item: $big) { one in ShotView(shot: one) { save(one) } }
+    |                              `- error: cannot infer type of closure parameter 'one' without a type annotation
+417 |     }
+418 | 
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:432:77: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+430 |                     .buttonStyle(.plain)
+431 |                     .contextMenu { Button("Save to this Mac") { save(one) } }
+432 |                     .accessibilityLabel("Screenshot, \(Words.when(one.date))")
+    |                                                                             `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+433 |                 }
+434 |             }.padding(24)
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:460:13: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+458 |         .onAppear {
+459 |             let folders = Set([session.settings.pictures, session.settings.clips]).map { URL(fileURLWithPath: $0) }
+460 |             files = folders.flatMap { (try? FileManager.default.contentsOfDirectory(at: $0, includingPropertiesForKeys: [.contentModificationDateKey])) ?? [] }
+    |             `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+461 |                 .filter { ["png", "jpg", "mp4"].contains($0.pathExtension.lowercased()) }
+462 |                 .map { ($0, (try? $0.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast) }.sorted { $0.1 > $1.1 }.map(\.0)
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:468:245: error: cannot assign to property: 'self' is immutable
+464 |     }
+465 | 
+466 |     private func save(_ one: Shot) {
+    |             `- note: mark method 'mutating' to make 'self' mutable
+467 |         let to = URL(fileURLWithPath: session.settings.pictures).appendingPathComponent(Files.safe(one.file))
+468 |         Task { if await Work.shared.run("Saving \(one.file)", { try await $0.get(one.instance, "shot", one.file, size: one.size, to: to, stop: $1, progress: $2) }) { session.say("Saved to \(to.deletingLastPathComponent().lastPathComponent)."); big = nil } }
+    |                                                                                                                                                                                                                                                     `- error: cannot assign to property: 'self' is immutable
+469 |     }
+470 | }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:601:29: error: cannot find '$connecting' in scope
+599 |         .navigationTitle("Settings")
+600 |         .task(id: session.info?.name) { await load() }
+601 |         .sheet(isPresented: $connecting) { VStack(spacing: 14) { PairPanel { connecting = false }; Button("Close") { connecting = false }.keyboardShortcut(.cancelAction) }.padding(24) }
+    |                             `- error: cannot find '$connecting' in scope
+602 |         .confirmationDialog("Remove \(removing?.name ?? "")?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), presenting: removing) { one in
+603 |             Button("Remove", role: .destructive) { Task { await session.remove(one) } }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:564:48: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+562 |                         if one.id != session.paired?.id { Button("Use") { session.choose(one) } }
+563 |                         Button("Remove…") { removing = one }
+564 |                     } label: { Text(one.name); Text(one.id == session.paired?.id ? session.info == nil ? "Not connected" : "Connected" : one.address) }
+    |                                                `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+565 |                 }
+566 |                 Button("Connect another…") { connecting = true }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:607:33: error: cannot assign to property: 'self' is immutable
+605 |     }
+606 | 
+607 |     private func load() async { pcs = try? await session.pad?.computers() }
+    |             |                   `- error: cannot assign to property: 'self' is immutable
+    |             `- note: mark method 'mutating' to make 'self' mutable
+608 |     private func change(_ what: @escaping (Pad) async throws -> Void) { Task { await session.attempt(what); await load() } }
+609 |     private func folder(_ title: String, _ path: Binding<String>) -> some View {
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:639:54: error: cannot find '$before' in scope
+637 |         }
+638 |         .toolbar {
+639 |             ToolbarItem { Picker("Which", selection: $before) { Text("Newest").tag(false); Text("The one before").tag(true) }.pickerStyle(.segmented) }
+    |                                                      `- error: cannot find '$before' in scope
+640 |             ToolbarItemGroup {
+641 |                 Button("Load again", systemImage: "arrow.clockwise") { Task { await load() } }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:639:27: error: generic parameter 'SelectionValue' could not be inferred
+637 |         }
+638 |         .toolbar {
+639 |             ToolbarItem { Picker("Which", selection: $before) { Text("Newest").tag(false); Text("The one before").tag(true) }.pickerStyle(.segmented) }
+    |                           |- error: generic parameter 'SelectionValue' could not be inferred
+    |                           `- note: explicitly specify the generic arguments to fix this issue
+640 |             ToolbarItemGroup {
+641 |                 Button("Load again", systemImage: "arrow.clockwise") { Task { await load() } }
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Pages.swift:647:116: error: cannot assign to property: 'self' is immutable
+645 |         }
+646 |     }
+647 |     private func load() async { await session.attempt { let now = LogView.clean(try await $0.log(before: before)); text = now.isEmpty ? "There is no log." : now } }
+    |             |                                                                                                      `- error: cannot assign to property: 'self' is immutable
+    |             `- note: mark method 'mutating' to make 'self' mutable
+648 | 
+649 |     /// A log is often shown to others: nothing that opens an account may be in it.
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Play.swift:11:5: error: property wrapper can only apply to a single variable
+  9 |     enum Phase: Equatable { case waiting(String), playing, over(String) }
+ 10 |     @Published var phase = Phase.waiting("Connecting to your iPad…")
+ 11 |     @Published var tools = true, stats = "", note: String?, recording: Date?, mini = false, dark = false
+    |     `- error: property wrapper can only apply to a single variable
+ 12 |     let session = Session.shared, screen = GameView()
+ 13 |     private let window: NSWindow
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Play.swift:11:5: error: property wrapper can only apply to a single variable
+  9 |     enum Phase: Equatable { case waiting(String), playing, over(String) }
+ 10 |     @Published var phase = Phase.waiting("Connecting to your iPad…")
+ 11 |     @Published var tools = true, stats = "", note: String?, recording: Date?, mini = false, dark = false
+    |     `- error: property wrapper can only apply to a single variable
+ 12 |     let session = Session.shared, screen = GameView()
+ 13 |     private let window: NSWindow
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Play.swift:11:5: error: property wrapper can only apply to a single variable
+  9 |     enum Phase: Equatable { case waiting(String), playing, over(String) }
+ 10 |     @Published var phase = Phase.waiting("Connecting to your iPad…")
+ 11 |     @Published var tools = true, stats = "", note: String?, recording: Date?, mini = false, dark = false
+    |     `- error: property wrapper can only apply to a single variable
+ 12 |     let session = Session.shared, screen = GameView()
+ 13 |     private let window: NSWindow
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Play.swift:11:5: error: property wrapper can only apply to a single variable
+  9 |     enum Phase: Equatable { case waiting(String), playing, over(String) }
+ 10 |     @Published var phase = Phase.waiting("Connecting to your iPad…")
+ 11 |     @Published var tools = true, stats = "", note: String?, recording: Date?, mini = false, dark = false
+    |     `- error: property wrapper can only apply to a single variable
+ 12 |     let session = Session.shared, screen = GameView()
+ 13 |     private let window: NSWindow
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Play.swift:11:5: error: property wrapper can only apply to a single variable
+  9 |     enum Phase: Equatable { case waiting(String), playing, over(String) }
+ 10 |     @Published var phase = Phase.waiting("Connecting to your iPad…")
+ 11 |     @Published var tools = true, stats = "", note: String?, recording: Date?, mini = false, dark = false
+    |     `- error: property wrapper can only apply to a single variable
+ 12 |     let session = Session.shared, screen = GameView()
+ 13 |     private let window: NSWindow
+
+/Users/runner/work/crystall-ios/crystall-ios/mac/Sources/Play.swift:11:5: error: property wrapper can only apply to a single variable
+  9 |     enum Phase: Equatable { case waiting(String), playing, over(String) }
+ 10 |     @Published var phase = Phase.waiting("Connecting to your iPad…")
+ 11 |     @Published var tools = true, stats = "", note: String?, recording: Date?, mini = false, dark = false
+    |     `- error: property wrapper can only apply to a single variable
+ 12 |     let session = Session.shared, screen = GameView()
+ 13 |     private let window: NSWindow
