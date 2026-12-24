@@ -16,3 +16,5 @@ project.xcworkspace/
 entitlements.codesign.xml
 /logs
 mac/out/
+/mods/*/build
+/mods/*/.gradle

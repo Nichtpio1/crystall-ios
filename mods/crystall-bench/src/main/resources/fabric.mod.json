@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "crystall-bench",
+  "version": "0.1.0",
+  "name": "Crystall Benchmark",
+  "description": "Flies through a world and measures how fast each setting and shader pack is. Crystall adds it only for a benchmark.",
+  "authors": ["Nichtpino1"],
+  "contact": {"sources": "https://github.com/Nichtpio1/crystall-ios"},
+  "license": "GPL-3.0-or-later",
+  "environment": "client",
+  "mixins": ["crystall-bench.mixins.json"],
+  "depends": {"fabricloader": ">=0.16.0", "minecraft": "~1.21.11"}
+}
