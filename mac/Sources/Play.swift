@@ -18,7 +18,7 @@ import SwiftUI
     private let window: NSWindow
     private var stream: PadStream?, speaker: Speaker?, recorder = Recorder(), pipe: Pipe?
     private var round = 0, started = Date(), java = false, second: Timer?, pads: Timer?, hide: Task<Void, Never>?, noteTask: Task<Void, Never>?, before = NSRect.zero
-    private var padStates: [UInt8: [UInt8]] = [:]
+    private var padStates: [UInt8: [UInt8]] = [:], awake: NSObjectProtocol?
     var overTools = false
 
     static func show() {
@@ -115,6 +115,8 @@ import SwiftUI
         one.ended = { why in DispatchQueue.main.async { [weak self] in if let self, self.round == mine { self.end(why) } } }
         one.start()
         started = .now
+        // A controller alone does not keep the screen on
+        awake = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleDisplaySleepDisabled], reason: "Playing")
         second = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in MainActor.assumeIsolated { [weak self] in self?.everySecond() } }
         padStates = [:]
         pads = Timer.scheduledTimer(withTimeInterval: 0.004, repeats: true) { _ in MainActor.assumeIsolated { [weak self] in self?.askGamepads() } }
@@ -146,7 +148,8 @@ import SwiftUI
 
     private func everySecond() {
         guard let pipe else { return }
-        let now = pipe.take()
+        let now = pipe.take(), loud = Float(session.settings.volume / 100)
+        if let speaker, speaker.volume != loud { speaker.volume = loud }
         if let latest = pipe.lock.withLock({ pipe.latest }) { screen.shape = CGSize(width: CVPixelBufferGetWidth(latest), height: CVPixelBufferGetHeight(latest)) }
         let battery = session.info.map { "   \(Int($0.battery)) %" } ?? ""
         stats = "\(now.pictures) fps   \(now.age.map { "\($0 / 1000)" } ?? "–") ms   \((Double(now.bytes) * 8 / 1e6).formatted(.number.precision(.fractionLength(1)))) Mbit/s\(battery)"
@@ -164,6 +167,8 @@ import SwiftUI
 
     private func stopStream() {
         screen.letGo(away: true)
+        if let awake { ProcessInfo.processInfo.endActivity(awake) }
+        awake = nil
         second?.invalidate()
         pads?.invalidate()
         stream?.close()

@@ -332,7 +332,8 @@ final class Recorder: @unchecked Sendable {
     func start(_ url: URL) { queue.async { self.wanted = url } }
     func stop() async throws -> URL? {
         let one: Movie? = await withCheckedContinuation { done in queue.async { let m = self.movie; self.movie = nil; self.wanted = nil; done.resume(returning: m) } }
-        return try await one?.finish()
+        guard let one else { throw PadError.said("The recording was too short, or its folder cannot be written.") }
+        return try await one.finish()
     }
     func saveLast(_ url: URL) async throws -> URL {
         let all = await withCheckedContinuation { done in queue.async { done.resume(returning: self.kept) } }

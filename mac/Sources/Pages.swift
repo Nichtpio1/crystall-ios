@@ -399,7 +399,8 @@ struct GetPage: View {
         var names: [String] = []
         if await Work.shared.run("Getting \(one.title)", { pad, stop, moved in
             let there = try await pad.addOns(version.key, kind.rawValue).map(\.file)
-            let picks = try await Modrinth.pick(one, kind.rawValue, version.version, there: there)
+            // What it needs goes first: a mod alone would not start
+            let picks = Array(try await Modrinth.pick(one, kind.rawValue, version.version, there: there).filter { !there.contains($0.file) }.reversed())
             let room = try Files.temporary()
             defer { try? FileManager.default.removeItem(at: room) }
             for pick in picks {
@@ -412,7 +413,7 @@ struct GetPage: View {
             }
         }) {
             sent.insert(one.id + version.key)
-            session.say(names.count == 1 ? "\(one.title) is on your iPad." : "\(one.title) and \(Words.many(names.count - 1, "file")) it needs are on your iPad.")
+            session.say(names.isEmpty ? "\(one.title) is already in \(version.name)." : names.count == 1 ? "\(one.title) is on your iPad." : "\(one.title) and \(Words.many(names.count - 1, "file")) it needs are on your iPad.")
             await session.reload()
         }
     }
@@ -448,7 +449,7 @@ struct ShotsPage: View {
         .overlay {
             if shots == nil { ProgressView() } else if shots!.isEmpty { ContentUnavailableView("No screenshots yet", systemImage: "photo.on.rectangle", description: Text("Take one in Minecraft on your iPad and it appears here.")) }
         }
-        .task(id: session.paired?.id) { await session.attempt { shots = try await $0.shots().sorted { $0.date > $1.date } } }
+        .task(id: "\(session.paired?.id.base64EncodedString() ?? "")|\(session.info?.game ?? "")") { await session.attempt { shots = try await $0.shots().sorted { $0.date > $1.date } } }
     }
 
     private func tile(_ one: Shot) -> some View {
@@ -650,7 +651,7 @@ struct SettingsPage: View {
     }
     @ViewBuilder private var thisMac: some View {
         Section("On this Mac") {
-            Toggle(isOn: $session.settings.dailyBackup) { Text("Back up worlds by itself"); Text("Copies every world you played to this Mac, once a day and while no game runs. The newest 7 copies of each world stay.") }
+            Toggle(isOn: Binding(get: { session.settings.dailyBackup }, set: { session.settings.dailyBackup = $0; if $0 { AutoBackup.now() } })) { Text("Back up worlds by itself"); Text("Copies every world you played to this Mac, once a day and while no game runs. The newest 7 copies of each world stay.") }
             Toggle(isOn: $session.settings.stay) { Text("Keep running when I close the window"); Text("Crystall stays in the menu bar, so backups go on.") }
             Toggle(isOn: Binding(get: { login }, set: { Login.on = $0; login = Login.on; if login != $0 { session.say("macOS did not allow this. Move Crystall into Applications first.") } })) { Text("Open at login") }
         }

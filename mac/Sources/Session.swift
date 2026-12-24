@@ -55,17 +55,22 @@ import SwiftUI
 
     private func follow(_ mine: Int) async {
         let finder = Finder()
+        // Places that were tried in vain since the last time it worked
+        var tried = Set<String>(), other: (address: String, port: UInt16)?
         while mine == round, var one = paired {
+            if let other { (one.address, one.port) = other }
             do {
                 let now = pad ?? Pad(address: one.address, port: one.port, me: settings.me, key: one.key)
                 pad = now
                 let state = try await now.state()
                 guard mine == round else { return }
-                let fresh = info == nil || library == nil
+                // After a game there may be other worlds and screenshots
+                let fresh = library == nil || info?.game != nil && state.game == nil
                 if info != state { info = state }
                 problem = nil
                 finder.stop()
-                if state.name != one.name { one.name = state.name; keep(one) }
+                if state.name != one.name || other != nil { one.name = state.name; keep(one) }
+                (tried, other) = ([], nil)
                 if fresh { let all = try await now.library(); guard mine == round else { return }; library = all }
                 AutoBackup.look()
             } catch {
@@ -75,18 +80,18 @@ import SwiftUI
                 pad?.close()
                 pad = nil
                 let forgotten = error as? PadError == .notPaired
-                problem = forgotten ? error.localizedDescription : nil
-                if !forgotten {
-                    // Its address may be another one today
-                    finder.start()
-                    try? await Task.sleep(for: .seconds(1.5))
-                    guard mine == round else { return }
-                    if let there = finder.found.first(where: { $0.name == one.name }) ?? (settings.pads.count == 1 && finder.found.count == 1 ? finder.found[0] : nil), there.address != one.address || there.port != one.port {
-                        (one.address, one.port) = (there.address, there.port)
-                        keep(one)
-                        continue
-                    }
+                // Its address may be another one today, and another iPad, which does not know this Mac, may have the old one
+                tried.insert("\(one.address):\(one.port)")
+                finder.start()
+                try? await Task.sleep(for: .seconds(1.5))
+                guard mine == round else { return }
+                let new = finder.found.filter { !tried.contains("\($0.address):\($0.port)") }
+                if let there = new.first(where: { $0.name == one.name }) ?? new.first(where: { settings.pads.count == 1 || $0.name.hasPrefix(one.name + " (") }) {
+                    other = (there.address, there.port)
+                    continue
                 }
+                problem = forgotten ? error.localizedDescription : nil
+                (tried, other) = ([], nil)
             }
             let seconds = info == nil ? 2 : 4
             let nap = Task { _ = try? await Task.sleep(for: .seconds(seconds)) }
@@ -144,28 +149,41 @@ import SwiftUI
 
 /// Copies every world that was played since the last time, at most once a day, while no game runs. The newest 7 stay.
 @MainActor enum AutoBackup {
-    private static var works = false
+    private static var works = false, next = Date.distantPast, device: Data?
 
+    /// At once, for example when it was just switched on.
+    static func now() { next = .distantPast; look() }
     static func look() {
         let s = Session.shared
-        guard !works, s.settings.dailyBackup, let library = s.library, let info = s.info, info.game == nil, let device = s.paired, let pad = s.pad else { return }
+        // Looking through all worlds is work for the iPad: only now and then, and after a game
+        if s.info?.game != nil { next = .distantPast; return }
+        if device != s.paired?.id { (device, next) = (s.paired?.id, .distantPast) }
+        guard !works, next < .now, s.settings.dailyBackup, let library = s.library, let info = s.info, info.game == nil, let device = s.paired, let pad = s.pad else { return }
         works = true
         Task {
-            var count = 0, seen = Set<String>() // versions may share a folder
-            all: for version in library.instances where version.worlds > 0 {
-                for world in (try? await pad.worlds(version.key)) ?? [] {
+            var count = 0, seen = Set<String>(), whole = false // versions may share a folder
+            all: do {
+              for version in library.instances where version.worlds > 0 {
+                guard let worlds = try? await pad.worlds(version.key) else { break all }
+                for world in worlds {
                     guard s.paired?.id == device.id, s.info != nil, s.info?.game == nil, s.settings.dailyBackup else { break all }
                     guard seen.insert("\(version.folder)|\(world.folder)|\(world.date)|\(world.size)").inserted else { continue }
                     let id = "\(device.id.base64EncodedString())|\(version.key)|\(world.folder)", now = Date().timeIntervalSince1970
                     if let last = s.settings.backedUp[id], last.world >= world.date || now - last.at < 20 * 3600 { continue }
                     let home = URL(fileURLWithPath: s.settings.backups).appendingPathComponent("Automatic/\(Files.safe(version.name))/\(Files.safe(world.folder))")
-                    do { try await pad.get(version.key, "world", world.folder, size: world.size, to: home.appendingPathComponent(Words.stamp + ".zip")) } catch { break all }
+                    do { try await pad.get(version.key, "world", world.folder, size: world.size, to: home.appendingPathComponent(Words.stamp + ".zip")) } catch {
+                        if error as? PadError != .gone, error as? PadError != .notPaired { s.say("The daily backup did not work: \(error.localizedDescription)") }
+                        break all
+                    }
                     s.settings.backedUp[id] = Copied(world: world.date, at: now)
                     count += 1
                     thin(home)
                 }
+              }
+              whole = true
             }
             works = false
+            next = Date(timeIntervalSinceNow: whole ? 3600 : 600)
             if count > 0 { s.say("\(Words.many(count, "world")) backed up by itself.") }
         }
     }

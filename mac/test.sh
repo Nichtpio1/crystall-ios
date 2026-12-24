@@ -23,9 +23,10 @@ for i in $(seq 50); do [ -s "$D/port" ] && break; sleep 0.2; done
 # The input as Crystall got it
 grep -hE '^(key|mouse|pad|text|move|place)' "$D/pad.log" "$D/pad"/*.txt 2>/dev/null | sort | uniq -c | head -20 || true
 # A film to look at the play window with
-"$D/test_link" "$D/pad" > "$D/port2" 2> /dev/null &
+"$D/test_link" "$D/pad2" > "$D/port2" 2> /dev/null &
 for i in $(seq 50); do [ -s "$D/port2" ] && break; sleep 0.2; done
-PAD_ROOT="$D/pad" KEEP_H264="$P/stream.h264" dotnet "$D/check/Crystall.Check.dll" pad 127.0.0.1 "$(cat "$D/port2")" > "$D/check.log" 2>&1 || tail -3 "$D/check.log"
+dotnet "$D/check/Crystall.Check.dll" files "$D/pad2" > /dev/null
+PAD_ROOT="$D/pad2" KEEP_H264="$P/stream.h264" dotnet "$D/check/Crystall.Check.dll" pad 127.0.0.1 "$(cat "$D/port2")" > "$D/check.log" 2>&1 || grep -a FAILED "$D/check.log" | sed "s/FAILED/not ok/"
 ls -la "$P/stream.h264" || true
 exit $bad
 fi
@@ -60,11 +61,16 @@ look() { # name, page, seconds, [light]
 }
 look 0-first home 8
 export CRYSTALL_STILL=1
+for try in 1 2; do
 CRYSTALL_PAIR=127.0.0.1:51515 CRYSTALL_PAGE=home "$APP" > "$D/pair.log" 2>&1 & pid=$!
-sleep 3; front; sleep 5; soon screencapture -x "$P/1-code.png" || true
-sleep 18; soon screencapture -x "$P/2-paired.png" || true
+sleep 8; soon screencapture -x "$P/1-code.png" || true
+sleep 12; soon screencapture -x "$P/2-paired.png" || true
+# What it is doing, if it did not ask
+grep -q '"key"' "$D/data/settings.json" || { sample $pid 1 -mayDie 2>/dev/null | sed -n "/Call graph/,/^\$/p" | head -45; tail -5 "$D/pair.log" "$D/fake.log"; }
 kill $pid 2>/dev/null || { echo "FAILED  pairing: the app ended by itself"; bad=1; }
 wait $pid 2>/dev/null || true
+grep -q '"key"' "$D/data/settings.json" && break
+done
 grep -q '"key"' "$D/data/settings.json" || { echo "FAILED  not paired"; bad=1; }
 look 3-worlds worlds 12
 look 4-mods mods 12

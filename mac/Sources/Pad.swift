@@ -144,7 +144,11 @@ final class Pad: @unchecked Sendable {
             }
             guard !stop.stopped else { throw PadError.stopped }
             try FileManager.default.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
-            if FileManager.default.fileExists(atPath: to.path) { _ = try FileManager.default.replaceItemAt(to, withItemAt: made) } else { try FileManager.default.moveItem(at: made, to: to) }
+            // First beside its place: that may be another disk
+            let part = to.deletingLastPathComponent().appendingPathComponent(".\(UUID().uuidString).part")
+            defer { try? FileManager.default.removeItem(at: part) }
+            try FileManager.default.moveItem(at: made, to: part)
+            guard rename(part.path, to.path) == 0 else { throw PadError.said("The file could not be written.") }
         }
     }
 
