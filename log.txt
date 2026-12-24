@@ -1,0 +1,12 @@
+345 functions
+== 1.21.1-iris
+2026-12-24 21:43:33.827 java[1499:7568] [CrystallGL] OpenGL 3.3 on Apple Paravirtual device
+2026-12-24 21:44:02.781 java[1499:7568] [CrystallGL] a pipeline: Vertex attribute iris_Entity(6) of type int3 cannot be read using MTLAttributeFormatUShort3
+2026-12-24 21:44:03.770 java[1499:7568] [CrystallGL] a pipeline: Vertex attribute iris_Entity(6) of type int3 cannot be read using MTLAttributeFormatUShort3
+2026-12-24 21:44:03.771 java[1499:7568] [CrystallGL] a pipeline: Vertex attribute iris_Entity(6) of type int3 cannot be read using MTLAttributeFormatUShort3
+[Shim] TIME things: 62 fps
+[Shim] TIME above: 81 fps
+[Test] sodium mc1.21.1-0.8.15-fabric
+[Test] iris 1.8.14-beta.1+1.21.1-fabric
+[Test] makeup-ultra-fast-shaders 9.6b
+the game ended with 0
