@@ -1,0 +1,6 @@
+345 functions
+== 1.20.1
+2026-12-24 11:50:21.417 java[7565:22229] [CrystallGL] OpenGL 3.3 on Apple Paravirtual device
+[Shim] TIME things: 105 fps
+[Shim] TIME above: 100 fps
+the game ended with 0
