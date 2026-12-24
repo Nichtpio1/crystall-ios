@@ -2,6 +2,6 @@
 _handle_fatal_exit _init_bypassDyldLibValidation _init_hookFunctions _lzma_code _lzma_end _lzma_stream_decoder _OBJC_CLASS_$_ALTServerManager _OBJC_CLASS_$_UZKArchive 
 clang: warning: using sysroot for 'MacOSX' but targeting 'iPhone' [-Wincompatible-sysroot]
 x86_64, SDK iPhoneSimulator26.2.sdk, systems: com.apple.CoreSimulator.SimRuntime.iOS-26-2 com.apple.CoreSimulator.SimRuntime.iOS-26-1 com.apple.CoreSimulator.SimRuntime.iOS-26-0 com.apple.CoreSimulator.SimRuntime.iOS-18-6 com.apple.CoreSimulator.SimRuntime.iOS-18-5
-/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.zECMvT3IBb/Crystall.app/Crystall: Mach-O 64-bit executable x86_64
+/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.8WP3kLS5Ig/Crystall.app/Crystall: Mach-O 64-bit executable x86_64
 iPad Air 11-inch (M3) on com.apple.CoreSimulator.SimRuntime.iOS-26-2
 iPad Air 11-inch (M3)|iPad Air 11-inch (M2)|iPad Air (5th generation):       63 pictures,       96 things that do not fit
