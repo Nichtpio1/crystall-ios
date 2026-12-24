@@ -79,6 +79,20 @@ CALLBACK(glfwSetMouseButtonCallback, ButtonFn, buttonFn)
 CALLBACK(glfwSetCursorPosCallback, PosFn, posFn)
 CALLBACK(glfwSetWindowFocusCallback, FocusFn, focusFn)
 
+typedef void (*ErrorFn)(int, const char *);
+static ErrorFn errorFn;
+static void onError(int code, const char *text) {
+    fprintf(stderr, "[Shim] GLFW error %x: %s\n", code, text ? text : "");
+    if (errorFn) errorFn(code, text);
+}
+OUT ErrorFn glfwSetErrorCallback(ErrorFn f) {
+    REAL(glfwSetErrorCallback, ErrorFn (*)(ErrorFn));
+    ErrorFn before = errorFn;
+    errorFn = f;
+    glfwSetErrorCallback_(f ? onError : nullptr);
+    return before;
+}
+
 // ---- the script: one command per line, see play.py
 
 static double now() { return CFAbsoluteTimeGetCurrent(); }
@@ -122,7 +136,7 @@ static void step() {
         int w, h;
         l >> x >> y;
         glfwGetWindowSize_(window, &w, &h);
-        x = x * w / 1280, y = y * h / 720;
+        x = x * w / 1280, y = y * h / 640;
         if (posFn) posFn(window, x - 1, y), posFn(window, x, y);
         if (buttonFn) buttonFn(window, 0, 1, 0), buttonFn(window, 0, 0, 0);
     } else if (what == "key") {

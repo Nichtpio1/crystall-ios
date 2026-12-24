@@ -47,7 +47,7 @@ def world(folder):
 def script(new, out):
     s = ["focus", "wait 14", "save %s/01-title.png" % out]
     if not new:
-        s += ["click 640 296", "wait 2", "save %s/02-worlds.png" % out, "click 640 132", "wait 0.5", "click 482 636"]
+        s += ["click 640 276", "wait 2", "save %s/02-worlds.png" % out, "click 640 136", "wait 0.5", "click 482 556", "wait 6", "save %s/02-loading.png" % out]
     s += ["ingame", "wait 20", "save %s/03-spawn.png" % out]
 
     def command(*lines):
@@ -110,13 +110,23 @@ def main():
     args = [java, "-Xmx3G", "-XstartOnFirstThread", "-Dorg.lwjgl.glfw.libname=" + shim, "-Dorg.lwjgl.opengl.libname=" + os.path.join(BUILD, "libcrystallgl.dylib"),
             "-cp", os.pathsep.join(paths), info["mainClass"], "--username", "Test", "--version", version, "--gameDir", game, "--assetsDir", os.path.join(WORK, "assets"),
             "--assetIndex", info["assetIndex"]["id"], "--uuid", "00000000000000000000000000000001", "--accessToken", "0", "--versionType", "release",
-            "--width", "1280", "--height", "720", "--userType", "legacy", "--userProperties", "{}"]
+            "--width", "1280", "--height", "640", "--userType", "legacy", "--userProperties", "{}"]
     if new:
         args += ["--quickPlaySingleplayer", "test"]
-    env = dict(os.environ, REAL_GLFW=glfw, SCRIPT=run)
+    # Message windows of the game would wait for a click for ever: their text goes to the log instead
+    tools = os.path.join(WORK, "tools")
+    os.makedirs(tools, exist_ok=True)
+    fake = os.path.join(tools, "osascript")
+    open(fake, "w").write('#!/bin/sh\necho "[Shim] MESSAGE $*" >&2\necho 1\n')
+    os.chmod(fake, 0o755)
+    env = dict(os.environ, REAL_GLFW=glfw, SCRIPT=run, PATH=tools + os.pathsep + os.environ["PATH"])
+    process = subprocess.Popen(args, cwd=game, env=env)
     try:
-        code = subprocess.run(args, cwd=game, env=env, timeout=int(os.environ.get("LIMIT", "420"))).returncode
+        code = process.wait(int(os.environ.get("LIMIT", "420")))
     except subprocess.TimeoutExpired:
+        # Where does it hang?
+        subprocess.run([os.path.join(os.environ["JAVA_HOME"], "bin", "jstack"), str(process.pid)], timeout=30, check=False)
+        process.kill()
         code = 9
     print("the game ended with", code)
     sys.exit(1 if code else 0)
