@@ -5,6 +5,16 @@ plugins {
 }
 
 version = "0.1.0"
+
+// 1.21.10: gradle -Pmc=1.21.10 -Psources=<the folder older.py made>
+val mc = providers.gradleProperty("mc").getOrElse("1.21.11")
+val mappingsBuild = mapOf("1.21.11" to "4", "1.21.10" to "3", "1.21.9" to "1", "1.21.8" to "1", "1.21.6" to "1").getValue(mc)
+val fabricApi = mapOf("1.21.11" to "0.141.6+1.21.11", "1.21.10" to "0.138.4+1.21.10", "1.21.9" to "0.134.1+1.21.9", "1.21.8" to "0.136.1+1.21.8", "1.21.6" to "0.128.2+1.21.6").getValue(mc)
+val sources = file(providers.gradleProperty("sources").getOrElse("."))
+sourceSets.main {
+    java.setSrcDirs(listOf(sources.resolve("src/main/java")))
+    resources.setSrcDirs(listOf(sources.resolve("src/main/resources")))
+}
 group = "net.crystall"
 
 repositories {
@@ -16,6 +26,8 @@ repositories {
 val gametest: SourceSet by sourceSets.creating {
     compileClasspath += sourceSets.main.get().compileClasspath + sourceSets.main.get().output
     runtimeClasspath += sourceSets.main.get().runtimeClasspath
+    java.setSrcDirs(listOf(sources.resolve("src/gametest/java")))
+    resources.setSrcDirs(listOf(sources.resolve("src/gametest/resources")))
 }
 
 loom {
@@ -41,10 +53,11 @@ loom {
 }
 
 dependencies {
-    minecraft("com.mojang:minecraft:1.21.11")
-    mappings("net.fabricmc:yarn:1.21.11+build.4:v2")
+    minecraft("com.mojang:minecraft:$mc")
+    mappings("net.fabricmc:yarn:$mc+build.$mappingsBuild:v2")
     modImplementation("net.fabricmc:fabric-loader:0.20.1")
-    "modGametestImplementation"("net.fabricmc.fabric-api:fabric-api:0.141.6+1.21.11")
+    compileOnly("org.jspecify:jspecify:1.0.0")
+    "modGametestImplementation"("net.fabricmc.fabric-api:fabric-api:$fabricApi")
 }
 
 java {
@@ -65,5 +78,5 @@ tasks.processResources {
 }
 
 tasks.withType<org.gradle.api.tasks.bundling.Jar>().configureEach {
-    archiveBaseName.set("crystall-metal")
+    archiveBaseName.set(if (mc == "1.21.11") "crystall-metal" else "crystall-metal-$mc")
 }
