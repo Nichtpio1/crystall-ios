@@ -50,3 +50,20 @@ NAME=$(otool -D "$HERE/Natives/resources/Frameworks/libshaderc.dylib" | tail -1)
 install_name_tool -change "$NAME" @rpath/libshaderc.dylib "$W/libcrystallmetal.dylib"
 otool -L "$W/libcrystallmetal.dylib"
 nm -gU "$W/libcrystallmetal.dylib" | grep -c Java_net_crystall_metal_CM_
+
+# Crystall GL (mods/crystall-gl): OpenGL drawn with Metal, for older versions of Minecraft. The same two tools go in
+G="$HERE/mods/crystall-gl"
+mkdir -p "$D/g"
+python3 "$G/stubs.py" "$HERE/Natives/external/mesa/GL/glcorearb.h" "$D/g/stubs.cpp"
+OWN="-fobjc-arc -Wall -Wno-unguarded-availability-new -I$D/include -I$D -I$HERE/Natives/external/mesa"
+pids=
+clang++ $FLAGS $OWN -c "$G/native/gl.mm" -o "$D/g/gl.o" & pids="$pids $!"
+clang++ $FLAGS $OWN -c "$G/native/glsl.cpp" -o "$D/g/glsl.o" & pids="$pids $!"
+clang++ $FLAGS $OWN -c "$D/g/stubs.cpp" -o "$D/g/stubs.o" & pids="$pids $!"
+for p in $pids; do wait $p; done
+clang++ -arch arm64 -isysroot "$SDK" -miphoneos-version-min=14.0 -dynamiclib "$D"/g/*.o "$D"/o/spirv_*.o -o "$W/libcrystallgl.dylib" \
+  -install_name @rpath/libcrystallgl.dylib -Wl,-rpath,@loader_path "$HERE/Natives/resources/Frameworks/libshaderc.dylib" \
+  -framework Foundation -framework Metal -framework QuartzCore -framework UIKit -framework ImageIO -framework CoreGraphics
+install_name_tool -change "$NAME" @rpath/libshaderc.dylib "$W/libcrystallgl.dylib"
+otool -L "$W/libcrystallgl.dylib"
+nm -gU "$W/libcrystallgl.dylib" | grep -c ' _gl[A-Z]'

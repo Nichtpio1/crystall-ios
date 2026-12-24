@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Only for the test build: starts plain Minecraft (from Mojang's servers) on Crystall GL and plays by itself.
+
+play.py <version> <results folder>
+"""
+import gzip, json, os, re, struct, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.dont_write_bytecode = True
+BUILD = os.path.join(HERE, "..", "build")
+source = open(os.path.join(HERE, "..", "..", "crystall-metal-26", "test", "play.py"), encoding="utf-8").read()
+mojang = {"__file__": os.path.join(HERE, "play.py"), "__name__": "mojang"}
+exec(compile(source[:source.index("def main():")], "mojang", "exec"), mojang)
+WORK = mojang["WORK"]
+
+
+def nbt(v):
+    """Payload and type number: bool byte, int, ("l", n) long, str, dict"""
+    if isinstance(v, bool):
+        return 1, struct.pack(">b", v)
+    if isinstance(v, int):
+        return 3, struct.pack(">i", v)
+    if isinstance(v, tuple):
+        return 4, struct.pack(">q", v[1])
+    if isinstance(v, str):
+        b = v.encode()
+        return 8, struct.pack(">H", len(b)) + b
+    out = b""
+    for k, x in v.items():
+        t, p = nbt(x)
+        out += struct.pack(">bH", t, len(k)) + k.encode() + p
+    return 10, out + b"\0"
+
+
+def world(folder):
+    os.makedirs(folder, exist_ok=True)
+    level = {"Data": {
+        "DataVersion": 2230, "version": 19133, "LevelName": "test", "generatorName": "default", "generatorVersion": 1, "generatorOptions": {},
+        "RandomSeed": ("l", 7), "GameType": 1, "allowCommands": True, "initialized": False, "hardcore": False, "Difficulty": True, "MapFeatures": True,
+        "Time": ("l", 6000), "DayTime": ("l", 5000), "LastPlayed": ("l", 1600000000000), "SpawnX": 0, "SpawnY": 90, "SpawnZ": 0,
+        "Version": {"Id": 2230, "Name": "1.15.2", "Snapshot": False},
+        "GameRules": {"doDaylightCycle": "false", "doMobSpawning": "false", "doWeatherCycle": "false", "sendCommandFeedback": "false", "commandBlockOutput": "false"}}}
+    open(os.path.join(folder, "level.dat"), "wb").write(gzip.compress(b"\x0a\0\0" + nbt(level)[1]))
+
+
+def script(new, out):
+    s = ["focus", "wait 14", "save %s/01-title.png" % out]
+    if not new:
+        s += ["click 640 276", "wait 2", "save %s/02-worlds.png" % out, "click 640 136", "wait 0.5", "click 482 556", "wait 6", "save %s/02-loading.png" % out]
+    s += ["ingame", "wait 20", "save %s/03-spawn.png" % out]
+
+    def command(*lines):
+        for c in lines:
+            s.extend(["key 84", "wait 0.3", "text /" + c, "key 257", "wait 0.3"])
+    command("time set 5000", "execute at @s run tp @s ~ ~2 ~ 30 0", "summon cow ^-2 ^0.5 ^5 {NoAI:1b,NoGravity:1b}", "summon sheep ^ ^0.5 ^5 {NoAI:1b,NoGravity:1b,Color:14b}",
+            "setblock ^2 ^1 ^5 red_stained_glass", "setblock ^3 ^1 ^6 glowstone", "setblock ^1 ^2 ^6 enchanting_table", "setblock ^-1 ^1 ^5 chest", "give @s diamond_sword",
+            "enchant @s sharpness")
+    s += ["wait 3", "save %s/04-things.png" % out, "time things"]
+    s += ["key 69", "wait 1.5", "save %s/05-inventory.png" % out, "key 256", "wait 0.5", "key 292", "wait 1.5", "save %s/06-f3.png" % out, "key 292"]
+    command("time set 18000")
+    s += ["wait 2", "save %s/07-night.png" % out]
+    command("time set 5000", "weather rain")
+    s += ["wait 6", "save %s/08-rain.png" % out]
+    command("weather clear", "gamemode spectator", "execute at @s run tp @s ~ ~40 ~ 30 25")
+    s += ["wait 15", "save %s/09-above.png" % out, "time above"]
+    command("execute in minecraft:the_nether run tp @s 0 70 0 0 10")
+    s += ["wait 15", "save %s/10-nether.png" % out]
+    command("execute in minecraft:the_end run tp @s 60 75 0 90 10")
+    s += ["wait 12", "save %s/11-end.png" % out, "wait 1", "quit"]
+    return s
+
+
+def main():
+    version, out = sys.argv[1], os.path.abspath(sys.argv[2])
+    os.makedirs(out, exist_ok=True)
+    info, paths = mojang["get"](version)
+    number = tuple(int(x) for x in version.split("."))
+    if number < (1, 19):
+        # Their LWJGL knows no Apple chips: the one of 1.19, as the launchers do it
+        _, newer = mojang["get"]("1.19")
+        paths = [p for p in paths if "/org/lwjgl/" not in p and "java-objc-bridge" not in p]
+        paths += [p for p in newer if "/org/lwjgl/" in p or "java-objc-bridge" in p or "/jna" in p]
+    mojang["assets"](info)
+    game = os.path.join(WORK, "run-" + version)
+    world(os.path.join(game, "saves", "test"))
+    open(os.path.join(game, "options.txt"), "w").write(
+        "onboardAccessibility:false\ntutorialStep:none\nmaxFps:260\nenableVsync:false\nrenderDistance:8\nsimulationDistance:6\npauseOnLostFocus:false\nguiScale:2\n"
+        "skipMultiplayerWarning:true\nnarrator:0\nautoJump:false\n")
+    new = number >= (1, 20)
+    run = os.path.join(WORK, version + ".txt")
+    open(run, "w").write("\n".join(script(new, out)) + "\n")
+    # GLFW of the game, next to ours
+    natives = os.path.join(WORK, "natives-" + version)
+    os.makedirs(natives, exist_ok=True)
+    import zipfile
+    for p in paths:
+        if "lwjgl-glfw" in p and "natives" in p:
+            with zipfile.ZipFile(p) as z:
+                for n in z.namelist():
+                    if n.endswith("libglfw.dylib"):
+                        open(os.path.join(natives, "libglfw_real.dylib"), "wb").write(z.read(n))
+    glfw = os.path.join(natives, "libglfw_real.dylib")
+    subprocess.run(["install_name_tool", "-id", glfw, glfw], check=True)
+    subprocess.run(["codesign", "-f", "-s", "-", glfw], check=True)
+    shim = os.path.join(natives, "libshim.dylib")
+    subprocess.run(["clang++", "-std=c++17", "-O1", "-fobjc-arc", "-dynamiclib", "-mmacosx-version-min=13.0", os.path.join(HERE, "shim.mm"), "-o", shim,
+                    "-Wl,-reexport_library," + glfw, "-L" + BUILD, "-lcrystallgl", "-framework", "AppKit", "-framework", "QuartzCore"], check=True)
+    java = os.path.join(os.environ["JAVA_HOME"], "bin", "java")
+    args = [java, "-Xmx3G", "-XstartOnFirstThread", "-Dorg.lwjgl.glfw.libname=" + shim, "-Dorg.lwjgl.opengl.libname=" + os.path.join(BUILD, "libcrystallgl.dylib"),
+            "-cp", os.pathsep.join(paths), info["mainClass"], "--username", "Test", "--version", version, "--gameDir", game, "--assetsDir", os.path.join(WORK, "assets"),
+            "--assetIndex", info["assetIndex"]["id"], "--uuid", "00000000000000000000000000000001", "--accessToken", "0", "--versionType", "release",
+            "--width", "1280", "--height", "640", "--userType", "legacy", "--userProperties", "{}"]
+    if new:
+        args += ["--quickPlaySingleplayer", "test"]
+    # Message windows of the game would wait for a click for ever: their text goes to the log instead
+    tools = os.path.join(WORK, "tools")
+    os.makedirs(tools, exist_ok=True)
+    fake = os.path.join(tools, "osascript")
+    open(fake, "w").write('#!/bin/sh\necho "[Shim] MESSAGE $*" >&2\necho 1\n')
+    os.chmod(fake, 0o755)
+    env = dict(os.environ, REAL_GLFW=glfw, SCRIPT=run, PATH=tools + os.pathsep + os.environ["PATH"])
+    process = subprocess.Popen(args, cwd=game, env=env)
+    try:
+        code = process.wait(int(os.environ.get("LIMIT", "420")))
+    except subprocess.TimeoutExpired:
+        # Where does it hang?
+        subprocess.run([os.path.join(os.environ["JAVA_HOME"], "bin", "jstack"), str(process.pid)], timeout=30, check=False)
+        process.kill()
+        code = 9
+    print("the game ended with", code)
+    sys.exit(1 if code else 0)
+
+
+main()
