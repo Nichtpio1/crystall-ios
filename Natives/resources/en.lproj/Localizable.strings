@@ -64,6 +64,17 @@
 "custom_controls.control_menu.add_drawer" = "Add drawer";
 "custom_controls.control_menu.add_joystick" = "Add joystick";
 "custom_controls.error.incompatible" = "This control version (code %d) is not implemented in this launcher build.";
+"custom_controls.key.menu" = "Game menu";
+"custom_controls.key.scroll_down" = "Scroll down";
+"custom_controls.key.scroll_up" = "Scroll up";
+"custom_controls.key.virtual_mouse" = "Virtual mouse";
+"custom_controls.key.mouse_middle" = "Middle click";
+"custom_controls.key.mouse_right" = "Right click";
+"custom_controls.key.mouse_left" = "Left click";
+"custom_controls.key.toggle_controls" = "Show or hide buttons";
+"custom_controls.key.keyboard" = "Keyboard";
+"custom_controls.key.sneak" = "Sneak (on/off)";
+"custom_controls.key.other" = "Key";
 "custom_controls.hint" = "Long-press anywhere on screen for more options";
 
 "init.migrateDir" = "The Crystall data directory is now %@. All of your existing data has been moved to the new location.";

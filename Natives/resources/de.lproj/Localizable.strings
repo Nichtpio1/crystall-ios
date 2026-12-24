@@ -56,6 +56,17 @@
 "custom_controls.control_menu.add_button" = "Taste hinzufügen";
 "custom_controls.control_menu.add_drawer" = "Gruppe hinzufügen";
 "custom_controls.error.incompatible" = "Diese Steuerungsversion (Code %d) ist in dieser Launcher-Version nicht implementiert.";
+"custom_controls.key.menu" = "Spielmenü";
+"custom_controls.key.scroll_down" = "Nach unten scrollen";
+"custom_controls.key.scroll_up" = "Nach oben scrollen";
+"custom_controls.key.virtual_mouse" = "Virtuelle Maus";
+"custom_controls.key.mouse_middle" = "Mittelklick";
+"custom_controls.key.mouse_right" = "Rechtsklick";
+"custom_controls.key.mouse_left" = "Linksklick";
+"custom_controls.key.toggle_controls" = "Tasten ein/aus";
+"custom_controls.key.keyboard" = "Tastatur";
+"custom_controls.key.sneak" = "Schleichen (ein/aus)";
+"custom_controls.key.other" = "Taste";
 "custom_controls.hint" = "Drücke irgendwo auf dem Bildschirm für weitere Optionen";
 
 "init.migrateDir" = "Das Crystall-Datenverzeichnis ist jetzt %@. Alle vorhandenen Daten wurden an den neuen Standort verschoben.";

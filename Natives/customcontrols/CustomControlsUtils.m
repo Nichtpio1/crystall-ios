@@ -599,29 +599,34 @@ NSUInteger keycodeRow(NSMutableArray* keyCodeMap, NSMutableArray* keyValueMap, N
     NSUInteger row = [keyValueMap indexOfObject:keycode];
     if (row != NSNotFound) return row;
     // Layouts may use keys that the table leaves out: keep them instead of failing
-    [keyCodeMap addObject:keycode.intValue == -GLFW_KEY_LEFT_SHIFT ? @"LEFT_SHIFT (ON/OFF)" : [NSString stringWithFormat:@"KEY %@", keycode]];
+    [keyCodeMap addObject:keycode.intValue == -GLFW_KEY_LEFT_SHIFT ? localize(@"custom_controls.key.sneak", nil) : [NSString stringWithFormat:@"%@ %@", localize(@"custom_controls.key.other", nil), keycode]];
     [keyValueMap addObject:keycode];
     return keyValueMap.count - 1;
+}
+
+/// LEFT_SHIFT -> Left Shift
+static NSString *keyName(NSString *key) {
+    return [[key stringByReplacingOccurrencesOfString:@"DPAD" withString:@"ARROW"] stringByReplacingOccurrencesOfString:@"_" withString:@" "].capitalizedString;
 }
 
 void initKeycodeTable(NSMutableArray* keyCodeMap, NSMutableArray* keyValueMap) {
 #define GLFW_KEY_NONE 0
 #define addkey(key) \
-    [keyCodeMap addObject:@(#key)]; \
+    [keyCodeMap addObject:keyName(@(#key))]; \
     [keyValueMap addObject:@(GLFW_KEY_##key)];
-#define addspec(key) \
-    [keyCodeMap addObject:@(#key)]; \
+#define addspec(key, name) \
+    [keyCodeMap addObject:localize(name, nil)]; \
     [keyValueMap addObject:@(key)];
 
-    addspec(SPECIALBTN_MENU)
-    addspec(SPECIALBTN_SCROLLDOWN)
-    addspec(SPECIALBTN_SCROLLUP)
-    addspec(SPECIALBTN_VIRTUALMOUSE)
-    addspec(SPECIALBTN_MOUSEMID)
-    addspec(SPECIALBTN_MOUSESEC)
-    addspec(SPECIALBTN_MOUSEPRI)
-    addspec(SPECIALBTN_TOGGLECTRL)
-    addspec(SPECIALBTN_KEYBOARD)
+    addspec(SPECIALBTN_MENU, @"custom_controls.key.menu")
+    addspec(SPECIALBTN_SCROLLDOWN, @"custom_controls.key.scroll_down")
+    addspec(SPECIALBTN_SCROLLUP, @"custom_controls.key.scroll_up")
+    addspec(SPECIALBTN_VIRTUALMOUSE, @"custom_controls.key.virtual_mouse")
+    addspec(SPECIALBTN_MOUSEMID, @"custom_controls.key.mouse_middle")
+    addspec(SPECIALBTN_MOUSESEC, @"custom_controls.key.mouse_right")
+    addspec(SPECIALBTN_MOUSEPRI, @"custom_controls.key.mouse_left")
+    addspec(SPECIALBTN_TOGGLECTRL, @"custom_controls.key.toggle_controls")
+    addspec(SPECIALBTN_KEYBOARD, @"custom_controls.key.keyboard")
 
     addkey(NONE)
     addkey(HOME)
