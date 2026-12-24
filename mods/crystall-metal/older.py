@@ -88,7 +88,9 @@ change(MAIN + "MetalPipeline.java",
     ("import net.minecraft.client.gl.ShaderSourceGetter;\n", IMPORTS),
     (*SOURCES, 2),
     ("sources.get(", "sources.apply(", 2),
-    ("            case POINTS -> 0;\n", ""))
+    ("            case POINTS -> 0;\n", ""),
+    # The fishing line
+    ("case TRIANGLE_STRIP -> 4;", "case TRIANGLE_STRIP, LINE_STRIP -> 4;"))
 change(MAIN + "mixin/RenderSystemMixin.java",
     ("import net.minecraft.client.gl.SamplerCache;\nimport net.minecraft.client.gl.ShaderSourceGetter;\n", IMPORTS),
     SOURCES,
@@ -118,6 +120,9 @@ change(MAIN + "ShaderRenderer.java",
     ('case "cutout_terrain", "tripwire_terrain"', 'case "cutout_mipped", "cutout", "tripwire"'),
     ('case "translucent_terrain", "translucent_moving_block", "translucent_block"', 'case "translucent", "translucent_moving_block"'),
     ('case "solid_block", "cutout_block", "tripwire_block" -> late ? "block_translucent" : "block";\n', ''),
+    ('case "lines", ', 'case "lines", "line_strip", '),
+    ("boolean lines = p.getVertexFormatMode() == VertexFormat.DrawMode.LINES;",
+     "boolean lines = p.getVertexFormatMode() == VertexFormat.DrawMode.LINES || p.getVertexFormatMode() == VertexFormat.DrawMode.LINE_STRIP;"),
     ('case "weather", ', 'case "weather", "weather_depth", "weather_no_depth", '),
     ('location.startsWith("translucent_terrain")', 'location.equals("translucent")'))
 change("src/main/resources/fabric.mod.json", ('"minecraft": "~1.21.11"', '"minecraft": ">=1.21.9 <=1.21.10"'))
