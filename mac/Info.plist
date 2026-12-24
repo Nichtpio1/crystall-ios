@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key><string>io.github.nichtpio1.crystall.mac</string>
+	<key>CFBundleName</key><string>Crystall</string>
+	<key>CFBundleDisplayName</key><string>Crystall</string>
+	<key>CFBundleExecutable</key><string>Crystall</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleDevelopmentRegion</key><string>en</string>
+	<key>CFBundleShortVersionString</key><string>VERSION</string>
+	<key>CFBundleVersion</key><string>VERSION</string>
+	<key>CFBundleIconFile</key><string>Crystall</string>
+	<key>CFBundleIconName</key><string>Crystall</string>
+	<key>LSMinimumSystemVersion</key><string>14.0</string>
+	<key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+	<key>NSHighResolutionCapable</key><true/>
+	<key>NSPrincipalClass</key><string>NSApplication</string>
+	<key>NSHumanReadableCopyright</key><string>Free software under the GNU GPL v3</string>
+	<key>NSLocalNetworkUsageDescription</key><string>Crystall finds your iPad in your Wi-Fi and talks to it.</string>
+	<key>NSBonjourServices</key><array><string>_crystall._tcp</string></array>
+	<key>GCSupportsControllerUserInteraction</key><true/>
+</dict>
+</plist>

@@ -1,0 +1,81 @@
+name: Crystall for Mac
+on:
+  push:
+    branches: ['main', 'crystall-mac*']
+    paths: ['mac/**', 'Natives/pclink/link*', 'Natives/pclink/known.*', 'Natives/pclink/wire.h', '.github/workflows/mac.yml']
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+      - name: Build
+        run: |
+          xcodebuild -version
+          bash mac/build.sh out "0.1.$GITHUB_RUN_NUMBER" 2>&1 | tee log; r=${PIPESTATUS[0]}; mkdir -p pictures; cp log pictures/log.txt; exit $r
+      - name: Test
+        run: |
+          mkdir -p pictures; bash mac/test.sh out pictures 2>&1 | tee -a log; r=${PIPESTATUS[0]}; cp log pictures/log.txt; exit $r
+      - name: Show what failed
+        if: failure()
+        run: grep -E 'error:|FAILED|rror:' log | sort -u | head -9 | while read -r l; do echo "::error::$l"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pictures, path: pictures, if-no-files-found: ignore }
+      - name: Pack
+        run: |
+          mkdir -p pack dmg
+          ditto -c -k --keepParent out/Crystall.app pack/Crystall-Mac.zip
+          cp -R out/Crystall.app dmg/
+          ln -s /Applications dmg/Applications
+          for i in 1 2 3; do hdiutil create -volname Crystall -srcfolder dmg -format ULFO -ov pack/Crystall-Mac.dmg && break; sleep 5; done
+          # What the app looks at for updates (mac/Sources/Web.swift)
+          printf '{"version":"0.1.%s","sha256":"%s","size":%s}' "$GITHUB_RUN_NUMBER" "$(shasum -a 256 pack/Crystall-Mac.zip | cut -d' ' -f1)" "$(stat -f %z pack/Crystall-Mac.zip)" > pack/mac.json
+          cat pack/mac.json; ls -la pack
+          # As a Mac gets it: opened from the image
+          hdiutil attach pack/Crystall-Mac.dmg -nobrowse -mountpoint "$RUNNER_TEMP/image"
+          codesign --verify --deep --strict "$RUNNER_TEMP/image/Crystall.app"
+          hdiutil detach "$RUNNER_TEMP/image"
+      - uses: actions/upload-artifact@v4
+        with: { name: Crystall-Mac, path: pack }
+  # So that the pictures can be looked at without signing in
+  show:
+    if: always() && github.ref != 'refs/heads/main'
+    needs: mac
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: pictures, path: p }
+      - run: |
+          URL="https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY"
+          git clone -q --depth 1 -b mac-pictures "$URL" out || { git init -q -b mac-pictures out; git -C out remote add origin "$URL"; }
+          cd out && rm -rf ./* && cp -R ../p/* . && echo "$GITHUB_SHA ${{ needs.mac.result }}" > state.txt && git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Pictures of ${GITHUB_SHA::8}"
+          git push -q origin HEAD:refs/heads/mac-pictures
+  # Always the newest at the same address: releases/download/mac/Crystall-Mac.dmg
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: mac
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: Crystall-Mac, path: . }
+      - run: |
+          gh release view mac >/dev/null 2>&1 || gh release create mac --prerelease --target "$GITHUB_SHA" --title "Crystall for Mac (beta)" --notes-file release-notes/mac.md
+          gh release edit mac --prerelease --title "Crystall for Mac (beta)" --notes-file release-notes/mac.md
+          # The note about the version last: it must fit the file that is there
+          gh release upload mac Crystall-Mac.dmg Crystall-Mac.zip --clobber
+          gh release upload mac mac.json --clobber

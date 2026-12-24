@@ -15,3 +15,4 @@ project.xcworkspace/
 /Natives/config.h
 entitlements.codesign.xml
 /logs
+mac/out/
