@@ -471,12 +471,22 @@ struct ShotsPage: View {
             }.padding(24)
         }
         .overlay { if files.isEmpty { ContentUnavailableView("Nothing saved yet", systemImage: "photo.on.rectangle", description: Text("Saved screenshots, clips and recordings appear here.")) } }
-        .onAppear {
-            let folders = Set([session.settings.pictures, session.settings.clips]).map { URL(fileURLWithPath: $0) }
-            files = folders.flatMap { (try? FileManager.default.contentsOfDirectory(at: $0, includingPropertiesForKeys: [.contentModificationDateKey])) ?? [] }
-                .filter { ["png", "jpg", "mp4"].contains($0.pathExtension.lowercased()) }
-                .map { ($0, (try? $0.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast) }.sorted { $0.1 > $1.1 }.map(\.0)
+        .onAppear { files = saved() }
+    }
+
+    /** The newest first */
+    private func saved() -> [URL] {
+        let key = URLResourceKey.contentModificationDateKey
+        var all: [(url: URL, date: Date)] = []
+        for folder in Set([session.settings.pictures, session.settings.clips]) {
+            let found = try? FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: folder), includingPropertiesForKeys: [key])
+            for url in found ?? [] where ["png", "jpg", "mp4"].contains(url.pathExtension.lowercased()) {
+                let date = (try? url.resourceValues(forKeys: [key]))?.contentModificationDate
+                all.append((url: url, date: date ?? Date.distantPast))
+            }
         }
+        all.sort { $0.date > $1.date }
+        return all.map { $0.url }
     }
 
     private func tile(_ url: URL) -> some View {
