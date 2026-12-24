@@ -26,7 +26,7 @@ grep -hE '^(key|mouse|pad|text|move|place)' "$D/pad.log" "$D/pad"/*.txt 2>/dev/n
 dotnet "$D/check/Crystall.Check.dll" files "$D/pad2" > /dev/null
 "$D/test_link" "$D/pad2" > "$D/port2" 2> /dev/null &
 for i in $(seq 50); do [ -s "$D/port2" ] && break; sleep 0.2; done
-PAD_ROOT="$D/pad2" KEEP_H264="$P/stream.h264" dotnet "$D/check/Crystall.Check.dll" pad 127.0.0.1 "$(cat "$D/port2")" > "$D/check.log" 2>&1 || { grep -a FAILED "$D/check.log" | sed "s/FAILED/not ok/"; tail -5 "$D/check.log"; }
+PAD_ROOT="$D/pad2" KEEP_H264="$P/stream.h264" dotnet "$D/check/Crystall.Check.dll" pad 127.0.0.1 "$(cat "$D/port2")" > "$D/check.log" 2>&1 || { grep -a FAILED "$D/check.log" | sed "s/FAILED/not ok/"; grep -v "^ok" "$D/check.log" | head -4; }
 ls -la "$P/stream.h264" || true
 exit $bad
 fi
@@ -60,7 +60,7 @@ look() { # name, page, seconds, [light]
   sleep 4; front; sleep "$3"
   # A page that nobody touches has nothing to do
   local a b; a=$(used $pid); sleep 3; b=$(used $pid)
-  echo "$1: $(((b - a) / 3)) % of a processor"
+  echo "$1: $(((b - a) / 3)) % of a processor, $b so far"
   [ $(((b - a) / 3)) -lt 60 ] || [ "$2" = play ] || { echo "FAILED  $1 never rests"; bad=1; }
   if kill -0 $pid 2>/dev/null; then soon screencapture -x "$P/$1.png" || echo "no picture of $1"; kill $pid; wait $pid 2>/dev/null || true
   else echo "FAILED  $1: the app ended by itself"; tail -20 "$D/$1.log"; bad=1; fi

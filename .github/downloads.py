@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """How often Crystall was downloaded, for the website: writes <folder>/downloads.json.
 
-GitHub counts for each file. The Windows app is one file that each version replaces, and its count starts again
+GitHub counts for each file. The apps for Windows and Mac are one file each that each version replaces, and the count starts again
 then: what the files before it had is carried on from the downloads.json that is online now.
 """
 import json, os, sys, time, urllib.error, urllib.request
@@ -22,21 +22,21 @@ def get(url, token=None):
             if not left: raise  # better no new page than one that forgot the count
         time.sleep(5)
 
+def one(name, names, assets, old):
+    """All downloads of an app whose file each version replaces."""
+    files = [a for a in assets if a['name'] in names]
+    earlier, last, seen = old.get(name + 'Earlier', 0), old.get(name + 'File'), old.get(name + 'Seen', 0)
+    if files:
+        now = max(files, key=lambda f: f['id'])
+        if last is not None and last != now['id']: earlier, seen = earlier + seen, 0
+        last, seen = now['id'], max(seen, now['download_count'])
+    return {name: earlier + seen, name + 'Earlier': earlier, name + 'File': last, name + 'Seen': seen}
+
 def count(releases, before):
-    ios, files = 0, []
-    for release in releases:
-        for asset in release['assets']:
-            if asset['name'].endswith('.ipa'): ios += asset['download_count']
-            if asset['name'] in ('Crystall-Setup.exe', 'Crystall-Windows.exe'): files.append(asset)
-    old = before or {}
-    earlier, last, seen = old.get('windowsEarlier', 0), old.get('windowsFile'), old.get('windowsSeen', 0)
-    if not files:
-        return {'ios': max(ios, old.get('ios', 0)), 'windows': earlier + seen, 'windowsEarlier': earlier, 'windowsFile': last, 'windowsSeen': seen}
-    now = max(files, key=lambda f: f['id'])
-    if last is not None and last != now['id']: earlier, seen = earlier + seen, 0
-    seen = max(seen, now['download_count'])
+    assets, old = [a for r in releases for a in r['assets']], before or {}
+    ios = sum(a['download_count'] for a in assets if a['name'].endswith('.ipa'))
     # A deleted old version does not take its downloads with it
-    return {'ios': max(ios, old.get('ios', 0)), 'windows': earlier + seen, 'windowsEarlier': earlier, 'windowsFile': now['id'], 'windowsSeen': seen}
+    return {'ios': max(ios, old.get('ios', 0)), **one('windows', ('Crystall-Setup.exe', 'Crystall-Windows.exe'), assets, old), **one('mac', ('Crystall-Mac.dmg',), assets, old)}
 
 def test():
     def releases(ipa, id, n): return [{'assets': [{'name': 'Crystall.ipa', 'id': 1, 'download_count': ipa}, {'name': 'Crystall-with-Java.ipa', 'id': 2, 'download_count': 5}]},
@@ -48,6 +48,9 @@ def test():
     e = count(releases(12, 9, 1), d); assert e['windows'] == 14
     assert count([], e)['windows'] == 14
     f = count(releases(12, 9, 1) + [{'assets': [{'name': 'Crystall-Setup.exe', 'id': 10, 'download_count': 2}]}], e); assert f['windows'] == 16
+    assert f['mac'] == 0
+    mac = lambda id, n: [{'assets': [{'name': 'Crystall-Mac.dmg', 'id': id, 'download_count': n}, {'name': 'Crystall-Mac.zip', 'id': id + 1, 'download_count': 50}]}]
+    g = count(mac(20, 3), f); h = count(mac(30, 2), g); assert (g['mac'], h['mac'], h['windows']) == (3, 5, 16)
     print('downloads.py: fine')
 
 if sys.argv[1] == 'test':

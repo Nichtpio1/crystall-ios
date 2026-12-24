@@ -3,9 +3,9 @@ on:
   push:
     branches: ['main']
     paths: ['website/**', '.github/workflows/website.yml']
-  # The site offers Crystall for Windows: it goes online once that can be downloaded
+  # The site offers Crystall for Windows and Mac: it goes online once both can be downloaded
   workflow_run:
-    workflows: ['Crystall for Windows']
+    workflows: ['Crystall for Windows', 'Crystall for Mac']
     types: [completed]
     branches: ['main']
   # The download numbers
@@ -26,10 +26,11 @@ jobs:
     steps:
       - id: look
         run: |
-          if curl -fsSIL -o /dev/null "https://github.com/$GITHUB_REPOSITORY/releases/download/windows/Crystall-Setup.exe"; then
+          at="https://github.com/$GITHUB_REPOSITORY/releases/download"
+          if curl -fsSIL -o /dev/null "$at/windows/Crystall-Setup.exe" && curl -fsSIL -o /dev/null "$at/mac/Crystall-Mac.dmg"; then
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
-            echo "::notice::Crystall for Windows cannot be downloaded yet, so the website waits"
+            echo "::notice::Crystall for Windows or Mac cannot be downloaded yet, so the website waits"
           fi
   website:
     needs: look
