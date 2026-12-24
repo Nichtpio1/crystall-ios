@@ -1,7 +1,7 @@
-Darwin sjc20-bb661-5058e7ec-daea-411c-ad47-0a98d7522428-72EDE98A3E58.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+Darwin iad20-fj924-7ecf017d-e268-409a-9562-baea56e8ed48-BE002F562D66.local 25.6.0 Darwin Kernel Version 25.6.0: Mon Oct 12 00:39:04 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_VMAPPLE arm64
 ProductName:		macOS
-ProductVersion:		15.8.3
-BuildVersion:		24H241
+ProductVersion:		26.7.3
+BuildVersion:		25G342
 libshaderc_shared.1.dylib
 libshaderc_shared.dylib
 libspirv-cross-c.a
@@ -12,9 +12,6 @@ libspirv-cross-hlsl.a
 libspirv-cross-msl.a
 libspirv-cross-reflect.a
 libspirv-cross-util.a
-makeup-ultra-fast-shaders: https://cdn.modrinth.com/data/izsIPI7a/versions/lmC9ppNR/MakeUp-UltraFast-9.6b.zip
-bliss-shader: https://cdn.modrinth.com/data/ZvMtQlho/versions/kC2Y8q1P/Bliss_v2.1.2_%28Chocapic13_Shaders_edit%29.zip
 photon-shader: https://cdn.modrinth.com/data/lLqFfGNs/versions/BnGklH5y/photon_v1.4.zip
-shaders: no picture after 120 s
 shaders ended with 0
-title: 152 fps, median 3.10 ms, slowest 1% 40.83 ms, graphics chip 1.23 ms
+title: 292 fps, median 2.12 ms, slowest 1% 18.84 ms, graphics chip 1.10 ms
