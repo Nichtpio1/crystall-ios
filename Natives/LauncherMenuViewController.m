@@ -1,3 +1,4 @@
+#import <objc/runtime.h>
 #import "authenticator/BaseAuthenticator.h"
 #import "LauncherSplitViewController.h"
 #import "CrystallLoadingView.h"
@@ -342,13 +343,29 @@
     [self presentViewController:vc animated:YES completion:nil];
 }
 
-// The name stands a little to the right of the picture: without that room its last letter is cut off
+// As wide as the picture and the longest name: the bar keeps to a constraint, and the button's own idea of its size
+// cuts off the last letter of a long name
 - (void)fitAccountButton {
+    static char key;
+    NSLayoutConstraint *wide = objc_getAssociatedObject(self.accountButton, &key);
+    wide.active = NO;
     [self.accountButton sizeToFit];
     if (self.accountButton.currentAttributedTitle.length == 0) return;
+    UILabel *words = [UILabel new];
+    words.font = self.accountButton.titleLabel.font;
+    words.numberOfLines = 0;
+    words.attributedText = self.accountButton.currentAttributedTitle;
+    CGFloat width = ceil(self.accountButton.currentImage.size.width + [words sizeThatFits:CGSizeMake(1000, 1000)].width) + 14;
     CGRect frame = self.accountButton.frame;
-    frame.size.width += 20;
+    frame.size.width = width;
     self.accountButton.frame = frame;
+    if (!wide) {
+        wide = [self.accountButton.widthAnchor constraintEqualToConstant:width];
+        wide.priority = 999;
+        objc_setAssociatedObject(self.accountButton, &key, wide, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
+    wide.constant = width;
+    wide.active = YES;
 }
 
 - (void)updateAccountInfo {

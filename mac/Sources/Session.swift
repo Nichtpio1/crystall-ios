@@ -114,7 +114,7 @@ import SwiftUI
         link.close()
         settings.pads.removeAll { $0.id == one.id }
         if paired?.id == one.id { choose(settings.pads.first) }
-        say(told ? "\(one.name) was removed." : "\(one.name) was removed here. It was not reached, so remove this Mac there too: Home, My PC.")
+        say(told ? "\(one.name) was removed." : "\(one.name) was removed here. It was not reached, so remove this Mac there too: Home, My computer.")
     }
 
     func reload() async { if let all = try? await pad?.library() { library = all } }
