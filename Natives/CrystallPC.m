@@ -403,7 +403,7 @@ static CrystallLinkKnown *Known(void) {
     OnMain(^{
         BOOL playing = JavaRuns() || CrystallGames.openedGame;
         if (!ask[@"tests"]) {
-            NSMutableDictionary *state = [[CrystallBenchmark stateWhilePlaying:playing] mutableCopy];
+            NSMutableDictionary *state = [[CrystallBenchmark state] mutableCopy];
             state[@"playing"] = playing ? @YES : @NO;
             answer = state;
         } else if (playing || UIWindow.mainWindow.rootViewController.presentedViewController) {

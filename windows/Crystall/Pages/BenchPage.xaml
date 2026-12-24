@@ -1,4 +1,4 @@
-<p:PadPage x:Class="Crystall.Pages.BenchPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:Crystall" xmlns:p="clr-namespace:Crystall.Pages"><ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="28,22,28,28" MaxWidth="900">
+<p:PadPage x:Class="Crystall.Pages.BenchPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:Crystall" xmlns:p="clr-namespace:Crystall.Pages"><ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="24,16,28,28" MaxWidth="900">
 <TextBlock Text="Benchmark" Style="{StaticResource Title}"/>
 <TextBlock x:Name="Off" Style="{StaticResource Quiet}" Text="Connect the iPad to see which settings and shader packs run best on it."/>
 <StackPanel x:Name="All" Visibility="Collapsed">

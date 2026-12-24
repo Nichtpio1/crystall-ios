@@ -5,7 +5,7 @@
 @interface CrystallBenchmark : UITableViewController
 + (void)openFrom:(UIViewController *)presenter;
 // The same for a PC (Crystall for Windows): what can be tried on the selected version, and the last results
-+ (NSDictionary *)stateWhilePlaying:(BOOL)playing;
++ (NSDictionary *)state;
 // Starts Minecraft with these tests; returns what went wrong, or nil
 + (NSString *)start:(NSArray *)tests length:(NSInteger)length;
 // Before the game starts: puts the mod into the instance for a benchmark and takes it out for a normal start.

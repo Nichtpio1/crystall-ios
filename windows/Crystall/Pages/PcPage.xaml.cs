@@ -30,7 +30,7 @@ public partial class PcPage : PadPage
             None.Visibility = If(all.Count == 0);
             All.Visibility = If(all.Count > 0);
             Profile.ItemsSource = all;
-            Profile.SelectedItem = all.FirstOrDefault(p => p.Folder == Settings.Now.PcFolder) ?? all.FirstOrDefault(p => Directory.Exists(System.IO.Path.Combine(p.Folder, "saves"))) ?? all.FirstOrDefault();
+            Profile.SelectedItem = all.FirstOrDefault(p => p.Folder == Settings.Now.PcFolder) ?? all.MaxBy(p => Directory.GetLastWriteTimeUtc(System.IO.Path.Combine(p.Folder, "saves"))); // where someone played last
         };
         Unloaded += (_, _) => _stop?.Cancel();
     }

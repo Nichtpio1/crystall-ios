@@ -110,10 +110,11 @@ static void PutBack(NSString *gameDir) {
     [super viewDidLoad];
     self.title = Say(@"title");
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemClose target:self action:@selector(leave)];
-    [self readWhilePlaying:NO];
+    [self readOnly:NO];
 }
 
-- (void)readWhilePlaying:(BOOL)playing {
+// Only looking, as while a game runs, leaves what a benchmark that broke off changed for later
+- (void)readOnly:(BOOL)looking {
     double gigabytes = NSProcessInfo.processInfo.physicalMemory / 1e9;
     int size = gigabytes > 7 ? 2 : gigabytes > 5 ? 1 : 0;
     _settings = @[
@@ -124,7 +125,7 @@ static void PutBack(NSString *gameDir) {
     _length = 1;
 
     NSString *gameDir = [CrystallQuickInstall gameFolder];
-    if (!playing) PutBack(gameDir);
+    if (!looking) PutBack(gameDir);
     _report = Read([Folder(gameDir) stringByAppendingPathComponent:@"result.json"]);
     if (![_report[@"results"] isKindOfClass:NSArray.class]) _report = nil;
 
@@ -148,9 +149,9 @@ static void PutBack(NSString *gameDir) {
     if (!_packProblem) [_chosen addObjectsFromArray:[packs subarrayWithRange:NSMakeRange(0, MIN(packs.count, 4))]];
 }
 
-+ (NSDictionary *)stateWhilePlaying:(BOOL)playing {
++ (NSDictionary *)state {
     CrystallBenchmark *page = [[self alloc] initWithStyle:UITableViewStyleInsetGrouped];
-    [page readWhilePlaying:playing];
+    [page readOnly:YES];
     NSMutableArray *settings = [NSMutableArray new], *packs = [NSMutableArray new];
     for (NSDictionary *one in page->_settings) [settings addObject:@{@"id": one[@"id"], @"name": one[@"name"]}];
     if (!page->_packProblem) for (NSString *pack in page->_packs) if (packs.count < MostPacks) [packs addObject:@{@"id": [@"pack:" stringByAppendingString:pack], @"name": [page nameOf:pack]}];
@@ -164,7 +165,7 @@ static void PutBack(NSString *gameDir) {
 
 + (NSString *)start:(NSArray *)tests length:(NSInteger)length {
     CrystallBenchmark *page = [[self alloc] initWithStyle:UITableViewStyleInsetGrouped];
-    [page readWhilePlaying:NO];
+    [page readOnly:NO];
     if (page->_problem) return page->_problem;
     page->_length = MIN(MAX(length, 0), 2);
     [page->_chosen removeAllObjects];

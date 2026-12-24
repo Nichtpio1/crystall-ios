@@ -17,6 +17,7 @@ public partial class BenchPage : PadPage
     bool _asking, _old;
     string _tests = "";
     DateTime _asked;
+    long _before; // the result that was there when it was started
 
     public BenchPage()
     {
@@ -53,7 +54,7 @@ public partial class BenchPage : PadPage
         Off.Visibility = Visibility.Collapsed;
         All.Visibility = Visibility.Visible;
         BenchReport? report = state.Report;
-        bool starting = !state.Playing && DateTime.Now - _asked < TimeSpan.FromSeconds(90), on = starting || state.Playing && report is { Done: false, Running: not null };
+        bool starting = DateTime.Now - _asked < TimeSpan.FromMinutes(2) && (report?.Date ?? 0) == _before, on = starting || state.Playing && report is { Done: false, Running: not null };
         Head.Text = on ? "The iPad is measuring" : state.Problem is null ? state.Profile : "Not with this version";
         HeadMore.Text = on ? "Minecraft flies the same way through a world for every setting. Let the iPad alone until it is done."
             : state.Problem ?? (state.Playing ? "A game is open on the iPad. Close it to start the benchmark." : "Minecraft flies the same way through a world for every setting and shader pack and measures the FPS. It uses the version that is selected on the iPad.");
@@ -89,7 +90,7 @@ public partial class BenchPage : PadPage
             all.Add(new(name, "", state.Playing ? now == "prepare" ? "Being prepared" : "Being measured" : "The game closed here", new(0), new(0), new(1, GridUnitType.Star), Brushes.Transparent, Visibility.Collapsed));
         }
         if (List.ItemsSource is not List<Entry> old || !old.SequenceEqual(all)) List.ItemsSource = all;
-        ResultHead.Text = report is null || all.Count == 0 ? "" : on ? "So far" : $"Last result, {Words.When(report.Date / 1000)}, Minecraft {report.Minecraft}";
+        ResultHead.Text = report is null || all.Count == 0 ? "" : on && !starting ? "So far" : $"Last result, {Words.When(report.Date / 1000)}, Minecraft {report.Minecraft}";
         CopyButton.Visibility = If(report is { Results.Count: > 0 });
     }
 
@@ -97,6 +98,7 @@ public partial class BenchPage : PadPage
     {
         List<string> tests = [.. Tests.Children.OfType<CheckBox>().Where(b => b.IsChecked == true).Select(b => (string)b.Tag)];
         StartButton.IsEnabled = false;
+        _before = _state?.Report?.Date ?? 0;
         if (await Session.Try(pad => pad.StartBenchmarkAsync(tests, Length.SelectedIndex))) { _asked = DateTime.Now; Session.Say("The benchmark is starting on your iPad."); }
         StartButton.IsEnabled = true;
         await LoadAsync();
