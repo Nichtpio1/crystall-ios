@@ -1,0 +1,22 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-bench/run-test/mods:
+total 4616
+-rw-r--r-- 1 runner runner 2807718 Dec 24 13:02 iris.jar
+-rw-r--r-- 1 runner runner 1915377 Dec 24 13:02 sodium.jar
+
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-bench/run-test/shaderpacks:
+total 400
+-rw-r--r-- 1 runner runner 406863 Dec 24 13:02 makeup.zip
+{"minecraft":"1.21.11","date":1798117373035,"done":true,"results":[{"id":"own","name":"Your settings","fps":19.3,"low":7.3,"limit":0,"heat":1},{"id":"fast","name":"Fast","fps":34.4,"low":18.2,"limit":0,"heat":1},{"id":"beautiful","name":"Beautiful","fps":10.4,"low":4.2,"limit":0,"heat":1},{"id":"pack:makeup.zip","name":"MakeUp Ultra Fast","fps":4.1,"low":2.7,"limit":0,"heat":1}]}
