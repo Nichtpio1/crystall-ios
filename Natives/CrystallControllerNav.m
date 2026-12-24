@@ -418,7 +418,7 @@ static CrystallControllerNav *sharedNav;
         return;
     }
     if (![top isKindOfClass:UIAlertController.class] && [CrystallGames gameRunningIn:scene]) {
-        // Legends, Dungeons or a Switch game is over the launcher: the controller is the game's alone. Without this the
+        // Legends or Dungeons is over the launcher: the controller is the game's alone. Without this the
         // ring lay over the game and its buttons (ZR scrolls a page) also worked the page behind it
         if (_inLauncher) [self note:@"stopped: a game is running"];
         _inLauncher = NO;

@@ -5,14 +5,14 @@
 var $ = function (id) { return document.getElementById(id); };
 var TEXT = {
   en: { title: "World Viewer", choose: "Fly through your worlds without starting Minecraft.", none: "No worlds yet", noneHint: "Create a world in Minecraft and it shows up here.",
-    loading: "Reading the game's blocks", opening: "Opening the world", failed: "This world can't be shown", noJar: "Start any Minecraft version from 1.13 on once, so its textures are on this device.",
-    old: "Only worlds saved by Minecraft 1.13 or newer can be shown.", back: "Back", time: "Time of day", morning: "Morning", evening: "Evening", night: "Night", runs: "Let time run", bright: "Full bright",
+    loading: "Reading the game's blocks", opening: "Opening the world", failed: "This world can't be shown", noJar: "The blocks and textures of Minecraft are missing. Connect to the internet and sign in with your Microsoft account in Crystall, or start any Minecraft version from 1.13 on once.",
+    fetching: "Loading Minecraft's textures, only this once (about 30 MB)", back: "Back", time: "Time of day", morning: "Morning", evening: "Evening", night: "Night", runs: "Let time run", bright: "Full bright",
     slice: "Slice the world", sliceHint: "Take everything above a height away.", height: "Up to height", caves: "Show caves", whole: "Whole world", places: "Fly to", player: "Where you left off", spawn: "World spawn",
     view: "View", detail: "Full detail", distance: "Distance", speed: "Flying speed", chunks: "chunks", building: "building", saved: "Photo saved", notSaved: "Photo not saved. Allow Photos for Crystall in Settings", overworld: "Overworld", nether: "Nether", end: "End", all: "All",
     hint: "Left: fly · Right: look around · Tap a block to see what it is", hintKeys: "WASD to fly, drag to look, Space and Shift for up and down, click a block", xray: "X-ray: only ores, chests and spawners" },
   de: { title: "Welt-Ansicht", choose: "Flieg durch deine Welten, ohne Minecraft zu starten.", none: "Noch keine Welten", noneHint: "Erstelle in Minecraft eine Welt, dann erscheint sie hier.",
-    loading: "Lese die Blöcke des Spiels", opening: "Öffne die Welt", failed: "Diese Welt lässt sich nicht anzeigen", noJar: "Starte einmal eine Minecraft-Version ab 1.13, damit ihre Texturen auf dem Gerät sind.",
-    old: "Nur Welten, die mit Minecraft 1.13 oder neuer gespeichert wurden, lassen sich anzeigen.", back: "Zurück", time: "Tageszeit", morning: "Morgen", evening: "Abend", night: "Nacht", runs: "Zeit laufen", bright: "Ganz hell",
+    loading: "Lese die Blöcke des Spiels", opening: "Öffne die Welt", failed: "Diese Welt lässt sich nicht anzeigen", noJar: "Die Blöcke und Texturen von Minecraft fehlen. Verbinde dich mit dem Internet und melde dich in Crystall mit deinem Microsoft-Konto an, oder starte einmal eine Minecraft-Version ab 1.13.",
+    fetching: "Lade die Texturen von Minecraft, nur dieses eine Mal (etwa 30 MB)", back: "Zurück", time: "Tageszeit", morning: "Morgen", evening: "Abend", night: "Nacht", runs: "Zeit laufen", bright: "Ganz hell",
     slice: "Welt aufschneiden", sliceHint: "Nimmt alles über einer Höhe weg.", height: "Bis Höhe", caves: "Höhlen zeigen", whole: "Ganze Welt", places: "Flieg zu", player: "Wo du aufgehört hast", spawn: "Weltspawn",
     view: "Ansicht", detail: "Volle Details", distance: "Sichtweite", speed: "Fluggeschwindigkeit", chunks: "Chunks", building: "baue", saved: "Foto gesichert", notSaved: "Foto nicht gesichert. Erlaube Crystall in den Einstellungen Fotos", overworld: "Oberwelt", nether: "Nether", end: "Ende", all: "Alles",
     hint: "Links: fliegen · Rechts: umsehen · Tippe auf einen Block, um zu sehen, was es ist", hintKeys: "WASD zum Fliegen, ziehen zum Umsehen, Leertaste und Shift für hoch und runter, Block anklicken", xray: "Röntgen: nur Erze, Truhen und Spawner" }
@@ -262,6 +262,10 @@ function takeTemplates(first, data) {
 var assets = null, jarKey = "", waterLayer = -1, anims = [];
 function readJar(w) {
   return json(api("jar", { w: w.id })).then(function (r) {
+    if (r.size || !r.fetch) return r;
+    cover_(w.name, T.fetching, true); progress(0.03);
+    return json(api("jar", { w: w.id, get: 1 })).then(function (r) { cover_(w.name, T.loading, true); return r; });
+  }).then(function (r) {
     if (!r.size) throw new Error("noJar");
     jarKey = r.key;
     var tail = Math.min(66000, r.size);
@@ -504,7 +508,7 @@ function region(rx, rz) {
   regions.set(k, r);
   if (r.state === 1) {
     var d = dim;
-    r.waiting = bytes(api("file", { w: world.id, p: (d.path ? d.path + "/" : "") + "region/r." + rx + "." + rz + ".mca" })).then(function (b) {
+    r.waiting = bytes(api("file", { w: world.id, p: (d.path ? d.path + "/" : "") + "region/" + d.files[k] })).then(function (b) {
       if (d !== dim) return;
       r.data = new Uint8Array(b); r.view = new DataView(b); r.state = 2; regionBytes += b.byteLength; dirty = true;
     }).catch(function () { r.state = 0; dirty = true; });
@@ -513,6 +517,7 @@ function region(rx, rz) {
 }
 // The packed bytes of a chunk: null = there is none, undefined = still loading
 function packed(cx, cz) {
+  if (dim.level) return levelChunk(dim.level, cx, cz);
   var r = region(cx >> 5, cz >> 5);
   if (r.state === 0) return null;
   if (r.state === 1) return undefined;
@@ -532,6 +537,16 @@ function packed(cx, cz) {
   }
   if (n < 2 || at + 4 + n > r.data.length) return null;
   return { kind: kind, d: r.data.slice(at + 5, at + 4 + n) };
+}
+// Classic has no chunks: 16 x 16 columns cut out of the level
+function levelChunk(l, cx, cz) {
+  if (cx < 0 || cz < 0 || cx * 16 >= l.w || cz * 16 >= l.d) return null;
+  var d = new Uint8Array(256 * l.h);
+  for (var y = 0; y < l.h; y++) for (var z = 0; z < 16; z++) {
+    var from = (y * l.d + cz * 16 + z) * l.w + cx * 16;
+    d.set(l.blocks.subarray(from, from + 16), y << 8 | z << 4);
+  }
+  return { kind: 9, d: d };
 }
 function trimRegions() {
   if (regionBytes < 90e6) return;
@@ -596,7 +611,7 @@ function pump() {
     w = ownerOf(c.cx, c.cz);
     if (w.busy >= 2) { skipped.push(order[i]); budget--; continue; }
     var need = [], wait = false;
-    for (var dz = -1; dz <= 1; dz++) for (var dx = -1; dx <= 1; dx++) {
+    for (var dz = -1; dz <= 1 && need; dz++) for (var dx = -1; dx <= 1; dx++) {
       var k = (c.cx + dx) + "," + (c.cz + dz);
       if (w.sent.has(k)) continue;
       var p = packed(c.cx + dx, c.cz + dz);
@@ -1130,16 +1145,16 @@ function chooser() {
     t.appendChild(el("b", "", w.name)); t.appendChild(el("span", "", new Date(w.date).toLocaleDateString(T === TEXT.de ? "de" : "en", { day: "numeric", month: "short", year: "numeric" }))); if (w.group) t.appendChild(el("span", "", w.group));
     card.appendChild(pic); card.appendChild(t); card.onclick = function () { open(w); }; grid.appendChild(card);
     // Its real name and version, from level.dat
-    if (w.level === undefined) w.level = bytes(api("file", { w: w.id, p: "level.dat" })).then(function (b) { return ask(workers[0], { type: "nbt", bytes: new Uint8Array(b) }); }).then(function (m) {
+    if (w.level === undefined) w.level = bytes(api("file", { w: w.id, p: w.file || "level.dat" })).then(function (b) { return ask(workers[0], w.file ? { type: "level", bytes: new Uint8Array(b) } : { type: "nbt", bytes: new Uint8Array(b) }); }).then(function (m) {
+      if (w.file) return { name: m && m.name !== "A Nice World" && m.name || "", version: "Classic" };
       var D = m && m.root && (m.root.Data || m.root) || {};
-      return { name: typeof D.LevelName === "string" ? D.LevelName.replace(/§./g, "") : "", version: D.Version && D.Version.Name || "", old: !(D.DataVersion >= 1444) };
+      return { name: typeof D.LevelName === "string" ? D.LevelName.replace(/§./g, "") : "", version: D.Version && D.Version.Name || "" };
     }).catch(function () { return null; });
     w.level.then(function (l) {
       if (!l) return;
       if (l.name) { w.name = l.name; t.firstChild.textContent = l.name; }
       var line = [l.version, w.group].filter(function (x, i, a) { return x && a.indexOf(x) === i; }).join(" · ");
       if (line) { if (!t.children[2]) t.appendChild(el("span")); t.children[2].textContent = line; }
-      if (l.old) card.style.opacity = 0.5;
     });
   });
   p.appendChild(grid); c.appendChild(p);
@@ -1151,7 +1166,9 @@ function describe(d) {
   var m = DIMS[d.path] || (/^dimensions\//.test(d.path) ? [d.path.split("/")[1] + ":" + d.path.split("/").slice(2).join("/"), 3] : [d.path, 3]);
   d.key = m[0]; d.kind = d.key === "minecraft:overworld" ? 0 : d.key === "minecraft:the_nether" ? 1 : d.key === "minecraft:the_end" ? 2 : m[1];
   d.name = d.kind === 0 ? T.overworld : d.kind === 1 ? T.nether : d.kind === 2 ? T.end : pretty(d.key);
-  d.set = new Set(d.regions.map(function (n) { var p = n.split("."); return p[1] + "," + p[2]; }));
+  d.set = new Set(); d.files = {};
+  // r.0.0.mca since 1.2, .mcr before; "single" stands for the many small files of Alpha
+  d.regions.forEach(function (n) { var p = n.split("."), k = p[1] + "," + p[2]; d.set.add(k); d.files[k] = n; });
   return d;
 }
 function open(w) {
@@ -1162,13 +1179,17 @@ function open(w) {
     location.search = "?list=1&world=" + encodeURIComponent(w.id);
     return new Promise(function () { /* the page goes away */ });
   });
-  return ready.then(function () { return Promise.all([json(api("info", { w: w.id })), bytes(api("file", { w: w.id, p: "level.dat" }))]); }).then(function (r) {
+  return ready.then(function () { return Promise.all([json(api("info", { w: w.id })), bytes(api("file", { w: w.id, p: w.file || "level.dat" }))]); }).then(function (r) {
     if (world !== w) return;
-    return ask(workers[0], { type: "nbt", bytes: new Uint8Array(r[1]) }).then(function (m) {
+    return ask(workers[0], { type: w.file ? "level" : "nbt", bytes: new Uint8Array(r[1]) }).then(function (m) {
       var D = m && m.root && (m.root.Data || m.root) || {}, pl = D.Player, seenDims = {};
       w.dims = r[0].dims.map(describe).filter(function (d) { return seenDims[d.key] ? false : (seenDims[d.key] = true); });
+      if (w.file && m && m.blocks) {
+        D = m.spawn ? { SpawnX: m.spawn[0], SpawnY: m.spawn[1], SpawnZ: m.spawn[2] } : { SpawnX: m.w / 2, SpawnY: m.h * 2 / 3, SpawnZ: m.d / 2 };
+        w.dims = [describe({ path: "", regions: [], level: m })];
+        for (var lx = 0; lx * 512 < m.w; lx++) for (var lz = 0; lz * 512 < m.d; lz++) w.dims[0].set.add(lx + "," + lz);
+      }
       if (!w.dims.length) throw new Error("empty");
-      if (D.DataVersion !== undefined && D.DataVersion < 1444) throw new Error("old");
       var pdim = pl && pl.Dimension; if (typeof pdim === "number") pdim = pdim === -1 ? "minecraft:the_nether" : pdim === 1 ? "minecraft:the_end" : "minecraft:overworld";
       places.player = pl && pl.Pos ? { x: pl.Pos[0], y: pl.Pos[1], z: pl.Pos[2], dim: pdim || "minecraft:overworld" } : null;
       var sp = D.spawn && D.spawn.ints ? { x: D.spawn.ints[0], y: D.spawn.ints[1], z: D.spawn.ints[2], dim: D.spawn.dimension || "minecraft:overworld" } : D.SpawnX !== undefined ? { x: D.SpawnX, y: D.SpawnY, z: D.SpawnZ, dim: "minecraft:overworld" } : null;
@@ -1187,7 +1208,7 @@ function open(w) {
     });
   }).catch(function (e) { console.error(e); if (world === w) fail(e.message); });
 }
-function fail(why) { dim = null; $("ui").hidden = true; cover_(T.failed, why === "noJar" ? T.noJar : why === "old" ? T.old : String(why || ""), false, T.back); }
+function fail(why) { dim = null; $("ui").hidden = true; cover_(T.failed, why === "noJar" ? T.noJar : String(why || ""), false, T.back); }
 function openDim(d) {
   clearWorld(); dim = d; dirty = true; deep = 0; below = false; opt.autoCaves = false; opt.caves = false; before = null; $("bTop").classList.remove("on"); flight = null; stopFilm();
   world.dims.forEach(function (o) { o.button.classList.toggle("on", o === d); });

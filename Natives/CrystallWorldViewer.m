@@ -1,5 +1,7 @@
 #import <GameController/GameController.h>
+#import <CommonCrypto/CommonDigest.h>
 #import <WebKit/WebKit.h>
+#import "authenticator/BaseAuthenticator.h"
 #import "CrystallShortcuts.h"
 #import "CrystallWorldViewer.h"
 #import "LauncherPreferences.h"
@@ -18,7 +20,8 @@ static NSString *const CWScheme = @"crystall-world";
 
 // Answers crystall-world://app/...: the page's own files, and under api/ the worlds and the game's jar
 @interface CrystallWorldFiles : NSObject <WKURLSchemeHandler>
-@property(nonatomic) NSArray<NSDictionary *> *worlds; // {name, path, version, group, date, icon}
+@property(nonatomic) NSArray<NSDictionary *> *worlds; // {name, path, version, group, date, icon}, Classic also {file}
+@property(nonatomic) NSMutableDictionary<NSString *, NSDictionary *> *single; // The small files of an Alpha dimension: {region: {chunk: path}}
 @property(nonatomic) NSMutableSet<NSValue *> *running;
 @property(nonatomic) dispatch_queue_t queue;
 @end
@@ -28,6 +31,7 @@ static NSString *const CWScheme = @"crystall-world";
 - (instancetype)init {
     self = [super init];
     self.running = [NSMutableSet new];
+    self.single = [NSMutableDictionary new];
     self.queue = dispatch_queue_create("crystall.worldviewer", DISPATCH_QUEUE_CONCURRENT);
     NSMutableArray *worlds = [NSMutableArray new];
     NSMutableSet *seen = [NSMutableSet new];
@@ -35,7 +39,20 @@ static NSString *const CWScheme = @"crystall-world";
     for (NSString *key in profiles) {
         NSDictionary *profile = profiles[key];
         if (![profile isKindOfClass:NSDictionary.class]) continue;
-        NSString *saves = [[CrystallShortcuts gameDirForProfile:profile] stringByAppendingPathComponent:@"saves"];
+        NSString *game = [CrystallShortcuts gameDirForProfile:profile], *saves = [game stringByAppendingPathComponent:@"saves"];
+        // Classic had one level per game folder, Indev saved a file wherever one liked
+        for (NSString *folder in @[game, saves]) {
+            for (NSString *file in [NSFileManager.defaultManager contentsOfDirectoryAtPath:folder error:nil]) {
+                BOOL indev = [file.pathExtension.lowercaseString isEqualToString:@"mclevel"];
+                if (!indev && !(folder == game && [file isEqualToString:@"level.dat"])) continue;
+                NSString *path = [folder stringByAppendingPathComponent:file];
+                if ([seen containsObject:path]) continue;
+                [seen addObject:path];
+                NSDictionary *attributes = [NSFileManager.defaultManager attributesOfItemAtPath:path error:nil];
+                [worlds addObject:@{@"name": indev ? file.stringByDeletingPathExtension : key, @"path": folder, @"file": file, @"group": key, @"version": @"",
+                    @"date": attributes.fileModificationDate ?: NSDate.distantPast, @"icon": @NO}];
+            }
+        }
         for (NSDictionary *world in [CrystallShortcuts worldsForProfile:profile]) {
             NSString *path = [saves stringByAppendingPathComponent:world[@"folder"]];
             // Instances may share one folder
@@ -85,7 +102,53 @@ static NSInteger CWVersionNumber(NSString *name) {
             bestNumber = number;
         }
     }
+    // The one fetched for this page
+    if (!best && [NSFileManager.defaultManager fileExistsAtPath:self.fetchedJar]) return self.fetchedJar;
     return best;
+}
+
+- (NSString *)fetchedJar {
+    return [NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, YES).firstObject stringByAppendingPathComponent:@"worldview-1.21.11.jar"];
+}
+
+// Whether the game may be downloaded: the same rule as for playing it
+- (BOOL)mayFetch {
+    NSDictionary *account = BaseAuthenticator.current.authData;
+    return [account[@"username"] hasPrefix:@"Demo."] || account[@"xboxGamertag"] != nil;
+}
+
+static NSData *CWDownload(NSString *address) {
+    NSURL *url = [address isKindOfClass:NSString.class] ? [NSURL URLWithString:address] : nil;
+    if (![url.scheme isEqualToString:@"https"]) return nil;
+    __block NSData *result = nil;
+    dispatch_semaphore_t done = dispatch_semaphore_create(0);
+    [[NSURLSession.sharedSession dataTaskWithURL:url completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        if (!error && ((NSHTTPURLResponse *)response).statusCode == 200) result = data;
+        dispatch_semaphore_signal(done);
+    }] resume];
+    dispatch_semaphore_wait(done, DISPATCH_TIME_FOREVER);
+    return result;
+}
+
+static NSDictionary *CWDictionary(NSData *data) {
+    id object = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
+    return [object isKindOfClass:NSDictionary.class] ? object : nil;
+}
+
+// Someone who only plays old versions has no jar that describes its blocks: Mojang's own for 1.21.11
+- (void)fetchJar {
+    if (!self.mayFetch) return;
+    NSDictionary *list = CWDictionary(CWDownload(@"https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"));
+    NSString *address = nil;
+    for (NSDictionary *version in list[@"versions"]) if ([version[@"id"] isEqual:@"1.21.11"]) address = version[@"url"];
+    NSDictionary *client = CWDictionary(CWDownload(address))[@"downloads"][@"client"];
+    NSData *jar = CWDownload(client[@"url"]);
+    if (!jar) return;
+    unsigned char digest[CC_SHA1_DIGEST_LENGTH];
+    CC_SHA1(jar.bytes, (CC_LONG)jar.length, digest);
+    NSMutableString *hex = [NSMutableString new];
+    for (int i = 0; i < CC_SHA1_DIGEST_LENGTH; i++) [hex appendFormat:@"%02x", digest[i]];
+    if ([hex isEqual:client[@"sha1"]]) [jar writeToFile:self.fetchedJar atomically:YES];
 }
 
 - (NSData *)json:(id)object {
@@ -101,13 +164,58 @@ static NSInteger CWVersionNumber(NSString *name) {
     NSMutableArray *list = [NSMutableArray new];
     [self.worlds enumerateObjectsUsingBlock:^(NSDictionary *world, NSUInteger i, BOOL *stop) {
         [list addObject:@{@"id": @(i).stringValue, @"name": world[@"name"], @"group": world[@"group"], @"icon": world[@"icon"],
-                          @"date": @([world[@"date"] timeIntervalSince1970] * 1000)}];
+                          @"date": @([world[@"date"] timeIntervalSince1970] * 1000), @"file": world[@"file"] ?: @""}];
     }];
     return [self json:@{@"lang": currentLanguageCode(), @"worlds": list}];
 }
 
+// Alpha and Infdev kept every chunk in a file of its own: 1a/2/c.-q.1u.dat, all numbers with 36 digits
+- (NSDictionary<NSString *, NSDictionary *> *)singleChunksIn:(NSString *)folder {
+    @synchronized (self.single) {
+        if (self.single[folder]) return self.single[folder];
+        NSFileManager *fm = NSFileManager.defaultManager;
+        NSMutableDictionary<NSString *, NSMutableDictionary *> *found = [NSMutableDictionary new];
+        for (NSString *a in [fm contentsOfDirectoryAtPath:folder error:nil]) {
+            if (a.length > 2) continue;
+            for (NSString *b in [fm contentsOfDirectoryAtPath:[folder stringByAppendingPathComponent:a] error:nil]) {
+                if (b.length > 2) continue;
+                NSString *inner = [[folder stringByAppendingPathComponent:a] stringByAppendingPathComponent:b];
+                for (NSString *file in [fm contentsOfDirectoryAtPath:inner error:nil]) {
+                    NSArray<NSString *> *part = [file componentsSeparatedByString:@"."];
+                    if (part.count != 4 || ![part[0] isEqualToString:@"c"] || ![part[3] isEqualToString:@"dat"]) continue;
+                    long x = strtol(part[1].UTF8String, NULL, 36), z = strtol(part[2].UTF8String, NULL, 36);
+                    NSString *region = [NSString stringWithFormat:@"r.%ld.%ld.single", x >> 5, z >> 5];
+                    if (!found[region]) found[region] = [NSMutableDictionary new];
+                    found[region][@((z & 31) << 5 | (x & 31))] = [inner stringByAppendingPathComponent:file];
+                }
+            }
+        }
+        return self.single[folder] = found;
+    }
+}
+
+// ... which the page gets as one region file, the way later versions saved them
+- (NSData *)regionFrom:(NSDictionary<NSNumber *, NSString *> *)chunks {
+    if (!chunks) return nil;
+    NSMutableData *out = [NSMutableData dataWithLength:8192];
+    for (NSNumber *place in chunks) {
+        NSData *chunk = [NSData dataWithContentsOfFile:chunks[place]];
+        if (chunk.length < 18) continue;
+        NSUInteger at = out.length / 4096, pages = (chunk.length + 5 + 4095) / 4096;
+        if (pages > 255) continue;
+        uint32_t entry = CFSwapInt32HostToBig((uint32_t)(at << 8 | pages)), size = CFSwapInt32HostToBig((uint32_t)chunk.length + 1);
+        [out replaceBytesInRange:NSMakeRange(place.unsignedIntegerValue * 4, 4) withBytes:&entry];
+        [out appendBytes:&size length:4];
+        [out appendBytes:"\1" length:1];
+        [out appendData:chunk];
+        out.length = (at + pages) * 4096;
+    }
+    return out;
+}
+
 // The dimensions that have something saved, and their region files
 - (NSData *)infoOf:(NSDictionary *)world {
+    if (world[@"file"]) return [self json:@{@"dims": @[]}];
     NSFileManager *fm = NSFileManager.defaultManager;
     NSString *root = world[@"path"], *more = [root stringByAppendingPathComponent:@"dimensions"];
     NSMutableArray *paths = [@[@"", @"DIM-1", @"DIM1"] mutableCopy], *dims = [NSMutableArray new];
@@ -119,10 +227,15 @@ static NSInteger CWVersionNumber(NSString *name) {
     for (NSString *path in paths) {
         NSString *folder = [[root stringByAppendingPathComponent:path] stringByAppendingPathComponent:@"region"];
         NSMutableArray *regions = [NSMutableArray new];
-        for (NSString *file in [fm contentsOfDirectoryAtPath:folder error:nil]) {
-            if ([file hasPrefix:@"r."] && [file hasSuffix:@".mca"] &&
-                [fm attributesOfItemAtPath:[folder stringByAppendingPathComponent:file] error:nil].fileSize > 8192) [regions addObject:file];
+        // .mcr is Beta's; a world that was converted still has them, but plays from the .mca files
+        for (NSString *kind in @[@".mca", @".mcr"]) {
+            if (regions.count) break;
+            for (NSString *file in [fm contentsOfDirectoryAtPath:folder error:nil]) {
+                if ([file hasPrefix:@"r."] && [file hasSuffix:kind] &&
+                    [fm attributesOfItemAtPath:[folder stringByAppendingPathComponent:file] error:nil].fileSize > 8192) [regions addObject:file];
+            }
         }
+        if (!regions.count && ![path hasPrefix:@"dimensions"]) [regions addObjectsFromArray:[self singleChunksIn:[root stringByAppendingPathComponent:path]].allKeys];
         if (regions.count) [dims addObject:@{@"path": path, @"regions": regions}];
     }
     return [self json:@{@"dims": dims}];
@@ -147,8 +260,12 @@ static NSInteger CWVersionNumber(NSString *name) {
     if ([what isEqualToString:@"info"]) return [self infoOf:world];
     if ([what isEqualToString:@"jar"]) {
         NSString *jar = [self jarForWorld:world];
+        if (!jar && query[@"get"]) {
+            [self fetchJar];
+            jar = [self jarForWorld:world];
+        }
         unsigned long long size = jar ? [NSFileManager.defaultManager attributesOfItemAtPath:jar error:nil].fileSize : 0;
-        if (!query[@"at"]) return [self json:@{@"size": @(size), @"key": jar.lastPathComponent ?: @""}];
+        if (!query[@"at"]) return [self json:@{@"size": @(size), @"key": jar.lastPathComponent ?: @"", @"fetch": self.mayFetch ? @YES : @NO}];
         long long at = query[@"at"].longLongValue, n = query[@"n"].longLongValue;
         if (!jar || at < 0 || n < 0 || at > (long long)size) return nil;
         *type = @"application/octet-stream";
@@ -159,6 +276,11 @@ static NSInteger CWVersionNumber(NSString *name) {
         *type = @"application/octet-stream";
         // Stays inside the world's folder
         if ([query[@"p"].pathComponents containsObject:@".."] || query[@"p"].length == 0) return nil;
+        if (world[@"file"] && ![query[@"p"] isEqualToString:world[@"file"]]) return nil;
+        if ([query[@"p"] hasSuffix:@".single"]) {
+            NSString *folder = query[@"p"].stringByDeletingLastPathComponent.stringByDeletingLastPathComponent;
+            return [self regionFrom:[self singleChunksIn:[world[@"path"] stringByAppendingPathComponent:folder]][query[@"p"].lastPathComponent]];
+        }
         return [NSData dataWithContentsOfFile:[world[@"path"] stringByAppendingPathComponent:query[@"p"]] options:NSDataReadingMappedIfSafe error:nil];
     }
     return nil;

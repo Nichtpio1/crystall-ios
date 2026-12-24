@@ -18,14 +18,11 @@ import json, os, plistlib, shutil, struct, subprocess, sys
 
 engine, app, engine_json, macho_list, added_list = sys.argv[1:6]
 added = []
-# Also used for Crystall NX (nx_engine.sh), with these set: the engine app's executable, the names it gets in
-# Crystall.app, and whether a name both apps have is left out (Crystall's file stays) instead of stopping
-EXE = os.environ.get('ENGINE_EXE', 'Madeira')
-DYLIB = os.environ.get('ENGINE_DYLIB', 'CrystallGamesEngine.dylib')
-FRAMEWORKS = os.environ.get('ENGINE_FRAMEWORKS', 'GamesFrameworks')
-PLIST = os.environ.get('ENGINE_PLIST', 'CrystallGamesEngine.plist')
-SKIP_CONFLICTS = os.environ.get('ENGINE_SKIP_CONFLICTS') == '1'
-skipped = []
+# The engine app's executable and the names its parts get in Crystall.app
+EXE = 'Madeira'
+DYLIB = 'CrystallGamesEngine.dylib'
+FRAMEWORKS = 'GamesFrameworks'
+PLIST = 'CrystallGamesEngine.plist'
 
 def record(rel):
     added.append(rel)
@@ -61,15 +58,13 @@ for name in sorted(os.listdir(engine)):
     else:
         shutil.copy2(src, dst, follow_symlinks=False)
     record(name)
-if conflicts and SKIP_CONFLICTS:
-    skipped = conflicts
-elif conflicts:
+if conflicts:
     raise SystemExit('names both apps use: ' + ', '.join(conflicts))
 
 # ---- Crystall's own settings for its games ---------------------------------------------------------
 # The engine takes a rule with a higher version over by itself, unless the player changed the game's settings
 recipes = os.path.join(app, 'recommendations.json')
-if 'recommendations.json' in added and not SKIP_CONFLICTS:
+if 'recommendations.json' in added:
     with open(recipes, encoding='utf-8') as f:
         listed = json.load(f)
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'games_recommended.json'), encoding='utf-8') as f:
@@ -192,7 +187,7 @@ for key in ('NSLocalNetworkUsageDescription', 'NSPhotoLibraryAddUsageDescription
     if key in einfo and key not in info:
         info[key] = einfo[key]
 # Any privacy text the engine has and Crystall lacks: iOS ends the app the moment it touches such a service
-# without one (Crystall NX's controller code opens Bluetooth: abort_with_payload in CoreBluetooth, 1.0b40-1.0b45)
+# without one
 for key, value in einfo.items():
     if key.startswith('NS') and key.endswith('UsageDescription') and key not in info:
         info[key] = value
@@ -226,7 +221,5 @@ with open(macho_list, 'w') as f:
     f.write(''.join(m + '\n' for m in machos))
 
 meta = json.load(open(engine_json)) if os.path.exists(engine_json) else {}
-if skipped:
-    print('left out (Crystall has these names): ' + ', '.join(skipped))
 print('engine build %s (%s): %d items, %d .lproj files, %d Mach-O files, %d MB' % (
     meta.get('build', einfo.get('CFBundleVersion', '?')), meta.get('commit', '?')[:8], len(added), merged_lproj, len(machos), size >> 20))

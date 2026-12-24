@@ -140,7 +140,8 @@ function unlz4(src) {
 
 /* ---------- NBT: only what a picture of the world needs ---------- */
 var WANT = { Level: 1, sections: 1, Sections: 1, Y: 1, block_states: 1, palette: 1, data: 1, Palette: 1, BlockStates: 1, biomes: 1, Biomes: 1,
-  BlockLight: 1, SkyLight: 1, DataVersion: 1, Status: 1, Name: 1, Properties: 1, yPos: 1, isLightOn: 1 };
+  BlockLight: 1, SkyLight: 1, DataVersion: 1, Status: 1, Name: 1, Properties: 1, yPos: 1, isLightOn: 1,
+  Blocks: 1, Data: 1, Add: 1 }; // the last three: before 1.13
 var SIZES = [0, 1, 2, 4, 8, 4, 8];
 var nb, nv, np, decoder = new TextDecoder();
 function utf(p, n) {
@@ -191,7 +192,7 @@ function nread(t, all) {
       }
       return v;
     default: // the arrays: where they are
-      n = nv.getInt32(np); v = { at: np + 4, n: n };
+      n = nv.getInt32(np); v = { at: np + 4, n: n, bytes: t === 7 };
       np += 4 + n * (t === 7 ? 1 : t === 11 ? 4 : 8);
       return v;
   }
@@ -396,6 +397,10 @@ function variantsFor(name, props) {
   var raw = A.states[name];
   if (!raw) return null;
   if (typeof raw === "string") raw = A.states[name] = JSON.parse(raw);
+  // Until 1.15 a wall only said whether it goes on; low or tall came with 1.16
+  if (/_wall$/.test(name) && raw.multipart && (props.north === "true" || props.north === "false") && JSON.stringify(raw).indexOf('"low"') > 0) {
+    props = { up: props.up, north: props.north === "true" ? "low" : "none", east: props.east === "true" ? "low" : "none", south: props.south === "true" ? "low" : "none", west: props.west === "true" ? "low" : "none" };
+  }
   if (raw.multipart) return raw.multipart.filter(function (p) { return !p.when || matches(p.when, props); }).map(function (p) { return pick(p.apply); });
   for (var key in raw.variants) {
     var ok = !key || key === "normal" || key.split(",").every(function (kv) {
@@ -478,7 +483,7 @@ function stateFor(name, props) {
     return id;
   }
   try {
-    (standIn(name, props) || variantsFor(name, props) || []).forEach(function (v) { if (v) bakeModel(v, quads); });
+    (standIn(name, props) || variantsFor(knownName(name, props), props) || []).forEach(function (v) { if (v) bakeModel(v, quads); });
   } catch (e) { quads = []; }
   if (!quads.length) return id;
   var wave = WAVES.test(name) ? 1 : 0;
@@ -522,11 +527,25 @@ function stateFor(name, props) {
 
 /* ---------- biomes ---------- */
 var biomeIds = Object.create(null), B = [];
+// Climate and colours: up to 1.19 the game's files don't have them
+var BIOMES = ("badlands:2.0,0.0,#90814d,#9e814d bamboo_jungle:0.95,0.9 basalt_deltas:2.0,0.0 beach:0.8,0.4 birch_forest:0.6,0.6 cherry_grove:0.5,0.8,#b6db61,#b6db61,#5db7ef cold_ocean:0.5,0.5,,,#3d57d6 " +
+  "crimson_forest:2.0,0.0 dark_forest:0.7,0.8 deep_cold_ocean:0.5,0.5,,,#3d57d6 deep_dark:0.8,0.4 deep_frozen_ocean:0.5,0.5,,,#3938c9 deep_lukewarm_ocean:0.5,0.5,,,#45adf2 deep_ocean:0.5,0.5 " +
+  "desert:2.0,0.0 dripstone_caves:0.8,0.4 end_barrens:0.5,0.5 end_highlands:0.5,0.5 end_midlands:0.5,0.5 eroded_badlands:2.0,0.0,#90814d,#9e814d flower_forest:0.7,0.8 forest:0.7,0.8 " +
+  "frozen_ocean:0.0,0.5,,,#3938c9 frozen_peaks:-0.7,0.9 frozen_river:0.0,0.5,,,#3938c9 grove:-0.2,0.8 ice_spikes:0.0,0.5 jagged_peaks:-0.7,0.9 jungle:0.95,0.9 lukewarm_ocean:0.5,0.5,,,#45adf2 " +
+  "lush_caves:0.5,0.5 mangrove_swamp:0.8,0.9,,#8db127,#3a7a6a meadow:0.5,0.8,,,#0e4ecf mushroom_fields:0.9,1.0 nether_wastes:2.0,0.0 ocean:0.5,0.5 old_growth_birch_forest:0.6,0.6 " +
+  "old_growth_pine_taiga:0.3,0.8 old_growth_spruce_taiga:0.25,0.8 pale_garden:0.7,0.8,#778272,#878d76,#76889d plains:0.8,0.4 river:0.5,0.5 savanna:2.0,0.0 savanna_plateau:2.0,0.0 " +
+  "small_end_islands:0.5,0.5 snowy_beach:0.05,0.3,,,#3d57d6 snowy_plains:0.0,0.5 snowy_slopes:-0.3,0.9 snowy_taiga:-0.5,0.4,,,#3d57d6 soul_sand_valley:2.0,0.0 sparse_jungle:0.95,0.8 " +
+  "stony_peaks:1.0,0.3 stony_shore:0.2,0.3 sunflower_plains:0.8,0.4 swamp:0.8,0.9,,#6a7039,#617b64 taiga:0.25,0.8 the_end:0.5,0.5 the_void:0.5,0.5 warm_ocean:0.5,0.5,,,#43d5ee warped_forest:2.0,0.0 " +
+  "windswept_forest:0.2,0.3 windswept_gravelly_hills:0.2,0.3 windswept_hills:0.2,0.3 windswept_savanna:2.0,0.0 wooded_badlands:2.0,0.0,#90814d,#9e814d").split(" ").reduce(function (o, s) {
+    var p = s.split(":"), v = p[1].split(","), e = {};
+    if (v[2]) e.grass_color = v[2]; if (v[3]) e.foliage_color = v[3]; if (v[4]) e.water_color = v[4];
+    if (/^(swamp|dark_forest)$/.test(p[0])) e.grass_color_modifier = p[0];
+    o[p[0]] = { temperature: Number(v[0]), downfall: Number(v[1]), effects: e }; return o; }, {});
 function hex(v) { return typeof v === "string" ? parseInt(v.replace("#", ""), 16) : v; }
 function biomeFor(name) {
   name = cleanId(String(name));
   if (biomeIds[name] !== undefined) return biomeIds[name];
-  var raw = A.biomes[name] ? (typeof A.biomes[name] === "string" ? JSON.parse(A.biomes[name]) : A.biomes[name]) : {}, e = raw.effects || {};
+  var raw = A.biomes[name] ? (typeof A.biomes[name] === "string" ? JSON.parse(A.biomes[name]) : A.biomes[name]) : BIOMES[name] || {}, e = raw.effects || {};
   var t = Math.max(0, Math.min(1, raw.temperature === undefined ? 0.8 : raw.temperature)), r = Math.max(0, Math.min(1, raw.downfall === undefined ? 0.4 : raw.downfall)) * t;
   function map(img, fallback) {
     if (!img) return fallback;
@@ -570,13 +589,16 @@ function unpack(at, n, bits, count, spans, out, map) {
   }
 }
 function decode(bytes, kind) {
-  var raw = kind === 3 ? bytes : kind === 4 ? unlz4(bytes) : kind === 1 ? inflate(bytes, 10, bytes.length) : inflate(bytes, 2, bytes.length);
+  if (kind === 9) return classicChunk(bytes);
+  var raw = kind === 3 ? bytes : kind === 4 ? unlz4(bytes) : kind === 1 ? inflate(bytes, gzipStart(bytes), bytes.length) : inflate(bytes, 2, bytes.length);
   var root = parseNBT(raw, false), lv = root.Level || root, list = lv.sections || lv.Sections || [];
   var status = String(lv.Status || "full");
   if (!/full|postprocessed|decorated|mobs_spawned|heightmaps|light|spawn|features/.test(status)) return null;
   var spans = root.DataVersion < 2529, c = { min: 99, max: -99, sec: {}, lit: (lv.isLightOn === undefined ? root.DataVersion < 1952 : lv.isLightOn !== 0) && !/features/.test(status) };
+  // Every version before 1.13 saved its light, but not always correctly for what it had not finished yet
+  if (lv.Blocks) { c.old = c.lit = true; oldChunk(raw, lv, c); }
   for (var i = 0; i < list.length; i++) {
-    var s = list[i], bs = s.block_states, pal = bs ? bs.palette : s.Palette, data = bs ? bs.data : s.BlockStates, o = { ids: null, one: 0, sky: null, blk: null, bio: null };
+    var s = list[i], bs = s.block_states, pal = bs ? bs.palette : s.Palette, data = bs ? bs.data : s.BlockStates, o = newSection();
     if (s.SkyLight && s.SkyLight.n === 2048) o.sky = raw.slice(s.SkyLight.at, s.SkyLight.at + 2048);
     if (s.BlockLight && s.BlockLight.n === 2048) o.blk = raw.slice(s.BlockLight.at, s.BlockLight.at + 2048);
     if (pal && pal.length) {
@@ -596,10 +618,348 @@ function decode(bytes, kind) {
       if (bp.length === 1 || !s.biomes.data) o.bio.fill(bm[0]);
       else unpack(s.biomes.data.at, s.biomes.data.n, 32 - Math.clz32(bp.length - 1), 64, false, o.bio, bm);
     }
+    if (s.Blocks && s.Blocks.n === 4096) {
+      c.old = c.lit = true;
+      oldSection(raw, s, o);
+      if (o.ids) { c.min = Math.min(c.min, s.Y); c.max = Math.max(c.max, s.Y); }
+    }
     c.sec[s.Y] = o;
   }
   if (c.min > c.max) c.min = c.max = 0;
+  if (lv.Biomes && lv.Biomes.n >= 256) oldBiomes(raw, lv.Biomes, c);
   return c;
+}
+
+/* ---------- worlds from before 1.13: blocks were numbers, with four bits of data ---------- */
+var DYES = "white orange magenta light_blue yellow lime pink gray light_gray cyan purple blue brown green red black".split(" ");
+var WOODS = "oak spruce birch jungle acacia dark_oak".split(" ");
+// Numbers whose data says nothing, or only which kind it is
+var OLD = ("1:stone,granite,polished_granite,diorite,polished_diorite,andesite,polished_andesite 2:grass_block 3:dirt,coarse_dirt,podzol 4:cobblestone 7:bedrock 8:water 9:water 10:lava 11:lava " +
+  "12:sand,red_sand 13:gravel 14:gold_ore 15:iron_ore 16:coal_ore 19:sponge,wet_sponge 20:glass 21:lapis_ore 22:lapis_block 24:sandstone,chiseled_sandstone,cut_sandstone 30:cobweb 31:dead_bush,short_grass,fern " +
+  "32:dead_bush 37:dandelion 38:poppy,blue_orchid,allium,azure_bluet,red_tulip,orange_tulip,white_tulip,pink_tulip,oxeye_daisy 39:brown_mushroom 40:red_mushroom 41:gold_block 42:iron_block 45:bricks 46:tnt " +
+  "47:bookshelf 48:mossy_cobblestone 49:obsidian 52:spawner 56:diamond_ore 57:diamond_block 58:crafting_table 73:redstone_ore 74:redstone_ore 79:ice 80:snow_block 81:cactus 82:clay 83:sugar_cane 84:jukebox " +
+  "87:netherrack 88:soul_sand 89:glowstone 97:infested_stone,infested_cobblestone,infested_stone_bricks,infested_mossy_stone_bricks,infested_cracked_stone_bricks,infested_chiseled_stone_bricks " +
+  "98:stone_bricks,mossy_stone_bricks,cracked_stone_bricks,chiseled_stone_bricks 103:melon 110:mycelium 111:lily_pad 112:nether_bricks 116:enchanting_table 119:end_portal 121:end_stone 122:dragon_egg " +
+  "129:emerald_ore 133:emerald_block 137:command_block 138:beacon 152:redstone_block 153:nether_quartz_ore 165:slime_block 166:barrier 168:prismarine,prismarine_bricks,dark_prismarine 169:sea_lantern " +
+  "172:terracotta 173:coal_block 174:packed_ice 179:red_sandstone,chiseled_red_sandstone,cut_red_sandstone 200:chorus_flower 201:purpur_block 206:end_stone_bricks 208:dirt_path 209:end_gateway " +
+  "210:repeating_command_block 211:chain_command_block 212:frosted_ice 213:magma_block 214:nether_wart_block 215:red_nether_bricks 217:structure_void").split(" ").reduce(function (o, s) {
+    var p = s.split(":"); o[p[0]] = p[1].split(","); return o; }, {});
+var HORIZ = ["south", "west", "north", "east"], SIDE = ["down", "up", "north", "south", "west", "east"], WALL = ["east", "west", "south", "north"];
+var RAILS = "north_south east_west ascending_east ascending_west ascending_north ascending_south south_east south_west north_west north_east".split(" ");
+var STAIRS = { 53: "oak", 67: "cobblestone", 108: "brick", 109: "stone_brick", 114: "nether_brick", 128: "sandstone", 134: "spruce", 135: "birch", 136: "jungle", 156: "quartz", 163: "acacia", 164: "dark_oak", 180: "red_sandstone", 203: "purpur" };
+var DOORS = { 64: "oak", 71: "iron", 193: "spruce", 194: "birch", 195: "jungle", 196: "acacia", 197: "dark_oak" };
+var GATES = { 107: "oak", 183: "spruce", 184: "birch", 185: "jungle", 186: "dark_oak", 187: "acacia" };
+var FENCES = { 85: "oak", 113: "nether_brick", 188: "spruce", 189: "birch", 190: "jungle", 191: "dark_oak", 192: "acacia" };
+var SLABS = "smooth_stone sandstone petrified_oak cobblestone brick stone_brick nether_brick quartz".split(" ");
+var TALL = "sunflower lilac tall_grass large_fern rose_bush peony".split(" ");
+var CLOTH = "red orange yellow lime green lime cyan light_blue blue purple purple magenta pink gray light_gray white".split(" ");
+function yes(v) { return v ? "true" : "false"; }
+function wallFace(d, on) { // torches
+  return d >= 1 && d <= 4 ? WALL[d - 1] : null;
+}
+function oldBlock(id, d) {
+  var o = OLD[id], w, h = HORIZ[d & 3], s6 = SIDE[(d & 7) % 6], s4 = s6 === "down" || s6 === "up" ? "north" : s6;
+  if (id >= 8 && id <= 11) return [o[0], { level: String(d) }];
+  if (id === 24 || id === 179 || id === 168) return [o[d] || o[0]];
+  if (o) return [o[d] || o[0], id === 2 || id === 110 ? { snowy: "false" } : undefined];
+  if (STAIRS[id]) return [STAIRS[id] + "_stairs", { facing: WALL[d & 3], half: d & 4 ? "top" : "bottom", shape: "straight" }];
+  if (DOORS[id]) return [DOORS[id] + "_door", d & 8 ? { facing: "east", half: "upper", hinge: d & 1 ? "right" : "left", open: "false" } : { facing: ["east", "south", "west", "north"][d & 3], half: "lower", hinge: "left", open: yes(d & 4) }];
+  if (GATES[id]) return [GATES[id] + "_fence_gate", { facing: h, in_wall: "false", open: yes(d & 4) }];
+  if (FENCES[id]) return [FENCES[id] + "_fence", { north: "false", east: "false", south: "false", west: "false" }];
+  if (id >= 219 && id <= 234) return [DYES[id - 219] + "_shulker_box", { facing: s6 }];
+  if (id >= 235 && id <= 250) return [DYES[id - 235] + "_glazed_terracotta", { facing: h }];
+  switch (id) {
+    case 5: return [(WOODS[d] || "oak") + "_planks"];
+    case 6: return [(WOODS[d & 7] || "oak") + "_sapling", { stage: "0" }];
+    case 17: case 162: w = WOODS[(id === 162 ? 4 : 0) + (d & 3)] || "oak"; return (d & 12) === 12 ? [w + "_wood", { axis: "y" }] : [w + "_log", { axis: ["y", "x", "z"][d >> 2] }];
+    case 18: case 161: return [(WOODS[(id === 161 ? 4 : 0) + (d & 3)] || "oak") + "_leaves"];
+    case 23: case 158: return [id === 23 ? "dispenser" : "dropper", { facing: d ? s6 : "north" }];
+    case 25: return ["note_block"];
+    case 26: return ["red_bed", { facing: h, part: d & 8 ? "head" : "foot" }];
+    case 27: case 28: case 157: return [{ 27: "powered_rail", 28: "detector_rail", 157: "activator_rail" }[id], { shape: RAILS[(d & 7) % 6], powered: yes(d & 8) }];
+    case 29: case 33: return [id === 29 ? "sticky_piston" : "piston", { facing: s6, extended: yes(d & 8) }];
+    case 34: return ["piston_head", { facing: s6, type: d & 8 ? "sticky" : "normal", short: "false" }];
+    case 35: return [DYES[d] + "_wool"];
+    case 43: return d === 8 ? ["smooth_stone"] : d === 9 ? ["smooth_sandstone"] : d === 15 ? ["smooth_quartz"] : [SLABS[d & 7] + "_slab", { type: "double" }];
+    case 44: return [SLABS[d & 7] + "_slab", { type: d & 8 ? "top" : "bottom" }];
+    case 125: case 126: return [(WOODS[d & 7] || "oak") + "_slab", { type: id === 125 ? "double" : d & 8 ? "top" : "bottom" }];
+    case 181: case 182: return ["red_sandstone_slab", { type: id === 181 ? "double" : d & 8 ? "top" : "bottom" }];
+    case 204: case 205: return ["purpur_slab", { type: id === 204 ? "double" : d & 8 ? "top" : "bottom" }];
+    case 50: w = wallFace(d); return w ? ["wall_torch", { facing: w }] : ["torch"];
+    case 75: case 76: w = wallFace(d); return w ? ["redstone_wall_torch", { facing: w, lit: yes(id === 76) }] : ["redstone_torch", { lit: yes(id === 76) }];
+    case 51: return ["fire", { north: "false", east: "false", south: "false", west: "false", up: "false" }];
+    case 54: case 146: return [id === 54 ? "chest" : "trapped_chest", { facing: d ? s4 : "none", type: "single" }];
+    case 130: return ["ender_chest", { facing: s4 }];
+    case 55: return ["redstone_wire", { power: String(d), north: "none", east: "none", south: "none", west: "none" }];
+    case 59: return ["wheat", { age: String(d & 7) }];
+    case 60: return ["farmland", { moisture: String(d & 7) }];
+    case 61: case 62: return ["furnace", { facing: s4, lit: yes(id === 62) }];
+    case 63: return ["oak_sign", { rotation: String(d) }];
+    case 65: return ["ladder", { facing: s4 }];
+    case 66: return ["rail", { shape: RAILS[d] || RAILS[0] }];
+    case 68: return ["oak_wall_sign", { facing: s4 }];
+    case 69: w = d & 7; return ["lever", { powered: yes(d & 8), face: w === 0 || w === 7 ? "ceiling" : w > 4 ? "floor" : "wall", facing: w >= 1 && w <= 4 ? WALL[w - 1] : w === 5 || w === 7 ? "south" : "east" }];
+    case 70: case 72: return [id === 70 ? "stone_pressure_plate" : "oak_pressure_plate", { powered: yes(d) }];
+    case 147: case 148: return [id === 147 ? "light_weighted_pressure_plate" : "heavy_weighted_pressure_plate", { power: String(d) }];
+    case 77: case 143: w = d & 7; return [id === 77 ? "stone_button" : "oak_button", { powered: yes(d & 8), face: w === 0 ? "ceiling" : w === 5 ? "floor" : "wall", facing: w >= 1 && w <= 4 ? WALL[w - 1] : "north" }];
+    case 78: return ["snow", { layers: String((d & 7) + 1) }];
+    case 86: case 91: return [id === 86 ? "carved_pumpkin" : "jack_o_lantern", { facing: h }];
+    case 90: return ["nether_portal", { axis: d === 2 ? "z" : "x" }];
+    case 92: return ["cake", { bites: String(Math.min(6, d)) }];
+    case 93: case 94: return ["repeater", { facing: h, delay: String((d >> 2) + 1), locked: "false", powered: yes(id === 94) }];
+    case 149: case 150: return ["comparator", { facing: h, mode: d & 4 ? "subtract" : "compare", powered: yes(id === 150 || d & 8) }];
+    case 95: return [DYES[d] + "_stained_glass"];
+    case 96: case 167: return [id === 96 ? "oak_trapdoor" : "iron_trapdoor", { facing: ["north", "south", "west", "east"][d & 3], open: yes(d & 4), half: d & 8 ? "top" : "bottom" }];
+    case 99: case 100: w = { north: "false", east: "false", south: "false", west: "false", up: "false", down: "false" };
+      if (d === 10 || d === 15) { ["north", "east", "south", "west"].concat(d === 15 ? ["up", "down"] : []).forEach(function (k) { w[k] = "true"; }); return [d === 15 && id === 99 ? "brown_mushroom_block" : "mushroom_stem", w]; }
+      if (d === 14) for (var k in w) w[k] = "true";
+      else if (d) { w.up = "true"; if (d <= 3) w.north = "true"; if (d >= 7) w.south = "true"; if (d % 3 === 1) w.west = "true"; if (d % 3 === 0) w.east = "true"; }
+      return [id === 99 ? "brown_mushroom_block" : "red_mushroom_block", w];
+    case 101: return ["iron_bars", { north: "false", east: "false", south: "false", west: "false" }];
+    case 102: return ["glass_pane", { north: "false", east: "false", south: "false", west: "false" }];
+    case 160: return [DYES[d] + "_stained_glass_pane", { north: "false", east: "false", south: "false", west: "false" }];
+    case 104: case 105: return [id === 104 ? "pumpkin_stem" : "melon_stem", { age: String(d & 7) }];
+    case 106: return ["vine", { south: yes(d & 1), west: yes(d & 2), north: yes(d & 4), east: yes(d & 8), up: "false" }];
+    case 115: return ["nether_wart", { age: String(d & 3) }];
+    case 117: return ["brewing_stand", { has_bottle_0: yes(d & 1), has_bottle_1: yes(d & 2), has_bottle_2: yes(d & 4) }];
+    case 118: return d & 3 ? ["water_cauldron", { level: String(d & 3) }] : ["cauldron"];
+    case 120: return ["end_portal_frame", { facing: h, eye: yes(d & 4) }];
+    case 123: case 124: return ["redstone_lamp", { lit: yes(id === 124) }];
+    case 127: return ["cocoa", { facing: h, age: String(Math.min(2, d >> 2)) }];
+    case 131: return ["tripwire_hook", { facing: h, attached: yes(d & 4), powered: yes(d & 8) }];
+    case 132: return ["tripwire", { attached: yes(d & 4), north: "false", east: "false", south: "false", west: "false" }];
+    case 139: return [d === 1 ? "mossy_cobblestone_wall" : "cobblestone_wall", { up: "true", north: "none", east: "none", south: "none", west: "none" }];
+    case 140: return [["flower_pot", "potted_poppy", "potted_dandelion", "potted_oak_sapling", "potted_spruce_sapling", "potted_birch_sapling", "potted_jungle_sapling", "potted_red_mushroom", "potted_brown_mushroom", "potted_cactus", "potted_dead_bush", "potted_fern"][d] || "flower_pot"];
+    case 141: case 142: return [id === 141 ? "carrots" : "potatoes", { age: String(d & 7) }];
+    case 207: return ["beetroots", { age: String(d & 3) }];
+    case 144: return (d & 7) > 1 ? ["skeleton_wall_skull", { facing: s4 }] : ["skeleton_skull", { rotation: "0" }];
+    case 145: return [["anvil", "chipped_anvil", "damaged_anvil"][d >> 2] || "anvil", { facing: h }];
+    case 151: case 178: return ["daylight_detector", { inverted: yes(id === 178) }];
+    case 154: return ["hopper", { facing: s6 === "up" ? "down" : s6 }];
+    case 155: return d === 1 ? ["chiseled_quartz_block"] : d > 1 ? ["quartz_pillar", { axis: d === 3 ? "x" : d === 4 ? "z" : "y" }] : ["quartz_block"];
+    case 202: return ["purpur_pillar", { axis: d & 4 ? "x" : d & 8 ? "z" : "y" }];
+    case 159: return [DYES[d] + "_terracotta"];
+    case 170: return ["hay_block", { axis: d & 4 ? "x" : d & 8 ? "z" : "y" }];
+    case 216: return ["bone_block", { axis: d & 4 ? "x" : d & 8 ? "z" : "y" }];
+    case 171: return [DYES[d] + "_carpet"];
+    case 175: return d & 8 ? ["tall_grass", { half: "upper", old: "1" }] : [TALL[d & 7] || "tall_grass", { half: "lower" }];
+    case 176: return ["white_banner", { rotation: String(d) }];
+    case 177: return ["white_wall_banner", { facing: s4 }];
+    case 198: return ["end_rod", { facing: s6 }];
+    case 199: return ["chorus_plant", { north: "false", east: "false", south: "false", west: "false", up: "false", down: "false" }];
+    case 218: return ["observer", { facing: s6, powered: yes(d & 8) }];
+    case 251: return [DYES[d] + "_concrete"];
+    case 252: return [DYES[d] + "_concrete_powder"];
+    case 255: return ["structure_block", { mode: ["save", "load", "corner", "data"][d & 3] }];
+  }
+  return ["air"];
+}
+// What looks different next to certain neighbours. The game used to work that out while it drew; new versions save it
+var JOIN = { FENCE: 1, PANE: 2, WALL: 3, STAIRS: 4, DOOR: 5, CHEST: 6, WIRE: 7, SNOWY: 8, TALL: 9, STEM: 10, VINE: 11, STRING: 12, CHORUS: 13, PORTAL: 14 };
+var sJoin = new Uint8Array(65536);
+function joinOf(name) {
+  return /_fence$/.test(name) ? JOIN.FENCE : name === "iron_bars" || /glass_pane$/.test(name) ? JOIN.PANE : /cobblestone_wall$/.test(name) ? JOIN.WALL : /_stairs$/.test(name) ? JOIN.STAIRS
+    : /_door$/.test(name) ? JOIN.DOOR : name === "chest" || name === "trapped_chest" ? JOIN.CHEST : name === "redstone_wire" ? JOIN.WIRE : name === "grass_block" || name === "mycelium" || name === "podzol" ? JOIN.SNOWY
+    : name === "tall_grass" ? JOIN.TALL : /^(pumpkin|melon)_stem$/.test(name) ? JOIN.STEM : name === "vine" ? JOIN.VINE : name === "tripwire" ? JOIN.STRING : name === "chorus_plant" ? JOIN.CHORUS : name === "nether_portal" ? JOIN.PORTAL : 0;
+}
+var oldIds = new Int32Array(65536).fill(-1);
+function oldState(id, d) {
+  var k = id << 4 | d, v = oldIds[k];
+  if (v >= 0) return v;
+  var b = oldBlock(id, d);
+  v = stateFor(b[0], b[1]);
+  sJoin[v] = joinOf(b[0]);
+  return oldIds[k] = v;
+}
+var TURN = { north: "east", east: "south", south: "west", west: "north" }, BACKWARDS = { north: "south", south: "north", west: "east", east: "west" };
+var AT = { north: -18, south: 18, west: -1, east: 1 }, FOUR = ["north", "east", "south", "west"];
+// The chunk in vol, after gather(): the blocks above get what their neighbours decide
+function joinUp() {
+  var changes = [];
+  for (var y = 0; y < yCount; y++) for (var z = 0; z < 16; z++) for (var x = 0, i = (y + 1) * L + (z + 1) * W + 1; x < 16; x++, i++) {
+    var j = sJoin[vol[i]];
+    if (!j) continue;
+    var st = S[vol[i]], name = st.name, p = {}, k, o, n = {};
+    for (k in st.props) p[k] = st.props[k];
+    FOUR.forEach(function (f) { n[f] = vol[i + AT[f]]; });
+    var up = vol[i + L], down = vol[i - L], nm = function (id) { return S[id] ? S[id].name : ""; }, pr = function (id) { return S[id] ? S[id].props : {}; };
+    switch (j) {
+      case JOIN.FENCE: FOUR.forEach(function (f) { p[f] = yes(sSolid[n[f]] || /_fence_gate$/.test(nm(n[f])) || (sJoin[n[f]] === JOIN.FENCE && (name === "nether_brick_fence") === (nm(n[f]) === "nether_brick_fence"))); }); break;
+      case JOIN.PANE: FOUR.forEach(function (f) { p[f] = yes(sSolid[n[f]] || sJoin[n[f]] === JOIN.PANE || /glass$/.test(nm(n[f]))); }); break;
+      case JOIN.WALL:
+        FOUR.forEach(function (f) { p[f] = sSolid[n[f]] || sJoin[n[f]] === JOIN.WALL || /_fence_gate$/.test(nm(n[f])) ? "low" : "none"; });
+        k = FOUR.map(function (f) { return p[f] === "low" ? 1 : 0; }).join("");
+        p.up = yes(!((k === "1010" || k === "0101") && !up)); break;
+      case JOIN.STAIRS:
+        var f = p.facing, same = function (d) { var q = vol[i + AT[d]]; return sJoin[q] === JOIN.STAIRS && pr(q).half === p.half && pr(q).facing === f; };
+        var a = vol[i + AT[f]], b = vol[i + AT[BACKWARDS[f]]], left = TURN[BACKWARDS[f]];
+        if (sJoin[a] === JOIN.STAIRS && pr(a).half === p.half && pr(a).facing !== f && pr(a).facing !== BACKWARDS[f] && !same(BACKWARDS[pr(a).facing])) p.shape = pr(a).facing === left ? "outer_left" : "outer_right";
+        else if (sJoin[b] === JOIN.STAIRS && pr(b).half === p.half && pr(b).facing !== f && pr(b).facing !== BACKWARDS[f] && !same(pr(b).facing)) p.shape = pr(b).facing === left ? "inner_left" : "inner_right";
+        break;
+      case JOIN.DOOR:
+        o = p.half === "upper" ? down : up;
+        if (nm(o) !== name || pr(o).half === p.half) break;
+        if (p.half === "upper") { p.facing = pr(o).facing; p.open = pr(o).open; } else p.hinge = pr(o).hinge;
+        break;
+      case JOIN.CHEST:
+        o = FOUR.filter(function (f) { return nm(n[f]) === name; })[0];
+        if (p.facing === "none") p.facing = o ? (o === "west" || o === "east" ? "south" : "east") : FOUR.filter(function (f) { return sSolid[n[BACKWARDS[f]]] && !sSolid[n[f]]; })[0] || "south";
+        if (o === TURN[p.facing]) p.type = "left"; else if (o === BACKWARDS[TURN[p.facing]]) p.type = "right";
+        break;
+      case JOIN.WIRE:
+        FOUR.forEach(function (f) {
+          var q = n[f], at = i + AT[f];
+          p[f] = !sSolid[up] && sSolid[q] && sJoin[vol[at + L]] === JOIN.WIRE ? "up" : sJoin[q] === JOIN.WIRE || /^(redstone_|lever|repeater|comparator|observer)|_button$|_pressure_plate$|detector/.test(nm(q)) || (!sSolid[q] && sJoin[vol[at - L]] === JOIN.WIRE) ? "side" : "none";
+        });
+        // One arm alone goes straight on
+        k = FOUR.filter(function (f) { return p[f] !== "none"; });
+        if (k.length === 1) p[BACKWARDS[k[0]]] = "side";
+        break;
+      case JOIN.SNOWY: p.snowy = yes(/^snow/.test(nm(up))); break;
+      case JOIN.TALL: if (p.half === "upper" && pr(down).half === "lower") { name = nm(down); delete p.old; } break;
+      case JOIN.STEM:
+        o = p.age === "7" && FOUR.filter(function (f) { return nm(n[f]) === (name === "melon_stem" ? "melon" : "carved_pumpkin"); })[0];
+        if (o) { name = "attached_" + name; p = { facing: o }; }
+        break;
+      case JOIN.VINE: p.up = yes(sSolid[up]); break;
+      case JOIN.STRING: FOUR.forEach(function (f) { p[f] = yes(/^tripwire/.test(nm(n[f]))); }); break;
+      case JOIN.CHORUS: FOUR.concat(["up", "down"]).forEach(function (f) { var q = f === "up" ? up : f === "down" ? down : n[f]; p[f] = yes(/^chorus/.test(nm(q)) || (f === "down" && nm(q) === "end_stone")); }); break;
+      case JOIN.PORTAL: if (nm(n.north) === "nether_portal" || nm(n.south) === "nether_portal") p.axis = "z"; break;
+    }
+    changes.push(i, stateFor(name, p));
+  }
+  for (k = 0; k < changes.length; k += 2) vol[changes[k]] = changes[k + 1];
+}
+function half(raw, at, i) { var b = raw[at + (i >> 1)]; return i & 1 ? b >> 4 : b & 15; }
+function newSection() { return { ids: null, one: 0, sky: null, blk: null, bio: null }; }
+function putIn(c, y, s, any) {
+  c.sec[y] = s;
+  if (any) { c.min = Math.min(c.min, y); c.max = Math.max(c.max, y); } else s.ids = null;
+}
+// A section from 1.2 to 1.12
+function oldSection(raw, s, o) {
+  o.ids = new Uint16Array(4096);
+  var any = false, at = s.Blocks.at, data = s.Data && s.Data.n === 2048 ? s.Data.at : -1, more = s.Add && s.Add.n === 2048 ? s.Add.at : -1;
+  for (var i = 0; i < 4096; i++) {
+    var id = raw[at + i];
+    if (more >= 0) id |= half(raw, more, i) << 8;
+    if (!id) continue;
+    if ((o.ids[i] = oldState(id, data < 0 ? 0 : half(raw, data, i)))) any = true;
+  }
+  if (!any) o.ids = null;
+}
+// Before 1.2 a chunk was one piece, 128 high, column by column
+function oldChunk(raw, lv, c) {
+  var H = lv.Blocks.n >> 8, at = lv.Blocks.at, data = lv.Data ? lv.Data.at : -1, i;
+  for (var sy = 0; sy < H >> 4; sy++) {
+    var o = newSection(), any = false;
+    o.ids = new Uint16Array(4096);
+    if (lv.SkyLight && lv.SkyLight.n === H * 128) o.sky = new Uint8Array(2048);
+    if (lv.BlockLight && lv.BlockLight.n === H * 128) o.blk = new Uint8Array(2048);
+    for (var x = 0; x < 16; x++) for (var z = 0; z < 16; z++) for (var y = 0; y < 16; y++) {
+      var from = (x << 4 | z) * H + (sy << 4 | y), to = y << 8 | z << 4 | x, id = raw[at + from];
+      if (id && (o.ids[to] = oldState(id, data < 0 ? 0 : half(raw, data, from)))) any = true;
+      if (o.sky) o.sky[to >> 1] |= half(raw, lv.SkyLight.at, from) << ((to & 1) << 2);
+      if (o.blk) o.blk[to >> 1] |= half(raw, lv.BlockLight.at, from) << ((to & 1) << 2);
+    }
+    putIn(c, sy, o, any);
+  }
+}
+// Classic, and what was before it: a level as one block of bytes. Coloured cloth had numbers of its own
+function classicChunk(bytes) {
+  var H = bytes.length >> 8, c = { min: 99, max: -99, sec: {}, lit: false, old: true };
+  for (var sy = 0; sy < H + 15 >> 4; sy++) {
+    var o = newSection(), any = false;
+    o.ids = new Uint16Array(4096);
+    for (var i = 0; i < 4096 && (sy << 12) + i < bytes.length; i++) {
+      var id = bytes[(sy << 12) + i];
+      if (!id) continue;
+      o.ids[i] = id >= 21 && id <= 36 ? stateFor(CLOTH[id - 21] + "_wool") : oldState(id, 0);
+      any = true;
+    }
+    putIn(c, sy, o, any);
+  }
+  if (c.min > c.max) c.min = c.max = 0;
+  return c;
+}
+
+// level.dat of Classic (and .mclevel of Indev): the blocks as one array, 64 high as a rule
+function classicLevel(m) {
+  var b = m.bytes[0] === 31 ? inflate(m.bytes, gzipStart(m.bytes), m.bytes.length).slice() : m.bytes, out = { type: "nbt", id: m.id, w: 0, d: 0, h: 0, blocks: null, name: "" };
+  var v = new DataView(b.buffer, b.byteOffset, b.byteLength), i, n, p = 5;
+  var text = function () { var l = v.getUint16(p), s = utfOf(b, p + 2, l); p += 2 + l; return s; };
+  if (b[0] === 10) {
+    var root = parseNBT(b, true), map = root.Map || {}, blocks = map.Blocks;
+    if (!blocks) return out;
+    out.w = map.Width; out.d = map.Length; out.h = map.Height;
+    out.blocks = b.slice(blocks.at, blocks.at + blocks.n);
+    out.spawn = map.Spawn; out.name = root.About && root.About.Name || "";
+  } else if (b.length === 256 * 256 * 64) {
+    // The first ones: 1 is solid; its top layer was drawn as grass
+    out.w = out.d = 256; out.h = 64; out.blocks = b;
+    for (i = 0, n = 0; i < b.length; i++) if (b[i] > 1) { n = 1; break; }
+    if (!n) for (i = 42 * 65536; i < 43 * 65536; i++) if (b[i]) b[i] = 2;
+  } else if (v.getUint32(0) === 0x271bb788 && b[4] === 1) {
+    out.name = text(); text(); p += 8;
+    out.w = v.getUint16(p); out.d = v.getUint16(p + 2); out.h = v.getUint16(p + 4); p += 6;
+    out.blocks = b.slice(p, p + out.w * out.d * out.h);
+  } else if (v.getUint32(0) === 0x271bb788) {
+    // A Java object: its three sizes and the one big array of bytes are all it takes
+    n = 0;
+    for (i = 5; i < b.length - 8; i++) if (b[i] === 91 && b[i + 1] === 66 && b[i - 1] === 2 && b[i - 2] === 0) break; // the class "[B"
+    for (; i < b.length - 4; i++) if (b[i] === 0x78 && b[i + 1] === 0x70 && (n = v.getInt32(i + 2)) >= 4096 && i + 6 + n <= b.length) break;
+    if (!(n >= 4096)) return out;
+    out.blocks = b.slice(i + 6, i + 6 + n);
+    var f = {}, names = "BCDFIJSZ[L", sizes = { B: 1, C: 2, D: 8, F: 4, I: 4, J: 8, S: 2, Z: 1 };
+    // Fields of the level's class in their saved order, then their values
+    for (i = 5; i < b.length - 40; i++) if (b[i] === 0x72) break;
+    p = i + 1; text(); p += 9; n = v.getUint16(p); p += 2;
+    var order = [];
+    for (; n > 0; n--) {
+      var t = String.fromCharCode(b[p++]);
+      if (names.indexOf(t) < 0) return out;
+      var name = text();
+      if (t === "[" || t === "L") { if (b[p] === 0x74) { p++; text(); } else p += 5; } else order.push([name, t]);
+    }
+    p += 2; // end of the class, no parent
+    order.forEach(function (o) { f[o[0]] = o[1] === "I" ? v.getInt32(p) : 0; p += sizes[o[1]]; });
+    out.w = f.width; out.d = f.height; out.h = f.depth;
+    if (f.xSpawn !== undefined) out.spawn = [f.xSpawn, f.ySpawn, f.zSpawn];
+    if (!(out.w * out.d * out.h === out.blocks.length)) { out.h = 64; out.w = out.d = Math.round(Math.sqrt(out.blocks.length / 64)); }
+  }
+  return out;
+}
+function utfOf(b, p, n) { return decoder.decode(b.slice(p, p + n)); }
+
+var OLD_BIOMES = ("0:ocean 1:plains 2:desert 3:windswept_hills 4:forest 5:taiga 6:swamp 7:river 8:nether_wastes 9:the_end 10:frozen_ocean 11:frozen_river 12:snowy_plains 13:snowy_plains 14:mushroom_fields 15:mushroom_fields " +
+  "16:beach 17:desert 18:forest 19:taiga 20:windswept_hills 21:jungle 22:jungle 23:sparse_jungle 24:deep_ocean 25:stony_shore 26:snowy_beach 27:birch_forest 28:birch_forest 29:dark_forest 30:snowy_taiga 31:snowy_taiga " +
+  "32:old_growth_pine_taiga 33:old_growth_pine_taiga 34:windswept_forest 35:savanna 36:savanna_plateau 37:badlands 38:wooded_badlands 39:badlands 40:small_end_islands 41:end_midlands 42:end_highlands 43:end_barrens " +
+  "44:warm_ocean 45:lukewarm_ocean 46:cold_ocean 47:deep_lukewarm_ocean 48:deep_lukewarm_ocean 49:deep_cold_ocean 50:deep_frozen_ocean 127:the_void 129:sunflower_plains 130:desert 131:windswept_gravelly_hills " +
+  "132:flower_forest 133:taiga 134:swamp 140:ice_spikes 149:jungle 151:sparse_jungle 155:old_growth_birch_forest 156:old_growth_birch_forest 157:dark_forest 158:snowy_taiga 160:old_growth_spruce_taiga " +
+  "161:old_growth_spruce_taiga 162:windswept_gravelly_hills 163:windswept_savanna 164:windswept_savanna 165:eroded_badlands 166:wooded_badlands 167:badlands 168:bamboo_jungle 169:bamboo_jungle 170:soul_sand_valley " +
+  "171:crimson_forest 172:warped_forest 173:basalt_deltas 174:dripstone_caves 175:lush_caves 177:meadow 178:grove 179:snowy_slopes 180:jagged_peaks 181:frozen_peaks 182:stony_peaks").split(" ").reduce(function (o, s) {
+    var p = s.split(":"); o[p[0]] = p[1]; return o; }, {});
+// Until 1.17 biomes were numbers: one per column, since 1.15 one per 4x4x4 blocks
+function oldBiomes(raw, b, c) {
+  var wide = b.n >= 1024, look = function (i) {
+    var v = b.bytes ? raw[b.at + i] : raw[b.at + i * 4 + 2] << 8 | raw[b.at + i * 4 + 3];
+    return biomeFor(OLD_BIOMES[v] || "plains");
+  };
+  for (var y in c.sec) {
+    var s = c.sec[y], sy = Number(y);
+    if (s.bio) continue;
+    s.bio = new Uint16Array(64);
+    for (var i = 0; i < 64; i++) s.bio[i] = look(wide ? Math.max(0, Math.min((b.n >> 4) - 1, sy * 4 + (i >> 4))) << 4 | (i & 15) : ((i >> 2 & 3) * 4 + 2) << 4 | ((i & 3) * 4 + 2));
+  }
+}
+
+/* The textures may come from another version than the world: names that changed in between, both ways */
+var RENAMED = { grass: "short_grass", grass_path: "dirt_path", sign: "oak_sign", wall_sign: "oak_wall_sign", stone_slab: "smooth_stone_slab", chain: "iron_chain", scute: "turtle_scute" };
+for (var renamed in { grass: 1, grass_path: 1, chain: 1, sign: 1, wall_sign: 1 }) RENAMED[RENAMED[renamed]] = renamed;
+function knownName(name, props) {
+  if (A.states[name]) return name;
+  if (name === "cauldron" && props.level > 0) return "water_cauldron";
+  return RENAMED[name] && A.states[RENAMED[name]] ? RENAMED[name] : name;
 }
 
 /* ---------- meshing ---------- */
@@ -723,6 +1083,7 @@ function cornerHeight(i, kind, a, b) {
 var openAt = new Int32Array(6 * 16), rowAt = new Int32Array(6 * 256);
 function mesh(cx, cz, near, opt) {
   gather(cx, cz, near, opt.cut);
+  if (near[4].old) joinUp();
   tintCache = new Map(); tintNear = near;
   qn[0] = qn[1] = qn[2] = 0;
   var hideDark = sky && !opt.caves, xray = opt.xray, lowest = 9999, highest = -9999;
@@ -1047,6 +1408,9 @@ onmessage = function (event) {
     } else if (m.type === "unzip") {
       var files = m.files.map(function (f) { return { name: f.name, d: inflate(f.d, 0, f.d.length).slice() }; });
       postMessage({ type: "unzipped", files: files }, files.map(function (f) { return f.d.buffer; }));
+    } else if (m.type === "level") {
+      // Classic: one level in one file
+      postMessage(classicLevel(m));
     } else if (m.type === "nbt") {
       // level.dat: gzip around NBT
       var plain = inflate(m.bytes, gzipStart(m.bytes), m.bytes.length).slice();

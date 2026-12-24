@@ -293,7 +293,6 @@ native: dep_mg
 	# - Built-in JIT (iOS 17.4+): Crystall.app/PlugIns/CrystallJITHelper.appex and Frameworks/CrystallPairing.framework
 	# - More RAM: Crystall.app/Frameworks/CrystallAccount.framework (Apple ID sign-in for Increased Memory Limit)
 	# - Minecraft Legends, Dungeons and Dungeons II: the Crystall Games engine (CrystallGamesEngine.dylib and its files)
-	# - The Switch versions of those games: Crystall NX (CrystallNXEngine.dylib and its files)
 	# - Crystall Metal: libcrystallmetal.dylib, the engine of the mod in Natives/resources/metal
 	# - Steam streaming from the PC: Crystall.app/Frameworks/libcrystallstream.dylib
 	mkdir -p "$(WORKINGDIR)/Crystall.app/Frameworks" "$(WORKINGDIR)/Crystall.app/PlugIns"
@@ -301,7 +300,6 @@ native: dep_mg
 	bash $(SOURCEDIR)/scripts/jit_helper.sh "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/jithelper" & \
 	bash $(SOURCEDIR)/scripts/ram_helper.sh "$(WORKINGDIR)" "$(SDKPATH)" "$(SOURCEDIR)/Natives/ramhelper" & \
 	bash $(SOURCEDIR)/scripts/games_engine.sh "$(WORKINGDIR)" & \
-	bash $(SOURCEDIR)/scripts/nx_engine.sh "$(WORKINGDIR)" & \
 	bash $(SOURCEDIR)/scripts/steam_stream.sh "$(WORKINGDIR)" "$(SDKPATH)" & \
 	bash $(SOURCEDIR)/scripts/metal_engine.sh "$(WORKINGDIR)" "$(SDKPATH)" || result=$$?; \
 	wait; exit $$result
@@ -456,11 +454,6 @@ payload: native dep_mg java jre assets
 		while read -r rel; do \
 			ldid -S "$(OUTPUTDIR)/Payload/Crystall.app/$$rel" || echo "::warning title=Minecraft games::ldid could not sign $$rel"; \
 		done < $(WORKINGDIR)/games-engine-files.txt; \
-	fi; \
-	if [ -f $(WORKINGDIR)/nx-engine-files.txt ]; then \
-		while read -r rel; do \
-			ldid -S "$(OUTPUTDIR)/Payload/Crystall.app/$$rel" || echo "::warning title=Switch games::ldid could not sign $$rel"; \
-		done < $(WORKINGDIR)/nx-engine-files.txt; \
 	fi
 	chmod -R 755 $(OUTPUTDIR)/Payload
 	if [ '$(PLATFORM)' != '2' ]; then \

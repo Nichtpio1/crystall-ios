@@ -23,9 +23,6 @@ static NSString *const CGEngineFile = @"CrystallGamesEngine.dylib";
 static NSString *const CGEnginePlist = @"CrystallGamesEngine.plist";
 
 static void *engineHandle;
-// Crystall NX, the Switch versions (see CrystallGames.h)
-static NSString *const CGNXFile = @"CrystallNXEngine.dylib";
-static void *nxHandle;
 static NSDictionary *engineInfo;
 static IMP originalObjectForKey, originalInfoDictionary;
 
@@ -623,25 +620,22 @@ API_AVAILABLE(ios(15.0))
 @property(nonatomic) UIStackView *shotsRow;
 @property(nonatomic) UILabel *source;
 @property(nonatomic) NSArray<NSDictionary *> *shots;
-// PC (Steam or Microsoft, the games engine), Switch (Crystall NX) or streamed from the PC: what Play opens
+// PC (Steam or Microsoft, the games engine) or streamed from the PC: what Play opens
 @property(nonatomic) UISegmentedControl *version;
 @property(nonatomic) UILabel *kind;
 @property(nonatomic) UIButton *steamButton;
-@property(nonatomic) UIView *howPC, *howSwitch, *howStream, *statePC, *stateSwitch, *stateStream;
+@property(nonatomic) UIView *howPC, *howStream, *statePC, *stateStream;
 @end
 
 @implementation CrystallGamePage
 
 - (NSString *)versionKey { return [@"crystall.version." stringByAppendingString:self.game[@"id"]]; }
-- (BOOL)switchChosen { return self.version.selectedSegmentIndex == 1; }
-- (BOOL)streamChosen { return self.version.selectedSegmentIndex == 2; }
+- (BOOL)streamChosen { return self.version.selectedSegmentIndex == 1; }
 
 - (void)showVersion {
-    BOOL sw = self.switchChosen, stream = self.streamChosen;
-    self.kind.text = localize(sw ? @"crystall.switch.kind" : stream ? @"crystall.stream.kind" : @"crystall.games.kind", nil);
-    self.steamButton.hidden = sw;
-    self.howPC.hidden = self.statePC.hidden = sw || stream;
-    self.howSwitch.hidden = self.stateSwitch.hidden = !sw;
+    BOOL stream = self.streamChosen;
+    self.kind.text = localize(stream ? @"crystall.stream.kind" : @"crystall.games.kind", nil);
+    self.howPC.hidden = self.statePC.hidden = stream;
     self.howStream.hidden = self.stateStream.hidden = !stream;
 }
 
@@ -656,11 +650,12 @@ API_AVAILABLE(ios(15.0))
                          weight:UIFontWeightMedium color:UIColor.secondaryLabelColor];
     self.kind = kind;
 
-    // Which version Play opens: the PC game (Steam or Microsoft), your own Switch copy or the game on your PC
+    // Which version Play opens: the PC game (Steam or Microsoft) or the game on your PC
     self.version = [[UISegmentedControl alloc] initWithItems:@[
-        localize(@"crystall.switch.picker.pc", nil), localize(@"crystall.switch.picker.switch", nil), localize(@"crystall.stream.picker", nil)]];
+        localize(@"crystall.games.picker.pc", nil), localize(@"crystall.stream.picker", nil)]];
     self.version.apportionsSegmentWidthsByContent = YES;
-    self.version.selectedSegmentIndex = MAX(0, MIN(2, [NSUserDefaults.standardUserDefaults integerForKey:self.versionKey]));
+    // Saved as 2, as in the versions of Crystall that had a third choice in between
+    self.version.selectedSegmentIndex = [NSUserDefaults.standardUserDefaults integerForKey:self.versionKey] == 2;
     self.version.selectedSegmentTintColor = CGAccentFill();
     [self.version setTitleTextAttributes:@{NSForegroundColorAttributeName: UIColor.whiteColor} forState:UIControlStateSelected];
     [self.version.heightAnchor constraintGreaterThanOrEqualToConstant:36].active = YES;
@@ -677,16 +672,14 @@ API_AVAILABLE(ios(15.0))
     __weak CrystallGamePage *weakSelf = self;
     UIButton *play = [UIButton buttonWithConfiguration:playConfig primaryAction:
         [UIAction actionWithHandler:^(UIAction *action) {
-            if (weakSelf.switchChosen) {
-                [CrystallGames openSwitchGame:weakSelf.game[@"id"] from:weakSelf];
-            } else if (weakSelf.streamChosen) {
+            if (weakSelf.streamChosen) {
                 [CrystallGames openStream:weakSelf.game[@"id"] from:weakSelf];
             } else {
                 [CrystallGames openGame:weakSelf.game[@"id"] from:weakSelf];
             }
         }]];
     [self.version addAction:[UIAction actionWithHandler:^(UIAction *action) {
-        [NSUserDefaults.standardUserDefaults setInteger:weakSelf.version.selectedSegmentIndex forKey:weakSelf.versionKey];
+        [NSUserDefaults.standardUserDefaults setInteger:weakSelf.streamChosen ? 2 : 0 forKey:weakSelf.versionKey];
         [UIView animateWithDuration:0.2 animations:^{ [weakSelf showVersion]; }];
     }] forControlEvents:UIControlEventValueChanged];
     [play.heightAnchor constraintGreaterThanOrEqualToConstant:54].active = YES;
@@ -739,20 +732,6 @@ API_AVAILABLE(ios(15.0))
     shotsSection.hidden = YES;
     self.shotsSection = shotsSection;
 
-    UIView *howSwitch = [self card:@[
-        [self label:localize(@"crystall.games.how", nil) style:UIFontTextStyleHeadline weight:UIFontWeightSemibold color:UIColor.labelColor],
-        [self stepRow:@"key.fill" text:localize(@"crystall.switch.step.files", nil)],
-        [self stepRow:@"bolt.fill" text:localize(@"crystall.games.step.jit", nil)],
-        [self stepRow:@"play.circle" text:[NSString stringWithFormat:localize(@"crystall.switch.step.play", nil), title]],
-    ]];
-    NSString *nx = CrystallGames.switchVersion;
-    UIView *stateSwitch = [self card:@[
-        [self label:localize(@"crystall.games.state", nil) style:UIFontTextStyleHeadline weight:UIFontWeightSemibold color:UIColor.labelColor],
-        [self label:localize(@"crystall.switch.note", nil) style:UIFontTextStyleBody weight:UIFontWeightRegular color:UIColor.labelColor],
-        [self label:nx ? [NSString stringWithFormat:localize(@"crystall.switch.engine", nil), nx] : localize(@"crystall.switch.missing", nil)
-              style:UIFontTextStyleFootnote weight:UIFontWeightRegular color:UIColor.secondaryLabelColor],
-    ]];
-
     UIView *how = [self card:@[
         [self label:localize(@"crystall.games.how", nil) style:UIFontTextStyleHeadline weight:UIFontWeightSemibold color:UIColor.labelColor],
         [self stepRow:@"cart" text:[NSString stringWithFormat:localize(@"crystall.games.step.steam", nil), title]],
@@ -788,14 +767,12 @@ API_AVAILABLE(ios(15.0))
 
     self.howPC = how;
     self.statePC = state;
-    self.howSwitch = howSwitch;
-    self.stateSwitch = stateSwitch;
     self.howStream = howStream;
     self.stateStream = stateStream;
     [self showVersion];
 
     UIStackView *page = [self show:@[self.banner, kind, self.version, buttons, self.about, shotsSection,
-        how, howSwitch, howStream, state, stateSwitch, stateStream, self.source]];
+        how, howStream, state, stateStream, self.source]];
     [page setCustomSpacing:10 afterView:self.banner];
     [page setCustomSpacing:20 afterView:buttons];
     [page setCustomSpacing:24 afterView:shotsSection];
@@ -1156,7 +1133,7 @@ static NSString *openedTitle;
 }
 
 + (BOOL)engineLoaded {
-    return engineHandle != NULL || nxHandle != NULL;
+    return engineHandle != NULL;
 }
 
 + (BOOL)engineJITAttached {
@@ -1181,7 +1158,6 @@ static NSString *openedTitle;
     [self enableJITFrom:presenter script:script then:then];
 }
 
-// The same with another engine's script (Crystall NX brings its own, MeloNX's universal script)
 + (void)enableJITFrom:(UIViewController *)presenter script:(NSData *)script then:(void (^)(void))then {
     NSURLComponents *stik = [NSURLComponents new];
     stik.scheme = @"stikjit";
@@ -1232,11 +1208,6 @@ static NSString *openedTitle;
 }
 
 + (void)openGame:(NSString *)gameID from:(UIViewController *)presenter {
-    // Two engines in one app run share signal handlers and libraries: a fresh start first
-    if (nxHandle) {
-        [self tell:presenter title:localize(@"crystall.switch.restart.title", nil) message:localize(@"crystall.switch.restart.pc", nil)];
-        return;
-    }
     if (!self.engineInstalled) {
         [self tell:presenter title:localize(@"crystall.games.missing.title", nil)
            message:localize(@"crystall.games.engine.missing", nil)];
@@ -1270,7 +1241,6 @@ static NSString *openedTitle;
     CGPrepareSound();
     if (!engineHandle) {
         NSLog(@"[Games] Loading %@", CGEngineFile);
-        CrystallReleaseSwitchAddressSpace(); // Wine needs the address space
         CrystallUpdateGameEntries(); // before the engine reads its library
         // RTLD_GLOBAL: DXMT finds the engine's macdrv functions with dlsym(RTLD_DEFAULT, ...), which in the engine's
         // own app searched the main program (madeira-exports.txt); here the engine is a library, so it must be global
@@ -1312,43 +1282,7 @@ static NSString *openedTitle;
     }
 }
 
-#pragma mark - Crystall NX: the Switch versions
-
-// Where opening Crystall NX got to, written to disk before each step: when Crystall stops on the way, the next
-// Play says which step it was (no log needed)
-static NSString *CGNXStepFile(void) {
-    NSString *docs = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
-    NSString *dir = [docs stringByAppendingPathComponent:@"Switch"];
-    [NSFileManager.defaultManager createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
-    return [dir stringByAppendingPathComponent:@".crystallnx-step"];
-}
-
-static void CGNXStep(NSString *step) {
-    NSLog(@"[Switch] Step: %@", step);
-    int fd = open(CGNXStepFile().fileSystemRepresentation, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-    if (fd < 0) return;
-    const char *text = step.UTF8String;
-    write(fd, text, strlen(text));
-    fsync(fd);
-    close(fd);
-}
-
-+ (NSString *)switchPath {
-    return [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:CGNXFile];
-}
-
-+ (BOOL)switchInstalled {
-    return [NSFileManager.defaultManager fileExistsAtPath:self.switchPath];
-}
-
-+ (NSString *)switchVersion {
-    if (!self.switchInstalled) return nil;
-    NSData *data = [NSData dataWithContentsOfFile:
-        [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"CrystallNXEngine.json"]];
-    NSDictionary *info = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
-    id build = [info isKindOfClass:NSDictionary.class] ? info[@"build"] : nil;
-    return build ? [NSString stringWithFormat:@"%@", build] : @"?";
-}
+#pragma mark - Streaming
 
 + (NSString *)streamPath {
     return [NSBundle.mainBundle.privateFrameworksPath stringByAppendingPathComponent:@"libcrystallstream.dylib"];
@@ -1408,79 +1342,6 @@ static void *streamHandle;
     UIViewController *top = presenter.view.window.rootViewController ?: presenter;
     while (top.presentedViewController) top = top.presentedViewController;
     [top presentViewController:screen animated:YES completion:nil];
-}
-
-+ (void)openSwitchGame:(NSString *)gameID from:(UIViewController *)presenter {
-    if (!self.switchInstalled) {
-        [self tell:presenter title:localize(@"crystall.games.missing.title", nil) message:localize(@"crystall.switch.missing", nil)];
-        return;
-    }
-    if (engineHandle) {
-        [self tell:presenter title:localize(@"crystall.switch.restart.title", nil) message:localize(@"crystall.switch.restart.switch", nil)];
-        return;
-    }
-    // Crystall stopped while opening Crystall NX last time: say where. Only on the first Play of this app run,
-    // before this run writes steps of its own (coming back from StikDebug calls this again with step 4 written)
-    static BOOL checkedStep;
-    NSString *last = checkedStep ? nil : [NSString stringWithContentsOfFile:CGNXStepFile() encoding:NSUTF8StringEncoding error:nil];
-    checkedStep = YES;
-    if (last.length && ![last isEqualToString:@"ok"]) {
-        [NSFileManager.defaultManager removeItemAtPath:CGNXStepFile() error:nil];
-        [self tell:presenter title:localize(@"crystall.switch.stopped.title", nil)
-           message:[NSString stringWithFormat:localize(@"crystall.switch.stopped", nil), last]];
-        return;
-    }
-    if (!nxHandle) {
-        CGNXStep(@"1 loading the engine");
-        NSLog(@"[Switch] Loading %@", CGNXFile);
-        nxHandle = dlopen(self.switchPath.fileSystemRepresentation, RTLD_NOW | RTLD_GLOBAL);
-        if (!nxHandle) {
-            const char *error = dlerror();
-            NSString *why = error ? @(error) : @"?";
-            NSLog(@"[Switch] Crystall NX did not load: %@", why);
-            [self tell:presenter title:localize(@"crystall.games.failed.title", nil)
-               message:[NSString stringWithFormat:localize(@"crystall.switch.failed", nil), why]];
-            return;
-        }
-    }
-    CGNXStep(@"2 finding CrystallNXEntry");
-    Class entry = NSClassFromString(@"CrystallNXEntry");
-    SEL make = NSSelectorFromString(@"makeViewController:");
-    if (!entry || ![entry respondsToSelector:make]) {
-        [self tell:presenter title:localize(@"crystall.games.failed.title", nil)
-           message:[NSString stringWithFormat:localize(@"crystall.switch.failed", nil), @"CrystallNXEntry"]];
-        return;
-    }
-    // The emulator writes its own code at run time: JIT first, with Crystall NX's script (on devices with TXM the
-    // script stays attached and answers the emulator's requests)
-    if (!isJITEnabled(false) && !getPrefBool(@"debug.debug_skip_wait_jit")) {
-        CGNXStep(@"3 reading the JIT script");
-        // Crystall's universal script, the one Java uses: the same commands as MeloNX's (0xf00d with x16, 0x68,
-        // 0x69), and it passes other signals on to the app. MeloNX's older script did not (Crystall then stopped
-        // while it attached, 1.0b40-1.0b42). Like MeloNX and Java, only devices with TXM get a script.
-        NSData *script = nil;
-        if (DeviceHasJITFlags(JIT_FLAG_FORCE_MIRRORED | JIT_FLAG_HAS_TXM)) {
-            script = [NSData dataWithContentsOfFile:[NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"UniversalJIT26.js"]];
-        }
-        CGNXStep(@"4 asking for JIT");
-        [self enableJITFrom:presenter script:script then:^{
-            [self openSwitchGame:gameID from:presenter];
-        }];
-        return;
-    }
-    CGNXStep(@"5 starting Crystall NX");
-    CGPrepareSound();
-    UIViewController *screen = ((UIViewController *(*)(id, SEL, NSString *))objc_msgSend)(entry, make, gameID);
-    if (![screen isKindOfClass:UIViewController.class]) return;
-    CGNXStep(@"6 showing the Switch screen");
-    CrystallGamesContainer *container = [CrystallGamesContainer new];
-    container.engine = screen;
-    container.engineHasBackButton = YES;
-    container.modalPresentationStyle = UIModalPresentationFullScreen;
-    UIViewController *top = presenter.view.window.rootViewController ?: presenter;
-    while (top.presentedViewController) top = top.presentedViewController;
-    // Crystall NX goes on with steps 7-12 and writes "ok" once its screen is set up
-    [top presentViewController:container animated:YES completion:nil];
 }
 
 @end
