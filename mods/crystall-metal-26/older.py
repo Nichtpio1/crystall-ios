@@ -132,6 +132,9 @@ CHANGES = {
         ("UniformUploader", "RenderPass.UniformUploader", 2),
         ("this.drawIndexed(0, o.", "this.drawIndexed(o.baseVertex(), o.", 1),
         ("getMagFilterMode", "getMagFilter", 1),
+        # The world is in one big buffer, as in 26.2: the native side then starts each piece by its position in it
+        ("        op(Recorder.DRAW_INDEXED, instances, 16);\n        i(baseVertex);\n        i(firstIndex);\n        i(count);\n        i(0);\n",
+         "        op(Recorder.DRAW_INDEXED_FULL, instances, 16);\n        i(firstIndex);\n        i(count);\n        i(baseVertex);\n        i(0);\n", 1),
         ("ShaderRenderer.pipeline(pipeline, this.device)", "ShaderRenderer.pipeline(this.device.pipeline(pipeline), this.device)", 1),
         ("    private void open() {", "    @Override\n    public boolean isClosed() {\n        return this.closed;\n    }\n\n    private void open() {", 1),
     ],

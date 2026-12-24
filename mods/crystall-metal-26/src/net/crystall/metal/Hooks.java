@@ -406,14 +406,32 @@ public final class Hooks {
      */
     //#if 26.2
     public static void sky() {
-        if (ShaderRenderer.drawing() && lowerSky != null) {
-            try (RenderPass pass = pass("Lower sky")) {
-                sky(pass);
-            }
+        if (!ShaderRenderer.drawing() || lowerSky == null) {
+            return;
         }
+        //#if 26.1
+        try {
+            // Written before the pass begins: Minecraft allows nothing else while one is open
+            var transform = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrix(), ShaderRenderer.fogColor(new Vector4f()), new org.joml.Vector3f(), new Matrix4f());
+            try (RenderPass pass = pass("Lower sky")) {
+                pass.setPipeline(RenderPipelines.SKY);
+                pass.setUniform("DynamicTransforms", transform);
+                pass.setVertexBuffer(0, lowerSky);
+                pass.draw(0, 10);
+            }
+        } catch (Throwable e) {
+            failed("the sky", e);
+        }
+        //#else
+        try (RenderPass pass = pass("Lower sky")) {
+            sky(pass);
+        }
+        //#end
     }
     //#end
 
+    //#if 26.1
+    //#else
     public static void sky(RenderPass pass) {
         if (!ShaderRenderer.drawing() || lowerSky == null) {
             return;
@@ -425,19 +443,14 @@ public final class Hooks {
             pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.SKY));
             //#end
             // Without a sky of its own a pack gets Minecraft's, where everything this far away has the color of the fog
-            //#if 26.1
-            pass.setUniform("DynamicTransforms", RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrix(), ShaderRenderer.fogColor(new Vector4f()), new org.joml.Vector3f(), new Matrix4f()));
-            pass.setVertexBuffer(0, lowerSky);
-            pass.draw(0, 10);
-            //#else
             pass.setUniform("DynamicTransforms", RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrixCopy(), ShaderRenderer.fogColor(new Vector4f())));
             pass.setVertexBuffer(0, lowerSky.slice());
             pass.draw(10, 1, 0, 0);
-            //#end
         } catch (Throwable e) {
             failed("the sky", e);
         }
     }
+    //#end
 
     // ---------------------------------------------------------------- pieces of the world, on several threads
 

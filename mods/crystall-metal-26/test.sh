@@ -74,4 +74,6 @@ cat "$R/pictures/times.txt" 2>/dev/null
 grep -h '\[Dry\]' "$R/game.txt" | cut -c1-400 | head -60
 [ "$3" = dry ] && rm -f "$R"/pictures/*.jpg
 tail -30 "$R/game.txt"
+# A pack that switched itself off is a failure, even when the game went on
+if grep -q "IS NOT ON" "$R/pictures/times.txt" 2>/dev/null; then E=1; fi
 exit $E
