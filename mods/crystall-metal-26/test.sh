@@ -8,7 +8,7 @@ V="$2"
 cd "$(dirname "$0")"
 ALL="26.1.2 26.2 26.3 26.4.1"
 # Shader packs: only the version that is played, so that one does not hold up the others
-if [ "$3" = dry ] || [ "$4" = packs ]; then ALL="$V"; fi
+if [ "$4" = packs ]; then ALL="$V"; fi
 if [ "$3" = metal ]; then
   bash ../crystall-metal/test-tools.sh "$HOME/metal-tools"
   B="$HOME/metal-tools"
