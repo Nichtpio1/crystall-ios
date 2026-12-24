@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b105",
-          "buildVersion": "105",
-          "date": "2026-12-24T05:40:41Z",
-          "localizedDescription": "**Fixed**\n\n- Controller buttons and touch buttons show readable names, like \"Left click\" or \"Scroll up\", instead of \"SPECIALBTN_MOUSEPRI\".\n- The size of a touch button is a short number again: 69.6 instead of 69.59999999999999.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b105/Crystall.ipa",
-          "size": 345046399,
+          "version": "1.0b106",
+          "buildVersion": "106",
+          "date": "2026-12-24T11:24:39Z",
+          "localizedDescription": "**World Viewer opens worlds from every version**\n\n- Worlds from before Minecraft 1.13 open too: Classic, Indev, Infdev, Alpha, Beta and 1.0 to 1.12, with today's textures.\n- If there is no Minecraft version from 1.13 on on your device yet, the World Viewer downloads the textures once from Mojang (about 30 MB, with your Microsoft account).\n- Worlds with missing pieces no longer stop loading at the gap.\n\n**Removed**\n\n- The Switch option (Crystall NX) in Minecraft Legends, Dungeons and Dungeons II is gone. The games still run through Steam or streaming.\n- Your own files in the folder \"Switch\" were not touched. You can delete them in the Files app to free space.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b106/Crystall.ipa",
+          "size": 311000246,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b105",
-      "versionDate": "2026-12-24T05:40:41Z",
-      "versionDescription": "**Fixed**\n\n- Controller buttons and touch buttons show readable names, like \"Left click\" or \"Scroll up\", instead of \"SPECIALBTN_MOUSEPRI\".\n- The size of a touch button is a short number again: 69.6 instead of 69.59999999999999.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b105/Crystall.ipa",
-      "size": 345046399,
+      "version": "1.0b106",
+      "versionDate": "2026-12-24T11:24:39Z",
+      "versionDescription": "**World Viewer opens worlds from every version**\n\n- Worlds from before Minecraft 1.13 open too: Classic, Indev, Infdev, Alpha, Beta and 1.0 to 1.12, with today's textures.\n- If there is no Minecraft version from 1.13 on on your device yet, the World Viewer downloads the textures once from Mojang (about 30 MB, with your Microsoft account).\n- Worlds with missing pieces no longer stop loading at the gap.\n\n**Removed**\n\n- The Switch option (Crystall NX) in Minecraft Legends, Dungeons and Dungeons II is gone. The games still run through Steam or streaming.\n- Your own files in the folder \"Switch\" were not touched. You can delete them in the Files app to free space.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b106/Crystall.ipa",
+      "size": 311000246,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
