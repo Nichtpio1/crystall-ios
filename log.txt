@@ -1,14 +1,14 @@
 345 functions
 == 1.20.1-iris
-2026-12-24 21:00:46.773 java[6351:18472] [CrystallGL] OpenGL 3.3 on Apple Paravirtual device
-2026-12-24 21:01:24.111 java[6351:18472] [CrystallGL] a pipeline: Vertex attribute iris_Entity(7) of type int3 cannot be read using MTLAttributeFormatUShort3
-2026-12-24 21:01:24.625 java[6351:18472] [CrystallGL] a pipeline: Vertex attribute iris_Entity(7) of type int3 cannot be read using MTLAttributeFormatUShort3
-2026-12-24 21:01:25.851 java[6351:18472] [CrystallGL] a pipeline: Vertex attribute iris_Entity(7) of type int3 cannot be read using MTLAttributeFormatUShort3
-2026-12-24 21:01:26.176 java[6351:18472] [CrystallGL] a pipeline: Vertex attribute a_LightAndData(3) of type int4 cannot be read using MTLAttributeFormatUChar4
-2026-12-24 21:01:26.359 java[6351:18472] [CrystallGL] a pipeline: Vertex attribute a_LightAndData(3) of type int4 cannot be read using MTLAttributeFormatUChar4
-2026-12-24 21:01:26.457 java[6351:18472] [CrystallGL] a pipeline: Vertex attribute a_LightAndData(3) of type int4 cannot be read using MTLAttributeFormatUChar4
-[Shim] TIME things: 107 fps
-[Shim] TIME above: 134 fps
+2026-12-24 21:39:25.585 java[1436:7192] [CrystallGL] OpenGL 3.3 on Apple Paravirtual device
+2026-12-24 21:40:07.162 java[1436:7192] [CrystallGL] a pipeline: Vertex attribute iris_Entity(7) of type int3 cannot be read using MTLAttributeFormatUShort3
+2026-12-24 21:40:07.540 java[1436:7192] [CrystallGL] a pipeline: Vertex attribute iris_Entity(7) of type int3 cannot be read using MTLAttributeFormatUShort3
+2026-12-24 21:40:08.480 java[1436:7192] [CrystallGL] a pipeline: Vertex attribute iris_Entity(7) of type int3 cannot be read using MTLAttributeFormatUShort3
+2026-12-24 21:40:08.783 java[1436:7192] [CrystallGL] a pipeline: Vertex attribute a_LightAndData(3) of type int4 cannot be read using MTLAttributeFormatUChar4
+2026-12-24 21:40:09.002 java[1436:7192] [CrystallGL] a pipeline: Vertex attribute a_LightAndData(3) of type int4 cannot be read using MTLAttributeFormatUChar4
+2026-12-24 21:40:09.067 java[1436:7192] [CrystallGL] a pipeline: Vertex attribute a_LightAndData(3) of type int4 cannot be read using MTLAttributeFormatUChar4
+[Shim] TIME things: 81 fps
+[Shim] TIME above: 155 fps
 [Test] sodium mc1.20.1-0.5.13-fabric
 [Test] iris 1.7.6+1.20.1
 [Test] makeup-ultra-fast-shaders 9.6b
