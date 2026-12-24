@@ -666,7 +666,7 @@ public final class Transformer {
         s.append(v.macros).append(outs).append(body).append("\nvoid main() {\n    cm_setup();\n");
         if (overlay) {
             s.append(hasOverlay
-                ? "    { vec4 o = texelFetch(cm_overlay, UV1, 0); cm_EntityColor = vec4(o.rgb, 1.0 - o.a); }\n"
+                ? "    { vec4 o = texelFetch(cm_overlay, min(UV1, textureSize(cm_overlay, 0) - 1), 0); cm_EntityColor = vec4(o.rgb, 1.0 - o.a); }\n"
                 : "    cm_EntityColor = vec4(0.0);\n");
         }
         if (kind == Kind.LINES) {

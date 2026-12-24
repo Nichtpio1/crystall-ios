@@ -9,8 +9,16 @@ permissions:
   contents: write
 jobs:
   pictures:
-    runs-on: macos-15-intel  # the arm64 ones are often all taken
-    timeout-minutes: 55
+    # Apple's processors: on the others the falling snow alone takes longer than the test waits
+    runs-on: macos-15
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: ipad, device: 'iPad Air 11-inch (M3)|iPad Air 11-inch (M2)|iPad Air (5th generation)' }
+          - { name: small, device: 'iPhone SE (3rd generation)' }
+          - { name: phone, device: 'iPhone 17 Pro|iPhone 16 Pro|iPhone 15 Pro' }
     steps:
       - uses: actions/checkout@v4
       - run: git submodule update --init --depth 1 Natives/external/AFNetworking Natives/external/DBNumberedSlider Natives/external/fishhook
@@ -18,15 +26,15 @@ jobs:
         run: |
           R="$RUNNER_TEMP/results"; mkdir -p "$R"
           sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)/Contents/Developer"
-          bash scripts/ui_test.sh "$R" > "$R/log.txt" 2>&1 && echo ok > "$R/state.txt" || echo failed > "$R/state.txt"
+          bash scripts/ui_test.sh "$R" "${{ matrix.device }}" > "$R/log.txt" 2>&1 && echo ok > "$R/state.txt" || echo failed > "$R/state.txt"
           echo "$GITHUB_SHA" >> "$R/state.txt"
           tail -60 "$R/log.txt"
       - name: Publish the pictures
         run: |
           R="$RUNNER_TEMP/results"; URL="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
           cd "$RUNNER_TEMP"
-          git clone -q --depth 1 -b ui-pictures "$URL" out || { git init -q -b ui-pictures out; git -C out remote add origin "$URL"; }
+          git clone -q --depth 1 -b ui-pictures-${{ matrix.name }} "$URL" out || { git init -q -b ui-pictures-${{ matrix.name }} out; git -C out remote add origin "$URL"; }
           cd out && rm -rf ./* && cp -R "$R"/* . && git add -A
           git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Pictures of ${GITHUB_SHA::8}"
-          git push -q origin HEAD:refs/heads/ui-pictures
+          git push -q origin HEAD:refs/heads/ui-pictures-${{ matrix.name }}
           head -1 state.txt | grep -q ok

@@ -571,9 +571,9 @@ char getKeyModifiers(int key, int action) {
 void CallbackBridge_nativeSendKey(int key, int scancode, int action, int mods) {
     if (GLFW_invoke_Key && isInputReady) {
         keyDownBuffer[MAX(0, key-31)]=(jbyte)action;
-        if (mods == 0) {
-            mods = getKeyModifiers(key, action);
-        }
+        // Remembered also when a real keyboard says it by itself: the next click has to carry it (shift-click)
+        char held = getKeyModifiers(key, action);
+        if (mods == 0) mods = held;
         // Minecraft 1.21.9 and later takes this for a Mac: copy, paste and select all ask for Command
         if (mods & GLFW_MOD_CONTROL) mods |= GLFW_MOD_SUPER;
 

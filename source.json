@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b98",
-          "buildVersion": "98",
-          "date": "2026-12-24T00:48:16Z",
-          "localizedDescription": "**Everything in its place**\n\n- The new features were hidden in Settings. They are on **Home** now, under **Your devices**: play from another iPhone or iPad, copy worlds, and **My PC** with the switch for Crystall for Windows, this device's address and your paired PCs.\n- **Best settings** is on Home under \"This profile\" and in **Profiles**, together with Copy worlds and the World Viewer.\n- **Check for updates** is at the bottom of Home.\n- Settings only has settings.\n- \"My PC\" is one page: you see right away who is paired and can remove or block a PC there. It updates by itself when a new PC pairs.\n\nThe menus were checked in Apple's simulator, not yet on real devices.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b98/Crystall.ipa",
-          "size": 344191952,
+          "version": "1.0b101",
+          "buildVersion": "101",
+          "date": "2026-12-24T01:47:15Z",
+          "localizedDescription": "**Crystall Metal on more versions**\n\n- Crystall Metal, the renderer made for Apple's graphics chips, now also runs Minecraft **1.21.8, 1.21.9 and 1.21.10** with Fabric. Until now it was only 1.21.11, and 26.2 or newer.\n- Shader packs work there too: BSL, both Complementary packs, MakeUp Ultra Fast and Solas. Photon does not work on these versions.\n- Choose it as the renderer in Profiles. As before, Sodium and Iris wait in a folder while it is on.\n\n1.21.8 and 1.21.10 were tested on a Mac with pictures of real worlds, 1.21.9 uses the very same file as 1.21.10. None of them has been tried on an iPhone or iPad yet.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b101/Crystall.ipa",
+          "size": 344884942,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b98",
-      "versionDate": "2026-12-24T00:48:16Z",
-      "versionDescription": "**Everything in its place**\n\n- The new features were hidden in Settings. They are on **Home** now, under **Your devices**: play from another iPhone or iPad, copy worlds, and **My PC** with the switch for Crystall for Windows, this device's address and your paired PCs.\n- **Best settings** is on Home under \"This profile\" and in **Profiles**, together with Copy worlds and the World Viewer.\n- **Check for updates** is at the bottom of Home.\n- Settings only has settings.\n- \"My PC\" is one page: you see right away who is paired and can remove or block a PC there. It updates by itself when a new PC pairs.\n\nThe menus were checked in Apple's simulator, not yet on real devices.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b98/Crystall.ipa",
-      "size": 344191952,
+      "version": "1.0b101",
+      "versionDate": "2026-12-24T01:47:15Z",
+      "versionDescription": "**Crystall Metal on more versions**\n\n- Crystall Metal, the renderer made for Apple's graphics chips, now also runs Minecraft **1.21.8, 1.21.9 and 1.21.10** with Fabric. Until now it was only 1.21.11, and 26.2 or newer.\n- Shader packs work there too: BSL, both Complementary packs, MakeUp Ultra Fast and Solas. Photon does not work on these versions.\n- Choose it as the renderer in Profiles. As before, Sodium and Iris wait in a folder while it is on.\n\n1.21.8 and 1.21.10 were tested on a Mac with pictures of real worlds, 1.21.9 uses the very same file as 1.21.10. None of them has been tried on an iPhone or iPad yet.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b101/Crystall.ipa",
+      "size": 344884942,
       "appPermissions": {
         "entitlements": [
           "application-identifier",

@@ -389,7 +389,7 @@ static NSArray<NSString *> *modsThatNeedOpenGL(NSString *modsDir) {
 // instance while it is chosen as the renderer. Sodium, Iris and mods for them change the OpenGL drawing
 // it replaces, so they and the mods that need them wait in mods/crystall-metal-off and come back when another renderer is chosen.
 //
-// Minecraft 26.2 and later need no mod and no mod loader: a Java agent (mods/crystall-metal-26) puts Metal into
+// Minecraft 26.1 and later need no mod and no mod loader: a Java agent (mods/crystall-metal-26) puts Metal into
 // Minecraft's own list of graphics backends. Returns the path of the agent when it is to be used.
 static NSString *useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
     static NSString *const modName = @"crystall-metal.jar";
@@ -401,16 +401,16 @@ static NSString *useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
     NSString *mainClass = launchTarget[@"mainClass"];
     // 1.21.9 and 1.21.10 share one build of the mod: the drawing classes are the same
     NSDictionary *builds = @{@"1.21.11": modName, @"1.21.10": @"crystall-metal-1.21.10.jar", @"1.21.9": @"crystall-metal-1.21.10.jar",
-        @"1.21.8": @"crystall-metal-1.21.8.jar"};
+        @"1.21.8": @"crystall-metal-1.21.8.jar", @"1.21.7": @"crystall-metal-1.21.8.jar", @"1.21.6": @"crystall-metal-1.21.8.jar"};
     NSString *build = [version isKindOfClass:NSString.class] ? builds[version] : nil;
     NSString *bundled = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:[@"metal" stringByAppendingPathComponent:build ?: modName]];
     BOOL fits = build && [mainClass isKindOfClass:NSString.class] && [mainClass containsString:@"fabricmc"];
     NSString *agent = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"metal/crystall-metal-agent.jar"];
     NSArray<NSString *> *numbers = [version isKindOfClass:NSString.class] ? [version componentsSeparatedByString:@"."] : @[];
-    BOOL usesAgent = numbers.count >= 2 && numbers[0].intValue >= 26 && (numbers[0].intValue > 26 || numbers[1].intValue >= 2)
+    BOOL usesAgent = numbers.count >= 2 && numbers[0].intValue >= 26 && (numbers[0].intValue > 26 || numbers[1].intValue >= 1)
         && [fm fileExistsAtPath:agent];
     if (chosen && !usesAgent && (!fits || ![fm fileExistsAtPath:bundled])) {
-        NSLog(@"[JavaLauncher] Crystall Metal needs Minecraft 26.2 or later, or Fabric 1.21.8 to 1.21.11. Using MobileGlues");
+        NSLog(@"[JavaLauncher] Crystall Metal needs Minecraft 26.1 or later, or Fabric 1.21.6 to 1.21.11. Using MobileGlues");
         chosen = NO;
     }
 

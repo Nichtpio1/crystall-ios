@@ -2,11 +2,14 @@
         StringBuilder s = new StringBuilder("#version 450 core\n#extension GL_ARB_shader_draw_parameters : require\n@BLOCK@" + ZEROS).append(SHADOW_FUNCTIONS);
         //#end part
 
+            //#if 26.1
+            //#else
             //#part projection
             // Minecraft's depth goes from 1 (near) to 0 here, packs expect OpenGL's -1 to 1
             s.append("layout(std140) uniform Projection { mat4 cm_RealProjMat; };\n"
                 + "const mat4 cm_Flip = mat4(1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, -2.0, 0.0, 0.0, 0.0, 1.0, 1.0);\n#define cm_ProjMat (cm_Flip * cm_RealProjMat)\n");
             //#end part
+            //#end
 
             //#part blocks
             s.append(terrain ? """
