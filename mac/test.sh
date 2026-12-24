@@ -1,25 +1,35 @@
 #!/usr/bin/env bash
-# Lets the Mac app's code talk to Crystall's own, then looks at every page with a made-up iPad: mac/test.sh <folder with Crystall.app> <folder for the pictures>
+# mac/test.sh check <folder of build.sh> <folder for the results>   lets the app's code talk to Crystall's own
+# mac/test.sh look <folder with Crystall.app> <folder for the pictures>   opens every page with a made-up iPad
 set -e
 HERE=$(cd "$(dirname "$0")/.." && pwd)
+WHAT=$1; shift
 D=$(mktemp -d) APP=$1/Crystall.app/Contents/MacOS/Crystall
 mkdir -p "$2"; P=$(cd "$2" && pwd)
 N="$HERE/Natives" M="$HERE/mac"
 (cd "$HERE/windows" && dotnet build -c Release Crystall.Check -o "$D/check" -v q -nologo > "$D/dotnet.log" 2>&1 || cat "$D/dotnet.log") & NET=$!
+bad=0
+trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
+if [ "$WHAT" = check ]; then
 clang -O1 -fobjc-arc -Wno-unguarded-availability-new -I"$N/steamstream" "$N"/pclink/{link,link_client,known,link_stream,test_link}.m "$N"/steamstream/sender.m -o "$D/test_link" -Wl,-undefined,dynamic_lookup \
   -framework Security -framework Foundation -framework ImageIO -framework CoreGraphics -framework Metal -framework QuartzCore -framework CoreVideo -framework CoreMedia -framework VideoToolbox -framework AudioToolbox & LINK=$!
 swiftc -Onone -D TEST -swift-version 5 -parse-as-library -target "$(uname -m)-apple-macos14.0" -import-objc-header "$M/Bridge.h" "$M"/Sources/*.swift "$M/Test/Test.swift" "$1/objects-$(uname -m)"/*.o \
   -framework Security -framework ImageIO -framework CoreGraphics -o "$D/test"
 wait $LINK; wait $NET
 dotnet "$D/check/Crystall.Check.dll" files "$D/pad" > /dev/null
-trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
 "$D/test_link" "$D/pad" > "$D/port" 2> "$D/pad.log" &
 for i in $(seq 50); do [ -s "$D/port" ] && break; sleep 0.2; done
-bad=0
 "$D/test" "$(cat "$D/port")" "$D/pad" || { bad=1; tail -5 "$D/pad.log"; }
 # The input as Crystall got it
 grep -hE '^(key|mouse|pad|text|move|place)' "$D/pad.log" "$D/pad"/*.txt 2>/dev/null | sort | uniq -c | head -20 || true
-[ -n "$ONLY_CHECK" ] && exit $bad
+# A film to look at the play window with
+"$D/test_link" "$D/pad" > "$D/port2" 2> /dev/null &
+for i in $(seq 50); do [ -s "$D/port2" ] && break; sleep 0.2; done
+PAD_ROOT="$D/pad" KEEP_H264="$P/stream.h264" dotnet "$D/check/Crystall.Check.dll" pad 127.0.0.1 "$(cat "$D/port2")" > "$D/check.log" 2>&1 || tail -3 "$D/check.log"
+ls -la "$P/stream.h264" || true
+exit $bad
+fi
+wait $NET
 
 F="$D/fake"
 for v in "Fabric 1.21.11" "1.21.11" "Fabric 26.2"; do mkdir -p "$F/$v/mods" "$F/$v/saves" "$F/$v/screenshots" "$F/$v/shaderpacks"; done
@@ -30,11 +40,7 @@ for m in fabric-api-0.140.2+1.21.11 sodium-fabric-0.8.2+mc1.21.11 iris-fabric-1.
 mv "$V/mods/modmenu-17.0.0.jar" "$V/mods/modmenu-17.0.0.jar.disabled"
 for s in 1 2 3; do sips -c 387 640 --cropOffset 0 $((s * 200)) -s format png "$HERE/website/sky.jpg" --out "$V/screenshots/2026-12-2${s}_18.0$s.00.png" > /dev/null; done
 sips -c 64 64 -s format png "$HERE/website/sky.jpg" --out "$V/saves/Skyblock/icon.png" > /dev/null
-"$D/test_link" "$D/pad" > "$D/port2" 2> /dev/null &
-for i in $(seq 50); do [ -s "$D/port2" ] && break; sleep 0.2; done
-PAD_ROOT="$D/pad" KEEP_H264="$D/stream.h264" dotnet "$D/check/Crystall.Check.dll" pad 127.0.0.1 "$(cat "$D/port2")" > "$D/check.log" 2>&1 || tail -3 "$D/check.log"
-ls -la "$D/stream.h264" || true
-dotnet "$D/check/Crystall.Check.dll" fake 51515 "$F" "$D/stream.h264" > "$D/fake.log" 2>&1 &
+dotnet "$D/check/Crystall.Check.dll" fake 51515 "$F" "$P/stream.h264" > "$D/fake.log" 2>&1 &
 dns-sd -P "iPad Air" _crystall._tcp local 51515 ipad.local 192.0.2.7 > /dev/null 2>&1 &
 export CRYSTALL_DATA="$D/data"
 osascript -e 'tell application "System Events" to tell every process whose visible is true and name is not "Finder" to set visible to false' 2>/dev/null || true

@@ -9,8 +9,9 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  # On an Intel Mac: GitHub often has none free with Apple's chips. Xcode 26 is there too, and makes the app for both
   mac:
-    runs-on: macos-26
+    runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -18,11 +19,12 @@ jobs:
         with: { dotnet-version: '10.0.x' }
       - name: Build
         run: |
-          xcodebuild -version
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer"; xcodebuild -version
           bash mac/build.sh out "0.1.$GITHUB_RUN_NUMBER" 2>&1 | tee log; r=${PIPESTATUS[0]}; mkdir -p pictures; cp log pictures/log.txt; cp out/icon/*.png pictures/ || true; exit $r
       - name: Test
-        run: |
-          mkdir -p pictures; bash mac/test.sh out pictures 2>&1 | tee -a log; r=${PIPESTATUS[0]}; cp log pictures/log.txt; exit $r
+        run: bash mac/test.sh check out pictures 2>&1 | tee -a log; r=${PIPESTATUS[0]}; cp log pictures/log.txt; exit $r
+      - name: Look at it on macOS 15
+        run: bash mac/test.sh look out pictures 2>&1 | tee -a log; r=${PIPESTATUS[0]}; cp log pictures/log.txt; exit $r
       - name: Show what failed
         if: failure()
         run: grep -E 'error:|FAILED|rror:' log | sort -u | head -9 | while read -r l; do echo "::error::$l"; done
@@ -45,6 +47,25 @@ jobs:
           hdiutil detach "$RUNNER_TEMP/image"
       - uses: actions/upload-artifact@v4
         with: { name: Crystall-Mac, path: pack }
+  # With Liquid Glass. GitHub may have no such Mac free: nothing waits for it
+  glass:
+    needs: mac
+    if: github.ref != 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 15
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+      - uses: actions/download-artifact@v4
+        with: { name: Crystall-Mac, path: pack }
+      - uses: actions/download-artifact@v4
+        with: { name: pictures, path: before }
+      - run: |
+          mkdir -p out glass; ditto -x -k pack/Crystall-Mac.zip out; cp before/stream.h264 glass/ || true
+          bash mac/test.sh look out glass 2>&1 | tee glass/log.txt || true; rm -f glass/stream.h264
+          SHOW=glass bash mac/show.sh glass "${{ github.token }}"
   # So that the pictures can be looked at without signing in
   show:
     if: always() && github.ref != 'refs/heads/main'
@@ -52,14 +73,11 @@ jobs:
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
+        continue-on-error: true
         with: { name: pictures, path: p }
-      - run: |
-          URL="https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY"
-          git clone -q --depth 1 -b mac-pictures "$URL" out || { git init -q -b mac-pictures out; git -C out remote add origin "$URL"; }
-          cd out && rm -rf ./* && cp -R ../p/* . && echo "$GITHUB_SHA ${{ needs.mac.result }}" > state.txt && git add -A
-          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Pictures of ${GITHUB_SHA::8}"
-          git push -q origin HEAD:refs/heads/mac-pictures
+      - run: mkdir -p p; rm -f p/stream.h264; bash mac/show.sh p "${{ github.token }}" "${{ needs.mac.result }}"
   # Always the newest at the same address: releases/download/mac/Crystall-Mac.dmg
   publish:
     if: github.ref == 'refs/heads/main'
