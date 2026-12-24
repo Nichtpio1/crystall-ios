@@ -1,0 +1,948 @@
+
+Welcome to Gradle 9.2.1!
+
+Here are the highlights of this release:
+ - Windows ARM support
+ - Improved publishing APIs
+ - Better guidance for dependency verification failures
+
+For more details see https://docs.gradle.org/9.2.1/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :
+Fabric Loom: 1.14.10
+
+> Task :compileJava
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:4: error: cannot find symbol
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+                                 ^
+  symbol:   class GpuBufferSlice
+  location: package com.mojang.blaze3d.buffers
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:9: error: cannot find symbol
+import com.mojang.blaze3d.textures.GpuTextureView;
+                                  ^
+  symbol:   class GpuTextureView
+  location: package com.mojang.blaze3d.textures
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:34: error: cannot find symbol
+import net.minecraft.client.render.BlockRenderLayer;
+                                  ^
+  symbol:   class BlockRenderLayer
+  location: package net.minecraft.client.render
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:35: error: cannot find symbol
+import net.minecraft.client.render.chunk.Buffers;
+                                        ^
+  symbol:   class Buffers
+  location: package net.minecraft.client.render.chunk
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/shaders/Frame.java:13: error: package net.minecraft.client.render.state does not exist
+import net.minecraft.client.render.state.SkyRenderState;
+                                        ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/shaders/Frame.java:27: error: cannot find symbol
+    public record Input(Camera camera0, Vec3d camera, Matrix4f view, Matrix4f projection, Vector4f fogColor, SkyRenderState sky, float tick) {
+                                                                                                             ^
+  symbol:   class SkyRenderState
+  location: class Input
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1057: error: cannot find symbol
+    static boolean redirects(GpuTextureView color) {
+                             ^
+  symbol:   class GpuTextureView
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1067: error: cannot find symbol
+    static void beginPass(@Nullable GpuTextureView depth) {
+                                    ^
+  symbol:   class GpuTextureView
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:11: error: cannot find symbol
+import com.mojang.blaze3d.textures.GpuTextureView;
+                                  ^
+  symbol:   class GpuTextureView
+  location: package com.mojang.blaze3d.textures
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1258: error: cannot find symbol
+    private long shadowPipeline(BlockRenderLayer layer) {
+                                ^
+  symbol:   class BlockRenderLayer
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:4: error: cannot find symbol
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+                                 ^
+  symbol:   class GpuBufferSlice
+  location: package com.mojang.blaze3d.buffers
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:10: error: cannot find symbol
+import com.mojang.blaze3d.textures.GpuTextureView;
+                                  ^
+  symbol:   class GpuTextureView
+  location: package com.mojang.blaze3d.textures
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:111: error: cannot find symbol
+    public GpuTextureView createTextureView(GpuTexture texture) {
+           ^
+  symbol:   class GpuTextureView
+  location: class MetalDevice
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:116: error: cannot find symbol
+    public GpuTextureView createTextureView(GpuTexture texture, int base, int levels) {
+           ^
+  symbol:   class GpuTextureView
+  location: class MetalDevice
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:45: error: cannot find symbol
+    public RenderPass createRenderPass(Supplier<String> label, GpuTextureView color, OptionalInt clearColor) {
+                                                               ^
+  symbol:   class GpuTextureView
+  location: class MetalEncoder
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:51: error: cannot find symbol
+        Supplier<String> label, GpuTextureView color, OptionalInt clearColor, @Nullable GpuTextureView depth, OptionalDouble clearDepth
+                                ^
+  symbol:   class GpuTextureView
+  location: class MetalEncoder
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:51: error: cannot find symbol
+        Supplier<String> label, GpuTextureView color, OptionalInt clearColor, @Nullable GpuTextureView depth, OptionalDouble clearDepth
+                                                                                        ^
+  symbol:   class GpuTextureView
+  location: class MetalEncoder
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalPass.java:4: error: cannot find symbol
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+                                 ^
+  symbol:   class GpuBufferSlice
+  location: package com.mojang.blaze3d.buffers
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalPass.java:8: error: cannot find symbol
+import com.mojang.blaze3d.textures.GpuTextureView;
+                                  ^
+  symbol:   class GpuTextureView
+  location: package com.mojang.blaze3d.textures
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:120: error: cannot find symbol
+    public void writeToBuffer(GpuBufferSlice slice, ByteBuffer source) {
+                              ^
+  symbol:   class GpuBufferSlice
+  location: class MetalEncoder
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:149: error: cannot find symbol
+    public GpuBuffer.MappedView mapBuffer(GpuBuffer buffer, boolean read, boolean write) {
+                    ^
+  symbol:   class MappedView
+  location: class GpuBuffer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:154: error: cannot find symbol
+    public GpuBuffer.MappedView mapBuffer(GpuBufferSlice slice, boolean read, boolean write) {
+                                          ^
+  symbol:   class GpuBufferSlice
+  location: class MetalEncoder
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:154: error: cannot find symbol
+    public GpuBuffer.MappedView mapBuffer(GpuBufferSlice slice, boolean read, boolean write) {
+                    ^
+  symbol:   class MappedView
+  location: class GpuBuffer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:170: error: cannot find symbol
+    public void copyToBuffer(GpuBufferSlice from, GpuBufferSlice to) {
+                             ^
+  symbol:   class GpuBufferSlice
+  location: class MetalEncoder
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:170: error: cannot find symbol
+    public void copyToBuffer(GpuBufferSlice from, GpuBufferSlice to) {
+                                                  ^
+  symbol:   class GpuBufferSlice
+  location: class MetalEncoder
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:290: error: cannot find symbol
+    public void presentTexture(GpuTextureView texture) {
+                               ^
+  symbol:   class GpuTextureView
+  location: class MetalEncoder
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalPass.java:56: error: cannot find symbol
+    public void bindSampler(String name, @Nullable GpuTextureView view) {
+                                                   ^
+  symbol:   class GpuTextureView
+  location: class MetalPass
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalPass.java:72: error: cannot find symbol
+    private void texture(String name, @Nullable GpuTextureView view, @Nullable GpuSampler sampler) {
+                                                ^
+  symbol:   class GpuTextureView
+  location: class MetalPass
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalPass.java:84: error: cannot find symbol
+    public void setUniform(String name, GpuBufferSlice slice) {
+                                        ^
+  symbol:   class GpuBufferSlice
+  location: class MetalPass
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalPass.java:153: error: type RenderObject does not take parameters
+        Collection<RenderObject<T>> objects, @Nullable GpuBuffer buffer, VertexFormat.@Nullable IndexType type, Collection<String> skipped, T object
+                               ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalBuffer.java:29: error: cannot find symbol
+    record Mapped(ByteBuffer data) implements GpuBuffer.MappedView {
+                                                       ^
+  symbol:   class MappedView
+  location: class GpuBuffer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/SectionRenderStateMixin.java:6: error: cannot find symbol
+import net.minecraft.client.render.BlockRenderLayerGroup;
+                                  ^
+  symbol:   class BlockRenderLayerGroup
+  location: package net.minecraft.client.render
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/SectionRenderStateMixin.java:7: error: cannot find symbol
+import net.minecraft.client.render.SectionRenderState;
+                                  ^
+  symbol:   class SectionRenderState
+  location: package net.minecraft.client.render
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/SectionRenderStateMixin.java:16: error: cannot find symbol
+    private void crystall$beforeTranslucent(BlockRenderLayerGroup group, CallbackInfo info) {
+                                            ^
+  symbol:   class BlockRenderLayerGroup
+  location: class SectionRenderStateMixin
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/GpuDeviceInfoMixin.java:4: error: cannot find symbol
+import net.minecraft.client.gl.GpuDeviceInfo;
+                              ^
+  symbol:   class GpuDeviceInfo
+  location: package net.minecraft.client.gl
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/SkyRenderingMixin.java:4: error: cannot find symbol
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+                                 ^
+  symbol:   class GpuBufferSlice
+  location: package com.mojang.blaze3d.buffers
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:3: error: cannot find symbol
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+                                 ^
+  symbol:   class GpuBufferSlice
+  location: package com.mojang.blaze3d.buffers
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:11: error: package net.minecraft.client.render.state does not exist
+import net.minecraft.client.render.state.WorldRenderState;
+                                        ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:27: error: cannot find symbol
+    private WorldRenderState worldRenderState;
+            ^
+  symbol:   class WorldRenderState
+  location: class WorldRendererMixin
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:34: error: cannot find symbol
+        GpuBufferSlice fog, Vector4f fogColor, boolean sky, CallbackInfo info
+        ^
+  symbol:   class GpuBufferSlice
+  location: class WorldRendererMixin
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:54: error: package net.minecraft.client.render.command does not exist
+    private net.minecraft.client.render.command.OrderedRenderCommandQueueImpl entityRenderCommandQueue;
+                                               ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:57: error: package net.minecraft.client.render.command does not exist
+    private net.minecraft.client.render.command.RenderDispatcher entityRenderDispatcher;
+                                               ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:63: error: package net.minecraft.client.render.state does not exist
+    private void pushEntityRenders(net.minecraft.client.util.math.MatrixStack matrices, net.minecraft.client.render.state.WorldRenderState state, net.minecraft.client.render.command.OrderedRenderCommandQueue queue) {
+                                                                                                                         ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:63: error: package net.minecraft.client.render.command does not exist
+    private void pushEntityRenders(net.minecraft.client.util.math.MatrixStack matrices, net.minecraft.client.render.state.WorldRenderState state, net.minecraft.client.render.command.OrderedRenderCommandQueue queue) {
+                                                                                                                                                                                     ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:67: error: package net.minecraft.client.render.state does not exist
+    private void renderBlockEntities(net.minecraft.client.util.math.MatrixStack matrices, net.minecraft.client.render.state.WorldRenderState state, net.minecraft.client.render.command.OrderedRenderCommandQueueImpl queue) {
+                                                                                                                           ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:67: error: package net.minecraft.client.render.command does not exist
+    private void renderBlockEntities(net.minecraft.client.util.math.MatrixStack matrices, net.minecraft.client.render.state.WorldRenderState state, net.minecraft.client.render.command.OrderedRenderCommandQueueImpl queue) {
+                                                                                                                                                                                       ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/GameRendererMixin.java:12: error: cannot find symbol
+import net.minecraft.client.render.ProjectionMatrix3;
+                                  ^
+  symbol:   class ProjectionMatrix3
+  location: package net.minecraft.client.render
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/GameRendererMixin.java:14: error: package net.minecraft.client.render.command does not exist
+import net.minecraft.client.render.command.RenderDispatcher;
+                                          ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/GameRendererMixin.java:39: error: cannot find symbol
+    private RenderDispatcher entityRenderDispatcher;
+            ^
+  symbol:   class RenderDispatcher
+  location: class GameRendererMixin
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/GameRendererMixin.java:42: error: cannot find symbol
+    private ProjectionMatrix3 hudProjectionMatrix;
+            ^
+  symbol:   class ProjectionMatrix3
+  location: class GameRendererMixin
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/RenderSystemMixin.java:7: error: cannot find symbol
+import net.minecraft.client.gl.DynamicUniforms;
+                              ^
+  symbol:   class DynamicUniforms
+  location: package net.minecraft.client.gl
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/RenderSystemMixin.java:26: error: cannot find symbol
+    private static DynamicUniforms dynamicUniforms;
+                   ^
+  symbol:   class DynamicUniforms
+  location: class RenderSystemMixin
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/SectionBuilderMixin.java:11: error: cannot find symbol
+import net.minecraft.client.render.BlockRenderLayer;
+                                  ^
+  symbol:   class BlockRenderLayer
+  location: package net.minecraft.client.render
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/SectionBuilderMixin.java:77: error: cannot find symbol
+    private BlockRenderType crystall$fabric(BlockState state, Operation<BlockRenderType> original, @Local(ordinal = 0) Map<BlockRenderLayer, BufferBuilder> layers) {
+                                                                                                                           ^
+  symbol:   class BlockRenderLayer
+  location: class SectionBuilderMixin
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalTextureView.java:3: error: cannot find symbol
+import com.mojang.blaze3d.textures.GpuTextureView;
+                                  ^
+  symbol:   class GpuTextureView
+  location: package com.mojang.blaze3d.textures
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalTextureView.java:5: error: cannot find symbol
+final class MetalTextureView extends GpuTextureView {
+                                     ^
+  symbol: class GpuTextureView
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/SectionRenderStateMixin.java:13: error: cannot find symbol
+@Mixin(SectionRenderState.class)
+       ^
+  symbol: class SectionRenderState
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/GpuDeviceInfoMixin.java:10: error: cannot find symbol
+@Mixin(GpuDeviceInfo.class)
+       ^
+  symbol: class GpuDeviceInfo
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:103: error: cannot find symbol
+            long t = CM.newTexture(format, width, height, 1, mips, GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING, label);
+                                                                             ^
+  symbol:   variable USAGE_RENDER_ATTACHMENT
+  location: class GpuTexture
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:103: error: cannot find symbol
+            long t = CM.newTexture(format, width, height, 1, mips, GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING, label);
+                                                                                                                  ^
+  symbol:   variable USAGE_TEXTURE_BINDING
+  location: class GpuTexture
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:133: error: cannot find symbol
+    private final long[] shadowPipelines = new long[BlockRenderLayer.values().length];
+                                                    ^
+  symbol:   variable BlockRenderLayer
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:142: error: cannot find symbol
+    private final MetalBuffer depthReadback = new MetalBuffer(GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST, 16);
+                                                                       ^
+  symbol:   variable USAGE_MAP_READ
+  location: class GpuBuffer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:142: error: cannot find symbol
+    private final MetalBuffer depthReadback = new MetalBuffer(GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST, 16);
+                                                                                                  ^
+  symbol:   variable USAGE_COPY_DST
+  location: class GpuBuffer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:354: error: cannot find symbol
+        this.uniforms = new MetalBuffer(GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, this.uniformSlot * 5L);
+                                                 ^
+  symbol:   variable USAGE_UNIFORM
+  location: class GpuBuffer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:354: error: cannot find symbol
+        this.uniforms = new MetalBuffer(GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, this.uniformSlot * 5L);
+                                                                           ^
+  symbol:   variable USAGE_MAP_WRITE
+  location: class GpuBuffer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:929: error: cannot find symbol
+        l(((MetalTextureView) main.getColorAttachmentView()).pointer);
+                                  ^
+  symbol:   method getColorAttachmentView()
+  location: variable main of type Framebuffer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:930: error: cannot find symbol
+        r.bind("composite", new int[0], ((MetalTextureView) main.getDepthAttachmentView()).pointer, r.last.mipmaps);
+                                                                ^
+  symbol:   method getDepthAttachmentView()
+  location: variable main of type Framebuffer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:980: error: cannot find symbol
+        long depth = ((MetalTextureView) MinecraftClient.getInstance().getFramebuffer().getDepthAttachmentView()).pointer;
+                                                                                       ^
+  symbol:   method getDepthAttachmentView()
+  location: class Framebuffer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1266: error: cannot find symbol
+            p = this.buildShadow(layer.getPipeline(), c, Transformer.Kind.TERRAIN, layer == BlockRenderLayer.SOLID ? null : "a > 0.1");
+                                                                                            ^
+  symbol:   variable BlockRenderLayer
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1304: error: cannot find symbol
+        int align = MinecraftClient.getInstance() == null ? 256 : Math.max(112, RenderSystem.getDevice().getUniformOffsetAlignment() + 127 & -RenderSystem.getDevice().getUniformOffsetAlignment());
+                                                                                                        ^
+  symbol:   method getUniformOffsetAlignment()
+  location: interface GpuDevice
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1304: error: cannot find symbol
+        int align = MinecraftClient.getInstance() == null ? 256 : Math.max(112, RenderSystem.getDevice().getUniformOffsetAlignment() + 127 & -RenderSystem.getDevice().getUniformOffsetAlignment());
+                                                                                                                                                                      ^
+  symbol:   method getUniformOffsetAlignment()
+  location: interface GpuDevice
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1309: error: cannot find symbol
+            this.sections = new MetalBuffer(GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, (long) align * chunks.length);
+                                                     ^
+  symbol:   variable USAGE_UNIFORM
+  location: class GpuBuffer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1309: error: cannot find symbol
+            this.sections = new MetalBuffer(GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, (long) align * chunks.length);
+                                                                               ^
+  symbol:   variable USAGE_MAP_WRITE
+  location: class GpuBuffer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1318: error: cannot find symbol
+        BlockRenderLayer[] layers = BlockRenderLayer.values();
+        ^
+  symbol:   class BlockRenderLayer
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1318: error: cannot find symbol
+        BlockRenderLayer[] layers = BlockRenderLayer.values();
+                                    ^
+  symbol:   variable BlockRenderLayer
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1320: error: cannot find symbol
+            var data = c.getCurrentRenderData();
+                        ^
+  symbol:   method getCurrentRenderData()
+  location: variable c of type ChunkBuilder.BuiltChunk
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1339: error: cannot find symbol
+            for (BlockRenderLayer layer : layers) {
+                 ^
+  symbol:   class BlockRenderLayer
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1340: error: cannot find symbol
+                Buffers b = data.getBuffersForLayer(layer);
+                ^
+  symbol:   class Buffers
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1342: error: cannot find symbol
+                    water |= layer == BlockRenderLayer.TRANSLUCENT;
+                                      ^
+  symbol:   variable BlockRenderLayer
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1381: error: cannot find symbol
+            RenderSystem.bindDefaultUniforms(pass);
+                        ^
+  symbol:   method bindDefaultUniforms(MetalPass)
+  location: class RenderSystem
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1382: error: cannot find symbol
+            texture("gtexture", ((MetalTextureView) atlas.getGlTextureView()).pointer, crisp());
+                                                         ^
+  symbol:   method getGlTextureView()
+  location: variable atlas of type AbstractTexture
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1383: error: cannot find symbol
+            for (BlockRenderLayer layer : layers) {
+                 ^
+  symbol:   class BlockRenderLayer
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1384: error: cannot find symbol
+                if ((layer == BlockRenderLayer.TRANSLUCENT) != (half == 1)) {
+                              ^
+  symbol:   variable BlockRenderLayer
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1389: error: cannot find symbol
+                    Buffers b = c.getCurrentRenderData().getBuffersForLayer(layer);
+                    ^
+  symbol:   class Buffers
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1389: error: cannot find symbol
+                    Buffers b = c.getCurrentRenderData().getBuffersForLayer(layer);
+                                 ^
+  symbol:   method getCurrentRenderData()
+  location: variable c of type ChunkBuilder.BuiltChunk
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1398: error: cannot find symbol
+                    pass.setUniform("ChunkSection", new GpuBufferSlice(this.sections, c.index * align, 112));
+                                                        ^
+  symbol:   class GpuBufferSlice
+  location: class ShaderRenderer
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalBuffer.java:11: error: constructor GpuBuffer in class GpuBuffer cannot be applied to given types;
+        super(usage, (int) size);
+        ^
+  required: BufferType,BufferUsage,int
+  found:    int,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalBuffer.java:30: error: method does not override or implement a method from a supertype
+        @Override
+        ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:27: error: MetalDevice is not abstract and does not override abstract method createBuffer(Supplier<String>,BufferType,BufferUsage,ByteBuffer) in GpuDevice
+public final class MetalDevice implements GpuDevice {
+             ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:90: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:95: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:100: error: cannot find symbol
+        boolean cube = (usage & GpuTexture.USAGE_CUBEMAP_COMPATIBLE) != 0;
+                                          ^
+  symbol:   variable USAGE_CUBEMAP_COMPATIBLE
+  location: class GpuTexture
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:110: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:115: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:126: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:134: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:184: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:25: error: MetalEncoder is not abstract and does not override abstract method writeToTexture(GpuTexture,IntBuffer,Format,int,int,int,int,int) in CommandEncoder
+final class MetalEncoder implements CommandEncoder {
+      ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:44: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:49: error: method does not override or implement a method from a supertype
+    @Override
+    ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+100 errors
+
+> Task :compileJava FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1798070778927.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalPass.java:153: error: type RenderObject does not take parameters
+          Collection<RenderObject<T>> objects, @Nullable GpuBuffer buffer, VertexFormat.@Nullable IndexType type, Collection<String> skipped, T object
+                                 ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalBuffer.java:11: error: constructor GpuBuffer in class GpuBuffer cannot be applied to given types;
+          super(usage, (int) size);
+          ^
+    required: BufferType,BufferUsage,int
+    found:    int,int
+    reason: actual and formal argument lists differ in length
+  Note: Recompile with -Xlint:deprecation for details.
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:27: error: MetalDevice is not abstract and does not override abstract method createBuffer(Supplier<String>,BufferType,BufferUsage,ByteBuffer) in GpuDevice
+  public final class MetalDevice implements GpuDevice {
+               ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:25: error: MetalEncoder is not abstract and does not override abstract method writeToTexture(GpuTexture,IntBuffer,Format,int,int,int,int,int) in CommandEncoder
+  final class MetalEncoder implements CommandEncoder {
+        ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:4: error: cannot find symbol
+  import com.mojang.blaze3d.buffers.GpuBufferSlice;
+                                   ^
+    symbol:   class GpuBufferSlice
+    location: package com.mojang.blaze3d.buffers
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:9: error: cannot find symbol
+  import com.mojang.blaze3d.textures.GpuTextureView;
+                                    ^
+    symbol:   class GpuTextureView
+    location: package com.mojang.blaze3d.textures
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:34: error: cannot find symbol
+  import net.minecraft.client.render.BlockRenderLayer;
+                                    ^
+    symbol:   class BlockRenderLayer
+    location: package net.minecraft.client.render
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:35: error: cannot find symbol
+  import net.minecraft.client.render.chunk.Buffers;
+                                          ^
+    symbol:   class Buffers
+    location: package net.minecraft.client.render.chunk
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/shaders/Frame.java:27: error: cannot find symbol
+      public record Input(Camera camera0, Vec3d camera, Matrix4f view, Matrix4f projection, Vector4f fogColor, SkyRenderState sky, float tick) {
+                                                                                                               ^
+    symbol:   class SkyRenderState
+    location: class Input
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1057: error: cannot find symbol
+      static boolean redirects(GpuTextureView color) {
+                               ^
+    symbol:   class GpuTextureView
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1067: error: cannot find symbol
+      static void beginPass(@Nullable GpuTextureView depth) {
+                                      ^
+    symbol:   class GpuTextureView
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:11: error: cannot find symbol
+  import com.mojang.blaze3d.textures.GpuTextureView;
+                                    ^
+    symbol:   class GpuTextureView
+    location: package com.mojang.blaze3d.textures
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1258: error: cannot find symbol
+      private long shadowPipeline(BlockRenderLayer layer) {
+                                  ^
+    symbol:   class BlockRenderLayer
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:4: error: cannot find symbol
+  import com.mojang.blaze3d.buffers.GpuBufferSlice;
+                                   ^
+    symbol:   class GpuBufferSlice
+    location: package com.mojang.blaze3d.buffers
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:10: error: cannot find symbol
+  import com.mojang.blaze3d.textures.GpuTextureView;
+                                    ^
+    symbol:   class GpuTextureView
+    location: package com.mojang.blaze3d.textures
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:111: error: cannot find symbol
+      public GpuTextureView createTextureView(GpuTexture texture) {
+             ^
+    symbol:   class GpuTextureView
+    location: class MetalDevice
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:116: error: cannot find symbol
+      public GpuTextureView createTextureView(GpuTexture texture, int base, int levels) {
+             ^
+    symbol:   class GpuTextureView
+    location: class MetalDevice
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:45: error: cannot find symbol
+      public RenderPass createRenderPass(Supplier<String> label, GpuTextureView color, OptionalInt clearColor) {
+                                                                 ^
+    symbol:   class GpuTextureView
+    location: class MetalEncoder
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:51: error: cannot find symbol
+          Supplier<String> label, GpuTextureView color, OptionalInt clearColor, @Nullable GpuTextureView depth, OptionalDouble clearDepth
+                                  ^
+    symbol:   class GpuTextureView
+    location: class MetalEncoder
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:51: error: cannot find symbol
+          Supplier<String> label, GpuTextureView color, OptionalInt clearColor, @Nullable GpuTextureView depth, OptionalDouble clearDepth
+                                                                                          ^
+    symbol:   class GpuTextureView
+    location: class MetalEncoder
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalPass.java:4: error: cannot find symbol
+  import com.mojang.blaze3d.buffers.GpuBufferSlice;
+                                   ^
+    symbol:   class GpuBufferSlice
+    location: package com.mojang.blaze3d.buffers
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalPass.java:8: error: cannot find symbol
+  import com.mojang.blaze3d.textures.GpuTextureView;
+                                    ^
+    symbol:   class GpuTextureView
+    location: package com.mojang.blaze3d.textures
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:120: error: cannot find symbol
+      public void writeToBuffer(GpuBufferSlice slice, ByteBuffer source) {
+                                ^
+    symbol:   class GpuBufferSlice
+    location: class MetalEncoder
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:149: error: cannot find symbol
+      public GpuBuffer.MappedView mapBuffer(GpuBuffer buffer, boolean read, boolean write) {
+                      ^
+    symbol:   class MappedView
+    location: class GpuBuffer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:154: error: cannot find symbol
+      public GpuBuffer.MappedView mapBuffer(GpuBufferSlice slice, boolean read, boolean write) {
+                                            ^
+    symbol:   class GpuBufferSlice
+    location: class MetalEncoder
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:154: error: cannot find symbol
+      public GpuBuffer.MappedView mapBuffer(GpuBufferSlice slice, boolean read, boolean write) {
+                      ^
+    symbol:   class MappedView
+    location: class GpuBuffer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:170: error: cannot find symbol
+      public void copyToBuffer(GpuBufferSlice from, GpuBufferSlice to) {
+                               ^
+    symbol:   class GpuBufferSlice
+    location: class MetalEncoder
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:170: error: cannot find symbol
+      public void copyToBuffer(GpuBufferSlice from, GpuBufferSlice to) {
+                                                    ^
+    symbol:   class GpuBufferSlice
+    location: class MetalEncoder
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:290: error: cannot find symbol
+      public void presentTexture(GpuTextureView texture) {
+                                 ^
+    symbol:   class GpuTextureView
+    location: class MetalEncoder
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalPass.java:56: error: cannot find symbol
+      public void bindSampler(String name, @Nullable GpuTextureView view) {
+                                                     ^
+    symbol:   class GpuTextureView
+    location: class MetalPass
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalPass.java:72: error: cannot find symbol
+      private void texture(String name, @Nullable GpuTextureView view, @Nullable GpuSampler sampler) {
+                                                  ^
+    symbol:   class GpuTextureView
+    location: class MetalPass
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalPass.java:84: error: cannot find symbol
+      public void setUniform(String name, GpuBufferSlice slice) {
+                                          ^
+    symbol:   class GpuBufferSlice
+    location: class MetalPass
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalBuffer.java:29: error: cannot find symbol
+      record Mapped(ByteBuffer data) implements GpuBuffer.MappedView {
+                                                         ^
+    symbol:   class MappedView
+    location: class GpuBuffer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/SectionRenderStateMixin.java:6: error: cannot find symbol
+  import net.minecraft.client.render.BlockRenderLayerGroup;
+                                    ^
+    symbol:   class BlockRenderLayerGroup
+    location: package net.minecraft.client.render
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/SectionRenderStateMixin.java:7: error: cannot find symbol
+  import net.minecraft.client.render.SectionRenderState;
+                                    ^
+    symbol:   class SectionRenderState
+    location: package net.minecraft.client.render
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/SectionRenderStateMixin.java:16: error: cannot find symbol
+      private void crystall$beforeTranslucent(BlockRenderLayerGroup group, CallbackInfo info) {
+                                              ^
+    symbol:   class BlockRenderLayerGroup
+    location: class SectionRenderStateMixin
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/GpuDeviceInfoMixin.java:4: error: cannot find symbol
+  import net.minecraft.client.gl.GpuDeviceInfo;
+                                ^
+    symbol:   class GpuDeviceInfo
+    location: package net.minecraft.client.gl
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/SkyRenderingMixin.java:4: error: cannot find symbol
+  import com.mojang.blaze3d.buffers.GpuBufferSlice;
+                                   ^
+    symbol:   class GpuBufferSlice
+    location: package com.mojang.blaze3d.buffers
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:3: error: cannot find symbol
+  import com.mojang.blaze3d.buffers.GpuBufferSlice;
+                                   ^
+    symbol:   class GpuBufferSlice
+    location: package com.mojang.blaze3d.buffers
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:27: error: cannot find symbol
+      private WorldRenderState worldRenderState;
+              ^
+    symbol:   class WorldRenderState
+    location: class WorldRendererMixin
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:34: error: cannot find symbol
+          GpuBufferSlice fog, Vector4f fogColor, boolean sky, CallbackInfo info
+          ^
+    symbol:   class GpuBufferSlice
+    location: class WorldRendererMixin
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/GameRendererMixin.java:12: error: cannot find symbol
+  import net.minecraft.client.render.ProjectionMatrix3;
+                                    ^
+    symbol:   class ProjectionMatrix3
+    location: package net.minecraft.client.render
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/GameRendererMixin.java:39: error: cannot find symbol
+      private RenderDispatcher entityRenderDispatcher;
+              ^
+    symbol:   class RenderDispatcher
+    location: class GameRendererMixin
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/GameRendererMixin.java:42: error: cannot find symbol
+      private ProjectionMatrix3 hudProjectionMatrix;
+              ^
+    symbol:   class ProjectionMatrix3
+    location: class GameRendererMixin
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/RenderSystemMixin.java:7: error: cannot find symbol
+  import net.minecraft.client.gl.DynamicUniforms;
+                                ^
+    symbol:   class DynamicUniforms
+    location: package net.minecraft.client.gl
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/RenderSystemMixin.java:26: error: cannot find symbol
+      private static DynamicUniforms dynamicUniforms;
+                     ^
+    symbol:   class DynamicUniforms
+    location: class RenderSystemMixin
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/SectionBuilderMixin.java:11: error: cannot find symbol
+  import net.minecraft.client.render.BlockRenderLayer;
+                                    ^
+    symbol:   class BlockRenderLayer
+    location: package net.minecraft.client.render
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/SectionBuilderMixin.java:77: error: cannot find symbol
+      private BlockRenderType crystall$fabric(BlockState state, Operation<BlockRenderType> original, @Local(ordinal = 0) Map<BlockRenderLayer, BufferBuilder> layers) {
+                                                                                                                             ^
+    symbol:   class BlockRenderLayer
+    location: class SectionBuilderMixin
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalTextureView.java:3: error: cannot find symbol
+  import com.mojang.blaze3d.textures.GpuTextureView;
+                                    ^
+    symbol:   class GpuTextureView
+    location: package com.mojang.blaze3d.textures
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:103: error: cannot find symbol
+              long t = CM.newTexture(format, width, height, 1, mips, GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING, label);
+                                                                               ^
+    symbol:   variable USAGE_RENDER_ATTACHMENT
+    location: class GpuTexture
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:103: error: cannot find symbol
+              long t = CM.newTexture(format, width, height, 1, mips, GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING, label);
+                                                                                                                    ^
+    symbol:   variable USAGE_TEXTURE_BINDING
+    location: class GpuTexture
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:133: error: cannot find symbol
+      private final long[] shadowPipelines = new long[BlockRenderLayer.values().length];
+                                                      ^
+    symbol:   variable BlockRenderLayer
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:142: error: cannot find symbol
+      private final MetalBuffer depthReadback = new MetalBuffer(GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST, 16);
+                                                                         ^
+    symbol:   variable USAGE_MAP_READ
+    location: class GpuBuffer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:142: error: cannot find symbol
+      private final MetalBuffer depthReadback = new MetalBuffer(GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST, 16);
+                                                                                                    ^
+    symbol:   variable USAGE_COPY_DST
+    location: class GpuBuffer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:354: error: cannot find symbol
+          this.uniforms = new MetalBuffer(GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, this.uniformSlot * 5L);
+                                                   ^
+    symbol:   variable USAGE_UNIFORM
+    location: class GpuBuffer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:354: error: cannot find symbol
+          this.uniforms = new MetalBuffer(GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, this.uniformSlot * 5L);
+                                                                             ^
+    symbol:   variable USAGE_MAP_WRITE
+    location: class GpuBuffer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1266: error: cannot find symbol
+              p = this.buildShadow(layer.getPipeline(), c, Transformer.Kind.TERRAIN, layer == BlockRenderLayer.SOLID ? null : "a > 0.1");
+                                                                                              ^
+    symbol:   variable BlockRenderLayer
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1309: error: cannot find symbol
+              this.sections = new MetalBuffer(GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, (long) align * chunks.length);
+                                                       ^
+    symbol:   variable USAGE_UNIFORM
+    location: class GpuBuffer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1309: error: cannot find symbol
+              this.sections = new MetalBuffer(GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, (long) align * chunks.length);
+                                                                                 ^
+    symbol:   variable USAGE_MAP_WRITE
+    location: class GpuBuffer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1318: error: cannot find symbol
+          BlockRenderLayer[] layers = BlockRenderLayer.values();
+          ^
+    symbol:   class BlockRenderLayer
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1318: error: cannot find symbol
+          BlockRenderLayer[] layers = BlockRenderLayer.values();
+                                      ^
+    symbol:   variable BlockRenderLayer
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1339: error: cannot find symbol
+              for (BlockRenderLayer layer : layers) {
+                   ^
+    symbol:   class BlockRenderLayer
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1340: error: cannot find symbol
+                  Buffers b = data.getBuffersForLayer(layer);
+                  ^
+    symbol:   class Buffers
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1342: error: cannot find symbol
+                      water |= layer == BlockRenderLayer.TRANSLUCENT;
+                                        ^
+    symbol:   variable BlockRenderLayer
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1383: error: cannot find symbol
+              for (BlockRenderLayer layer : layers) {
+                   ^
+    symbol:   class BlockRenderLayer
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1384: error: cannot find symbol
+                  if ((layer == BlockRenderLayer.TRANSLUCENT) != (half == 1)) {
+                                ^
+    symbol:   variable BlockRenderLayer
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1389: error: cannot find symbol
+                      Buffers b = c.getCurrentRenderData().getBuffersForLayer(layer);
+                      ^
+    symbol:   class Buffers
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1398: error: cannot find symbol
+                      pass.setUniform("ChunkSection", new GpuBufferSlice(this.sections, c.index * align, 112));
+                                                          ^
+    symbol:   class GpuBufferSlice
+    location: class ShaderRenderer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:100: error: cannot find symbol
+          boolean cube = (usage & GpuTexture.USAGE_CUBEMAP_COMPATIBLE) != 0;
+                                            ^
+    symbol:   variable USAGE_CUBEMAP_COMPATIBLE
+    location: class GpuTexture
+  Note: Some input files use or override a deprecated API.
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalBuffer.java:30: error: method does not override or implement a method from a supertype
+          @Override
+          ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:90: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:95: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:110: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:115: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:126: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:134: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalDevice.java:184: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:44: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalEncoder.java:49: error: method does not override or implement a method from a supertype
+      @Override
+      ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/MetalTextureView.java:5: error: cannot find symbol
+  final class MetalTextureView extends GpuTextureView {
+                                       ^
+    symbol: class GpuTextureView
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/SectionRenderStateMixin.java:13: error: cannot find symbol
+  @Mixin(SectionRenderState.class)
+         ^
+    symbol: class SectionRenderState
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/GpuDeviceInfoMixin.java:10: error: cannot find symbol
+  @Mixin(GpuDeviceInfo.class)
+         ^
+    symbol: class GpuDeviceInfo
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:929: error: cannot find symbol
+          l(((MetalTextureView) main.getColorAttachmentView()).pointer);
+                                    ^
+    symbol:   method getColorAttachmentView()
+    location: variable main of type Framebuffer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:930: error: cannot find symbol
+          r.bind("composite", new int[0], ((MetalTextureView) main.getDepthAttachmentView()).pointer, r.last.mipmaps);
+                                                                  ^
+    symbol:   method getDepthAttachmentView()
+    location: variable main of type Framebuffer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:980: error: cannot find symbol
+          long depth = ((MetalTextureView) MinecraftClient.getInstance().getFramebuffer().getDepthAttachmentView()).pointer;
+                                                                                         ^
+    symbol:   method getDepthAttachmentView()
+    location: class Framebuffer
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1304: error: cannot find symbol
+          int align = MinecraftClient.getInstance() == null ? 256 : Math.max(112, RenderSystem.getDevice().getUniformOffsetAlignment() + 127 & -RenderSystem.getDevice().getUniformOffsetAlignment());
+                                                                                                          ^
+    symbol:   method getUniformOffsetAlignment()
+    location: interface GpuDevice
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1304: error: cannot find symbol
+          int align = MinecraftClient.getInstance() == null ? 256 : Math.max(112, RenderSystem.getDevice().getUniformOffsetAlignment() + 127 & -RenderSystem.getDevice().getUniformOffsetAlignment());
+                                                                                                                                                                        ^
+    symbol:   method getUniformOffsetAlignment()
+    location: interface GpuDevice
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1320: error: cannot find symbol
+              var data = c.getCurrentRenderData();
+                          ^
+    symbol:   method getCurrentRenderData()
+    location: variable c of type ChunkBuilder.BuiltChunk
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1381: error: cannot find symbol
+              RenderSystem.bindDefaultUniforms(pass);
+                          ^
+    symbol:   method bindDefaultUniforms(MetalPass)
+    location: class RenderSystem
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1382: error: cannot find symbol
+              texture("gtexture", ((MetalTextureView) atlas.getGlTextureView()).pointer, crisp());
+                                                           ^
+    symbol:   method getGlTextureView()
+    location: variable atlas of type AbstractTexture
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/ShaderRenderer.java:1389: error: cannot find symbol
+                      Buffers b = c.getCurrentRenderData().getBuffersForLayer(layer);
+                                   ^
+    symbol:   method getCurrentRenderData()
+    location: variable c of type ChunkBuilder.BuiltChunk
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/shaders/Frame.java:13: error: package net.minecraft.client.render.state does not exist
+  import net.minecraft.client.render.state.SkyRenderState;
+                                          ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:11: error: package net.minecraft.client.render.state does not exist
+  import net.minecraft.client.render.state.WorldRenderState;
+                                          ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:54: error: package net.minecraft.client.render.command does not exist
+      private net.minecraft.client.render.command.OrderedRenderCommandQueueImpl entityRenderCommandQueue;
+                                                 ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:57: error: package net.minecraft.client.render.command does not exist
+      private net.minecraft.client.render.command.RenderDispatcher entityRenderDispatcher;
+                                                 ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:63: error: package net.minecraft.client.render.state does not exist
+      private void pushEntityRenders(net.minecraft.client.util.math.MatrixStack matrices, net.minecraft.client.render.state.WorldRenderState state, net.minecraft.client.render.command.OrderedRenderCommandQueue queue) {
+                                                                                                                           ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:63: error: package net.minecraft.client.render.command does not exist
+      private void pushEntityRenders(net.minecraft.client.util.math.MatrixStack matrices, net.minecraft.client.render.state.WorldRenderState state, net.minecraft.client.render.command.OrderedRenderCommandQueue queue) {
+                                                                                                                                                                                       ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:67: error: package net.minecraft.client.render.state does not exist
+      private void renderBlockEntities(net.minecraft.client.util.math.MatrixStack matrices, net.minecraft.client.render.state.WorldRenderState state, net.minecraft.client.render.command.OrderedRenderCommandQueueImpl queue) {
+                                                                                                                             ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/WorldRendererMixin.java:67: error: package net.minecraft.client.render.command does not exist
+      private void renderBlockEntities(net.minecraft.client.util.math.MatrixStack matrices, net.minecraft.client.render.state.WorldRenderState state, net.minecraft.client.render.command.OrderedRenderCommandQueueImpl queue) {
+                                                                                                                                                                                         ^
+  /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older/src/main/java/net/crystall/metal/mixin/GameRendererMixin.java:14: error: package net.minecraft.client.render.command does not exist
+  import net.minecraft.client.render.command.RenderDispatcher;
+                                            ^
+  100 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+BUILD FAILED in 1m 25s
+1 actionable task: 1 executed
