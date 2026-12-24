@@ -81,27 +81,32 @@ public final class Hooks {
     }
 
     private static final Matrix4f PROJECTION = new Matrix4f(), WORLD = new Matrix4f();
+    //#if 26.1
+    //#else
     private static FeatureRenderDispatcher.@Nullable PreparedFrame features;
+    //#end
     private static boolean handDone, drawingHand;
 
     public static void projection(org.joml.Matrix4fc m) {
         PROJECTION.set(m);
     }
 
+    //#if 26.1
+    //#else
     public static FeatureRenderDispatcher.PreparedFrame prepared(FeatureRenderDispatcher.PreparedFrame f) {
         features = f;
         return f;
     }
+    //#end
 
     /** The world comes next: its projection was the last one. */
     public static void level() {
         handDone = false;
         WORLD.set(PROJECTION);
-        LevelRenderState state = Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState;
         if (ShaderRenderer.isActive()) {
             // Packs need the position of every piece of the world as a uniform (26.2 has nothing else)
             //#if 26.3
-            state.shouldUseMultiDrawIndirectForTerrain = false;
+            Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState.shouldUseMultiDrawIndirectForTerrain = false;
             //#end
         }
     }
@@ -118,8 +123,12 @@ public final class Hooks {
             if (lowerSky == null) {
                 lowerSky = lowerSky();
             }
+            //#if 26.1
+            Matrix4f projection = new Matrix4f(WORLD);
+            //#else
             // From Minecraft's depth, 1 to 0, to OpenGL's -1 to 1
             Matrix4f projection = new Matrix4f(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -2, 0, 0, 0, 1, 1).mul(WORLD);
+            //#end
             //#if 26.3
             float partial = camera.cameraEntityPartialTicks;
             //#else
@@ -127,13 +136,26 @@ public final class Hooks {
             //#end
             ShaderRenderer.begin(
                 new Frame.Input(mc.gameRenderer.mainCamera(), camera.pos, new Matrix4f(camera.viewRotationMatrix), projection, new Vector4f(camera.fogData.color),
-                    state.skyRenderState, partial), mc.levelRenderer.viewArea()
+                    state.skyRenderState, partial), viewArea(mc.levelRenderer)
             );
         } catch (Throwable e) {
             failed("the start of the world", e);
         }
     }
 
+    private static ViewArea viewArea(LevelRenderer r) throws ReflectiveOperationException {
+        //#if 26.1
+        return (ViewArea) field(LevelRenderer.class, "viewArea", r);
+        //#else
+        return r.viewArea();
+        //#end
+    }
+
+    //#if 26.1
+    static Iterable<SectionRenderDispatcher.RenderSection> sections(ViewArea area) {
+        return java.util.Arrays.asList(area.sections);
+    }
+    //#else
     static Iterable<SectionRenderDispatcher.RenderSection> sections(ViewArea area) {
         try {
             @SuppressWarnings("unchecked")
@@ -143,17 +165,45 @@ public final class Hooks {
             throw new IllegalStateException(e);
         }
     }
+    //#end
 
     private static RenderPass pass(String name) {
         RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+            //#if 26.1
+            () -> name, main.getColorTextureView(), java.util.OptionalInt.empty(), main.getDepthTextureView(), OptionalDouble.empty()
+            //#else
             () -> name, main.getColorTextureView(), Optional.empty(), main.getDepthTextureView(), OptionalDouble.empty()
+            //#end
         );
         RenderSystem.bindDefaultUniforms(pass);
         return pass;
     }
 
     /** Animals, players and chests once more, for their shadows */
+    //#if 26.1
+    static void drawEntities() {
+        try {
+            LevelRenderer r = Minecraft.getInstance().levelRenderer;
+            LevelRenderState state = Minecraft.getInstance().gameRenderer.gameRenderState().levelRenderState;
+            Object nodes = field(LevelRenderer.class, "submitNodeStorage", r);
+            var matrices = new com.mojang.blaze3d.vertex.PoseStack();
+            for (Method m : LevelRenderer.class.getDeclaredMethods()) {
+                if (m.getName().equals("submitEntities") || m.getName().equals("submitBlockEntities")) {
+                    m.setAccessible(true);
+                    m.invoke(r, matrices, state, nodes);
+                }
+            }
+            RenderBuffers buffers = (RenderBuffers) field(LevelRenderer.class, "renderBuffers", r);
+            // It forgets what it has drawn: Minecraft collects the same for the picture later
+            ((FeatureRenderDispatcher) field(LevelRenderer.class, "featureRenderDispatcher", r)).renderAllFeatures();
+            buffers.bufferSource().endBatch();
+            buffers.outlineBufferSource().endOutlineBatch();
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+    //#else
     static void drawEntities() {
         FeatureRenderDispatcher.PreparedFrame f = features;
         if (f != null) {
@@ -168,17 +218,27 @@ public final class Hooks {
             //#end
         }
     }
+    //#end
 
     public static void end() {
+        //#if 26.1
+        //#else
         features = null;
+        //#end
         if (!ShaderRenderer.isActive()) {
             return;
         }
         try {
             ShaderRenderer.end();
+            //#if 26.1
+            if (handFeatures != null) {
+                handFeatures.endFrame();
+            }
+            //#else
             if (handBuffers != null) {
                 handBuffers.endFrame();
             }
+            //#end
         } catch (Throwable e) {
             failed("the end of the world", e);
         }
@@ -248,8 +308,15 @@ public final class Hooks {
         CameraRenderState camera = state.levelRenderState.cameraRenderState;
         if (handFeatures == null) {
             // Minecraft's own one is in use for the world at this moment
+            //#if 26.1
+            // The buffers are empty between solid and translucent. Minecraft draws them itself while the hand's matrix is still set
+            RenderBuffers own = mc.renderBuffers();
+            handFeatures = new FeatureRenderDispatcher(new net.minecraft.client.renderer.SubmitNodeStorage(), mc.getModelManager(), own.bufferSource(), mc.getAtlasManager(),
+                own.outlineBufferSource(), own.crumblingBufferSource(), mc.font, state);
+            //#else
             handBuffers = new RenderBuffers(1);
             handFeatures = new FeatureRenderDispatcher(handBuffers, mc.getModelManager(), mc.getAtlasManager(), mc.font, state);
+            //#end
             handProjection = new ProjectionMatrixBuffer("hand with a shader pack");
         }
         Method draw = null;
@@ -272,6 +339,11 @@ public final class Hooks {
         Field features = GameRenderer.class.getDeclaredField("featureRenderDispatcher");
         features.setAccessible(true);
         Object own = features.get(r);
+        //#if 26.1
+        Field nodes = GameRenderer.class.getDeclaredField("submitNodeStorage");
+        nodes.setAccessible(true);
+        Object ownNodes = nodes.get(r);
+        //#end
         ShaderRenderer.hand(true);
         RenderSystem.backupProjectionMatrix();
         HAND.setupPerspective(0.05F, camera.depthFar, camera.hudFov, state.windowRenderState.width, state.windowRenderState.height);
@@ -280,8 +352,14 @@ public final class Hooks {
         drawingHand = true;
         try {
             features.set(r, handFeatures);
+            //#if 26.1
+            nodes.set(r, handFeatures.getSubmitNodeStorage());
+            //#end
             draw.invoke(r, arguments);
         } finally {
+            //#if 26.1
+            nodes.set(r, ownNodes);
+            //#end
             features.set(r, own);
             drawingHand = false;
             RenderSystem.getModelViewStack().popMatrix();
@@ -326,14 +404,32 @@ public final class Hooks {
      */
     //#if 26.2
     public static void sky() {
-        if (ShaderRenderer.drawing() && lowerSky != null) {
-            try (RenderPass pass = pass("Lower sky")) {
-                sky(pass);
-            }
+        if (!ShaderRenderer.drawing() || lowerSky == null) {
+            return;
         }
+        //#if 26.1
+        try {
+            // Written before the pass begins: Minecraft allows nothing else while one is open
+            var transform = RenderSystem.getDynamicUniforms().writeTransform(RenderSystem.getModelViewMatrix(), ShaderRenderer.fogColor(new Vector4f()), new org.joml.Vector3f(), new Matrix4f());
+            try (RenderPass pass = pass("Lower sky")) {
+                pass.setPipeline(RenderPipelines.SKY);
+                pass.setUniform("DynamicTransforms", transform);
+                pass.setVertexBuffer(0, lowerSky);
+                pass.draw(0, 10);
+            }
+        } catch (Throwable e) {
+            failed("the sky", e);
+        }
+        //#else
+        try (RenderPass pass = pass("Lower sky")) {
+            sky(pass);
+        }
+        //#end
     }
     //#end
 
+    //#if 26.1
+    //#else
     public static void sky(RenderPass pass) {
         if (!ShaderRenderer.drawing() || lowerSky == null) {
             return;
@@ -352,6 +448,7 @@ public final class Hooks {
             failed("the sky", e);
         }
     }
+    //#end
 
     // ---------------------------------------------------------------- pieces of the world, on several threads
 
@@ -469,9 +566,12 @@ public final class Hooks {
 
     public static void options(Screen screen) {
         try {
-            ((OptionsList) field(OptionsSubScreen.class, "list", screen)).addBig(
-                Button.builder(Component.literal("Shader Packs..."), b -> Minecraft.getInstance().gui.setScreen(new ShadersScreen(screen))).width(310).build()
-            );
+            Button open = Button.builder(Component.literal("Shader Packs..."), b -> Minecraft.getInstance().gui.setScreen(new ShadersScreen(screen))).width(310).build();
+            //#if 26.1
+            ((OptionsList) field(OptionsSubScreen.class, "list", screen)).addSmall(open, null);
+            //#else
+            ((OptionsList) field(OptionsSubScreen.class, "list", screen)).addBig(open);
+            //#end
         } catch (Throwable e) {
             CM.LOGGER.error("No button for shader packs", e);
         }

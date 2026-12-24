@@ -9,7 +9,8 @@ FeatureRenderDispatcher FeatureRenderDispatcher$PreparedFrame VideoSettingsScree
 RenderSystem CommandEncoder RenderPass RenderPassDescriptor ChunkSectionLayer SectionRenderDispatcher SectionRenderDispatcher$RenderSection FluidRenderer
 BufferBuilder VertexFormat RenderPipeline CameraRenderState LevelRenderState SkyRenderState GameRenderState RenderBuffers DynamicGpuData FrontendCommandEncoder
 FrontendRenderPass FogData AbstractTexture TextureAtlas RenderTarget CompiledRenderPipeline FrameGraphBuilder SectionMesh CompiledSectionMesh ClientLevel LevelExtractor
-RotatingSectionStorage FirstPersonHandsAndItemsRenderer ItemInHandRenderer GuiRenderer OptionsList""".split()
+RotatingSectionStorage FirstPersonHandsAndItemsRenderer ItemInHandRenderer GuiRenderer OptionsList GpuBackend GpuDevice GpuDeviceBackend CommandEncoderBackend RenderPassBackend GlBackend GlDevice GpuBuffer GpuTexture GpuTextureView GpuSampler
+CompiledRenderPipeline RenderPipelines DynamicUniforms PreferredGraphicsApi Window Minecraft GpuSurfaceBackend GpuSurface GpuFence ShaderSource""".split()
 CALLS = ("LevelRenderer", "GameRenderer", "SkyRenderer", "SectionCompiler")
 with zipfile.ZipFile(jar) as z:
     names = [n[:-6] for n in z.namelist() if n.endswith(".class")]

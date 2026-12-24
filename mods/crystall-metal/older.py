@@ -133,6 +133,8 @@ change("src/gametest/java/net/crystall/metal/test/PictureTest.java",
     ("gamerule spawn_mobs false", "gamerule doMobSpawning false"))
 
 if version in ("1.21.6", "1.21.7", "1.21.8"):
+    # Not asked for by 1.21.6, but it does no harm there: so one file fits all three
+    change(MAIN + "MetalEncoder.java", ("    @Override\n    public void copyToBuffer(", "    public void copyToBuffer("))
     # The world is drawn directly, without collecting what is to be drawn (states and command queues) first
     os.remove(os.path.join(out, MAIN + "mixin/GpuDeviceInfoMixin.java"))
     change("src/main/resources/crystall-metal.mixins.json", ('    "GpuDeviceInfoMixin",\n', ""))

@@ -74,7 +74,14 @@ def main():
     java = os.path.join(os.environ["JAVA_HOME"], "bin")
     cls = os.path.join(WORK, "driver-" + version)
     os.makedirs(cls, exist_ok=True)
-    subprocess.run([os.path.join(java, "javac"), "-nowarn", "-proc:none", "-d", cls, "-cp", os.pathsep.join(paths), os.path.join(HERE, "Driver.java")], check=True)
+    source = open(os.path.join(HERE, "Driver.java"), encoding="utf-8").read()
+    if version.startswith("26.1"):
+        for a, b in (("mc.gui.setScreen(", "mc.setScreen("), ("mc.gui.screen()", "mc.screen"), ("mc.gui.overlay()", "mc.getOverlay()"),
+                     ("Screenshot.grab(mc, false)", "Screenshot.grab(mc.gameDirectory, mc.getMainRenderTarget(), m -> {})")):
+            source = source.replace(a, b)
+    os.makedirs(cls + "-source", exist_ok=True)
+    open(os.path.join(cls + "-source", "Driver.java"), "w", encoding="utf-8").write(source)
+    subprocess.run([os.path.join(java, "javac"), "-nowarn", "-proc:none", "-d", cls, "-cp", os.pathsep.join(paths), os.path.join(cls + "-source", "Driver.java")], check=True)
     driver = os.path.join(WORK, "driver-%s.jar" % version)
     with zipfile.ZipFile(driver, "w") as z:
         z.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\nPremain-Class: Driver\n\n")
