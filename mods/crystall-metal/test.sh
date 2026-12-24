@@ -47,6 +47,7 @@ if [ "$PART" = opengl ] || [ "$PART" = iris ]; then
   # Drawn by the CPU: only the pictures count
   export CRYSTALL_NO_TIMES=1
   LIMIT=900
+  [ "$PART" = iris ] && LIMIT=4800 # waits for a hundred frames in each picture
 fi
 picture() {
   if [ -x /usr/bin/sips ]; then sips -s format jpeg -s formatOptions 80 "$1" --out "$2" >/dev/null; else convert "$1" -quality 80 "$2"; fi

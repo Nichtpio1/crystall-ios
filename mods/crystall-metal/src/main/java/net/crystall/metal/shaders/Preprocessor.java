@@ -79,7 +79,7 @@ public final class Preprocessor {
                             code.append(' ');
                         }
                     } else if (raw.startsWith("//", i)) {
-                        comment.append(raw, i + 2, raw.length());
+                        comment.append(raw, i, raw.length()); // with its slashes: a setting behind them is switched off
                         i = raw.length();
                     } else if (raw.startsWith("/*", i)) {
                         inComment = true;

@@ -17,10 +17,12 @@ public partial class MainWindow : Window
         InitializeComponent();
         Link("\uE80F", "Home", () => new HomePage(this));
         Link("\uE909", "Worlds", () => new WorldsPage(this));
+        Link("\uE7F8", "This PC", () => new PcPage());
         Link("\uE8B9", "Screenshots and clips", () => new ShotsPage());
         Link("\uE74C", "Mods and packs", () => new ModsPage());
         Link("\uE896", "Get mods", () => new GetPage());
         Link("\uE7FC", "Streaming", () => new StreamPage());
+        Link("\uEC4A", "Benchmark", () => new BenchPage());
         Link("\uE713", "Settings", () => new SettingsPage(this));
         _note.Tick += (_, _) => { _note.Stop(); Note.Visibility = Visibility.Collapsed; };
         Session.Say = text => Dispatcher.BeginInvoke(() => { NoteText.Text = text; Note.Visibility = Visibility.Visible; _note.Stop(); _note.Start(); });

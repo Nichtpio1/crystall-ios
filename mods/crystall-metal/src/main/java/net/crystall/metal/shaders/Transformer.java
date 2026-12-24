@@ -448,7 +448,8 @@ public final class Transformer {
     // ---------------------------------------------------------------- a program
 
     /**
-     * @param alphaTest GLSL that discards ("a" is the alpha of the first output), or null
+     * @param alphaTest GLSL that keeps a point ("a" is the alpha of the first output), or null. Only for gl_FragData and gl_FragColor, as
+     * with Iris: packs that name their outputs may keep anything in there. Photon keeps the light, and everything dark was gone
      * @param hand scale depth as OptiFine does for the hand
      */
     public Result transform(Source vs, Source fs, Kind kind, Vertices format, boolean shadow, boolean hand, String alphaTest) {
@@ -512,9 +513,6 @@ public final class Transformer {
                 next = l + 1;
                 fo.append("layout(location = @").append(l).append("@) out ").append(o.type).append(' ').append(o.name).append(";\n");
                 r.outputs.add(l);
-                if (l == 0 && o.type.equals("vec4")) {
-                    first = o.name;
-                }
             }
         }
 

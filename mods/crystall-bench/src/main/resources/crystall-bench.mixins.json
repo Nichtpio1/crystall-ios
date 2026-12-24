@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "net.crystall.bench.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["MinecraftClientMixin", "InGameHudMixin"],
+  "injectors": {"defaultRequire": 1}
+}

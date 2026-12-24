@@ -562,6 +562,10 @@ static NSNumber *When(NSDictionary *about) { return @((long long) about.fileModi
         NSString *problem = [_home play:ask];
         return problem ? [peer sendError:problem] : [peer sendJSON:@{}];
     }
+    if ([what isEqualToString:@"benchmark"]) {
+        id answer = [_home benchmark:ask];
+        return [answer isKindOfClass:NSDictionary.class] ? [peer sendJSON:answer] : [peer sendError:answer];
+    }
     if ([what isEqualToString:@"stream"]) {
         NSString *problem = [_home stream:ask to:peer];
         if (problem) [peer sendError:problem];

@@ -520,6 +520,13 @@ public final class ShaderRenderer {
         }
     }
 
+    /** The settings a pack has put into a comment, like Photon: they count too, unless each line is switched off with slashes. */
+    private static String settingsIn(String comments) {
+        StringBuilder r = new StringBuilder("\n");
+        comments.lines().map(String::strip).filter(l -> l.startsWith("const ")).forEach(l -> r.append(l).append('\n'));
+        return r.toString();
+    }
+
     private void configure(Transformer.Source s) {
         {
             for (String text : new String[]{s.comments(), s.code()}) {
@@ -535,7 +542,7 @@ public final class ShaderRenderer {
                     }
                 }
             }
-            Matcher m = SETTING.matcher(s.code());
+            Matcher m = SETTING.matcher(s.code() + settingsIn(s.comments()));
             while (m.find()) {
                 String k = m.group(1);
                 String v = m.group(2).strip();
@@ -633,7 +640,7 @@ public final class ShaderRenderer {
         }
         p.code = c;
         p.targets = Arrays.stream(c.buffers).distinct().limit(8).toArray();
-        Matcher m = Pattern.compile("const\\s+bool\\s+(\\w+)MipmapEnabled\\s*=\\s*true").matcher(c.fragment.code() + c.vertex.code());
+        Matcher m = Pattern.compile("const\\s+bool\\s+(\\w+)MipmapEnabled\\s*=\\s*true").matcher(c.fragment.code() + settingsIn(c.fragment.comments()) + c.vertex.code() + settingsIn(c.vertex.comments()));
         while (m.find()) {
             if (color(m.group(1)) >= 0) {
                 p.mipmaps.add(color(m.group(1)));

@@ -56,6 +56,8 @@ sealed class Settings
     /// <summary>Closing the window leaves the app in the tray.</summary>
     public bool StayInTray { get; set; }
     public bool DailyBackup { get; set; }
+    /// <summary>The game folder on this PC that was chosen last.</summary>
+    public string PcFolder { get; set; } = "";
     /// <summary>For each world.</summary>
     public int KeepBackups { get; set; } = 7;
     public Dictionary<string, Copied> BackedUp { get; set; } = [];

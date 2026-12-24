@@ -16,6 +16,7 @@
 #include "utils.h"
 
 #import "ios_uikit_bridge.h"
+#import "CrystallBenchmark.h"
 #import "CrystallBuiltInJIT.h"
 #import "JavaLauncher.h"
 #import "LauncherPreferences.h"
@@ -523,7 +524,7 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     }
 
     BOOL launchJar = NO;
-    NSString *metalAgent;
+    NSString *metalAgent, *benchmark;
     NSString *gameDir;
     NSString *defaultJRETag;
     NSCAssert(launchTarget, @"Unexpected nil launchTarget");
@@ -569,6 +570,7 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
         }
         replaceMCEFForIOS(gameDir, launchTarget);
         metalAgent = useMetalMod(gameDir, launchTarget);
+        benchmark = [CrystallBenchmark prepareLaunchIn:gameDir];
         disableForgeEarlyWindow(gameDir, launchTarget);
     } else {
         defaultJRETag = @"execute_jar";
@@ -736,6 +738,7 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
 
     NSString *librariesPath = [NSString stringWithFormat:@"%@/libs", NSBundle.mainBundle.bundlePath];
     margv[++margc] = [NSString stringWithFormat:@"-javaagent:%@/patchjna_agent.jar=", librariesPath].UTF8String;
+    if (benchmark) margv[++margc] = [NSString stringWithFormat:@"-Dcrystall.benchmark=%@", benchmark].UTF8String;
     if (metalAgent) {
         margv[++margc] = [NSString stringWithFormat:@"-javaagent:%@", metalAgent].UTF8String;
     }

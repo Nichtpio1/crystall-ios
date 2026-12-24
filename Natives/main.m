@@ -46,8 +46,11 @@ bool init_checkForsubstrated() {
     // Please kindly tell pwn20wnd that he sucks
     int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_ALL, 0};
     size_t miblen = 4;
-    size_t size;
+    // iOS refuses this question to a sandboxed app and leaves the size alone. Without a value of its own it was what lay
+    // on the stack: 56 GB in 1.0b106, asked for below and never given back, so the games engine and Java had no room left
+    size_t size = 0;
     int st = sysctl(mib, miblen, NULL, &size, NULL, 0);
+    if (st != 0 || size == 0) return false;
     struct kinfo_proc * process = NULL;
     struct kinfo_proc * newprocess = NULL;
     do {
@@ -57,24 +60,27 @@ bool init_checkForsubstrated() {
             if (process){
                 free(process);
             }
-            return nil;
+            return false;
         }
         process = newprocess;
         st = sysctl(mib, miblen, process, &size, NULL, 0);
     } while (st == -1 && errno == ENOMEM);
+    bool found = false;
     if (st == 0){
         if (size % sizeof(struct kinfo_proc) == 0){
             int nprocess = size / sizeof(struct kinfo_proc);
             if (nprocess){
                 for (int i = nprocess - 1; i >= 0; i--){
                     if(strcmp(process[i].kp_proc.p_comm,"substrated") == 0) {
-                        return true;
+                        found = true;
+                        break;
                     }
                 }
             }
         }
     }
-    return false;
+    free(process);
+    return found;
 }
 
 bool init_checkForJailbreak() {
@@ -94,7 +100,7 @@ bool init_checkForJailbreak() {
     }
 
     // Check if we have platform bit set
-    uint32_t flags;
+    uint32_t flags = 0;
     csops(0, CS_OPS_STATUS, &flags, sizeof(flags));
     if ((flags & CS_PLATFORM_BINARY) != 0) {
         return true;

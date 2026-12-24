@@ -1,6 +1,8 @@
 Crystall for Windows is a program for your PC that talks to Crystall on your iPad or iPhone, in your own network and encrypted. It needs Crystall 1.0b93 or newer.
 
 - **Worlds:** see all your worlds, start one on the iPad, back up one or all, and drop a world onto the window to put it on the iPad.
+- **This PC:** the worlds, mods, resource packs and shader packs of Minecraft on your PC, sent to the iPad with one click. The Minecraft Launcher, Prism Launcher, PolyMC, MultiMC, the Modrinth App and CurseForge are found by themselves. Under Worlds, "To this PC" brings a world from the iPad into them. It always becomes a new world, nothing is overwritten.
+- **Benchmark:** start it on the iPad and watch the FPS of every setting and shader pack come in as bars (needs Crystall 1.0b109 or newer).
 - **Screenshots:** see them and save them to the PC.
 - **Mods, resource packs and shader packs:** switch mods on and off, remove, add by dropping.
 - **Streaming:** play the iPad's running game in a window on the PC with keyboard, mouse or an Xbox controller. Resolution, frame rate, quality and sound can be chosen; there are screenshots, recordings, clips of the last seconds and a mini window.

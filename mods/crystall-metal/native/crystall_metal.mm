@@ -249,6 +249,14 @@ static id<MTLFunction> compileMSL(const std::string &src, const std::string &lab
     MTLCompileOptions *o = [MTLCompileOptions new];
     o.languageVersion = MTLLanguageVersion2_4;
     o.preserveInvariance = YES;
+    // Shader packs look for numbers that are none (isnan) and throw away the picture of the last frame then. Metal's fast
+    // way to calculate takes it for granted that there are none and may leave such a check out
+    bool careful = src.find("isnan") != std::string::npos || src.find("isinf") != std::string::npos;
+#if defined(__IPHONE_18_0) || defined(__MAC_15_0)
+    if (@available(iOS 18.0, macOS 15.0, *)) o.mathMode = MTLMathModeRelaxed;
+    else
+#endif
+    if (careful) o.fastMathEnabled = NO;
     NSError *err = nil;
     id<MTLLibrary> lib = [dev newLibraryWithSource:[NSString stringWithUTF8String:src.c_str()] options:o error:&err];
     if (!lib) {
