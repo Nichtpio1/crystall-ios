@@ -1,0 +1,29 @@
+Darwin sat12-bq153-c1e36620-2a99-4b3f-bf3d-61f0a5ba8866-7AAD0C6A8D7D.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+libshaderc_shared.1.dylib
+libshaderc_shared.dylib
+libspirv-cross-c.a
+libspirv-cross-core.a
+libspirv-cross-cpp.a
+libspirv-cross-glsl.a
+libspirv-cross-hlsl.a
+libspirv-cross-msl.a
+libspirv-cross-reflect.a
+libspirv-cross-util.a
+sources for 1.21.10 in /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older
+makeup-ultra-fast-shaders: https://cdn.modrinth.com/data/izsIPI7a/versions/lmC9ppNR/MakeUp-UltraFast-9.6b.zip
+bsl-shaders: https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
+complementary-reimagined: https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
+complementary-unbound: https://cdn.modrinth.com/data/R6NEzAwj/versions/6R8q1g3h/ComplementaryUnbound_r5.10.1.zip
+photon-shader: https://cdn.modrinth.com/data/lLqFfGNs/versions/BnGklH5y/photon_v1.4.zip
+solas-shader: https://cdn.modrinth.com/data/EpQFjzrQ/versions/wRYuBRyE/Solas%20Shader%20V3.10.zip
+shaders ended with 0
+title: 385 fps, median 1.58 ms, slowest 1% 11.47 ms, graphics chip 0.80 ms
+bsl day: 638 fps, median 0.74 ms, slowest 1% 6.45 ms, graphics chip 0.73 ms
+complementary-reimagined day: 419 fps, median 0.97 ms, slowest 1% 12.26 ms, graphics chip 1.29 ms
+complementary-unbound day: 445 fps, median 1.03 ms, slowest 1% 10.57 ms, graphics chip 0.87 ms
+makeup-ultra-fast day: 345 fps, median 1.83 ms, slowest 1% 14.00 ms, graphics chip 1.83 ms
+photon day: 591 fps, median 0.94 ms, slowest 1% 6.50 ms, graphics chip 0.95 ms
+solas day: 627 fps, median 0.81 ms, slowest 1% 6.20 ms, graphics chip 0.83 ms
