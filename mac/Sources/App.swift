@@ -31,6 +31,8 @@ enum Page: String, CaseIterable, Identifiable {
 final class Delegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         Updater.shared.follow()
+        // For the pictures that are made of the app while it is built
+        if ProcessInfo.processInfo.environment["CRYSTALL_PAGE"] != nil { NSApp.activate(ignoringOtherApps: true) }
         if ProcessInfo.processInfo.environment["CRYSTALL_PAGE"] == "play" {
             Task { @MainActor in
                 while Session.shared.info == nil { try? await Task.sleep(for: .seconds(0.3)) }

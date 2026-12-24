@@ -215,7 +215,8 @@ enum Files {
     private var searching = false
 
     func start() {
-        guard !searching else { return }
+        // The pictures made while it is built: without macOS' question about the network in front of the window
+        guard !searching, ProcessInfo.processInfo.environment["CRYSTALL_STILL"] == nil else { return }
         searching = true
         browser.delegate = self
         browser.searchForServices(ofType: "_crystall._tcp.", inDomain: "")

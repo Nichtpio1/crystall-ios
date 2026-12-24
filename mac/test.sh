@@ -41,32 +41,40 @@ mv "$V/mods/modmenu-17.0.0.jar" "$V/mods/modmenu-17.0.0.jar.disabled"
 for s in 1 2 3; do sips -c 387 640 --cropOffset 0 $((s * 200)) -s format png "$HERE/website/sky.jpg" --out "$V/screenshots/2026-12-2${s}_18.0$s.00.png" > /dev/null; done
 sips -c 64 64 -s format png "$HERE/website/sky.jpg" --out "$V/saves/Skyblock/icon.png" > /dev/null
 dotnet "$D/check/Crystall.Check.dll" fake 51515 "$F" "$P/stream.h264" > "$D/fake.log" 2>&1 &
+# macOS may ask whether something is allowed, and nobody is there to answer
+soon() { perl -e 'alarm 15; exec @ARGV' "$@"; }
 dns-sd -P "iPad Air" _crystall._tcp local 51515 ipad.local 192.0.2.7 > /dev/null 2>&1 &
 export CRYSTALL_DATA="$D/data"
-osascript -e 'tell application "System Events" to tell every process whose visible is true and name is not "Finder" to set visible to false' 2>/dev/null || true
+soon osascript -e 'tell application "System Events" to tell every process whose visible is true and name is not "Finder" to set visible to false' 2>/dev/null || true
+# In front, as when somebody opened it
+front() {
+  soon osascript -e 'tell application "System Events" to tell process "UserNotificationCenter" to click button "Allow" of window 1' > /dev/null 2>&1 || true
+  soon osascript -e 'tell application "System Events" to set frontmost of (first process whose name is "Crystall") to true' || true
+}
 look() { # name, page, seconds, [light]
-  if [ "$4" = light ]; then defaults write -g AppleInterfaceStyle Light; defaults delete -g AppleInterfaceStyle 2>/dev/null || true; else defaults write -g AppleInterfaceStyle Dark; fi
+  soon osascript -e "tell application \"System Events\" to tell appearance preferences to set dark mode to $([ "$4" = light ] && echo false || echo true)" || true
   CRYSTALL_PAGE=$2 "$APP" > "$D/$1.log" 2>&1 & local pid=$!
-  sleep "$3"
-  if kill -0 $pid 2>/dev/null; then screencapture -x "$P/$1.png" || echo "no picture of $1"; kill $pid; wait $pid 2>/dev/null || true
+  sleep 4; front; sleep "$3"
+  if kill -0 $pid 2>/dev/null; then soon screencapture -x "$P/$1.png" || echo "no picture of $1"; kill $pid; wait $pid 2>/dev/null || true
   else echo "FAILED  $1: the app ended by itself"; tail -20 "$D/$1.log"; bad=1; fi
 }
-look 0-first home 6
+look 0-first home 8
+export CRYSTALL_STILL=1
 CRYSTALL_PAIR=127.0.0.1:51515 CRYSTALL_PAGE=home "$APP" > "$D/pair.log" 2>&1 & pid=$!
-sleep 7; screencapture -x "$P/1-code.png" || true
-sleep 8; screencapture -x "$P/2-paired.png" || true
+sleep 3; front; sleep 5; soon screencapture -x "$P/1-code.png" || true
+sleep 18; soon screencapture -x "$P/2-paired.png" || true
 kill $pid 2>/dev/null || { echo "FAILED  pairing: the app ended by itself"; bad=1; }
 wait $pid 2>/dev/null || true
 grep -q '"key"' "$D/data/settings.json" || { echo "FAILED  not paired"; bad=1; }
-look 3-worlds worlds 6
-look 4-mods mods 6
-look 5-get get 9
-look 6-shots shots 7
-look 7-streaming streaming 5
-look 8-settings settings 6
-look 9-play play 9
-look a-home-light home 7 light
-look b-worlds-light worlds 6 light
+look 3-worlds worlds 12
+look 4-mods mods 12
+look 5-get get 14
+look 6-shots shots 14
+look 7-streaming streaming 8
+look 8-settings settings 10
+look 9-play play 16
+look a-home-light home 12 light
+look b-worlds-light worlds 12 light
 cat "$D"/*.log | grep -iE 'fatal|crash|error' | grep -v ' 0 Error' | head -10 || true
 tail -8 "$D/fake.log" || true
 exit $bad
