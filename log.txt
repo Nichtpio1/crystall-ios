@@ -10,16 +10,14 @@ No user sessions are running outdated binaries.
 No VM guests are running outdated hypervisor (qemu) binaries on this host.
 /home/runner/work/crystall-ios/crystall-ios/mods/crystall-bench/run-test/mods:
 total 4616
--rw-r--r-- 1 runner runner 2807718 Dec 24 13:08 iris.jar
--rw-r--r-- 1 runner runner 1915377 Dec 24 13:08 sodium.jar
+-rw-r--r-- 1 runner runner 2807718 Dec 24 13:13 iris.jar
+-rw-r--r-- 1 runner runner 1915377 Dec 24 13:13 sodium.jar
 
 /home/runner/work/crystall-ios/crystall-ios/mods/crystall-bench/run-test/shaderpacks:
 total 400
--rw-r--r-- 1 runner runner 406863 Dec 24 13:08 makeup.zip
-mogrify-im6.q16: unable to open image `/home/runner/work/crystall-ios/crystall-ios/mods/crystall-bench/run-test/screenshots/*.png': No such file or directory @ error/blob.c/OpenBlob/2964.
-cp: cannot stat '/home/runner/work/crystall-ios/crystall-ios/mods/crystall-bench/run-test/screenshots/*.jpg': No such file or directory
+-rw-r--r-- 1 runner runner 406863 Dec 24 13:13 makeup.zip
 #This file stores configuration options for Iris, such as the currently active shaderpack
-#Thu Dec 24 13:10:38 UTC 2026
+#Thu Dec 24 13:16:02 UTC 2026
 allowUnknownShaders=false
 colorSpace=SRGB
 disableUpdateMessage=false
@@ -27,8 +25,8 @@ enableDebugOptions=false
 enableShaders=false
 maxShadowRenderDistance=32
 shaderPack=makeup.zip
-{"minecraft":"1.21.11","date":1798117717019,"done":true,"results":[{"id":"own","name":"Your settings","fps":33.0,"low":14.2,"limit":0,"heat":1},{"id":"fast","name":"Fast","fps":56.1,"low":26.0,"limit":0,"heat":1},{"id":"beautiful","name":"Beautiful","fps":19.5,"low":6.4,"limit":0,"heat":1},{"id":"pack:makeup.zip","name":"MakeUp Ultra Fast","fps":5.7,"low":3.1,"limit":0,"heat":1}]}enableVsync:true
+{"minecraft":"1.21.11","date":1798118037075,"done":true,"taken":"fast","results":[{"id":"own","name":"Your settings","fps":30.1,"low":13.7,"limit":0,"heat":1},{"id":"fast","name":"Fast","fps":50.9,"low":25.1,"limit":0,"heat":1},{"id":"beautiful","name":"Beautiful","fps":17.2,"low":5.3,"limit":0,"heat":1},{"id":"pack:makeup.zip","name":"MakeUp Ultra Fast","fps":5.3,"low":3.1,"limit":0,"heat":1}]}enableVsync:true
 maxFps:120
-particles:0
-renderClouds:"true"
-renderDistance:6
+particles:2
+renderClouds:"false"
+renderDistance:5
