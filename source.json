@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b102",
-          "buildVersion": "102",
-          "date": "2026-12-24T03:43:39Z",
-          "localizedDescription": "**Crystall Metal on Minecraft 1.21.6, 1.21.7 and 26.1**\n\n- Crystall Metal, the renderer made for Apple's graphics chips, now also runs Minecraft **1.21.6 and 1.21.7** with Fabric, and **26.1, 26.1.1 and 26.1.2** without any mod. Together with the versions it had before, that is 1.21.6 to 1.21.11 and everything from 26.1 on.\n- Shader packs work on all of the new ones.\n- Choose it as the renderer in Profiles.\n\n**Fixed**\n\n- Shift-click in the inventory with a real keyboard and mouse on Minecraft 1.21.9 and newer.\n\nTested on a Mac with pictures of real worlds, not on an iPhone or iPad yet. Not possible for now: 1.21.5 would need a version of its own, and anything older than that is tied to OpenGL. Use MobileGlues there.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b102/Crystall.ipa",
-          "size": 345041983,
+          "version": "1.0b103",
+          "buildVersion": "103",
+          "date": "2026-12-24T04:19:34Z",
+          "localizedDescription": "**A controller at your PC or Mac now plays Minecraft Java**\n\n- Streaming Minecraft Java to Crystall for Windows or Crystall for Mac: a controller connected to the computer now works in the game. It uses the same buttons and speeds as a controller on the iPad. In menus the left stick moves the pointer on the computer.\n- This needs the newest Crystall on the iPad and on the computer.\n\n**Fixed**\n\n- The on-screen joystick stops you when your finger goes back to the middle. Before, you kept walking until you let go.\n- Button layouts from other people can no longer run anything in the app through a button's position.\n\nNot tried with a real iPad yet.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b103/Crystall.ipa",
+          "size": 345043779,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b102",
-      "versionDate": "2026-12-24T03:43:39Z",
-      "versionDescription": "**Crystall Metal on Minecraft 1.21.6, 1.21.7 and 26.1**\n\n- Crystall Metal, the renderer made for Apple's graphics chips, now also runs Minecraft **1.21.6 and 1.21.7** with Fabric, and **26.1, 26.1.1 and 26.1.2** without any mod. Together with the versions it had before, that is 1.21.6 to 1.21.11 and everything from 26.1 on.\n- Shader packs work on all of the new ones.\n- Choose it as the renderer in Profiles.\n\n**Fixed**\n\n- Shift-click in the inventory with a real keyboard and mouse on Minecraft 1.21.9 and newer.\n\nTested on a Mac with pictures of real worlds, not on an iPhone or iPad yet. Not possible for now: 1.21.5 would need a version of its own, and anything older than that is tied to OpenGL. Use MobileGlues there.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b102/Crystall.ipa",
-      "size": 345041983,
+      "version": "1.0b103",
+      "versionDate": "2026-12-24T04:19:34Z",
+      "versionDescription": "**A controller at your PC or Mac now plays Minecraft Java**\n\n- Streaming Minecraft Java to Crystall for Windows or Crystall for Mac: a controller connected to the computer now works in the game. It uses the same buttons and speeds as a controller on the iPad. In menus the left stick moves the pointer on the computer.\n- This needs the newest Crystall on the iPad and on the computer.\n\n**Fixed**\n\n- The on-screen joystick stops you when your finger goes back to the middle. Before, you kept walking until you let go.\n- Button layouts from other people can no longer run anything in the app through a button's position.\n\nNot tried with a real iPad yet.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b103/Crystall.ipa",
+      "size": 345043779,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
