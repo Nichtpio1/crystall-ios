@@ -3,7 +3,10 @@
 # test.sh <folder for the results> metal|opengl|shaders|compare
 set -e
 R="$1"
-PART="$2"
+PART="${2%%-*}"
+# shaders-1.21.10: the same with an older Minecraft
+OLDER=
+case "$2" in *-1.21.*) OLDER="${2#*-}" ;; esac
 cd "$(dirname "$0")"
 uname -a
 if [ "$PART" = opengl ] || [ "$PART" = iris ]; then
@@ -23,6 +26,11 @@ clang++ -std=c++17 -O2 -fobjc-arc -Wall -Wno-unguarded-availability-new -dynamic
   -framework Foundation -framework Metal -framework QuartzCore -framework AppKit
 fi
 LIB="$PWD/build/native/libcrystallmetal.dylib"
+VERSION=
+if [ -n "$OLDER" ]; then
+  python3 older.py "$PWD/build/older"
+  VERSION="-Pmc=$OLDER -Psources=$PWD/build/older"
+fi
 
 if [ "$PART" = metal ]; then
   mkdir -p build/ios
@@ -47,7 +55,7 @@ picture() {
 # A game that hangs shows where it hangs, and does not take the other results with it
 play() {
   # The same message about Metal is kept three times, not once per frame
-  ( set -o pipefail; $DISPLAY_RUN gradle runPictures --console=plain -PmetalLib="$2" -PrunDir="run-$1" -Ptimes="$R/times-$1.txt" $3 2>&1 \
+  ( set -o pipefail; $DISPLAY_RUN gradle runPictures --console=plain -PmetalLib="$2" -PrunDir="run-$1" -Ptimes="$R/times-$1.txt" $VERSION $3 2>&1 \
     | awk '/World loading finished/ {next} {k = $0; gsub(/0x[0-9a-f]+|[0-9]+/, "#", k)} !/MTL|Metal|validat/ || ++seen[k] <= 3 {print; fflush()}' > "$R/game-$1.txt" ) &
   local p=$! t=0 profiled=
   while kill -0 $p 2>/dev/null; do

@@ -28,7 +28,7 @@ jobs:
       fail-fast: false
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
-        part: [port-1.21.10]
+        part: [port-1.21.10, metal-1.21.10, shaders-1.21.10]
     permissions:
       contents: write
     steps:
@@ -46,7 +46,7 @@ jobs:
         if: ${{ !contains(matrix.part, '26.') }}
         with:
           path: ~/.gradle/caches/fabric-loom
-          key: loom-${{ startsWith(matrix.part, 'port') && matrix.part || '1.21.11' }}
+          key: loom-${{ contains(matrix.part, '1.21.10') && '1.21.10' || '1.21.11' }}
       # The shader tools take some minutes to compile: once, then they are kept
       - uses: actions/cache/restore@v4
         id: tools

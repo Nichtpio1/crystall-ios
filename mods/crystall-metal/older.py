@@ -87,7 +87,8 @@ change(MAIN + "MetalPipeline.java",
     ("import com.mojang.blaze3d.shaders.ShaderType;\n", ""),
     ("import net.minecraft.client.gl.ShaderSourceGetter;\n", IMPORTS),
     (*SOURCES, 2),
-    ("sources.get(", "sources.apply(", 2))
+    ("sources.get(", "sources.apply(", 2),
+    ("            case POINTS -> 0;\n", ""))
 change(MAIN + "mixin/RenderSystemMixin.java",
     ("import net.minecraft.client.gl.SamplerCache;\nimport net.minecraft.client.gl.ShaderSourceGetter;\n", IMPORTS),
     SOURCES,
@@ -120,4 +121,8 @@ change(MAIN + "ShaderRenderer.java",
     ('case "weather", ', 'case "weather", "weather_depth", "weather_no_depth", '),
     ('location.startsWith("translucent_terrain")', 'location.equals("translucent")'))
 change("src/main/resources/fabric.mod.json", ('"minecraft": "~1.21.11"', '"minecraft": ">=1.21.9 <=1.21.10"'))
+change("src/gametest/java/net/crystall/metal/test/PictureTest.java",
+    ("gamerule advance_time false", "gamerule doDaylightCycle false"),
+    ("gamerule advance_weather false", "gamerule doWeatherCycle false"),
+    ("gamerule spawn_mobs false", "gamerule doMobSpawning false"))
 print("sources for 1.21.10 in", out)
