@@ -459,7 +459,6 @@ static BOOL usesDownloadedJava(id launchTarget, int minVersion) {
 
 int launchJVM(NSString *username, id launchTarget, int width, int height, int minVersion) {
     NSLog(@"[JavaLauncher] Beginning JVM launch");
-    CrystallReleaseJITRoom(); // Java reserves its heap: give it the room kept for the games engine
 
     init_loadDefaultEnv();
     init_loadCustomEnv();

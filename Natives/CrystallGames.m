@@ -1241,7 +1241,6 @@ static NSString *openedTitle;
     CGPrepareSound();
     if (!engineHandle) {
         NSLog(@"[Games] Loading %@", CGEngineFile);
-        CrystallReleaseJITRoom(); // kept free for the engine since launch, it takes it now
         CrystallUpdateGameEntries(); // before the engine reads its library
         // RTLD_GLOBAL: DXMT finds the engine's macdrv functions with dlsym(RTLD_DEFAULT, ...), which in the engine's
         // own app searched the main program (madeira-exports.txt); here the engine is a library, so it must be global
