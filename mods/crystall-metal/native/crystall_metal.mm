@@ -250,7 +250,7 @@ static id<MTLFunction> compileMSL(const std::string &src, const std::string &lab
     o.languageVersion = MTLLanguageVersion2_4;
     o.preserveInvariance = YES;
     // Shader packs look for numbers that are none (isnan) and throw away the picture of the last frame then. Metal's fast
-    // way to calculate takes it for granted that there are none: the sky of Photon stayed black
+    // way to calculate takes it for granted that there are none and may leave such a check out
     bool careful = src.find("isnan") != std::string::npos || src.find("isinf") != std::string::npos;
 #if defined(__IPHONE_18_0) || defined(__MAC_15_0)
     if (@available(iOS 18.0, macOS 15.0, *)) o.mathMode = MTLMathModeRelaxed;
