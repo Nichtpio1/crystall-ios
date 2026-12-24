@@ -308,11 +308,13 @@ public final class Hooks {
         CameraRenderState camera = state.levelRenderState.cameraRenderState;
         if (handFeatures == null) {
             // Minecraft's own one is in use for the world at this moment
-            handBuffers = new RenderBuffers(1);
             //#if 26.1
-            handFeatures = new FeatureRenderDispatcher(new net.minecraft.client.renderer.SubmitNodeStorage(), mc.getModelManager(), handBuffers.bufferSource(), mc.getAtlasManager(),
-                handBuffers.outlineBufferSource(), handBuffers.crumblingBufferSource(), mc.font, state);
+            // The buffers are empty between solid and translucent. Minecraft draws them itself while the hand's matrix is still set
+            RenderBuffers own = mc.renderBuffers();
+            handFeatures = new FeatureRenderDispatcher(new net.minecraft.client.renderer.SubmitNodeStorage(), mc.getModelManager(), own.bufferSource(), mc.getAtlasManager(),
+                own.outlineBufferSource(), own.crumblingBufferSource(), mc.font, state);
             //#else
+            handBuffers = new RenderBuffers(1);
             handFeatures = new FeatureRenderDispatcher(handBuffers, mc.getModelManager(), mc.getAtlasManager(), mc.font, state);
             //#end
             handProjection = new ProjectionMatrixBuffer("hand with a shader pack");
@@ -352,12 +354,8 @@ public final class Hooks {
             features.set(r, handFeatures);
             //#if 26.1
             nodes.set(r, handFeatures.getSubmitNodeStorage());
-            draw.invoke(r, arguments);
-            handFeatures.renderAllFeatures();
-            handBuffers.bufferSource().endBatch();
-            //#else
-            draw.invoke(r, arguments);
             //#end
+            draw.invoke(r, arguments);
         } finally {
             //#if 26.1
             nodes.set(r, ownNodes);
