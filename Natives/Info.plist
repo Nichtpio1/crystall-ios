@@ -44,6 +44,34 @@
 					<string>AppIcon-Christmas60x60</string>
 				</array>
 			</dict>
+			<key>AppIcon-NewYear</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-NewYear60x60</string>
+				</array>
+			</dict>
+			<key>AppIcon-Valentine</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-Valentine60x60</string>
+				</array>
+			</dict>
+			<key>AppIcon-Easter</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-Easter60x60</string>
+				</array>
+			</dict>
+			<key>AppIcon-Halloween</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-Halloween60x60</string>
+				</array>
+			</dict>
 			<key>AppIcon-Emerald</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
@@ -105,6 +133,42 @@
 					<string>AppIcon-Christmas60x60</string>
 					<string>AppIcon-Christmas76x76</string>
 					<string>AppIcon-Christmas83.5x83.5</string>
+				</array>
+			</dict>
+			<key>AppIcon-NewYear</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-NewYear60x60</string>
+					<string>AppIcon-NewYear76x76</string>
+					<string>AppIcon-NewYear83.5x83.5</string>
+				</array>
+			</dict>
+			<key>AppIcon-Valentine</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-Valentine60x60</string>
+					<string>AppIcon-Valentine76x76</string>
+					<string>AppIcon-Valentine83.5x83.5</string>
+				</array>
+			</dict>
+			<key>AppIcon-Easter</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-Easter60x60</string>
+					<string>AppIcon-Easter76x76</string>
+					<string>AppIcon-Easter83.5x83.5</string>
+				</array>
+			</dict>
+			<key>AppIcon-Halloween</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-Halloween60x60</string>
+					<string>AppIcon-Halloween76x76</string>
+					<string>AppIcon-Halloween83.5x83.5</string>
 				</array>
 			</dict>
 			<key>AppIcon-Emerald</key>

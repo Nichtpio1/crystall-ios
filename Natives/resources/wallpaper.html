@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<!-- Crystall live wallpapers: drawn on the GPU behind the launcher. wallpaper.html?w=aurora|nebula|silk|overworld|winter -->
+<!-- Crystall live wallpapers: drawn on the GPU behind the launcher. wallpaper.html?w=aurora|nebula|silk|overworld|winter|newyear|valentine|easter|halloween -->
 <style>
   html, body { margin: 0; height: 100%; background: #07060c; overflow: hidden; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
@@ -12,6 +12,7 @@
 </head>
 <body>
 <canvas id="c"></canvas>
+<script src="events.js"></script>
 <script>
 (function () {
   "use strict";
@@ -147,7 +148,8 @@
   if (forIcon) for (var k in SCENES) SCENES[k].scale = 1;
   var canvas = document.getElementById("c");
   var still = matchMedia("(prefers-reduced-motion: reduce)");
-  var draw = name === "winter" ? winter(canvas) : name === "overworld" ? overworld(canvas) : shaderScene(canvas, SCENES[name] || SCENES.aurora);
+  var event = ["newyear", "valentine", "easter", "halloween"].indexOf(name) >= 0;
+  var draw = event ? eventScene(canvas, name, forIcon) : name === "winter" ? winter(canvas) : name === "overworld" ? overworld(canvas) : shaderScene(canvas, SCENES[name] || SCENES.aurora);
   if (!draw) return;
 
   function compile(gl, vs, fs) {
@@ -616,7 +618,7 @@
   }
 
   // Each scene starts somewhere different, then runs on its own clock
-  var offset = { aurora: 40, nebula: 120, silk: 10, overworld: 0, winter: 30 }[name] || 0;
+  var offset = { aurora: 40, nebula: 120, silk: 10, overworld: 0, winter: 30, newyear: 2, valentine: 9, easter: 5, halloween: 4 }[name] || 0;
   var start = performance.now(), pausedAt = 0, raf = 0, running = false;
   function frame(now) {
     raf = 0;
@@ -639,7 +641,7 @@
   // The launcher pauses it while a game runs or the app is in the background
   window.wallpaper = { pause: pause, resume: resume, snapshot: function () {
     draw(offset + ({ overworld: 14, aurora: 6, nebula: 0, silk: 3 }[name] || 0));
-    if (name === "winter") { // the pixels stay sharp in the large picture
+    if (event || name === "winter") { // the pixels stay sharp in the large picture
       var big = document.createElement("canvas"), k = Math.ceil(600 / canvas.width); big.width = canvas.width * k; big.height = canvas.height * k;
       var b = big.getContext("2d"); b.imageSmoothingEnabled = false; b.drawImage(canvas, 0, 0, big.width, big.height);
       return big.toDataURL("image/png");

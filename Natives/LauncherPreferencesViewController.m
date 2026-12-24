@@ -13,6 +13,7 @@
 #import "LauncherPrefManageJREViewController.h"
 #import "CrystallBackdrop.h"
 #import "CrystallFocusStyle.h"
+#import "CrystallSnow.h"
 #import "CrystallJavaDownloader.h"
 #import "UIKit+hook.h"
 
@@ -55,6 +56,10 @@
     self.rendererKeys = getRendererKeys(NO);
     self.rendererList = getRendererNames(NO);
     
+    // The icon of an event can be chosen while the event is
+    NSString *event = [CrystallSnowView eventOn:NSDate.date];
+    NSString *eventIcon = event ? @{@"christmas": @"AppIcon-Christmas", @"newyear": @"AppIcon-NewYear", @"valentine": @"AppIcon-Valentine", @"easter": @"AppIcon-Easter", @"halloween": @"AppIcon-Halloween"}[event] : nil;
+
     BOOL(^whenNotInGame)() = ^BOOL(){
         return self.navigationController != nil;
     };
@@ -100,22 +105,20 @@
                       showDialog(localize(@"Error", nil), error.localizedDescription);
                   }];
               },
-              @"pickKeys": @[
+              @"pickKeys": [@[
                   @"AppIcon-Light",
-                  @"AppIcon-Christmas",
                   @"AppIcon-Pixel",
                   @"AppIcon-Emerald",
                   @"AppIcon-Mono",
-                  @"AppIcon-Dark",
-              ],
-              @"pickList": @[
+                  @"AppIcon-Dark"
+              ] arrayByAddingObjectsFromArray:eventIcon ? @[eventIcon] : @[]],
+              @"pickList": [@[
                   localize(@"preference.title.appicon-default", nil),
-                  localize(@"preference.title.appicon-christmas", nil),
                   localize(@"preference.title.appicon-pixel", nil),
                   localize(@"preference.title.appicon-emerald", nil),
                   localize(@"preference.title.appicon-mono", nil),
                   localize(@"preference.title.appicon-dark", nil)
-              ]
+              ] arrayByAddingObjectsFromArray:eventIcon ? @[localize([@"preference.title.appicon-" stringByAppendingString:event], nil)] : @[]]
             },
             @{@"key": @"language",
               @"hasDetail": @YES,
@@ -162,10 +165,10 @@
                   [NSNotificationCenter.defaultCenter postNotificationName:CrystallHomeNeedsRefreshNotification object:nil];
               }
             },
-            // Snow everywhere, in December and the first days of January (CrystallSnow.m)
+            // The looks of the events, each only while its event is (CrystallSnow.m)
             @{@"key": @"christmas",
               @"hasDetail": @YES,
-              @"icon": @"snowflake",
+              @"icon": @"party.popper",
               @"type": self.typeSwitch,
               @"enableCondition": whenNotInGame,
               @"action": ^void(BOOL on) {

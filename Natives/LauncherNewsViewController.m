@@ -335,7 +335,7 @@ enum {
 
     NSDictionary *background = [self backgroundForPage];
     data[@"background"] = background ?: (id)NSNull.null;
-    data[@"christmas"] = CrystallSnowView.christmas ? @YES : @NO;
+    data[@"event"] = CrystallSnowView.event ?: @"";
     id crystal = getPrefObject(@"general.loading_style");
     data[@"crystal"] = [crystal isKindOfClass:NSString.class] ? crystal : @"white";
     data[@"pad"] = @(CrystallControllerNav.isActive);

@@ -167,8 +167,12 @@
 "preference.title.wallpaper-overworld" = "Oberwelt";
 "preference.title.wallpaper-winter" = "Winternacht";
 "preference.title.appicon-christmas" = "Weihnachten";
-"preference.title.christmas" = "Weihnachtslook";
-"preference.detail.christmas" = "Schnee, Lichter und eine Winternacht im ganzen Launcher. Er kommt im Dezember von selbst und geht nach dem 6. Januar. Das Weihnachts-Icon findest du unter App-Icon festlegen.";
+"preference.title.appicon-newyear" = "Neujahr";
+"preference.title.appicon-valentine" = "Valentinstag";
+"preference.title.appicon-easter" = "Ostern";
+"preference.title.appicon-halloween" = "Halloween";
+"preference.title.christmas" = "Event-Looks";
+"preference.detail.christmas" = "Der Launcher schmückt sich zu Weihnachten, Neujahr, Valentinstag, Ostern und Halloween. Jeder Look kommt und geht von selbst mit seinem Event, genau wie sein App-Icon in der Icon-Auswahl.";
 "crystall.shortcut.add" = "Zum Home-Bildschirm…";
 "crystall.shortcut.add.short" = "Home-Bildschirm";
 "crystall.shortcut.edit" = "Bearbeiten";
