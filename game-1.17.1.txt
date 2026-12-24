@@ -1,6 +1,6 @@
 /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/natives-1.17.1/libglfw_real.dylib: replacing existing signature
-[15:46:56] [Render thread/INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
-[15:46:57] [Render thread/ERROR]: Failed to verify authentication
+[17:07:10] [Render thread/INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[17:07:11] [Render thread/ERROR]: Failed to verify authentication
 com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
 	at com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:56) ~[authlib-2.3.31.jar:?]
 	at com.mojang.authlib.yggdrasil.YggdrasilSocialInteractionsService.checkPrivileges(YggdrasilSocialInteractionsService.java:112) ~[authlib-2.3.31.jar:?]
@@ -14,9 +14,10 @@ Caused by: com.mojang.authlib.exceptions.MinecraftClientHttpException: Status: 4
 	at com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:47) ~[authlib-2.3.31.jar:?]
 	at com.mojang.authlib.yggdrasil.YggdrasilSocialInteractionsService.checkPrivileges(YggdrasilSocialInteractionsService.java:104) ~[authlib-2.3.31.jar:?]
 	... 5 more
-[15:46:57] [Render thread/INFO]: Setting user: Test
-[15:46:57] [Render thread/INFO]: Backend library: LWJGL version 3.3.1 build 7
-2026-12-24 15:46:58.126 java[1658:8008] Metal API Validation Enabled
-2026-12-24 15:46:58.385 java[1658:8008] [CrystallGL] OpenGL 3.3 on Apple Paravirtual device
-[15:46:58] [Render thread/INFO]: [STDERR]: [LWJGL] [ThreadLocalUtil] Unsupported JNI version detected, this may result in a crash. Please inform LWJGL developers.
-2026-12-24 15:46:59.210 osascript[1752:8399] Metal API Validation Enabled
+[17:07:11] [Render thread/INFO]: Setting user: Test
+[17:07:11] [Render thread/INFO]: Backend library: LWJGL version 3.3.1 build 7
+2026-12-24 17:07:12.001 java[1682:7866] Metal API Validation Enabled
+2026-12-24 17:07:12.264 java[1682:7866] [CrystallGL] OpenGL 3.3 on Apple Paravirtual device
+[17:07:12] [Render thread/INFO]: [STDERR]: [LWJGL] [ThreadLocalUtil] Unsupported JNI version detected, this may result in a crash. Please inform LWJGL developers.
+2026-12-24 17:07:13.027 osascript[1792:8252] Metal API Validation Enabled
+the game ended with 9
