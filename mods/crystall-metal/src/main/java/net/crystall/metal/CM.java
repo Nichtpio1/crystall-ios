@@ -7,7 +7,7 @@ import org.slf4j.Logger;
 public final class CM {
     public static final Logger LOGGER = LogUtils.getLogger();
     /** Android: the same mod with native/../vulkan in place of Metal */
-    static final boolean VULKAN = !System.getProperty("os.name", "").toLowerCase().contains("mac") && !System.getProperty("os.name", "").toLowerCase().contains("ios");
+    public static final boolean VULKAN = !System.getProperty("os.name", "").toLowerCase().contains("mac") && !System.getProperty("os.name", "").toLowerCase().contains("ios");
     public static final String API = VULKAN ? "Vulkan" : "Metal";
     private static Boolean usable;
 

@@ -11,7 +11,7 @@ enum Kind { K_BUF = 1, K_TEX, K_VIEW, K_SAMP, K_PIPE, K_MEMORY, K_TEXEL, K_COMMA
 struct Garbage {
     uint64_t serial;
     int kind;
-    void *ptr;
+    uint64_t what;  // handles of Vulkan are this long on 32-bit devices too
 };
 
 static uint64_t cur = 1;
@@ -401,7 +401,7 @@ static VkDescriptorSet newSet(VkDescriptorSetLayout layout) {
         if (setPool) {
             i.descriptorPool = setPool;
             if (vkAllocateDescriptorSets(dev, &i, &s) == VK_SUCCESS) return s;
-            garbage.push_back({cur, K_SETS, (void *)(uintptr_t)setPool});
+            garbage.push_back({cur, K_SETS, (uint64_t)setPool});
         }
         if (freePools.empty()) {
             setPool = newPool(false);
@@ -438,7 +438,7 @@ static VkDescriptorSet verticesOf(Mem *m) {
 
 static void dropTexel(Buf *b) {
     // The GPU may still read through these
-    for (auto &x : b->texel) garbage.push_back({cur, K_TEXEL, (void *)(uintptr_t)x.second});
+    for (auto &x : b->texel) garbage.push_back({cur, K_TEXEL, (uint64_t)x.second});
     b->texel.clear();
 }
 
@@ -722,7 +722,7 @@ static void writeBuffer(Buf *dst, uint64_t dstOff, Buf *src, uint64_t srcOff, ui
         // Overwritten as a whole: new memory for the new content, the GPU keeps reading the old one
         Mem *m = takeMemory(dst->m->cap, dst->m->read);
         if (m) {
-            garbage.push_back({cur, K_MEMORY, dst->m});
+            garbage.push_back({cur, K_MEMORY, (uint64_t)(uintptr_t)dst->m});
             dropTexel(dst);
             dst->m = m;
             dst->lastUse = dst->lastUpload = 0;
@@ -909,13 +909,13 @@ static void submit(VkFence fence, bool last) {
         afterCopies(cbPre, copiedPre);
         vkEndCommandBuffer(cbPre);
         c[n++] = cbPre;
-        garbage.push_back({cur, K_COMMANDS, cbPre});
+        garbage.push_back({cur, K_COMMANDS, (uint64_t)(uintptr_t)cbPre});
     }
     if (cbMain) {
         afterCopies(cbMain, copiedMain);
         vkEndCommandBuffer(cbMain);
         c[n++] = cbMain;
-        garbage.push_back({cur, K_COMMANDS, cbMain});
+        garbage.push_back({cur, K_COMMANDS, (uint64_t)(uintptr_t)cbMain});
     }
     cbPre = cbMain = VK_NULL_HANDLE;
     VkSubmitInfo s = {VK_STRUCTURE_TYPE_SUBMIT_INFO};
@@ -994,44 +994,44 @@ static void present(View *v) {
 static void release(Garbage &g) {
     switch (g.kind) {
         case K_BUF: {
-            Buf *b = (Buf *)g.ptr;
+            Buf *b = (Buf *)(uintptr_t)g.what;
             for (auto &x : b->texel) vkDestroyBufferView(dev, x.second, nullptr);
             giveMemory(b->m);
             delete b;
             break;
         }
         case K_TEX: {
-            Tex *t = (Tex *)g.ptr;
+            Tex *t = (Tex *)(uintptr_t)g.what;
             if (--t->refs == 0) destroyTex(t);
             break;
         }
         case K_VIEW: {
-            View *v = (View *)g.ptr;
+            View *v = (View *)(uintptr_t)g.what;
             vkDestroyImageView(dev, v->v, nullptr);
             if (--v->tex->refs == 0) destroyTex(v->tex);
             delete v;
             break;
         }
         case K_SAMP: {
-            Samp *s = (Samp *)g.ptr;
+            Samp *s = (Samp *)(uintptr_t)g.what;
             vkDestroySampler(dev, s->s, nullptr);
             if (s->nearest != s->s) vkDestroySampler(dev, s->nearest, nullptr);
             delete s;
             break;
         }
         case K_PIPE: {
-            Pipe *p = (Pipe *)g.ptr;
+            Pipe *p = (Pipe *)(uintptr_t)g.what;
             waitReady(p);
             for (auto &x : p->variants) vkDestroyPipeline(dev, x.second, nullptr);
             for (VkShaderModule m : p->modules) vkDestroyShaderModule(dev, m, nullptr);
             delete p;
             break;
         }
-        case K_MEMORY: giveMemory((Mem *)g.ptr); break;
-        case K_TEXEL: vkDestroyBufferView(dev, (VkBufferView)(uintptr_t)g.ptr, nullptr); break;
-        case K_COMMANDS: freeCommands.push_back((VkCommandBuffer)g.ptr); break;
+        case K_MEMORY: giveMemory((Mem *)(uintptr_t)g.what); break;
+        case K_TEXEL: vkDestroyBufferView(dev, (VkBufferView)g.what, nullptr); break;
+        case K_COMMANDS: freeCommands.push_back((VkCommandBuffer)(uintptr_t)g.what); break;
         case K_SETS: {
-            VkDescriptorPool p = (VkDescriptorPool)(uintptr_t)g.ptr;
+            VkDescriptorPool p = (VkDescriptorPool)g.what;
             vkResetDescriptorPool(dev, p, 0);
             freePools.push_back(p);
             break;
@@ -1068,7 +1068,7 @@ static void commit(uint64_t serial) {
     }
     // The sets of this frame are used again when the graphics chip is done with it
     if (setPool && !sets.empty()) {
-        garbage.push_back({cur, K_SETS, (void *)(uintptr_t)setPool});
+        garbage.push_back({cur, K_SETS, (uint64_t)setPool});
         setPool = VK_NULL_HANDLE;
         sets.clear();
     }
@@ -1106,7 +1106,7 @@ struct Reader {
     uint64_t l() { return next<uint64_t>(); }
     double d() { return next<double>(); }
     float f() { return next<float>(); }
-    template <class T> T *o() { return (T *)l(); }
+    template <class T> T *o() { return (T *)(uintptr_t)l(); }
 };
 
 static void setClear(Tex *t, uint32_t argb, double depth) {
@@ -1310,7 +1310,7 @@ static void run(const uint8_t *data, size_t len) {
                 break;
             }
             case OP_PRESENT: present(r.o<View>()); break;
-            case OP_DELETE: garbage.push_back({cur, a, r.o<void>()}); break;
+            case OP_DELETE: garbage.push_back({cur, a, r.l()}); break;
             case OP_COMMIT: commit(r.l()); break;
             default: LOG("unknown command %d", op); return;
         }

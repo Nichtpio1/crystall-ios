@@ -102,6 +102,7 @@ struct Module {
     std::set<uint32_t> used;  // numbers that show up in the code
     std::map<uint32_t, std::map<uint32_t, uint32_t>> wanted;  // decorations to be set
     size_t firstDecoration = 0;
+    std::set<uint32_t> gone;  // variables to be left out
 
     explicit Module(std::vector<uint32_t> &words) : w(words) { read(); }
 
@@ -214,9 +215,25 @@ struct Module {
             if (!n) break;
             if (!put && (i == firstDecoration || (op >= 19 && op <= 39))) insert();
             bool old = false;
+            if (op == OpEntryPoint && !gone.empty()) {
+                // The list of what the shader takes and gives comes after the name
+                size_t k = i + 3;
+                while (k < i + n && (w[k] >> 24)) k++;
+                size_t start = out.size();
+                out.insert(out.end(), w.begin() + i, w.begin() + k + 1);
+                for (k++; k < i + n; k++) {
+                    if (!gone.count(w[k])) out.push_back(w[k]);
+                }
+                out[start] = (uint32_t)(out.size() - start) << 16 | op;
+                i += n;
+                continue;
+            }
+            old = ((op == OpName || op == OpDecorate) && gone.count(w[i + 1])) || (op == OpVariable && gone.count(w[i + 2]));
             if (op == OpDecorate) {
                 auto x = wanted.find(w[i + 1]);
-                old = x != wanted.end() && x->second.count(w[i + 2]);
+                old = old || (x != wanted.end() && x->second.count(w[i + 2]));
+                // OpenGL numbers uniforms as well
+                old = old || (w[i + 2] == LocationD && x != wanted.end() && x->second.count(BindingD));
             }
             if (!old) out.insert(out.end(), w.begin() + i, w.begin() + i + n);
             if (invariant && op == OpMemberDecorate && w[i + 3] == BuiltInD && w[i + 4] == 0)
@@ -288,7 +305,7 @@ bool translate(const std::string &vs, const std::string &fs, const std::vector<A
         in.location = in.attribute >= 0 ? in.attribute : extra;
         if (in.attribute < 0) extra += v.locations(x.type);
         v.wanted[x.id][LocationD] = in.location;
-        if (v.used.count(x.id)) out.inputs.push_back(in);
+        out.inputs.push_back(in);
     }
 
     // What the vertex shader hands to the fragment shader: OpenGL connects it by name, Vulkan by number
@@ -309,8 +326,7 @@ bool translate(const std::string &vs, const std::string &fs, const std::vector<A
             error = "the vertex shader does not write " + x.name;
             return false;
         } else {
-            f.wanted[x.id][LocationD] = next;
-            next += f.locations(x.type);
+            f.gone.insert(x.id);
         }
     }
     connect(v, 1, out);

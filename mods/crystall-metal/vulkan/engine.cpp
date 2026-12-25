@@ -434,6 +434,25 @@ static void makeLayouts(Pipe *p, const cv::Program &g) {
 static std::atomic<int> newPipelines{0};
 
 // depthOn: this pass has a depth picture that belongs to it
+// Whole numbers that the shader takes as normal ones
+static VkFormat asRead(VkFormat f, int type) {
+    VkFormat to = f;
+    if (type == 0) {
+        switch (f) {
+            case VK_FORMAT_R8G8_UINT: to = VK_FORMAT_R8G8_USCALED; break;
+            case VK_FORMAT_R8G8B8A8_UINT: to = VK_FORMAT_R8G8B8A8_USCALED; break;
+            case VK_FORMAT_R8G8_SINT: to = VK_FORMAT_R8G8_SSCALED; break;
+            case VK_FORMAT_R8G8B8A8_SINT: to = VK_FORMAT_R8G8B8A8_SSCALED; break;
+            case VK_FORMAT_R16G16_UINT: to = VK_FORMAT_R16G16_USCALED; break;
+            case VK_FORMAT_R16G16B16A16_UINT: to = VK_FORMAT_R16G16B16A16_USCALED; break;
+            case VK_FORMAT_R16G16_SINT: to = VK_FORMAT_R16G16_SSCALED; break;
+            case VK_FORMAT_R16G16B16A16_SINT: to = VK_FORMAT_R16G16B16A16_SSCALED; break;
+            default: break;
+        }
+    }
+    return to == f || (featuresOf(to).bufferFeatures & VK_FORMAT_FEATURE_VERTEX_BUFFER_BIT) ? to : f;
+}
+
 static VkPipeline variant(Pipe *p, const Formats &f, bool depthOn) {
     uint64_t key = f.key | (uint64_t)depthOn << 63;
     std::lock_guard<std::mutex> g(p->lock);
@@ -451,7 +470,7 @@ static VkPipeline variant(Pipe *p, const Formats &f, bool depthOn) {
     VkVertexInputBindingDescription vb[2] = {{0, (uint32_t)p->stride, VK_VERTEX_INPUT_RATE_VERTEX}, {1, 0, VK_VERTEX_INPUT_RATE_VERTEX}};
     std::vector<VkVertexInputAttributeDescription> va;
     for (auto &in : p->inputs) {
-        if (in.attribute >= 0) va.push_back({(uint32_t)in.location, 0, vertexFormat(p->attrs[in.attribute].format), (uint32_t)p->attrs[in.attribute].offset});
+        if (in.attribute >= 0) va.push_back({(uint32_t)in.location, 0, asRead(vertexFormat(p->attrs[in.attribute].format), in.type), (uint32_t)p->attrs[in.attribute].offset});
         else va.push_back({(uint32_t)in.location, 1, in.type == 1 ? VK_FORMAT_R32G32B32A32_SINT : in.type == 2 ? VK_FORMAT_R32G32B32A32_UINT : VK_FORMAT_R32G32B32A32_SFLOAT, 0});
     }
     VkPipelineVertexInputStateCreateInfo v = {VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO};
@@ -536,7 +555,7 @@ static VkPipeline variant(Pipe *p, const Formats &f, bool depthOn) {
 
 // ---- shaders are kept on disk: translating them takes much longer than reading them
 
-static const int CACHE_VERSION = 1;  // to be raised when shaders.cpp changes what it writes
+static const int CACHE_VERSION = 2;  // to be raised when shaders.cpp changes what it writes
 static std::string cacheFolder;
 
 struct Packer {

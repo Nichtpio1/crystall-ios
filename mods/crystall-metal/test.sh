@@ -102,7 +102,18 @@ case "$PART" in vulkan*) export VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation C
 case "$PART" in
 metal) play metal "$LIB" || E=1 ;;
 opengl) play opengl off || E=1 ;;
-vulkan) play vulkan "$LIB" || E=1 ;;
+vulkan)
+play vulkan "$LIB" || E=1
+# The mod for Crystall for Android
+mkdir -p "$R/android"
+for v in 1.21.11 1.21.10 1.21.8; do
+  S=
+  [ $v = 1.21.11 ] || { python3 older.py "$PWD/build/older-$v" $v; S="-Pmc=$v -Psources=$PWD/build/older-$v"; }
+  rm -f build/libs/*.jar
+  gradle remapJar -q --console=plain -Pandroid=true $S > "$R/android-$v.txt" 2>&1 && cp build/libs/crystall-metal*.jar "$R/android/" || E=1
+done
+rm -f "$R"/android/*sources.jar
+ls -l "$R/android" ;;
 compare)
 # This version and an older one (OLD, a commit), in turns on the same computer: other computers have other speeds
 export CRYSTALL_COMPARE=1

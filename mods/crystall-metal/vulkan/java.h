@@ -320,6 +320,7 @@ static std::string str(JNIEnv *env, jstring s) {
 }
 
 JFN(jstring, init)(JNIEnv *env, jclass, jlong w) {
+    (void)w;
     static bool ok = start();
     if (!ok) return nullptr;
 #ifdef __ANDROID__
