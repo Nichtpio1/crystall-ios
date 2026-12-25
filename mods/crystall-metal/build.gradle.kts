@@ -71,6 +71,8 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 tasks.processResources {
+    // The mod for Macs brings its engine along (mac.sh)
+    providers.gradleProperty("macLib").orNull?.let { from(it) { into("crystall") } }
     inputs.property("version", project.version)
     filesMatching("fabric.mod.json") {
         expand(mapOf("version" to project.version))

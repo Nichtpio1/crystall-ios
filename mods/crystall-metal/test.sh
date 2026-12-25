@@ -14,6 +14,9 @@ if [ "$PART" = vulkan ] || [ "$PART" = vulkanpacks ]; then
   # Crystall Vulkan, the engine for Android, drawn by the CPU (lavapipe) and watched by Vulkan's own checks
   bash vulkan/linux.sh "$PWD/build/native"
   LIB="$PWD/build/native/libcrystallvulkan.so"
+elif [ "$PART" = mac ]; then
+  sw_vers
+  bash mac.sh "$R" "$HOME/metal-tools"
 elif [ "$PART" = opengl ] || [ "$PART" = iris ]; then
   sudo apt-get update -q >/dev/null
   sudo apt-get install -y -q --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 imagemagick >/dev/null
@@ -102,6 +105,28 @@ case "$PART" in vulkan*) export VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation C
 case "$PART" in
 metal) play metal "$LIB" || E=1 ;;
 opengl) play opengl off || E=1 ;;
+mac)
+# As a player has it: the mod with its engine inside, in a normal window that changes its size, then in full screen
+mkdir -p "$R/window" run
+soon() { bounded 15 "$@"; }
+for look in window full; do
+  printf 'onboardAccessibility:false\ntutorialStep:none\nfullscreen:%s\nsoundCategory_master:0.0\n' $([ $look = full ] && echo true || echo false) > run/options.txt
+  gradle runClient --console=plain -PmacLib="$PWD/build/native-mac" > "$R/game-$look.txt" 2>&1 & G=$!
+  for i in $(seq 60); do sleep 3; grep -q "Drawing with Metal" "$R/game-$look.txt" && break; kill -0 $G 2>/dev/null || break; done
+  sleep 25
+  soon osascript -e 'tell application "System Events" to set frontmost of (first process whose name is "java") to true'
+  sleep 2; soon screencapture -x "$R/window/$look-1.png"
+  if [ $look = window ]; then
+    soon osascript -e 'tell application "System Events" to tell (first process whose name is "java") to set size of window 1 to {620, 640}'
+    sleep 4; soon screencapture -x "$R/window/$look-2.png"
+  fi
+  grep -q "Drawing with Metal" "$R/game-$look.txt" && pgrep -f devlaunchinjector.Main >/dev/null || E=1
+  pkill -f devlaunchinjector.Main; wait $G
+done
+for f in "$R"/window/*.png; do picture "$f" "${f%.png}.jpg"; rm "$f"; done
+cp run/crash-reports/* "$R/" 2>/dev/null
+# And the scenes
+play metal "$PWD/build/native-mac/libcrystallmetal.dylib" || E=1 ;;
 vulkan)
 play vulkan "$LIB" || E=1
 # The mod for Crystall for Android

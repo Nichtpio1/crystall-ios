@@ -30,7 +30,7 @@ jobs:
       max-parallel: 2
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
-        part: [vulkanpacks]  # with +: the names of caches allow no commas
+        part: [mac]  # with +: the names of caches allow no commas
     permissions:
       contents: write
     steps:
@@ -55,15 +55,15 @@ jobs:
         if: ${{ runner.os == 'macOS' }}
         with:
           path: ~/metal-tools
-          key: metal-tools-${{ runner.arch }}-2026.5-2
+          key: ${{ matrix.part == 'mac' && 'mac' || 'metal' }}-tools-${{ runner.arch }}-2026.5-2
       - if: ${{ runner.os == 'macOS' && steps.tools.outputs.cache-hit != 'true' }}
-        run: bash mods/crystall-metal/test-tools.sh "$HOME/metal-tools"
+        run: bash mods/crystall-metal/${{ matrix.part == 'mac' && 'mac.sh tools' || 'test-tools.sh' }} "$HOME/metal-tools"
       - uses: actions/cache/save@v4
         if: ${{ runner.os == 'macOS' && steps.tools.outputs.cache-hit != 'true' }}
         continue-on-error: true
         with:
           path: ~/metal-tools
-          key: metal-tools-${{ runner.arch }}-2026.5-2
+          key: ${{ matrix.part == 'mac' && 'mac' || 'metal' }}-tools-${{ runner.arch }}-2026.5-2
       - name: Build and play
         env:
           HOMEBREW_NO_AUTO_UPDATE: 1

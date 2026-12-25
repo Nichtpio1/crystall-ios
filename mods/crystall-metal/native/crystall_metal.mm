@@ -1793,6 +1793,10 @@ static void attachLayer(void *surface) {
     bool ready = surface && [(__bridge id)surface isKindOfClass:CAMetalLayer.class];
     layer = ready ? (__bridge CAMetalLayer *)surface : [CAMetalLayer layer];
     layer.displaySyncEnabled = NO;
+    // Without this the wide colors of newer Macs make everything too colorful
+    CGColorSpaceRef colors = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+    layer.colorspace = colors;
+    CGColorSpaceRelease(colors);
     if (surface && !ready) {
         NSWindow *w = (__bridge NSWindow *)surface;
         void (^attach)(void) = ^{
