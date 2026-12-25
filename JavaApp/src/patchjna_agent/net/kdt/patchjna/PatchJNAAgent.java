@@ -30,8 +30,47 @@ public class PatchJNAAgent implements ClassFileTransformer {
             return patchProcessInfo(classfileBuffer);
         } else if (className.equals("imgui/ImFontAtlas")) {
             return patchImFontAtlas(classfileBuffer);
+        } else if (className.equals("net/minecraft/client/resources/FolderResourcePack")) {
+            return renameCall(classfileBuffer, "getCanonicalPath", "getAbsolutePath", "resources are found without asking for canonical paths");
+        } else if (className.equals("net/minecraft/client/resources/FallbackResourceManager")) {
+            return renameCall(classfileBuffer, "isDebugEnabled", "isTraceEnabled", "no stack trace is written for every opened resource");
         }
         return transformeredByteCode;
+    }
+
+    // What makes Minecraft 1.12.2 slow to load on new Java (Cleanroom runs on it), once or more for every single model
+    // and texture:
+    // - FolderResourcePack asks for the canonical path, also of what is inside the game's own jar
+    //   ("file:/.../1.12.2.jar!/assets/..."), to tell upper from lower case on file systems that do not. Java 8
+    //   remembered the answers, newer Java asks the system again each time, for every folder of a path that does not
+    //   exist. iOS tells the cases apart itself, so the plain path does.
+    // - FallbackResourceManager writes down a whole stack trace for every opened file when debug logging is on, and in
+    //   Forge and Cleanroom it always is (logs/debug.log). It only serves to find files that were never closed.
+    // Both are one call of a method without arguments: its name, a constant of the class, becomes that of another one.
+    static byte[] renameCall(byte[] in, String was, String becomes, String message) {
+        byte[] from = utf8Constant(was), to = utf8Constant(becomes);
+        int[] pattern = new int[from.length];
+        for (int i = 0; i < from.length; i++) pattern[i] = from[i];
+        int found = findUnique(in, pattern);
+        if (found == -1) {
+            System.out.println("PatchJNAAgent: " + was + " is not where it should be, left unchanged");
+            return null;
+        }
+        byte[] out = new byte[in.length - from.length + to.length];
+        System.arraycopy(in, 0, out, 0, found);
+        System.arraycopy(to, 0, out, found, to.length);
+        System.arraycopy(in, found + from.length, out, found + to.length, in.length - found - from.length);
+        System.out.println("PatchJNAAgent: " + message);
+        return out;
+    }
+
+    // A name as it stands in a class file: the tag, two bytes of length, the letters
+    private static byte[] utf8Constant(String name) {
+        byte[] out = new byte[3 + name.length()];
+        out[0] = 1;
+        out[2] = (byte) name.length();
+        for (int i = 0; i < name.length(); i++) out[3 + i] = (byte) name.charAt(i);
+        return out;
     }
 
     // Finds the one place where pattern (-1 = any byte) occurs; -1 if it is missing or not unique.
