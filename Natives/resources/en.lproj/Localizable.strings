@@ -863,7 +863,8 @@
 "crystall.bench.use" = "Use";
 "crystall.bench.keep" = "Keep my settings";
 "crystall.bench.hint" = "FPS on average / in the slowest moments";
-"crystall.cleanroom.how" = "Cleanroom runs Minecraft 1.12.2 on new Java. Its makers ask launchers not to download it: get the installer (.jar) on their page, then choose the file here. 0.7 and newer are experimental.";
+"crystall.cleanroom.how" = "Cleanroom runs Minecraft 1.12.2 on new Java. Its makers want it to be downloaded on their page: open it, tap the marked \"Installer\", and Crystall installs it. 0.7 and newer are experimental.";
+"crystall.cleanroom.tap" = "Tap the file that ends in \"installer.jar\" (\"Installer\"). Crystall cannot use the others.";
 "crystall.cleanroom.page" = "Open download page";
 "crystall.cleanroom.file" = "Choose installer file";
 "crystall.cleanroom.wrong" = "This file is not a Cleanroom installer.";

@@ -3,6 +3,7 @@
 #import "LauncherProfileEditorViewController.h"
 #import "UnzipKit.h"
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
+#import <WebKit/WebKit.h>
 #import "LauncherNavigationController.h"
 #import "WFWorkflowProgressView.h"
 #import "ios_uikit_bridge.h"
@@ -157,6 +158,134 @@ static BOOL cleanroomExperimental(NSString *number) {
     return [number compare:@"0.7" options:NSNumericSearch] != NSOrderedAscending;
 }
 
+// The makers' own page for one version, with its installer marked. The user taps it there, Crystall keeps the file.
+@interface CleanroomPageViewController : UIViewController <WKNavigationDelegate, WKUIDelegate>
+@property(nonatomic, copy) NSString *version;
+@property(nonatomic, copy) void (^whenDownloaded)(NSString *path);
+@property(nonatomic) WKWebView *webView;
+@property(nonatomic) BOOL triedOlder, downloading;
+@end
+
+@implementation CleanroomPageViewController
+
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.title = [@"Cleanroom " stringByAppendingString:self.version];
+    self.view.backgroundColor = UIColor.systemBackgroundColor;
+    self.webView = [[WKWebView alloc] initWithFrame:self.view.bounds];
+    self.webView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+    self.webView.navigationDelegate = self;
+    self.webView.UIDelegate = self;
+    [self.view addSubview:self.webView];
+    [self.webView loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:@"https://download.cleanroommc.com/"]]];
+    [self busy:YES];
+}
+
+- (void)busy:(BOOL)busy {
+    if (!busy) {
+        self.navigationItem.rightBarButtonItem = nil;
+        return;
+    }
+    UIActivityIndicatorView *indicator = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleMedium];
+    [indicator startAnimating];
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithCustomView:indicator];
+}
+
+- (void)webView:(WKWebView *)webView didFinishNavigation:(WKNavigation *)navigation {
+    if (!self.downloading) [self busy:NO];
+    // Opens the menu the installer is in and marks it. GitHub fetches its list of files a moment later, so look again for a while
+    NSString *mark = [NSString stringWithFormat:@"(function() {"
+        "var tries = 0, timer = 0, again = false;"
+        "function look() {"
+            "var a = document.querySelector('a[href$=\"/cleanroom-%@-installer.jar\"]');"
+            "if (!a) { if (++tries > 40) clearInterval(timer); return false; }"
+            "clearInterval(timer);"
+            "for (var e = a; e; e = e.parentElement) {"
+                "if (e.tagName === 'DETAILS') e.open = true;"
+                "if (e.classList.contains('dropdown-root')) { var box = e.querySelector('input.dropdown-toggle'); if (box) box.checked = true; }"
+            "}"
+            "a.style.outline = '3px solid #a66cff'; a.style.outlineOffset = '3px'; a.style.borderRadius = '6px';"
+            "a.scrollIntoView({block: 'center'});"
+            // Once more, in case the page builds itself anew
+            "if (!again) { again = true; setTimeout(look, 700); }"
+            "return true;"
+        "}"
+        "if (look()) return true;"
+        "timer = setInterval(look, 250);"
+        "return false;"
+    "})()", self.version];
+    [webView evaluateJavaScript:mark completionHandler:^(id found, NSError *error) {
+        // Their page has only the newest ten: the others are on their GitHub page
+        if (self.triedOlder || [found isEqual:@YES] || ![webView.URL.host isEqualToString:@"download.cleanroommc.com"]) return;
+        self.triedOlder = YES;
+        [self busy:YES];
+        [webView loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:[@"https://github.com/CleanroomMC/Cleanroom/releases/tag/" stringByAppendingString:self.version]]]];
+    }];
+}
+
+- (void)failed:(NSError *)error {
+    if (!self.downloading) [self busy:NO];
+    // Also reported when a tap became a download or another page
+    if (error.code == NSURLErrorCancelled || [error.domain isEqualToString:@"WebKitErrorDomain"]) return;
+    showDialog(localize(@"Error", nil), error.localizedDescription);
+}
+
+- (void)webView:(WKWebView *)webView didFailProvisionalNavigation:(WKNavigation *)navigation withError:(NSError *)error { [self failed:error]; }
+- (void)webView:(WKWebView *)webView didFailNavigation:(WKNavigation *)navigation withError:(NSError *)error { [self failed:error]; }
+
+- (void)webView:(WKWebView *)webView decidePolicyForNavigationAction:(WKNavigationAction *)action decisionHandler:(void (^)(WKNavigationActionPolicy))decisionHandler {
+    NSURL *url = action.request.URL;
+    NSString *file = url.lastPathComponent;
+    BOOL isFile = [file hasSuffix:@".jar"] || [file hasSuffix:@".zip"] || [file hasSuffix:@".tar.gz"];
+    if (!isFile) {
+        decisionHandler(WKNavigationActionPolicyAllow);
+        return;
+    }
+    decisionHandler(WKNavigationActionPolicyCancel);
+    if ([url.scheme isEqualToString:@"https"] && [file hasSuffix:@"-installer.jar"]) {
+        [self download:url];
+    } else {
+        showDialog(@"Cleanroom", localize(@"crystall.cleanroom.tap", nil));
+    }
+}
+
+// Links that want a new window stay in this one
+- (WKWebView *)webView:(WKWebView *)webView createWebViewWithConfiguration:(WKWebViewConfiguration *)configuration forNavigationAction:(WKNavigationAction *)action windowFeatures:(WKWindowFeatures *)windowFeatures {
+    [webView loadRequest:action.request];
+    return nil;
+}
+
+- (void)download:(NSURL *)url {
+    if (self.downloading) return;
+    self.downloading = YES;
+    [self busy:YES];
+    self.webView.userInteractionEnabled = NO;
+    self.webView.alpha = .5;
+    __weak CleanroomPageViewController *page = self;
+    [[NSURLSession.sharedSession downloadTaskWithURL:url completionHandler:^(NSURL *location, NSURLResponse *response, NSError *error) {
+        NSString *path = [NSTemporaryDirectory() stringByAppendingPathComponent:@"cleanroom-installer.jar"];
+        NSInteger status = [response isKindOfClass:NSHTTPURLResponse.class] ? ((NSHTTPURLResponse *)response).statusCode : 0;
+        BOOL done = NO;
+        if (location && status == 200) {
+            [NSFileManager.defaultManager removeItemAtPath:path error:nil];
+            done = [NSFileManager.defaultManager moveItemAtPath:location.path toPath:path error:&error];
+        }
+        NSString *problem = error.localizedDescription ?: [NSString stringWithFormat:@"HTTP %ld", (long)status];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            // Went back in the meantime
+            if (!page || page.navigationController.topViewController != page) return;
+            page.downloading = NO;
+            [page busy:NO];
+            page.webView.userInteractionEnabled = YES;
+            page.webView.alpha = 1;
+            if (done) page.whenDownloaded(path);
+            else showDialog(localize(@"Error", nil), problem);
+        });
+    }] resume];
+}
+
+@end
+
 @implementation ForgeInstallViewController
 
 - (void)viewDidLoad {
@@ -277,11 +406,20 @@ static BOOL cleanroomExperimental(NSString *number) {
 }
 
 // Cleanroom (Minecraft 1.12.2 on new Java) is not downloaded by Crystall: its makers ask launchers not to, the
-// ads on their download page pay for it. So the page opens, and Crystall installs the file from there.
-- (void)offerCleanroom {
+// ads on their download page pay for it. So their page opens, the user taps the file there, and Crystall installs it.
+- (void)offerCleanroom:(NSString *)version {
     UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Cleanroom" message:localize(@"crystall.cleanroom.how", nil) preferredStyle:UIAlertControllerStyleAlert];
     [alert addAction:[UIAlertAction actionWithTitle:localize(@"crystall.cleanroom.page", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
-        [UIApplication.sharedApplication openURL:[NSURL URLWithString:@"https://download.cleanroommc.com/"] options:@{} completionHandler:nil];
+        // It becomes part of an address and of a script
+        if ([version rangeOfString:@"^[0-9A-Za-z._-]+$" options:NSRegularExpressionSearch].location == NSNotFound) return;
+        CleanroomPageViewController *page = [CleanroomPageViewController new];
+        page.version = version;
+        __weak ForgeInstallViewController *list = self;
+        page.whenDownloaded = ^(NSString *path) {
+            [list.navigationController popToViewController:list animated:NO];
+            [list installCleanroom:path];
+        };
+        [self.navigationController pushViewController:page animated:YES];
     }]];
     [alert addAction:[UIAlertAction actionWithTitle:localize(@"crystall.cleanroom.file", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
         UIDocumentPickerViewController *picker = [[UIDocumentPickerViewController alloc] initForOpeningContentTypes:@[[UTType typeWithFilenameExtension:@"jar"]] asCopy:YES];
@@ -293,7 +431,11 @@ static BOOL cleanroomExperimental(NSString *number) {
 }
 
 - (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
-    UZKArchive *jar = [[UZKArchive alloc] initWithPath:urls.firstObject.path error:nil];
+    [self installCleanroom:urls.firstObject.path];
+}
+
+- (void)installCleanroom:(NSString *)path {
+    UZKArchive *jar = [[UZKArchive alloc] initWithPath:path error:nil];
     NSData *data = [jar extractDataFromFile:@"version.json" error:nil];
     NSMutableDictionary *json = data ? [NSJSONSerialization JSONObjectWithData:data options:NSJSONReadingMutableContainers error:nil] : nil;
     NSString *versionId = [json isKindOfClass:NSDictionary.class] ? json[@"id"] : nil;
@@ -303,11 +445,11 @@ static BOOL cleanroomExperimental(NSString *number) {
     }
     // The loader itself comes inside the installer
     for (NSDictionary *library in json[@"libraries"]) {
-        NSString *path = library[@"downloads"][@"artifact"][@"path"];
-        if (![path isKindOfClass:NSString.class] || [path containsString:@".."]) continue;
-        NSData *inside = [jar extractDataFromFile:[@"maven/" stringByAppendingString:path] error:nil];
+        NSString *inner = library[@"downloads"][@"artifact"][@"path"];
+        if (![inner isKindOfClass:NSString.class] || [inner containsString:@".."]) continue;
+        NSData *inside = [jar extractDataFromFile:[@"maven/" stringByAppendingString:inner] error:nil];
         if (!inside) continue;
-        NSString *target = [NSString stringWithFormat:@"%s/libraries/%@", getenv("GAME_DIR"), path];
+        NSString *target = [NSString stringWithFormat:@"%s/libraries/%@", getenv("GAME_DIR"), inner];
         [NSFileManager.defaultManager createDirectoryAtPath:target.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
         [inside writeToFile:target atomically:YES];
     }
@@ -878,7 +1020,7 @@ static BOOL cleanroomExperimental(NSString *number) {
     [self.dataLock unlock];
     
     if ([self.currentVendor isEqualToString:@"Cleanroom"]) {
-        [self offerCleanroom];
+        [self offerCleanroom:versionString];
         return;
     }
 
