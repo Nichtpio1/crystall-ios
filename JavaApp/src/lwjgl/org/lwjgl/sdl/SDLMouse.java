@@ -15,6 +15,13 @@ public final class SDLMouse {
     }
 
     public static int SDL_GetGlobalMouseState(FloatBuffer x, FloatBuffer y) {
+        // While the game holds the mouse, only the movement counts and the pointer stays where it is. Cleanroom 0.7
+        // takes hold of the mouse anew whenever this position changes, and the camera would stutter.
+        if (SDLShim.relativeMouse) {
+            if (x != null) x.put(x.position(), SDLShim.grabX);
+            if (y != null) y.put(y.position(), SDLShim.grabY);
+            return SDLShim.mouseButtons;
+        }
         // The game view always covers the whole screen, so window == global coordinates.
         return SDL_GetMouseState(x, y);
     }
@@ -65,6 +72,6 @@ public final class SDLMouse {
     }
 
     // Cleanroom 0.7 asks for these; they do nothing
-    public static long SDL_CreateColorCursor(SDL_Surface a0, int a1, int a2) { return 0; }
+    public static long SDL_CreateColorCursor(SDL_Surface a0, int a1, int a2) { return CURSOR; }
     public static boolean SDL_CursorVisible() { return false; }
 }

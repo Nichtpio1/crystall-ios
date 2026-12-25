@@ -40,6 +40,8 @@ void pojavTerminate() {
     br_terminate();
 }
 
+__thread basic_render_window_t* currentBundle;
+
 void* pojavGetCurrentContext() {
     return br_get_current();
 }

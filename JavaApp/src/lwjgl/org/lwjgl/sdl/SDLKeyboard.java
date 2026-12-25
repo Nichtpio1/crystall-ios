@@ -59,9 +59,18 @@ public final class SDLKeyboard {
         return true;
     }
 
+    /** The properties tell a system keyboard what to look like; Crystall shows its own. */
+    public static boolean SDL_StartTextInputWithProperties(long window, int properties) {
+        return SDL_StartTextInput(window);
+    }
+
+    public static boolean SDL_GetTextInputArea(long window, SDL_Rect.Buffer rect, java.nio.IntBuffer cursor) {
+        if (rect != null) rect.x(0).y(0).w(0).h(0);
+        if (cursor != null) cursor.put(cursor.position(), 0);
+        return true;
+    }
+
     // Cleanroom 0.7 asks for these; they do nothing
     public static int SDL_GetScancodeFromKey(int a0, java.nio.ShortBuffer a1) { return 0; }
-    public static boolean SDL_GetTextInputArea(long a0, SDL_Rect.Buffer a1, java.nio.IntBuffer a2) { return false; }
     public static void SDL_ResetKeyboard() {  }
-    public static boolean SDL_StartTextInputWithProperties(long a0, int a1) { return false; }
 }

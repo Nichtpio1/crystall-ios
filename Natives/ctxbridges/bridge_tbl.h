@@ -22,7 +22,9 @@ void (*br_setup_window)();
 void (*br_swap_interval)(int swapInterval);
 void (*br_terminate)();
 
-static __thread basic_render_window_t* currentBundle;
+// One for all files, defined in egl_bridge.m. As a static of this header every file had its own copy, and
+// pojavGetCurrentContext always read an empty one: glfwGetCurrentContext said there was no context.
+extern __thread basic_render_window_t* currentBundle;
 static inline basic_render_window_t* br_get_current() {
     return currentBundle;
 }

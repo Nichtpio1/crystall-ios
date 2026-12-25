@@ -58,6 +58,8 @@ final class SDLShim {
     static final long WINDOW_METAL = 0x20000000L;
 
     static final int DISPLAY_ID = 1;
+    /** One id for all windows, as they all are the game view. */
+    static final int WINDOW_ID = 1;
     static final int PIXELFORMAT_XRGB8888 = 0x16161804;
 
     // ---- state ----
@@ -102,6 +104,8 @@ final class SDLShim {
     static short modState;
     static int mouseButtons;
     static float mouseX, mouseY;
+    /** Where the pointer was when the game took hold of the mouse: there it stays on the screen until it lets go. */
+    static float grabX, grabY;
     static boolean mouseKnown;
 
     private static final ArrayDeque<Ev> queue = new ArrayDeque<Ev>();
@@ -396,6 +400,10 @@ final class SDLShim {
     }
 
     static void setRelativeMouse(long handle, boolean enabled) {
+        if (enabled && !relativeMouse) {
+            grabX = mouseX;
+            grabY = mouseY;
+        }
         relativeMouse = enabled;
         // The next motion event after a grab change must not count as movement.
         mouseKnown = false;

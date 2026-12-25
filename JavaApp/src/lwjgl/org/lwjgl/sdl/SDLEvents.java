@@ -44,7 +44,7 @@ public final class SDLEvents {
         memSet(a, 0, SDL_Event.SIZEOF);
         memPutInt(a, ev.type);
         memPutLong(a + 8, SDLShim.nanos());
-        memPutInt(a + 16, 1); // windowID / displayID
+        memPutInt(a + 16, SDLShim.WINDOW_ID); // windowID / displayID, both 1
         switch (ev.type) {
             case SDLShim.EVENT_KEY_DOWN:
             case SDLShim.EVENT_KEY_UP:

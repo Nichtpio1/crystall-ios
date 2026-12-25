@@ -40,6 +40,11 @@ public final class SDLInit {
         return SDL_SetAppMetadataProperty(SDLShim.text(name), SDLShim.text(value));
     }
 
-    // Cleanroom 0.7 asks for these; they do nothing
-    public static boolean SDL_IsMainThread() { return false; }
+    /**
+     * Whether windows and events may be used on this thread. The GLFW bridge allows it on every thread. Cleanroom 0.7
+     * reads no events at all on Apple systems while this is false.
+     */
+    public static boolean SDL_IsMainThread() {
+        return true;
+    }
 }
