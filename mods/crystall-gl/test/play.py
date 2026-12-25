@@ -123,7 +123,7 @@ def main():
     main_class = info["mainClass"]
     if iris:
         main_class, more = fabric(version, game)
-        paths = more + paths
+        paths = more + [p for p in paths if "/org/ow2/asm/" not in p]  # Fabric brings its own ASM and takes no second
     new = number >= (1, 20)
     run = os.path.join(WORK, version + ".txt")
     open(run, "w").write("\n".join(script(new, out)) + "\n")
