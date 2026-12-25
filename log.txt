@@ -1,8 +1,8 @@
 345 functions
 == 1.17.1-iris
-2026-12-25 11:37:56.422 java[1459:7301] [CrystallGL] OpenGL 3.3 on Apple Paravirtual device
-[Shim] TIME things: 37 fps
-[Shim] TIME above: 39 fps
+2026-12-25 12:26:38.450 java[1533:7738] [CrystallGL] OpenGL 3.3 on Apple Paravirtual device
+[Shim] TIME things: 39 fps
+[Shim] TIME above: 51 fps
 [Test] sodium mc1.17.1-0.3.4
 [Test] iris 1.17.x-v1.2.7
 [Test] makeup-ultra-fast-shaders 9.6b
