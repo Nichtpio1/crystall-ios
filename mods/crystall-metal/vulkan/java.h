@@ -187,9 +187,17 @@ static bool start() {
     ii.pApplicationInfo = &app1;
 #ifdef __ANDROID__
     const char *extensions[] = {VK_KHR_SURFACE_EXTENSION_NAME, VK_KHR_ANDROID_SURFACE_EXTENSION_NAME};
-    ii.enabledExtensionCount = 2;
-    ii.ppEnabledExtensionNames = extensions;
+#else
+    // The test: a window that only exists in memory
+    const char *extensions[] = {VK_KHR_SURFACE_EXTENSION_NAME, VK_EXT_HEADLESS_SURFACE_EXTENSION_NAME};
 #endif
+    uint32_t n = 0;
+    vkEnumerateInstanceExtensionProperties(nullptr, &n, nullptr);
+    std::vector<VkExtensionProperties> offered(n);
+    vkEnumerateInstanceExtensionProperties(nullptr, &n, offered.data());
+    for (auto &e : offered) ii.enabledExtensionCount += !strcmp(e.extensionName, extensions[0]) || !strcmp(e.extensionName, extensions[1]);
+    ii.ppEnabledExtensionNames = extensions;
+    if (ii.enabledExtensionCount != 2) ii.enabledExtensionCount = 0;  // without a window, for tests
     VkResult r = vkCreateInstance(&ii, nullptr, &instance);
     if (r != VK_SUCCESS) {
         LOG("Vulkan did not start: error %d", r);
@@ -198,7 +206,6 @@ static bool start() {
 #define LOAD(f) f = (PFN_##f)vkGetInstanceProcAddr(instance, #f);
     INSTANCE_FUNCTIONS(LOAD)
 #undef LOAD
-    uint32_t n = 0;
     vkEnumeratePhysicalDevices(instance, &n, nullptr);
     std::vector<VkPhysicalDevice> all(n);
     vkEnumeratePhysicalDevices(instance, &n, all.data());
@@ -231,9 +238,7 @@ static bool start() {
     vkEnumerateDeviceExtensionProperties(gpu, nullptr, &n, known.data());
     std::vector<const char *> wanted;
     for (auto &e : known) {
-#ifdef __ANDROID__
-        if (!strcmp(e.extensionName, VK_KHR_SWAPCHAIN_EXTENSION_NAME)) wanted.push_back(VK_KHR_SWAPCHAIN_EXTENSION_NAME);
-#endif
+        if (ii.enabledExtensionCount && !strcmp(e.extensionName, VK_KHR_SWAPCHAIN_EXTENSION_NAME)) wanted.push_back(VK_KHR_SWAPCHAIN_EXTENSION_NAME);
     }
     float priority = 1;
     VkDeviceQueueCreateInfo q = {VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO};
@@ -327,6 +332,8 @@ JFN(jstring, init)(JNIEnv *env, jclass, jlong w) {
     if (w && !window) window = (void *)w;
     if (windowPlace && *windowPlace) window = *windowPlace;
     chainOld = true;
+#else
+    if (vkCreateSwapchainKHR) window = &window;
 #endif
     return env->NewStringUTF(props.deviceName);
 }

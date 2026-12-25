@@ -820,6 +820,13 @@ static void makeChain(int w, int h) {
         if (r != VK_SUCCESS) surface = VK_NULL_HANDLE;
     }
 #endif
+#ifndef __ANDROID__
+    if (!surface) {
+        auto create = (PFN_vkCreateHeadlessSurfaceEXT)vkGetInstanceProcAddr(instance, "vkCreateHeadlessSurfaceEXT");
+        VkHeadlessSurfaceCreateInfoEXT i = {VK_STRUCTURE_TYPE_HEADLESS_SURFACE_CREATE_INFO_EXT};
+        if (create) check(create(instance, &i, nullptr, &surface), "surface");
+    }
+#endif
     if (!surface) return;
     VkBool32 can = VK_FALSE;
     vkGetPhysicalDeviceSurfaceSupportKHR(gpu, family, surface, &can);

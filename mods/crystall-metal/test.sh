@@ -110,9 +110,8 @@ for v in 1.21.11 1.21.10 1.21.8; do
   S=
   [ $v = 1.21.11 ] || { python3 older.py "$PWD/build/older-$v" $v; S="-Pmc=$v -Psources=$PWD/build/older-$v"; }
   rm -f build/libs/*.jar
-  gradle remapJar -q --console=plain -Pandroid=true $S > "$R/android-$v.txt" 2>&1 && cp build/libs/crystall-metal*.jar "$R/android/" || E=1
+  gradle remapJar -q --console=plain -Pandroid=true $S > "$R/android-$v.txt" 2>&1 && cp "$(ls build/libs/crystall-metal*.jar | grep -v sources | head -1)" "$R/android/crystall-metal$([ $v = 1.21.11 ] || echo -$v).jar" || E=1
 done
-rm -f "$R"/android/*sources.jar
 ls -l "$R/android" ;;
 compare)
 # This version and an older one (OLD, a commit), in turns on the same computer: other computers have other speeds
