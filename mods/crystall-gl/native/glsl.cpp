@@ -33,6 +33,15 @@ static std::string prepare(std::string s, bool vertex, const Options &opt, std::
         int number = n == std::string::npos ? 330 : atoi(s.c_str() + n);
         s.replace(0, e == std::string::npos ? s.size() : e, "#version " + std::to_string(std::max(number, 330)) + " core");
     }
+    // Words that only this compiler keeps for itself. Iris for 1.17 brings its own texture2D(sampler2D sampler, vec2)
+    static const std::regex sampler("\\bsampler\\b");
+    s = std::regex_replace(s, sampler, "cm_sampler");
+    for (const char *old : {"texture2D", "texture3D"}) {
+        if (s.find(old) == std::string::npos) continue;
+        std::regex own(std::string("\\bvec4\\s+") + old + "\\s*\\(");
+        std::regex word(std::string("\\b") + old + "\\b");
+        s = std::regex_replace(s, word, std::regex_search(s, own) ? std::string("cm_") + old : std::string("texture"));
+    }
     // uniform vec2 a = vec2(1.0, 2.0); the number is kept aside
     if (s.find("uniform") != std::string::npos) {
         static const std::regex start("(uniform\\s+(?:(?:lowp|mediump|highp)\\s+)?\\w+\\s+(\\w+))\\s*=\\s*([^;]+);");
@@ -60,11 +69,11 @@ static std::string prepare(std::string s, bool vertex, const Options &opt, std::
     }
     if (vertex) {
         for (auto &c : opt.casts) {
-            std::regex in("\\bin\\s+(?:(?:lowp|mediump|highp)\\s+)?(float|vec2|vec3|vec4)\\s+" + c.first + "\\s*;");
+            std::regex in("\\bin\\s+(?:(?:lowp|mediump|highp)\\s+)?(float|int|uint|[iu]?vec[234])\\s+" + c.first + "\\s*;");
             std::smatch m;
             if (!std::regex_search(s, m, in)) continue;
             std::string type = m[1];
-            int n = type == "float" ? 1 : type[3] - '0';
+            int n = isdigit((unsigned char)type.back()) ? type.back() - '0' : 1;
             s = m.prefix().str() + "in " + vectorOf(c.second, n) + " cm_in_" + c.first + ";\n#define " + c.first + " " + type + "(cm_in_" + c.first + ")\n" + m.suffix().str();
         }
     }

@@ -271,13 +271,43 @@ public final class Tools {
                 System.out.println("Ignored non-exists file: " + perJar);
                 continue;
             }
-            libStr.append(perJar + ":");
+            libStr.append((perJar.contains("/com/cleanroommc/lwjglxx/") ? withoutFreeBSD(perJar) : perJar) + ":");
         }
         libStr.append(DIR_HOME_VERSION + "/" + info.id + "/" + info.id + ".jar");
 
         return libStr.toString();
     }
     
+    // Cleanroom's LWJGL 2 layer asks for Platform.FREEBSD, which Crystall's LWJGL 3.3.3 does not have: opening
+    // the window would fail. A copy of the jar asks for LINUX instead, which is the same question there.
+    private static String withoutFreeBSD(String path) {
+        File copy = new File(path.substring(0, path.length() - 4) + "-crystall.jar");
+        if (copy.exists()) return copy.getAbsolutePath();
+        File part = new File(copy.getPath() + ".part");
+        try (java.util.zip.ZipFile in = new java.util.zip.ZipFile(path);
+             java.util.zip.ZipOutputStream out = new java.util.zip.ZipOutputStream(new java.io.FileOutputStream(part))) {
+            for (java.util.zip.ZipEntry entry : java.util.Collections.list(in.entries())) {
+                java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+                try (java.io.InputStream stream = in.getInputStream(entry)) {
+                    byte[] buffer = new byte[8192];
+                    for (int n; (n = stream.read(buffer)) > 0; ) bytes.write(buffer, 0, n);
+                }
+                byte[] data = bytes.toByteArray();
+                if (entry.getName().equals("org/lwjglx/opengl/Display.class")) {
+                    // A name in a class file: tag 1, two bytes of length, the text. ISO-8859-1 keeps every byte
+                    data = new String(data, "ISO-8859-1").replace("\u0001\u0000\u0007FREEBSD", "\u0001\u0000\u0005LINUX").getBytes("ISO-8859-1");
+                }
+                out.putNextEntry(new java.util.zip.ZipEntry(entry.getName()));
+                out.write(data);
+                out.closeEntry();
+            }
+        } catch (java.io.IOException e) {
+            e.printStackTrace();
+            return path;
+        }
+        return part.renameTo(copy) ? copy.getAbsolutePath() : path;
+    }
+
     public static void moveInside(String from, String to) {
         File fromFile = new File(from);
         for (File fromInside : fromFile.listFiles()) {

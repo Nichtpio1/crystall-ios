@@ -1,5 +1,8 @@
 #import "AFNetworking.h"
 #import "ForgeInstallViewController.h"
+#import "LauncherProfileEditorViewController.h"
+#import "UnzipKit.h"
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import "LauncherNavigationController.h"
 #import "WFWorkflowProgressView.h"
 #import "ios_uikit_bridge.h"
@@ -176,7 +179,7 @@
     [self.tableView registerClass:[ForgeVersionCell class] forCellReuseIdentifier:@"ForgeVersionCell"];
     [self.tableView registerClass:[MinecraftVersionHeaderView class] forHeaderFooterViewReuseIdentifier:@"MinecraftVersionHeader"];
     
-    UISegmentedControl *segment = [[UISegmentedControl alloc] initWithItems:@[@"Forge", @"NeoForge"]];
+    UISegmentedControl *segment = [[UISegmentedControl alloc] initWithItems:@[@"Forge", @"NeoForge", @"Cleanroom"]];
     segment.selectedSegmentIndex = 0;
     [segment addTarget:self action:@selector(segmentChanged:) forControlEvents:UIControlEventValueChanged];
     self.navigationItem.titleView = segment;
@@ -261,8 +264,72 @@
     }
     
     NSString *vendor = [segment titleForSegmentAtIndex:segment.selectedSegmentIndex];
+    // No list of its own: the segment stays on the one shown
+    if ([vendor isEqualToString:@"Cleanroom"]) {
+        segment.selectedSegmentIndex = [self.currentVendor isEqualToString:@"NeoForge"] ? 1 : 0;
+        [self offerCleanroom];
+        return;
+    }
     self.currentVendor = vendor;
     [self loadMetadataFromVendor:vendor];
+}
+
+// Cleanroom (Minecraft 1.12.2 on new Java) is not downloaded by Crystall: its makers ask launchers not to, the
+// ads on their download page pay for it. So the page opens, and Crystall installs the file from there.
+- (void)offerCleanroom {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Cleanroom" message:localize(@"crystall.cleanroom.how", nil) preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:localize(@"crystall.cleanroom.page", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [UIApplication.sharedApplication openURL:[NSURL URLWithString:@"https://download.cleanroommc.com/"] options:@{} completionHandler:nil];
+    }]];
+    [alert addAction:[UIAlertAction actionWithTitle:localize(@"crystall.cleanroom.file", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        UIDocumentPickerViewController *picker = [[UIDocumentPickerViewController alloc] initForOpeningContentTypes:@[[UTType typeWithFilenameExtension:@"jar"]] asCopy:YES];
+        picker.delegate = (id<UIDocumentPickerDelegate>)self;
+        [self presentViewController:picker animated:YES completion:nil];
+    }]];
+    [alert addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil]];
+    [self presentViewController:alert animated:YES completion:nil];
+}
+
+- (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
+    UZKArchive *jar = [[UZKArchive alloc] initWithPath:urls.firstObject.path error:nil];
+    NSData *data = [jar extractDataFromFile:@"version.json" error:nil];
+    NSMutableDictionary *json = data ? [NSJSONSerialization JSONObjectWithData:data options:NSJSONReadingMutableContainers error:nil] : nil;
+    NSString *versionId = [json isKindOfClass:NSDictionary.class] ? json[@"id"] : nil;
+    if (![versionId isKindOfClass:NSString.class] || ![versionId containsString:@"Cleanroom-"] || [versionId containsString:@"/"]) {
+        showDialog(localize(@"Error", nil), localize(@"crystall.cleanroom.wrong", nil));
+        return;
+    }
+    // 0.7 and newer need SDL3, which Crystall only has as far as Minecraft 26.3 uses it
+    NSString *number = [versionId componentsSeparatedByString:@"Cleanroom-"].lastObject;
+    if ([number compare:@"0.7" options:NSNumericSearch] != NSOrderedAscending) {
+        showDialog(localize(@"Error", nil), localize(@"crystall.cleanroom.new", nil));
+        return;
+    }
+
+    // The loader itself comes inside the installer
+    for (NSDictionary *library in json[@"libraries"]) {
+        NSString *path = library[@"downloads"][@"artifact"][@"path"];
+        if (![path isKindOfClass:NSString.class] || [path containsString:@".."]) continue;
+        NSData *inside = [jar extractDataFromFile:[@"maven/" stringByAppendingString:path] error:nil];
+        if (!inside) continue;
+        NSString *target = [NSString stringWithFormat:@"%s/libraries/%@", getenv("GAME_DIR"), path];
+        [NSFileManager.defaultManager createDirectoryAtPath:target.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+        [inside writeToFile:target atomically:YES];
+    }
+
+    // It carries the date of its own build; Crystall picks the renderer by the date of Minecraft, here 1.12.2's
+    json[@"releaseTime"] = json[@"time"] = @"2017-09-18T08:39:46+00:00";
+    NSString *jsonPath = [NSString stringWithFormat:@"%1$s/versions/%2$@/%2$@.json", getenv("GAME_DIR"), versionId];
+    [NSFileManager.defaultManager createDirectoryAtPath:jsonPath.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+    NSError *error = saveJSONToFile(json, jsonPath);
+    if (error) {
+        showDialog(localize(@"Error", nil), error.localizedDescription);
+        return;
+    }
+    [localVersionList addObject:@{@"id": versionId, @"type": @"custom"}];
+    LauncherProfileEditorViewController *vc = [LauncherProfileEditorViewController new];
+    vc.profile = @{@"name": versionId, @"lastVersionId": versionId}.mutableCopy;
+    [self.navigationController pushViewController:vc animated:YES];
 }
 
 - (void)refreshVersions {

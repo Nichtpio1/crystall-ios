@@ -383,9 +383,11 @@ static NSDictionary *fabricModInfo(NSString *path) {
 
 // The mods that cannot run with Crystall Metal: the ones that change the OpenGL drawing, and every mod that
 // depends on one of them (Podium needs Sodium, for example). Fabric does not start with a dependency missing.
-// Sodium and its relatives on other mod loaders wait as well: the library (mods/crystall-gl) was only tried without them.
-static NSArray<NSString *> *modsThatNeedOpenGL(NSString *modsDir) {
-    NSArray<NSString *> *all = @[@"sodium", @"iris", @"vulkanmod", @"nvidium", @"indium", @"embeddium", @"rubidium", @"oculus"];
+// With shaders (1.18 to 1.21.5 on the library, mods/crystall-gl) Sodium and Iris stay: the library draws their OpenGL.
+// Their relatives on other mod loaders wait, they were never tried.
+static NSArray<NSString *> *modsThatNeedOpenGL(NSString *modsDir, BOOL shaders) {
+    NSArray<NSString *> *all = shaders ? @[@"vulkanmod", @"nvidium", @"embeddium", @"rubidium", @"oculus"]
+        : @[@"sodium", @"iris", @"vulkanmod", @"nvidium", @"indium", @"embeddium", @"rubidium", @"oculus"];
     NSSet *openGLMods = [NSSet setWithArray:all];
     NSMutableDictionary<NSString *, NSSet *> *names = [NSMutableDictionary new], *needs = [NSMutableDictionary new];
     NSMutableArray<NSString *> *off = [NSMutableArray new];
@@ -397,7 +399,7 @@ static NSArray<NSString *> *modsThatNeedOpenGL(NSString *modsDir) {
         NSMutableSet *own = [NSMutableSet new];
         if ([info[@"id"] isKindOfClass:NSString.class]) [own addObject:info[@"id"]];
         if ([info[@"provides"] isKindOfClass:NSArray.class]) [own addObjectsFromArray:info[@"provides"]];
-        BOOL byName = [lower containsString:@"sodium"] || [lower hasPrefix:@"indium"] || [lower hasPrefix:@"iris"] || [lower hasPrefix:@"oculus"]
+        BOOL byName = (!shaders && ([lower containsString:@"sodium"] || [lower hasPrefix:@"indium"] || [lower hasPrefix:@"iris"])) || [lower hasPrefix:@"oculus"]
             || [lower hasPrefix:@"embeddium"] || [lower hasPrefix:@"rubidium"] || [lower containsString:@"vulkanmod"] || [lower containsString:@"nvidium"];
         if (byName || [own intersectsSet:openGLMods]) {
             [off addObject:file];
@@ -441,6 +443,12 @@ static NSString *useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
         chosen = NO;
     }
 
+    // Iris on the library: tried with Fabric. What waited from before comes back
+    NSArray<NSString *> *parts = [version isKindOfClass:NSString.class] ? [version componentsSeparatedByString:@"."] : @[];
+    int minor = parts.count > 1 ? parts[1].intValue : 0;
+    NSString *mainClass = launchTarget[@"mainClass"];
+    BOOL shaders = way == MetalWayLibrary && (minor == 18 || minor == 20 || (minor == 21 && parts.count > 2 && parts[2].intValue <= 1) || (minor == 21 && parts.count == 2))
+        && [mainClass isKindOfClass:NSString.class] && [mainClass containsString:@"fabricmc"];
     if (!chosen || way == MetalWayLibrary) {
         [fm removeItemAtPath:installed error:nil];
         for (NSString *file in [fm contentsOfDirectoryAtPath:waitingDir error:nil]) {
@@ -449,7 +457,7 @@ static NSString *useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
         }
         if (!chosen) return nil;
     }
-    for (NSString *file in modsThatNeedOpenGL(modsDir)) {
+    for (NSString *file in modsThatNeedOpenGL(modsDir, shaders)) {
         [fm createDirectoryAtPath:waitingDir withIntermediateDirectories:YES attributes:nil error:nil];
         NSString *target = [waitingDir stringByAppendingPathComponent:file];
         [fm removeItemAtPath:target error:nil];

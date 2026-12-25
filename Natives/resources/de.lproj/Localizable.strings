@@ -868,3 +868,8 @@
 "crystall.bench.use" = "Nehmen";
 "crystall.bench.keep" = "Meine behalten";
 "crystall.bench.hint" = "FPS im Durchschnitt / in den langsamsten Momenten";
+"crystall.cleanroom.how" = "Cleanroom startet Minecraft 1.12.2 auf neuem Java. Die Entwickler bitten Launcher, es nicht selbst zu laden: Hol dir den Installer (.jar, Version 0.6) auf ihrer Seite und wähle die Datei dann hier aus.";
+"crystall.cleanroom.page" = "Download-Seite öffnen";
+"crystall.cleanroom.file" = "Installer-Datei wählen";
+"crystall.cleanroom.wrong" = "Diese Datei ist kein Cleanroom-Installer.";
+"crystall.cleanroom.new" = "Cleanroom ab 0.7 braucht SDL3 und läuft noch nicht. Nimm eine 0.6-Version.";
