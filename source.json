@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b116",
-          "buildVersion": "116",
-          "date": "2026-12-25T19:32:02Z",
-          "localizedDescription": "**Cleanroom loads faster**\n\n- Cleanroom 0.6.13 now gets past its start on the iPad, but then took minutes to load models and textures. Crystall removes two slow steps that were repeated for every single file. How much faster it is on a device has not been measured yet.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b116/Crystall.ipa",
-          "size": 321465550,
+          "version": "1.0b117",
+          "buildVersion": "117",
+          "date": "2026-12-25T19:53:52Z",
+          "localizedDescription": "**Cleanroom 0.7 gets further**\n\n- Fixed the crash \"SDL has no current OpenGL context after adoption\" when Cleanroom 0.7 starts.\n- Cleanroom 0.7 now receives touches, mouse and keyboard. Before, it would have ignored all of them.\n- Opening the chat or a text field in Cleanroom 0.7 no longer fails, and the camera should turn smoothly.\n- Mods that ask whether graphics are active now get the right answer in every version.\n\nThese fixes have not been tried on a device yet. Cleanroom 0.7 is still experimental, 0.6.13 is the safer choice.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b117/Crystall.ipa",
+          "size": 321466270,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b116",
-      "versionDate": "2026-12-25T19:32:02Z",
-      "versionDescription": "**Cleanroom loads faster**\n\n- Cleanroom 0.6.13 now gets past its start on the iPad, but then took minutes to load models and textures. Crystall removes two slow steps that were repeated for every single file. How much faster it is on a device has not been measured yet.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b116/Crystall.ipa",
-      "size": 321465550,
+      "version": "1.0b117",
+      "versionDate": "2026-12-25T19:53:52Z",
+      "versionDescription": "**Cleanroom 0.7 gets further**\n\n- Fixed the crash \"SDL has no current OpenGL context after adoption\" when Cleanroom 0.7 starts.\n- Cleanroom 0.7 now receives touches, mouse and keyboard. Before, it would have ignored all of them.\n- Opening the chat or a text field in Cleanroom 0.7 no longer fails, and the camera should turn smoothly.\n- Mods that ask whether graphics are active now get the right answer in every version.\n\nThese fixes have not been tried on a device yet. Cleanroom 0.7 is still experimental, 0.6.13 is the safer choice.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b117/Crystall.ipa",
+      "size": 321466270,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
