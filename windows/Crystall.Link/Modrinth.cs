@@ -94,5 +94,5 @@ public sealed partial class Modrinth(HttpClient web)
     }
 
     public Task GetAsync(Pick pick, string to, IProgress<double>? progress = null, CancellationToken cancel = default) =>
-        Web.GetAsync(web, pick.Url, to, pick.Size, Convert.FromHexString(pick.Sha512), HashAlgorithmName.SHA512, progress, cancel);
+        Download.GetAsync(web, pick.Url, to, pick.Size, Convert.FromHexString(pick.Sha512), HashAlgorithmName.SHA512, progress, cancel);
 }

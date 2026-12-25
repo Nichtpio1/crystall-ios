@@ -124,20 +124,19 @@ struct MetalPage: View {
 
     var body: some View {
         List {
-            Section {
+            // Rows of their own: a header shows only one line
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Minecraft on this Mac, drawn with Metal").font(.title2.bold())
+                Text("Crystall Metal replaces OpenGL in Minecraft: Java Edition and runs shader packs such as BSL, Complementary and MakeUp. In the game they are under Options, Video Settings, Shader Packs.").foregroundStyle(.secondary)
+                if let problem { Text(problem).foregroundStyle(.red) }
+            }.fixedSize(horizontal: false, vertical: true).padding(.vertical, 10).listRowSeparator(.hidden)
+            Group {
                 ForEach(places ?? []) { row($0) }
                 if places?.isEmpty == true {
                     Text("No Minecraft \(Metal.versions.last!) to \(Metal.versions[0]) with Fabric was found on this Mac. Install Fabric for one of these versions first, or choose the mods folder of another launcher.").foregroundStyle(.secondary).padding(.vertical, 8)
                 }
-            } header: {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Minecraft on this Mac, drawn with Metal").font(.title2.bold()).foregroundStyle(.primary)
-                    Text("Crystall Metal replaces OpenGL in Minecraft: Java Edition and runs shader packs such as BSL, Complementary and MakeUp. In the game they are under Options, Video Settings, Shader Packs.").font(.body).foregroundStyle(.secondary)
-                    if let problem { Text(problem).font(.body).foregroundStyle(.red) }
-                }.textCase(nil).fixedSize(horizontal: false, vertical: true).padding(.vertical, 10)
-            } footer: {
-                Text("This is a beta. It was tested on Macs at GitHub, not yet by a person on their own Mac. Back up your worlds first.").foregroundStyle(.secondary).padding(.top, 8)
             }
+            Text("This is a beta. It was tested on Macs at GitHub, not yet by a person on their own Mac. Back up your worlds first.").font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).padding(.vertical, 8).listRowSeparator(.hidden)
         }
         .listStyle(.inset)
         .overlay { if places == nil { ProgressView() } }

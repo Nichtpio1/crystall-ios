@@ -6,7 +6,7 @@ name: Build Crystall
 on:
   push:
     # The Metal mod is worked on in its own branch with its own test (metal.yml)
-    branches-ignore: ['crystall-metal*', 'crystall-pc*', 'crystall-bench*', 'crystall-ui*', 'ui-pictures', 'crystall-mac*', 'mac-pictures', 'mac-glass']
+    branches-ignore: ['crystall-metal*', 'crystall-pc*', 'crystall-bench*', 'crystall-ui*', 'ui-pictures', 'crystall-mac*', 'crystall-linux*', 'mac-pictures', 'mac-glass', 'mac-linux']
     # The No-JIT Java has its own build (zero-jvm.yml)
     paths-ignore:
       - 'scripts/jre_zero/**'
@@ -15,13 +15,16 @@ on:
       - '.github/workflows/website.yml'
       - '.github/downloads.py'
       - '.github/workflows/zero-jvm.yml'
-      # The apps for Mac and Windows too (mac.yml, pc.yml)
+      # The apps for Mac, Windows and Linux too (mac.yml, pc.yml, linux.yml)
       - 'mac/**'
       - '.github/workflows/mac.yml'
       - 'release-notes/mac.md'
       - 'windows/**'
       - '.github/workflows/pc.yml'
       - 'release-notes/windows.md'
+      - 'linux/**'
+      - '.github/workflows/linux.yml'
+      - 'release-notes/linux.md'
   workflow_dispatch:
 
 # A newer push replaces a build that is still running

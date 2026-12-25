@@ -16,7 +16,15 @@ public sealed record PcFile(string Name, string Path, long Size, bool On);
 /// <summary>Finds the worlds and mods of the launchers on this PC. Only reads, except for BringAsync, which adds a new world.</summary>
 public static class PcMinecraft
 {
-    public static List<PcProfile> Find() => Find(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+    public static List<PcProfile> Find()
+    {
+        string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        if (OperatingSystem.IsWindows()) return Find(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), home);
+        // Linux: Minecraft's own folder is right in the home folder, the others are in ~/.local/share, or in a place of their own as a Flatpak
+        var roots = new List<string> { home, Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) };
+        foreach (string app in Folders(Path.Combine(home, ".var", "app"))) { roots.Add(app); roots.Add(Path.Combine(app, "data")); }
+        return [.. roots.Where(r => r.Length > 0).SelectMany(r => Find(r, home)).DistinctBy(p => Path.GetFullPath(p.Folder))];
+    }
 
     public static List<PcProfile> Find(string appData, string home)
     {

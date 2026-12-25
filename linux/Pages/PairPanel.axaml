@@ -1,0 +1,25 @@
+<UserControl x:Class="Crystall.Pages.PairPanel" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:Crystall" xmlns:p="clr-namespace:Crystall.Pages">
+  <StackPanel>
+    <StackPanel x:Name="Search">
+      <TextBlock Classes="Quiet" Text="Open Crystall on your iPhone, iPad or Android device. Both have to be in the same Wi-Fi. On Android, switch on “My PC” on Crystall's start page first."/>
+      <ItemsControl x:Name="Found" Margin="0,18,0,0" Focusable="False"><ItemsControl.ItemTemplate><DataTemplate>
+        <Border Classes="Row"><DockPanel>
+          <Button DockPanel.Dock="Right" Classes="accent" Content="Connect" Padding="18,6" Tag="{Binding}" Click="Connect"/>
+          <c:Glyph Kind="tablet" Size="22" Foreground="{StaticResource AccentText}" Margin="0,0,14,0"/>
+          <StackPanel><TextBlock Text="{Binding Name}" Classes="Strong"/><TextBlock Text="{Binding Address}" Classes="Quiet" FontSize="13"/></StackPanel>
+        </DockPanel></Border>
+      </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+      <Border x:Name="Looking" Classes="Row" Padding="16,16"><StackPanel><TextBlock x:Name="LookingText" Text="Looking for devices…" Classes="Quiet"/><ProgressBar IsIndeterminate="True" Height="3" Margin="0,12,0,0"/></StackPanel></Border>
+      <Expander Header="Enter the address yourself" Margin="0,14,0,0"><DockPanel Margin="0,6,0,0">
+        <Button DockPanel.Dock="Right" Content="Connect" Padding="18,6" Margin="8,0,0,0" Click="ConnectTyped"/>
+        <TextBox x:Name="Typed" ToolTip.Tip="Shown in Crystall on the device, for example 192.168.1.20:51515" AutomationProperties.Name="Address"/>
+      </DockPanel></Expander>
+    </StackPanel>
+    <Border x:Name="CodeBox" Classes="Box" Padding="26,28" IsVisible="False"><StackPanel>
+      <TextBlock x:Name="CodeHead" FontSize="18" FontWeight="SemiBold"/>
+      <TextBlock x:Name="Code" FontSize="54" FontWeight="SemiBold" Foreground="{StaticResource AccentText}" Margin="0,10,0,10"/>
+      <TextBlock Classes="Quiet" Text="The device asks for this code once. After that both find each other by themselves."/>
+      <Button Content="Cancel" Padding="18,6" Margin="0,18,0,0" HorizontalAlignment="Left" Click="Cancel"/>
+    </StackPanel></Border>
+  </StackPanel>
+</UserControl>

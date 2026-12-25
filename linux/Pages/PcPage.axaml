@@ -1,0 +1,25 @@
+<p:PadPage x:Class="Crystall.Pages.PcPage" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:Crystall" xmlns:p="clr-namespace:Crystall.Pages"><ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="24,16,28,28" MaxWidth="900">
+<TextBlock Text="Minecraft on this PC" Classes="Title"/>
+<TextBlock x:Name="None" Classes="Quiet" Text="No Minecraft Java was found on this PC. Crystall looks for the Minecraft Launcher, Prism Launcher, PolyMC, MultiMC, the Modrinth App and CurseForge." IsVisible="False"/>
+<StackPanel x:Name="All" IsVisible="False">
+<DockPanel LastChildFill="False">
+  <ComboBox x:Name="Profile" MinWidth="230" MaxWidth="330" DisplayMemberBinding="{Binding Title}" SelectionChanged="Chose" AutomationProperties.Name="Version on this PC"/>
+  <ComboBox x:Name="KindBox" MinWidth="150" Margin="8,0,0,0" SelectedIndex="0" SelectionChanged="Chose" AutomationProperties.Name="Kind"><ComboBoxItem Content="Worlds" Tag="world"/><ComboBoxItem Content="Mods" Tag="mods"/><ComboBoxItem Content="Resource packs" Tag="resourcepacks"/><ComboBoxItem Content="Shader packs" Tag="shaderpacks"/></ComboBox>
+  <Button DockPanel.Dock="Right" x:Name="AllButton" Content="Send all" Padding="16,6" Click="SendAll"/>
+</DockPanel>
+<DockPanel LastChildFill="False" Margin="0,12,0,16">
+  <TextBlock x:Name="ToText" Classes="Quiet" VerticalAlignment="Center" Margin="0,0,10,0" Text="Send to"/>
+  <ComboBox x:Name="Target" MinWidth="230" DisplayMemberBinding="{Binding Name}" SelectionChanged="TargetChosen" AutomationProperties.Name="Version on the device"/>
+</DockPanel>
+<Border x:Name="Busy" Classes="Row" IsVisible="False" Margin="0,0,0,14"><DockPanel><Button DockPanel.Dock="Right" Content="Stop" Padding="14,5" Click="Stop"/><StackPanel Margin="0,0,16,0"><TextBlock x:Name="BusyText" Classes="Strong"/><ProgressBar x:Name="BusyBar" Maximum="1" Height="4" Margin="0,8,0,0"/></StackPanel></DockPanel></Border>
+<TextBlock x:Name="Empty" Classes="Quiet" IsVisible="False"/>
+<ItemsControl x:Name="List" Focusable="False"><ItemsControl.ItemTemplate><DataTemplate>
+  <Border Classes="Row"><DockPanel>
+    <Button DockPanel.Dock="Right" Content="To the device" Padding="16,6" Tag="{Binding}" Click="SendOne" AutomationProperties.Name="{Binding SendName}"/>
+    <Button DockPanel.Dock="Right" Classes="Plain" Padding="9,7" Margin="0,0,8,0" Tag="{Binding}" Click="OpenFolder" ToolTip.Tip="Show in its folder" AutomationProperties.Name="{Binding FolderName}"><c:Glyph Kind="folder"/></Button>
+    <Border Width="44" Height="44" CornerRadius="7" Background="#3A3044" Margin="0,0,14,0" IsVisible="{Binding IsWorld}"><Grid><c:Glyph Kind="globe" Size="18" Foreground="{StaticResource AccentText}" HorizontalAlignment="Center"/><Image Source="{Binding Picture}" Width="44" Height="44" Stretch="UniformToFill" RenderOptions.BitmapInterpolationMode="None"/></Grid></Border>
+    <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Name}" Classes="Strong"/><TextBlock Text="{Binding More}" Classes="Quiet" FontSize="13"/></StackPanel>
+  </DockPanel></Border>
+</DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+</StackPanel>
+</StackPanel></ScrollViewer></p:PadPage>

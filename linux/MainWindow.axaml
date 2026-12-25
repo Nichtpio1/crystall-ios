@@ -1,0 +1,21 @@
+<Window x:Class="Crystall.MainWindow" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Crystall" Icon="/Assets/Crystall.png" Width="1140" Height="740" MinWidth="820" MinHeight="560" WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Back}" Foreground="{StaticResource Text1}" FontSize="14">
+  <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <DockPanel Margin="10,14,4,12" LastChildFill="False">
+      <StackPanel x:Name="Links" DockPanel.Dock="Top"/>
+      <Button x:Name="Device" DockPanel.Dock="Bottom" Classes="Plain" Background="{StaticResource Card}" Padding="13,11" Click="OpenDevices">
+        <StackPanel>
+          <DockPanel><Ellipse x:Name="Dot" Width="8" Height="8" Margin="0,1,9,0" Fill="{StaticResource Text2}"/><TextBlock x:Name="DeviceName" Classes="Strong"/></DockPanel>
+          <TextBlock x:Name="DeviceState" Classes="Quiet" FontSize="12" Margin="0,4,0,0"/>
+        </StackPanel>
+      </Button>
+      <Button x:Name="UpdateBox" DockPanel.Dock="Bottom" Classes="accent" HorizontalAlignment="Stretch" Padding="13,9" Margin="0,0,0,8" IsVisible="False" Click="InstallUpdate"><TextBlock x:Name="UpdateText"/></Button>
+    </DockPanel>
+    <ContentControl x:Name="Page" Grid.Column="1" Focusable="False"/>
+    <Border x:Name="Note" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="24" Padding="16,11" CornerRadius="8" Background="{StaticResource CardOver}" BorderBrush="{StaticResource Edge}" BorderThickness="1" IsVisible="False" IsHitTestVisible="False" MaxWidth="620">
+      <TextBlock x:Name="NoteText" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+    </Border>
+  </Grid>
+</Window>
