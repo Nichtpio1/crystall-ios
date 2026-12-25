@@ -34,14 +34,14 @@ static std::string wrap(std::string s, bool points) {
         size_t e = s.find_first_not_of(" \t\r\n", i + 4), b = s.find_last_not_of(" \t\r\n", i ? i - 1 : 0);
         if (e == std::string::npos || s[e] != '(' || b == std::string::npos || b < 3 || b == i - 1) continue;
         if (s.compare(b - 3, 4, "void")) continue;
-        s.insert(i, "cm_");
-        i += 3;
+        s.insert(i, "cmv_");
+        i += 4;
         found = true;
     }
     if (!found) return s;
     s += "\nvoid main() {\n";
     if (points) s += "    gl_PointSize = 1.0;\n";
-    return s + "    cm_main();\n    gl_Position.z = (gl_Position.z + gl_Position.w) * 0.5;\n}\n";
+    return s + "    cmv_main();\n    gl_Position.z = (gl_Position.z + gl_Position.w) * 0.5;\n}\n";
 }
 
 static bool compile(shaderc_compiler_t compiler, const std::string &text, Stage stage, std::vector<uint32_t> &out, std::string &error) {
