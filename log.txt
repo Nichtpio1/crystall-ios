@@ -1,4 +1,4 @@
-Linux ip-10-0-133-86 7.0.0-1018-aws #19~24.04.1-Ubuntu SMP PREEMPT Thu Nov 12 17:17:32 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+Linux ip-10-0-136-207 7.0.0-1018-aws #19~24.04.1-Ubuntu SMP PREEMPT Thu Nov 12 17:17:32 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
 
 Running kernel seems to be up-to-date.
 
@@ -9,14 +9,11 @@ No containers need to be restarted.
 No user sessions are running outdated binaries.
 
 No VM guests are running outdated hypervisor (qemu) binaries on this host.
-In file included from engine.cpp:787:
-java.h: In function ‘bool start()’:
-java.h:233:16: warning: unused variable ‘e’ [-Wunused-variable]
-  233 |     for (auto &e : known) {
-      |                ^
 19
 vulkan ended with 0
 sources for 1.21.10 in /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older-1.21.10
 sources for 1.21.8 in /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older-1.21.8
-total 200
--rw-r--r-- 1 runner runner 202367 Dec 25 23:27 crystall-metal-0.1.0.jar
+total 600
+-rw-r--r-- 1 runner runner 201837 Dec 25 23:34 crystall-metal-1.21.10.jar
+-rw-r--r-- 1 runner runner 202367 Dec 25 23:34 crystall-metal-1.21.8.jar
+-rw-r--r-- 1 runner runner 201437 Dec 25 23:33 crystall-metal.jar
