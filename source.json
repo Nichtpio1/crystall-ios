@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b111",
-          "buildVersion": "111",
-          "date": "2026-12-24T20:26:48Z",
-          "localizedDescription": "**Crystall Metal for many more Minecraft versions**\n\n- Crystall Metal draws Minecraft 1.17 to 1.21.11 now, with any mod loader or none. Until now it needed Fabric and 1.21.6 or newer, or Minecraft 26.1 and newer.\n- To use it, choose Crystall Metal as the renderer in your profile or in the settings.\n- Sodium, Embeddium, Iris and other mods that change the drawing pause while Crystall Metal draws. They come back when you choose another renderer.\n- Shader packs still need Fabric 1.21.6 to 1.21.11, or Minecraft 26.1 to 26.3.\n\n**Photon**\n\n- The new comparison pictures are here: the holes in dark hills are gone. That correction came with v1.0b110.\n\nWe played 1.17.1, 1.18.2, 1.19.4, 1.20.1, 1.21.1, 1.21.4 and 1.21.5 without mods on a computer: worlds, animals, inventory, night, rain, the Nether and the End look right. Nothing of this was tried on an iPhone or iPad yet, and not with other mods. If a version doesn't start, choose MobileGlues again and tell us which version it was.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b111/Crystall.ipa",
-          "size": 312261774,
+          "version": "1.0b112",
+          "buildVersion": "112",
+          "date": "2026-12-25T18:22:25Z",
+          "localizedDescription": "## Fixed: typing in Minecraft 26\n\n- The keyboard on the screen typed nothing in Minecraft 26.2 and the other 26 versions. Not yet tried on a device.\n\n## Shader packs on older versions\n\n- With the Crystall Metal renderer and Fabric, Sodium and Iris now stay on in Minecraft 1.18, 1.20 and 1.21 to 1.21.1. Tested on a Mac with 1.18.2, 1.20.1 and 1.21.1 and MakeUp Ultra Fast, not yet on an iPad.\n- Sodium and Iris that were moved to mods/crystall-metal-off come back at the next start of these versions.\n\n## CleanroomMC (Minecraft 1.12.2)\n\n- In the Forge installer there is now a Cleanroom button. It opens Cleanroom's download page and installs the installer file you choose. Versions 0.6 only. Untested.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b112/Crystall.ipa",
+          "size": 312271852,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b111",
-      "versionDate": "2026-12-24T20:26:48Z",
-      "versionDescription": "**Crystall Metal for many more Minecraft versions**\n\n- Crystall Metal draws Minecraft 1.17 to 1.21.11 now, with any mod loader or none. Until now it needed Fabric and 1.21.6 or newer, or Minecraft 26.1 and newer.\n- To use it, choose Crystall Metal as the renderer in your profile or in the settings.\n- Sodium, Embeddium, Iris and other mods that change the drawing pause while Crystall Metal draws. They come back when you choose another renderer.\n- Shader packs still need Fabric 1.21.6 to 1.21.11, or Minecraft 26.1 to 26.3.\n\n**Photon**\n\n- The new comparison pictures are here: the holes in dark hills are gone. That correction came with v1.0b110.\n\nWe played 1.17.1, 1.18.2, 1.19.4, 1.20.1, 1.21.1, 1.21.4 and 1.21.5 without mods on a computer: worlds, animals, inventory, night, rain, the Nether and the End look right. Nothing of this was tried on an iPhone or iPad yet, and not with other mods. If a version doesn't start, choose MobileGlues again and tell us which version it was.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b111/Crystall.ipa",
-      "size": 312261774,
+      "version": "1.0b112",
+      "versionDate": "2026-12-25T18:22:25Z",
+      "versionDescription": "## Fixed: typing in Minecraft 26\n\n- The keyboard on the screen typed nothing in Minecraft 26.2 and the other 26 versions. Not yet tried on a device.\n\n## Shader packs on older versions\n\n- With the Crystall Metal renderer and Fabric, Sodium and Iris now stay on in Minecraft 1.18, 1.20 and 1.21 to 1.21.1. Tested on a Mac with 1.18.2, 1.20.1 and 1.21.1 and MakeUp Ultra Fast, not yet on an iPad.\n- Sodium and Iris that were moved to mods/crystall-metal-off come back at the next start of these versions.\n\n## CleanroomMC (Minecraft 1.12.2)\n\n- In the Forge installer there is now a Cleanroom button. It opens Cleanroom's download page and installs the installer file you choose. Versions 0.6 only. Untested.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b112/Crystall.ipa",
+      "size": 312271852,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
