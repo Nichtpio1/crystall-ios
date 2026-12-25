@@ -239,6 +239,17 @@ static NSDictionary *downloadEntry(NSString *url, NSUInteger size, NSString *sha
             if ([library[@"size"] isKindOfClass:NSNumber.class]) artifact[@"size"] = library[@"size"];
         }
 
+        // Cleanroom lists Minecraft's own libraries with a link but no place: the place follows from the name, as
+        // the game's side works it out too
+        if (![artifact[@"path"] isKindOfClass:NSString.class]) {
+            NSArray<NSString *> *parts = [name componentsSeparatedByString:@":"];
+            if (parts.count >= 3) {
+                NSString *classifier = parts.count > 3 ? [@"-" stringByAppendingString:parts[3]] : @"";
+                artifact[@"path"] = [NSString stringWithFormat:@"%@/%@/%@/%@-%@%@.jar", [parts[0] stringByReplacingOccurrencesOfString:@"." withString:@"/"],
+                    parts[1], parts[2], parts[1], parts[2], classifier];
+            }
+        }
+
         NSString *path = [NSString stringWithFormat:@"%s/libraries/%@", getenv("GAME_DIR"), artifact[@"path"]];
         NSString *sha = artifact[@"sha1"];
         NSUInteger size = [artifact[@"size"] unsignedLongLongValue];

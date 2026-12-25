@@ -63,4 +63,8 @@ public final class SDLMouse {
     public static boolean SDL_HideCursor() {
         return true;
     }
+
+    // Cleanroom 0.7 asks for these; they do nothing
+    public static long SDL_CreateColorCursor(SDL_Surface a0, int a1, int a2) { return 0; }
+    public static boolean SDL_CursorVisible() { return false; }
 }

@@ -58,4 +58,10 @@ public final class SDLKeyboard {
     public static boolean SDL_HasScreenKeyboardSupport() {
         return true;
     }
+
+    // Cleanroom 0.7 asks for these; they do nothing
+    public static int SDL_GetScancodeFromKey(int a0, java.nio.ShortBuffer a1) { return 0; }
+    public static boolean SDL_GetTextInputArea(long a0, SDL_Rect.Buffer a1, java.nio.IntBuffer a2) { return false; }
+    public static void SDL_ResetKeyboard() {  }
+    public static boolean SDL_StartTextInputWithProperties(long a0, int a1) { return false; }
 }

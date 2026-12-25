@@ -39,4 +39,7 @@ public final class SDLInit {
     public static boolean SDL_SetAppMetadataProperty(ByteBuffer name, ByteBuffer value) {
         return SDL_SetAppMetadataProperty(SDLShim.text(name), SDLShim.text(value));
     }
+
+    // Cleanroom 0.7 asks for these; they do nothing
+    public static boolean SDL_IsMainThread() { return false; }
 }

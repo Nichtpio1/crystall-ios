@@ -58,4 +58,22 @@ public class SDL_Event extends Struct<SDL_Event> implements NativeResource {
     public static SDL_Event malloc(MemoryStack stack) { return new SDL_Event(stack.nmalloc(ALIGNOF, SIZEOF), null); }
     public static SDL_Event calloc(MemoryStack stack) { return new SDL_Event(stack.ncalloc(ALIGNOF, 1, SIZEOF), null); }
 
+
+    // Cleanroom 0.7 asks for these; they do nothing
+    public SDL_AudioDeviceEvent adevice() { return new SDL_AudioDeviceEvent(); }
+    public SDL_CameraDeviceEvent cdevice() { return new SDL_CameraDeviceEvent(); }
+    public SDL_TextEditingCandidatesEvent edit_candidates() { return new SDL_TextEditingCandidatesEvent(); }
+    public SDL_GamepadDeviceEvent gdevice() { return new SDL_GamepadDeviceEvent(); }
+    public SDL_GamepadSensorEvent gsensor() { return new SDL_GamepadSensorEvent(); }
+    public SDL_GamepadTouchpadEvent gtouchpad() { return new SDL_GamepadTouchpadEvent(); }
+    public SDL_JoyBatteryEvent jbattery() { return new SDL_JoyBatteryEvent(); }
+    public SDL_JoyDeviceEvent jdevice() { return new SDL_JoyDeviceEvent(); }
+    public SDL_PenAxisEvent paxis() { return new SDL_PenAxisEvent(); }
+    public SDL_PenButtonEvent pbutton() { return new SDL_PenButtonEvent(); }
+    public SDL_PinchFingerEvent pinch() { return new SDL_PinchFingerEvent(); }
+    public SDL_PenMotionEvent pmotion() { return new SDL_PenMotionEvent(); }
+    public SDL_PenProximityEvent pproximity() { return new SDL_PenProximityEvent(); }
+    public SDL_PenTouchEvent ptouch() { return new SDL_PenTouchEvent(); }
+    public SDL_SensorEvent sensor() { return new SDL_SensorEvent(); }
+    public SDL_TouchFingerEvent tfinger() { return new SDL_TouchFingerEvent(); }
 }

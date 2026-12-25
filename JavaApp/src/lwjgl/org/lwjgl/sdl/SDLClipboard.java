@@ -37,4 +37,13 @@ public final class SDLClipboard {
     public static boolean SDL_SetClipboardText(ByteBuffer text) {
         return SDL_SetClipboardText(SDLShim.text(text));
     }
+
+    // Cleanroom 0.7 asks for these; they do nothing
+    public static boolean SDL_ClearClipboardData() { return true; }
+    public static java.nio.ByteBuffer SDL_GetClipboardData(java.lang.CharSequence a0) { return null; }
+    public static java.lang.String SDL_GetPrimarySelectionText() { return null; }
+    public static boolean SDL_HasClipboardData(java.lang.CharSequence a0) { return false; }
+    public static boolean SDL_HasPrimarySelectionText() { return false; }
+    public static boolean SDL_SetClipboardData(SDL_ClipboardDataCallbackI a0, SDL_ClipboardCleanupCallbackI a1, long a2, org.lwjgl.PointerBuffer a3) { return true; }
+    public static boolean SDL_SetPrimarySelectionText(java.lang.CharSequence a0) { return true; }
 }

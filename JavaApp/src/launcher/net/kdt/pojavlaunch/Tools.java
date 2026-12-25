@@ -271,7 +271,8 @@ public final class Tools {
                 System.out.println("Ignored non-exists file: " + perJar);
                 continue;
             }
-            libStr.append((perJar.contains("/com/cleanroommc/lwjglxx/") ? withoutFreeBSD(perJar) : perJar) + ":");
+            libStr.append((perJar.contains("/com/cleanroommc/lwjglxx/") ? withoutFreeBSD(perJar)
+                    : perJar.contains("/com/cleanroommc/lwjgly/") ? withoutAppleExtensions(perJar) : perJar) + ":");
         }
         libStr.append(DIR_HOME_VERSION + "/" + info.id + "/" + info.id + ".jar");
 
@@ -306,6 +307,71 @@ public final class Tools {
             return path;
         }
         return part.renameTo(copy) ? copy.getAbsolutePath() : path;
+    }
+
+    // Cleanroom 0.7's LWJGL 2 layer reads the GL_APPLE_* fields of GLCapabilities, which Crystall's LWJGL does not
+    // have: making the window would fail. A copy of the jar takes each of them as "not there"
+    private static String withoutAppleExtensions(String path) {
+        File copy = new File(path.substring(0, path.length() - 4) + "-crystall.jar");
+        if (copy.exists()) return copy.getAbsolutePath();
+        File part = new File(copy.getPath() + ".part");
+        try (java.util.zip.ZipFile in = new java.util.zip.ZipFile(path);
+             java.util.zip.ZipOutputStream out = new java.util.zip.ZipOutputStream(new java.io.FileOutputStream(part))) {
+            for (java.util.zip.ZipEntry entry : java.util.Collections.list(in.entries())) {
+                java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+                try (java.io.InputStream stream = in.getInputStream(entry)) {
+                    byte[] buffer = new byte[8192];
+                    for (int n; (n = stream.read(buffer)) > 0; ) bytes.write(buffer, 0, n);
+                }
+                byte[] data = bytes.toByteArray();
+                if (entry.getName().equals("org/lwjgl/opengl/ContextCapabilities.class")) falseForAppleFields(data);
+                out.putNextEntry(new java.util.zip.ZipEntry(entry.getName()));
+                out.write(data);
+                out.closeEntry();
+            }
+        } catch (java.io.IOException e) {
+            e.printStackTrace();
+            return path;
+        }
+        return part.renameTo(copy) ? copy.getAbsolutePath() : path;
+    }
+
+    // "getfield GLCapabilities.GL_APPLE_x" becomes "pop, false, nothing": as long, and the same on the stack
+    static void falseForAppleFields(byte[] data) {
+        int count = (data[8] & 255) << 8 | data[9] & 255;
+        int[] tag = new int[count], first = new int[count], second = new int[count];
+        String[] text = new String[count];
+        int i = 10;
+        for (int k = 1; k < count; k++) {
+            tag[k] = data[i++];
+            int two = (data[i] & 255) << 8 | data[i + 1] & 255;
+            if (tag[k] == 1) {
+                text[k] = new String(data, i + 2, two, java.nio.charset.StandardCharsets.UTF_8);
+                i += 2 + two;
+            } else if (tag[k] == 5 || tag[k] == 6) {
+                i += 8;
+                k++;
+            } else if (tag[k] == 7 || tag[k] == 8 || tag[k] == 16 || tag[k] == 19 || tag[k] == 20) {
+                first[k] = two;
+                i += 2;
+            } else if (tag[k] == 15) {
+                i += 3;
+            } else {
+                first[k] = two;
+                second[k] = (data[i + 2] & 255) << 8 | data[i + 3] & 255;
+                i += 4;
+            }
+        }
+        for (; i + 2 < data.length; i++) {
+            if (data[i] != (byte) 0xb4) continue;
+            int k = (data[i + 1] & 255) << 8 | data[i + 2] & 255;
+            if (k <= 0 || k >= count || tag[k] != 9) continue;
+            if (!"org/lwjgl/opengl/GLCapabilities".equals(text[first[first[k]]])) continue;
+            if (!text[first[second[k]]].startsWith("GL_APPLE_")) continue;
+            data[i] = 0x57;
+            data[i + 1] = 0x03;
+            data[i + 2] = 0x00;
+        }
     }
 
     public static void moveInside(String from, String to) {

@@ -420,7 +420,7 @@ payload: native dep_mg java jre assets
 		cp $(SOURCEDIR)/depends/imgui-ios/libimgui-java64.dylib $(WORKINGDIR)/Crystall.app/Frameworks/ || exit 1; \
 	fi
 	cp -R $(SOURCEDIR)/JavaApp/libs/others/* $(WORKINGDIR)/Crystall.app/libs/ || exit 1
-	cp $(SOURCEDIR)/JavaApp/build/*.jar $(WORKINGDIR)/Crystall.app/libs/ || exit 1
+	cp $(SOURCEDIR)/JavaApp/build/*.jar $(SOURCEDIR)/JavaApp/build/lwjgl-cleanroom.zip $(WORKINGDIR)/Crystall.app/libs/ || exit 1
 	cp -R $(SOURCEDIR)/JavaApp/libs/caciocavallo/* $(WORKINGDIR)/Crystall.app/libs_caciocavallo || exit 1
 	cp -R $(SOURCEDIR)/JavaApp/libs/caciocavallo17/* $(WORKINGDIR)/Crystall.app/libs_caciocavallo17 || exit 1
 	$(call METHOD_DIRCHECK,$(OUTPUTDIR)/Payload)

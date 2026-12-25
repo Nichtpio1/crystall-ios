@@ -918,6 +918,19 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     if (launchJar) {
         classpath = [classpath stringByAppendingFormat:@":%@", launchTarget];
     }
+    // Cleanroom 0.7 and newer bring LWJGL 2's classes themselves, Crystall's own of the same name would win
+    NSString *versionId = [launchTarget isKindOfClass:NSDictionary.class] ? launchTarget[@"id"] : nil;
+    NSRange cleanroom = versionId ? [versionId rangeOfString:@"Cleanroom-"] : NSMakeRange(NSNotFound, 0);
+    if (versionId && cleanroom.location != NSNotFound &&
+            [[versionId substringFromIndex:NSMaxRange(cleanroom)] compare:@"0.7" options:NSNumericSearch] != NSOrderedAscending) {
+        NSMutableArray *jars = [NSMutableArray arrayWithObject:[librariesPath stringByAppendingPathComponent:@"lwjgl-cleanroom.zip"]];
+        for (NSString *file in [NSFileManager.defaultManager contentsOfDirectoryAtPath:librariesPath error:nil]) {
+            if ([file.pathExtension isEqualToString:@"jar"] && ![file isEqualToString:@"lwjgl.jar"]) {
+                [jars addObject:[librariesPath stringByAppendingPathComponent:file]];
+            }
+        }
+        classpath = [jars componentsJoinedByString:@":"];
+    }
     margv[++margc] = "-cp";
     margv[++margc] = classpath.UTF8String;
     margv[++margc] = "net.kdt.pojavlaunch.PojavLauncher";

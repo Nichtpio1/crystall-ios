@@ -389,4 +389,15 @@ public final class SDLVideo {
     public static boolean SDL_GL_ExtensionSupported(ByteBuffer extension) {
         return SDL_GL_ExtensionSupported(SDLShim.text(extension));
     }
+
+    // Cleanroom 0.7 asks for these; they do nothing
+    public static final int SDL_WINDOWPOS_CENTERED = 0x2FFF0000;
+    public static boolean SDL_FlashWindow(long a0, int a1) { return true; }
+    public static int SDL_GetSystemTheme() { return 0; }
+    public static int SDL_GetWindowID(long a0) { return 0; }
+    public static int SDL_GetWindowProperties(long a0) { return 0; }
+    public static boolean SDL_SetWindowAlwaysOnTop(long a0, boolean a1) { return true; }
+    public static boolean SDL_SetWindowOpacity(long a0, float a1) { return true; }
+    public static boolean SDL_SetWindowProgressState(long a0, int a1) { return true; }
+    public static boolean SDL_SetWindowProgressValue(long a0, float a1) { return true; }
 }

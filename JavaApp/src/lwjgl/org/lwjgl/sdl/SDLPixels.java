@@ -22,4 +22,7 @@ public final class SDLPixels {
     public static String SDL_GetPixelFormatName(int format) {
         return "SDL_PIXELFORMAT_XRGB8888";
     }
+
+    // Cleanroom 0.7 asks for these; they do nothing
+    public static int SDL_BITSPERPIXEL(int a0) { return 0; }
 }

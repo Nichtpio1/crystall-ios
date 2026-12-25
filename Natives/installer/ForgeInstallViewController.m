@@ -152,8 +152,8 @@
 @property(nonatomic, strong) dispatch_queue_t searchQueue;
 @end
 
-// 0.7 and newer need SDL3, which Crystall only has as far as Minecraft 26.3 uses it
-static BOOL cleanroomTooNew(NSString *number) {
+// 0.7 moved to SDL3: it runs on Crystall's stand-in, which is new and may fail
+static BOOL cleanroomExperimental(NSString *number) {
     return [number compare:@"0.7" options:NSNumericSearch] != NSOrderedAscending;
 }
 
@@ -301,11 +301,6 @@ static BOOL cleanroomTooNew(NSString *number) {
         showDialog(localize(@"Error", nil), localize(@"crystall.cleanroom.wrong", nil));
         return;
     }
-    if (cleanroomTooNew([versionId componentsSeparatedByString:@"Cleanroom-"].lastObject)) {
-        showDialog(localize(@"Error", nil), localize(@"crystall.cleanroom.new", nil));
-        return;
-    }
-
     // The loader itself comes inside the installer
     for (NSDictionary *library in json[@"libraries"]) {
         NSString *path = library[@"downloads"][@"artifact"][@"path"];
@@ -837,8 +832,8 @@ static BOOL cleanroomTooNew(NSString *number) {
     
     NSString *typeLabel = [self getLabelForVersionType:version];
     UIColor *typeColor = [self getColorForVersionType:version];
-    if ([vendor isEqualToString:@"Cleanroom"] && cleanroomTooNew(version)) {
-        typeLabel = localize(@"crystall.cleanroom.notyet", nil);
+    if ([vendor isEqualToString:@"Cleanroom"] && cleanroomExperimental(version)) {
+        typeLabel = localize(@"crystall.cleanroom.experimental", nil);
         typeColor = UIColor.secondaryLabelColor;
     }
     cell.subtitleLabel.text = typeLabel;
@@ -883,11 +878,7 @@ static BOOL cleanroomTooNew(NSString *number) {
     [self.dataLock unlock];
     
     if ([self.currentVendor isEqualToString:@"Cleanroom"]) {
-        if (cleanroomTooNew(versionString)) {
-            showDialog(@"Cleanroom", localize(@"crystall.cleanroom.new", nil));
-        } else {
-            [self offerCleanroom];
-        }
+        [self offerCleanroom];
         return;
     }
 

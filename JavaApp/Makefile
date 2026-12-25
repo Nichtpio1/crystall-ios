@@ -50,6 +50,12 @@ $(OUTPUTDIR)/lwjgl.jar: $(CLASSES) check_empty_classes
 	@cp -R $(OUTPUTDIR)/lwjgl/* $(OUTPUTDIR)/lwjgl_lib/
 	@cp -R $(SOURCEDIR)/lwjgl/META-INF $(OUTPUTDIR)/lwjgl_lib/
 	@$(BOOTJDK)/jar -cf $@ -C $(OUTPUTDIR)/lwjgl_lib .
+	@# For Cleanroom 0.7, which brings LWJGL 2's classes itself: the same jar without Crystall's own. Not named
+	@# .jar, so the "libs/*" classpath of every other game does not take it
+	@rm -rf $(OUTPUTDIR)/lwjgl_cleanroom && cp -R $(OUTPUTDIR)/lwjgl_lib $(OUTPUTDIR)/lwjgl_cleanroom
+	@cd $(OUTPUTDIR)/lwjgl_cleanroom && $(BOOTJDK)/jar -tf ../../libs/lwjgl/lwjgl-lwjglx.jar | grep '\.class$$' | while read -r f; do rm -f "$$f"; done
+	@cd $(OUTPUTDIR)/lwjgl_cleanroom && rm -f org/lwjgl/LWJGLException.class org/lwjgl/openal/ALCcontext.class org/lwjgl/openal/ALCdevice.class
+	@$(BOOTJDK)/jar -cf $(OUTPUTDIR)/lwjgl-cleanroom.zip -C $(OUTPUTDIR)/lwjgl_cleanroom .
 
 $(OUTPUTDIR)/patchjna_agent.jar: $(CLASSES)
 	@set -e
