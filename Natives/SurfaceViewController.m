@@ -245,7 +245,8 @@ BOOL CrystallMicrophoneWanted(void) {
         CallbackBridge_nativeSendChar(keychar);
     };
     self.inputTextField.sendCharMods = ^(jchar keychar, int mods){
-        CallbackBridge_nativeSendCharMods(keychar, mods);
+        // Minecraft 26 listens for plain characters only; without this the screen keyboard types nothing
+        if (!CallbackBridge_nativeSendCharMods(keychar, mods)) CallbackBridge_nativeSendChar(keychar);
     };
     self.inputTextField.sendKey = ^(int key, int scancode, int action, int mods) {
         CallbackBridge_nativeSendKey(key, scancode, action, mods);
