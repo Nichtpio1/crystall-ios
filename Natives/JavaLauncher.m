@@ -447,7 +447,7 @@ static NSString *useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
     NSArray<NSString *> *parts = [version isKindOfClass:NSString.class] ? [version componentsSeparatedByString:@"."] : @[];
     int minor = parts.count > 1 ? parts[1].intValue : 0;
     NSString *mainClass = launchTarget[@"mainClass"];
-    BOOL shaders = way == MetalWayLibrary && (minor == 18 || minor == 20 || (minor == 21 && parts.count > 2 && parts[2].intValue <= 1) || (minor == 21 && parts.count == 2))
+    BOOL shaders = way == MetalWayLibrary && ((minor >= 18 && minor <= 20) || (minor == 21 && (parts.count == 2 || parts[2].intValue <= 5)))
         && [mainClass isKindOfClass:NSString.class] && [mainClass containsString:@"fabricmc"];
     if (!chosen || way == MetalWayLibrary) {
         [fm removeItemAtPath:installed error:nil];
