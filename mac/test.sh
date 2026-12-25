@@ -88,6 +88,10 @@ look 4-mods mods 12
 look 5-get get 14
 look 6-shots shots 14
 look 7-streaming streaming 8
+S="$D/support"; mkdir -p "$S/minecraft/versions/fabric-loader-0.18.1-1.21.11" "$S/PrismLauncher/instances/Survival/minecraft/mods"
+echo '{"components":[{"uid":"net.minecraft","version":"1.21.8"},{"uid":"net.fabricmc.fabric-loader","version":"0.18.1"}]}' > "$S/PrismLauncher/instances/Survival/mmc-pack.json"
+echo x > "$S/PrismLauncher/instances/Survival/minecraft/mods/Crystall-Metal-Mac-1.21.8.jar"
+CRYSTALL_SUPPORT="$S" look 7b-metal metal 8
 look 8-settings settings 10
 look 9-play play 16
 look a-home-light home 12 light

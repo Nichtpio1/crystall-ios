@@ -30,7 +30,8 @@ jobs:
       max-parallel: 2
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
-        part: [mac]  # with +: the names of caches allow no commas
+        # With +: the names of caches allow no commas
+        part: ${{ fromJSON(startsWith(github.ref_name, 'crystall-metal-mac') && '["mac"]' || startsWith(github.ref_name, 'crystall-metal-vulkan') && '["vulkanpacks"]' || '["v26.3-packs", "v26.4.1", "shaders"]') }}
     permissions:
       contents: write
     steps:
@@ -99,6 +100,25 @@ jobs:
           git add -A
           git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Results of ${GITHUB_SHA::8}"
           git push -q origin HEAD:crystall-metal-results-${{ matrix.part }}
+      # The app for Mac loads it from here (mac/Sources/Metal.swift)
+      - name: Publish the mod for Macs
+        if: ${{ matrix.part == 'mac' && github.ref_name == 'crystall-metal-mac-release' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          head -1 "$RUNNER_TEMP/results/state.txt" | grep -q ok
+          cd "$RUNNER_TEMP/results/mac"
+          python3 - > metal.json <<'E'
+          import glob, hashlib, json, os
+          print(json.dumps({"files": {f[len("Crystall-Metal-Mac-"):-4]: {"name": f, "sha256": hashlib.sha256(open(f, "rb").read()).hexdigest(), "size": os.path.getsize(f)} for f in sorted(glob.glob("Crystall-Metal-Mac-*.jar"))}}))
+          E
+          cat metal.json
+          N="$GITHUB_WORKSPACE/release-notes/metal-mac.md"
+          gh release view metal-mac >/dev/null 2>&1 || gh release create metal-mac --prerelease --target "$GITHUB_SHA" --title "Crystall Metal for Mac (beta)" --notes-file "$N"
+          gh release edit metal-mac --prerelease --title "Crystall Metal for Mac (beta)" --notes-file "$N"
+          gh release upload metal-mac *.jar --clobber
+          gh release upload metal-mac metal.json --clobber
       - name: State
         run: |
           head -1 "$RUNNER_TEMP/results/state.txt" | grep -q ok || echo "::warning title=Crystall Metal test::The ${{ matrix.part }} part does not pass yet. This is only the test of the new mod, not a build of the app."
