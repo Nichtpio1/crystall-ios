@@ -136,12 +136,14 @@ static MTLCompareFunction compare(GLenum f) { return (MTLCompareFunction)(f - GL
 
 static id<MTLRenderPipelineState> build(Prog *p, const PipeKey &k) {
     if (p->broken) return nil;
-    // Whole numbers in memory that the shader wants as decimals: the shader is made again so that it takes them
+    // Whole numbers in memory that the shader wants as decimals, or with the other sign (Metal takes neither): the shader is made again
     bool again = false;
     for (auto &in : p->g.inputs) {
         uint8_t t = in.location < ATTRIBUTES ? k.v.type[in.location] : 0;
-        if (t && in.base == glsl::FLOAT && whole(unpackType(t), t & 64) && !p->opt.casts.count(in.name)) {
-            p->opt.casts[in.name] = isSigned(unpackType(t)) ? glsl::INT : glsl::UINT;
+        if (!t || !whole(unpackType(t), t & 64) || p->opt.casts.count(in.name)) continue;
+        glsl::Base memory = isSigned(unpackType(t)) ? glsl::INT : glsl::UINT;
+        if (in.base != memory) {
+            p->opt.casts[in.name] = memory;
             again = true;
         }
     }
