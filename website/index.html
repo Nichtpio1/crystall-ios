@@ -85,7 +85,7 @@ section .intro{color:var(--soft);margin-top:12px;max-width:42em}
 .source button{min-height:46px;padding:8px 20px;font-size:16px}
 .list{display:grid;grid-template-columns:1fr 1fr;gap:30px 48px;margin:32px 0 0}
 .list p{color:var(--soft);margin-top:6px}
-h3.on{margin:34px 0 -8px;font-size:22px}
+h3.on{margin:44px 0 -8px;font-size:22px}
 ol.steps{list-style:none;counter-reset:s;margin:32px 0 0;padding:0;display:grid;gap:24px}
 .steps li{counter-increment:s;display:grid;grid-template-columns:46px 1fr;gap:18px}
 .steps li::before{content:counter(s);width:46px;height:46px;border-radius:50%;background:var(--purple);display:grid;place-items:center;font-weight:700;font-size:20px}
@@ -124,7 +124,8 @@ footer p+p{margin-top:10px}
     <h1>Crystall</h1>
     <p class="lead">Play Minecraft: Java Edition on your iPhone, iPad and Android device, with mods, shader packs and controllers.</p>
     <div class="row">
-      <a class="pill" href="#download">Download</a>
+      <a class="pill" href="#mobile">Mobile</a>
+      <a class="pill" href="#pc-apps">PC</a>
       <a class="pill quiet" href="https://github.com/Nichtpio1/crystall-ios">GitHub</a>
       <a class="pill quiet" href="https://discord.gg/7FeUgZ2kpY">Discord</a>
     </div>
@@ -137,17 +138,18 @@ footer p+p{margin-top:10px}
       <li id="mac" hidden><b></b><span>Mac downloads</span></li>
     </ul>
     <nav aria-label="Page">
+      <a href="#mobile">Mobile</a>
       <a href="#features">Features</a>
       <a href="#install">How to install</a>
-      <a href="#windows">Windows</a>
-      <a href="#mac-app">Mac</a>
+      <a href="#pc-apps">PC</a>
       <a href="#questions">Questions</a>
     </nav>
   </div>
 </header>
 <main>
-<section id="download"><div class="wrap">
-  <h2>Download</h2>
+<section id="mobile"><div class="wrap" id="download">
+  <h2>Mobile</h2>
+  <p class="intro">Crystall for your phone or tablet. This is the app that plays Minecraft.</p>
   <div class="two">
     <div class="card">
       <h3>iPhone and iPad</h3>
@@ -160,18 +162,6 @@ footer p+p{margin-top:10px}
       <p>New: Crystall for Android phones and tablets. An early beta that was only tested in an emulator so far.</p>
       <a class="pill" id="apk" href="https://github.com/Nichtpio1/Crystall-android/releases">Download for Android</a>
       <p class="more">For almost every device (arm64). <a href="https://github.com/Nichtpio1/Crystall-android/releases">Other files</a> are for very old phones, Chromebooks and emulators. The app updates itself.</p>
-    </div>
-    <div class="card">
-      <h3>Windows</h3>
-      <p>A companion for your PC. It needs Crystall on an iPhone, iPad or Android device in the same Wi-Fi and does not run Minecraft by itself.</p>
-      <a class="pill" href="https://github.com/Nichtpio1/crystall-ios/releases/download/windows/Crystall-Setup.exe">Download for Windows</a>
-      <p class="more">Windows 10 or 11, 64-bit. An installer; the app then updates itself.</p>
-    </div>
-    <div class="card">
-      <h3>Mac</h3>
-      <p>The same companion as a real Mac app, with Liquid Glass. It needs Crystall on an iPhone, iPad or Android device in the same Wi-Fi too.</p>
-      <a class="pill" href="https://github.com/Nichtpio1/crystall-ios/releases/download/mac/Crystall-Mac.dmg">Download for Mac</a>
-      <p class="more">macOS 14 or newer, Apple chip or Intel. Liquid Glass needs macOS 26. The app updates itself.</p>
     </div>
   </div>
   <div class="card" style="margin-top:20px">
@@ -211,14 +201,27 @@ footer p+p{margin-top:10px}
   </ol>
 </div></section>
 
-<section id="windows"><div class="wrap">
-  <h2>Crystall for Windows</h2>
+<section id="pc-apps"><div class="wrap">
+  <h2>PC</h2>
+  <p class="intro">The companion apps for your computer. They need Crystall on an iPhone, iPad or Android device in the same Wi-Fi and do not run Minecraft by themselves.</p>
+  <div class="two">
+    <div class="card">
+      <h3>Windows</h3>
+      <p>Your worlds, screenshots and mods on the PC, with backups every day.</p>
+      <a class="pill" href="https://github.com/Nichtpio1/crystall-ios/releases/download/windows/Crystall-Setup.exe">Download for Windows</a>
+      <p class="more">Windows 10 or 11, 64-bit. An installer; the app then updates itself.</p>
+    </div>
+    <div class="card">
+      <h3>Mac</h3>
+      <p>The same as a real Mac app, with Liquid Glass.</p>
+      <a class="pill" href="https://github.com/Nichtpio1/crystall-ios/releases/download/mac/Crystall-Mac.dmg">Download for Mac</a>
+      <p class="more">macOS 14 or newer, Apple chip or Intel. Liquid Glass needs macOS 26. The app updates itself.</p>
+    </div>
+  </div>
+  <h3 class="on" id="windows">Crystall for Windows</h3>
   <p class="intro">Connect once with a 6-digit code. Then your PC shows the worlds, screenshots and mods on your iPhone, iPad or Android device, backs up worlds every day, gets mods from Modrinth, sends worlds and mods from Minecraft on the PC to it and back, starts the benchmark, and plays the running game of an iPhone or iPad in a window with keyboard, mouse or an Xbox controller. Everything stays in your own Wi-Fi.</p>
   <figure><img src="windows.png" width="1425" height="925" loading="lazy" alt="Crystall for Windows: Minecraft Legends is running on the iPad, with a button to play it on this PC, and a list of versions to start"><figcaption>Shown with example data.</figcaption></figure>
-</div></section>
-
-<section id="mac-app"><div class="wrap">
-  <h2>Crystall for Mac</h2>
+  <h3 class="on" id="mac-app">Crystall for Mac</h3>
   <p class="intro">Everything the Windows app does, made for the Mac: worlds, backups, mods, screenshots, and the running game of an iPhone or iPad in a window or in full screen. Controllers from Xbox and PlayStation work too. On macOS 26 its buttons and bars are Apple's Liquid Glass.</p>
   <figure><img src="mac.jpg" width="1078" height="740" loading="lazy" alt="Crystall for Mac: Minecraft Legends is running on the iPad, with a button to play it on this Mac, and a list of versions to start"><figcaption>Shown on macOS 15, with example data.</figcaption></figure>
 </div></section>
