@@ -30,7 +30,7 @@ jobs:
       max-parallel: 2
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
-        part: [old1.17.1-iris, old1.20.1-iris, old1.21.1-iris]  # with +: the names of caches allow no commas
+        part: [old1.18.2-iris, old1.19.4-iris, old1.21.4-iris, old1.21.5-iris]  # with +: the names of caches allow no commas
     permissions:
       contents: write
     steps:
