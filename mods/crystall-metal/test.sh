@@ -9,7 +9,12 @@ OLDER=
 case "$2" in *-1.21.*) OLDER="${2#*-}" ;; esac
 cd "$(dirname "$0")"
 uname -a
-if [ "$PART" = opengl ] || [ "$PART" = iris ]; then
+LIB="$PWD/build/native/libcrystallmetal.dylib"
+if [ "$PART" = vulkan ] || [ "$PART" = vulkanpacks ]; then
+  # Crystall Vulkan, the engine for Android, drawn by the CPU (lavapipe) and watched by Vulkan's own checks
+  bash vulkan/linux.sh "$PWD/build/native"
+  LIB="$PWD/build/native/libcrystallvulkan.so"
+elif [ "$PART" = opengl ] || [ "$PART" = iris ]; then
   sudo apt-get update -q >/dev/null
   sudo apt-get install -y -q --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 imagemagick >/dev/null
 else
@@ -25,7 +30,6 @@ clang++ -std=c++17 -O2 -fobjc-arc -Wall -Wno-unguarded-availability-new -dynamic
   -lspirv-cross-c -lspirv-cross-msl -lspirv-cross-hlsl -lspirv-cross-cpp -lspirv-cross-reflect -lspirv-cross-glsl -lspirv-cross-util -lspirv-cross-core \
   -framework Foundation -framework Metal -framework QuartzCore -framework AppKit
 fi
-LIB="$PWD/build/native/libcrystallmetal.dylib"
 VERSION=
 if [ -n "$OLDER" ]; then
   python3 older.py "$PWD/build/older" "$OLDER"
@@ -42,7 +46,7 @@ DISPLAY_RUN=
 LIMIT=540
 # A command that hangs is stopped after some seconds
 bounded() { perl -e 'alarm shift; exec @ARGV' "$@"; }
-if [ "$PART" = opengl ] || [ "$PART" = iris ]; then
+if [ "$PART" = opengl ] || [ "$PART" = iris ] || [ "$PART" = vulkan ] || [ "$PART" = vulkanpacks ]; then
   DISPLAY_RUN="xvfb-run -a"
   # Drawn by the CPU: only the pictures count
   export CRYSTALL_NO_TIMES=1
@@ -57,7 +61,7 @@ picture() {
 play() {
   # The same message about Metal is kept three times, not once per frame
   ( set -o pipefail; $DISPLAY_RUN gradle runPictures --console=plain -PmetalLib="$2" -PrunDir="run-$1" -Ptimes="$R/times-$1.txt" $VERSION $3 2>&1 \
-    | awk '/World loading finished/ {next} {k = $0; gsub(/0x[0-9a-f]+|[0-9]+/, "#", k)} !/MTL|Metal|validat/ || ++seen[k] <= 3 {print; fflush()}' > "$R/game-$1.txt" ) &
+    | awk '/World loading finished/ {next} {k = $0; gsub(/0x[0-9a-f]+|[0-9]+/, "#", k)} !/MTL|Metal|validat|Validation|VUID|Crystall Vulkan/ || ++seen[k] <= 3 {print; fflush()}' > "$R/game-$1.txt" ) &
   local p=$! t=0 profiled=
   while kill -0 $p 2>/dev/null; do
     sleep 5; t=$((t + 5))
@@ -93,10 +97,12 @@ set +e
 E=0
 # Metal's own checks: every mistake is written to the log, and the game goes on
 # Not where the speed is measured: the checks cost time
+case "$PART" in vulkan*) export VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation CRYSTALL_VULKAN_CACHE=/tmp ;; esac
 [ "$PART" = shaders ] && export MTL_DEBUG_LAYER=1 MTL_DEBUG_LAYER_ERROR_MODE=nslog MTL_DEBUG_LAYER_WARNING_MODE=ignore
 case "$PART" in
 metal) play metal "$LIB" || E=1 ;;
 opengl) play opengl off || E=1 ;;
+vulkan) play vulkan "$LIB" || E=1 ;;
 compare)
 # This version and an older one (OLD, a commit), in turns on the same computer: other computers have other speeds
 export CRYSTALL_COMPARE=1
@@ -125,7 +131,7 @@ done
 cd "$HERE"
 for f in "$R"/times-*.txt; do echo "== $(basename $f .txt)"; cat $f; done > "$R/compare.txt"
 ;;
-shaders|iris)
+shaders|iris|vulkanpacks)
 # Shader packs come straight from where their authors publish them and are not kept
 mkdir -p run-shaders/shaderpacks
 for slug in ${PACKS:-makeup-ultra-fast-shaders bsl-shaders complementary-reimagined complementary-unbound photon-shader bliss-shader solas-shader}; do
@@ -133,7 +139,11 @@ for slug in ${PACKS:-makeup-ultra-fast-shaders bsl-shaders complementary-reimagi
   echo "$slug: $url"
   curl -sL -A crystall-test "$url" -o "run-shaders/shaderpacks/$slug.zip" || true
 done
-if [ "$PART" = shaders ]; then
+if [ "$PART" = vulkanpacks ]; then
+  LIMIT=3000
+  mkdir -p run-vulkanpacks; mv run-shaders/shaderpacks run-vulkanpacks/
+  play vulkanpacks "$LIB" -Ppacks=true || E=1
+elif [ "$PART" = shaders ]; then
   play shaders "$LIB" -Ppacks=true || E=1
 else
   # Iris itself, for pictures to compare with. The Metal mod stays out of the way.

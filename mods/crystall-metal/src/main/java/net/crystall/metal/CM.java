@@ -6,6 +6,9 @@ import org.slf4j.Logger;
 /** The native side (native/crystall_metal.mm). */
 public final class CM {
     public static final Logger LOGGER = LogUtils.getLogger();
+    /** Android: the same mod with native/../vulkan in place of Metal */
+    static final boolean VULKAN = !System.getProperty("os.name", "").toLowerCase().contains("mac") && !System.getProperty("os.name", "").toLowerCase().contains("ios");
+    public static final String API = VULKAN ? "Vulkan" : "Metal";
     private static Boolean usable;
 
     private CM() {
@@ -28,7 +31,7 @@ public final class CM {
                 }
                 usable = true;
             } catch (UnsatisfiedLinkError e) {
-                LOGGER.warn("Crystall Metal is not available: {}", e.getMessage());
+                LOGGER.warn("Crystall {} is not available: {}", API, e.getMessage());
             }
         }
         return usable;

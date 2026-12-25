@@ -40,10 +40,10 @@ public final class MetalDevice implements GpuDevice {
     public static @Nullable MetalDevice create(long window, ShaderSourceGetter sources) {
         String name = CM.init(CM.limit(2) == 1 ? window : GLFWNativeCocoa.glfwGetCocoaWindow(window));
         if (name == null) {
-            CM.LOGGER.error("Metal did not start");
+            CM.LOGGER.error("{} did not start", CM.API);
             return null;
         }
-        CM.LOGGER.info("Drawing with Metal on {}", name);
+        CM.LOGGER.info("Drawing with {} on {}", CM.API, name);
         return new MetalDevice(name, sources);
     }
 
@@ -143,7 +143,7 @@ public final class MetalDevice implements GpuDevice {
 
     @Override
     public String getImplementationInformation() {
-        return this.name + ", Metal (Crystall)";
+        return this.name + ", " + CM.API + " (Crystall)";
     }
 
     @Override
@@ -158,17 +158,17 @@ public final class MetalDevice implements GpuDevice {
 
     @Override
     public String getVendor() {
-        return "Apple";
+        return CM.VULKAN ? "Crystall" : "Apple";
     }
 
     @Override
     public String getBackendName() {
-        return "Metal";
+        return CM.API;
     }
 
     @Override
     public String getVersion() {
-        return "Crystall Metal";
+        return "Crystall " + CM.API;
     }
 
     @Override
