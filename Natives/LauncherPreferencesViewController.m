@@ -58,7 +58,7 @@
     
     // The icon of an event can be chosen while the event is
     NSString *event = [CrystallSnowView eventOn:NSDate.date];
-    NSString *eventIcon = event ? @{@"christmas": @"AppIcon-Christmas", @"newyear": @"AppIcon-NewYear", @"valentine": @"AppIcon-Valentine", @"easter": @"AppIcon-Easter", @"halloween": @"AppIcon-Halloween"}[event] : nil;
+    NSString *eventIcon = event ? @{@"christmas": @"AppIcon-Christmas", @"newyear": @"AppIcon-NewYear", @"valentine": @"AppIcon-Valentine", @"easter": @"AppIcon-Easter", @"halloween": @"AppIcon-Halloween", @"carnival": @"AppIcon-Carnival", @"birthday": @"AppIcon-Birthday", @"summer": @"AppIcon-Summer"}[event] : nil;
 
     BOOL(^whenNotInGame)() = ^BOOL(){
         return self.navigationController != nil;

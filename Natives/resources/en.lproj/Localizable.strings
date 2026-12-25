@@ -194,8 +194,11 @@
 "preference.title.appicon-valentine" = "Valentine's Day";
 "preference.title.appicon-easter" = "Easter";
 "preference.title.appicon-halloween" = "Halloween";
+"preference.title.appicon-carnival" = "Carnival";
+"preference.title.appicon-birthday" = "Minecraft's birthday";
+"preference.title.appicon-summer" = "Summer";
 "preference.title.christmas" = "Event looks";
-"preference.detail.christmas" = "The launcher dresses up for Christmas, New Year, Valentine's Day, Easter and Halloween. Each look comes and goes by itself with its event, and so does its icon under Set app icon.";
+"preference.detail.christmas" = "The launcher dresses up for Christmas, New Year, Valentine's Day, Carnival, Easter, Minecraft's birthday, summer and Halloween. Each look comes and goes by itself with its event, and so does its icon under Set app icon.";
 "crystall.shortcut.add" = "Add to Home Screen…";
 "crystall.shortcut.add.short" = "Home Screen";
 "crystall.shortcut.edit" = "Edit";

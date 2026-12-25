@@ -38,6 +38,50 @@ function eventScene(canvas, name, forIcon) {
   }
 
   var SCENES = {
+    // ---------- Carnival: a street with garlands, confetti in the air ----------
+    carnival: function () {
+      base = Math.round(H * .74);
+      sky(["#1b1040", "#2a1658", "#43207a", "#6a2b86", "#94407f", "#c25f72"], base);
+      for (var x = -4, w; x < W; x += w + 1) { w = Math.round(u * (.1 + r() * .08)); var h = Math.round(u * (.14 + r() * .16)), c = ["#3b2a63", "#4a2e5e", "#2f2a5c"][Math.floor(r() * 3)];
+        box(b, c, x, base - h, w, h); box(b, "#1d1238", x, base - h - 2, w, 2);
+        for (var yy = base - h + 4; yy < base - 5; yy += 7) for (var xx = x + 3; xx < x + w - 3; xx += 6) if (r() < .6) box(b, r() < .7 ? "#ffd27a" : "#8fd6ff", xx, yy, 2, 3); }
+      hill(base - 3, u * .008, u * .5, 1, "#2b1b3f", "#241636"); var cols = ["#ffd23f", "#ff5d8f", "#3ec1d3", "#8ac926", "#a66cff"];
+      for (x = 0; x < W; x += 5) { var yy2 = Math.round(H * .16 + Math.abs(Math.sin(x / u * 7)) * u * .06); box(b, "#1d1238", x, yy2, 5, 1); box(b, cols[(x / 5) % 5], x + 1, yy2 + 1, 3, 1); box(b, cols[(x / 5) % 5], x + 2, yy2 + 2, 1, 2); }
+      var bits = []; for (var i = 0; i < W * H / 700; i++) bits.push([r() * W, r() * H, r(), cols[i % 5]]);
+      return function (t) { bits.forEach(function (q) { var y = (q[1] + t * (6 + 9 * q[2])) % H; box(g, q[3], q[0] + Math.sin(t * 1.4 + q[2] * 9) * 3, y, 1 + (Math.sin(t * 5 + q[2] * 20) > 0), 2); }); };
+    },
+
+    // ---------- Minecraft's birthday: blocks of land and a cake ----------
+    birthday: function () {
+      base = Math.round(H * .72);
+      sky(["#4f8fe0", "#66a4ea", "#82baf0", "#a5d0f5", "#cbe5f9"], base);
+      var bl = Math.max(4, Math.round(u * .045)), x, i, w = bl * 6, l = Math.round(W * .72) - (w >> 1);
+      for (i = 0; i < 5; i++) { var cx = Math.round(r() * W), cy = Math.round(H * (.08 + r() * .25)); box(b, "#ffffff", cx, cy, bl * 5, bl); box(b, "#eef6ff", cx + bl, cy - bl, bl * 2, bl); }
+      for (x = 0; x < W; x += bl) { var top = x + bl > l && x < l + w ? base - bl * 2 : base - bl * Math.round(1.6 + Math.sin(x / u * 4) + Math.sin(x / u * 9) * .5);
+        box(b, "#8a5a38", x, top, bl, H - top); box(b, "#5fa83f", x, top, bl, Math.max(2, bl >> 1)); box(b, "#4c8a32", x, top + (bl >> 1), bl >> 1, 1);
+        for (i = top + bl; i < H; i += 3) if (r() < .3) box(b, "#6f472b", x + Math.floor(r() * bl), i, 2, 2); }
+      var y = base - bl * 2;
+      box(b, "#c98a55", l, y - bl * 2, w, bl * 2); box(b, "#fdf4ea", l, y - bl * 3, w, bl); for (x = 0; x < w; x += bl) box(b, "#fdf4ea", l + x, y - bl * 2, bl >> 1, bl >> 1);
+      for (x = bl; x < w; x += bl * 2) box(b, "#d0342c", l + x, y - bl * 3 - (bl >> 1), bl >> 1, bl >> 1);
+      var candles = [1, 3, 5].map(function (k) { var cx = l + bl * k - 1; box(b, "#3f6fd0", cx, y - bl * 4, 2, bl); return cx; });
+      return function (t) { candles.forEach(function (cx, i) { var f = Math.sin(t * 9 + i * 2) > 0; box(g, "#ffb02e", cx, y - bl * 4 - 3, 2, 3); box(g, "#fff2a8", cx + (f ? 1 : 0), y - bl * 4 - 4, 1, 2); }); };
+    },
+
+    // ---------- Summer: sun over the sea, a palm on the beach ----------
+    summer: function () {
+      base = Math.round(H * .6);
+      sky(["#2f8fd0", "#57aede", "#86cbe8", "#bde4ea", "#ffe9b8"], base);
+      var sx = Math.round(W * .7), sy = Math.round(base * .42), sr = Math.round(u * .08), x, i;
+      b.globalAlpha = .25; disc(b, "#fff2a8", sx, sy, Math.round(sr * 1.5)); b.globalAlpha = 1; disc(b, "#ffe066", sx, sy, sr);
+      box(b, "#1f86b3", 0, base, W, H - base); box(b, "#176f9a", 0, base + u * .09, W, H);
+      var sand = hill(base + u * .2, u * .025, u * .7, 3, "#f0d08a", "#dcb869", "#fbe6b0");
+      var px = Math.round(W * .18), py = Math.round(sand(px) + 3);
+      for (i = 0; i < u * .28; i++) box(b, i % 4 ? "#8a5a32" : "#6d4526", px + Math.sin(i / (u * .28) * 1.6) * u * .05, py - i, 4, 1);
+      var tx = px + Math.sin(1.6) * u * .05 + 2, ty = py - Math.round(u * .28);
+      [[-1, .1], [-.8, -.5], [-.1, -.8], [.7, -.55], [1, .05]].forEach(function (d) { for (var k = 0; k < u * .13; k++) { var q = k / (u * .13); box(b, "#2f8a4a", tx + d[0] * k, ty + d[1] * k + q * q * u * .06, 3, 2 + (1 - q) * 2); } });
+      var waves = []; for (i = 0; i < 40; i++) waves.push([r() * W, base + 3 + r() * u * .16, r() * 7]);
+      return function (t) { waves.forEach(function (q) { if (q[1] < sand(q[0]) - 2) box(g, "#8fd4ec", q[0] + Math.sin(t * .8 + q[2]) * 5, q[1], 4, 1); }); };
+    },
     // ---------- New Year: a city by the river at midnight, and fireworks over it ----------
     newyear: function () {
       base = Math.round(H * .72);

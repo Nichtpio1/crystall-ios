@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<!-- Crystall live wallpapers: drawn on the GPU behind the launcher. wallpaper.html?w=aurora|nebula|silk|overworld|winter|newyear|valentine|easter|halloween -->
+<!-- Crystall live wallpapers: drawn on the GPU behind the launcher. wallpaper.html?w=aurora|nebula|silk|overworld|winter|newyear|valentine|easter|halloween|carnival|birthday|summer -->
 <style>
   html, body { margin: 0; height: 100%; background: #07060c; overflow: hidden; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
@@ -148,7 +148,7 @@
   if (forIcon) for (var k in SCENES) SCENES[k].scale = 1;
   var canvas = document.getElementById("c");
   var still = matchMedia("(prefers-reduced-motion: reduce)");
-  var event = ["newyear", "valentine", "easter", "halloween"].indexOf(name) >= 0;
+  var event = ["newyear", "valentine", "easter", "halloween", "carnival", "birthday", "summer"].indexOf(name) >= 0;
   var draw = event ? eventScene(canvas, name, forIcon) : name === "winter" ? winter(canvas) : name === "overworld" ? overworld(canvas) : shaderScene(canvas, SCENES[name] || SCENES.aurora);
   if (!draw) return;
 
@@ -618,7 +618,7 @@
   }
 
   // Each scene starts somewhere different, then runs on its own clock
-  var offset = { aurora: 40, nebula: 120, silk: 10, overworld: 0, winter: 30, newyear: 2, valentine: 9, easter: 5, halloween: 4 }[name] || 0;
+  var offset = { aurora: 40, nebula: 120, silk: 10, overworld: 0, winter: 30, newyear: 2, valentine: 9, easter: 5, halloween: 4, carnival: 3, birthday: 6, summer: 8 }[name] || 0;
   var start = performance.now(), pausedAt = 0, raf = 0, running = false;
   function frame(now) {
     raf = 0;

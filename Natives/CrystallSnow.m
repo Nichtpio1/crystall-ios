@@ -19,13 +19,19 @@ static const void *CSCapKey = &CSCapKey;
     NSInteger m = day.month, d = day.day, y = day.year;
     if ((m == 12 && d == 31) || (m == 1 && d == 1)) return @"newyear";
     if (m == 12 || (m == 1 && d <= 6)) return @"christmas";
-    if (m == 2 && d >= 7 && d <= 14) return @"valentine";
     if ((m == 10 && d >= 17) || (m == 11 && d == 1)) return @"halloween";
     // Easter Sunday of the year, as a day of March (32 is April 1): from nine days before to Easter Monday
     NSInteger a = y % 19, b = y / 100, c = y % 100, h = (19 * a + b - b / 4 - (b - (b + 8) / 25 + 1) / 3 + 15) % 30;
     NSInteger l = (32 + 2 * (b % 4) + 2 * (c / 4) - h - c % 4) % 7, sunday = h + l - 7 * ((a + 11 * h + 22 * l) / 451) + 22;
-    NSInteger today = m == 3 ? d : m == 4 ? d + 31 : -99;
-    return today >= sunday - 9 && today <= sunday + 1 ? @"easter" : nil;
+    NSInteger leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
+    NSInteger today = m == 2 ? d - 28 - leap : m == 3 ? d : m == 4 ? d + 31 : -999;
+    if (today >= sunday - 9 && today <= sunday + 1) return @"easter";
+    // Carnival: from the Thursday before Lent to Shrove Tuesday. It goes before the days of Valentine's, but not on the 14th itself
+    if (today >= sunday - 52 && today <= sunday - 47 && !(m == 2 && d == 14)) return @"carnival";
+    if (m == 2 && d >= 7 && d <= 14) return @"valentine";
+    // Minecraft's birthday (May 17), and the summer holidays
+    if (m == 5 && d >= 15 && d <= 19) return @"birthday";
+    return m == 7 || m == 8 ? @"summer" : nil;
 }
 
 + (NSString *)event { return getPrefBool(@"general.christmas") ? [self eventOn:NSDate.date] : nil; }
@@ -39,7 +45,7 @@ static const void *CSCapKey = &CSCapKey;
     NSString *event = self.event;
     if (!event) return @"document.documentElement.classList.remove('ev');";
     // Only when it is another one: this runs again and again
-    return [NSString stringWithFormat:@"(function(l) { if (l.contains('ev') && l.contains('ev-%@')) return; l.remove('ev-christmas', 'ev-newyear', 'ev-valentine', 'ev-easter', 'ev-halloween'); l.add('ev', 'ev-%@'); })(document.documentElement.classList);", event, event];
+    return [NSString stringWithFormat:@"(function(l) { if (l.contains('ev') && l.contains('ev-%@')) return; l.remove('ev-carnival', 'ev-birthday', 'ev-summer', 'ev-christmas', 'ev-newyear', 'ev-valentine', 'ev-easter', 'ev-halloween'); l.add('ev', 'ev-%@'); })(document.documentElement.classList);", event, event];
 }
 
 - (instancetype)initWithFrame:(CGRect)frame {
@@ -62,6 +68,14 @@ static const void *CSCapKey = &CSCapKey;
         [UIColor.whiteColor setFill];
         UIBezierPath *path;
         if (snow) path = [UIBezierPath bezierPathWithOvalInRect:CGRectMake(1, 1, 6, 6)];
+        else if ([event isEqualToString:@"carnival"]) path = [UIBezierPath bezierPathWithOvalInRect:CGRectMake(3, 3, 10, 10)];
+        else if ([event isEqualToString:@"birthday"]) path = [UIBezierPath bezierPathWithRect:CGRectMake(4, 4, 8, 8)];
+        else if ([event isEqualToString:@"summer"]) {
+            path = [UIBezierPath new];
+            [path moveToPoint:CGPointMake(8, 1)];
+            CGFloat at[][2] = {{9.8, 6.2}, {15, 8}, {9.8, 9.8}, {8, 15}, {6.2, 9.8}, {1, 8}, {6.2, 6.2}};
+            for (int i = 0; i < 7; i++) [path addLineToPoint:CGPointMake(at[i][0], at[i][1])];
+        }
         else if ([event isEqualToString:@"newyear"]) path = [UIBezierPath bezierPathWithRoundedRect:CGRectMake(5, 2, 6, 12) cornerRadius:1];
         else if ([event isEqualToString:@"easter"]) {
             path = [UIBezierPath new];
@@ -86,7 +100,8 @@ static const void *CSCapKey = &CSCapKey;
 
 + (NSArray<NSNumber *> *)coloursFor:(NSString *)event {
     return @{@"newyear": @[@0xf6cf57, @0xf0f2fa, @0xff6b7d, @0x58cdf5, @0xb58bff], @"valentine": @[@0xe0466f, @0xff8fab, @0xffc6d4],
-        @"easter": @[@0xffd6e2, @0xf2aac1, @0xfff3f6], @"halloween": @[@0xd9691e, @0xb0421c, @0xe0a02e]}[event];
+        @"carnival": @[@0xffd23f, @0xff5d8f, @0x3ec1d3, @0x8ac926, @0xa66cff], @"summer": @[@0xffe08a, @0xfff6d5, @0xffc94d],
+        @"birthday": @[@0x6fbb45, @0x4f9a3f, @0x9b6b43, @0xffd95a], @"easter": @[@0xffd6e2, @0xf2aac1, @0xfff3f6], @"halloween": @[@0xd9691e, @0xb0421c, @0xe0a02e]}[event];
 }
 
 - (void)layoutSubviews {

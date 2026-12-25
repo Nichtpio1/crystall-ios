@@ -16,13 +16,17 @@ const eventOf = day => {
   const y = day.getFullYear(), m = day.getMonth() + 1, d = day.getDate(), whole = Math.floor;
   if ((m === 12 && d === 31) || (m === 1 && d === 1)) return 'newyear';
   if (m === 12 || (m === 1 && d <= 6)) return 'christmas';
-  if (m === 2 && d >= 7 && d <= 14) return 'valentine';
   if ((m === 10 && d >= 17) || (m === 11 && d === 1)) return 'halloween';
   // Easter Sunday as a day of March (32 is April 1): from nine days before to Easter Monday
   const a = y % 19, b = whole(y / 100), c = y % 100, h = (19 * a + b - whole(b / 4) - whole((b - whole((b + 8) / 25) + 1) / 3) + 15) % 30;
   const l = (32 + 2 * (b % 4) + 2 * whole(c / 4) - h - c % 4) % 7, sunday = h + l - 7 * whole((a + 11 * h + 22 * l) / 451) + 22;
-  const today = m === 3 ? d : m === 4 ? d + 31 : -99;
-  return today >= sunday - 9 && today <= sunday + 1 ? 'easter' : '';
+  const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 1 : 0;
+  const today = m === 2 ? d - 28 - leap : m === 3 ? d : m === 4 ? d + 31 : -999;
+  if (today >= sunday - 9 && today <= sunday + 1) return 'easter';
+  if (today >= sunday - 52 && today <= sunday - 47 && !(m === 2 && d === 14)) return 'carnival';
+  if (m === 2 && d >= 7 && d <= 14) return 'valentine';
+  if (m === 5 && d >= 15 && d <= 19) return 'birthday';
+  return m === 7 || m === 8 ? 'summer' : '';
 };
 // ?event=… is for trying them out on the own computer
 const eventName = (location.hostname === 'localhost' && new URLSearchParams(location.search).get('event')) || eventOf(new Date());
@@ -96,7 +100,7 @@ details p{color:var(--soft);padding-bottom:20px;max-width:44em}
 .ev .winter{display:block;position:absolute;inset:0;z-index:-2;width:100%;max-width:none;height:100%;object-fit:cover;object-position:var(--at,96%) 100%;image-rendering:pixelated}
 .ev header::after{background:linear-gradient(#0b102930,#0b102966 40%,#0b102980 72%,#17131c)}
 .ev header h1,.ev header p,.ev header small,.ev nav,.ev .counts{text-shadow:0 1px 4px #0b1029,0 0 14px #0b1029b0}
-.ev-newyear{--at:22%}.ev-valentine,.ev-halloween{--at:84%}.ev-easter{--at:16%}
+.ev-newyear{--at:22%}.ev-valentine,.ev-halloween{--at:84%}.ev-easter{--at:16%}.ev-carnival{--at:50%}.ev-birthday{--at:72%}.ev-summer{--at:30%}
 .ev .lights{display:block;position:absolute;top:0;left:0;right:0;height:24px;background:var(--string) repeat-x}
 .ev .card{background-image:var(--cap);background-repeat:repeat-x;background-position:0 -4px;overflow:hidden}
 .ev .card:nth-child(2n){background-position-x:-70px}
@@ -296,6 +300,9 @@ footer p+p{margin-top:10px}
   // What falls: nothing here means round flakes of snow
   const falls = {
     newyear: ['M-3 -5h6v10h-6z', '#f6cf57', '#f0f2fa', '#ff6b7d', '#58cdf5', '#b58bff'],
+    carnival: ['M-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0z', '#ffd23f', '#ff5d8f', '#3ec1d3', '#8ac926', '#a66cff'],
+    birthday: ['M-4 -4h8v8h-8z', '#6fbb45', '#4f9a3f', '#9b6b43', '#ffd95a'],
+    summer: ['M0 -7L1.800 -1.800 7 0 1.800 1.800 0 7-1.800 1.800-7 0-1.800 -1.800z', '#ffe08a', '#fff6d5', '#ffc94d'],
     valentine: ['M0 6C-12 -2 -6 -9 0 -4C6 -9 12 -2 0 6z', '#e0466f', '#ff8fab', '#ffc6d4'],
     easter: ['M0 -6C6 -3 4 6 0 6C-4 6 -6 -3 0 -6z', '#ffd6e2', '#f2aac1', '#fff3f6'],
     halloween: ['M0 -7L1.5 -3.5 4.300 -4.700 3.700 -1.500 7 -1 4.200 1.200 5 3.500 1 3 .5 7H-.5L-1 3-5 3.500-4.200 1.200-7 -1-3.700 -1.500-4.300 -4.700-1.500 -3.500z', '#d9691e', '#b0421c', '#e0a02e']

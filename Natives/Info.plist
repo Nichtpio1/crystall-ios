@@ -72,6 +72,27 @@
 					<string>AppIcon-Halloween60x60</string>
 				</array>
 			</dict>
+			<key>AppIcon-Carnival</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-Carnival60x60</string>
+				</array>
+			</dict>
+			<key>AppIcon-Birthday</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-Birthday60x60</string>
+				</array>
+			</dict>
+			<key>AppIcon-Summer</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-Summer60x60</string>
+				</array>
+			</dict>
 			<key>AppIcon-Emerald</key>
 			<dict>
 				<key>CFBundleIconFiles</key>
@@ -169,6 +190,33 @@
 					<string>AppIcon-Halloween60x60</string>
 					<string>AppIcon-Halloween76x76</string>
 					<string>AppIcon-Halloween83.5x83.5</string>
+				</array>
+			</dict>
+			<key>AppIcon-Carnival</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-Carnival60x60</string>
+					<string>AppIcon-Carnival76x76</string>
+					<string>AppIcon-Carnival83.5x83.5</string>
+				</array>
+			</dict>
+			<key>AppIcon-Birthday</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-Birthday60x60</string>
+					<string>AppIcon-Birthday76x76</string>
+					<string>AppIcon-Birthday83.5x83.5</string>
+				</array>
+			</dict>
+			<key>AppIcon-Summer</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>AppIcon-Summer60x60</string>
+					<string>AppIcon-Summer76x76</string>
+					<string>AppIcon-Summer83.5x83.5</string>
 				</array>
 			</dict>
 			<key>AppIcon-Emerald</key>
