@@ -865,3 +865,4 @@
 "crystall.cleanroom.file" = "Choose installer file";
 "crystall.cleanroom.wrong" = "This file is not a Cleanroom installer.";
 "crystall.cleanroom.new" = "Cleanroom 0.7 and newer need SDL3 and do not run yet. Take a 0.6 version.";
+"crystall.cleanroom.notyet" = "Does not run yet";

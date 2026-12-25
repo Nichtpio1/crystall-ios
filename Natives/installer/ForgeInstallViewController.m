@@ -152,6 +152,11 @@
 @property(nonatomic, strong) dispatch_queue_t searchQueue;
 @end
 
+// 0.7 and newer need SDL3, which Crystall only has as far as Minecraft 26.3 uses it
+static BOOL cleanroomTooNew(NSString *number) {
+    return [number compare:@"0.7" options:NSNumericSearch] != NSOrderedAscending;
+}
+
 @implementation ForgeInstallViewController
 
 - (void)viewDidLoad {
@@ -206,6 +211,9 @@
         @"Forge": @{
             @"installer": @"https://maven.minecraftforge.net/net/minecraftforge/forge/%1$@/forge-%1$@-installer.jar",
             @"metadata": @"https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml"
+        },
+        @"Cleanroom": @{
+            @"metadata": @"https://maven.cleanroommc.com/com/cleanroommc/cleanroom/maven-metadata.xml"
         },
         @"NeoForge": @{
             @"installer": @"https://maven.neoforged.net/releases/net/neoforged/neoforge/%1$@/neoforge-%1$@-installer.jar",
@@ -264,12 +272,6 @@
     }
     
     NSString *vendor = [segment titleForSegmentAtIndex:segment.selectedSegmentIndex];
-    // No list of its own: the segment stays on the one shown
-    if ([vendor isEqualToString:@"Cleanroom"]) {
-        segment.selectedSegmentIndex = [self.currentVendor isEqualToString:@"NeoForge"] ? 1 : 0;
-        [self offerCleanroom];
-        return;
-    }
     self.currentVendor = vendor;
     [self loadMetadataFromVendor:vendor];
 }
@@ -299,9 +301,7 @@
         showDialog(localize(@"Error", nil), localize(@"crystall.cleanroom.wrong", nil));
         return;
     }
-    // 0.7 and newer need SDL3, which Crystall only has as far as Minecraft 26.3 uses it
-    NSString *number = [versionId componentsSeparatedByString:@"Cleanroom-"].lastObject;
-    if ([number compare:@"0.7" options:NSNumericSearch] != NSOrderedAscending) {
+    if (cleanroomTooNew([versionId componentsSeparatedByString:@"Cleanroom-"].lastObject)) {
         showDialog(localize(@"Error", nil), localize(@"crystall.cleanroom.new", nil));
         return;
     }
@@ -517,6 +517,9 @@
 #pragma mark - Version Display Methods
 
 - (NSString *)getDisplayName:(NSString *)version {
+    if ([self.currentVendor isEqualToString:@"Cleanroom"]) {
+        return [NSString stringWithFormat:@"Cleanroom %@ (Minecraft 1.12.2)", version];
+    }
     if ([self.currentVendor isEqualToString:@"NeoForge"]) {
 
         NSString *mcVersion = [self extractMinecraftVersionFromNeoForgeVersion:version];
@@ -834,6 +837,10 @@
     
     NSString *typeLabel = [self getLabelForVersionType:version];
     UIColor *typeColor = [self getColorForVersionType:version];
+    if ([vendor isEqualToString:@"Cleanroom"] && cleanroomTooNew(version)) {
+        typeLabel = localize(@"crystall.cleanroom.notyet", nil);
+        typeColor = UIColor.secondaryLabelColor;
+    }
     cell.subtitleLabel.text = typeLabel;
     cell.subtitleLabel.textColor = typeColor;
     
@@ -875,6 +882,15 @@
     
     [self.dataLock unlock];
     
+    if ([self.currentVendor isEqualToString:@"Cleanroom"]) {
+        if (cleanroomTooNew(versionString)) {
+            showDialog(@"Cleanroom", localize(@"crystall.cleanroom.new", nil));
+        } else {
+            [self offerCleanroom];
+        }
+        return;
+    }
+
     self.currentDownloadIndexPath = indexPath;
     
     tableView.allowsSelection = NO;
@@ -945,7 +961,15 @@
     
     [self.dataLock lock];
     
-    if ([self.currentVendor isEqualToString:@"NeoForge"]) {
+    if ([self.currentVendor isEqualToString:@"Cleanroom"]) {
+        if (self.versionList.count == 0) {
+            [self.versionList addObject:@"1.12.2"];
+            [self.visibilityList addObject:@YES];
+            [self.forgeList addObject:[NSMutableArray new]];
+        }
+        // Some numbers are in the list twice, with and without "-alpha"
+        if (![self.forgeList[0] containsObject:version]) [self.forgeList[0] addObject:version];
+    } else if ([self.currentVendor isEqualToString:@"NeoForge"]) {
         NSArray *skipPatterns = @[
             @"sources", @"userdev", @"javadoc", @"universal", @"slim", 
             @"-javadoc", @"-sources", @"-all", @"-changelog", 
@@ -1093,6 +1117,9 @@
 
         for (NSMutableArray<NSString *> *versions in self.forgeList) {
             [versions sortUsingComparator:^NSComparisonResult(NSString *lhs, NSString *rhs) {
+                if ([vendor isEqualToString:@"Cleanroom"]) {
+                    return [rhs compare:lhs options:NSNumericSearch];
+                }
                 if ([vendor isEqualToString:@"Forge"]) {
 
                     NSRange dashL = [lhs rangeOfString:@"-"];
