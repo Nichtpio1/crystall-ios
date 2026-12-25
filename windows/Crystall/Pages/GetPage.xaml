@@ -1,6 +1,6 @@
 <p:PadPage x:Class="Crystall.Pages.GetPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:Crystall" xmlns:p="clr-namespace:Crystall.Pages"><DockPanel Margin="24,16,0,0">
 <TextBlock DockPanel.Dock="Top" Text="Get mods and packs" Style="{StaticResource Title}"/>
-<TextBlock x:Name="Off" DockPanel.Dock="Top" Style="{StaticResource Quiet}" Text="Connect your iPad to put mods, resource packs and shader packs on it."/>
+<TextBlock x:Name="Off" DockPanel.Dock="Top" Style="{StaticResource Quiet}" Text="Connect your device to put mods, resource packs and shader packs on it."/>
 <StackPanel x:Name="Top" DockPanel.Dock="Top" Margin="0,0,28,0">
   <DockPanel>
     <ComboBox x:Name="Version" MinWidth="210" DisplayMemberPath="Name" SelectionChanged="Chose" AutomationProperties.Name="Version"/>
@@ -24,7 +24,7 @@
 </StackPanel>
 <ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" Focusable="False"><ItemsControl x:Name="List" Focusable="False" Margin="0,0,28,28"><ItemsControl.ItemTemplate><DataTemplate>
   <Border Style="{StaticResource Row}"><DockPanel>
-    <Button DockPanel.Dock="Right" Content="Send to iPad" Padding="14,6" Margin="14,0,0,0" VerticalAlignment="Center" Tag="{Binding}" Click="Get" AutomationProperties.Name="{Binding GetName}"/>
+    <Button DockPanel.Dock="Right" Content="Send to device" Padding="14,6" Margin="14,0,0,0" VerticalAlignment="Center" Tag="{Binding}" Click="Get" AutomationProperties.Name="{Binding GetName}"/>
     <Border Width="48" Height="48" CornerRadius="7" Background="#3A3044" Margin="0,0,14,0" VerticalAlignment="Top"><Grid><TextBlock Text="&#xE74C;" Style="{StaticResource IconText}" FontSize="18" Foreground="{StaticResource AccentText}" HorizontalAlignment="Center"/><Image Source="{Binding Icon}" Width="48" Height="48"/></Grid></Border>
     <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Title}" Style="{StaticResource Strong}"/><TextBlock Text="{Binding About}" Style="{StaticResource Quiet}" FontSize="13" MaxHeight="36" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding More}" Style="{StaticResource Quiet}" FontSize="12"/></StackPanel>
   </DockPanel></Border>

@@ -56,7 +56,7 @@ final class PadStream: @unchecked Sendable {
         var why: String?, more = true
         while more {
             autoreleasepool {
-                guard let m = link.next(), let kind = m.first else { why = "The connection to the iPad was lost."; more = false; return }
+                guard let m = link.next(), let kind = m.first else { why = "The connection to the device was lost."; more = false; return }
                 switch kind {
                 case 3 where m.count > 10: video(m.dropFirst(10), m[1] == 1, m.big64(2))
                 case 4 where m.count > 1: audio(m.dropFirst())
@@ -67,7 +67,7 @@ final class PadStream: @unchecked Sendable {
                     let sent = m.big64(1), pad = m.big64(9), now = PadStream.now, trip = now - sent
                     // The quickest answer compares the clocks best; it counts less as time goes by
                     lock.withLock { if trip <= bestTrip { bestTrip = trip; offset = pad - (sent + now) / 2 } else { bestTrip += 20 } }
-                case 9: why = "The game on the iPad ended."; more = false
+                case 9: why = "The game on the device ended."; more = false
                 case 6: why = String(decoding: m.dropFirst(), as: UTF8.self); more = false
                 default: break
                 }

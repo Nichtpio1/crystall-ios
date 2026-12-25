@@ -32,7 +32,7 @@ public partial class ModsPage : PadPage
     {
         if (Chosen is not { } instance) return;
         string kind = Kind;
-        DropText.Text = kind == "mods" ? "Drop mods (.jar) here to send them to your iPad" : "Drop packs (.zip) here to send them to your iPad";
+        DropText.Text = kind == "mods" ? "Drop mods (.jar) here to send them to your device" : "Drop packs (.zip) here to send them to your device";
         await Session.Try(async pad =>
         {
             List<AddOn> all = await pad.AddOnsAsync(instance.Key, kind);
@@ -55,7 +55,7 @@ public partial class ModsPage : PadPage
     {
         var entry = (Entry)((Button)sender).Tag;
         if (Chosen is not { } instance) return;
-        if (MessageBox.Show(Window.GetWindow(this)!, $"Remove {entry.File} from {instance.Name} on your iPad? This cannot be undone.", "Crystall", MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel) != MessageBoxResult.OK) return;
+        if (MessageBox.Show(Window.GetWindow(this)!, $"Remove {entry.File} from {instance.Name} on your device? This cannot be undone.", "Crystall", MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel) != MessageBoxResult.OK) return;
         if (await Session.Try(pad => pad.RemoveAsync(instance.Key, Kind, entry.File))) Session.Say(entry.File + " was removed.");
         await LoadAsync();
     }

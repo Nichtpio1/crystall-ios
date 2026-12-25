@@ -7,7 +7,7 @@ namespace Crystall;
 sealed class PairedPad
 {
     public Guid Id { get; set; }
-    public string Name { get; set; } = "iPad";
+    public string Name { get; set; } = "Device";
     public override string ToString() => Name;
     public string Address { get; set; } = "";
     public int Port { get; set; }

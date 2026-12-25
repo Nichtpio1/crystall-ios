@@ -70,7 +70,7 @@ static class Session
                 bool forgotten = e is LinkBrokenException { Message: "not paired" } no && no.Peer == pad.Id;
                 Info = null;
                 Library = null;
-                Problem = forgotten ? "This PC was removed on the iPad, or the pairing ended. Remove the iPad in Settings and pair again." : null;
+                Problem = forgotten ? "This PC was removed on the device, or the pairing ended. Remove the device in Settings and pair again." : null;
                 Pad?.Dispose();
                 Pad = null;
                 Changed?.Invoke();
@@ -117,7 +117,7 @@ static class Session
     /// <summary>Runs something with the iPad and says in plain words what went wrong.</summary>
     public static async Task<bool> Try(Func<Pad, Task> what)
     {
-        if (Pad is not { } pad) { Say("The iPad is not connected."); return false; }
+        if (Pad is not { } pad) { Say("The device is not connected."); return false; }
         try { await what(pad); return true; }
         catch (OperationCanceledException) { return false; }
         catch (Exception e) when (Expected(e)) { Say(e is PadException or InvalidOperationException ? e.Message : "That did not work: " + e.Message); return false; }

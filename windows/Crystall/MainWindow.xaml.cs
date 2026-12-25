@@ -123,7 +123,7 @@ public partial class MainWindow : Window
         if (Session.Info is { Battery: <= 15, Charging: false } low) { if (!_low) Tell($"{low.Name} has only {low.Battery} % battery left."); _low = true; }
         else if (on) _low = false;
         Dot.Fill = (Brush)FindResource(on ? "Good" : "Text2");
-        DeviceName.Text = Session.Paired?.Name ?? "No iPad yet";
+        DeviceName.Text = Session.Paired?.Name ?? "No device yet";
         DeviceState.Text = Session.Info is { } info ? $"Battery {info.Battery} %{(info.Charging ? ", charging" : "")}\n{Words.Size(info.Free)} free"
             : Session.Paired is null ? "Pair one to start" : "Not connected";
     }

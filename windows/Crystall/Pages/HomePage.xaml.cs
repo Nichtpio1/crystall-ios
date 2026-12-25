@@ -23,7 +23,7 @@ public partial class HomePage : PadPage
     protected override void Show()
     {
         bool none = Session.Paired is null, here = Session.Info is not null;
-        Head.Text = none ? "Connect your iPad" : "Home";
+        Head.Text = none ? "Connect your device" : "Home";
         Pairing.Visibility = If(none);
         if (none && Pairing.Content is null) Pairing.Content = new PairPanel();
         if (!none) Pairing.Content = null;
@@ -33,10 +33,12 @@ public partial class HomePage : PadPage
         if (Session.Info is not { } info) return;
         NowSmall.Text = info.Game is null ? "On your " + info.Name : "Running on your " + info.Name;
         NowBig.Text = info.Game ?? "No game is running";
-        NowMore.Text = info.Game is null ? "Start one here or on the iPad, then play it on this PC."
+        NowMore.Text = info.Android ? "Start a version here to play it on the device. Crystall for Android cannot show its game on a PC yet."
+            : info.Game is null ? "Start one here or on the device, then play it on this PC."
             : info.Streamable ? "Picture, sound and your keyboard, mouse or controller are on this PC."
             : "The game is still starting.";
         Play.IsEnabled = info.Streamable;
+        Play.Visibility = If(!info.Android);
         var entries = new List<Entry>();
         bool free = info.Game is null;
         if (Session.Library is { } library)
@@ -56,7 +58,7 @@ public partial class HomePage : PadPage
         try
         {
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("steam://rungameid/" + entry.Steam) { UseShellExecute = true })?.Dispose();
-            Session.Say($"Steam starts {entry.Name} on this PC. Close it on the iPad first, so the newest save is in the Steam Cloud.");
+            Session.Say($"Steam starts {entry.Name} on this PC. Close it on the device first, so the newest save is in the Steam Cloud.");
         }
         catch (Exception x) when (x is System.ComponentModel.Win32Exception or InvalidOperationException) { Session.Say("Steam is not installed on this PC."); }
     }
@@ -65,7 +67,7 @@ public partial class HomePage : PadPage
     {
         var entry = (Entry)((Button)sender).Tag;
         var size = PlayWindow.GamePixels(this);
-        if (await Session.Try(pad => entry.Game is { } game ? pad.PlayGameAsync(game, size.Width, size.Height) : pad.PlayAsync(entry.Instance!))) Session.Say($"{entry.Name} is starting on your iPad.");
+        if (await Session.Try(pad => entry.Game is { } game ? pad.PlayGameAsync(game, size.Width, size.Height) : pad.PlayAsync(entry.Instance!))) Session.Say($"{entry.Name} is starting on your device." + (Session.Info?.Android == true ? " It connects again when you are back in Crystall." : ""));
         Session.Refresh();
     }
 }

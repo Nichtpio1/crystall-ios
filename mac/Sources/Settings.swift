@@ -61,6 +61,10 @@ struct Settings: Codable, Equatable {
 }
 
 enum Words {
+    static func symbol(_ device: String) -> String {
+        let name = device.lowercased()
+        return name.contains("iphone") ? "iphone" : name.contains("ipad") ? "ipad" : "candybarphone"
+    }
     static func size(_ bytes: Double) -> String { ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file) }
     static func when(_ unix: Double) -> String {
         let at = Date(timeIntervalSince1970: unix), day = Calendar.current

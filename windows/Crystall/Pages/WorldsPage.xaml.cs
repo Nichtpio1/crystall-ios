@@ -61,7 +61,7 @@ public partial class WorldsPage : PadPage
     async void Play(object sender, RoutedEventArgs e)
     {
         Entry entry = Of(sender);
-        if (await Session.Try(pad => pad.PlayAsync(entry.Instance, entry.World.Folder))) { Session.Say($"{entry.World.Folder} is opening on your iPad."); _window.Open(0); }
+        if (await Session.Try(pad => pad.PlayAsync(entry.Instance, entry.World.Folder))) { Session.Say($"{entry.World.Folder} is opening on your device."); _window.Open(0); }
         Session.Refresh();
     }
 
@@ -156,7 +156,7 @@ public partial class WorldsPage : PadPage
         {
             string name = "";
             if (!await WorkAsync($"Sending {Path.GetFileName(file)} to {instance.Name}", async (pad, p, c) => name = await pad.PutAsync(instance.Key, "world", file, p, c))) break;
-            Session.Say($"{name} is on your iPad now, in {instance.Name}.");
+            Session.Say($"{name} is on your device now, in {instance.Name}.");
         }
         await LoadAsync();
     }

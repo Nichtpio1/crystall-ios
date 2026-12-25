@@ -30,7 +30,7 @@ public partial class PairPanel : UserControl
                 foreach (FoundPad pad in await Finder.SearchAsync(TimeSpan.FromSeconds(round == 0 ? 1.5 : 4), cancel)) all[pad.Name] = pad;
                 Found.ItemsSource = all.Values.OrderBy(p => p.Name).ToList();
                 Looking.Visibility = all.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-                if (round == 3) LookingText.Text = "Still looking. If nothing appears: is the network set to \"Private\" in Windows, and may Crystall use the local network in the iPad's settings?";
+                if (round == 3) LookingText.Text = "Still looking. If nothing appears: is the network set to \"Private\" in Windows, may Crystall use the local network in the settings of the iPhone or iPad, and is “My PC” on in Crystall for Android?";
             }
         }
         catch (OperationCanceledException) { }
@@ -43,7 +43,7 @@ public partial class PairPanel : UserControl
         string[] parts = Typed.Text.Trim().Split(':');
         if (parts is [{ Length: > 0 }]) parts = [parts[0], "51515"]; // the usual one
         if (parts is [{ Length: > 0 } host, var port] && int.TryParse(port, out int number) && number is > 0 and < 65536) _ = PairAsync(new(host, host, number));
-        else Session.Say("Write the address as Crystall shows it on the iPad, for example 192.168.1.20:51515.");
+        else Session.Say("Write the address as Crystall shows it on the device, for example 192.168.1.20:51515.");
     }
 
     void Cancel(object sender, RoutedEventArgs e) => _pair?.Cancel();
@@ -74,9 +74,9 @@ public partial class PairPanel : UserControl
             Session.Say(e switch
             {
                 PadException => e.Message,
-                LinkBrokenException { Message: "busy" } => "The iPad is asking for another code right now. Try again in a moment.",
+                LinkBrokenException { Message: "busy" } => "The device is asking for another code right now. Try again in a moment.",
                 SocketException or OperationCanceledException => $"{pad.Name} did not answer. Is Crystall open on it?",
-                _ => "The iPad stopped pairing.",
+                _ => "The device stopped pairing.",
             });
         }
         finally { if (_pair == pair) { CodeBox.Visibility = Visibility.Collapsed; Search.Visibility = Visibility.Visible; } }

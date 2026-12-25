@@ -1,7 +1,9 @@
 import Foundation
 
 struct PadInfo: Codable, Equatable {
-    var name: String, model: String, version: String, battery: Double, charging: Bool, free: Double, game: String?, streamable: Bool, java: Bool?
+    var name: String, model: String, version: String, battery: Double, charging: Bool, free: Double, game: String?, streamable: Bool, java: Bool?, platform: String?
+    /// Crystall for Android: it shows no game on a Mac yet, and does not answer while one runs
+    var android: Bool { platform == "android" }
 }
 struct Instance: Codable, Hashable, Identifiable {
     var key: String, name: String, version: String, folder: String, worlds: Double, mods: Double
@@ -31,8 +33,8 @@ enum PadError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .said(let text): return text
-        case .notPaired: return "This Mac was removed on the iPad, or the pairing ended. Remove the iPad in Settings and pair again."
-        case .gone: return "The iPad did not answer. Is Crystall open on it?"
+        case .notPaired: return "This Mac was removed on the device, or the pairing ended. Remove the device in Settings and pair again."
+        case .gone: return "The device did not answer. Is Crystall open on it?"
         case .stopped: return "Stopped."
         }
     }
@@ -97,7 +99,7 @@ final class Pad: @unchecked Sendable {
     }
 
     private func json<T: Decodable>(_ type: T.Type, _ what: [String: Any]) async throws -> T {
-        do { return try JSONDecoder().decode(type, from: try await raw(what)) } catch is DecodingError { throw PadError.said("The iPad's answer was not understood. Is Crystall up to date on both?") }
+        do { return try JSONDecoder().decode(type, from: try await raw(what)) } catch is DecodingError { throw PadError.said("The device's answer was not understood. Is Crystall up to date on both?") }
     }
     private func tell(_ what: [String: Any]) async throws { _ = try await raw(what) }
 

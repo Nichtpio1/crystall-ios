@@ -40,7 +40,7 @@ public partial class SettingsPage : PadPage
 
     void OpenLog(object sender, RoutedEventArgs e)
     {
-        if (Session.Pad is null) { Session.Say("The iPad is not connected."); return; }
+        if (Session.Pad is null) { Session.Say("The device is not connected."); return; }
         new LogWindow { Owner = _window }.Show();
     }
 

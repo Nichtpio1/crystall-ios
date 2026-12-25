@@ -40,15 +40,15 @@ struct HomePage: View {
             if let info = session.info {
                 Text(info.game == nil ? "Connected to \(info.name)" : "Running on \(info.name)").font(.subheadline).foregroundStyle(.secondary)
                 Text(info.game ?? "No game is running").font(.largeTitle.bold())
-                Text(info.game == nil ? "Start one here or on the iPad, then play it on this Mac." : info.streamable ? "Picture, sound and your keyboard, mouse or controller are on this Mac." : "The game is still starting.").foregroundStyle(.secondary)
+                Text(info.android ? "Start a version here to play it on the device. Crystall for Android cannot show its game on a Mac yet." : info.game == nil ? "Start one here or on the device, then play it on this Mac." : info.streamable ? "Picture, sound and your keyboard, mouse or controller are on this Mac." : "The game is still starting.").foregroundStyle(.secondary)
                 HStack(spacing: 12) {
                     if info.game != nil { Button { Play.show() } label: { Label("Play on this Mac", systemImage: "play.fill").padding(.horizontal, 6) }.glassButton(prominent: true).controlSize(.large).disabled(!info.streamable) }
                     Text("\(info.model) · \(Words.size(info.free)) free").font(.callout).foregroundStyle(.secondary)
                 }.padding(.top, 6)
             } else {
                 Text(session.paired?.name ?? "").font(.subheadline).foregroundStyle(.secondary)
-                Text("Open Crystall on your iPad").font(.largeTitle.bold())
-                Text(session.problem ?? "Both have to be in the same Wi-Fi, and the iPad has to be unlocked with Crystall on the screen. It connects by itself.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text("Open Crystall on your device").font(.largeTitle.bold())
+                Text(session.problem ?? "Both have to be in the same Wi-Fi, and the device has to be unlocked with Crystall on the screen. On Android, “My PC” on Crystall's start page has to be on. It connects by itself.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: 460, alignment: .leading)
@@ -76,7 +76,7 @@ struct HomePage: View {
             PadPicture(version: one.version ?? "", kind: "icon", file: "", symbol: one.game == nil ? "cube" : "gamecontroller").icon()
         } buttons: {
             if let steam = one.steam, !steam.isEmpty, steam.allSatisfy({ $0.isASCII && $0.isNumber }) {
-                Menu { Button("Play without the iPad") { alone(one.name, steam) } } label: { Image(systemName: "ellipsis") }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().accessibilityLabel("More for \(one.name)")
+                Menu { Button("Play without the device") { alone(one.name, steam) } } label: { Image(systemName: "ellipsis") }.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().accessibilityLabel("More for \(one.name)")
             }
             Button("Start") { start(one) }.glassButton().disabled(session.info?.game != nil).accessibilityLabel("Start \(one.name)")
         }
@@ -87,7 +87,7 @@ struct HomePage: View {
     private func start(_ one: Entry) {
         let size = session.settings.gamePixels
         Task {
-            if await session.attempt({ pad in if let game = one.game { try await pad.play(game: game, width: size.width, height: size.height) } else { try await pad.play(one.version ?? "") } }) { session.say("\(one.name) is starting on your iPad.") }
+            if await session.attempt({ pad in if let game = one.game { try await pad.play(game: game, width: size.width, height: size.height) } else { try await pad.play(one.version ?? "") } }) { session.say("\(one.name) is starting on your device." + (session.info?.android == true ? " It connects again when you are back in Crystall." : "")) }
             session.refresh()
         }
     }
@@ -95,7 +95,7 @@ struct HomePage: View {
     private func alone(_ name: String, _ steam: String) {
         guard let url = URL(string: "steam://rungameid/\(steam)"), NSWorkspace.shared.urlForApplication(toOpen: url) != nil else { session.say("Steam is not installed on this Mac."); return }
         NSWorkspace.shared.open(url)
-        session.say("Steam opens \(name). Close it on the iPad first, so the newest save is in the Steam Cloud. Not every game runs on a Mac.")
+        session.say("Steam opens \(name). Close it on the device first, so the newest save is in the Steam Cloud. Not every game runs on a Mac.")
     }
 }
 
@@ -116,19 +116,19 @@ struct PairPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             if let code {
-                Text("Type this code on your iPad").font(.title2.bold())
+                Text("Type this code on your device").font(.title2.bold())
                 Text(code.count == 6 ? "\(code.prefix(3)) \(code.suffix(3))" : code).font(.system(size: 54, weight: .semibold, design: .rounded).monospacedDigit()).kerning(3).textSelection(.enabled)
-                Text("The iPad asks for it once. After that both find each other by themselves.").foregroundStyle(.secondary)
+                Text("The device asks for it once. After that both find each other by themselves.").foregroundStyle(.secondary)
                 Button("Cancel") { stop.stop() }.glassButton()
             } else {
-                Text("Connect your iPad").font(.title.bold())
-                Text("Open Crystall on your iPad or iPhone. Both have to be in the same Wi-Fi.").foregroundStyle(.secondary)
+                Text("Connect your device").font(.title.bold())
+                Text("Open Crystall on your iPhone, iPad or Android device. Both have to be in the same Wi-Fi. On Android, switch on “My PC” on Crystall's start page first.").foregroundStyle(.secondary)
                 if finder.found.isEmpty {
-                    HStack(spacing: 10) { ProgressView().controlSize(.small); Text("Looking for iPads…").foregroundStyle(.secondary) }.padding(.vertical, 8)
+                    HStack(spacing: 10) { ProgressView().controlSize(.small); Text("Looking for devices…").foregroundStyle(.secondary) }.padding(.vertical, 8)
                 }
                 ForEach(finder.found) { one in
                     HStack(spacing: 12) {
-                        Image(systemName: one.name.lowercased().contains("phone") ? "iphone" : "ipad").font(.title2)
+                        Image(systemName: Words.symbol(one.name)).font(.title2)
                         VStack(alignment: .leading) { Text(one.name).font(.headline); Text(one.address).font(.caption).foregroundStyle(.secondary) }
                         Spacer()
                         Button("Connect") { pair(one.name, one.address, one.port) }.glassButton(prominent: true).disabled(busy)
@@ -158,7 +158,7 @@ struct PairPanel: View {
     private func byAddress() {
         let parts = address.trimmingCharacters(in: .whitespaces).split(separator: ":")
         guard let first = parts.first else { return }
-        pair("iPad", String(first), parts.count > 1 ? UInt16(parts[1]) ?? 51515 : 51515)
+        pair("Device", String(first), parts.count > 1 ? UInt16(parts[1]) ?? 51515 : 51515)
     }
 
     private func pair(_ name: String, _ address: String, _ port: UInt16) {
@@ -195,7 +195,7 @@ struct WorldsPage: View {
                 .listStyle(.inset)
                 .overlay {
                     if worlds == nil { ProgressView() }
-                    else if worlds!.isEmpty { ContentUnavailableView("No worlds yet", systemImage: "globe.europe.africa", description: Text("Drop a world here, as a zip or its folder, to send it to your iPad.")) }
+                    else if worlds!.isEmpty { ContentUnavailableView("No worlds yet", systemImage: "globe.europe.africa", description: Text("Drop a world here, as a zip or its folder, to send it to your device.")) }
                     if over { dropHint("Drop to send it to \(version.name)") }
                 }
                 .dropDestination(for: URL.self) { urls, _ in Task { await add(version, urls) }; return true } isTargeted: { over = $0 }
@@ -228,7 +228,7 @@ struct WorldsPage: View {
     private func load(_ version: Instance) async { await session.attempt { let all = try await $0.worlds(version.key); if session.version == version { worlds = all } } }
 
     private func play(_ version: Instance, _ world: World) {
-        Task { if await session.attempt({ try await $0.play(version.key, world: world.folder) }) { session.say("\(world.name) is starting on your iPad.") }; session.refresh() }
+        Task { if await session.attempt({ try await $0.play(version.key, world: world.folder) }) { session.say("\(world.name) is starting on your device.") }; session.refresh() }
     }
     private func backUp(_ version: Instance, _ all: [World]) async {
         let folder = URL(fileURLWithPath: session.settings.backups).appendingPathComponent(Files.safe(version.name))
@@ -247,7 +247,7 @@ struct WorldsPage: View {
         guard !urls.isEmpty else { return }
         if await Work.shared.run("Sending", { pad, stop, moved in
             for url in urls { Work.shared.now("Sending \(url.lastPathComponent)"); _ = try await pad.put(version.key, "world", url, stop: stop, progress: moved) }
-        }) { session.say(urls.count == 1 ? "The world is on your iPad." : "The worlds are on your iPad.") }
+        }) { session.say(urls.count == 1 ? "The world is on your device." : "The worlds are on your device.") }
         await load(version)
         await session.reload()
     }
@@ -288,13 +288,13 @@ struct ModsPage: View {
                 .overlay {
                     if all == nil { ProgressView() }
                     else if all!.isEmpty {
-                        ContentUnavailableView { Label("Nothing here yet", systemImage: kind.symbol) } description: { Text("Drop files here to send them to your iPad, or find some on Modrinth.") } actions: { Button("Get mods") { session.page = .get }.glassButton(prominent: true) }
+                        ContentUnavailableView { Label("Nothing here yet", systemImage: kind.symbol) } description: { Text("Drop files here to send them to your device, or find some on Modrinth.") } actions: { Button("Get mods") { session.page = .get }.glassButton(prominent: true) }
                     }
                     if over { dropHint("Drop to add it to \(version.name)") }
                 }
                 .dropDestination(for: URL.self) { urls, _ in Task { await add(version, urls) }; return true } isTargeted: { over = $0 }
                 .task(id: version.key + kind.rawValue) { all = nil; await load(version) }
-                .confirmationDialog("Remove \(removing?.file ?? "") from the iPad?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), presenting: removing) { one in
+                .confirmationDialog("Remove \(removing?.file ?? "") from the device?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), presenting: removing) { one in
                     Button("Remove", role: .destructive) { Task { await session.attempt { try await $0.remove(version.key, kind.rawValue, one.file) }; await load(version) } }
                 } message: { _ in Text("The file is deleted there.") }
             } else { Missing(what: "Mods, resource packs and shader packs") }
@@ -314,7 +314,7 @@ struct ModsPage: View {
             Image(systemName: kind.symbol).font(.title3).foregroundStyle(one.on ? .primary : .tertiary).frame(width: 34).accessibilityHidden(true)
         } buttons: {
             if kind == .mods { Toggle("Use \(one.file)", isOn: Binding(get: { one.on }, set: { turn(version, one, $0) })).labelsHidden().toggleStyle(.switch) }
-            Button("Remove", systemImage: "trash") { removing = one }.labelStyle(.iconOnly).buttonStyle(.borderless).help("Remove from the iPad").accessibilityLabel("Remove \(one.file)")
+            Button("Remove", systemImage: "trash") { removing = one }.labelStyle(.iconOnly).buttonStyle(.borderless).help("Remove from the device").accessibilityLabel("Remove \(one.file)")
         }
     }
 
@@ -331,7 +331,7 @@ struct ModsPage: View {
         guard !good.isEmpty else { if !urls.isEmpty { session.say("\(kind.title) are .\(kind.ends[0]) files.") }; return }
         if await Work.shared.run("Sending", { pad, stop, moved in
             for url in good { Work.shared.now("Sending \(url.lastPathComponent)"); _ = try await pad.put(version.key, kind.rawValue, url, stop: stop, progress: moved) }
-        }) { session.say(good.count == 1 ? "\(good[0].lastPathComponent) is on your iPad." : "\(good.count) files are on your iPad.") }
+        }) { session.say(good.count == 1 ? "\(good[0].lastPathComponent) is on your device." : "\(good.count) files are on your device.") }
         await load(version)
         await session.reload()
     }
@@ -356,7 +356,7 @@ struct GetPage: View {
                 }
                 .listStyle(.inset)
                 .overlay {
-                    if kind == .mods && fits.loader == nil { ContentUnavailableView("No mod loader", systemImage: "shippingbox", description: Text("\(version.name) has no Fabric, Quilt, Forge or NeoForge, so mods don't load in it. Choose another version at the top, or install Fabric in Crystall on the iPad.")) }
+                    if kind == .mods && fits.loader == nil { ContentUnavailableView("No mod loader", systemImage: "shippingbox", description: Text("\(version.name) has no Fabric, Quilt, Forge or NeoForge, so mods don't load in it. Choose another version at the top, or install Fabric in Crystall on the device.")) }
                     else if let problem { ContentUnavailableView("Modrinth did not answer", systemImage: "wifi.exclamationmark", description: Text(problem)) }
                     else if hits == nil { ProgressView() }
                     else if hits!.isEmpty { ContentUnavailableView.search(text: words) }
@@ -381,7 +381,7 @@ struct GetPage: View {
         } buttons: {
             Text(one.downloads.formatted(.number.notation(.compactName))).font(.caption).foregroundStyle(.secondary).help("Downloads").accessibilityLabel("\(one.downloads) downloads")
             if sent.contains(one.id + version.key) { Label("Sent", systemImage: "checkmark").foregroundStyle(.secondary) }
-            else { Button("Send to iPad") { Task { await send(one, version) } }.glassButton().accessibilityLabel("Send \(one.title) to the iPad") }
+            else { Button("Send to device") { Task { await send(one, version) } }.glassButton().accessibilityLabel("Send \(one.title) to the device") }
         }
     }
 
@@ -413,7 +413,7 @@ struct GetPage: View {
             }
         }) {
             sent.insert(one.id + version.key)
-            session.say(names.isEmpty ? "\(one.title) is already in \(version.name)." : names.count == 1 ? "\(one.title) is on your iPad." : "\(one.title) and \(Words.many(names.count - 1, "file")) it needs are on your iPad.")
+            session.say(names.isEmpty ? "\(one.title) is already in \(version.name)." : names.count == 1 ? "\(one.title) is on your device." : "\(one.title) and \(Words.many(names.count - 1, "file")) it needs are on your device.")
             await session.reload()
         }
     }
@@ -430,11 +430,11 @@ struct ShotsPage: View {
 
     var body: some View {
         Group {
-            if here { local } else if session.info != nil { pad } else { Missing(what: "Screenshots from your iPad") }
+            if here { local } else if session.info != nil { pad } else { Missing(what: "Screenshots from your device") }
         }
         .navigationTitle("Screenshots")
         .toolbar {
-            ToolbarItem { Picker("Where", selection: $here) { Text("On the iPad").tag(false); Text("On this Mac").tag(true) }.pickerStyle(.segmented) }
+            ToolbarItem { Picker("Where", selection: $here) { Text("On the device").tag(false); Text("On this Mac").tag(true) }.pickerStyle(.segmented) }
             ToolbarItem { Button("Show the folder", systemImage: "folder") { open(folder: session.settings.pictures) }.help("Show the folder with saved screenshots") }
         }
         .sheet(item: $big) { one in ShotView(shot: one) { save(one) } }
@@ -447,7 +447,7 @@ struct ShotsPage: View {
             }.padding(24)
         }
         .overlay {
-            if shots == nil { ProgressView() } else if shots!.isEmpty { ContentUnavailableView("No screenshots yet", systemImage: "photo.on.rectangle", description: Text("Take one in Minecraft on your iPad and it appears here.")) }
+            if shots == nil { ProgressView() } else if shots!.isEmpty { ContentUnavailableView("No screenshots yet", systemImage: "photo.on.rectangle", description: Text("Take one in Minecraft on your device and it appears here.")) }
         }
         .task(id: "\(session.paired?.id.base64EncodedString() ?? "")|\(session.info?.game ?? "")") { await session.attempt { shots = try await $0.shots().sorted { $0.date > $1.date } } }
     }
@@ -559,18 +559,18 @@ struct StreamingPage: View {
         Section("Picture") {
             Picker(selection: $session.settings.height) {
                 Text("1200p (sharpest)").tag(1200); Text("1080p").tag(1080); Text("900p").tag(900); Text("720p (weak Wi-Fi)").tag(720); Text("540p").tag(540)
-            } label: { Text("Resolution"); Text("Never more than the game draws on the iPad") }
-            Picker("Pictures a second", selection: $session.settings.framerate) { Text("60 fps").tag(60); Text("30 fps (saves the iPad's battery)").tag(30) }
+            } label: { Text("Resolution"); Text("Never more than the game draws on the device") }
+            Picker("Pictures a second", selection: $session.settings.framerate) { Text("60 fps").tag(60); Text("30 fps (saves the device's battery)").tag(30) }
             slider("Quality", "More looks better and needs better Wi-Fi", $session.settings.megabits, 3...40, 1, "Mbit/s")
-            Picker(selection: $session.settings.gameSize) { Text("This screen's shape, fast").tag(1); Text("This screen's resolution").tag(2); Text("As on the iPad").tag(0) } label: { Text("Size of the game"); Text("For games you start from this Mac. Minecraft Java: while the iPad is black") }
-            Toggle(isOn: $session.settings.dark) { Text("Black iPad screen"); Text("Only this Mac shows the game; the iPad stays cooler") }
+            Picker(selection: $session.settings.gameSize) { Text("This screen's shape, fast").tag(1); Text("This screen's resolution").tag(2); Text("As on the device").tag(0) } label: { Text("Size of the game"); Text("For games you start from this Mac. Minecraft Java: while the device is black") }
+            Toggle(isOn: $session.settings.dark) { Text("Black screen on the device"); Text("Only this Mac shows the game; the device stays cooler") }
             Toggle(isOn: $session.settings.fullScreen) { Text("Start in full screen"); Text("⌘F switches any time") }
             Toggle("Show speed and delay", isOn: $session.settings.stats)
         }
     }
     @ViewBuilder private var sound: some View {
         Section("Sound") {
-            Picker("Play the sound on", selection: $session.settings.sound) { Text("This Mac").tag(0); Text("The iPad").tag(1); Text("Both").tag(2) }
+            Picker("Play the sound on", selection: $session.settings.sound) { Text("This Mac").tag(0); Text("The device").tag(1); Text("Both").tag(2) }
             slider("Volume", nil, $session.settings.volume, 0...100, 1, "%")
         }
     }
@@ -638,7 +638,7 @@ struct SettingsPage: View {
     }
     @ViewBuilder private var computers: some View {
         if let pcs, session.info != nil {
-            Section("Computers paired with \(session.info?.name ?? "the iPad")") {
+            Section("Computers paired with \(session.info?.name ?? "the device")") {
                 ForEach(pcs.pcs) { one in
                     LabeledContent {
                         if one.blocked { Button("Unblock") { change { try await $0.block(one.id, false) } } }
@@ -668,9 +668,9 @@ struct SettingsPage: View {
             if let update = updater.ready { UpdateRow(update: update) }
             Toggle("Look for updates every day", isOn: $session.settings.lookForUpdates)
             LabeledContent { Button("Look now") { Task { updateText = await updater.look() } } } label: { Text("Updates"); if let updateText { Text(updateText) } }
-            LabeledContent { Button("Open") { openWindow(id: "log") }.disabled(session.info == nil) } label: { Text("Log of the iPad"); Text("What Crystall and the game wrote down, for when something does not work.") }
+            LabeledContent { Button("Open") { openWindow(id: "log") }.disabled(session.info == nil) } label: { Text("Log of the device"); Text("What Crystall and the game wrote down, for when something does not work.") }
         } header: { Text("About") } footer: {
-            Text("Crystall for Mac \(Updater.mine). Free software under the GPL 3. The connection to your iPad is encrypted and stays in your own network. Not affiliated with Mojang, Microsoft, Valve or Apple.").foregroundStyle(.secondary)
+            Text("Crystall for Mac \(Updater.mine). Free software under the GPL 3. The connection to your device is encrypted and stays in your own network. Not affiliated with Mojang, Microsoft, Valve or Apple.").foregroundStyle(.secondary)
         }
     }
 

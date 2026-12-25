@@ -16,7 +16,7 @@ public partial class GetPage : PadPage
         public override string ToString() => Title;
         public string About => Project.About;
         public string More => $"{Project.Downloads:N0} downloads";
-        public string GetName => "Send " + Title + " to the iPad";
+        public string GetName => "Send " + Title + " to the device";
         public BitmapImage? Icon { get; } = Picture(Project.Icon);
         static BitmapImage? Picture(string? from)
         {
@@ -76,7 +76,7 @@ public partial class GetPage : PadPage
             List<Project> found = await _modrinth.SearchAsync(Words.Text.Trim(), kind, instance.Version, search.Token);
             List.ItemsSource = found.Select(p => new Entry(p)).ToList();
             Scroll.ScrollToTop();
-            Note.Text = found.Count == 0 ? $"Nothing found for {minecraft}." : $"From modrinth.com, for Minecraft {minecraft}{(loader is null || kind != "mods" ? "" : " with " + char.ToUpper(loader[0]) + loader[1..])}. Not every mod works on an iPad.";
+            Note.Text = found.Count == 0 ? $"Nothing found for {minecraft}." : $"From modrinth.com, for Minecraft {minecraft}{(loader is null || kind != "mods" ? "" : " with " + char.ToUpper(loader[0]) + loader[1..])}. Not every mod works on a phone or tablet.";
         }
         catch (OperationCanceledException) when (search.IsCancellationRequested) { }
         catch (Exception e) when (e is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException) { Note.Text = "Modrinth does not answer. Is this PC online?"; }

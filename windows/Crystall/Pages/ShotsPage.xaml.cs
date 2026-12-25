@@ -49,7 +49,7 @@ public partial class ShotsPage : PadPage
         }
         else
         {
-            empty = Session.Library is null ? "Your screenshots appear here when the iPad is connected." : "There are no screenshots on the iPad yet. In Minecraft, F2 takes one.";
+            empty = Session.Library is null ? "Your screenshots appear here when the device is connected." : "There are no screenshots on the device yet. In Minecraft, F2 takes one.";
             if (Session.Library is { } library)
                 await Session.Try(async pad => entries = [.. (await pad.ShotsAsync()).Select(s => new Entry(s.File, library.Instances.FirstOrDefault(i => i.Key == s.Instance)?.Name ?? s.Instance, $"{Words.When(s.Date)}, {Words.Size(s.Size)}", s, null, null))]);
         }

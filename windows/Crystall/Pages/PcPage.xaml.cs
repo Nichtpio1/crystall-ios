@@ -12,7 +12,7 @@ public partial class PcPage : PadPage
     sealed record Entry(string Name, string More, string Path, long Size, bool World, BitmapSource? Picture)
     {
         public Visibility IsWorld => If(World);
-        public string SendName => $"Send {Name} to the iPad";
+        public string SendName => $"Send {Name} to the device";
         public string FolderName => $"Show {Name} in Explorer";
     }
 
@@ -40,7 +40,7 @@ public partial class PcPage : PadPage
     protected override void Show()
     {
         bool on = Session.Library is not null;
-        ToText.Text = on ? "Send to" : "Connect the iPad to send something to it.";
+        ToText.Text = on ? "Send to" : "Connect the device to send something to it.";
         Target.Visibility = If(on);
         List.IsEnabled = AllButton.IsEnabled = on;
         if (Session.Library is not { } library || library == _shown) return;
@@ -108,8 +108,8 @@ public partial class PcPage : PadPage
                 }
             });
             if (sent > 0 && what.Count > 1) Session.Say($"{Words.Many(sent, "file")} sent to {to.Name}{(skipped > 0 ? $", {skipped} skipped" : "")}.");
-            else if (sent > 0) Session.Say($"{name} is on your iPad now, in {to.Name}.");
-            else if (fine) Session.Say(what.Count > 1 ? "Everything is on the iPad already." : $"{name} is on the iPad already.");
+            else if (sent > 0) Session.Say($"{name} is on your device now, in {to.Name}.");
+            else if (fine) Session.Say(what.Count > 1 ? "Everything is on the device already." : $"{name} is on the device already.");
         }
         finally { Busy.Visibility = Visibility.Collapsed; _stop = null; }
         if (sent > 0) await Session.ReloadLibrary();

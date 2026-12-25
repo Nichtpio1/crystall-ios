@@ -1,7 +1,7 @@
 <p:PadPage x:Class="Crystall.Pages.ShotsPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:Crystall" xmlns:p="clr-namespace:Crystall.Pages"><ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="24,16,28,28">
 <TextBlock Text="Screenshots and clips" Style="{StaticResource Title}"/>
 <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-  <RadioButton x:Name="OnPad" Content="On the iPad" IsChecked="True" Checked="Switched" Margin="0,0,20,0"/><RadioButton x:Name="OnPc" Content="On this PC" Checked="Switched"/>
+  <RadioButton x:Name="OnPad" Content="On the device" IsChecked="True" Checked="Switched" Margin="0,0,20,0"/><RadioButton x:Name="OnPc" Content="On this PC" Checked="Switched"/>
 </StackPanel>
 <TextBlock x:Name="Empty" Style="{StaticResource Quiet}" Visibility="Collapsed"/>
 <ItemsControl x:Name="List" Focusable="False">

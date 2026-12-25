@@ -1,4 +1,6 @@
-Crystall for Mac is an app that talks to Crystall on your iPad or iPhone, in your own network and encrypted. It is made with Apple's own tools and uses Liquid Glass on macOS 26; on macOS 14 and 15 it has the look of those. It needs Crystall 1.0b93 or newer.
+Crystall for Mac is an app that talks to Crystall on your iPad, iPhone or Android device, in your own network and encrypted. It is made with Apple's own tools and uses Liquid Glass on macOS 26; on macOS 14 and 15 it has the look of those. On an iPad or iPhone it needs Crystall 1.0b93 or newer.
+
+**Android too:** [Crystall for Android](https://github.com/Nichtpio1/Crystall-android) 1.0b2 or newer connects the same way. Switch on "My PC" on Crystall's start page first. Everything about worlds, mods, screenshots, backups and the log works with it; playing the device's running game on the computer does not yet, and Crystall for Android does not answer while a game runs.
 
 - **Play on the Mac:** the iPad's running game in a window, with keyboard, mouse or a controller (Xbox, PlayStation and others). Screenshots, recordings, clips of the last seconds, a mini window and full screen.
 - **Worlds:** see them, start one on the iPad, back up one or all, and drop a world onto the window to put it on the iPad.

@@ -8,7 +8,7 @@
     <StackPanel><TextBlock Text="{Binding Name}" Style="{StaticResource Strong}"/><TextBlock Text="{Binding Address}" Style="{StaticResource Quiet}" FontSize="13"/></StackPanel>
   </DockPanel></Border>
 </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
-<Button x:Name="AddButton" Content="Connect another iPad" Padding="16,6" Margin="0,8,0,0" HorizontalAlignment="Left" Click="AddPad"/>
+<Button x:Name="AddButton" Content="Connect another device" Padding="16,6" Margin="0,8,0,0" HorizontalAlignment="Left" Click="AddPad"/>
 <ContentControl x:Name="Pairing" Focusable="False" Margin="0,10,0,0"/>
 <StackPanel x:Name="PcPart" Visibility="Collapsed">
   <TextBlock x:Name="PcHead" Style="{StaticResource Part}"/>
@@ -32,6 +32,6 @@
 <Border Style="{StaticResource Row}"><DockPanel><Button DockPanel.Dock="Right" Content="Change…" Padding="14,6" Tag="Backups" Click="Change"/><StackPanel><TextBlock Text="World backups" Style="{StaticResource Strong}"/><TextBlock x:Name="BackupsText" Style="{StaticResource Quiet}" FontSize="13"/></StackPanel></DockPanel></Border>
 <TextBlock Text="About" Style="{StaticResource Part}"/>
 <Border Style="{StaticResource Row}"><DockPanel><Button DockPanel.Dock="Right" Content="Look now" Padding="14,6" Click="LookForUpdate"/><StackPanel><TextBlock Text="Updates" Style="{StaticResource Strong}"/><TextBlock x:Name="UpdateText" Style="{StaticResource Quiet}" FontSize="13"/></StackPanel></DockPanel></Border>
-<Border Style="{StaticResource Row}"><DockPanel><Button DockPanel.Dock="Right" Content="Open" Padding="14,6" Click="OpenLog" AutomationProperties.Name="Open the log"/><StackPanel><TextBlock Text="Log of the iPad" Style="{StaticResource Strong}"/><TextBlock Text="What Crystall and the game wrote down, for when something does not work." Style="{StaticResource Quiet}" FontSize="13"/></StackPanel></DockPanel></Border>
-<Border Style="{StaticResource Row}"><StackPanel><TextBlock x:Name="VersionText" Style="{StaticResource Strong}"/><TextBlock Style="{StaticResource Quiet}" FontSize="13" Text="Free software under the GPL 3. The connection to your iPad is encrypted and stays in your own network. Not affiliated with Mojang, Microsoft or Valve."/></StackPanel></Border>
+<Border Style="{StaticResource Row}"><DockPanel><Button DockPanel.Dock="Right" Content="Open" Padding="14,6" Click="OpenLog" AutomationProperties.Name="Open the log"/><StackPanel><TextBlock Text="Log of the device" Style="{StaticResource Strong}"/><TextBlock Text="What Crystall and the game wrote down, for when something does not work." Style="{StaticResource Quiet}" FontSize="13"/></StackPanel></DockPanel></Border>
+<Border Style="{StaticResource Row}"><StackPanel><TextBlock x:Name="VersionText" Style="{StaticResource Strong}"/><TextBlock Style="{StaticResource Quiet}" FontSize="13" Text="Free software under the GPL 3. The connection to your device is encrypted and stays in your own network. Not affiliated with Mojang, Microsoft or Valve."/></StackPanel></Border>
 </StackPanel></ScrollViewer></p:PadPage>

@@ -5,7 +5,11 @@ using System.Text.Json.Serialization;
 
 namespace Crystall.Link;
 
-public sealed record PadInfo(string Name, string Model, string Version, int Battery, bool Charging, long Free, string? Game, bool Streamable, bool Java);
+public sealed record PadInfo(string Name, string Model, string Version, int Battery, bool Charging, long Free, string? Game, bool Streamable, bool Java, string? Platform = null)
+{
+    /// <summary>Crystall for Android: it shows no game on a PC yet, and does not answer while one runs.</summary>
+    [JsonIgnore] public bool Android => Platform == "android";
+}
 public sealed record Instance(string Key, string Name, string Version, string Folder, int Worlds, int Mods);
 public sealed record World(string Folder, string Name, long Date, long Size);
 public sealed record Shot(string Instance, string File, long Date, long Size);
@@ -328,13 +332,13 @@ public sealed class PadStream(SecureLink link) : IDisposable
                 }
             }
         }
-        catch (Exception e) when (e is IOException or ObjectDisposedException or System.Net.Sockets.SocketException) { why = _over ? null : "The connection to the iPad was lost."; }
+        catch (Exception e) when (e is IOException or ObjectDisposedException or System.Net.Sockets.SocketException) { why = _over ? null : "The connection to the device was lost."; }
         finally
         {
             bool mine = _over;
             _over = true;
             _queue.CompleteAdding();
-            Ended?.Invoke(mine ? null : why ?? "The game on the iPad ended.");
+            Ended?.Invoke(mine ? null : why ?? "The game on the device ended.");
         }
     }
 

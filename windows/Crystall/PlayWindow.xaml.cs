@@ -54,7 +54,7 @@ public partial class PlayWindow : Window
         _recordButton = Tool("\uE7C8", "Record", "Ctrl+Alt+R", ToggleRecording);
         Tool("\uE8A7", "Mini window", "Ctrl+Alt+M", ToggleMini);
         Tool("\uE740", "Full screen", "F11", ToggleFull);
-        _darkButton = Tool("\uE708", "iPad black", "Ctrl+Alt+B", ToggleDark);
+        _darkButton = Tool("\uE708", "Black screen", "Ctrl+Alt+B", ToggleDark);
         ShowDark();
         Tool("\uE711", "Leave", "Ctrl+Alt+Q", Close);
         _second.Tick += (_, _) => Second();
@@ -97,9 +97,9 @@ public partial class PlayWindow : Window
         Settings.Save();
         _stream?.Dark(Settings.Now.Dark);
         ShowDark();
-        if (_stream is not null) Say(Settings.Now.Dark ? "The iPad's screen is black. Tap it twice to see the game there." : "The iPad shows the game again.");
+        if (_stream is not null) Say(Settings.Now.Dark ? "The device's screen is black. Tap it twice to see the game there." : "The device shows the game again.");
     }
-    void ShowDark() => ((TextBlock)((StackPanel)_darkButton.Content).Children[1]).Text = Settings.Now.Dark ? "iPad on" : "iPad black";
+    void ShowDark() => ((TextBlock)((StackPanel)_darkButton.Content).Children[1]).Text = Settings.Now.Dark ? "Screen on" : "Black screen";
 
     Button Tool(string icon, string name, string keys, Action what)
     {
@@ -123,11 +123,11 @@ public partial class PlayWindow : Window
         int round = ++_round;
         Middle.Visibility = MiddleBar.Visibility = Visibility.Visible;
         MiddleButtons.Visibility = Visibility.Collapsed;
-        MiddleText.Text = "Connecting to your iPad…";
+        MiddleText.Text = "Connecting to your device…";
         Settings s = Settings.Now;
         try
         {
-            if (Session.Pad is not { } pad) throw new PadException("The iPad is not connected.");
+            if (Session.Pad is not { } pad) throw new PadException("The device is not connected.");
             _java = Session.Info?.Java == true;
             var (width, height) = GamePixels(this);
             // A picture that stands alone is big: often only when clips need it
@@ -164,7 +164,7 @@ public partial class PlayWindow : Window
             _started = Environment.TickCount64;
             Catch();
         }
-        catch (Exception e) when (Session.Expected(e)) { Ended(round, e is PadException ? e.Message : "The iPad did not answer. Is Crystall open on it?"); }
+        catch (Exception e) when (Session.Expected(e)) { Ended(round, e is PadException ? e.Message : "The device did not answer. Is Crystall open on it?"); }
     }
     long _started;
 
@@ -265,12 +265,12 @@ public partial class PlayWindow : Window
         int pictures = Interlocked.Exchange(ref _shown, 0);
         long bytes = Interlocked.Exchange(ref _bytes, 0), sum = Interlocked.Exchange(ref _ageSum, 0), count = Interlocked.Exchange(ref _ageCount, 0);
         StatsBox.Visibility = Settings.Now.Stats && !_mini && _latest is not null ? Visibility.Visible : Visibility.Collapsed;
-        string battery = Session.Info is { } info ? $"     iPad  {info.Battery} %" : "";
+        string battery = Session.Info is { } info ? $"     Device  {info.Battery} %" : "";
         StatsText.Text = $"Speed  {pictures} fps     Delay  {(count > 0 ? (sum / count / 1000).ToString() : "–")} ms     {bytes * 8 / 1e6:0.0} Mbit/s{battery}";
         if (_speaker is { } speaker) speaker.Volume = Settings.Now.Volume / 100f;
         if (_recorder.Recording) RecordText.Text = TimeSpan.FromMilliseconds(Environment.TickCount64 - _recordStart).ToString(@"m\:ss");
         if (_latest is null && _stream is not null && Environment.TickCount64 - _started > 8000)
-            MiddleText.Text = _java ? "No picture yet. If the game is on the screen of the iPad, this version's renderer cannot be shown on a PC; Crystall Metal can." : "No picture yet. The game may still be loading.";
+            MiddleText.Text = _java ? "No picture yet. If the game is on the screen of the device, this version's renderer cannot be shown on a PC; Crystall Metal can." : "No picture yet. The game may still be loading.";
     }
 
     // ---- Pictures and clips

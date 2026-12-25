@@ -7,7 +7,7 @@ import SwiftUI
 @MainActor final class Play: NSObject, ObservableObject, NSWindowDelegate {
     static private(set) var open: Play?
     enum Phase: Equatable { case waiting(String), playing, over(String) }
-    @Published var phase = Phase.waiting("Connecting to your iPad…")
+    @Published var phase = Phase.waiting("Connecting to your device…")
     @Published var tools = true
     @Published var stats = ""
     @Published var note: String?
@@ -65,9 +65,9 @@ import SwiftUI
     func start() {
         round += 1
         let mine = round, s = session.settings
-        phase = .waiting("Connecting to your iPad…")
+        phase = .waiting("Connecting to your device…")
         java = session.info?.java == true
-        guard let pad = session.pad else { end("The iPad is not connected."); return }
+        guard let pad = session.pad else { end("The device is not connected."); return }
         let game = s.gamePixels
         // A picture that stands alone is big: often only when clips need it
         let wish: [String: Any] = ["width": s.height * 16 / 9 / 2 * 2, "height": s.height, "framerate": s.framerate, "kilobits": Int(s.megabits) * 1000, "sound": s.sound != 1, "both": s.sound == 2,
@@ -158,7 +158,7 @@ import SwiftUI
         let battery = session.info.map { "   \(Int($0.battery)) %" } ?? ""
         stats = "\(now.pictures) fps   \(now.age.map { "\($0 / 1000)" } ?? "–") ms   \((Double(now.bytes) * 8 / 1e6).formatted(.number.precision(.fractionLength(1)))) Mbit/s\(battery)"
         if case .waiting = phase, Date().timeIntervalSince(started) > 8 {
-            phase = .waiting(java ? "No picture yet. If the game is on the screen of the iPad, this version's renderer cannot be shown on a Mac; Crystall Metal can." : "No picture yet. The game may still be loading.")
+            phase = .waiting(java ? "No picture yet. If the game is on the screen of the device, this version's renderer cannot be shown on a Mac; Crystall Metal can." : "No picture yet. The game may still be loading.")
         }
     }
 
@@ -241,7 +241,7 @@ import SwiftUI
         dark.toggle()
         session.settings.dark = dark
         stream?.dark(dark)
-        say(dark ? "The iPad's screen is black. Tap it twice to see the game there." : "The iPad shows the game again.")
+        say(dark ? "The device's screen is black. Tap it twice to see the game there." : "The device shows the game again.")
     }
     func toggleFull() { if mini { toggleMini() }; window.toggleFullScreen(nil) }
     func toggleMini() {
@@ -521,7 +521,7 @@ struct PlayView: View {
                             HStack(spacing: 7) { Image(systemName: "stop.circle.fill").foregroundStyle(.red); Text(since, style: .timer).monospacedDigit() }.padding(.horizontal, 4)
                         }.glassButton().help("Stop recording  ⌘R").accessibilityLabel("Stop recording")
                     } else { tool("Record", "record.circle", "⌘R") { play.record() } }
-                    tool(play.dark ? "iPad on" : "iPad black", play.dark ? "ipad" : "ipad.slash", "⌘B") { play.toggleDark() }
+                    tool(play.dark ? "Screen on" : "Black screen", play.dark ? "sun.max" : "moon", "⌘B") { play.toggleDark() }
                     tool("Full screen", "arrow.up.left.and.arrow.down.right", "⌘F") { play.toggleFull() }
                 }
                 tool(play.mini ? "Big window" : "Mini window", play.mini ? "pip.exit" : "pip.enter", "⇧⌘M") { play.toggleMini() }

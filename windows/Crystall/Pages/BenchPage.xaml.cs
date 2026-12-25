@@ -41,7 +41,7 @@ public partial class BenchPage : PadPage
         catch (PadException)
         {
             _old = true;
-            Off.Text = "The benchmark needs Crystall 1.0b109 or newer on the iPad.";
+            Off.Text = "The benchmark needs a newer Crystall on the device (1.0b109 on an iPhone or iPad).";
             return;
         }
         catch (Exception e) when (Session.Expected(e) || e is System.Text.Json.JsonException) { return; }
@@ -55,9 +55,9 @@ public partial class BenchPage : PadPage
         All.Visibility = Visibility.Visible;
         BenchReport? report = state.Report;
         bool starting = DateTime.Now - _asked < TimeSpan.FromMinutes(2) && (report?.Date ?? 0) == _before, on = starting || state.Playing && report is { Done: false, Running: not null };
-        Head.Text = on ? "The iPad is measuring" : state.Problem is null ? state.Profile : "Not with this version";
-        HeadMore.Text = on ? "Minecraft flies the same way through a world for every setting. Let the iPad alone until it is done."
-            : state.Problem ?? (state.Playing ? "A game is open on the iPad. Close it to start the benchmark." : "Minecraft flies the same way through a world for every setting and shader pack and measures the FPS. It uses the version that is selected on the iPad.");
+        Head.Text = on ? "The device is measuring" : state.Problem is null ? state.Profile : "Not with this version";
+        HeadMore.Text = on ? "Minecraft flies the same way through a world for every setting. Let the device alone until it is done."
+            : state.Problem ?? (state.Playing ? "A game is open on the device. Close it to start the benchmark." : "Minecraft flies the same way through a world for every setting and shader pack and measures the FPS. It uses the version that is selected on the device.");
         Choice.Visibility = If(!on && state.Problem is null && !state.Playing);
         Bar.Visibility = If(on);
         PackNote.Text = state.PackProblem ?? "";
@@ -80,13 +80,13 @@ public partial class BenchPage : PadPage
         List<Entry> all = report?.Results.Select(r =>
         {
             double low = Math.Clamp(r.Low, 0, r.Fps);
-            string note = $"{r.Low:0} FPS in the slowest moments" + (r.Limit > 0 && r.Fps > r.Limit * 0.97 ? ", the screen shows no more" : "") + (r.Heat >= 2 ? ", the iPad was hot" : "") + (r.Id == report.Taken ? ", in use now" : "");
+            string note = $"{r.Low:0} FPS in the slowest moments" + (r.Limit > 0 && r.Fps > r.Limit * 0.97 ? ", the screen shows no more" : "") + (r.Heat >= 2 ? ", the device was hot" : "") + (r.Id == report.Taken ? ", in use now" : "");
             return new Entry(r.Name, $"{r.Fps:0} FPS", note, new(low, GridUnitType.Star), new(r.Fps - low, GridUnitType.Star), new(most - r.Fps, GridUnitType.Star),
                 r.Fps >= 50 ? (Brush)FindResource("Good") : r.Fps >= 30 ? Brushes.Orange : (Brush)FindResource("Bad"), Visibility.Visible);
         }).ToList() ?? [];
         if (report is { Running: { Length: > 0 } now })
         {
-            string name = now == "prepare" ? "The world" : now == "own" ? "The iPad's settings" : state.Settings.Concat(state.Packs).FirstOrDefault(t => t.Id == now)?.Name ?? now;
+            string name = now == "prepare" ? "The world" : now == "own" ? "The device's settings" : state.Settings.Concat(state.Packs).FirstOrDefault(t => t.Id == now)?.Name ?? now;
             all.Add(new(name, "", state.Playing ? now == "prepare" ? "Being prepared" : "Being measured" : "The game closed here", new(0), new(0), new(1, GridUnitType.Star), Brushes.Transparent, Visibility.Collapsed));
         }
         if (List.ItemsSource is not List<Entry> old || !old.SequenceEqual(all)) List.ItemsSource = all;
@@ -99,7 +99,7 @@ public partial class BenchPage : PadPage
         List<string> tests = [.. Tests.Children.OfType<CheckBox>().Where(b => b.IsChecked == true).Select(b => (string)b.Tag)];
         StartButton.IsEnabled = false;
         _before = _state?.Report?.Date ?? 0;
-        if (await Session.Try(pad => pad.StartBenchmarkAsync(tests, Length.SelectedIndex))) { _asked = DateTime.Now; Session.Say("The benchmark is starting on your iPad."); }
+        if (await Session.Try(pad => pad.StartBenchmarkAsync(tests, Length.SelectedIndex))) { _asked = DateTime.Now; Session.Say("The benchmark is starting on your device."); }
         StartButton.IsEnabled = true;
         await LoadAsync();
         Session.Refresh();

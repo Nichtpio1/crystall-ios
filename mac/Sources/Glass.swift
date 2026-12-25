@@ -83,11 +83,11 @@ struct Missing: View {
     var what: String
     var body: some View {
         ContentUnavailableView {
-            Label(session.paired == nil ? "No iPad yet" : "Open Crystall on your iPad", systemImage: "ipad.landscape")
+            Label(session.paired == nil ? "No device yet" : "Open Crystall on your device", systemImage: "wifi.exclamationmark")
         } description: {
-            Text(session.problem ?? (session.paired == nil ? "\(what) appear here when your iPad is connected." : "Both have to be in the same Wi-Fi, and the iPad has to be unlocked with Crystall on the screen. It connects by itself."))
+            Text(session.problem ?? (session.paired == nil ? "\(what) appear here when your device is connected." : "Both have to be in the same Wi-Fi, and the device has to be unlocked with Crystall on the screen. On Android, “My PC” on Crystall's start page has to be on. It connects by itself."))
         } actions: {
-            if session.paired == nil { Button("Connect an iPad") { session.page = .home }.glassButton(prominent: true) }
+            if session.paired == nil { Button("Connect a device") { session.page = .home }.glassButton(prominent: true) }
         }
     }
 }

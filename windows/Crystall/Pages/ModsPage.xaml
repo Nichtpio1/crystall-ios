@@ -1,6 +1,6 @@
 <p:PadPage x:Class="Crystall.Pages.ModsPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:Crystall" xmlns:p="clr-namespace:Crystall.Pages"><ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="24,16,28,28">
 <TextBlock Text="Mods and packs" Style="{StaticResource Title}"/>
-<TextBlock x:Name="Off" Style="{StaticResource Quiet}" Text="Mods, resource packs and shader packs appear here when the iPad is connected."/>
+<TextBlock x:Name="Off" Style="{StaticResource Quiet}" Text="Mods, resource packs and shader packs appear here when the device is connected."/>
 <StackPanel x:Name="All">
 <DockPanel LastChildFill="False">
   <ComboBox x:Name="Version" MinWidth="230" DisplayMemberPath="Name" SelectionChanged="Chose" AutomationProperties.Name="Version"/>
@@ -11,7 +11,7 @@
 <TextBlock x:Name="Empty" Style="{StaticResource Quiet}" Text="Nothing here yet." Visibility="Collapsed"/>
 <ItemsControl x:Name="List" Focusable="False"><ItemsControl.ItemTemplate><DataTemplate>
   <Border Style="{StaticResource Row}" Padding="16,8"><DockPanel>
-    <Button DockPanel.Dock="Right" Style="{StaticResource Plain}" Padding="9,7" Tag="{Binding}" Click="Remove" ToolTip="Remove from the iPad" AutomationProperties.Name="{Binding RemoveName}"><TextBlock Text="&#xE74D;" Style="{StaticResource IconText}"/></Button>
+    <Button DockPanel.Dock="Right" Style="{StaticResource Plain}" Padding="9,7" Tag="{Binding}" Click="Remove" ToolTip="Remove from the device" AutomationProperties.Name="{Binding RemoveName}"><TextBlock Text="&#xE74D;" Style="{StaticResource IconText}"/></Button>
     <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" Margin="0,0,8,0" IsChecked="{Binding On, Mode=OneTime}" Tag="{Binding}" Click="SwitchOne" Visibility="{Binding HasSwitch}" AutomationProperties.Name="{Binding File}"/>
     <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding File}" Style="{StaticResource Strong}"/><TextBlock Text="{Binding More}" Style="{StaticResource Quiet}" FontSize="12"/></StackPanel>
   </DockPanel></Border>

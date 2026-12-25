@@ -62,9 +62,9 @@ final class Delegate: NSObject, NSApplicationDelegate {
                     Divider()
                 }
             }
-        Window("Log of the iPad", id: "log") { LogView().tint(.crystall) }.defaultSize(width: 860, height: 560)
+        Window("Log of the device", id: "log") { LogView().tint(.crystall) }.defaultSize(width: 860, height: 560)
         MenuBarExtra("Crystall", systemImage: "cube.transparent", isInserted: Binding(get: { session.settings.stay }, set: { if session.settings.stay != $0 { session.settings.stay = $0 } })) { // SwiftUI sets it while it draws: said again each time, it would draw for ever
-            Text(session.info.map { $0.game.map { "Running: \($0)" } ?? "\($0.name) is connected" } ?? "No iPad connected")
+            Text(session.info.map { $0.game.map { "Running: \($0)" } ?? "\($0.name) is connected" } ?? "No device connected")
             Divider()
             Button("Open Crystall") { openWindow(id: "main"); NSApp.activate() }
             Button("Play on this Mac") { Play.show(); NSApp.activate() }.disabled(session.info?.streamable != true)
@@ -109,7 +109,7 @@ struct MainView: View {
     @ViewBuilder private var device: some View {
         if let one = session.paired {
             HStack(spacing: 10) {
-                Image(systemName: one.name.lowercased().contains("phone") ? "iphone" : "ipad").font(.title3).foregroundStyle(session.info == nil ? .secondary : .primary)
+                Image(systemName: Words.symbol(one.name)).font(.title3).foregroundStyle(session.info == nil ? .secondary : .primary)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(one.name).font(.callout.weight(.medium)).lineLimit(1)
                     Text(session.info.map { "\(Int($0.battery)) %\($0.charging ? ", charging" : "")" } ?? "Not connected").font(.caption).foregroundStyle(.secondary)

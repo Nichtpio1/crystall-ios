@@ -121,7 +121,7 @@ import SwiftUI
 
     /// Runs something with the iPad and says in plain words what went wrong.
     @discardableResult func attempt(_ what: (Pad) async throws -> Void) async -> Bool {
-        guard let pad else { say("The iPad is not connected."); return false }
+        guard let pad else { say("The device is not connected."); return false }
         do { try await what(pad); return true } catch {
             if error as? PadError != .stopped { say(error.localizedDescription) }
             return false

@@ -1,5 +1,5 @@
 <Window x:Class="Crystall.LogWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Log of the iPad" Icon="Assets/Crystall.ico" Width="1000" Height="640" MinWidth="560" MinHeight="320" WindowStartupLocation="CenterOwner"
+        Title="Log of the device" Icon="Assets/Crystall.ico" Width="1000" Height="640" MinWidth="560" MinHeight="320" WindowStartupLocation="CenterOwner"
         Background="{StaticResource Back}" Foreground="{StaticResource Text1}" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" UseLayoutRounding="True">
   <DockPanel Margin="16">
     <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="0,0,0,12">
