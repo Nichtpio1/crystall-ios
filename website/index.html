@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Crystall</title>
-<meta name="description" content="Play Minecraft: Java Edition on your iPhone and iPad, with mods, shader packs and controllers. Free and open source.">
+<meta name="description" content="Play Minecraft: Java Edition on your iPhone, iPad and Android device, with mods, shader packs and controllers. Free and open source.">
 <meta property="og:title" content="Crystall">
-<meta property="og:description" content="Play Minecraft: Java Edition on your iPhone and iPad.">
+<meta property="og:description" content="Play Minecraft: Java Edition on your iPhone, iPad and Android device.">
 <meta name="theme-color" content="#17131c">
 <link rel="icon" href="favicon.png">
 <link rel="stylesheet" href="events.css">
@@ -73,7 +73,7 @@ nav a{color:#fff;padding:10px 0}
 section{padding:clamp(48px,7vw,84px) 0}
 section+section{border-top:1px solid var(--line)}
 section .intro{color:var(--soft);margin-top:12px;max-width:42em}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px;margin-top:30px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:20px;margin-top:30px}
 .card{background:var(--panel);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px;align-items:flex-start}
 .card p,.card li{color:var(--soft)}
 .card h3{font-size:24px}
@@ -85,6 +85,7 @@ section .intro{color:var(--soft);margin-top:12px;max-width:42em}
 .source button{min-height:46px;padding:8px 20px;font-size:16px}
 .list{display:grid;grid-template-columns:1fr 1fr;gap:30px 48px;margin:32px 0 0}
 .list p{color:var(--soft);margin-top:6px}
+h3.on{margin:34px 0 -8px;font-size:22px}
 ol.steps{list-style:none;counter-reset:s;margin:32px 0 0;padding:0;display:grid;gap:24px}
 .steps li{counter-increment:s;display:grid;grid-template-columns:46px 1fr;gap:18px}
 .steps li::before{content:counter(s);width:46px;height:46px;border-radius:50%;background:var(--purple);display:grid;place-items:center;font-weight:700;font-size:20px}
@@ -121,7 +122,7 @@ footer p+p{margin-top:10px}
   <div class="wrap">
     <img class="icon" id="icon" src="crystall.png" width="168" height="168" alt="">
     <h1>Crystall</h1>
-    <p class="lead">Play Minecraft: Java Edition on your iPhone and iPad, with mods, shader packs and controllers.</p>
+    <p class="lead">Play Minecraft: Java Edition on your iPhone, iPad and Android device, with mods, shader packs and controllers.</p>
     <div class="row">
       <a class="pill" href="#download">Download</a>
       <a class="pill quiet" href="https://github.com/Nichtpio1/crystall-ios">GitHub</a>
@@ -131,6 +132,7 @@ footer p+p{margin-top:10px}
     <ul class="counts">
       <li id="visitors" hidden><b></b><span>visitors</span></li>
       <li id="ios" hidden><b></b><span>iPhone and iPad downloads</span></li>
+      <li id="android" hidden><b></b><span>Android downloads</span></li>
       <li id="pc" hidden><b></b><span>Windows downloads</span></li>
       <li id="mac" hidden><b></b><span>Mac downloads</span></li>
     </ul>
@@ -154,20 +156,26 @@ footer p+p{margin-top:10px}
       <p class="more"><a id="java" href="https://github.com/Nichtpio1/crystall-ios/releases">Version with every Java built in</a>, for playing offline from the start</p>
     </div>
     <div class="card">
+      <h3>Android</h3>
+      <p>New: Crystall for Android phones and tablets. An early beta that was only tested in an emulator so far.</p>
+      <a class="pill" id="apk" href="https://github.com/Nichtpio1/Crystall-android/releases">Download for Android</a>
+      <p class="more">For almost every device (arm64). <a href="https://github.com/Nichtpio1/Crystall-android/releases">Other files</a> are for very old phones, Chromebooks and emulators. The app updates itself.</p>
+    </div>
+    <div class="card">
       <h3>Windows</h3>
-      <p>A companion for your PC. It needs Crystall on an iPhone or iPad in the same Wi-Fi and does not run Minecraft by itself.</p>
+      <p>A companion for your PC. It needs Crystall on an iPhone, iPad or Android device in the same Wi-Fi and does not run Minecraft by itself.</p>
       <a class="pill" href="https://github.com/Nichtpio1/crystall-ios/releases/download/windows/Crystall-Setup.exe">Download for Windows</a>
       <p class="more">Windows 10 or 11, 64-bit. An installer; the app then updates itself.</p>
     </div>
     <div class="card">
       <h3>Mac</h3>
-      <p>The same companion as a real Mac app, with Liquid Glass. It needs Crystall on an iPhone or iPad in the same Wi-Fi too.</p>
+      <p>The same companion as a real Mac app, with Liquid Glass. It needs Crystall on an iPhone, iPad or Android device in the same Wi-Fi too.</p>
       <a class="pill" href="https://github.com/Nichtpio1/crystall-ios/releases/download/mac/Crystall-Mac.dmg">Download for Mac</a>
       <p class="more">macOS 14 or newer, Apple chip or Intel. Liquid Glass needs macOS 26. The app updates itself.</p>
     </div>
   </div>
   <div class="card" style="margin-top:20px">
-    <h3>Get updates by itself</h3>
+    <h3>Updates on iPhone and iPad</h3>
     <p>Add this source in SideStore or AltStore. New versions then show up there.</p>
     <div class="source"><code id="url">https://raw.githubusercontent.com/Nichtpio1/crystall-ios/main/source.json</code><button class="pill" id="copy" type="button">Copy</button></div>
     <p class="more">On your iPhone or iPad: <a href="sidestore://source?url=https://raw.githubusercontent.com/Nichtpio1/crystall-ios/main/source.json">add to SideStore</a> or <a href="altstore://source?url=https://raw.githubusercontent.com/Nichtpio1/crystall-ios/main/source.json">add to AltStore</a></p>
@@ -179,20 +187,27 @@ footer p+p{margin-top:10px}
   <div class="list">
     <div><h3>Most Java versions</h3><p>From old betas to the newest snapshots. The Java each version needs downloads by itself.</p></div>
     <div><h3>Mods</h3><p>Fabric, Forge, Quilt and OptiFine. Fabric API, Sodium, Iris and others install with one tap.</p></div>
-    <div><h3>Crystall Metal</h3><p>A renderer made for Apple's graphics chips, with shader packs such as BSL and Complementary. The sky at the top of this page was drawn with it. For Minecraft 1.17 and newer. Shader packs need 1.21.6 to 1.21.11 with Fabric, or 26.1 to 26.3.</p></div>
+    <div><h3>Crystall Metal</h3><p>On iPhone and iPad: a renderer made for Apple's graphics chips, with shader packs such as BSL and Complementary. The sky at the top of this page was drawn with it. For Minecraft 1.17 and newer. Shader packs need 1.21.6 to 1.21.11 with Fabric, or 26.1 to 26.3.</p></div>
     <div><h3>Play your way</h3><p>Touch buttons you can move and change, controllers, or keyboard and mouse.</p></div>
-    <div><h3>Your worlds in 3D</h3><p>Fly through a world without starting the game, or put it on your Home Screen as an icon.</p></div>
-    <div><h3>Legends and Dungeons</h3><p>The Steam versions of Minecraft Legends, Dungeons and Dungeons II. An experiment: they run, but slowly, and need iOS 18 and an M-series chip to be any fun.</p></div>
+    <div><h3>Your worlds in 3D</h3><p>Fly through a world without starting the game, or, on iPhone and iPad, put it on your Home Screen as an icon.</p></div>
+    <div><h3>Legends and Dungeons</h3><p>On iPhone and iPad: the Steam versions of Minecraft Legends, Dungeons and Dungeons II. An experiment: they run, but slowly, and need iOS 18 and an M-series chip to be any fun.</p></div>
   </div>
 </div></section>
 
 <section id="install"><div class="wrap">
   <h2>How to install</h2>
+  <h3 class="on">On iPhone and iPad</h3>
   <ol class="steps">
     <li><div><h3>Get SideStore</h3><p>Apps outside the App Store need a helper. Follow the guide at <a href="https://sidestore.io">sidestore.io</a>. AltStore and TrollStore work too.</p></div></li>
     <li><div><h3>Add Crystall</h3><p>Add the source above and install Crystall from it, or open the downloaded Crystall.ipa in SideStore.</p></div></li>
     <li><div><h3>Turn on JIT for full speed</h3><p>Crystall can do this by itself or with StikDebug; choose the way under JIT method in its settings. There is also a No JIT mode for Minecraft 1.17 to 1.21, but it is much slower.</p></div></li>
     <li><div><h3>Sign in and play</h3><p>Use the Microsoft account that owns Minecraft: Java Edition, choose a version and press Play.</p></div></li>
+  </ol>
+  <h3 class="on">On Android</h3>
+  <ol class="steps">
+    <li><div><h3>Download the APK</h3><p>Use the button above and open the file when it is loaded.</p></div></li>
+    <li><div><h3>Allow the installation</h3><p>Android asks once whether your browser may install apps. Allow it, go back and tap Install.</p></div></li>
+    <li><div><h3>Sign in and play</h3><p>Use the Microsoft account that owns Minecraft: Java Edition, choose a version and press Play. Android needs no JIT helper.</p></div></li>
   </ol>
 </div></section>
 
@@ -204,7 +219,7 @@ footer p+p{margin-top:10px}
 
 <section id="mac-app"><div class="wrap">
   <h2>Crystall for Mac</h2>
-  <p class="intro">Everything the Windows app does, made for the Mac: worlds, backups, mods, screenshots, and the iPad's running game in a window or in full screen. Controllers from Xbox and PlayStation work too. On macOS 26 its buttons and bars are Apple's Liquid Glass.</p>
+  <p class="intro">Everything the Windows app does, made for the Mac: worlds, backups, mods, screenshots, and the running game of an iPhone or iPad in a window or in full screen. Controllers from Xbox and PlayStation work too. On macOS 26 its buttons and bars are Apple's Liquid Glass.</p>
   <figure><img src="mac.jpg" width="1078" height="740" loading="lazy" alt="Crystall for Mac: Minecraft Legends is running on the iPad, with a button to play it on this Mac, and a list of versions to start"><figcaption>Shown on macOS 15, with example data.</figcaption></figure>
 </div></section>
 
@@ -216,9 +231,10 @@ footer p+p{margin-top:10px}
     <details><summary>Why is it not in the App Store?</summary><p>Crystall downloads Minecraft, mods and Java and runs them. Apple's rules don't allow App Store apps to download and run code like that. Full speed also needs JIT, which App Store apps can't use. Crystall can start without JIT too, but that alone would not get it into the App Store.</p></details>
     <details><summary>Can I play without JIT?</summary><p>Yes, Minecraft 1.17 to 1.21. Choose "No JIT (slow)" under JIT method in Crystall's settings. You then need no StikDebug and no pairing, but the game is many times slower, and mods with their own native libraries don't load. Streaming games from Steam on your PC and looking at your worlds in 3D need no JIT either.</p></details>
     <details><summary>Are my worlds safe?</summary><p>Crystall is a beta, so keep a backup of worlds you care about. Crystall for Windows and Crystall for Mac can make one for you.</p></details>
+    <details><summary>What is missing on Android?</summary><p>Crystall Metal, Legends and Dungeons stay on iPhone and iPad, because they are built on Apple's graphics. Playing the device's game on a PC or on a second phone is planned. Worlds, screenshots, mods, backups and the benchmark already work with Crystall for Windows and Mac.</p></details>
     <details><summary>Windows warns me about the download. Why?</summary><p>Windows warns about new programs that are not signed. Signing needs a certificate that costs money every year, and Crystall is a free project, so it doesn't have one. To open it, choose "More info", then "Run anyway". You can read all of its code on GitHub.</p></details>
     <details><summary>My Mac doesn't open the app. Why?</summary><p>macOS stops apps that are not signed by Apple. That signature costs money every year too. Open System Settings, then Privacy &amp; Security, and choose "Open Anyway" near the bottom. You need to do this once.</p></details>
-    <details><summary>Something doesn't work. Where do I report it?</summary><p>Ask on <a href="https://discord.gg/7FeUgZ2kpY">Discord</a> or open an issue on <a href="https://github.com/Nichtpio1/crystall-ios/issues">GitHub</a>, and say which device, which Crystall version and which Minecraft version you use.</p></details>
+    <details><summary>Something doesn't work. Where do I report it?</summary><p>Ask on <a href="https://discord.gg/7FeUgZ2kpY">Discord</a> or open an issue on GitHub for <a href="https://github.com/Nichtpio1/crystall-ios/issues">iPhone and iPad</a> or for <a href="https://github.com/Nichtpio1/Crystall-android/issues">Android</a>, and say which device, which Crystall version and which Minecraft version you use.</p></details>
   </div>
 </div></section>
 </main>
@@ -247,6 +263,14 @@ footer p+p{margin-top:10px}
     document.getElementById('java').href = base + 'v' + v.version + '/Crystall-with-Java.ipa';
   }).catch(() => {});
 
+  // Android: the list of versions that the app itself reads for its updates
+  fetch('https://raw.githubusercontent.com/Nichtpio1/Crystall-android/updates/releases.json').then(r => r.json()).then(list => {
+    const file = list[0].assets.find(a => a.name.endsWith('-arm64-v8a.apk')), base = 'https://github.com/Nichtpio1/Crystall-android/releases/download/';
+    if (!/^v[0-9.b]+$/.test(list[0].tag_name) || !file.browser_download_url.startsWith(base)) return;
+    document.getElementById('apk').href = file.browser_download_url;
+    document.getElementById('apk').textContent = `Download ${list[0].tag_name.slice(1)} (${Math.round(file.size / 1e6)} MB)`;
+  }).catch(() => {});
+
   // The numbers count up; one that is not known is not shown
   const count = (id, value) => {
     if (!Number.isSafeInteger(value) || value < 1) return;
@@ -264,7 +288,7 @@ footer p+p{margin-top:10px}
   // Written each hour by .github/downloads.py
   // downloads.json is made now and then; GitHub itself knows the number of this moment (it answers 60 times an hour)
   fetch('downloads.json', { cache: 'no-cache' }).then(r => r.json()).then(async d => {
-    count('ios', d.ios); count('pc', d.windows); count('mac', d.mac);
+    count('ios', d.ios); count('android', d.android); count('pc', d.windows); count('mac', d.mac);
     let ios = 0, pc = null, mac = null;
     for (let page = 1; ; page++) {
       const answer = await fetch('https://api.github.com/repos/Nichtpio1/crystall-ios/releases?per_page=100&page=' + page);

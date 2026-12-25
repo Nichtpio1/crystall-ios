@@ -32,11 +32,12 @@ def one(name, names, assets, old):
         last, seen = now['id'], max(seen, now['download_count'])
     return {name: earlier + seen, name + 'Earlier': earlier, name + 'File': last, name + 'Seen': seen}
 
-def count(releases, before):
+def count(releases, before, android=()):
     assets, old = [a for r in releases for a in r['assets']], before or {}
     ios = sum(a['download_count'] for a in assets if a['name'].endswith('.ipa'))
     # A deleted old version does not take its downloads with it
-    return {'ios': max(ios, old.get('ios', 0)), **one('windows', ('Crystall-Setup.exe', 'Crystall-Windows.exe'), assets, old), **one('mac', ('Crystall-Mac.dmg',), assets, old)}
+    apk = sum(a['download_count'] for r in android for a in r['assets'] if a['name'].endswith('.apk'))
+    return {'ios': max(ios, old.get('ios', 0)), 'android': max(apk, old.get('android', 0)), **one('windows', ('Crystall-Setup.exe', 'Crystall-Windows.exe'), assets, old), **one('mac', ('Crystall-Mac.dmg',), assets, old)}
 
 def test():
     def releases(ipa, id, n): return [{'assets': [{'name': 'Crystall.ipa', 'id': 1, 'download_count': ipa}, {'name': 'Crystall-with-Java.ipa', 'id': 2, 'download_count': 5}]},
@@ -51,6 +52,8 @@ def test():
     assert f['mac'] == 0
     mac = lambda id, n: [{'assets': [{'name': 'Crystall-Mac.dmg', 'id': id, 'download_count': n}, {'name': 'Crystall-Mac.zip', 'id': id + 1, 'download_count': 50}]}]
     g = count(mac(20, 3), f); h = count(mac(30, 2), g); assert (g['mac'], h['mac'], h['windows']) == (3, 5, 16)
+    apk = [{'assets': [{'name': 'Crystall-1.0b4-arm64-v8a.apk', 'id': 5, 'download_count': 4}, {'name': 'x.txt', 'id': 6, 'download_count': 9}]}]
+    i = count([], h, apk); assert (i['android'], count([], i)['android'], i['mac']) == (4, 4, 5)
     print('downloads.py: fine')
 
 if sys.argv[1] == 'test':
@@ -62,6 +65,7 @@ else:
         releases += part
         if len(part) < 100: break
         page += 1
-    result = count(releases, get(SITE + '?' + str(int(time.time()))))
+    android = get('https://api.github.com/repos/Nichtpio1/Crystall-android/releases?per_page=100', token) or []
+    result = count(releases, get(SITE + '?' + str(int(time.time()))), android)
     with open(os.path.join(sys.argv[1], 'downloads.json'), 'w') as f: json.dump(result, f)
     print(result)
