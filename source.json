@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b115",
-          "buildVersion": "115",
-          "date": "2026-12-25T19:14:13Z",
-          "localizedDescription": "**Cleanroom: the installer is easy to find now**\n\n- Tapping a Cleanroom version opens the right page for it inside Crystall, with the installer marked. Tap it, and Crystall downloads and installs it. Older versions such as 0.6.13 work too: they are missing on Cleanroom's own download page.\n\n**Three new event looks**\n\n- **Carnival:** a street at night with garlands and confetti, from the Thursday before Lent to Shrove Tuesday.\n- **Minecraft's birthday:** a cake on grass blocks, May 15 to 19.\n- **Summer:** a beach with a palm, in July and August.\n\nLike the other events, each one comes with its own live wallpaper, decorated cards and app icon, and comes and goes by itself. You can turn the event looks off in the settings.\n\n**Shader packs with Crystall Metal on more versions**\n\n- With Fabric, Sodium and Iris now also stay on in Minecraft 1.19 and 1.21.2 to 1.21.5. Tested on a Mac with 1.19.4, 1.21.4 and 1.21.5 and MakeUp Ultra Fast, not yet on an iPad.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b115/Crystall.ipa",
-          "size": 321464976,
+          "version": "1.0b116",
+          "buildVersion": "116",
+          "date": "2026-12-25T19:32:02Z",
+          "localizedDescription": "**Cleanroom loads faster**\n\n- Cleanroom 0.6.13 now gets past its start on the iPad, but then took minutes to load models and textures. Crystall removes two slow steps that were repeated for every single file. How much faster it is on a device has not been measured yet.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b116/Crystall.ipa",
+          "size": 321465550,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b115",
-      "versionDate": "2026-12-25T19:14:13Z",
-      "versionDescription": "**Cleanroom: the installer is easy to find now**\n\n- Tapping a Cleanroom version opens the right page for it inside Crystall, with the installer marked. Tap it, and Crystall downloads and installs it. Older versions such as 0.6.13 work too: they are missing on Cleanroom's own download page.\n\n**Three new event looks**\n\n- **Carnival:** a street at night with garlands and confetti, from the Thursday before Lent to Shrove Tuesday.\n- **Minecraft's birthday:** a cake on grass blocks, May 15 to 19.\n- **Summer:** a beach with a palm, in July and August.\n\nLike the other events, each one comes with its own live wallpaper, decorated cards and app icon, and comes and goes by itself. You can turn the event looks off in the settings.\n\n**Shader packs with Crystall Metal on more versions**\n\n- With Fabric, Sodium and Iris now also stay on in Minecraft 1.19 and 1.21.2 to 1.21.5. Tested on a Mac with 1.19.4, 1.21.4 and 1.21.5 and MakeUp Ultra Fast, not yet on an iPad.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b115/Crystall.ipa",
-      "size": 321464976,
+      "version": "1.0b116",
+      "versionDate": "2026-12-25T19:32:02Z",
+      "versionDescription": "**Cleanroom loads faster**\n\n- Cleanroom 0.6.13 now gets past its start on the iPad, but then took minutes to load models and textures. Crystall removes two slow steps that were repeated for every single file. How much faster it is on a device has not been measured yet.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b116/Crystall.ipa",
+      "size": 321465550,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
