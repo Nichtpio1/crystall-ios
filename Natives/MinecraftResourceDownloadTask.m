@@ -366,18 +366,34 @@ static NSDictionary *downloadEntry(NSString *url, NSUInteger size, NSString *sha
     NSLog(@"[MCDL] Error: %@ %@", errorStr, NSThread.callStackSymbols);
     [self finishDownloadWithErrorString:errorStr];
 }
-
-// Check if the account has permission to download
+ // Check whether the account is authorized to download Minecraft files.
 - (BOOL)checkAccessWithDialog:(BOOL)show {
-    // for now
-    BOOL accessible = [BaseAuthenticator.current.authData[@"username"] hasPrefix:@"Demo."] || BaseAuthenticator.current.authData[@"xboxGamertag"] != nil;
-    if (!accessible) {
-        [self.progress cancel];
-        if (show) {
-            [self finishDownloadWithErrorString:@"Minecraft can't be legally installed when logged in with a local account. Please switch to an online account to continue."];
-        }
+    NSDictionary *authData = BaseAuthenticator.current.authData;
+
+    NSString *username =
+        [authData[@"username"] isKindOfClass:NSString.class]
+        ? authData[@"username"] : @"";
+
+    NSString *gamertag =
+        [authData[@"xboxGamertag"] isKindOfClass:NSString.class]
+        ? authData[@"xboxGamertag"] : @"";
+
+    BOOL isDemo = [username hasPrefix:@"Demo."];
+    BOOL hasXboxAccount = gamertag.length > 0;
+
+    if (isDemo || hasXboxAccount) {
+        return YES;
     }
-    return accessible;
+
+    if (show) {
+        [self finishDownloadWithErrorString:
+         @"This account is not verified for Minecraft downloads. Please sign in with an account that has Minecraft access."];
+    } else {
+        [self.progress cancel];
+    }
+
+    return NO;
+}
 }
 
 #pragma mark - File verification
