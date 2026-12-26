@@ -24,6 +24,10 @@
   var T = {
     en: {
       title: "Mods & more", installTo: "Install to",
+      t_mine: "My mods", search_mine: "Search my mods", modCount: "{k} mods", offCount: "{k} off", checking: "Looking for updates…", canUpdate: "{k} update(s) ready", upToDate: "Everything is up to date",
+      allOff: "Turn all off", allOn: "Turn all on", updateAll: "Update all ({k})", updating: "Updating {i} of {k}: {n}", updatedMods: "{k} mod(s) updated.", notUpdated: "Not updated: {l}",
+      offTitle: "Turn off {n}?", offText: "These do not work without it: {l}", offAlso: "Turn {k} off", alsoOn: "Also turned on, because it is needed: {l}",
+      noMods: "No mods yet", noModsText: "Mods you install show up here. You can turn them off, update and remove them.", findMods: "Find mods", turnOff: "Turn off", turnOn: "Turn on",
       t_mod: "Mods", t_resourcepack: "Resource packs", t_shader: "Shaders", t_datapack: "Data packs", t_world: "Worlds", t_modpack: "Modpacks",
       search_mod: "Search mods", search_resourcepack: "Search resource packs", search_shader: "Search shaders",
       search_datapack: "Search data packs", search_world: "Search worlds", search_modpack: "Search modpacks",
@@ -67,6 +71,10 @@
     },
     de: {
       title: "Mods & mehr", installTo: "Installieren in",
+      t_mine: "Meine Mods", search_mine: "Meine Mods suchen", modCount: "{k} Mods", offCount: "{k} aus", checking: "Suche nach Updates…", canUpdate: "{k} Update(s) bereit", upToDate: "Alles ist aktuell",
+      allOff: "Alle ausschalten", allOn: "Alle einschalten", updateAll: "Alle aktualisieren ({k})", updating: "Aktualisiere {i} von {k}: {n}", updatedMods: "{k} Mod(s) aktualisiert.", notUpdated: "Nicht aktualisiert: {l}",
+      offTitle: "{n} ausschalten?", offText: "Diese Mods gehen nicht ohne sie: {l}", offAlso: "{k} ausschalten", alsoOn: "Auch eingeschaltet, weil es gebraucht wird: {l}",
+      noMods: "Noch keine Mods", noModsText: "Installierte Mods stehen hier. Du kannst sie ausschalten, aktualisieren und entfernen.", findMods: "Mods finden", turnOff: "Ausschalten", turnOn: "Einschalten",
       t_mod: "Mods", t_resourcepack: "Ressourcenpakete", t_shader: "Shader", t_datapack: "Datenpakete", t_world: "Welten", t_modpack: "Modpacks",
       search_mod: "Mods suchen", search_resourcepack: "Ressourcenpakete suchen", search_shader: "Shader suchen",
       search_datapack: "Datenpakete suchen", search_world: "Welten suchen", search_modpack: "Modpacks suchen",
@@ -111,6 +119,7 @@
   };
 
   var ICON = {
+    mine: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.500h2M8 5.500h9M3 10h2M8 10h9M3 14.500h2M8 14.500h9"/></svg>',
     mod: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M10 2.5 16.5 6v8L10 17.5 3.5 14V6z"/><path d="M3.5 6 10 9.5 16.5 6M10 9.5v8"/></svg>',
     resourcepack: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="3" width="14" height="14" rx="2.5"/><path d="M3 13.5 7.5 9l3.5 3.5 2-2 4 4"/><circle cx="13" cy="7" r="1.3"/></svg>',
     shader: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10" cy="10" r="3.4"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4"/></svg>',
@@ -133,7 +142,8 @@
     lang: "en", source: "modrinth", type: "mod", query: "", sort: "relevance", compat: true,
     profiles: [], profile: null, latest: null, cfKey: false,
     items: [], total: 0, page: 0, loading: false, done: false, gen: 0,
-    installed: {}, files: {}, jobs: {}, wrong: [], swap: "", noSwap: {}, detail: null
+    installed: {}, files: {}, jobs: {}, wrong: [], swap: "", noSwap: {}, detail: null,
+    mine: false, mods: null, mineGen: 0, checking: false, checkError: "", updating: "", off: {}
   };
 
   // ---------------- small helpers ----------------
@@ -304,7 +314,7 @@
     var files = v.files || [];
     var f = files.filter(function (x) { return x.primary; })[0] || files[0];
     return {
-      id: v.id, name: v.name || v.version_number || "", number: v.version_number || "", kind: v.version_type || "release",
+      id: v.id, project: v.project_id || "", name: v.name || v.version_number || "", number: v.version_number || "", kind: v.version_type || "release",
       mcs: v.game_versions || [], loaders: v.loaders || [], date: Date.parse(v.date_published || "") || 0, downloads: v.downloads || 0,
       file: f && httpsUrl(f.url) ? { url: httpsUrl(f.url), filename: f.filename, sha1: (f.hashes && f.hashes.sha1) || "", size: f.size || 0 } : null,
       deps: (v.dependencies || []).filter(function (d) { return d.dependency_type === "required" && d.project_id; })
@@ -418,8 +428,13 @@
     if (depth > 3) return out;
     for (var i = 0; i < v.deps.length; i++) {
       var d = v.deps[i], key = it.source + ":" + d.project;
-      if (seen[key] || S.installed[key]) continue;
+      if (seen[key]) continue;
       seen[key] = true;
+      if (S.installed[key]) {
+        // There, but turned off: it is needed now
+        if (S.off[key]) await call("switchMods", { profile: currentProfile().key, files: [S.installed[key].file], on: true });
+        continue;
+      }
       var dep;
       try { dep = await loadProject(it.source, d.project, "mod"); } catch (e) {
         // Once more, then say so: the game does not start without it
@@ -443,6 +458,13 @@
 
   // ---------------- installing ----------------
   function setJob(key, job) { if (job) S.jobs[key] = job; else delete S.jobs[key]; repaintButtons(key); }
+
+  // The file of this mod in the profile, also when it was put there by hand
+  function fileOf(it) {
+    if (it.typeId !== "mod" || !S.mods) return "";
+    var m = S.mods.filter(function (x) { return known[x.sha1] && known[x.sha1].project === it.id; })[0];
+    return m ? m.file : "";
+  }
 
   async function install(it, version, quiet) {
     var key = keyOf(it);
@@ -473,7 +495,7 @@
         var p = plan[i];
         setJob(key, { step: i, steps: plan.length, frac: 0 });
         await call("install", {
-          job: key, profile: prof.key, type: p.item.typeId, world: world, file: p.version.file,
+          job: key, profile: prof.key, type: p.item.typeId, world: world, file: p.version.file, replaces: fileOf(p.item),
           meta: {
             key: keyOf(p.item), source: p.item.source, id: p.item.id, title: p.item.title,
             version: p.version.id, versionName: p.version.name, icon: p.item.icon || ""
@@ -531,6 +553,8 @@
       var r = await call("installed", { profile: prof.key });
       S.installed = (r && r.index) || {};
       S.files = (r && r.files) || {};
+      S.off = {};
+      ((r && r.off) || []).forEach(function (k) { S.off[k] = true; });
     } catch (e) { S.installed = {}; S.files = {}; }
     repaintButtons();
     renderNotices();
@@ -581,6 +605,7 @@
     toast(t("swapped", { k: done }), done ? "ok" : "warn");
     if (left.length) toast(t("swapLeft", { l: left.join(", ") }), "warn");
     await loadInstalled();
+    if (S.mine) loadMine(true);
   }
 
   // Native progress callback: received/expected bytes of the current file.
@@ -687,8 +712,9 @@
   async function search(reset) {
     if (reset) {
       S.gen++; S.items = []; S.page = 0; S.done = false; S.total = 0; S.loading = false;
-      $("list").textContent = ""; $("empty").hidden = true;
+      $("list").textContent = ""; $("list").className = "grid"; $("empty").hidden = true;
       renderNotices(); renderCredit();
+      if (S.mine) { S.done = true; if (S.mods) renderMine(); else loadMine(); return; }
     }
     if (S.loading || S.done) return;
     var gen = S.gen, type = typeById(S.type);
@@ -770,15 +796,16 @@
     return n;
   }
   function renderNotices() {
-    var box = $("notices"), prof = currentProfile(), info = profileInfo();
+    var box = $("notices"), prof = currentProfile(), info = profileInfo(), type = S.mine ? "mod" : S.type;
     box.textContent = "";
-    if (S.source === "curseforge" && !S.cfKey) return;
-    if (S.type === "mod" && prof && S.swap) box.appendChild(notice(S.swap, "info"));
-    else if (S.type === "mod" && prof && info.loader && S.wrong.length) {
+    if (!S.mine && S.source === "curseforge" && !S.cfKey) return;
+    if (type === "mod" && prof && S.swap) box.appendChild(notice(S.swap, "info"));
+    else if (type === "mod" && prof && info.loader && S.wrong.length) {
       box.appendChild(notice(t("wrongLoader", { k: S.wrong.length, p: prof.name, l: S.wrong.map(function (e) { return e.title; }).join(", ") }),
         "warn", t("swap", { l: LOADER_NAME[info.loader] }), swapWrongLoader));
     }
-    if (S.type === "mod" && prof && !info.loader) box.appendChild(notice(t("vanillaMods", { p: prof.name }), "warn"));
+    if (type === "mod" && prof && !info.loader) box.appendChild(notice(t("vanillaMods", { p: prof.name }), "warn"));
+    if (S.mine) return;
     if (S.type === "shader") {
       var mods = S.files.mods || [];
       var hasIris = mods.some(function (f) { return /^(iris|oculus)/i.test(f); });
@@ -864,6 +891,7 @@
     loadDetailVersions();
   }
   function closeDetail() {
+    if (S.mine) loadMine(true);
     S.detail = null;
     $("detail").hidden = true;
     $("dwrap").textContent = "";
@@ -946,6 +974,17 @@
     web.appendChild(svg("ext"));
     web.onclick = function () { openURL(it.url); };
     box.appendChild(web);
+    if (inst && it.typeId === "mod") {
+      var off = !!S.off[inst.key], sw = h("button", "btn", t(off ? "turnOn" : "turnOff"));
+      sw.type = "button";
+      sw.onclick = async function () {
+        try { await call("switchMods", { profile: currentProfile().key, files: [inst.entry.file], on: off }); } catch (e) { toast(e.message || String(e), "warn"); }
+        S.mods = null;
+        await loadInstalled();
+        renderDetailActions();
+      };
+      box.appendChild(sw);
+    }
     if (inst && it.typeId !== "modpack") {
       var rm = h("button", "btn danger", t("remove"));
       rm.type = "button";
@@ -1325,6 +1364,248 @@
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, kind === "warn" ? 5200 : 3600);
   }
 
+  // ---------------- my mods: turn off, update, remove ----------------
+  // What Modrinth says about a file, by its checksum: so mods that were put there by hand are known too
+  var known = {}, projects = {};
+
+  function modItem(m) {
+    var k = known[m.sha1], e = m.key && S.installed[m.key];
+    if (k && k.project) {
+      var p = projects[k.project] || {};
+      return { source: "modrinth", id: k.project, typeId: "mod", title: p.title || (e && e.title) || nameStem(m.file), icon: p.icon || (e && e.icon) || "" };
+    }
+    if (e && e.id) return { source: e.source || "modrinth", id: String(e.id), typeId: "mod", title: e.title || nameStem(m.file), icon: e.icon || "" };
+    return { source: "", id: "", typeId: "mod", title: m.file.replace(/\.jar$/i, ""), icon: "" };
+  }
+  function newer(v, cur) { return !!(v && v.file && cur && v.id !== cur.id && v.date > cur.date); }
+
+  async function loadMine(quiet) {
+    var prof = currentProfile(), gen = ++S.mineGen, mods = [];
+    if (!quiet) { S.mods = null; renderMine(); }
+    if (prof) { try { mods = await call("modList", { profile: prof.key }); } catch (e) { mods = []; } }
+    if (gen !== S.mineGen) return;
+    (mods || []).forEach(function (m) { m.next = null; });
+    S.mods = mods || [];
+    S.checking = !!(prof && S.mods.length);
+    S.checkError = "";
+    renderMine();
+    if (!S.checking) return;
+    try { await checkMine(prof, S.mods, gen); } catch (e) { if (gen === S.mineGen) S.checkError = e && e.message ? e.message : String(e); }
+    if (gen !== S.mineGen) return;
+    S.checking = false;
+    renderMine();
+  }
+
+  function post(path, body) { return request("modrinth", MR + path, { method: "POST", body: JSON.stringify(body) }); }
+  async function checkMine(prof, mods, gen) {
+    var hashes = mods.map(function (m) { return m.sha1; }).filter(Boolean), i, r, k;
+    var ask = hashes.filter(function (x) { return !(x in known); });
+    if (ask.length) {
+      r = await post("/version_files", { hashes: ask, algorithm: "sha1" });
+      ask.forEach(function (x) { known[x] = r[x] ? fromModrinthVersion(r[x]) : null; });
+    }
+    var ids = {};
+    mods.forEach(function (m) { var v = known[m.sha1]; if (v && v.project && !projects[v.project]) ids[v.project] = 1; });
+    ids = Object.keys(ids);
+    for (i = 0; i < ids.length; i += 80) {
+      (await request("modrinth", MR + "/projects?" + qs({ ids: JSON.stringify(ids.slice(i, i + 80)) })) || []).forEach(function (p) {
+        projects[p.id] = { title: p.title || "", icon: httpsUrl(p.icon_url) };
+      });
+    }
+    if (gen !== S.mineGen) return;
+    renderMine();
+
+    var info = prof.info, loaders = loaderList(info.loader), next = {};
+    if (!loaders.length || !info.mc) return;
+    var there = hashes.filter(function (x) { return known[x]; });
+    if (there.length) {
+      r = await post("/version_files/update", { hashes: there, algorithm: "sha1", loaders: loaders, game_versions: [info.mc] });
+      for (k in r) next[k] = fromModrinthVersion(r[k]);
+    }
+    for (i = 0; i < mods.length; i++) {
+      var m = mods[i], cur = known[m.sha1], e = m.key && S.installed[m.key];
+      if (cur) {
+        var v = next[m.sha1];
+        // Not from a finished version to a test version
+        if (newer(v, cur) && cur.kind === "release" && v.kind !== "release") v = await bestVersion(modItem(m));
+        if (newer(v, cur) && (v.kind === "release" || cur.kind !== "release")) m.next = v;
+      } else if (e && e.source === "curseforge" && S.cfKey) {
+        try {
+          var list = await fetchVersions(modItem(m), true), best = pickVersion(list);
+          var was = list.filter(function (x) { return x.id === String(e.version); })[0];
+          if (best && !best.blocked && newer(best, was)) m.next = best;
+        } catch (e2) {}
+      }
+    }
+    // A mod may need exactly one version of another, such as Iris of Sodium: that one is taken
+    var pins = {};
+    mods.forEach(function (m) { ((m.next || known[m.sha1] || {}).deps || []).forEach(function (d) { if (d.version) pins[d.project] = d.version; }); });
+    for (i = 0; i < mods.length; i++) {
+      var c = known[mods[i].sha1], pin = c && pins[c.project];
+      if (!mods[i].next || !pin || pin === mods[i].next.id) continue;
+      mods[i].next = null;
+      if (pin === c.id) continue;
+      try {
+        var exact = fromModrinthVersion(await request("modrinth", MR + "/version/" + encodeURIComponent(pin)));
+        if (exact.file && fits(exact, modItem(mods[i]), info)) mods[i].next = exact;
+      } catch (e3) {}
+    }
+  }
+
+  // The mods that do not work without one of these, and the ones that do not work without those
+  function neededBy(list) {
+    var out = list.slice(), more = true;
+    while (more) {
+      more = false;
+      S.mods.forEach(function (m) {
+        if (!m.on || out.indexOf(m) >= 0 || !known[m.sha1]) return;
+        var needs = known[m.sha1].deps.some(function (d) { return out.some(function (o) { return known[o.sha1] && known[o.sha1].project === d.project; }); });
+        if (needs) { out.push(m); more = true; }
+      });
+    }
+    return out.slice(list.length);
+  }
+  function needs(list) {
+    var out = list.slice();
+    for (var i = 0; i < out.length; i++) {
+      ((known[out[i].sha1] || {}).deps || []).forEach(function (d) {
+        S.mods.forEach(function (m) { if (!m.on && out.indexOf(m) < 0 && known[m.sha1] && known[m.sha1].project === d.project) out.push(m); });
+      });
+    }
+    return out.slice(list.length);
+  }
+  function titles(list) {
+    var names = list.slice(0, 6).map(function (m) { return modItem(m).title; }).join(", ");
+    return list.length > 6 ? names + " …" : names;
+  }
+
+  async function switchMods(list, on) {
+    var prof = currentProfile(), also;
+    if (!prof || S.updating) return;
+    if (on) {
+      also = needs(list);
+      if (also.length) toast(t("alsoOn", { l: titles(also) }), "ok");
+    } else {
+      also = neededBy(list);
+      if (also.length && !await confirmSheet(t("offTitle", { n: titles(list) }), t("offText", { l: titles(also) }), t("offAlso", { k: also.length + list.length }), false)) { renderMine(); return; }
+    }
+    list = list.concat(also).filter(function (m) { return m.on !== on; });
+    try {
+      await call("switchMods", { profile: prof.key, files: list.map(function (m) { return m.file; }), on: on });
+      list.forEach(function (m) { m.on = on; });
+    } catch (e) { toast(e && e.message ? e.message : String(e), "warn"); loadMine(true); }
+    renderMine();
+    loadInstalled();
+  }
+
+  async function removeMine(m) {
+    var prof = currentProfile(), title = modItem(m).title;
+    if (!prof || S.updating || !await confirmSheet(t("removeTitle", { n: title }), t("removeFile", { f: m.file }), t("remove"), true)) return;
+    try { await call("removeMod", { profile: prof.key, file: m.file }); toast(t("removed", { n: title }), "ok"); }
+    catch (e) { toast(e && e.message ? e.message : String(e), "warn"); }
+    await loadInstalled();
+    loadMine(true);
+  }
+
+  async function updateMods(list) {
+    var prof = currentProfile(), done = 0, left = [], missing = [], seen = {};
+    if (!prof || S.updating || !list.length) return;
+    S.mods.forEach(function (m) { var it = modItem(m); if (it.id && m.on) seen[keyOf(it)] = true; });
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i], it = modItem(m), key = keyOf(it), v = m.next;
+      S.updating = t("updating", { i: i + 1, k: list.length, n: it.title });
+      renderMine();
+      try {
+        var plan = [], deps = m.on ? await resolveDeps(it, v, prof.info, seen, 1) : [];
+        deps.forEach(function (d) { if (d.missing) missing.push(d.item.title); else plan.push(d); });
+        plan.push({ item: it, version: v, replaces: m.file });
+        for (var j = 0; j < plan.length; j++) {
+          var p = plan[j];
+          await call("install", {
+            job: key, profile: prof.key, type: "mod", world: "", file: p.version.file, replaces: p.replaces || "",
+            meta: { key: keyOf(p.item), source: p.item.source, id: p.item.id, title: p.item.title, version: p.version.id, versionName: p.version.name, icon: p.item.icon || "" }
+          });
+        }
+        done++;
+      } catch (e) { left.push(it.title); }
+    }
+    S.updating = "";
+    if (done) toast(t("updatedMods", { k: done }), "ok");
+    if (left.length) toast(t("notUpdated", { l: left.join(", ") }), "warn");
+    if (missing.length) toast(t("depsMissing", { l: missing.join(", ") }), "warn");
+    await loadInstalled();
+    loadMine(true);
+  }
+
+  function renderMine() {
+    var list = $("list");
+    if (!S.mine) return;
+    $("empty").hidden = true;
+    $("more").textContent = "";
+    $("credit").textContent = "";
+    list.textContent = "";
+    list.className = "mine";
+    if (!S.mods) { $("more").appendChild(h("div", "spinner")); return; }
+    if (!S.mods.length) { showEmpty(t("noMods"), t("noModsText"), t("findMods"), function () { setType("mod"); }); return; }
+    var q = S.query.toLowerCase(), off = S.mods.filter(function (m) { return !m.on; }), ready = S.mods.filter(function (m) { return m.next; });
+    var shown = S.mods.filter(function (m) { return !q || modItem(m).title.toLowerCase().indexOf(q) >= 0 || m.file.toLowerCase().indexOf(q) >= 0; });
+    shown.sort(function (a, b) { return (b.next ? 1 : 0) - (a.next ? 1 : 0) || modItem(a).title.localeCompare(modItem(b).title); });
+
+    var bar = h("div", "mbar"), text = h("div", "mt");
+    text.appendChild(h("b", null, t("modCount", { k: S.mods.length }) + (off.length ? " · " + t("offCount", { k: off.length }) : "")));
+    text.appendChild(h("small", S.checkError ? "warn" : "", S.updating || (S.checking ? t("checking") : S.checkError ? S.checkError : ready.length ? t("canUpdate", { k: ready.length }) : profileInfo().loader ? t("upToDate") : "")));
+    bar.appendChild(text);
+    if (S.updating || S.checking) bar.appendChild(h("div", "spinner"));
+    if (!S.updating) {
+      var all = h("button", "btn", off.length ? t("allOn") : t("allOff"));
+      all.type = "button";
+      all.onclick = function () { switchMods(off.length ? off : S.mods.slice(), !!off.length); };
+      bar.appendChild(all);
+      if (ready.length) {
+        var up = h("button", "btn primary", t("updateAll", { k: ready.length }));
+        up.type = "button";
+        up.onclick = function () { updateMods(ready); };
+        bar.appendChild(up);
+      }
+    }
+    list.appendChild(bar);
+
+    var box = h("div", "vlist");
+    shown.forEach(function (m) {
+      var it = modItem(m), cur = known[m.sha1], row = h("div", "vrow mod" + (m.on ? "" : " off")), vt = h("div", "vt");
+      row.appendChild(iconEl(it, "ic"));
+      vt.appendChild(h("b", null, it.title));
+      vt.appendChild(h("small", null, (cur ? cur.number : m.file) + (m.next ? " → " + m.next.number : "") + " · " + bytes(m.size)));
+      if (it.id) vt.onclick = function () {
+        loadProject(it.source, it.id, "mod").then(function (p) { openDetail(p, "versions"); }, function (e) { toast(e.message || String(e), "warn"); });
+      };
+      row.appendChild(vt);
+      if (m.next && !S.updating) {
+        var u = h("button", "get update", t("update"));
+        u.type = "button";
+        u.onclick = function () { updateMods([m]); };
+        row.appendChild(u);
+      }
+      var rm = h("button", "bin");
+      rm.type = "button";
+      rm.setAttribute("aria-label", t("remove") + " " + it.title);
+      rm.appendChild(svg("trash"));
+      rm.onclick = function () { removeMine(m); };
+      row.appendChild(rm);
+      var sw = h("button", "switch" + (m.on ? " on" : ""));
+      sw.type = "button";
+      sw.setAttribute("role", "switch");
+      sw.setAttribute("aria-checked", m.on ? "true" : "false");
+      sw.setAttribute("aria-label", it.title);
+      sw.disabled = !!S.updating;
+      sw.appendChild(h("i"));
+      sw.onclick = function () { switchMods([m], !m.on); };
+      row.appendChild(sw);
+      box.appendChild(row);
+    });
+    if (shown.length) list.appendChild(box); else showEmpty(t("noResults"), t("noResultsPlain"));
+  }
+
   // ---------------- top bar ----------------
   function applyText() {
     document.documentElement.lang = S.lang;
@@ -1333,8 +1614,8 @@
     for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute("data-t"));
     var tabs = $("tabs");
     tabs.textContent = "";
-    TYPES.forEach(function (ty) {
-      var b = h("button", ty.id === S.type ? "on" : "");
+    [{ id: "mine" }].concat(TYPES).forEach(function (ty) {
+      var b = h("button", "");
       b.type = "button";
       b.setAttribute("data-type", ty.id);
       b.appendChild(svg(ty.id));
@@ -1355,8 +1636,9 @@
     var src = document.querySelectorAll("#source button");
     for (var i = 0; i < src.length; i++) src[i].classList.toggle("on", src[i].getAttribute("data-src") === S.source);
     var tabs = document.querySelectorAll("#tabs button");
-    for (var j = 0; j < tabs.length; j++) tabs[j].classList.toggle("on", tabs[j].getAttribute("data-type") === S.type);
-    $("q").placeholder = t("search_" + S.type);
+    for (var j = 0; j < tabs.length; j++) tabs[j].classList.toggle("on", tabs[j].getAttribute("data-type") === (S.mine ? "mine" : S.type));
+    $("source").hidden = $("sortPill").hidden = S.mine;
+    $("q").placeholder = t("search_" + (S.mine ? "mine" : S.type));
     $("qClear").hidden = !$("q").value;
     $("sortLabel").textContent = t("s_" + S.sort);
     var prof = currentProfile();
@@ -1367,10 +1649,10 @@
     var c = $("compat");
     c.textContent = "";
     c.className = "pill " + (S.compat && label ? "on" : "off");
-    c.hidden = !label || S.type === "modpack";
+    c.hidden = !label || S.mine || S.type === "modpack";
     if (S.compat && label) c.appendChild(svg("check"));
     c.appendChild(document.createTextNode(S.compat && label ? t("compat", { p: label }) : t("compatAny")));
-    $("folder").hidden = !prof || S.type === "modpack";
+    $("folder").hidden = !prof || (!S.mine && S.type === "modpack");
     $("folder").setAttribute("aria-label", t("openFolder"));
   }
   function setSource(src) {
@@ -1379,7 +1661,9 @@
     paintTop(); search(true);
   }
   function setType(type) {
-    S.type = type; store("type", type);
+    S.mine = type === "mine"; store("mine", S.mine);
+    if (!S.mine) { S.type = type; store("type", type); }
+    else if (S.query) { S.query = ""; $("q").value = ""; }
     paintTop(); search(true);
     window.scrollTo(0, 0);
   }
@@ -1396,6 +1680,7 @@
     if (!v || v === S.profile) return;
     S.profile = v; store("profile", v);
     paintTop();
+    S.mods = null;
     await loadInstalled();
     search(true);
   }
@@ -1419,6 +1704,7 @@
     var before = S.profile + "|" + JSON.stringify(profileInfo());
     await init();
     if (S.profile + "|" + JSON.stringify(profileInfo()) !== before) search(true);
+    else if (S.mine) loadMine(true);
     if (S.detail) renderDetailActions();
   }
 
@@ -1429,13 +1715,13 @@
     });
     $("tabs").addEventListener("click", function (e) {
       var b = e.target.closest("button[data-type]");
-      if (b && b.getAttribute("data-type") !== S.type) setType(b.getAttribute("data-type"));
+      if (b && b.getAttribute("data-type") !== (S.mine ? "mine" : S.type)) { S.mods = null; setType(b.getAttribute("data-type")); }
     });
     $("target").addEventListener("click", chooseProfile);
     $("compat").addEventListener("click", function () { setCompat(!S.compat); });
     $("folder").addEventListener("click", function () {
       var prof = currentProfile();
-      if (prof) call("openFolder", { profile: prof.key, type: S.type }).catch(function () {});
+      if (prof) call("openFolder", { profile: prof.key, type: S.mine ? "mod" : S.type }).catch(function () {});
     });
     $("sort").addEventListener("change", function () { S.sort = this.value; store("sort", S.sort); paintTop(); search(true); });
     var timer = null;
@@ -1591,6 +1877,7 @@
   var savedSort = load("sort", "relevance");
   S.sort = CF_SORT[savedSort] ? savedSort : "relevance";
   S.compat = load("compat", true) !== false;
+  S.mine = load("mine", false) === true;
   bind();
   init().then(function () { search(true); });
 })();
