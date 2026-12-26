@@ -163,7 +163,8 @@ public class PictureTest implements FabricClientGameTest {
 
     /** The n-th button from above */
     private static void press(Screen screen, int number) {
-        ((net.crystall.mod.gui.FlatButton) screen.children().get(number)).onPress(new net.minecraft.client.input.MouseInput(0, 0));
+        // By the name Minecraft gives it: the finished mod no longer has the one of the source code
+        ((net.minecraft.client.gui.widget.PressableWidget) screen.children().get(number)).onPress(new net.minecraft.client.input.MouseInput(0, 0));
     }
 
     private static void run(TestSingleplayerContext world, String... commands) {
