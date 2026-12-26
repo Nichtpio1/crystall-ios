@@ -1,0 +1,11 @@
+345 functions, 414 old ones, 210 again under an older name
+== 1.21.11
+2026-12-26 22:29:36.399 java[6536:19472] [CrystallGL] OpenGL 3.3 on Apple Paravirtual device
+[Shim] TIME things: 46 fps
+[Shim] TIME above: 89 fps
+the game ended with 0
+== 1.21.10
+2026-12-26 22:32:17.010 java[9131:27535] [CrystallGL] OpenGL 3.3 on Apple Paravirtual device
+[Shim] TIME things: 76 fps
+[Shim] TIME above: 98 fps
+the game ended with 0
