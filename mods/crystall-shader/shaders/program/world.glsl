@@ -23,8 +23,46 @@ void main() {
 #ifdef FSH
 in vec2 uv;
 flat in vec3 daySun, dayLight, dayDirect, dayAmbient, dayZenith, dayHorizon, dayGlow;
-uniform sampler2D colortex0, colortex3, colortex5, depthtex0, noisetex;
+uniform sampler2D colortex0, colortex3, colortex5, colortex6, depthtex0, noisetex;
 #include "/lib/waves.glsl"
+#if defined SHINY_BLOCKS || defined RAIN_PUDDLES
+#define MIRRORS
+#define DEPTHS depthtex0
+#define SCENERY colortex0
+#include "/lib/clouds.glsl"
+#include "/lib/mirror.glsl"
+
+// What a solid block mirrors. it.x: its side and how much (solid.glsl), it.y: light of the sky
+vec3 shining(vec3 c, vec2 it, vec3 p, Day day) {
+    float code = floor(it.x * 255.0 + 0.5) - 1.0;
+    float side = mod(code, 6.0), much = floor(code / 6.0) / 41.0;
+    vec3 n = side < 1.5 ? vec3(0.0, 1.0 - 2.0 * side, 0.0) : side < 3.5 ? vec3(5.0 - 2.0 * side, 0.0, 0.0) : vec3(0.0, 0.0, 9.0 - 2.0 * side);
+    vec3 world = p + cameraPosition, v = normalize(p);
+    // Nothing is quite even
+    vec2 at = side < 1.5 ? world.xz : side < 3.5 ? world.zy : world.xy;
+    vec2 b = (textureLod(noisetex, at * 0.037, 0.0).ba - 0.5) * 0.05;
+#if defined OVERWORLD && defined RAIN_PUDDLES
+    if (side < 0.5 && rainfall > 0.02 && dot(p, p) < 900.0) b += rings(at) * rainfall * it.y * 0.5;
+#endif
+    vec3 bent = normalize(n + (side < 1.5 ? vec3(b.x, 0.0, b.y) : side < 3.5 ? vec3(0.0, b.y, b.x) : vec3(b.x, b.y, 0.0)));
+    float seen = clamp(-dot(v, bent), 0.0, 1.0);
+    float share = much * (0.13 + 0.87 * pow(1.0 - seen, 3.6));
+    if (share < 0.012) return c;
+    vec3 r = reflect(v, bent);
+#if defined OVERWORLD
+    vec3 mirror = cloudsFlat(day, world, r, skyAt(day, r), rainStrength) * it.y;
+#elif defined NETHER
+    vec3 mirror = linear(fogColor);
+#else
+    vec3 mirror = vec3(0.04, 0.025, 0.07);
+#endif
+#if WATER_REFLECTION > 0
+    vec4 m = mirrored(p + n * 0.03, r, dither(gl_FragCoord.xy));
+    mirror = mix(mirror, m.rgb, m.a);
+#endif
+    return mix(c, mirror, share);
+}
+#endif
 
 float random(vec3 p) {
     p = fract(p * vec3(0.1031, 0.1030, 0.0973));
@@ -51,6 +89,13 @@ vec3 heaven(Day day, vec3 v) {
     // The sun
     float s = dot(v, daySun);
     c += vec3(13.0, 10.5, 7.8) * smoothstep(0.99905, 0.99935, s) * smoothstep(-0.06, 0.02, daySun.y) * clear;
+    // A rainbow, when the sun is back and the air still wet
+    float bow = smoothstep(0.08, 0.6, wetness) * sq(1.0 - rainStrength) * smoothstep(0.03, 0.15, daySun.y);
+    if (bow > 0.01) {
+        float angle = degrees(acos(clamp(-dot(v, daySun), -1.0, 1.0)));
+        vec3 band = clamp(1.0 - abs(angle - vec3(42.1, 41.3, 40.5)) * 1.15, 0.0, 1.0);
+        c += band * band * vec3(0.95, 0.80, 1.05) * dayDirect.g * 0.050 * bow * smoothstep(-0.02, 0.12, v.y);
+    }
     // The moon with its phase
     vec3 moon = -daySun;
     float m = dot(v, moon);
@@ -107,6 +152,10 @@ void main() {
         c = texture2D(colortex0, uv).rgb;
 #ifdef AO
         if (depth > 0.56) c *= texture2D(colortex5, uv).x;
+#endif
+#ifdef MIRRORS
+        vec2 it = texture2D(colortex6, uv).xy;
+        if (it.x > 0.0 && depth > 0.56) c = shining(c, it, p, day);
 #endif
 #if defined OVERWORLD && defined WATER_CAUSTICS
         if (isEyeInWater == 1) c *= mix(1.0, caustics((p + cameraPosition).xz - (p + cameraPosition).y * dayLight.xz), clamp(luma(dayDirect) * 0.22, 0.0, 0.7) * open);

@@ -14,7 +14,7 @@ pass vec2 lamp;
 pass vec4 tint;
 pass vec3 normal;
 pass vec3 spot;
-flat pass float wet;
+flat pass float what;   // 1: water, 2: ice, 0: glass and the like
 flat pass vec3 daySun, dayLight, dayDirect, dayAmbient, dayZenith, dayHorizon, dayGlow;
 
 #ifdef VSH
@@ -27,7 +27,15 @@ void main() {
     vec4 view = gl_ModelViewMatrix * gl_Vertex;
     normal = toWorld(normalize(gl_NormalMatrix * gl_Normal));
     spot = (gbufferModelViewInverse * view).xyz;
-    wet = int(mc_Entity.x + 0.5) == 10001 ? 1.0 : 0.0;
+    int kind = int(mc_Entity.x + 0.5);
+    what = kind == 10001 ? 1.0 : kind == 10010 ? 2.0 : 0.0;
+    // The surface itself goes up and down a little. Full blocks have water above them and stay
+    vec3 at = spot + cameraPosition;
+    float high = fract(at.y + 0.001);
+    if (what == 1.0 && high > 0.02) {
+        spot.y += (sin(at.x * 0.83 + frameTimeCounter * 1.55) + sin(at.z * 0.97 - frameTimeCounter * 1.27) + sin((at.x + at.z) * 0.41 + frameTimeCounter * 0.9)) * 0.021 * min(WATER_WAVES, 1.5) * min(high * 2.0, 1.0);
+        view = gbufferModelView * vec4(spot, 1.0);
+    }
     gl_Position = project(view);
     Day day = dayFor(normalize(toWorld(sunPosition)), normalize(toWorld(shadowLightPosition)), rainStrength);
     daySun = day.sun;
@@ -45,46 +53,9 @@ uniform sampler2D tex, noisetex, colortex4, depthtex1;
 #include "/lib/clouds.glsl"
 #include "/lib/waves.glsl"
 
-// Distance along the view of a depth
-float deep(float depth) {
-    float z = depth * 2.0 - 1.0;
-    return (gbufferProjection[3].z) / (z + gbufferProjection[2].z);
-}
-
-vec3 onScreen(vec3 world) {
-    vec4 p = gbufferProjection * vec4(mat3(gbufferModelView) * (world - gbufferModelViewInverse[3].xyz), 1.0);
-    return vec3(p.xy / p.w * 0.5 + 0.5, p.w);
-}
-
-#if WATER_REFLECTION > 0
-// Follows the mirrored ray over the picture. a: how sure the hit is
-vec4 mirrored(vec3 from, vec3 v, float noise) {
-    const int STEPS = WATER_REFLECTION == 1 ? 9 : 16;
-    float stride = WATER_REFLECTION == 1 ? 1.62 : 1.33;
-    float t = 0.0, hop = 0.35 + length(from) * 0.025, last = 0.0;
-    for (int i = 0; i < STEPS; i++) {
-        last = t;
-        t += hop * (0.65 + 0.7 * noise);
-        hop *= stride;
-        vec3 s = onScreen(from + v * t);
-        if (s.z < 0.05 || s.x < 0.0 || s.x > 1.0 || s.y < 0.0 || s.y > 1.0) break;
-        float depth = textureLod(depthtex1, s.xy, 0.0).x;
-        float behind = s.z - deep(depth);
-        if (behind > 0.0 && depth < 1.0) {
-            if (behind > (t - last) * 1.3 + 0.25) continue;
-            // Closer in on the place
-            for (int k = 0; k < 4; k++) {
-                float middle = (last + t) * 0.5;
-                vec3 m = onScreen(from + v * middle);
-                if (m.z > deep(textureLod(depthtex1, m.xy, 0.0).x)) { t = middle; s = m; } else last = middle;
-            }
-            vec2 edge = min(s.xy, 1.0 - s.xy);
-            return vec4(textureLod(colortex4, s.xy, 0.0).rgb, smoothstep(0.0, 0.07, min(edge.x * 1.5, edge.y)));
-        }
-    }
-    return vec4(0.0);
-}
-#endif
+#define DEPTHS depthtex1
+#define SCENERY colortex4
+#include "/lib/mirror.glsl"
 
 /* RENDERTARGETS: 0 */
 void main() {
@@ -112,20 +83,45 @@ void main() {
 #endif
     vec3 fire = vec3(1.0, 0.56, 0.27) * lamp.x * lamp.x * lamp.x;
 
-    if (wet < 0.5) {
+    if (what != 1.0) {
         vec4 c = texture2D(tex, uv) * tint;
         if (c.a < 0.02) discard;
         vec3 lit = linear(c.rgb) * (soft * (0.7 + 0.3 * normal.y) + sunShare * max(abs(dot(normal, day.light)), 0.25) + fire + 0.005 + nightVision * 0.3);
-#if defined OVERWORLD
-        // Glass and ice mirror the sky a little
-        vec3 r = reflect(v, normal);
-        float fresnel = 0.04 + 0.96 * pow(1.0 - clamp(abs(dot(v, normal)), 0.0, 1.0), 5.0);
-        float shine = fresnel * sky * 0.8;
-        vec3 mirror = skyAt(day, r) + sunShare * 6.0 * pow(max(dot(r, day.light), 0.0), 350.0);
-        lit = mix(lit, mirror, shine);
-        c.a = max(c.a, shine);
+        vec3 n = normal;
+        float shine;
+        if (what == 2.0) {
+            // Ice: almost even, and a mirror when one looks along it
+            vec3 world = spot + cameraPosition;
+            bool flat_ = abs(n.y) > 0.5, across = abs(n.x) > 0.5;
+            vec2 at = flat_ ? world.xz : across ? world.zy : world.xy;
+            vec2 b = (textureLod(noisetex, at * 0.041, 0.0).ba + textureLod(noisetex, at.yx * 0.013, 0.0).ab - 1.0) * 0.055;
+#if defined OVERWORLD && defined RAIN_PUDDLES
+            if (n.y > 0.5 && rainfall > 0.02 && away < 30.0) b += rings(at) * rainfall * sky * 0.4;
 #endif
-        gl_FragData[0] = vec4(throughAir(lit, day, spot, open), c.a);
+            n = normalize(n + (flat_ ? vec3(b.x, 0.0, b.y) : across ? vec3(0.0, b.y, b.x) : vec3(b.x, b.y, 0.0)));
+            shine = 0.13 + 0.85 * pow(1.0 - clamp(abs(dot(v, n)), 0.0, 1.0), 3.2);
+        } else {
+            shine = 0.04 + 0.96 * pow(1.0 - clamp(abs(dot(v, n)), 0.0, 1.0), 5.0);
+        }
+        vec3 r = reflect(v, dot(v, n) > 0.0 ? -n : n);
+#if defined OVERWORLD
+        vec3 mirror = what == 2.0 ? cloudsFlat(day, cameraPosition, r, skyAt(day, r), rainStrength) : skyAt(day, r);
+        mirror = mirror * sky + sunShare * 5.0 * pow(max(dot(r, day.light), 0.0), 380.0);
+#elif defined NETHER
+        vec3 mirror = linear(fogColor);
+#else
+        vec3 mirror = vec3(0.04, 0.025, 0.07);
+#endif
+#if WATER_REFLECTION > 0
+        if (shine > 0.075) {
+            vec4 m = mirrored(spot, r, noise);
+            mirror = mix(mirror, m.rgb, m.a);
+        }
+#endif
+        // First the glass covers what is behind it, then the mirror covers both
+        float cover = 1.0 - (1.0 - c.a) * (1.0 - shine);
+        lit = (lit * c.a * (1.0 - shine) + mirror * shine) / cover;
+        gl_FragData[0] = vec4(throughAir(lit, day, spot, open), cover);
         return;
     }
 
@@ -135,6 +131,7 @@ void main() {
     // How large a pixel is on the water: flat views stretch it
     float pixel = away * 1.4 / viewHeight / max(abs(dot(v, normal)), 0.06);
     vec3 wave = flatness > 0.3 ? waveSlope(world.xz, pixel, WATER_WAVES * (1.0 + 0.7 * rainStrength)) : vec3(0.0, 0.0, 0.03);
+    if (rainfall > 0.02 && flatness > 0.3 && away < 40.0) wave.xy += rings(world.xz) * rainfall * sky * (1.0 - away / 40.0);
     vec3 n = normalize(vec3(-wave.x, 1.0, -wave.y));
     if (flatness < 0.3) {
         // Falling water
@@ -165,7 +162,7 @@ void main() {
         float s2 = 1.7769 * (1.0 - seen * seen);
         float window = 1.0 - smoothstep(0.86, 1.0, s2);
         vec3 out_ = refract(v, facing, 1.333);
-        vec3 above = bentDepth < 1.0 ? ground : ground;
+        vec3 above = ground;
         if (window > 0.0 && bentDepth >= 1.0) above = cloudsFlat(day, cameraPosition, out_, skyAt(day, out_), rainStrength);
         above += sunShare * 9.0 * pow(max(dot(out_, day.light), 0.0), 220.0) * window;
         vec3 deepc = waterFar(day, max(open, 0.05));
@@ -180,10 +177,10 @@ void main() {
         return;
     }
 
-    // Into the water: red goes first, then green. Biomes tint it
+    // Into the water: red goes first, then green. Biomes tint it, but no water is ink: the tint counts for a part only
     vec3 biome = linear(tint.rgb);
-    biome /= max(max(biome.r, biome.g), max(biome.b, 0.05));
-    vec3 take = (vec3(0.46, 0.115, 0.082) + (1.0 - biome) * vec3(0.05, 0.12, 0.10)) / WATER_CLEAR;
+    biome = mix(vec3(1.0), biome / max(luma(biome) * 1.6 + 0.06, 0.05), 0.30);
+    vec3 take = vec3(0.36, 0.088, 0.062) / (max(biome, 0.4) * WATER_CLEAR);
     vec3 behind = place(bent, bentDepth);
     float path = bentDepth >= 1.0 ? 60.0 : length(behind - spot);
 #ifdef WATER_CAUSTICS
@@ -196,11 +193,11 @@ void main() {
 #endif
 #endif
     vec3 keep = exp(-take * path);
-    vec3 body = biome * vec3(0.020, 0.088, 0.102) + vec3(0.0, 0.012, 0.014);
+    vec3 body = biome * vec3(0.012, 0.098, 0.118);
     vec3 glowing = body * (soft * 0.85 + sunShare * 0.30 * (0.35 + 0.65 * max(day.light.y, 0.0)) + fire * 0.6 + 0.004 + nightVision * 0.25);
     // Light shines through the crests towards the viewer
     float crest = clamp(length(wave.xy) * 2.2, 0.0, 1.0) * sq(max(dot(v, day.light), 0.0));
-    glowing += biome * vec3(0.03, 0.17, 0.14) * sunShare * crest * 0.28;
+    glowing += biome * vec3(0.03, 0.20, 0.17) * sunShare * crest * 0.36;
     c = ground * keep + glowing * (1.0 - keep);
 
     // What the water mirrors
@@ -235,14 +232,19 @@ void main() {
     sparkle *= 0.02 + 0.98 * pow(1.0 - max(dot(half_, -v), 0.0), 5.0);
     c += sunShare * min(sparkle, 12.0);
 #endif
-    // A thin bright line where the water meets the land
+    // Foam: a fine line where the water meets the land, and small waves that run towards it
+    vec3 white = soft * 0.55 + sunShare * 0.24;
     if (flatness > 0.3) {
-        float shore = 1.0 - smoothstep(0.0, 0.32, path);
-        float lace = textureLod(noisetex, world.xz * 0.045 + frameTimeCounter * 0.006, 0.0).g;
-        c += (soft * 0.35 + sunShare * 0.16) * shore * smoothstep(0.35, 0.75, lace) * 0.5;
+        if (path < 1.6) {
+            float lace = textureLod(noisetex, world.xz * 0.113 + vec2(0.012, 0.007) * frameTimeCounter, 0.0).g;
+            float lace2 = textureLod(noisetex, world.zx * 0.171 - vec2(0.009, 0.013) * frameTimeCounter, 0.0).g;
+            float line = 1.0 - smoothstep(0.03, 0.26, path + (lace - 0.5) * 0.16);
+            float runs = smoothstep(0.80, 1.0, sin(path * 7.5 + frameTimeCounter * 1.3 + lace2 * 5.0)) * (1.0 - smoothstep(0.35, 1.6, path));
+            c = mix(c, white, clamp(line * 0.75 + runs * smoothstep(0.45, 0.8, lace) * 0.45, 0.0, 0.85));
+        }
     } else {
         float lace = textureLod(noisetex, vec2(dot(world.xz, vec2(1.0)) * 0.12, world.y * 0.03 + frameTimeCounter * 0.09), 0.0).g;
-        c += (soft * 0.5 + sunShare * 0.18) * smoothstep(0.45, 0.8, lace) * 0.5;
+        c = mix(c, white, smoothstep(0.45, 0.85, lace) * 0.55);
     }
     gl_FragData[0] = vec4(throughAir(c, day, spot, open), 1.0);
 }

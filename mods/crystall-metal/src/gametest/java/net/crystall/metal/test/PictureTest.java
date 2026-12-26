@@ -117,6 +117,9 @@ public class PictureTest implements FabricClientGameTest {
         lake(world);
         for (String pack : IRIS ? irisPacks() : Shaders.packs()) {
             String name = pack.replaceAll("-shaders?|\\.zip", "").toLowerCase();
+            if (!name.startsWith("crystall")) {
+                continue;  // only for the race
+            }
             run(world, "time set 3500");
             context.runOnClient(client -> select(pack));
             context.waitTicks(10);
@@ -141,6 +144,28 @@ public class PictureTest implements FabricClientGameTest {
             run(world, "execute at @e[tag=lake] run tp @p ~2 ~-5 ~9 0 -25");
             settle(context, 40);
             picture(context, name + "-under");
+            // Out of the water: drops on the view, and a moment later fewer of them
+            run(world, "execute at @e[tag=lake] run tp @p ~0.5 ~ ~-1.5 0 8");
+            context.waitTicks(3);
+            context.takeScreenshot(name + "-drops");
+            context.waitTicks(20);
+            context.takeScreenshot(name + "-drops-later");
+            // Ice of every kind, polished stone and metal
+            run(world, "execute at @e[tag=lake] run tp @p ~0.5 ~0.4 ~-17 180 14");
+            context.waitTicks(80);
+            picture(context, name + "-ice");
+            run(world, "execute at @e[tag=lake] run tp @p ~0.5 ~ ~-1.5 0 18", "weather rain");
+            context.waitTicks(260);
+            picture(context, name + "-rain");
+            run(world, "execute at @e[tag=lake] run tp @p ~0.5 ~0.4 ~-17 180 14");
+            context.waitTicks(40);
+            picture(context, name + "-rain-ice");
+            run(world, "execute at @e[tag=lake] run tp @p ~0.5 ~ ~-1.5 0 -30");
+            context.waitTicks(20);
+            picture(context, name + "-rain-up");
+            run(world, "weather clear", "time set 1200", "execute at @e[tag=lake] run tp @p ~0.5 ~ ~4.5 90 -8");
+            context.waitTicks(170);
+            picture(context, name + "-rainbow");
             run(world, "tp @p @e[tag=back,limit=1]", "execute at @p run tp @p ~ ~ ~ 30 20", "kill @e[tag=back]");
             run(world, "time set 13000");
             settle(context, 40);
@@ -181,38 +206,37 @@ public class PictureTest implements FabricClientGameTest {
         }
         String mine = ours, theirs = other;
         run(world, "time set 3500");
-        // As many points as an iPad has: in a small window mostly the blocks' corners are measured
-        context.getInput().resizeWindow(2360, 1640);
-        context.waitTicks(10);
         for (String place : new String[] {"land", "lake"}) {
             if (place.equals("lake")) {
                 run(world, "execute at @e[tag=lake] run tp @p ~0.5 ~ ~-1.5 0 18");
                 context.waitTicks(40);
             }
             for (int round = 0; round < 3; round++) {
-                for (int k = 0; k < 3; k++) {
-                    int which = (k + round) % 3;
+                for (int k = 0; k < 4; k++) {
+                    // The last one has an eighth of the points: when it is not faster, this Mac can not measure
+                    int which = (k + round) % 4;
+                    context.getInput().resizeWindow(which == 3 ? 834 : 2360, which == 3 ? 580 : 1640);
                     context.runOnClient(client -> {
-                        if (which < 2) {
+                        if (which != 2) {
                             java.util.Map<String, String> o = new java.util.HashMap<>();
                             String[] keys = {"GODRAYS", "AO", "WATER_CAUSTICS"};
                             for (String key : keys) {
-                                o.put(key, which == 0 ? "true" : "false");
+                                o.put(key, which != 1 ? "true" : "false");
                             }
                             o.put("COLORED_SHADOWS", "false");
-                            o.put("WATER_REFLECTION", which == 0 ? "2" : "1");
-                            o.put("CLOUDS", which == 0 ? "2" : "1");
-                            o.put("SHADOW_SOFT", which == 0 ? "1" : "0");
-                            o.put("shadowMapResolution", which == 0 ? "1536" : "1024");
-                            o.put("shadowDistance", which == 0 ? "96.0" : "64.0");
+                            o.put("WATER_REFLECTION", which != 1 ? "2" : "1");
+                            o.put("CLOUDS", which != 1 ? "2" : "1");
+                            o.put("SHADOW_SOFT", which != 1 ? "1" : "0");
+                            o.put("shadowMapResolution", which != 1 ? "1536" : "1024");
+                            o.put("shadowDistance", which != 1 ? "96.0" : "64.0");
                             Shaders.setOptions(mine, o);
                         }
-                        select(which < 2 ? mine : theirs);
+                        select(which != 2 ? mine : theirs);
                     });
                     context.waitTicks(10);
                     chunks(context, world);
                     context.waitTicks(20);
-                    time(context, "race " + place + " " + (which == 0 ? "crystall normal" : which == 1 ? "crystall fast" : "makeup"));
+                    time(context, "race " + place + " " + (which == 0 ? "crystall normal" : which == 1 ? "crystall fast" : which == 2 ? "makeup" : "crystall small"));
                     if (round == 0) {
                         picture(context, "race-" + place + "-" + which);
                     }
@@ -238,6 +262,11 @@ public class PictureTest implements FabricClientGameTest {
     private static void lake(TestSingleplayerContext world) {
         String at = "execute at @e[tag=lake] run ";
         run(world, "execute at @p align xyz run summon marker ~ ~40 ~ {Tags:[\"lake\"]}",
+            at + "fillbiome ~-20 ~-10 ~-48 ~20 ~12 ~-24 plains", at + "fillbiome ~-20 ~-10 ~-23 ~20 ~12 ~0 plains", at + "fillbiome ~-20 ~-10 ~1 ~20 ~12 ~28 plains",
+            at + "fill ~-14 ~-3 ~-46 ~14 ~-2 ~-14 stone", at + "fill ~-14 ~-1 ~-46 ~-5 ~-1 ~-14 ice", at + "fill ~-4 ~-1 ~-46 ~1 ~-1 ~-14 blue_ice",
+            at + "fill ~2 ~-1 ~-46 ~6 ~-1 ~-14 polished_andesite", at + "fill ~7 ~-1 ~-46 ~10 ~-1 ~-14 gold_block", at + "fill ~11 ~-1 ~-46 ~14 ~-1 ~-14 grass_block",
+            at + "fill ~-12 ~ ~-36 ~-11 ~7 ~-36 orange_concrete", at + "fill ~-7 ~ ~-32 ~-6 ~5 ~-32 red_concrete", at + "fill ~-2 ~ ~-38 ~0 ~8 ~-38 spruce_log",
+            at + "fill ~3 ~ ~-33 ~4 ~4 ~-33 lime_concrete", at + "fill ~8 ~ ~-36 ~9 ~6 ~-36 sea_lantern", at + "setblock ~-4 ~ ~-26 campfire", at + "setblock ~5 ~ ~-27 pumpkin",
             at + "fill ~-14 ~-7 ~-6 ~14 ~-2 ~26 dirt", at + "fill ~-14 ~-1 ~-6 ~14 ~-1 ~26 grass_block",
             at + "fill ~-9 ~-2 ~3 ~9 ~-2 ~20 gravel", at + "fill ~-4 ~-6 ~8 ~9 ~-6 ~15 clay", at + "fill ~-4 ~-5 ~8 ~9 ~-2 ~15 water",
             at + "fill ~-9 ~-1 ~3 ~9 ~-1 ~20 water", at + "fill ~-14 ~ ~22 ~14 ~5 ~24 spruce_leaves[persistent=true]",

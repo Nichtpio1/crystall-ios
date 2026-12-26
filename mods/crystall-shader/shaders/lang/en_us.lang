@@ -36,3 +36,6 @@ option.TAA=Smooth edges
 option.SHARPEN=Sharper
 option.DEPTH_BLUR=Blurry background
 option.MOTION_BLUR=Motion blur
+option.WATER_DROPS=Drops on the view
+option.SHINY_BLOCKS=Shiny blocks
+option.RAIN_PUDDLES=Puddles in the rain
