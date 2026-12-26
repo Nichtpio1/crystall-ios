@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b117",
-          "buildVersion": "117",
-          "date": "2026-12-25T19:53:52Z",
-          "localizedDescription": "**Cleanroom 0.7 gets further**\n\n- Fixed the crash \"SDL has no current OpenGL context after adoption\" when Cleanroom 0.7 starts.\n- Cleanroom 0.7 now receives touches, mouse and keyboard. Before, it would have ignored all of them.\n- Opening the chat or a text field in Cleanroom 0.7 no longer fails, and the camera should turn smoothly.\n- Mods that ask whether graphics are active now get the right answer in every version.\n\nThese fixes have not been tried on a device yet. Cleanroom 0.7 is still experimental, 0.6.13 is the safer choice.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b117/Crystall.ipa",
-          "size": 321466270,
+          "version": "1.0b118",
+          "buildVersion": "118",
+          "date": "2026-12-26T00:33:29Z",
+          "localizedDescription": "- New on Home: \"Report\". Say how a Minecraft version runs, or that it crashes or freezes. Version, renderer, device and the log of the last game are filled in for you.\n- Names, addresses and sign-in data are taken out of the log before it is sent. You can look at it first, or leave it out.\n- The reports become a public list on the website that shows which versions run on which device.\n\nThe server for the reports is being set up. Until it is online, the button shares the log of your last game, as \"Send logs\" did before.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b118/Crystall.ipa",
+          "size": 321478405,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b117",
-      "versionDate": "2026-12-25T19:53:52Z",
-      "versionDescription": "**Cleanroom 0.7 gets further**\n\n- Fixed the crash \"SDL has no current OpenGL context after adoption\" when Cleanroom 0.7 starts.\n- Cleanroom 0.7 now receives touches, mouse and keyboard. Before, it would have ignored all of them.\n- Opening the chat or a text field in Cleanroom 0.7 no longer fails, and the camera should turn smoothly.\n- Mods that ask whether graphics are active now get the right answer in every version.\n\nThese fixes have not been tried on a device yet. Cleanroom 0.7 is still experimental, 0.6.13 is the safer choice.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b117/Crystall.ipa",
-      "size": 321466270,
+      "version": "1.0b118",
+      "versionDate": "2026-12-26T00:33:29Z",
+      "versionDescription": "- New on Home: \"Report\". Say how a Minecraft version runs, or that it crashes or freezes. Version, renderer, device and the log of the last game are filled in for you.\n- Names, addresses and sign-in data are taken out of the log before it is sent. You can look at it first, or leave it out.\n- The reports become a public list on the website that shows which versions run on which device.\n\nThe server for the reports is being set up. Until it is online, the button shares the log of your last game, as \"Send logs\" did before.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b118/Crystall.ipa",
+      "size": 321478405,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
