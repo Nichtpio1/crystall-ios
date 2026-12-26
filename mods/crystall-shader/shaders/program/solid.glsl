@@ -20,7 +20,13 @@ pass vec3 spot;     // seen from the camera
 pass vec3 direct;   // light of sun or moon on this side
 pass vec3 around;   // light of the sky on this side
 flat pass float glows;
-flat pass float leafy;
+#ifdef OVERWORLD
+pass vec3 mapSpot;  // the same in the shadow map
+pass vec3 mapSide;
+#endif
+#ifdef LATE
+flat pass vec3 daySun, dayLight, dayDirect, dayAmbient, dayZenith, dayHorizon, dayGlow;
+#endif
 
 #ifdef VSH
 #ifdef TERRAIN
@@ -37,7 +43,7 @@ void main() {
     normal = toWorld(normalize(gl_NormalMatrix * gl_Normal));
     spot = (gbufferModelViewInverse * view).xyz;
     glows = 0.0;
-    leafy = 0.0;
+    float leafy = 0.0;
 #ifdef TERRAIN
     int kind = int(mc_Entity.x + 0.5);
     glows = kind == 10005 ? 1.0 : kind == 10006 ? 2.0 : kind == 10007 ? 0.45 : 0.0;
@@ -76,6 +82,19 @@ void main() {
 #endif
     around += vec3(0.0038, 0.0044, 0.0058) * (1.0 + screenBrightness * 3.5);
     around += nightVision * vec3(0.30, 0.34, 0.38);
+#if defined OVERWORLD
+    mapSpot = inShadowMap(spot);
+    mapSide = alongShadowMap(leafy > 0.0 ? vec3(0.0, 0.4, 0.0) : normal);
+#endif
+#ifdef LATE
+    daySun = day.sun;
+    dayLight = day.light;
+    dayDirect = day.direct;
+    dayAmbient = day.ambient;
+    dayZenith = day.zenith;
+    dayHorizon = day.horizon;
+    dayGlow = day.glow;
+#endif
 }
 #endif
 
@@ -98,7 +117,7 @@ void main() {
     vec3 light = around;
 #if defined OVERWORLD
     if (direct.r + direct.b > 0.0005) {
-        light += direct * shadowAt(spot, leafy > 0.0 ? vec3(0.0, 0.4, 0.0) : normal, dither(gl_FragCoord.xy));
+        light += direct * shadowFrom(spot, mapSpot, mapSide, dither(gl_FragCoord.xy));
     }
 #endif
 
@@ -118,7 +137,15 @@ void main() {
     }
 #endif
 #ifdef LATE
-    lit = throughAir(lit, dayFor(normalize(toWorld(sunPosition)), normalize(toWorld(shadowLightPosition)), rainStrength), spot, inDaylight());
+    Day day;
+    day.sun = daySun;
+    day.light = dayLight;
+    day.direct = dayDirect;
+    day.ambient = dayAmbient;
+    day.zenith = dayZenith;
+    day.horizon = dayHorizon;
+    day.glow = dayGlow;
+    lit = throughAir(lit, day, spot, inDaylight());
 #ifdef RAIN
     c.a *= 0.45;
 #endif

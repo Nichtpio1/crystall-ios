@@ -7,6 +7,10 @@ float shadowBend(vec2 p) { return length(p) * SHADOW_BEND + (1.0 - SHADOW_BEND);
 
 vec3 bendShadow(vec3 p) { return vec3(p.xy / shadowBend(p.xy), p.z * 0.25); }
 
+// A place, and a direction, as the shadow map sees them. Both stay straight between the corners of a triangle.
+vec3 inShadowMap(vec3 p) { return (shadowProjection * (shadowModelView * vec4(p, 1.0))).xyz; }
+vec3 alongShadowMap(vec3 n) { return mat3(shadowProjection) * (mat3(shadowModelView) * n); }
+
 #ifdef FSH
 #ifdef SHADOWS
 uniform sampler2DShadow shadowtex1;
@@ -15,15 +19,13 @@ uniform sampler2DShadow shadowtex0;
 uniform sampler2D shadowcolor0;
 #endif
 
-// p: a place seen from the camera, n: its normal
-vec3 shadowAt(vec3 p, vec3 n, float noise) {
+// p: a place seen from the camera, s: inShadowMap of it, side: alongShadowMap of its normal
+vec3 shadowFrom(vec3 p, vec3 s, vec3 side, float noise) {
     float away = max(abs(p.x), abs(p.z)) / shadowDistance;
     if (away > 1.0) return vec3(1.0);
-    vec4 s = shadowProjection * (shadowModelView * vec4(p, 1.0));
     float bend = shadowBend(s.xy);
     // Against stripes: a little away from the surface, more where the map is coarse
-    s = shadowProjection * (shadowModelView * vec4(p + n * (0.035 + 0.28 * bend * 1024.0 / float(shadowMapResolution)), 1.0));
-    vec3 at = bendShadow(s.xyz) * 0.5 + 0.5;
+    vec3 at = bendShadow(s + side * (0.035 + 0.28 * bend * 1024.0 / float(shadowMapResolution))) * 0.5 + 0.5;
     if (at.x <= 0.0 || at.y <= 0.0 || at.x >= 1.0 || at.y >= 1.0) return vec3(1.0);
     at.z -= 0.00012;
     float lit;
@@ -53,6 +55,7 @@ vec3 shadowAt(vec3 p, vec3 n, float noise) {
     return mix(c, vec3(1.0), smoothstep(0.82, 1.0, away));
 }
 #else
-vec3 shadowAt(vec3 p, vec3 n, float noise) { return vec3(1.0); }
+vec3 shadowFrom(vec3 p, vec3 s, vec3 side, float noise) { return vec3(1.0); }
 #endif
+vec3 shadowAt(vec3 p, vec3 n, float noise) { return shadowFrom(p, inShadowMap(p), alongShadowMap(n), noise); }
 #endif

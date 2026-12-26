@@ -79,7 +79,11 @@ void main() {
     }
 #endif
 #if defined BLOOM || defined GODRAYS && defined SHADOWS && defined OVERWORLD
+#ifdef GODRAYS
     vec4 small = soft(1.0);
+#else
+    vec4 small = textureLod(colortex2, uv, 1.0);
+#endif
 #endif
 #ifdef BLOOM
     vec3 glow = small.rgb * 0.42 + soft(3.0).rgb * 0.34 + soft(5.0).rgb * 0.24;
