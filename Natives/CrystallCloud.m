@@ -3,6 +3,7 @@
 #import "CrystallCloud.h"
 #import "CrystallShortcuts.h"
 #import "PLProfiles.h"
+#import "ios_uikit_bridge.h"
 #import "utils.h"
 
 // Implemented in CrystallShortcuts.m
