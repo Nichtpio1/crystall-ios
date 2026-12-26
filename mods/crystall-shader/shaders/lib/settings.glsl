@@ -15,7 +15,7 @@ const float shadowDistance = 96.0; // How far shadows reach, in blocks [48.0 64.
 #define RAIN_PUDDLES // Wet ground and puddles in the rain
 
 #define CLOUDS 2 // 0: none, 1: flat, 2: with depth [0 1 2]
-#define CLOUD_HEIGHT 200.0 // [140.0 170.0 200.0 230.0 260.0]
+#define CLOUD_HEIGHT 230.0 // [140.0 170.0 200.0 230.0 260.0]
 #define GODRAYS // Rays of light in the air
 #define BLOOM // Bright things glow a little
 #define AO // Darker corners

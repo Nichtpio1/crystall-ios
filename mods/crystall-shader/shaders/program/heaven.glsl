@@ -46,7 +46,7 @@ void main() {
     if (max(most, depth) >= 1.0 && isEyeInWater < 2) {
         vec3 v = normalize(place(uv, 1.0));
         Day day = dayFor(normalize(toWorld(sunPosition)), normalize(toWorld(shadowLightPosition)), rainStrength);
-        cloud = clouds(day, cameraPosition, v, noise, rainStrength, 10);
+        cloud = clouds(day, cameraPosition, v, noise, rainStrength, CLOUD_STEPS);
     }
 #endif
 #ifdef AO
