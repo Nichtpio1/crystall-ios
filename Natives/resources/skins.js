@@ -68,7 +68,7 @@ function front(s) {
 }
 
 /* ---------- the figure ---------- */
-var gl = $("view").getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: true }), prog, places = {}, skinTex, capeTex, parts = {}, yaw = 0.5, pitch = 0.08, spin = 0, held = null;
+var gl = null, prog, places = {}, skinTex, capeTex, parts = {}, yaw = 0.5, pitch = 0.08, spin = 0, held = null;
 function shader(kind, src) { var s = gl.createShader(kind); gl.shaderSource(s, src); gl.compileShader(s); return s; }
 function setup() {
   prog = gl.createProgram();
@@ -240,8 +240,12 @@ app("state").then(function (r) {
   $("wide").textContent = T.wide; $("slim").textContent = T.slim; $("find").textContent = T.find; $("name").placeholder = T.name;
   $("who").textContent = r.name || ""; $("who").appendChild(el("small", "", T.turn));
   state.canWear = r.canWear;
-  if (gl) { setup(); requestAnimationFrame(draw); }
   if (!r.canWear) say(T.signIn); else say(T.loading);
+  // Starting the 3D part may take a moment: the page is there first
+  return new Promise(function (ok) { requestAnimationFrame(function () { setTimeout(function () { ok(r); }, 0); }); });
+}).then(function (r) {
+  gl = $("view").getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: true });
+  if (gl) { setup(); requestAnimationFrame(draw); }
   return Promise.all(r.saved.map(function (s) { return make(s.data, s.slim, { id: s.id, name: s.name }).catch(function () { return null; }); }));
 }).then(function (saved) {
   state.saved = saved.filter(Boolean);

@@ -26,7 +26,7 @@ one() { # a source that does not compile fails the test too
   clang $FLAGS $arc $main ${2:+"$2"} -c "$N/$1" -o "$o" 2> "$o.txt" || { echo "NOT COMPILED $1"; touch "$W/broken"; grep -m3 'error:' "$o.txt"; }
 }
 export -f one
-printf '%s\n' $FILES uitest/ui_test.m | xargs -P 6 -I{} bash -c 'one "{}"'
+printf '%s\n' $FILES uitest/ui_test.m uitest/unzip.m | xargs -P 6 -I{} bash -c 'one "{}"'
 [ -f "$W/uitest_ui_test.m.o" ] || { echo "the test itself does not compile"; exit 1; }
 FW=$(sed -n '/^target_link_libraries(Crystall$/,/^)/p' "$N/CMakeLists.txt" | grep -oE 'framework [A-Za-z]+' | awk '{print $2}' | grep -vE 'AltKit|UnzipKit' | sed 's/^/-framework /' | tr '\n' ' ')
 APP="$W/Crystall.app"; mkdir -p "$APP"
