@@ -189,6 +189,28 @@ void TestSender(void) { @autoreleasepool {
     printf("above: red %d blue %d; below: red %d blue %d\n", red[0], blue[0], red[1], blue[1]);
     CHECK(red[0] > 200 && blue[0] < 60 && red[1] < 60 && blue[1] > 200);
 
+    // A renderer that draws into memory (Zink): blue above red, once the other one stands still
+    uint8_t *memory = pixels.mutableBytes;
+    for (int i = 0; i < 3200 * 1800; i++) {
+        memory[i * 4] = i < 3200 * 900 ? 0 : 255;
+        memory[i * 4 + 1] = memory[i * 4 + 3] = 0;
+        memory[i * 4 + 2] = i < 3200 * 900 ? 255 : 0;
+    }
+    usleep(1100000);
+    CrystallDirectPixels(memory, 3200, 1800);
+    usleep(300000);
+    pictureKey = 0;
+    AskAgain(receiver);
+    for (int i = 0; i < 100 && !pictureKey; i++) {
+        CrystallDirectPixels(memory, 3200, 1800);
+        for (int j = 0; j < 20 && !pictureKey; j++) usleep(2000);
+    }
+    CHECK(pictureKey);
+    usleep(100000);
+    DecodePicture(picture, pictureLength);
+    printf("from memory, above: red %d blue %d; below: red %d blue %d\n", red[0], blue[0], red[1], blue[1]);
+    CHECK(red[0] < 60 && blue[0] > 200 && red[1] > 200 && blue[1] < 60);
+
     // What the PC's player does reaches the engine
     CHECK(IHS_SessionSendKeyDown(receiver, 0x1a) && IHS_SessionSendMousePosition(receiver, 0.5f, 0.25f));
     WAIT(keyDown == 'W' && enginePointer == 1000 * 10000 + 250);

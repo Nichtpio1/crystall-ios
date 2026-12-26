@@ -13,6 +13,7 @@ static NSString *root;
 static _Atomic(TapFunction) tap;
 static atomic_int turn, drawn, played; // drawn, played: what the "game" made, to compare with what the PC got
 static NSMutableString *input;
+static atomic_bool loading, never; // the "game" draws nothing yet; and it never will
 
 static void Note(NSString *what) { @synchronized (input) { [input appendFormat:@"%@\n", what]; } }
 static void OnKey(int key, int down) { Note([NSString stringWithFormat:@"key %d %d", key, down]); }
@@ -56,7 +57,7 @@ static void Play(void) {
         for (int n = 0;; n++) { @autoreleasepool {
             [texture replaceRegion:MTLRegionMake2D(0, 0, 1280, 720) mipmapLevel:0 withBytes:all[n / 8 % 8].bytes bytesPerRow:1280 * 4];
             id<MTLCommandBuffer> commands = [queue commandBuffer];
-            SenderPicture(commands, texture, layer);
+            if (!loading) SenderPicture(commands, texture, layer);
             [commands commit];
             [commands waitUntilCompleted];
             drawn++;
@@ -120,7 +121,7 @@ static void Play(void) {
     LinkSender sender = {CrystallDirectStart, CrystallDirectInput, CrystallDirectStop};
     input = [NSMutableString new];
     int pictures = drawn, sounds = played;
-    NSString *problem = CrystallLinkStream(peer, wish, engine, sender, ^{ return YES; }, ^(BOOL on) { Note([NSString stringWithFormat:@"dark %d", on]); });
+    NSString *problem = CrystallLinkStream(peer, wish, engine, sender, ^{ return YES; }, ^NSString *(double seconds) { return never ? @"Nothing will come" : nil; }, ^(BOOL on) { Note([NSString stringWithFormat:@"dark %d", on]); });
     [[NSString stringWithFormat:@"%d %d", drawn - pictures, played - sounds] writeToFile:[root stringByAppendingPathComponent:@"made"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
     NSString *part = [root stringByAppendingPathComponent:@"input.tmp"];
     @synchronized (input) { [input writeToFile:part atomically:YES encoding:NSUTF8StringEncoding error:nil]; }
@@ -227,6 +228,29 @@ static int Watch(void) {
         }
         Check([input containsString:@"key 87 1"] && [input containsString:@"key 87 0"], @"keys arrive and are let go at the end");
     }
+    // A game that loads for longer than anybody waits, and one that never shows anything
+    for (int round = 0; round < 2; round++) {
+        loading = true;
+        never = round == 1;
+        __block int pictures = 0;
+        __block NSString *end = nil;
+        dispatch_semaphore_t first = dispatch_semaphore_create(0), over = dispatch_semaphore_create(0);
+        [wire openWith:@{@"width": @640, @"height": @480, @"framerate": @30, @"kilobits": @2000} picture:^(const uint8_t *data, size_t length) {
+            if (!pictures++) dispatch_semaphore_signal(first);
+        } sound:^(const uint8_t *data, size_t length) {} pointer:^(BOOL shown, float x, float y) {}
+        over:^(NSString *reason) { end = reason; dispatch_semaphore_signal(over); }];
+        if (never) {
+            Check(dispatch_semaphore_wait(over, dispatch_time(DISPATCH_TIME_NOW, 20 * NSEC_PER_SEC)) == 0 && [end isEqual:@"Nothing will come"], @"it says when no picture will come");
+            [wire close];
+            continue;
+        }
+        Check(dispatch_semaphore_wait(over, dispatch_time(DISPATCH_TIME_NOW, 16 * NSEC_PER_SEC)) != 0 && !pictures, @"it waits while a game loads");
+        loading = false;
+        Check(dispatch_semaphore_wait(first, dispatch_time(DISPATCH_TIME_NOW, 10 * NSEC_PER_SEC)) == 0, @"and then shows it");
+        [wire close];
+        dispatch_semaphore_wait(over, dispatch_time(DISPATCH_TIME_NOW, 5 * NSEC_PER_SEC));
+    }
+    loading = false;
     Check([peer ask:@{@"do": @"forget"} problem:&why] != nil && !connect(&why), @"it can leave");
     [link stop];
     printf(bad ? "%d failed\n" : "All fine\n", bad);

@@ -67,6 +67,8 @@ enum Modrinth {
             if a >= 26 { return (n[2] == "0" ? "\(a).\(n[1])" : "\(a).\(n[1]).\(n[2])", "neoforge") }
             return (n[1] == "0" ? "1.\(a)" : "1.\(a).\(n[1])", "neoforge")
         }
+        // Cleanroom ("1.12.2-Cleanroom-0.6.13-alpha", "Cleanroom-0.7.20-alpha") runs Forge's mods for 1.12.2
+        if version.range(of: "cleanroom", options: .caseInsensitive) != nil { return ("1.12.2", "forge") }
         return (version, nil)
     }
 

@@ -1,6 +1,7 @@
 #import <Foundation/Foundation.h>
 #import "SurfaceViewController.h"
 
+#include <stdatomic.h>
 #include <dlfcn.h>
 #include "environ.h"
 #include "utils.h"
@@ -10,6 +11,7 @@
 #include "osmesa_internal.h"
 
 static osmesa_library handle;
+void (*_Atomic CrystallShowPixels)(const void *rgba, int width, int height); // CrystallPC.m: into the stream, once there was one
 
 void dlsym_OSMesa() {
     void* dl_handle = dlopen([NSString stringWithFormat:@"@rpath/%s", getenv("RENDERER")].UTF8String, RTLD_GLOBAL);
@@ -78,6 +80,8 @@ void osm_swap_buffers() {
     osm_apply_current_ll();
     handle.glFinish(); // this will force osmesa to write the last rendered image into the buffer
     osm_render_window_t bundle = currentBundle->osm;
+    void (*show)(const void *, int, int) = CrystallShowPixels;
+    if (show) show(bundle.buffer, bundle.width, bundle.height);
     dispatch_async(dispatch_get_main_queue(), ^{
     CGDataProviderRef bitmapProvider = CGDataProviderCreateWithData(NULL, bundle.buffer, windowWidth * windowHeight * 4, NULL);
     CGImageRef bitmap = CGImageCreate(windowWidth, windowHeight, 8, 32, 4 * windowWidth, bundle.color_space, kCGImageAlphaNoneSkipLast | kCGBitmapByteOrderDefault, bitmapProvider, NULL, FALSE, kCGRenderingIntentDefault);

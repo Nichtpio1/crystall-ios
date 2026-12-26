@@ -158,7 +158,7 @@ import SwiftUI
         let battery = session.info.map { "   \(Int($0.battery)) %" } ?? ""
         stats = "\(now.pictures) fps   \(now.age.map { "\($0 / 1000)" } ?? "–") ms   \((Double(now.bytes) * 8 / 1e6).formatted(.number.precision(.fractionLength(1)))) Mbit/s\(battery)"
         if case .waiting = phase, Date().timeIntervalSince(started) > 8 {
-            phase = .waiting(java ? "No picture yet. If the game is on the screen of the device, this version's renderer cannot be shown on a Mac; Crystall Metal can." : "No picture yet. The game may still be loading.")
+            phase = .waiting(java ? "No picture yet. Minecraft often shows none while it loads its mods; then it comes by itself. If the game is already on the screen of the device, choose the Metal or MobileGlues renderer for this version there." : "No picture yet. The game may still be loading.")
         }
     }
 

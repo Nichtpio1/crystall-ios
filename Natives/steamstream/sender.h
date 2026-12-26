@@ -41,6 +41,8 @@ typedef struct {
 extern void *CrystallDirectStart(const SenderEngine *engine, const SenderWish *wish, const SenderOut *out);
 extern void CrystallDirectInput(void *stream, const uint8_t *data, size_t length);
 extern void CrystallDirectStop(void *stream);
+// A renderer whose picture is only in memory (Zink) gives it here: RGBA, the top row first. Costs nothing without a stream
+extern void CrystallDirectPixels(const void *rgba, int width, int height);
 
 @interface CrystallSender : NSObject
 // drive: the folder that is C: for the game, where the helper beside Steam leaves its messages

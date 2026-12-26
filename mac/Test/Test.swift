@@ -111,7 +111,8 @@ import AppKit
 
         // ---- Without an iPad
         check(Modrinth.read("fabric-loader-0.18.1-1.21.11") == ("1.21.11", "fabric") && Modrinth.read("1.20.1-forge-47.2.0") == ("1.20.1", "forge") && Modrinth.read("neoforge-21.1.200") == ("1.21.1", "neoforge")
-            && Modrinth.read("neoforge-21.0.3-beta") == ("1.21", "neoforge") && Modrinth.read("neoforge-26.2.0.5") == ("26.2", "neoforge") && Modrinth.read("26.3").loader == nil, "versions are read")
+            && Modrinth.read("neoforge-21.0.3-beta") == ("1.21", "neoforge") && Modrinth.read("neoforge-26.2.0.5") == ("26.2", "neoforge") && Modrinth.read("26.3").loader == nil
+            && Modrinth.read("1.12.2-Cleanroom-0.6.13-alpha") == ("1.12.2", "forge") && Modrinth.read("Cleanroom-0.7.20-alpha") == ("1.12.2", "forge"), "versions are read")
         check(Updater.newer("0.1.30", than: "0.1.9") && !Updater.newer("0.1.9", than: "0.1.30") && !Updater.newer("0.1.9", than: "0.1.9") && !Updater.newer("x", than: "0.1"), "only newer versions are offered")
         check(GameView.virtualKey(13, "w") == 0x57 && GameView.virtualKey(6, "y") == 0x59 && GameView.virtualKey(18, "1") == 0x31 && GameView.virtualKey(49, " ") == 0x20, "keys")
         do {
