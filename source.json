@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b125",
-          "buildVersion": "125",
-          "date": "2026-12-26T18:59:39Z",
-          "localizedDescription": "- **Your servers on Home.** With the players that are on and the ping. Tap one to start Minecraft and join it. Servers from the game's own list are there too, and you can add more.\n- **See a server again after you left.** When you play with Fabric and the free mod Bobby (Crystall installs it with one tap in the World Viewer), everything you saw on a server is kept. The World Viewer then flies through it in 3D, without the server and without starting the game.\n- **Change your skin.** New on Home: your skin in 3D. Save as many as you like, take one from a picture or from another player's name, choose slim or classic arms, and put it on. Your capes are there too.\n- **Worlds in iCloud (beta).** Choose a folder in iCloud Drive once on each of your devices and switch on the worlds you want everywhere. They are saved when you stop playing. If you played a world on two devices at once, both versions stay.\n- **Clips (beta).** Switch on \"Clips\" in the game's menu, and Crystall keeps the last 30 seconds with sound. Save them to Photos when something great happened. Off by default, because it costs a little speed.\n- **Turn mods off and on.** \"My mods\" under Mods & more lists what is installed in a profile. Switch a mod off without deleting it, and update all of them with one tap.\n- **Older versions join servers without a crash.** Starting Minecraft 1.14 to 1.19 straight into a server could crash, because the game joined before it had finished loading. Crystall now waits for it.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b125/Crystall.ipa",
-          "size": 321623442,
+          "version": "1.0b126",
+          "buildVersion": "126",
+          "date": "2026-12-26T19:58:31Z",
+          "localizedDescription": "- **Crystall Metal for old versions.** The Metal renderer now draws Minecraft from 1.6 on; until now it began with 1.17. With or without mods, no OpenGL translation in between. If something looks wrong, choose another renderer in the profile and tell us with a report.\n- **Shader packs on old versions.** From 1.7.10 to 1.16.5 they work through OptiFine, drawn by Metal. Tried with MakeUp Ultra Fast and BSL.\n- **OptiFine in a few taps.** Profiles › + › OptiFine opens OptiFine's own page. Tap the download there, and Crystall makes a profile of it. The Shaders page in Mods & more leads there too when a version needs it.\n- **Skin page:** the text and buttons are there at once, also while the 3D figure still loads.\n- **Worlds in iCloud:** the switch of a world always shows whether it is on.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b126/Crystall.ipa",
+          "size": 321725816,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b125",
-      "versionDate": "2026-12-26T18:59:39Z",
-      "versionDescription": "- **Your servers on Home.** With the players that are on and the ping. Tap one to start Minecraft and join it. Servers from the game's own list are there too, and you can add more.\n- **See a server again after you left.** When you play with Fabric and the free mod Bobby (Crystall installs it with one tap in the World Viewer), everything you saw on a server is kept. The World Viewer then flies through it in 3D, without the server and without starting the game.\n- **Change your skin.** New on Home: your skin in 3D. Save as many as you like, take one from a picture or from another player's name, choose slim or classic arms, and put it on. Your capes are there too.\n- **Worlds in iCloud (beta).** Choose a folder in iCloud Drive once on each of your devices and switch on the worlds you want everywhere. They are saved when you stop playing. If you played a world on two devices at once, both versions stay.\n- **Clips (beta).** Switch on \"Clips\" in the game's menu, and Crystall keeps the last 30 seconds with sound. Save them to Photos when something great happened. Off by default, because it costs a little speed.\n- **Turn mods off and on.** \"My mods\" under Mods & more lists what is installed in a profile. Switch a mod off without deleting it, and update all of them with one tap.\n- **Older versions join servers without a crash.** Starting Minecraft 1.14 to 1.19 straight into a server could crash, because the game joined before it had finished loading. Crystall now waits for it.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b125/Crystall.ipa",
-      "size": 321623442,
+      "version": "1.0b126",
+      "versionDate": "2026-12-26T19:58:31Z",
+      "versionDescription": "- **Crystall Metal for old versions.** The Metal renderer now draws Minecraft from 1.6 on; until now it began with 1.17. With or without mods, no OpenGL translation in between. If something looks wrong, choose another renderer in the profile and tell us with a report.\n- **Shader packs on old versions.** From 1.7.10 to 1.16.5 they work through OptiFine, drawn by Metal. Tried with MakeUp Ultra Fast and BSL.\n- **OptiFine in a few taps.** Profiles › + › OptiFine opens OptiFine's own page. Tap the download there, and Crystall makes a profile of it. The Shaders page in Mods & more leads there too when a version needs it.\n- **Skin page:** the text and buttons are there at once, also while the 3D figure still loads.\n- **Worlds in iCloud:** the switch of a world always shows whether it is on.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b126/Crystall.ipa",
+      "size": 321725816,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
