@@ -176,6 +176,7 @@ add_executable(Crystall
   CrystallWatch.m
   CrystallPCPage.m
   CrystallCrashReason.m
+  CrystallKeys.m
   CrystallCrashHelp.m
   CrystallReport.m
   CrystallBenchmark.m

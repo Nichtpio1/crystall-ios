@@ -8,6 +8,7 @@
 #import "AFNetworking.h"
 #import "ALTServerConnection.h"
 #import "ContentBrowserViewController.h"
+#import "CrystallShortcuts.h"
 #import "LauncherNavigationController.h"
 #import "LauncherMenuViewController.h"
 #import "LauncherNewsViewController.h"
@@ -315,8 +316,12 @@
     }
 }
 
-- (void)selectAccount:(UIButton *)sender {
+- (void)signInAgain { [self showAccountsFrom:self.accountButton signIn:YES]; }
+- (void)selectAccount:(UIButton *)sender { [self showAccountsFrom:sender signIn:NO]; }
+
+- (void)showAccountsFrom:(UIButton *)sender signIn:(BOOL)signIn {
     AccountListViewController *vc = [[AccountListViewController alloc] init];
+    vc.signInAtOnce = signIn;
     vc.whenDelete = ^void(NSString* name) {
         if ([name isEqualToString:getPrefObject(@"internal.selected_account")]) {
             BaseAuthenticator.current = nil;
@@ -327,17 +332,20 @@
     vc.whenItemSelected = ^void() {
         setPrefObject(@"internal.selected_account", BaseAuthenticator.current.authData[@"username"]);
         [self updateAccountInfo];
-        if (sender != self.accountButton) {
-            // Called from the play button, so call back to continue
-            [sender sendActionsForControlEvents:UIControlEventPrimaryActionTriggered];
-        }
     };
+    if (sender != self.accountButton) {
+        // Asked for by Play: go on with it. Play itself is no button that can be pressed since iPadOS 26
+        // (a view of the glass bar: pressing it closed the app), so its page does it.
+        __weak LauncherMenuViewController *weakSelf = self;
+        vc.whenClosed = ^{ [[CrystallShortcuts findLauncherIn:weakSelf.splitViewController] playFromHome]; };
+    }
     vc.modalPresentationStyle = UIModalPresentationPopover;
     vc.preferredContentSize = CGSizeMake(350, 250);
 
     UIPopoverPresentationController *popoverController = vc.popoverPresentationController;
-    popoverController.sourceView = sender;
-    popoverController.sourceRect = sender.bounds;
+    UIView *from = sender.window ? sender : self.accountButton.window ? self.accountButton : self.view;
+    popoverController.sourceView = from;
+    popoverController.sourceRect = from.bounds;
     popoverController.permittedArrowDirections = UIPopoverArrowDirectionAny;
     popoverController.delegate = vc;
     [self presentViewController:vc animated:YES completion:nil];

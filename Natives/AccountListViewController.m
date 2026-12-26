@@ -47,6 +47,15 @@
     [self.tableView setSeparatorStyle:UITableViewCellSeparatorStyleSingleLine];
 }
 
+- (void)viewDidAppear:(BOOL)animated {
+    [super viewDidAppear:animated];
+    if (!self.signInAtOnce) return;
+    self.signInAtOnce = NO;
+    NSUInteger row = [[self.accountList valueForKey:@"username"] indexOfObject:getPrefObject(@"internal.selected_account") ?: @""];
+    UITableViewCell *cell = [self.tableView cellForRowAtIndexPath:[NSIndexPath indexPathForRow:row == NSNotFound ? self.accountList.count : row inSection:0]];
+    [self actionLoginMicrosoft:cell];
+}
+
 - (NSInteger)tableView:(UITableView *)tableView numberOfRowsInSection:(NSInteger)section
 {
     return self.accountList.count + 1;
@@ -207,7 +216,7 @@
         } else {
             id callback = ^(id status, BOOL success) {
                 self.whenItemSelected();
-                [self dismissViewControllerAnimated:YES completion:nil];
+                [self dismissViewControllerAnimated:YES completion:self.whenClosed];
             };
             [[[LocalAuthenticator alloc] initWithInput:usernameField.text] loginWithCallback:callback];
         }
@@ -291,6 +300,11 @@
             NSError *error = [status isKindOfClass:NSError.class] ? status : nil;
             NSString *errorStr = error ? error.localizedDescription : [status description];
             cell.detailTextLabel.text = errorStr;
+            if ([error.domain isEqualToString:CrystallSignInAgain]) {
+                // Only Microsoft's page helps: straight to it
+                [self actionLoginMicrosoft:cell];
+                return;
+            }
             NSData *errorData = error.userInfo[AFNetworkingOperationFailingURLResponseDataErrorKey];
             NSString *answer = errorData.length > 0 ? [[NSString alloc] initWithData:errorData encoding:NSUTF8StringEncoding] : nil;
             if (answer.length > 0) errorStr = answer;
@@ -300,7 +314,7 @@
     } else if (success) {
         self.whenItemSelected();
         [self removeActivityIndicatorFrom:cell];
-        [self dismissViewControllerAnimated:YES completion:nil];
+        [self dismissViewControllerAnimated:YES completion:self.whenClosed];
     } else {
         // Failed and already explained: the list must be usable again
         self.modalInPresentation = NO;

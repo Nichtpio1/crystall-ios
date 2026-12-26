@@ -4,7 +4,9 @@
 #import "UnzipKit.h"
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import <WebKit/WebKit.h>
+#import "CrystallShortcuts.h"
 #import "LauncherNavigationController.h"
+#import "UIKit+hook.h"
 #import "WFWorkflowProgressView.h"
 #import "ios_uikit_bridge.h"
 #import "utils.h"
@@ -1065,7 +1067,7 @@ static BOOL cleanroomExperimental(NSString *number) {
             showDialog(@"Download Complete", 
                       [NSString stringWithFormat:@"%@ installer will now run. After installation completes, you will need to restart the app.", self.currentVendor]);
             
-            LauncherNavigationController *navVC = (id)((UISplitViewController *)self.presentingViewController).viewControllers[1];
+            LauncherNavigationController *navVC = [CrystallShortcuts findLauncherIn:UIWindow.mainWindow.rootViewController];
             
             // Dismiss search controller first if it's active, then dismiss main view controller
             if (self.searchController.isActive) {

@@ -3,6 +3,7 @@
 #import <sys/sysctl.h>
 #import <UIKit/UIKit.h>
 
+#import "CrystallKeys.h"
 #import "CrystallReport.h"
 #import "AppDelegate.h"
 #import "CrystallLoadingView.h"
@@ -150,6 +151,8 @@ void init_redirectStdio() {
     NSString *oldName = [home stringByAppendingPathComponent:@"latestlog.old.txt"];
     [fm removeItemAtPath:oldName error:nil];
     [fm moveItemAtPath:currName toPath:oldName error:nil];
+    // Up to 1.0b120 a failed sign-in wrote its key into it
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{ CrystallHideKeysInFile(oldName); });
 
     [fm createFileAtPath:currName contents:nil attributes:nil];
     NSFileHandle *file = [NSFileHandle fileHandleForWritingAtPath:currName];

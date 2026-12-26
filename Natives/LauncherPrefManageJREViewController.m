@@ -1,5 +1,6 @@
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import "WFWorkflowProgressView.h"
+#import "CrystallShortcuts.h"
 #import "LauncherNavigationController.h"
 #import "LauncherPreferences.h"
 #import "LauncherPrefManageJREViewController.h"
@@ -42,9 +43,9 @@ static WFWorkflowProgressView* currentProgressView;
 
 @implementation LauncherPrefManageJREViewController
 
+// What is on top can be any page: the controls editor, for example, while a version still downloads its Java
 + (LauncherPrefManageJREViewController *)currentInstance {
-    UISplitViewController *splitVC = (id)currentVC();
-    LauncherNavigationController *nav = (id)splitVC.viewControllers[1];
+    LauncherNavigationController *nav = [CrystallShortcuts findLauncherIn:UIWindow.mainWindow.rootViewController];
     if (![nav.topViewController isKindOfClass:LauncherPrefManageJREViewController.class]) {
         return nil;
     }
@@ -79,8 +80,7 @@ static WFWorkflowProgressView* currentProgressView;
 }
 
 + (void)actionCancelImportRuntime {
-    UISplitViewController *splitVC = (id)currentVC();
-    LauncherNavigationController *nav = (id)splitVC.viewControllers[1];
+    LauncherNavigationController *nav = [CrystallShortcuts findLauncherIn:UIWindow.mainWindow.rootViewController];
     [nav.progressViewMain.observedProgress cancel];
 }
 

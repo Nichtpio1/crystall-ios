@@ -4,6 +4,7 @@
 #import <netinet/in.h>
 #import <stdatomic.h>
 #import <sys/socket.h>
+#import <unistd.h>
 
 @interface CrystallLinkPeer (Stream)
 - (int)socket;
@@ -85,6 +86,11 @@ NSString *CrystallLinkStream(CrystallLinkPeer *peer, NSDictionary *wish, SenderE
         return nil;
     }
     void *stream = sender.start(&engine, &asked, &out);
+    // Connecting anew right away: the stream before may need a moment to end
+    for (int i = 0; !stream && i < 20; i++) {
+        usleep(100000);
+        stream = sender.start(&engine, &asked, &out);
+    }
     if (!stream) {
         free(way);
         return @"The game cannot be streamed right now. Is it already streamed through Steam?";

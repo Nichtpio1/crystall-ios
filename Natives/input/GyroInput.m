@@ -63,7 +63,7 @@ static CMMotionManager* cmInstance;
     }
 
     SurfaceViewController *vc = (id)UIWindow.mainWindow.rootViewController;
-    [vc sendTouchPoint:CGPointMake(lastXValue, lastYValue) withEvent:ACTION_MOVE_MOTION];
+    if ([vc isKindOfClass:SurfaceViewController.class]) [vc sendTouchPoint:CGPointMake(lastXValue, lastYValue) withEvent:ACTION_MOVE_MOTION];
 
     lastFrameTime = frameTime;
 }
