@@ -4,7 +4,12 @@ import WebKit
 /// Reports: how a version runs on the device, with its log, and what is wrong with this app. The form is the one of Crystall itself
 /// (Natives/resources/report.html and report.js); it takes private things out of the log and shows it before anything is sent.
 @MainActor final class Reports: ObservableObject {
-    struct Form: Identifiable { let id = UUID(), json: String, log: String }
+    struct Form: Identifiable {
+        let id: UUID
+        let json: String
+        let log: String
+        init(json: String, log: String) { id = UUID(); self.json = json; self.log = log }
+    }
     static let shared = Reports()
     @Published var form: Form?
     @Published var asks = false
