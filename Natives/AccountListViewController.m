@@ -201,15 +201,25 @@
     [controller addAction:[UIAlertAction actionWithTitle:localize(@"OK", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
         NSArray *textFields = controller.textFields;
         UITextField *usernameField = textFields[0];
-        if (usernameField.text.length < 3 || usernameField.text.length > 16) {
-            controller.message = localize(@"login.error.username.outOfRange", nil);
+        NSString *username = [usernameField.text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        NSRegularExpression *validName = [NSRegularExpression regularExpressionWithPattern:@"^[A-Za-z0-9_]{3,16}$" options:0 error:nil];
+        NSUInteger matches = [validName numberOfMatchesInString:username options:0 range:NSMakeRange(0, username.length)];
+        if (matches != 1) {
+            controller.message = @"Use 3–16 letters, numbers, or underscores.";
             [self presentViewController:controller animated:YES completion:nil];
         } else {
             id callback = ^(id status, BOOL success) {
-                self.whenItemSelected();
-                [self dismissViewControllerAnimated:YES completion:nil];
+                dispatch_async(dispatch_get_main_queue(), ^{
+                    if (success) {
+                        if (self.whenItemSelected) self.whenItemSelected();
+                        [self dismissViewControllerAnimated:YES completion:nil];
+                    } else {
+                        NSString *message = [status isKindOfClass:NSString.class] ? status : @"Could not save the local account.";
+                        showDialog(localize(@"Error", nil), message);
+                    }
+                });
             };
-            [[[LocalAuthenticator alloc] initWithInput:usernameField.text] loginWithCallback:callback];
+            [[[LocalAuthenticator alloc] initWithInput:username] loginWithCallback:callback];
         }
     }]];
     [controller addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil]];
