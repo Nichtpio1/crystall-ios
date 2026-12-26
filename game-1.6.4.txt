@@ -1,0 +1,143 @@
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/natives-1.6.4/libglfw_real.dylib: replacing existing signature
+[LWJGL] Version: 3.3.3-snapshot+SNAPSHOT
+	 OS: Mac OS X v15.8.3
+	JRE: macOS aarch64 21.0.13.1
+	JVM: OpenJDK 64-Bit Server VM v21.0.13.1+2-LTS by Eclipse Adoptium
+[LWJGL] Loading JNI library: lwjgl
+	Module: org.lwjgl
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/liblwjgl.dylib
+[LWJGL] Loading library: /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/natives-1.6.4/libshim.dylib
+	Module: org.lwjgl.glfw
+	Success
+2026-12-26 17:54:32 [CLIENT] [INFO] Setting user: Test
+2026-12-26 17:54:32 [CLIENT] [INFO] (Session ID is null)
+Completely ignored arguments: [--assetIndex, legacy, --uuid, 00000000000000000000000000000001, --accessToken, 0, --versionType, release, --userType, legacy, --userProperties, {}]
+[LWJGL] Loading library: objc
+	Module: org.lwjgl
+	libobjc.dylib not found in org.lwjgl.librarypath=/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64
+[LWJGL] MemoryUtil allocator: StdlibAllocator
+	Loaded from system paths: /usr/lib/libobjc.A.dylib
+[LWJGL] Initial mode: 1024 x 768 x 24 @60Hz
+2026-12-26 17:54:33 [CLIENT] [INFO] LWJGL Version: 3.3.3-snapshot+SNAPSHOT
+2026-12-26 17:54:33.241 java[5765:21163] Metal API Validation Enabled
+2026-12-26 17:54:33.288 java[5765:21163] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[LWJGL] Closure Registry: ConcurrentHashMap
+LWJGLX: ready-handle context created
+LWJGLX: GL caps init
+[LWJGL] Loading JNI library: lwjgl_opengl
+	Module: org.lwjgl.opengl
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/liblwjgl_opengl.dylib
+[LWJGL] Loading library: /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/libcrystallgl.dylib
+	Module: org.lwjgl.opengl
+	Success
+java.lang.ClassNotFoundException: org.lwjgl.input.InfdevMouse
+	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:641)
+	at java.base/jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(ClassLoaders.java:188)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)
+	at java.base/java.lang.Class.forName0(Native Method)
+	at java.base/java.lang.Class.forName(Class.java:423)
+	at java.base/java.lang.Class.forName(Class.java:414)
+	at org.lwjgl.input.Mouse.<clinit>(Mouse.java:158)
+	at org.lwjgl.opengl.Display.create(Display.java:735)
+	at org.lwjgl.opengl.Display.create(Display.java:245)
+	at atv.O(SourceFile:284)
+	at atv.d(SourceFile:599)
+	at net.minecraft.client.main.Main.main(SourceFile:101)
+Grab: false
+2026-12-26 17:54:33 [CLIENT] [INFO] Reloading ResourceManager: Default
+
+Starting up SoundSystem...
+[Shim] focus
+Initializing LWJGL OpenAL
+    (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+[LWJGL] Loading library: openal
+	Module: org.lwjgl.openal
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/libopenal.dylib
+OpenAL initialized.
+
+[Shim] wait 14
+2026-12-26 17:54:34 [CLIENT] [SEVERE] Realms: Server not available!
+[Shim] save /Users/runner/work/_temp/results/1.6.4/01-title.png
+[Shim] picture /Users/runner/work/_temp/results/1.6.4/01-title.png ok
+[Shim] click 640 276
+u: Reading NBT data
+	at by.i(SourceFile:167)
+	at als.<init>(SourceFile:61)
+	at alr.c(SourceFile:59)
+	at aln.b(SourceFile:57)
+	at awh.h(SourceFile:75)
+	at awh.A_(SourceFile:54)
+	at awe.a(SourceFile:94)
+	at atv.a(SourceFile:550)
+	at blt.a(SourceFile:256)
+	at awe.a(SourceFile:69)
+	at blt.a(SourceFile:503)
+	at awe.d(SourceFile:128)
+	at awe.m(SourceFile:107)
+	at atv.k(SourceFile:1158)
+	at atv.S(SourceFile:663)
+	at atv.d(SourceFile:619)
+	at net.minecraft.client.main.Main.main(SourceFile:101)
+Caused by: java.lang.ClassCastException: class by cannot be cast to class ck (by and ck are in unnamed module of loader 'app')
+	at by.i(SourceFile:165)
+	... 16 more
+[Shim] wait 2
+[Shim] save /Users/runner/work/_temp/results/1.6.4/02-worlds.png
+[Shim] picture /Users/runner/work/_temp/results/1.6.4/02-worlds.png ok
+[Shim] click 640 286
+[Shim] wait 0.5
+[Shim] click 482 556
+[Shim] ingame
+[Shim] NOT IN THE GAME
+[Shim] wait 25
+[Shim] save /Users/runner/work/_temp/results/1.6.4/03-spawn.png
+[Shim] picture /Users/runner/work/_temp/results/1.6.4/03-spawn.png ok
+[Shim] key 84
+[Shim] wait 0.4
+[Shim] text /time set 5000
+[Shim] key 257
+[Shim] wait 0.4
+[Shim] key 84
+[Shim] text /gamemode 1
+[Shim] text /tp Test ~ ~12 ~
+[Shim] text /setblock ~ ~-1 ~ glass
+[Shim] text /setblock ~ ~-1 ~5 stone
+[Shim] text /setblock ~-2 ~-1 ~5 stone
+[Shim] text /summon Cow ~-2 ~ ~5 {NoAI:1b}
+[Shim] text /summon Sheep ~ ~ ~5 {NoAI:1b,Color:14b}
+[Shim] text /setblock ~2 ~ ~5 stained_glass 14
+[Shim] text /setblock ~3 ~ ~6 glowstone
+[Shim] text /setblock ~1 ~1 ~6 enchanting_table
+[Shim] text /setblock ~-1 ~1 ~6 chest
+[Shim] text /give Test diamond_sword
+[Shim] text /enchant Test 16 1
+[Shim] save /Users/runner/work/_temp/results/1.6.4/04-things.png
+[Shim] picture /Users/runner/work/_temp/results/1.6.4/04-things.png ok
+[Shim] time things
+[Shim] TIME things: 120 fps
+[Shim] save /Users/runner/work/_temp/results/1.6.4/05-inventory.png
+[Shim] picture /Users/runner/work/_temp/results/1.6.4/05-inventory.png ok
+Grab: true
+Grab: false
+[Shim] save /Users/runner/work/_temp/results/1.6.4/06-f3.png
+[Shim] picture /Users/runner/work/_temp/results/1.6.4/06-f3.png ok
+[Shim] text /time set 18000
+[Shim] save /Users/runner/work/_temp/results/1.6.4/07-night.png
+[Shim] picture /Users/runner/work/_temp/results/1.6.4/07-night.png ok
+[Shim] text /time set 5000
+[Shim] text /weather rain
+[Shim] save /Users/runner/work/_temp/results/1.6.4/08-rain.png
+[Shim] picture /Users/runner/work/_temp/results/1.6.4/08-rain.png ok
+[Shim] text /weather clear
+[Shim] text /setblock ~ ~39 ~ glass
+[Shim] text /tp Test ~ ~40 ~
+[Shim] save /Users/runner/work/_temp/results/1.6.4/09-above.png
+[Shim] picture /Users/runner/work/_temp/results/1.6.4/09-above.png ok
+[Shim] time above
+[Shim] TIME above: 35 fps
+[Shim] quit
+2026-12-26 17:59:05 [CLIENT] [INFO] Stopping!
+
+SoundSystem shutting down...
+    Author: Paul Lamb, www.paulscode.com
+the game ended with 0
