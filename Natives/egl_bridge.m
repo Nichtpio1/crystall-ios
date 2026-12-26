@@ -2,6 +2,7 @@
 
 #include "jni.h"
 #include <assert.h>
+#include <stdatomic.h>
 #include <dlfcn.h>
 
 #include <pthread.h>
@@ -100,7 +101,11 @@ void pojavSetWindowHint(int hint, int value) {
     }
 }
 
+atomic_uint CrystallPicturesDrawn; // with OpenGL
+atomic_bool CrystallDrawsWithVulkan;
+
 void pojavSwapBuffers() {
+    atomic_fetch_add_explicit(&CrystallPicturesDrawn, 1, memory_order_relaxed);
     br_swap_buffers();
     CrystallLoadingFirstFrame();
 }
@@ -121,6 +126,7 @@ void pojavMakeCurrent(basic_render_window_t* window) {
 void* pojavCreateContext(basic_render_window_t* contextSrc) {
     if (clientAPI == GLFW_NO_API) {
         // Game has selected Vulkan API to render
+        CrystallDrawsWithVulkan = true;
         CrystallLoadingUsesVulkan();
         return (__bridge void *)SurfaceViewController.surface.layer;
     }

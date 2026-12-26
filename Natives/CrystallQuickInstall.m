@@ -79,6 +79,7 @@ static BOOL iconsRequested;
     else if ([text containsString:@"net.minecraftforge"]) loader = @"forge";
     NSString *inherits = json[@"inheritsFrom"];
     NSString *mc = [inherits isKindOfClass:NSString.class] && inherits.length ? inherits : versionId;
+    if ([versionId.lowercaseString containsString:@"cleanroom"]) mc = @"1.12.2"; // its file names no other version
     return @{@"loader": loader, @"mc": mc};
 }
 

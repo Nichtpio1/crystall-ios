@@ -29,6 +29,8 @@ public sealed partial class Modrinth(HttpClient web)
             int a = int.Parse(n.Groups[1].Value), b = int.Parse(n.Groups[2].Value), c = int.Parse(n.Groups[3].Value);
             return (a >= 26 ? c == 0 ? $"{a}.{b}" : $"{a}.{b}.{c}" : b == 0 ? $"1.{a}" : $"1.{a}.{b}", "neoforge");
         }
+        // Cleanroom ("1.12.2-Cleanroom-0.6.13-alpha", "Cleanroom-0.7.20-alpha") runs Forge's mods for 1.12.2
+        if (version.Contains("cleanroom", StringComparison.OrdinalIgnoreCase)) return ("1.12.2", "forge");
         return (version, null);
     }
 

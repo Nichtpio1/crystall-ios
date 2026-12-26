@@ -247,7 +247,7 @@ Check((await pad2.StateAsync()).Name == info.Name, "still there after the stream
 if (!real)
 {
     Check(Modrinth.Read("fabric-loader-0.18.1-1.21.11") == ("1.21.11", "fabric") && Modrinth.Read("1.20.1-forge-47.2.0") == ("1.20.1", "forge") && Modrinth.Read("neoforge-21.1.200") == ("1.21.1", "neoforge")
-        && Modrinth.Read("neoforge-21.0.3-beta") == ("1.21", "neoforge") && Modrinth.Read("neoforge-26.2.0.5") == ("26.2", "neoforge") && Modrinth.Read("26.3") == ("26.3", null) && Modrinth.Read("quilt-loader-0.29.0-1.21.1") == ("1.21.1", "quilt"), "versions and their loaders");
+        && Modrinth.Read("neoforge-21.0.3-beta") == ("1.21", "neoforge") && Modrinth.Read("neoforge-26.2.0.5") == ("26.2", "neoforge") && Modrinth.Read("26.3") == ("26.3", null) && Modrinth.Read("1.12.2-Cleanroom-0.6.13-alpha") == ("1.12.2", "forge") && Modrinth.Read("Cleanroom-0.7.20-alpha") == ("1.12.2", "forge") && Modrinth.Read("quilt-loader-0.29.0-1.21.1") == ("1.21.1", "quilt"), "versions and their loaders");
     string offer = $"{{\"version\":\"0.2.30\",\"sha256\":\"{new string('a', 64)}\",\"size\":5}}";
     Check(Update.Newer(offer, new(0, 2, 29)) is not null && Update.Newer(offer, new(0, 2, 30)) is null && Update.Newer(offer, new(0, 3, 0)) is null, "only newer versions are offered");
     using var web = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
