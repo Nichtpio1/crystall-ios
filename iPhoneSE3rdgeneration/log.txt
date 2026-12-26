@@ -1,14 +1,9 @@
-*** Terminating app due to uncaught exception 'NSInternalInconsistencyException', reason: '*** -[AVAssetWriterInputPixelBufferAdaptor appendPixelBuffer:withPresentationTime:] A pixel buffer cannot be appended when readyForMoreMediaData is NO.'
-*** First throw call stack:
-(
-	0   CoreFoundation                      0x00007ff8029e3089 __exceptionPreprocess + 242
-	1   libobjc.A.dylib                     0x00007ff802562fd3 objc_exception_throw + 62
-	2   AVFCore                             0x00007ffb09a7ccaa -[AVAssetWriterInputWritingHelper appendTaggedPixelBufferGroup:withPresentationTime:] + 0
-	3   AVFCore                             0x00007ffb09a7a229 -[AVAssetWriterInput _appendPixelBuffer:withPresentationTime:] + 69
-	4   Crystall                            0x0000000106e0c6e0 MakeVideo + 1392
-	5   Crystall                            0x0000000106e0bcaf __main_block_invoke + 159
-	6   Foundation                          0x00007ff80370b2e7 __NSThread__block_start__ + 49
-	7   libsystem_pthread.dylib             0x0000000106fd4e05 _pthread_start + 115
-	8   libsystem_pthread.dylib             0x0000000106fd0857 thread_start + 15
+UITEST tall-04-LauncherProfiles-2 cut off: "Fabric with shaders and many mods" has 238 x 20, needs 273 x 20
+UITEST tall-04-LauncherProfiles-3 cut off: "Fabric with shaders and many mods" has 238 x 20, needs 273 x 20
+UITEST cloud ok put: one, {
+    path = "Library/Application Support/minecraft/saves/Cloud world";
+    rev = 1;
+    stamp = "1798310838 8";
+}, (
+    "Cloud world 0A0A0A0A 1.zip"
 )
-libc++abi: terminating due to uncaught exception of type NSException
