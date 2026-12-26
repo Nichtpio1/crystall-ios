@@ -2,10 +2,10 @@ cloud ok both played: one, {
 cloud ok put a third time: one, {
 cloud ok put again: two!, {
 cloud ok put: one, {
+cloud ok switch on: one, {
 cloud ok take: one, {
 tall-04-LauncherProfiles-2 cut off: "Fabric with shaders and many mods" has 238 x 20, needs 273 x 20
 tall-04-LauncherProfiles-3 cut off: "Fabric with shaders and many mods" has 238 x 20, needs 273 x 20
-tall-13-cloud-both cut off: "Cloud world (iPhone 2026-12-26 19.14)" has 240 x 20, needs 301 x 20
 tall-22-buttons-2 cut off: "Left thumbstick click" has 151 x 20, needs 158 x 20
 tall-22-buttons-2 cut off: "Right thumbstick click" has 151 x 20, needs 168 x 20
 tall-22-buttons-3 cut off: "Left thumbstick click" has 151 x 20, needs 158 x 20

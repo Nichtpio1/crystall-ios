@@ -5,7 +5,7 @@
 UITEST cloud ok put a third time: one, {
     path = "instances/default/saves/Cloud world";
     rev = 3;
-    stamp = "1798312778 8";
+    stamp = "1798314948 8";
     version = "";
 }, (
     "Cloud world 0A0A0A0A 3.zip"
@@ -13,7 +13,7 @@ UITEST cloud ok put a third time: one, {
 UITEST cloud ok both played: one, {
     path = "Library/Application Support/minecraft/saves/Cloud world";
     rev = 3;
-    stamp = "1798312782 8";
+    stamp = "1798314951 8";
     version = "";
 }, (
     "Cloud world 0A0A0A0A 3.zip"
