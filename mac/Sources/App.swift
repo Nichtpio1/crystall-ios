@@ -31,6 +31,10 @@ enum Page: String, CaseIterable, Identifiable {
 final class Delegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         Updater.shared.follow()
+        MainActor.assumeIsolated {
+            if ProcessInfo.processInfo.environment["CRYSTALL_PAGE"] == nil { Reports.shared.look() }
+            else if ProcessInfo.processInfo.environment["CRYSTALL_REPORT"] != nil { Reports.shared.aboutThisApp(crashed: true) }
+        }
         // For the pictures that are made of the app while it is built
         if ProcessInfo.processInfo.environment["CRYSTALL_PAGE"] != nil { NSApp.activate(ignoringOtherApps: true) }
         if ProcessInfo.processInfo.environment["CRYSTALL_PAGE"] == "play" {
@@ -55,6 +59,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
             .commands {
                 CommandGroup(replacing: .newItem) {}
                 CommandGroup(after: .appInfo) { Button("Check for Updates…") { session.page = .settings; Task { session.say(await Updater.shared.look()) } } }
+                CommandGroup(replacing: .help) { Button("Report a Problem…") { openWindow(id: "main"); Reports.shared.aboutThisApp(crashed: false) } }
                 CommandGroup(after: .sidebar) {
                     ForEach(Array(Page.allCases.enumerated()), id: \.element) { i, page in
                         Button(page.title) { session.page = page }.keyboardShortcut(KeyEquivalent(Character("\(i + 1)")))
@@ -81,6 +86,7 @@ struct MainView: View {
     @ObservedObject private var session = Session.shared
     @ObservedObject private var work = Work.shared
     @ObservedObject private var updater = Updater.shared
+    @ObservedObject private var reports = Reports.shared
 
     var body: some View {
         NavigationSplitView {
@@ -104,6 +110,11 @@ struct MainView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay(alignment: .bottom) { bottom }
         }
+        .sheet(item: $reports.form) { ReportSheet(form: $0) }
+        .alert("Crystall closed by itself", isPresented: $reports.asks) {
+            Button("Report") { reports.aboutThisApp(crashed: true) }.keyboardShortcut(.defaultAction)
+            Button("Not Now", role: .cancel) {}
+        } message: { Text("Would you like to report it? You can look at the log before it is sent. It helps to fix it.") }
     }
 
     @ViewBuilder private var device: some View {

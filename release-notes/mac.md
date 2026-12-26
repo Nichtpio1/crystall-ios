@@ -10,7 +10,7 @@ Crystall for Mac is an app that talks to Crystall on your iPad, iPhone or Androi
 - **Daily backups:** with one switch, your worlds are saved to the Mac once a day while the iPad is connected. The last 7 are kept.
 - **Menu bar:** the app can stay there and open when you sign in.
 - **Paired computers:** see who paired with your iPad, remove or block them, or let pairings end after a day (needs Crystall 1.0b96 or newer).
-- **Log:** read and copy the iPad's log when a game crashes.
+- **Log and reports:** read the iPad's log when a game crashes; the "Report" button above it sends it in. When Crystall for Mac itself crashed, it asks the next time you open it.
 
 **Start:** download `Crystall-Mac.dmg`, open it and drag Crystall into Applications. macOS stops it the first time because the app is not signed by Apple, which costs money every year: open System Settings, Privacy & Security, and choose "Open Anyway" near the bottom. Then allow it to find devices in your network, open Crystall on the iPad in the same Wi-Fi and type the 6-digit code there. After that the app updates itself.
 

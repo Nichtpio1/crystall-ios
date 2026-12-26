@@ -88,6 +88,7 @@ look 4-mods mods 12
 look 5-get get 14
 look 6-shots shots 14
 look 7-streaming streaming 8
+CRYSTALL_REPORT=1 look 9-report home 9
 look 8-settings settings 10
 look 9-play play 16
 look a-home-light home 12 light

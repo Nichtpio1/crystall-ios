@@ -698,9 +698,11 @@ struct UpdateRow: View {
 }
 
 struct LogView: View {
+    @State private var loaded = false
     @ObservedObject private var session = Session.shared
     @State private var before = false
     @State private var text = ""
+    @State private var report: Reports.Form?
     var body: some View {
         ScrollViewReader { reader in
             ScrollView { Text(text).font(.system(.caption, design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(14); Color.clear.frame(height: 1).id("end") }
@@ -708,14 +710,16 @@ struct LogView: View {
         }
         .toolbar {
             ToolbarItem { Picker("Which", selection: $before) { Text("Newest").tag(false); Text("The one before").tag(true) }.pickerStyle(.segmented) }
+            ToolbarItem { Button("Report", systemImage: "exclamationmark.bubble") { report = Reports.device(session.info, log: text) }.labelStyle(.titleAndIcon).help("Report how the game runs or that it crashed, with this log").disabled(!loaded) }
             ToolbarItemGroup {
                 Button("Load again", systemImage: "arrow.clockwise") { Task { await load() } }
                 Button("Copy", systemImage: "doc.on.doc") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string) }
                 Button("Save", systemImage: "square.and.arrow.down") { if let to = Ask.save("Crystall log \(Words.stamp).txt") { do { try text.write(to: to, atomically: true, encoding: .utf8) } catch { session.say(error.localizedDescription) } } }
             }
         }
+        .sheet(item: $report) { ReportSheet(form: $0) }
     }
-    private func load() async { await session.attempt { let now = LogView.clean(try await $0.log(before: before)); text = now.isEmpty ? "There is no log." : now } }
+    private func load() async { await session.attempt { let now = LogView.clean(try await $0.log(before: before)); loaded = !now.isEmpty; text = now.isEmpty ? "There is no log." : now } }
 
     /// A log is often shown to others: nothing that opens an account may be in it.
     static func clean(_ text: String) -> String {

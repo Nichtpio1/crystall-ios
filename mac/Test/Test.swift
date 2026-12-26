@@ -129,6 +129,14 @@ import AppKit
                 check(!FileManager.default.fileExists(atPath: room.appendingPathComponent("no").path), "and not kept")
             }
         } catch is URLError { print("skipped Modrinth") }
+        // Reports: a crash of this app is found, one of another app or an old one is not
+        let crashes = room.appendingPathComponent("crashes")
+        try FileManager.default.createDirectory(at: crashes, withIntermediateDirectories: true)
+        for name in ["Crystall-2026-12-26-101010.ips", "CrystallOther-2026-12-26-101010.ips", "Crystall-2026-12-26-101010.hang"] { try Data().write(to: crashes.appendingPathComponent(name)) }
+        check(Reports.newest(in: crashes, since: Date(timeIntervalSinceNow: -60))?.lastPathComponent == "Crystall-2026-12-26-101010.ips" && Reports.newest(in: crashes, since: Date(timeIntervalSinceNow: 60)) == nil, "a crash is noticed once")
+        let phone = PadInfo(name: "Mine", model: "iPhone15,2", version: "1.0b119", battery: 1, charging: false, free: 1, game: nil, streamable: false, java: nil, platform: nil)
+        let told = Reports.what(phone, "[main/INFO]: Loading Minecraft 1.21.11 with Fabric Loader 0.18.1")
+        check(told["platform"] as? String == "iphone" && told["app"] as? String == "1.0b119" && told["version"] as? String == "1.21.11", "a report knows the device and the version")
         var many = [Int64]()
         let home = room.appendingPathComponent("thin")
         try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
