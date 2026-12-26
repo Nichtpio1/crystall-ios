@@ -179,6 +179,8 @@ if [ "$PART" = vulkanpacks ]; then
   mkdir -p run-vulkanpacks; mv run-shaders/shaderpacks run-vulkanpacks/
   play vulkanpacks "$LIB" -Ppacks=true || E=1
 elif [ "$PART" = shaders ]; then
+  python3 ../crystall-shader/make.py
+  python3 ../crystall-shader/make.py zip run-shaders/shaderpacks/crystall.zip
   play shaders "$LIB" -Ppacks=true || E=1
 else
   # Iris itself, for pictures to compare with. The Metal mod stays out of the way.
