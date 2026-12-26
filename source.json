@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b127",
-          "buildVersion": "127",
-          "date": "2026-12-26T20:15:07Z",
-          "localizedDescription": "- **Minecraft 26.4 no longer stops a few seconds after a world opens** when it is drawn with MobileGlues. It was the clouds: since 26.4 the game keeps them in a kind of memory MobileGlues did not know. Found through your crash reports, thank you! Fixed after the reports, not yet tried on an iPhone or iPad.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b127/Crystall.ipa",
-          "size": 321726378,
+          "version": "1.0b128",
+          "buildVersion": "128",
+          "date": "2026-12-26T20:45:54Z",
+          "localizedDescription": "- **Esc in the very first versions (rd-132211 to rd-161348) no longer leaves a black screen.** Those versions simply stop when you press it, without telling anyone. Crystall now closes, as it does after \"Quit Game\".\n- **OptiFine shader packs on 1.7.10 no longer end the game** with Crystall Metal. OptiFine asked for something there that OpenGL leaves out, and Metal ended the game over it.\n\nBoth not yet tried on an iPhone or iPad.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b128/Crystall.ipa",
+          "size": 321729319,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b127",
-      "versionDate": "2026-12-26T20:15:07Z",
-      "versionDescription": "- **Minecraft 26.4 no longer stops a few seconds after a world opens** when it is drawn with MobileGlues. It was the clouds: since 26.4 the game keeps them in a kind of memory MobileGlues did not know. Found through your crash reports, thank you! Fixed after the reports, not yet tried on an iPhone or iPad.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b127/Crystall.ipa",
-      "size": 321726378,
+      "version": "1.0b128",
+      "versionDate": "2026-12-26T20:45:54Z",
+      "versionDescription": "- **Esc in the very first versions (rd-132211 to rd-161348) no longer leaves a black screen.** Those versions simply stop when you press it, without telling anyone. Crystall now closes, as it does after \"Quit Game\".\n- **OptiFine shader packs on 1.7.10 no longer end the game** with Crystall Metal. OptiFine asked for something there that OpenGL leaves out, and Metal ended the game over it.\n\nBoth not yet tried on an iPhone or iPad.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b128/Crystall.ipa",
+      "size": 321729319,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
