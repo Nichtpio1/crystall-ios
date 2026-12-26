@@ -1,4 +1,5 @@
 name: Test Crystall Metal
+# Started again: 2026-12-26 04:39
 # GitHub does not always have a free Mac: then the test has to be started again
 
 # Builds the Metal engine (mods/crystall-metal) and plays real Minecraft with it on a Mac. The pictures,
@@ -32,7 +33,7 @@ jobs:
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
         # With +: the names of caches allow no commas
-        part: ${{ fromJSON(startsWith(github.ref_name, 'crystall-metal-mac') && '["mac"]' || startsWith(github.ref_name, 'crystall-metal-vulkan') && '["vulkanpacks"]' || '["v26.3-packs", "v26.4.1", "shaders"]') }}
+        part: ${{ fromJSON(startsWith(github.ref_name, 'crystall-metal-mac') && '["mac"]' || startsWith(github.ref_name, 'crystall-metal-vulkan') && '["vulkanpacks"]' || '["shaders"]') }}
     permissions:
       contents: write
     steps:
