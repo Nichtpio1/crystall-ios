@@ -71,6 +71,27 @@ def script(new, out):
     return s
 
 
+def script_old(number, out):
+    """Before 1.13: other names, no ^, no way into the Nether by a command"""
+    s = ["focus", "wait 14", "save %s/01-title.png" % out, "click 640 276", "wait 2", "save %s/02-worlds.png" % out, "click 640 136", "wait 0.5", "click 482 556", "ingame", "wait 25", "save %s/03-spawn.png" % out]
+
+    def command(*lines):
+        for c in lines:
+            s.extend(["key 84", "wait 0.4", "text /" + c, "key 257", "wait 0.4"])
+    cow, sheep = ("cow", "sheep") if number >= (1, 11) else ("Cow", "Sheep")
+    command("time set 5000", "gamemode 1", "tp @p ~ ~12 ~ 0 20" if number >= (1, 8) else "tp @p ~ ~12 ~", "setblock ~ ~-1 ~ glass", "setblock ~ ~-1 ~5 stone", "setblock ~-2 ~-1 ~5 stone",
+            "summon %s ~-2 ~ ~5 {NoAI:1b}" % cow, "summon %s ~ ~ ~5 {NoAI:1b,Color:14b}" % sheep, "setblock ~2 ~ ~5 stained_glass 14", "setblock ~3 ~ ~6 glowstone", "setblock ~1 ~1 ~6 enchanting_table",
+            "setblock ~-1 ~1 ~6 chest", "give @p diamond_sword", "enchant @p 16 1")
+    s.extend(["wait 3", "save %s/04-things.png" % out, "time things", "key 69", "wait 1.5", "save %s/05-inventory.png" % out, "key 256", "wait 0.5", "key 292", "wait 1.5", "save %s/06-f3.png" % out, "key 292"])
+    command("time set 18000")
+    s.extend(["wait 2", "save %s/07-night.png" % out])
+    command("time set 5000", "weather rain")
+    s.extend(["wait 6", "save %s/08-rain.png" % out])
+    command("weather clear", "setblock ~ ~39 ~ glass", "tp @p ~ ~40 ~ 30 25" if number >= (1, 8) else "tp @p ~ ~40 ~")
+    s.extend(["wait 15", "save %s/09-above.png" % out, "time above", "wait 1", "quit"])
+    return s
+
+
 def online(url):
     import urllib.request
     return json.loads(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "crystall-test"}), timeout=60).read())
@@ -109,7 +130,13 @@ def main():
     os.makedirs(out, exist_ok=True)
     info, paths = mojang["get"](version)
     number = tuple(int(x) for x in version.split("."))
-    if number < (1, 19):
+    if number < (1, 13):
+        # LWJGL 2: the same classes in front of LWJGL 3 as in Crystall
+        _, newer = mojang["get"]("1.20.6")
+        libs = os.path.join(HERE, "..", "..", "..", "JavaApp", "libs", "lwjgl")
+        paths = [os.path.join(libs, n + ".jar") for n in ("lwjgl-lwjglx", "lwjgl", "lwjgl-glfw", "lwjgl-opengl", "lwjgl-openal", "lwjgl-stb")] + [p for p in paths if "/lwjgl/" not in p and "jinput" not in p and "jutils" not in p]
+        paths += [p for p in newer if "/org/lwjgl/" in p and "natives" in p]
+    elif number < (1, 19):
         # Their LWJGL knows no Apple chips: the one of 1.19, as the launchers do it
         _, newer = mojang["get"]("1.19")
         paths = [p for p in paths if "/org/lwjgl/" not in p and "java-objc-bridge" not in p]
@@ -117,7 +144,7 @@ def main():
     mojang["assets"](info)
     game = os.path.join(WORK, "run-" + version)
     # A world of a version that is newer than the game would not open
-    world(os.path.join(game, "saves", "test"), 1631 if number < (1, 14) else 1976 if number < (1, 15) else 2230)
+    world(os.path.join(game, "saves", "test"), 0 if number < (1, 9) else 169 if number < (1, 10) else 922 if number < (1, 12) else 1343 if number < (1, 13) else 1631 if number < (1, 14) else 1976 if number < (1, 15) else 2230)
     open(os.path.join(game, "options.txt"), "w").write(
         "onboardAccessibility:false\ntutorialStep:none\nmaxFps:260\nenableVsync:false\nrenderDistance:8\nsimulationDistance:6\npauseOnLostFocus:false\nguiScale:2\n"
         "skipMultiplayerWarning:true\nnarrator:0\nautoJump:false\n")
@@ -127,7 +154,7 @@ def main():
         paths = more + [p for p in paths if "/org/ow2/asm/" not in p]  # Fabric brings its own ASM and takes no second
     new = number >= (1, 20)
     run = os.path.join(WORK, version + ".txt")
-    open(run, "w").write("\n".join(script(new, out)) + "\n")
+    open(run, "w").write("\n".join(script(new, out) if number >= (1, 13) else script_old(number, out)) + "\n")
     # GLFW of the game, next to ours
     natives = os.path.join(WORK, "natives-" + version)
     os.makedirs(natives, exist_ok=True)
@@ -145,7 +172,8 @@ def main():
     subprocess.run(["clang++", "-std=c++17", "-O1", "-fobjc-arc", "-dynamiclib", "-mmacosx-version-min=13.0", os.path.join(HERE, "shim.mm"), "-o", shim,
                     "-Wl,-reexport_library," + glfw, "-L" + BUILD, "-lcrystallgl", "-framework", "AppKit", "-framework", "QuartzCore"], check=True)
     java = os.path.join(os.environ["JAVA_HOME"], "bin", "java")
-    args = [java, "-Xmx3G", "-XstartOnFirstThread", "-Dorg.lwjgl.glfw.libname=" + shim, "-Dorg.lwjgl.opengl.libname=" + os.path.join(BUILD, "libcrystallgl.dylib"),
+    old = ["-Djava.awt.headless=true", "-Dorg.lwjgl.system.allocator=system", "-Dorg.lwjgl.util.Debug=true"] if number < (1, 13) else []
+    args = [java, *old, "-Xmx3G", "-XstartOnFirstThread", "-Dorg.lwjgl.glfw.libname=" + shim, "-Dorg.lwjgl.opengl.libname=" + os.path.join(BUILD, "libcrystallgl.dylib"),
             "-cp", os.pathsep.join(paths), main_class, "--username", "Test", "--version", version, "--gameDir", game, "--assetsDir", os.path.join(WORK, "assets"),
             "--assetIndex", info["assetIndex"]["id"], "--uuid", "00000000000000000000000000000001", "--accessToken", "0", "--versionType", "release",
             "--width", "1280", "--height", "640", "--userType", "legacy", "--userProperties", "{}"]

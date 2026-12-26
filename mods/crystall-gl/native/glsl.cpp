@@ -41,15 +41,17 @@ static std::string modern(std::string s, bool vertex) {
     // "texture" is a function now, but many old shaders call their picture that
     static const std::regex name("\\btexture\\b(?!\\s*\\()");
     if (has(s, "texture")) s = std::regex_replace(s, name, "cm_u_texture");
-    for (auto &f : {std::pair<const char *, const char *>{"texture2DLodEXT", "textureLod"}, {"texture2DLod", "textureLod"}, {"texture2DProj", "textureProj"}, {"texture2DGradARB", "textureGrad"},
-                    {"texture3DLod", "textureLod"}, {"textureCubeLod", "textureLod"}, {"textureCube", "texture"}, {"texture1D", "texture"}}) word(s, f.first, f.second);
+    static const std::pair<const char *, const char *> functions[] = {{"texture2DLodEXT", "textureLod"}, {"texture2DLod", "textureLod"}, {"texture2DProj", "textureProj"}, {"texture2DGradARB", "textureGrad"},
+                    {"texture3DLod", "textureLod"}, {"textureCubeLod", "textureLod"}, {"textureCube", "texture"}, {"texture1D", "texture"}};
+    for (auto &f : functions) word(s, f.first, f.second);
     if (has(s, "shadow2D")) {
         word(s, "shadow2DProj", "cm_shadow2DProj");
         word(s, "shadow2D", "cm_shadow2D");
         add += "vec4 cm_shadow2D(sampler2DShadow s, vec3 p) { return vec4(texture(s, p)); }\nvec4 cm_shadow2DProj(sampler2DShadow s, vec4 p) { return vec4(textureProj(s, p)); }\n";
     }
     if (vertex) {
-        word(s, "ftransform\\s*\\(\\s*\\)", "(gl_ModelViewProjectionMatrix * gl_Vertex)");
+        static const std::regex transform("\\bftransform\\s*\\(\\s*\\)");
+        if (has(s, "ftransform")) s = std::regex_replace(s, transform, "(gl_ModelViewProjectionMatrix * gl_Vertex)");
         if (has(s, "gl_Vertex")) {
             std::string before = s;
             word(s, "gl_Vertex", "cm_Vertex");
@@ -390,7 +392,8 @@ bool build(const std::string &vs, const std::string &fs, const Options &asked, P
     Options opt = asked;
     if (compat) {
         // The old attributes have their places, whatever else the program brings
-        for (auto &b : {std::pair<const char *, int>{"cm_Vertex", 0}, {"cm_Normal", 2}, {"cm_Color", 3}, {"cm_SecondaryColor", 4}, {"cm_FogCoord", 5}}) opt.inputs[b.first] = b.second;
+        static const std::pair<const char *, int> places[] = {{"cm_Vertex", 0}, {"cm_Normal", 2}, {"cm_Color", 3}, {"cm_SecondaryColor", 4}, {"cm_FogCoord", 5}};
+        for (auto &b : places) opt.inputs[b.first] = b.second;
         for (int i = 0; i < 8; i++) opt.inputs["cm_MultiTexCoord" + std::to_string(i)] = 8 + i;
     }
     std::vector<std::pair<std::string, std::vector<float>>> starts;
