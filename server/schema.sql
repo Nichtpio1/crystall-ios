@@ -3,7 +3,9 @@ CREATE TABLE IF NOT EXISTS reports (
   id INTEGER PRIMARY KEY AUTOINCREMENT, made INTEGER NOT NULL, state INTEGER NOT NULL DEFAULT 0,
   result TEXT NOT NULL, problem TEXT NOT NULL DEFAULT '', platform TEXT NOT NULL, app TEXT NOT NULL DEFAULT '',
   game TEXT NOT NULL, loader TEXT NOT NULL DEFAULT '', renderer TEXT NOT NULL DEFAULT '', device TEXT NOT NULL DEFAULT '',
-  extra TEXT NOT NULL DEFAULT '', text TEXT NOT NULL DEFAULT '', has_log INTEGER NOT NULL DEFAULT 0);
+  extra TEXT NOT NULL DEFAULT '', text TEXT NOT NULL DEFAULT '', has_log INTEGER NOT NULL DEFAULT 0,
+  -- fixed: in which version; answer: 1 the player says it works, 2 still not, 3 still not and read; was: what the report said before; again: when
+  fixed TEXT NOT NULL DEFAULT '', answer INTEGER NOT NULL DEFAULT 0, was TEXT NOT NULL DEFAULT '', again INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS reports_game ON reports (game, state);
 CREATE INDEX IF NOT EXISTS reports_state ON reports (state, id);
 -- Logs are only for the developer and are deleted after 90 days
