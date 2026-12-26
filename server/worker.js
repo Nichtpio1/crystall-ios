@@ -1,6 +1,8 @@
 // Crystall's reports and reviews: a Cloudflare Worker with a D1 database.
 //   GET  /api/list      what works, by Minecraft version        GET  /api/version?game=1.21.11   the reports of one version
 //   GET  /api/reviews   the shown reviews                       POST /api/report, /api/review
+//   POST /api/mine      what became of the reports this device sent (each has a ticket that only its device knows)
+//   POST /api/again     after a fix: it works now, or it still does not
 //   /admin/...          for website/admin.html, where the developer reads and shows them (with the key that page made for itself)
 // To put it online: paste this file into the editor of the Worker 'crystall' in the Cloudflare page. The database is bound as DB.
 // What a report says with fixed words is counted at once. Anything a person typed is only shown after the developer looked at it.
@@ -56,6 +58,17 @@ async function body(request, most) {
   throw new Wrong('This could not be read.');
 }
 
+// Fixed in which version; what the player said about it: 1 works, 2 still not, 3 still not and read; how it was reported at first; when that was said
+const LATER = ["fixed TEXT NOT NULL DEFAULT ''", 'answer INTEGER NOT NULL DEFAULT 0', "was TEXT NOT NULL DEFAULT ''", 'again INTEGER NOT NULL DEFAULT 0'];
+let grown;
+// A database from before these columns gets them by itself
+const grow = env => grown ||= (async () => {
+  try { await env.DB.prepare('SELECT fixed, answer, was, again FROM reports LIMIT 1').first(); }
+  catch { for (const column of LATER) try { await env.DB.prepare(`ALTER TABLE reports ADD COLUMN ${column}`).run(); } catch { /* it is there already */ } }
+})();
+const isApp = text => /^[0-9]{1,3}(?:\.[0-9]{1,4}){1,3}(?:b[0-9]{1,4})?$/.test(text);
+const ticket = async (env, id) => (await sign(env, 'ticket|' + id)).slice(0, 32);
+
 async function report(request, env) {
   const m = await body(request, MOST_LOG * 2);
   const result = one(m.result, RESULTS, 'how it runs'), problem = result === 'works' ? '' : one(m.problem, PROBLEMS, 'what is wrong');
@@ -63,7 +76,7 @@ async function report(request, env) {
   const game = words(m.game, 24), app = words(m.app, 24);
   // 1.21.11, 26.3, 1.21-pre1, 25w14a, b1.7.3
   if (!GAMES.includes(game) && !/^(?:[abc]?\d{1,2}(?:\.\d{1,3}){1,3}(?:[_-](?:pre|rc|snapshot)-?\d{1,2}|_\d{1,2})?|\d{2}w\d{2}[a-z])$/.test(game)) throw new Wrong('Please write the Minecraft version like 1.21.11');
-  if (app && !/^[0-9]{1,3}(?:\.[0-9]{1,4}){1,3}(?:b[0-9]{1,4})?$/.test(app)) throw new Wrong('Please write the Crystall version like 1.0b117');
+  if (app && !isApp(app)) throw new Wrong('Please write the Crystall version like 1.0b117');
   const text = words(m.text, 2000, true), log = typeof m.log === 'string' ? m.log.slice(-MOST_LOG) : '';
   // A log says enough by itself
   if (result !== 'works' && text.length < 5 && !log) throw new Wrong('Please say in a few words what happened, or add the log.');
@@ -77,7 +90,36 @@ async function report(request, env) {
     else await env.DB.prepare('UPDATE reports SET has_log = 0 WHERE id = ?').bind(row.id).run();
   }
   kept.clear();
-  return json({ ok: true, id: row.id });
+  return json({ ok: true, id: row.id, ticket: await ticket(env, row.id) });
+}
+
+/** The reports a device asks about: [[id, ticket], ...] */
+async function mine(request, env) {
+  const { reports } = await body(request, 4000);
+  if (!Array.isArray(reports)) throw new Wrong('Which ones?');
+  await limit(env, request, 'mine', 300);
+  const out = [];
+  for (const one of reports.slice(0, 20)) {
+    const [id, given] = Array.isArray(one) ? one : [];
+    if (!Number.isSafeInteger(id)) continue;
+    const r = given === await ticket(env, id) && await env.DB.prepare('SELECT result, problem, game, fixed, answer FROM reports WHERE id = ?').bind(id).first();
+    out.push(!r ? { id, state: 'gone' } : r.answer === 1 ? { id, state: 'done' } : r.fixed && !r.answer ? { id, state: 'fixed', result: r.result, problem: r.problem, game: r.game, fixed: r.fixed } : { id, state: 'open' });
+  }
+  return json({ reports: out });
+}
+
+/** After a fix the player says whether it works. Then the report itself says so, too. */
+async function again(request, env) {
+  const m = await body(request, 1000), app = words(m.app, 24);
+  if (!Number.isSafeInteger(m.id) || typeof m.works !== 'boolean') throw new Wrong('This could not be read.');
+  await limit(env, request, 'again', 40);
+  if (m.ticket !== await ticket(env, m.id)) throw new Wrong('This report is not from this device.', 403);
+  const now = Date.now(), done = m.works
+    ? await env.DB.prepare("UPDATE reports SET was = result || '/' || problem, result = 'works', problem = '', answer = 1, again = ?, app = CASE WHEN ? = '' THEN fixed ELSE ? END WHERE id = ? AND fixed <> '' AND answer = 0 RETURNING id").bind(now, isApp(app) ? app : '', app, m.id).first()
+    : await env.DB.prepare("UPDATE reports SET answer = 2, again = ? WHERE id = ? AND fixed <> '' AND answer = 0 RETURNING id").bind(now, m.id).first();
+  if (!done) throw new Wrong('This was answered already.', 409);
+  kept.clear();
+  return json({ ok: true });
 }
 
 async function review(request, env) {
@@ -108,7 +150,7 @@ const list = env => cached('list', async () => {
 });
 const version = (env, game) => cached('v ' + game, async () => {
   // Typed words only when the developer has let them through
-  const { results } = await env.DB.prepare(`SELECT id, made, result, problem, platform, app, loader, renderer,
+  const { results } = await env.DB.prepare(`SELECT id, made, result, problem, platform, app, loader, renderer, fixed, answer, was,
     CASE state WHEN 1 THEN device ELSE '' END AS device, CASE state WHEN 1 THEN extra ELSE '' END AS extra, CASE state WHEN 1 THEN text ELSE '' END AS text
     FROM reports WHERE game = ? AND state < 2 ORDER BY id DESC LIMIT 60`).bind(game).all();
   return { game, reports: results };
@@ -142,8 +184,9 @@ async function admin(request, env, url) {
   if (url.pathname === '/admin/items') {
     const state = Number(url.searchParams.get('state')) || 0, before = Number(url.searchParams.get('before')) || Number.MAX_SAFE_INTEGER;
     const [items, counts] = await env.DB.batch([
-      env.DB.prepare(`SELECT * FROM ${table} WHERE state = ? AND id < ? ORDER BY id DESC LIMIT 50`).bind(state, before),
-      env.DB.prepare("SELECT 'reports' AS of, COUNT(*) AS n FROM reports WHERE state = 0 UNION ALL SELECT 'reviews', COUNT(*) FROM reviews WHERE state = 0")]);
+      // What still does not work after a fix is new again
+      env.DB.prepare(`SELECT * FROM ${table} WHERE (state = ?${table === 'reports' && state === 0 ? ' OR answer = 2' : ''}) AND id < ? ORDER BY id DESC LIMIT 50`).bind(state, before),
+      env.DB.prepare("SELECT 'reports' AS of, COUNT(*) AS n FROM reports WHERE state = 0 OR answer = 2 UNION ALL SELECT 'reviews', COUNT(*) FROM reviews WHERE state = 0")]);
     return json({ items: items.results, waiting: Object.fromEntries(counts.results.map(r => [r.of, r.n])) });
   }
   if (url.pathname === '/admin/log') {
@@ -158,8 +201,17 @@ async function admin(request, env, url) {
     if (m.state === 'delete') {
       await env.DB.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(m.id).run();
       if (table === 'reports') await env.DB.prepare('DELETE FROM logs WHERE report = ?').bind(m.id).run();
-    } else if ([0, 1, 2].includes(m.state)) await env.DB.prepare(`UPDATE ${table} SET state = ? WHERE id = ?`).bind(m.state, m.id).run();
+    } else if ([0, 1, 2].includes(m.state)) await env.DB.prepare(`UPDATE ${table} SET state = ?${table === 'reports' ? ', answer = CASE answer WHEN 2 THEN 3 ELSE answer END' : ''} WHERE id = ?`).bind(m.state, m.id).run();
     else throw new Wrong('What should happen with it?');
+    kept.clear();
+    return json({ ok: true });
+  }
+  // Fixed in this version: the app of the player says so and asks whether it works. Nothing takes it back
+  if (url.pathname === '/admin/fixed' && request.method === 'POST') {
+    const m = await body(request, 1000), version = words(m.version, 24);
+    if (!Number.isSafeInteger(m.id)) throw new Wrong('Which one?');
+    if (version && !isApp(version)) throw new Wrong('Please write the version like 1.0b122');
+    if (!await env.DB.prepare("UPDATE reports SET fixed = ?, answer = 0 WHERE id = ? AND result <> 'works' RETURNING id").bind(version, m.id).first()) throw new Wrong('This report says that it works.');
     kept.clear();
     return json({ ok: true });
   }
@@ -172,11 +224,14 @@ export default {
     try {
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...headers, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type, authorization', 'access-control-max-age': '86400' } });
       if (get && url.pathname === '/admin') return Response.redirect('https://nichtpio1.github.io/crystall-ios/admin.html', 302);
+      if (/^\/(?:api|admin)\//.test(url.pathname)) await grow(env);
       if (url.pathname.startsWith('/admin/')) return await admin(request, env, url);
       if (get && url.pathname === '/api/list') return await list(env);
       if (get && url.pathname === '/api/version') return await version(env, words(url.searchParams.get('game'), 24));
       if (get && url.pathname === '/api/reviews') return await reviews(env);
       if (request.method === 'POST' && url.pathname === '/api/report') return await report(request, env);
+      if (request.method === 'POST' && url.pathname === '/api/mine') return await mine(request, env);
+      if (request.method === 'POST' && url.pathname === '/api/again') return await again(request, env);
       if (request.method === 'POST' && url.pathname === '/api/review') return await review(request, env);
       if (get && url.pathname === '/') return Response.redirect('https://nichtpio1.github.io/crystall-ios/', 302);
       throw new Wrong('There is nothing here.', 404);

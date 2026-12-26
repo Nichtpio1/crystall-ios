@@ -6,7 +6,7 @@ main{width:min(860px,100% - 32px);margin:28px auto 80px}h1{font-size:26px;margin
 button,input{font:inherit;color:inherit;border:0;border-radius:9px;background:#322a3d;padding:9px 16px;min-height:42px}button{cursor:pointer}button:hover{background:#40364e}
 button.on,button.main{background:#8b46c8}input{width:100%;background:#221c2a;border:1px solid #4a3e58}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.item{background:#221c2a;border-radius:12px;padding:18px;margin-top:12px}
-.item p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 14px}.soft{color:#c5bbd1;font-size:15px}b.works{color:#57d47c}b.problems{color:#ffb84d}b.broken{color:#ff7d76}
+.item p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 14px}.soft{color:#c5bbd1;font-size:15px}b.works{color:#57d47c}b.problems{color:#ffb84d}b.broken{color:#ff7d76}.item .news{color:#57d47c;margin-top:0}
 pre{max-height:60vh;overflow:auto;background:#100d14;border-radius:9px;padding:14px;font:12.5px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}#note{color:#ffb84d;min-height:1.5em}
 </style></head><body><main>
 <h1>Crystall reports</h1>
@@ -20,6 +20,8 @@ let key = localStorage.getItem('crystall-key') || '', of = 'reports', state = 0,
 let at = '';
 const ask = async (path, more = {}) => { if (!at) { at = (await (await fetch('server.json', { cache: 'no-store' })).json()).api; if (!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/.test(at)) { at = ''; throw new Error('The server is not online yet.'); } } const r = await fetch(at + '/admin/' + path, { ...more, headers: { authorization: 'Bearer ' + key } }); if (!r.ok) throw Object.assign(new Error((await r.json()).error), { status: r.status }); return r; };
 const tell = e => { $('note').textContent = e ? e.message || e : ''; if (e && e.status === 401) { localStorage.removeItem('crystall-key'); $('login').hidden = false; $('app').hidden = true; } };
+// The newest version for iPhone and iPad, as a suggestion
+let version; const newest = async () => version ??= await fetch('source.json', { cache: 'no-store' }).then(r => r.json()).then(s => s.apps[0].versions[0].version).catch(() => '');
 function tabs() {
   $('of').replaceChildren(...['reports', 'reviews'].map(o => { const b = make('button', o[0].toUpperCase() + o.slice(1) + (waiting[o] ? ` (${waiting[o]} new)` : ''), o === of ? 'on' : ''); b.onclick = () => { of = o; load(); }; return b; }));
   $('state').replaceChildren(...['New', 'Shown', 'Hidden'].map((n, i) => { const b = make('button', n, i === state ? 'on' : ''); b.onclick = () => { state = i; load(); }; return b; }));
@@ -28,11 +30,20 @@ function item(i) {
   const box = make('div', null, 'item'), head = make('div'), act = make('div', null, 'row');
   if (of === 'reviews') head.append(make('b', '★'.repeat(i.stars) + '☆'.repeat(5 - i.stars)), ' ' + (i.name || 'No name') + ', ' + i.platform);
   else head.append(make('b', i.result, i.result), ` ${i.problem}  ${/^\d|^[abc]\d/.test(i.game) ? 'Minecraft ' : ''}${i.game} ${i.loader}${i.renderer ? ', ' + i.renderer : ''}`);
-  box.append(head, make('div', [new Date(i.made).toLocaleString(), of === 'reports' && `#${i.id}`, i.device || (of === 'reports' && i.platform), i.app && 'Crystall ' + i.app, i.extra].filter(Boolean).join(' · '), 'soft'), make('p', i.text || '(no text)'), act);
+  box.append(head, make('div', [new Date(i.made).toLocaleString(), of === 'reports' && `#${i.id}`, i.device || (of === 'reports' && i.platform), i.app && 'Crystall ' + i.app, i.extra].filter(Boolean).join(' · '), 'soft'), make('p', i.text || '(no text)'));
+  const news = make('p', '', 'news'), say = () => { news.textContent = !i.fixed ? '' : [`Fixed in ${i.fixed}. The player is asked in the app whether it works now.`, `The player says it works since ${i.fixed}.`, `Still not working in ${i.fixed}, says the player.`, `Still not working in ${i.fixed}, says the player.`][i.answer]; news.hidden = !i.fixed; }; say();
+  box.append(news, act);
   const button = (name, work, cls) => { const b = make('button', name, cls); b.onclick = async () => { b.disabled = true; try { await work(b); tell(); } catch (e) { tell(e); } b.disabled = false; }; act.append(b); };
   const set = to => async () => { await ask('set?of=' + of, { method: 'POST', body: JSON.stringify({ id: i.id, state: to }) }); box.remove(); if (state === 0) { waiting[of]--; tabs(); } };
   if (state !== 1) button('Show on the website', set(1), 'main');
   if (state !== 2) button('Hide', set(2));
+  if (of === 'reports' && i.result !== 'works') button('Fixed…', async () => {
+    const old = box.querySelector('form'); if (old) { old.remove(); return; }
+    const line = make('form', null, 'row'), field = make('input'), save = make('button', 'Tell the player', 'main');
+    field.style.width = '170px'; field.setAttribute('aria-label', 'Fixed in version'); field.placeholder = 'Version, like 1.0b122'; field.value = i.fixed || (/^i(pad|phone)$/.test(i.platform) ? await newest() : '');
+    line.onsubmit = async e => { e.preventDefault(); try { await ask('fixed', { method: 'POST', body: JSON.stringify({ id: i.id, version: field.value.trim() }) }); i.fixed = field.value.trim(); i.answer = 0; say(); line.remove(); tell(); } catch (e) { tell(e); } };
+    line.append(field, save); box.append(line); field.focus();
+  });
   if (i.has_log) {
     const log = async () => (await ask('log?id=' + i.id)).text();
     button('Log', async () => { const old = box.querySelector('pre'); if (old) old.remove(); else { box.append(make('pre', await log())); } });
