@@ -17,6 +17,11 @@
 #import "glfw_keycodes.h"
 #import "pclink/link_stream.h"
 #import "utils.h"
+#import <stdatomic.h>
+
+extern atomic_uint CrystallPicturesDrawn; // egl_bridge.m
+extern atomic_bool CrystallDrawsWithVulkan;
+extern void (*_Atomic CrystallShowPixels)(const void *rgba, int width, int height); // osm_bridge.m
 
 void CrystallWantGameSize(int steamID, int width, int height); // CrystallSteamFiles.m
 
@@ -512,9 +517,18 @@ static CrystallLinkKnown *Known(void) {
     });
     // Asked between pictures: must not wait for the main thread
     __block BOOL there = YES;
+    // Zink draws into memory
+    CrystallShowPixels = (void (*)(const void *, int, int)) dlsym(library, "CrystallDirectPixels");
+    unsigned before = CrystallPicturesDrawn;
     NSString *problem = CrystallLinkStream(peer, wish, engine, sender, ^{
         dispatch_async(dispatch_get_main_queue(), ^{ there = java ? JavaRuns() : CrystallGames.engineGameRunning; });
         return there;
+    }, ^NSString *(double seconds) {
+        if (!java) return seconds < 60 ? nil : @"No picture came from the game. Is it on the screen of the device?";
+        // While Forge and Cleanroom load their mods for old versions, the game draws nothing, often for minutes
+        BOOL drawn = CrystallPicturesDrawn - before > 60;
+        if (!drawn && !(CrystallDrawsWithVulkan && seconds > 60)) return nil;
+        return @"No picture came from the game. Choose the Metal or MobileGlues renderer in the version's settings in Crystall; a game that draws with Vulkan cannot be streamed.";
     }, ^(BOOL on) { dispatch_async(dispatch_get_main_queue(), ^{ Dark(on); }); });
     OnMain(^{
         Dark(NO);

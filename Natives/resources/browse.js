@@ -245,6 +245,7 @@
     }
     else if (/^neoforge-/i.test(id)) r.loader = "neoforge";
     else if ((m = /^(.+?)-forge-?(.+)$/i.exec(id))) { r.loader = "forge"; r.mc = m[1]; }
+    else if (/cleanroom/i.test(id)) { r.loader = "forge"; r.mc = "1.12.2"; } // Forge's mods for 1.12.2 run in it
     else if ((m = /^(.+?)-OptiFine_/i.exec(id))) r.mc = m[1];
     else r.mc = id;
     if (p.inherits) r.mc = p.inherits;          // the installed version file knows best
