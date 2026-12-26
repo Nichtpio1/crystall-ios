@@ -283,6 +283,11 @@ static void Cloud(void) {
     Main(^{ [CrystallCloud openFrom:Top()]; });
     sleep(3);
     expect(zips().count == 1 && [link()[@"rev"] intValue] == 1, @"put");
+    __block BOOL on = NO;
+    Main(^{
+        for (NSDictionary *one in [[(UINavigationController *)Top() topViewController] valueForKey:@"here"]) if ([one[@"name"] isEqual:@"Cloud world"]) on = [one[@"id"] isEqual:number];
+    });
+    expect(on, @"switch on");
     Shot(@"13-cloud", 1);
     NSDictionary *first = link();
     // The other device: nothing here yet, one tap brings it
