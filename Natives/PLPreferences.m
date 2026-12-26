@@ -73,6 +73,7 @@
         }.mutableCopy,
         @"internal": @{
             @"isolated": @NO,
+            @"java8_quick": @NO, // Java 8 crashed in its optimizing compiler here
             @"latest_version": [NSDictionary new]
         }.mutableCopy
     }.mutableCopy;
