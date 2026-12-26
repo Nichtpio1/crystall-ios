@@ -279,7 +279,7 @@ public sealed class FakePad
             else File.Move(Path.Combine(part, name), Path.Combine(folder, name), true);
             Json(link, new JsonObject { ["path"] = name, ["size"] = 0 });
         }
-        catch (PadException e) { link.Send(Kind.Error, Encoding.UTF8.GetBytes(e.Message)); }
+        catch (PadException e) { Directory.Delete(part, true); link.Send(Kind.Error, Encoding.UTF8.GetBytes(e.Message)); }
         finally { if (Directory.Exists(part)) Directory.Delete(part, true); }
         try { link.Receive(out _); } catch (IOException) { }
     }
@@ -291,10 +291,11 @@ public sealed class FakePad
         bool picture = false, key = false;
         for (int i = 0; i + 4 < h264.Length; i++)
         {
-            if (h264[i] != 0 || h264[i + 1] != 0 || h264[i + 2] != 0 || h264[i + 3] != 1) continue;
-            int type = h264[i + 4] & 31;
-            bool first = type is 7 or 9 || type is 1 or 5 && (h264[i + 5] & 0x80) != 0;
-            if (first && picture) { all.Add((h264[start..i], key)); (start, picture, key) = (i, false, false); }
+            // The mark before each part has two or three zeros
+            if (h264[i] != 0 || h264[i + 1] != 0 || h264[i + 2] != 1) continue;
+            int type = h264[i + 3] & 31, at = i > 0 && h264[i - 1] == 0 ? i - 1 : i;
+            bool first = type is 7 or 9 || type is 1 or 5 && (h264[i + 4] & 0x80) != 0;
+            if (first && picture) { all.Add((h264[start..at], key)); (start, picture, key) = (at, false, false); }
             if (type is 1 or 5) picture = true;
             if (type == 5) key = true;
         }

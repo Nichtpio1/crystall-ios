@@ -1,0 +1,24 @@
+<p:PadPage x:Class="Crystall.Pages.WorldsPage" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:Crystall" xmlns:p="clr-namespace:Crystall.Pages"><ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="24,16,28,28">
+<TextBlock Text="Worlds" Classes="Title"/>
+<TextBlock x:Name="Off" Classes="Quiet" Text="Your worlds appear here when the device is connected."/>
+<StackPanel x:Name="All">
+<DockPanel LastChildFill="False">
+  <ComboBox x:Name="Version" MinWidth="230" DisplayMemberBinding="{Binding Name}" SelectionChanged="VersionChosen" AutomationProperties.Name="Version"/>
+  <Button DockPanel.Dock="Right" Content="Back up all" Padding="16,6" Click="BackUpAll"/>
+  <Button DockPanel.Dock="Right" Content="Add a world…" Padding="16,6" Margin="0,0,8,0" Click="Add"/>
+</DockPanel>
+<Border x:Name="DropArea" DragDrop.AllowDrop="True" BorderBrush="#57505F" BorderThickness="1" CornerRadius="8" Padding="18,14" Margin="0,14,0,16" Background="Transparent"><TextBlock Classes="Quiet" HorizontalAlignment="Center" Text="Drop a world here (a zip or its folder) to send it to your device"/></Border>
+<Border x:Name="Busy" Classes="Row" IsVisible="False" Margin="0,0,0,14"><DockPanel><Button DockPanel.Dock="Right" Content="Stop" Padding="14,5" Click="Stop"/><StackPanel Margin="0,0,16,0"><TextBlock x:Name="BusyText" Classes="Strong"/><ProgressBar x:Name="BusyBar" Maximum="1" Height="4" Margin="0,8,0,0"/></StackPanel></DockPanel></Border>
+<TextBlock x:Name="Empty" Classes="Quiet" Text="This version has no worlds yet." IsVisible="False"/>
+<ItemsControl x:Name="List" Focusable="False"><ItemsControl.ItemTemplate><DataTemplate>
+  <Border Classes="Row"><DockPanel>
+    <Button DockPanel.Dock="Right" Content="Play" Padding="18,6" Tag="{Binding}" Click="Play" AutomationProperties.Name="{Binding PlayName}"/>
+    <Button DockPanel.Dock="Right" Content="Back up" Padding="14,6" Margin="0,0,8,0" Tag="{Binding}" Click="BackUp" AutomationProperties.Name="{Binding BackUpName}"/>
+    <Button DockPanel.Dock="Right" Content="Save as…" Padding="14,6" Margin="0,0,8,0" Tag="{Binding}" Click="SaveAs"/>
+    <Button DockPanel.Dock="Right" Content="To this PC" Padding="14,6" Margin="0,0,8,0" Tag="{Binding}" Click="ToThisPC" ToolTip.Tip="Copy it into Minecraft on this PC and play on there" AutomationProperties.Name="{Binding ToPcName}"/>
+    <Border Width="52" Height="52" CornerRadius="7" Background="#3A3044" Margin="0,0,14,0"><Grid><c:Glyph Kind="globe" Size="20" Foreground="{StaticResource AccentText}" HorizontalAlignment="Center"/><p:PadImage Remote="{Binding Picture}" Width="52" Height="52"/></Grid></Border>
+    <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding World.Folder}" Classes="Strong"/><TextBlock Text="{Binding More}" Classes="Quiet" FontSize="13"/></StackPanel>
+  </DockPanel></Border>
+</DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+</StackPanel>
+</StackPanel></ScrollViewer></p:PadPage>
