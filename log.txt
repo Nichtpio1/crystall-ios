@@ -1,4 +1,4 @@
-Darwin sat12-dp146-7106cb07-06b8-4176-8488-dbfb4301662d-F2C765646F3F.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+Darwin sjc22-bm209-4fd7908e-6f2b-476a-aa42-898ea33bf53b-2643E6C087A5.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
 ProductName:		macOS
 ProductVersion:		15.8.3
 BuildVersion:		24H241
@@ -14,6 +14,30 @@ libspirv-cross-reflect.a
 libspirv-cross-util.a
 makeup-ultra-fast-shaders: https://cdn.modrinth.com/data/izsIPI7a/versions/lmC9ppNR/MakeUp-UltraFast-9.6b.zip
 shaders ended with 0
-title: 332 fps, median 1.53 ms, slowest 1% 15.17 ms, graphics chip 0.77 ms
-crystall day: 560 fps, median 0.93 ms, slowest 1% 7.91 ms, graphics chip 0.85 ms
-makeup-ultra-fast day: 454 fps, median 0.87 ms, slowest 1% 10.31 ms, graphics chip 0.80 ms
+title: 158 fps, median 2.82 ms, slowest 1% 38.55 ms, graphics chip 1.64 ms
+crystall day: 396 fps, median 1.45 ms, slowest 1% 12.94 ms, graphics chip 1.42 ms
+makeup-ultra-fast day: 238 fps, median 2.40 ms, slowest 1% 16.89 ms, graphics chip 2.04 ms
+race land crystall normal: 547 fps, median 1.25 ms, slowest 1% 9.73 ms, graphics chip 1.16 ms
+race land crystall fast: 334 fps, median 1.62 ms, slowest 1% 12.24 ms, graphics chip 1.32 ms
+race land makeup: 479 fps, median 1.30 ms, slowest 1% 10.24 ms, graphics chip 1.11 ms
+race land crystall fast: 565 fps, median 1.07 ms, slowest 1% 6.82 ms, graphics chip 1.03 ms
+race land makeup: 553 fps, median 1.07 ms, slowest 1% 6.98 ms, graphics chip 0.97 ms
+race land crystall normal: 554 fps, median 1.05 ms, slowest 1% 6.78 ms, graphics chip 1.01 ms
+race land makeup: 565 fps, median 0.99 ms, slowest 1% 6.60 ms, graphics chip 0.96 ms
+race land crystall normal: 558 fps, median 0.98 ms, slowest 1% 6.79 ms, graphics chip 0.97 ms
+race land crystall fast: 311 fps, median 1.66 ms, slowest 1% 13.92 ms, graphics chip 1.62 ms
+race land crystall normal: 396 fps, median 1.50 ms, slowest 1% 12.82 ms, graphics chip 1.59 ms
+race land crystall fast: 522 fps, median 1.30 ms, slowest 1% 8.00 ms, graphics chip 1.28 ms
+race land makeup: 581 fps, median 0.87 ms, slowest 1% 6.75 ms, graphics chip 0.85 ms
+race lake crystall normal: 442 fps, median 1.44 ms, slowest 1% 11.15 ms, graphics chip 1.33 ms
+race lake crystall fast: 577 fps, median 0.88 ms, slowest 1% 7.07 ms, graphics chip 0.84 ms
+race lake makeup: 514 fps, median 0.98 ms, slowest 1% 7.75 ms, graphics chip 1.03 ms
+race lake crystall fast: 474 fps, median 1.58 ms, slowest 1% 7.60 ms, graphics chip 1.41 ms
+race lake makeup: 567 fps, median 0.84 ms, slowest 1% 6.94 ms, graphics chip 0.86 ms
+race lake crystall normal: 637 fps, median 0.70 ms, slowest 1% 6.31 ms, graphics chip 0.70 ms
+race lake makeup: 560 fps, median 0.95 ms, slowest 1% 6.92 ms, graphics chip 0.93 ms
+race lake crystall normal: 543 fps, median 1.07 ms, slowest 1% 7.03 ms, graphics chip 1.09 ms
+race lake crystall fast: 510 fps, median 1.15 ms, slowest 1% 8.07 ms, graphics chip 1.18 ms
+race lake crystall normal: 541 fps, median 1.09 ms, slowest 1% 9.21 ms, graphics chip 1.08 ms
+race lake crystall fast: 610 fps, median 0.75 ms, slowest 1% 6.51 ms, graphics chip 0.75 ms
+race lake makeup: 635 fps, median 0.85 ms, slowest 1% 5.98 ms, graphics chip 0.80 ms
