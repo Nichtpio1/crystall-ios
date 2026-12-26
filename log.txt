@@ -1,11 +1,30 @@
 345 functions, 414 old ones, 210 again under an older name
 == 1.7.10-optifine
-2026-12-26 20:20:56.263 java[1307:6879] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
-2026-12-26 20:21:28.078 java[1307:6879] [CrystallGL] picture 8 (1024 x 640, format 70) is no depth picture
-2026-12-26 20:21:28.078 java[1307:6879] [CrystallGL] picture 8 (1024 x 640, format 70) is no depth picture
-2026-12-26 20:21:28.173 java[1307:6879] [CrystallGL] picture 8 (1024 x 640, format 70) is no depth picture
-[Shim] TIME things: 36 fps
-[Shim] TIME above: 36 fps
+2026-12-26 20:29:40.193 java[1368:7170] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+2026-12-26 20:29:41.014 java[1368:7170] [CrystallGL] TRACE define picture 0 internal 8058 format 70
+2026-12-26 20:29:41.015 java[1368:7170] [CrystallGL] TRACE define picture 0 internal 81a6 format 252
+2026-12-26 20:29:43.882 java[1368:7170] [CrystallGL] TRACE define picture 8 internal 8058 format 70
+2026-12-26 20:29:43.882 java[1368:7170] [CrystallGL] TRACE attach fbo 7 place 8ce0 picture 8 (1024 x 640 format 70)
+2026-12-26 20:29:43.882 java[1368:7170] [CrystallGL] TRACE define picture 0 internal 81a6 format 252
+2026-12-26 20:29:43.882 java[1368:7170] [CrystallGL] TRACE attach fbo 7 place 8d00 picture 0 (1024 x 640 format 252)
+2026-12-26 20:29:43.914 java[1368:7170] [CrystallGL] TRACE define picture 11 internal 8058 format 70
+2026-12-26 20:29:43.914 java[1368:7170] [CrystallGL] TRACE attach fbo 10 place 8ce0 picture 11 (1024 x 640 format 70)
+2026-12-26 20:29:43.914 java[1368:7170] [CrystallGL] TRACE define picture 0 internal 81a6 format 252
+2026-12-26 20:29:43.914 java[1368:7170] [CrystallGL] TRACE attach fbo 10 place 8d00 picture 0 (1024 x 640 format 252)
+2026-12-26 20:29:45.987 java[1368:7170] [CrystallGL] TRACE attach fbo 67637 place 8ce0 picture 67638 (1024 x 640 format 70)
+2026-12-26 20:30:09.591 java[1368:7170] [CrystallGL] TRACE attach fbo 67804 place 8d00 picture 67805 (1024 x 640 format 252)
+2026-12-26 20:30:09.591 java[1368:7170] [CrystallGL] TRACE define picture 67807 internal 8c3a format 92
+2026-12-26 20:30:09.591 java[1368:7170] [CrystallGL] TRACE define picture 67808 internal 8c3a format 92
+2026-12-26 20:30:09.591 java[1368:7170] [CrystallGL] TRACE define picture 67810 internal 8c3a format 92
+2026-12-26 20:30:09.591 java[1368:7170] [CrystallGL] TRACE define picture 67813 internal 822d format 25
+2026-12-26 20:30:09.591 java[1368:7170] [CrystallGL] TRACE define picture 67821 internal 822d format 25
+2026-12-26 20:30:11.140 java[1368:7170] [CrystallGL] TRACE attach fbo 7 place 0 picture 8 (1024 x 640 format 70)
+2026-12-26 20:30:11.140 java[1368:7170] [CrystallGL] picture 8 (1024 x 640, format 70) is no depth picture
+2026-12-26 20:30:11.141 java[1368:7170] [CrystallGL] picture 8 (1024 x 640, format 70) is no depth picture
+2026-12-26 20:30:11.229 java[1368:7170] [CrystallGL] picture 8 (1024 x 640, format 70) is no depth picture
+2026-12-26 20:30:11.444 java[1368:7170] [CrystallGL] TRACE attach fbo 7 place 0 picture 8 (1024 x 640 format 70)
+[Shim] TIME things: 40 fps
+[Shim] TIME above: 46 fps
 [Test] makeup-ultra-fast-shaders 9.6b
 [Test] OptiFine_1.7.10_HD_U_E7.jar
 the game ended with 0
