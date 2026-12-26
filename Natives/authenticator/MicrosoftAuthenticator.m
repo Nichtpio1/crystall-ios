@@ -6,6 +6,8 @@
 
 typedef void(^XSTSCallback)(NSString *xsts, NSString *uhs);
 
+NSString *const CrystallSignInAgain = @"CrystallSignInAgain";
+
 @implementation MicrosoftAuthenticator
 
 - (void)acquireAccessToken:(NSString *)authcode refresh:(BOOL)refresh callback:(Callback)callback {
@@ -20,11 +22,16 @@ typedef void(^XSTSCallback)(NSString *xsts, NSString *uhs);
     };
 
     AFHTTPSessionManager *manager = AFHTTPSessionManager.manager;
-    [manager GET:@"https://login.live.com/oauth20_token.srf" parameters:data headers:nil progress:nil success:^(NSURLSessionDataTask *task, NSDictionary *response) {
+    // As a form, not in the address: errors and logs show addresses
+    [manager POST:@"https://login.live.com/oauth20_token.srf" parameters:data headers:nil progress:nil success:^(NSURLSessionDataTask *task, NSDictionary *response) {
         self.authData[@"msaRefreshToken"] = response[@"refresh_token"];
         [self acquireXBLToken:response[@"access_token"] callback:callback];
     } failure:^(NSURLSessionDataTask *task, NSError *error) {
-        if (refresh && (error.code == NSURLErrorDataNotAllowed || error.code == NSURLErrorNotConnectedToInternet)) {
+        NSInteger answer = [task.response isKindOfClass:NSHTTPURLResponse.class] ? ((NSHTTPURLResponse *)task.response).statusCode : 0;
+        if (refresh && (answer == 400 || answer == 401)) {
+            // Microsoft ends a sign-in after a long time, a new password or on its own
+            callback([NSError errorWithDomain:CrystallSignInAgain code:answer userInfo:@{NSLocalizedDescriptionKey: localize(@"login.msa.error.again", nil)}], NO);
+        } else if (refresh && (error.code == NSURLErrorDataNotAllowed || error.code == NSURLErrorNotConnectedToInternet)) {
             // The account token is expired and offline
             self.authData[@"accessToken"] = @"offline";
             callback(nil, YES);

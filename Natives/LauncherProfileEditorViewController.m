@@ -1,3 +1,4 @@
+#import "CrystallShortcuts.h"
 #import "LauncherNavigationController.h"
 #import "LauncherPreferences.h"
 #import "LauncherProfileEditorViewController.h"
@@ -205,8 +206,8 @@
     [self actionClose];
 
     // Call LauncherProfilesViewController's viewWillAppear
-    UINavigationController *navVC = (id) ((UISplitViewController *)self.presentingViewController).viewControllers[1];
-    [navVC.viewControllers[0] viewWillAppear:NO];
+    UINavigationController *navVC = [CrystallShortcuts findLauncherIn:UIWindow.mainWindow.rootViewController];
+    [navVC.viewControllers.firstObject viewWillAppear:NO];
 }
 
 - (BOOL)isPickFieldAtSection:(NSString *)section key:(NSString *)key {

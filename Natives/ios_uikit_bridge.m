@@ -4,6 +4,7 @@
 #import "LauncherNavigationController.h"
 #import "LauncherPreferences.h"
 #import "LauncherSplitViewController.h"
+#import "CrystallKeys.h"
 #import "CrystallReport.h"
 #import "PLLogOutputView.h"
 #import "SurfaceViewController.h"
@@ -13,6 +14,7 @@
 #include "utils.h"
 
 void internal_showDialog(NSString* title, NSString* message) {
+    message = CrystallHideKeys(message);
     NSLog(@"[UI] Dialog shown: %@: %@", title, message);
 
     UIAlertController* alert = [UIAlertController alertControllerWithTitle:title

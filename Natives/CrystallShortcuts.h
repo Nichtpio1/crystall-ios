@@ -1,5 +1,7 @@
 #import <UIKit/UIKit.h>
 
+@class LauncherNavigationController;
+
 // Home Screen icons that start an instance, or go straight into one of its worlds.
 // The icon is a Web Clip in a configuration profile: it opens
 //   crystall://play?profile=<name>[&world=<save folder>]
@@ -15,6 +17,9 @@
 
 // LiveContainer keeps the link it launched us with: picks it up once at start
 + (void)handleLaunchURLFromContainer;
+
+// The launcher's pages below a view controller, whatever lies over them; nil while a game runs
++ (LauncherNavigationController *)findLauncherIn:(UIViewController *)vc;
 
 // Hands the Home Screen widgets the instances, their worlds and servers (in the shared app group)
 + (void)exportForWidgets;

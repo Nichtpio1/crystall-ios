@@ -2,6 +2,9 @@
 
 typedef void(^Callback)(id status, BOOL success);
 
+// The domain of an error that only a new sign-in with Microsoft solves
+extern NSString *const CrystallSignInAgain;
+
 @interface BaseAuthenticator : NSObject
 
 @property(class) BaseAuthenticator *current;

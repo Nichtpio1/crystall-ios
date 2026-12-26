@@ -2,7 +2,7 @@ name: Crystall for Windows
 on:
   push:
     branches: ['main', 'steam-stream', 'crystall-pc*']
-    paths: ['windows/**', 'Natives/pclink/**', 'Natives/steamstream/sender.*', 'scripts/pclink_test.sh', 'scripts/setup_test.ps1', 'Natives/CrystallCrashReason.*', 'scripts/crash_test.m', '.github/workflows/pc.yml']
+    paths: ['windows/**', 'Natives/pclink/**', 'Natives/steamstream/sender.*', 'scripts/pclink_test.sh', 'scripts/setup_test.ps1', 'Natives/CrystallCrashReason.*', 'scripts/crash_test.m', 'Natives/CrystallKeys.*', 'scripts/keys_test.m', '.github/workflows/pc.yml']
 concurrency:
   group: pc-${{ github.ref }}
   cancel-in-progress: true
@@ -19,6 +19,7 @@ jobs:
         with: { dotnet-version: '10.0.x' }
       # Not of the PC, but this is the test that has a Mac
       - run: clang -fobjc-arc -Wall -framework Foundation Natives/CrystallCrashReason.m scripts/crash_test.m -o "$RUNNER_TEMP/crash" && "$RUNNER_TEMP/crash"
+      - run: clang -fobjc-arc -Wall -framework Foundation Natives/CrystallKeys.m scripts/keys_test.m -o "$RUNNER_TEMP/keys" && "$RUNNER_TEMP/keys"
       - run: bash scripts/pclink_test.sh "$RUNNER_TEMP/pc" 2>&1 | tee "$RUNNER_TEMP/log"; exit ${PIPESTATUS[0]}
       - name: Show what failed
         if: failure()

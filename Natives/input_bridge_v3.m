@@ -450,7 +450,8 @@ JNIEXPORT void JNICALL Java_org_lwjgl_glfw_CallbackBridge_nativeSetGrabbing(JNIE
 
     dispatch_async(dispatch_get_main_queue(), ^{
         SurfaceViewController *vc = ((SurfaceViewController *)UIWindow.mainWindow.rootViewController);
-        [vc updateGrabState];
+        // The game may just have ended: then it is the launcher
+        if ([vc isKindOfClass:SurfaceViewController.class]) [vc updateGrabState];
     });
 }
 

@@ -154,18 +154,35 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         // Perform token refreshment on startup
         [self setInteractionEnabled:NO forDownloading:NO];
         id callback = ^(id status, BOOL success) {
-            status = [status description];
+            NSError *error = [status isKindOfClass:NSError.class] ? status : nil;
+            status = error ? error.localizedDescription : [status description];
             self.progressText.text = status;
             if (status == nil) {
                 [self setInteractionEnabled:YES forDownloading:NO];
             } else if (!success) {
                 // Without internet, for example: what is installed can still be played
                 [self setInteractionEnabled:YES forDownloading:NO];
-                showDialog(localize(@"Error", nil), status);
+                self.progressText.text = nil;
+                if ([error.domain isEqualToString:CrystallSignInAgain]) [self askToSignInAgain:status];
+                else showDialog(localize(@"Error", nil), status);
             }
         };
         [BaseAuthenticator.current refreshTokenWithCallback:callback];
     }
+}
+
+- (void)askToSignInAgain:(NSString *)why {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:localize(@"login.msa.again.title", nil) message:why preferredStyle:UIAlertControllerStyleAlert];
+    [alert addAction:[UIAlertAction actionWithTitle:localize(@"login.msa.again.later", nil) style:UIAlertActionStyleCancel handler:nil]];
+    UIAlertAction *now = [UIAlertAction actionWithTitle:localize(@"Sign in", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        LauncherMenuViewController *menu = [(UINavigationController *)self.splitViewController.viewControllers.firstObject viewControllers].firstObject;
+        if ([menu isKindOfClass:LauncherMenuViewController.class] && menu.accountButton) [menu signInAgain];
+    }];
+    [alert addAction:now];
+    alert.preferredAction = now;
+    UIViewController *top = self.view.window.rootViewController ?: self;
+    while (top.presentedViewController && !top.presentedViewController.isBeingDismissed) top = top.presentedViewController;
+    [top presentViewController:alert animated:YES completion:nil];
 }
 
 - (void)setViewControllers:(NSArray<UIViewController *> *)viewControllers animated:(BOOL)animated {

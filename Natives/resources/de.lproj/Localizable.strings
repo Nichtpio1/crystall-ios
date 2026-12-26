@@ -111,6 +111,9 @@
 "login.warn.title.localmode" = "Der Offline-Modus ist jetzt der Lokale Modus.";
 "login.warn.message.localmode" = "Du kannst weiterhin installierte Versionen spielen, aber ohne ein kostenpflichtiges Konto kannst du Minecraft nicht mehr herunterladen. Es wird kein Support für Probleme mit lokalen Konten oder andere Mittel zur Erlangung von Minecraft geben. Weitere Informationen findest du in unseren FAQ.";
 
+"login.msa.error.again" = "Microsoft hat deine Anmeldung beendet. Das passiert nach langer Zeit oder mit einem neuen Passwort. Melde dich einmal neu an; deine Welten, Mods und Einstellungen bleiben, wie sie sind.";
+"login.msa.again.title" = "Bitte melde dich neu an";
+"login.msa.again.later" = "Jetzt nicht";
 "login.msa.error.xsts.noxboxacc" = "Es ist kein Xbox-Profil mit diesem Microsoft-Konto registriert. Stelle bitte sicher, dass du ein Xbox-Profil erstellt hast.\nFehlercode: 2148916233";
 "login.msa.error.xsts.noxbox" = "Xbox Live ist derzeit in deinem Land nicht verfügbar.\nFehlercode: 2148916235";
 "login.msa.error.xsts.krverify" = "Dein Konto muss von deinen Eltern verifiziert werden bevor du fortfährst.\nFehlercode: 2148916236 oder 2148916237.";
