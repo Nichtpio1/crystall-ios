@@ -51,6 +51,16 @@ final class TouchTest {
         context.waitTicks(3);
     }
 
+    private static void language(ClientGameTestContext context, String code) {
+        context.runOnClient(c -> {
+            c.options.language = code;
+            c.getLanguageManager().setLanguage(code);
+            c.reloadResources();
+        });
+        context.waitTicks(5);
+        context.waitFor(c -> c.getOverlay() == null, 2400);
+    }
+
     static void noApp(ClientGameTestContext context) {
         context.runOnClient(c -> {
             App.use(null);
@@ -82,6 +92,21 @@ final class TouchTest {
             context.waitTicks(6);
             shot.accept("touch-" + device + "-video");
         }
+
+        // Arabic, which runs from right to left
+        language(context, "ar_sa");
+        context.setScreen(() -> new PauseScreen());
+        context.waitTicks(10);
+        shot.accept("touch-arabic-pause");
+        for (String page : context.computeOnClient(c -> SettingsScreen.pages())) {
+            context.setScreen(() -> new SettingsScreen(null));
+            context.runOnClient(c -> ((SettingsScreen) c.currentScreen).show(page));
+            context.waitTicks(6);
+            shot.accept("touch-arabic-" + page);
+        }
+        language(context, "en_us");
+        context.setScreen(() -> new VideoOptionsScreen(null, MinecraftClient.getInstance(), MinecraftClient.getInstance().options));
+        context.waitTicks(6);
 
         // One finger scrolls the list, and changes nothing in it
         String before = context.computeOnClient(TouchTest::choices);
