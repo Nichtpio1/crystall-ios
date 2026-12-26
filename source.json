@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b124",
-          "buildVersion": "124",
-          "date": "2026-12-26T15:43:17Z",
-          "localizedDescription": "- **Choose the startup animation for Steam streaming.** On the Steam page there is a new part for it: the controller as before, a new one where a cable connects your device to the PC and opens into the game, your own, or none. For your own, pick a video, GIF or picture from Photos or Files; a video plays with its sound, up to 15 seconds. \"Watch it\" shows it without a PC. The same animation also plays when you stream from another iPhone or iPad.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b124/Crystall.ipa",
-          "size": 321520343,
+          "version": "1.0b125",
+          "buildVersion": "125",
+          "date": "2026-12-26T18:59:39Z",
+          "localizedDescription": "- **Your servers on Home.** With the players that are on and the ping. Tap one to start Minecraft and join it. Servers from the game's own list are there too, and you can add more.\n- **See a server again after you left.** When you play with Fabric and the free mod Bobby (Crystall installs it with one tap in the World Viewer), everything you saw on a server is kept. The World Viewer then flies through it in 3D, without the server and without starting the game.\n- **Change your skin.** New on Home: your skin in 3D. Save as many as you like, take one from a picture or from another player's name, choose slim or classic arms, and put it on. Your capes are there too.\n- **Worlds in iCloud (beta).** Choose a folder in iCloud Drive once on each of your devices and switch on the worlds you want everywhere. They are saved when you stop playing. If you played a world on two devices at once, both versions stay.\n- **Clips (beta).** Switch on \"Clips\" in the game's menu, and Crystall keeps the last 30 seconds with sound. Save them to Photos when something great happened. Off by default, because it costs a little speed.\n- **Turn mods off and on.** \"My mods\" under Mods & more lists what is installed in a profile. Switch a mod off without deleting it, and update all of them with one tap.\n- **Older versions join servers without a crash.** Starting Minecraft 1.14 to 1.19 straight into a server could crash, because the game joined before it had finished loading. Crystall now waits for it.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b125/Crystall.ipa",
+          "size": 321623442,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b124",
-      "versionDate": "2026-12-26T15:43:17Z",
-      "versionDescription": "- **Choose the startup animation for Steam streaming.** On the Steam page there is a new part for it: the controller as before, a new one where a cable connects your device to the PC and opens into the game, your own, or none. For your own, pick a video, GIF or picture from Photos or Files; a video plays with its sound, up to 15 seconds. \"Watch it\" shows it without a PC. The same animation also plays when you stream from another iPhone or iPad.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b124/Crystall.ipa",
-      "size": 321520343,
+      "version": "1.0b125",
+      "versionDate": "2026-12-26T18:59:39Z",
+      "versionDescription": "- **Your servers on Home.** With the players that are on and the ping. Tap one to start Minecraft and join it. Servers from the game's own list are there too, and you can add more.\n- **See a server again after you left.** When you play with Fabric and the free mod Bobby (Crystall installs it with one tap in the World Viewer), everything you saw on a server is kept. The World Viewer then flies through it in 3D, without the server and without starting the game.\n- **Change your skin.** New on Home: your skin in 3D. Save as many as you like, take one from a picture or from another player's name, choose slim or classic arms, and put it on. Your capes are there too.\n- **Worlds in iCloud (beta).** Choose a folder in iCloud Drive once on each of your devices and switch on the worlds you want everywhere. They are saved when you stop playing. If you played a world on two devices at once, both versions stay.\n- **Clips (beta).** Switch on \"Clips\" in the game's menu, and Crystall keeps the last 30 seconds with sound. Save them to Photos when something great happened. Off by default, because it costs a little speed.\n- **Turn mods off and on.** \"My mods\" under Mods & more lists what is installed in a profile. Switch a mod off without deleting it, and update all of them with one tap.\n- **Older versions join servers without a crash.** Starting Minecraft 1.14 to 1.19 straight into a server could crash, because the game joined before it had finished loading. Crystall now waits for it.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b125/Crystall.ipa",
+      "size": 321623442,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
