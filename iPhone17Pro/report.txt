@@ -1,5 +1,0 @@
-cable: Error Domain=WKErrorDomain Code=4 "A JavaScript exception occurred" UserInfo={WKJavaScriptExceptionLineNumber=1, WKJavaScriptExceptionMessage=ReferenceError: Can't find variable: run, WKJavaScriptExceptionColumnNumber=4, NSLocalizedDescription=A JavaScript exception occurred}
-startup 3 does not end
-the test cannot make a video: Error Domain=AVFoundationErrorDomain Code=-11834 "Cannot Encode" UserInfo={AVErrorMediaSubTypeKey=(
-video mine.mov: 42412 bytes, playable 1, tracks 1, 5.0 s
-video photos.mov: 0 bytes, playable 0, tracks 0, 0.0 s

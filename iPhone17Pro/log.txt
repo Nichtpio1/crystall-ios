@@ -1,7 +1,0 @@
-UITEST the test cannot make a video: Error Domain=AVFoundationErrorDomain Code=-11834 "Cannot Encode" UserInfo={AVErrorMediaSubTypeKey=(
-    1785750887
-), NSLocalizedFailureReason=The encoder required for this media cannot be found., AVErrorMediaTypeKey=vide, NSLocalizedDescription=Cannot Encode}
-UITEST video mine.mov: 42412 bytes, playable 1, tracks 1, 5.0 s
-UITEST video photos.mov: 0 bytes, playable 0, tracks 0, 0.0 s
-UITEST cable: Error Domain=WKErrorDomain Code=4 "A JavaScript exception occurred" UserInfo={WKJavaScriptExceptionLineNumber=1, WKJavaScriptExceptionMessage=ReferenceError: Can't find variable: run, WKJavaScriptExceptionColumnNumber=4, NSLocalizedDescription=A JavaScript exception occurred}
-UITEST startup 3 does not end
