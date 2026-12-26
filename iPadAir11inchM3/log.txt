@@ -1,0 +1,10 @@
+UITEST tall-06-CrystallGamePage cut off: "Fight your way through an exciting action-adventure game, inspired by classic dungeon crawlers and set in the Minecraft universe!" has 403 x 0, needs 400 x 61
+UITEST tall-06-CrystallGamePage cut off: "Screenshots" has 403 x 0, needs 100 x 20
+UITEST tall-06-CrystallGamePage cut off: "Pictures and description from the game's Steam store page." has 403 x 0, needs 340 x 14
+UITEST cloud ok put: one, {
+    path = "Library/Application Support/minecraft/saves/Cloud world";
+    rev = 1;
+    stamp = "1798311208 8";
+}, (
+    "Cloud world 0A0A0A0A 1.zip"
+)
