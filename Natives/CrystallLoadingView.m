@@ -663,6 +663,10 @@ static CAShapeLayer *CLLineLayer(UIColor *color) {
     else if ([lower hasPrefix:@"quilt-loader-"]) loader = @"Quilt";
     else if ([lower containsString:@"neoforge"]) loader = @"NeoForge";
     else if ([lower containsString:@"forge"]) loader = @"Forge";
+    else if ([lower containsString:@"cleanroom"]) {
+        loader = @"Cleanroom";
+        minecraft = @"1.12.2";
+    }
     else if ([lower containsString:@"optifine"]) loader = @"OptiFine";
     NSString *text = minecraft.length > 0 ? [NSString stringWithFormat:localize(@"loading.minecraft", nil), minecraft] : @"";
     if (loader) text = text.length > 0 ? [NSString stringWithFormat:@"%@ · %@", text, loader] : loader;

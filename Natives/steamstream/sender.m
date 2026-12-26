@@ -33,6 +33,10 @@
     NSUInteger _area;
     __weak id _layer;
     NSHashTable *_opened;
+    // Pictures from memory: one more than can be underway, so none is written while it is read
+    id<MTLCommandQueue> _queue;
+    id<MTLTexture> _memory[4];
+    int _turn;
 }
 
 static NSString *const shader = @"#include <metal_stdlib>\n"
@@ -227,6 +231,27 @@ static void Encoded(void *context, void *frame, OSStatus status, VTEncodeInfoFla
     }];
 }
 
+// Always on the thread that draws
+- (void)pixels:(const void *)rgba width:(NSUInteger)width height:(NSUInteger)height {
+    os_unfair_lock_lock(&_lock);
+    BOOL wanted = !_over && _underway < 3 && CACurrentMediaTime() >= _next - 0.003;
+    os_unfair_lock_unlock(&_lock);
+    if (!wanted) return;
+    if (!_queue) _queue = [_device newCommandQueue];
+    int turn = _turn++ % 4;
+    id<MTLTexture> texture = _memory[turn];
+    if (texture.width != width || texture.height != height) {
+        MTLTextureDescriptor *descriptor = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm width:width height:height mipmapped:NO];
+        descriptor.usage = MTLTextureUsageShaderRead;
+        texture = _memory[turn] = [_device newTextureWithDescriptor:descriptor];
+    }
+    id<MTLCommandBuffer> commands = [_queue commandBuffer];
+    if (!texture || !commands) return;
+    [texture replaceRegion:MTLRegionMake2D(0, 0, width, height) mipmapLevel:0 withBytes:rgba bytesPerRow:width * 4];
+    [self picture:texture commands:commands layer:_queue];
+    [commands commit];
+}
+
 - (void)encode:(CVPixelBufferRef)buffer at:(double)time failed:(BOOL)failed {
     os_unfair_lock_lock(&_lock);
     _underway--;
@@ -287,6 +312,14 @@ void SenderPicture(id<MTLCommandBuffer> commands, id<MTLTexture> texture, id lay
     SenderVideo *now = video;
     os_unfair_lock_unlock(&videoLock);
     [now picture:texture commands:commands layer:layer];
+}
+
+__attribute__((visibility("default"))) void CrystallDirectPixels(const void *rgba, int width, int height) {
+    if (!atomic_load_explicit(&videoWanted, memory_order_relaxed) || !rgba || width < 16 || height < 16) return;
+    os_unfair_lock_lock(&videoLock);
+    SenderVideo *now = video;
+    os_unfair_lock_unlock(&videoLock);
+    @autoreleasepool { [now pixels:rgba width:(NSUInteger) width height:(NSUInteger) height]; }
 }
 
 static void SetVideo(SenderVideo *next) {

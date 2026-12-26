@@ -65,7 +65,7 @@ static void PutFloat(uint8_t *to, float value) {
     OSWriteBigInt32(to, 0, bits);
 }
 
-NSString *CrystallLinkStream(CrystallLinkPeer *peer, NSDictionary *wish, SenderEngine engine, LinkSender sender, BOOL (^running)(void), void (^dark)(BOOL on)) {
+NSString *CrystallLinkStream(CrystallLinkPeer *peer, NSDictionary *wish, SenderEngine engine, LinkSender sender, BOOL (^running)(void), NSString *(^silent)(double seconds), void (^dark)(BOOL on)) {
     SenderWish asked = {
         .width = Number(wish, @"width", 320, 1920), .height = Number(wish, @"height", 200, 1200), .framerate = Number(wish, @"framerate", 24, 60),
         .kilobits = Number(wish, @"kilobits", 1000, 40000), .audio = Number(wish, @"sound", 0, 1), .both = Number(wish, @"both", 0, 1),
@@ -101,8 +101,9 @@ NSString *CrystallLinkStream(CrystallLinkPeer *peer, NSDictionary *wish, SenderE
             shutdown(peer.socket, SHUT_RD);
             return;
         }
-        if (tick == 400 && !way->any) {
-            NSData *why = [@"No picture came from the game. Minecraft can be streamed with the Metal, MobileGlues and ANGLE renderers; choose one in the version's settings in Crystall." dataUsingEncoding:NSUTF8StringEncoding];
+        NSString *none = tick >= 400 && tick % 33 == 0 && !way->any ? silent(tick * 0.03) : nil;
+        if (none) {
+            NSData *why = [none dataUsingEncoding:NSUTF8StringEncoding];
             [peer send:LINK_ERROR bytes:why.bytes length:why.length];
             shutdown(peer.socket, SHUT_RD);
             return;
