@@ -50,7 +50,9 @@
     if (valid) {
         if (success) success();
         return nil;
-    } else if (![self checkAccessWithDialog:YES]) {
+    } else if ([self isMinecraftClientJarPath:path] && ![self checkAccessWithDialog:YES]) {
+        // Local accounts may download public metadata, libraries, and assets.
+        // Keep the ownership check for the actual Minecraft client JAR.
         return nil;
     }
 
@@ -366,6 +368,24 @@ static NSDictionary *downloadEntry(NSString *url, NSUInteger size, NSString *sha
     NSLog(@"[MCDL] Error: %@ %@", errorStr, NSThread.callStackSymbols);
     [self finishDownloadWithErrorString:errorStr];
 }
+// The official client JAR is stored as versions/<version>/<version>.jar.
+// Library artifacts can also be JARs, so identify the client by its path,
+// not by its extension or download host.
+- (BOOL)isMinecraftClientJarPath:(NSString *)path {
+    if (![path isKindOfClass:NSString.class] || path.length == 0) {
+        return NO;
+    }
+
+    NSString *normalizedPath = [path stringByStandardizingPath];
+    NSString *versionDirectory = normalizedPath.stringByDeletingLastPathComponent;
+    NSString *versionsDirectory = versionDirectory.stringByDeletingLastPathComponent;
+    NSString *versionName = versionDirectory.lastPathComponent;
+    NSString *expectedFileName = [versionName stringByAppendingString:@".jar"];
+
+    return [versionsDirectory.lastPathComponent isEqualToString:@"versions"]
+        && [normalizedPath.lastPathComponent isEqualToString:expectedFileName];
+}
+
  // Check whether the account is authorized to download Minecraft files.
 - (BOOL)checkAccessWithDialog:(BOOL)show {
     NSDictionary *authData = BaseAuthenticator.current.authData;
