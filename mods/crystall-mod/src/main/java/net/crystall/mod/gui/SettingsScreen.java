@@ -261,7 +261,8 @@ public final class SettingsScreen extends Screen implements Touch.Scrolls {
         c.drawText(textRenderer, "Crystall", x + 14, top() + 12, Paint.TEXT, false);
         int at = x + side() + 8;
         c.drawText(textRenderer, Words.of(page), at, top() + 12, Paint.SOFT, false);
-        int text = right() - 16 - at;
+        // Minecraft measures Arabic before it joins the letters, which then need more room
+        int text = (right() - 16 - at) * (client.options.language.startsWith("ar") ? 3 : 4) / 4;
         if (page.equals("keys")) {
             int y = listTop() + 34;
             for (KeyBinding key : Crystall.ALL) {
