@@ -137,6 +137,27 @@ import AppKit
         let phone = PadInfo(name: "Mine", model: "iPhone15,2", version: "1.0b119", battery: 1, charging: false, free: 1, game: nil, streamable: false, java: nil, platform: nil)
         let told = Reports.what(phone, "[main/INFO]: Loading Minecraft 1.21.11 with Fabric Loader 0.18.1")
         check(told["platform"] as? String == "iphone" && told["app"] as? String == "1.0b119" && told["version"] as? String == "1.21.11", "a report knows the device and the version")
+        // ---- Minecraft on this Mac
+        let support = room.appendingPathComponent("support"), prism = support.appendingPathComponent("PrismLauncher/instances"), files = FileManager.default
+        for v in ["fabric-loader-0.18.1-1.21.11", "1.21.8", "fabric-loader-0.16.0-1.20.1"] { try files.createDirectory(at: support.appendingPathComponent("minecraft/versions/\(v)"), withIntermediateDirectories: true) }
+        for (name, parts) in [("Mine", #"{"uid":"net.minecraft","version":"1.21.7"},{"uid":"net.fabricmc.fabric-loader","version":"0.18.1"}"#), ("Plain", #"{"uid":"net.minecraft","version":"1.21.11"}"#)] {
+            try files.createDirectory(at: prism.appendingPathComponent(name + "/.minecraft/mods"), withIntermediateDirectories: true)
+            try #"{"components":[\#(parts)],"formatVersion":1}"#.write(to: prism.appendingPathComponent(name + "/mmc-pack.json"), atomically: true, encoding: .utf8)
+        }
+        let places = Metal.find(support, [])
+        check(places.map(\.minecraft) == ["1.21.11", "1.21.7"] && places.last?.mods.path.hasSuffix("Mine/.minecraft/mods") == true, "Minecraft with Fabric is found: \(places.map(\.name))")
+        check(Metal.versions.map(Metal.build) == ["1.21.11", "1.21.10", "1.21.10", "1.21.8", "1.21.8", "1.21.8"], "each version has its file")
+        let mods = prism.appendingPathComponent("Mine/.minecraft/mods")
+        for (name, json) in [("sodium-fabric-0.8", #"{"id":"sodium"}"#), ("extra", #"{"id":"sodium-extra","depends":{"sodium":">=0.6"}}"#), ("more", #"{"id":"more","depends":{"sodium-extra":"*"}}"#), ("lithium", #"{"id":"lithium","depends":{"minecraft":"*"}}"#), ("iris-1.10", "{\"id\":\"iris\",\"description\":\"two\nlines\"}")] {
+            let one = room.appendingPathComponent("jar-" + name)
+            try files.createDirectory(at: one, withIntermediateDirectories: true)
+            try json.write(to: one.appendingPathComponent("fabric.mod.json"), atomically: true, encoding: .utf8)
+            try Files.ditto(["-c", "-k", one.path, mods.appendingPathComponent(name + ".jar").path])
+        }
+        let off = Metal.inTheWay(mods)
+        check(Set(off) == ["sodium-fabric-0.8.jar", "extra.jar", "more.jar", "iris-1.10.jar"], "mods in the way: \(off)")
+        check(Metal.turn(mods, off, on: false).count == 4 && Metal.inTheWay(mods).isEmpty, "they can be switched off")
+        check(Metal.turn(mods, off, on: true).count == 4 && Set(Metal.inTheWay(mods)) == Set(off), "and on again")
         var many = [Int64]()
         let home = room.appendingPathComponent("thin")
         try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
