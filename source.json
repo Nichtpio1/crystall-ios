@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b121",
-          "buildVersion": "121",
-          "date": "2026-12-26T12:37:05Z",
-          "localizedDescription": "- **Fixed a crash (from your reports):** pressing Play without an account and then signing in closed Crystall on iPadOS 26 and newer. It now goes on and starts the game.\n- **Fixed a crash (from your reports):** opening the controls editor while a version was still downloading closed Crystall as soon as its Java was unpacked.\n- **Signing in:** when Microsoft has ended your sign-in, Crystall says so in plain words and opens the sign-in page. The old message was hard to read and showed your sign-in key. Please don't share screenshots or logs with that old message; Crystall now removes such keys from its logs.\n- **Streaming to a PC or Mac:** Crystall no longer gives up after 12 seconds when Minecraft shows no picture yet. Forge and Cleanroom on old versions such as 1.12.2 draw nothing while they load their mods; the picture now comes as soon as there is one.\n- **Streaming** can now send the picture of the Zink renderer too.\n- **Cleanroom:** the mod browser finds Forge mods for 1.12.2 in Cleanroom versions, and the loading screen names it correctly. Crystall for Windows, Mac and Linux know it now as well.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b121/Crystall.ipa",
-          "size": 321495498,
+          "version": "1.0b122",
+          "buildVersion": "122",
+          "date": "2026-12-26T14:29:04Z",
+          "localizedDescription": "- **Fixed a crash with servers (from your reports):** Minecraft 1.21.11 and newer could close as soon as you added or opened a server, for example Hypixel. They bring a network library for the Mac that does not work on an iPhone or iPad; Crystall no longer loads it.\n- **Accounts:** Crystall now checks before every game, not only before a download, that you are signed in with a Microsoft account that has Minecraft. The old \"Local account\" is gone, as Crystall has no offline accounts. If you still use one, Crystall asks you to sign in with Microsoft; your worlds and mods stay. Playing without internet still works once you have signed in, and an account without Minecraft can play the free demo.\n- **Streaming to a PC or Mac:** the wait for the first picture is measured by the clock now, so a slow start is no longer mistaken for a broken stream.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b122/Crystall.ipa",
+          "size": 321493874,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b121",
-      "versionDate": "2026-12-26T12:37:05Z",
-      "versionDescription": "- **Fixed a crash (from your reports):** pressing Play without an account and then signing in closed Crystall on iPadOS 26 and newer. It now goes on and starts the game.\n- **Fixed a crash (from your reports):** opening the controls editor while a version was still downloading closed Crystall as soon as its Java was unpacked.\n- **Signing in:** when Microsoft has ended your sign-in, Crystall says so in plain words and opens the sign-in page. The old message was hard to read and showed your sign-in key. Please don't share screenshots or logs with that old message; Crystall now removes such keys from its logs.\n- **Streaming to a PC or Mac:** Crystall no longer gives up after 12 seconds when Minecraft shows no picture yet. Forge and Cleanroom on old versions such as 1.12.2 draw nothing while they load their mods; the picture now comes as soon as there is one.\n- **Streaming** can now send the picture of the Zink renderer too.\n- **Cleanroom:** the mod browser finds Forge mods for 1.12.2 in Cleanroom versions, and the loading screen names it correctly. Crystall for Windows, Mac and Linux know it now as well.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b121/Crystall.ipa",
-      "size": 321495498,
+      "version": "1.0b122",
+      "versionDate": "2026-12-26T14:29:04Z",
+      "versionDescription": "- **Fixed a crash with servers (from your reports):** Minecraft 1.21.11 and newer could close as soon as you added or opened a server, for example Hypixel. They bring a network library for the Mac that does not work on an iPhone or iPad; Crystall no longer loads it.\n- **Accounts:** Crystall now checks before every game, not only before a download, that you are signed in with a Microsoft account that has Minecraft. The old \"Local account\" is gone, as Crystall has no offline accounts. If you still use one, Crystall asks you to sign in with Microsoft; your worlds and mods stay. Playing without internet still works once you have signed in, and an account without Minecraft can play the free demo.\n- **Streaming to a PC or Mac:** the wait for the first picture is measured by the clock now, so a slow start is no longer mistaken for a broken stream.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b122/Crystall.ipa",
+      "size": 321493874,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
