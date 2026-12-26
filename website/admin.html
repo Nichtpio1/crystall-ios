@@ -3,8 +3,8 @@
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#17131c;color:#f6f2fa;font:16px/1.5 system-ui,sans-serif}
 main{width:min(860px,100% - 32px);margin:28px auto 80px}h1{font-size:26px;margin:0 0 18px}
-button,input{font:inherit;color:inherit;border:0;border-radius:9px;background:#322a3d;padding:9px 16px;min-height:42px}button{cursor:pointer}button:hover{background:#40364e}
-button.on,button.main{background:#8b46c8}input{width:100%;background:#221c2a;border:1px solid #4a3e58}
+button,input,textarea{font:inherit;color:inherit;border:0;border-radius:9px;background:#322a3d;padding:9px 16px;min-height:42px}button{cursor:pointer}button:hover{background:#40364e}
+button.on,button.main{background:#8b46c8}input,textarea{width:100%;background:#221c2a;border:1px solid #4a3e58}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.item{background:#221c2a;border-radius:12px;padding:18px;margin-top:12px}
 .item p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 14px}.soft{color:#c5bbd1;font-size:15px}b.works{color:#57d47c}b.problems{color:#ffb84d}b.broken{color:#ff7d76}.item .news{color:#57d47c;margin-top:0}
 pre{max-height:60vh;overflow:auto;background:#100d14;border-radius:9px;padding:14px;font:12.5px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}#note{color:#ffb84d;min-height:1.5em}
@@ -26,6 +26,21 @@ function tabs() {
   $('of').replaceChildren(...['reports', 'reviews'].map(o => { const b = make('button', o[0].toUpperCase() + o.slice(1) + (waiting[o] ? ` (${waiting[o]} new)` : ''), o === of ? 'on' : ''); b.onclick = () => { of = o; load(); }; return b; }));
   $('state').replaceChildren(...['New', 'Shown', 'Hidden'].map((n, i) => { const b = make('button', n, i === state ? 'on' : ''); b.onclick = () => { state = i; load(); }; return b; }));
 }
+// Some browsers do not let a page copy: then the old way, and if that fails too, a field to copy from by hand
+async function copy(text, button, place) {
+  const name = button.dataset.name ||= button.textContent;
+  let done = false;
+  try { await navigator.clipboard.writeText(text); done = true; } catch (e) {
+    const field = make('textarea'); field.value = text; field.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0'; document.body.append(field); field.select();
+    try { done = document.execCommand('copy'); } catch (e) { } field.remove();
+  }
+  button.textContent = done ? 'Copied' : 'Copy it from below';
+  setTimeout(() => button.textContent = name, 4000);
+  place.querySelector('.byhand')?.remove();
+  if (done) return;
+  const field = make('textarea', null, 'byhand'); field.readOnly = true; field.value = text; field.rows = 3; field.setAttribute('aria-label', name); field.onfocus = () => field.select();
+  place.append(field); field.focus();
+}
 function item(i) {
   const box = make('div', null, 'item'), head = make('div'), act = make('div', null, 'row');
   if (of === 'reviews') head.append(make('b', '★'.repeat(i.stars) + '☆'.repeat(5 - i.stars)), ' ' + (i.name || 'No name') + ', ' + i.platform);
@@ -34,9 +49,19 @@ function item(i) {
   const news = make('p', '', 'news'), say = () => { news.textContent = !i.fixed ? '' : [`Fixed in ${i.fixed}. ` + (i.id < 6 ? 'This report is from before the app could ask the player.' : 'The player is asked in the app whether it works now.'), `The player says it works since ${i.fixed}.`, `Still not working in ${i.fixed}, says the player.`, `Still not working in ${i.fixed}, says the player.`][i.answer]; news.hidden = !i.fixed; }; say();
   box.append(news, act);
   const button = (name, work, cls) => { const b = make('button', name, cls); b.onclick = async () => { b.disabled = true; try { await work(b); tell(); } catch (e) { tell(e); } b.disabled = false; }; act.append(b); };
-  const set = to => async () => { await ask('set?of=' + of, { method: 'POST', body: JSON.stringify({ id: i.id, state: to }) }); box.remove(); if (state === 0) { waiting[of]--; tabs(); } };
-  if (state !== 1) button('Show on the website', set(1), 'main');
-  if (state !== 2) button('Hide', set(2));
+  const kind = of, from = state, send = to => ask('set?of=' + kind, { method: 'POST', body: JSON.stringify({ id: i.id, state: to }) });
+  const count = n => { if (from === 0) { waiting[kind] += n; tabs(); } };
+  const set = (to, words) => async () => {
+    await send(to); count(-1);
+    if (!words) { box.remove(); return; }
+    // A wrong tap can be taken back
+    const line = make('div', null, 'item row'), undo = make('button', 'Undo'), text = make('span', words); text.style.cssText = 'flex:1;align-self:center'; line.append(text, undo);
+    undo.onclick = async () => { undo.disabled = true; try { await send(from); count(1); line.replaceWith(box); tell(); } catch (e) { tell(e); undo.disabled = false; } };
+    box.replaceWith(line);
+  };
+  if (state !== 1) button('Show on the website', set(1, 'Now on the website.'));
+  if (state !== 2) button('Hide', set(2, 'Hidden.'));
+  if (state !== 0) button('Back to New', set(0, 'Back under New.'));
   if (of === 'reports' && i.result !== 'works') button('Fixed…', async () => {
     const old = box.querySelector('form'); if (old) { old.remove(); return; }
     const line = make('form', null, 'row'), field = make('input'), save = make('button', 'Tell the player', 'main');
@@ -47,7 +72,7 @@ function item(i) {
   if (i.has_log) {
     const log = async () => (await ask('log?id=' + i.id)).text();
     button('Log', async () => { const old = box.querySelector('pre'); if (old) old.remove(); else { box.append(make('pre', await log())); } });
-    button('Copy all', async b => { const t = await log(); await navigator.clipboard.writeText(`${head.textContent}\n${box.children[1].textContent}\n${i.text}\n\n${t}`); b.textContent = 'Copied'; });
+    button('Copy all', async b => { const t = await log(); await copy(`${head.textContent}\n${box.children[1].textContent}\n${i.text}\n\n${t}`, b, box); });
   }
   button('Delete', async b => { if (b.textContent !== 'Really delete?') { b.textContent = 'Really delete?'; return; } await set('delete')(); });
   return box;
@@ -65,7 +90,7 @@ $('claim').onclick = async () => {
   const made = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join('');
   try { await ask('claim', { method: 'POST', body: JSON.stringify({ key: made }) }); localStorage.setItem('crystall-key', key = made); load(); } catch (e) { tell(e); }
 };
-$('link').onclick = async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname + '#' + key); $('link').textContent = 'Copied'; } catch (e) { tell(e); } };
+$('link').onclick = () => copy(location.origin + location.pathname + '#' + key, $('link'), $('link').parentElement);
 $('more').onclick = () => load(true);
 if (key) load(); else $('login').hidden = false;
 </script></body></html>
