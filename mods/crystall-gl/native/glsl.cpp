@@ -26,15 +26,41 @@ bool compat = false;
 
 static bool has(const std::string &s, const char *word) { return s.find(word) != std::string::npos; }
 static void word(std::string &s, const char *from, const std::string &to) {
-    if (has(s, from)) s = std::regex_replace(s, std::regex(std::string("\\b") + from + "\\b"), to);
+    // By hand: a shader pack has hundreds of kilobytes, too much for so many regular expressions
+    size_t n = strlen(from), done = 0;
+    auto part = [&](size_t i) { return i < s.size() && (isalnum((unsigned char)s[i]) || s[i] == '_'); };
+    std::string out;
+    for (size_t at = s.find(from); at != std::string::npos; at = s.find(from, at + n)) {
+        if ((at && part(at - 1)) || part(at + n)) continue;
+        out.append(s, done, at - done).append(to);
+        done = at + n;
+    }
+    if (done) s = out.append(s, done, std::string::npos);
+}
+static std::string withoutComments(const std::string &s) {
+    std::string out;
+    out.reserve(s.size());
+    for (size_t i = 0; i < s.size(); i++) {
+        if (s[i] == '/' && i + 1 < s.size() && s[i + 1] == '/') {
+            while (i < s.size() && s[i] != '\n') i++;
+            out += '\n';
+        } else if (s[i] == '/' && i + 1 < s.size() && s[i + 1] == '*') {
+            size_t end = s.find("*/", i + 2);
+            out += ' ';
+            if (end == std::string::npos) break;
+            i = end + 1;
+        } else {
+            out += s[i];
+        }
+    }
+    return out;
 }
 
 // GLSL 1.10 and 1.20: attribute, varying, gl_FragColor, gl_Vertex, gl_ModelViewMatrix ...
 // What OpenGL fills in by itself becomes a uniform or an attribute with cm_ in front (old.inc gives them their numbers)
 static std::string modern(std::string s, bool vertex) {
     // Comments could hold any of the words
-    static const std::regex comments("/\\*[^*]*\\*+(?:[^/*][^*]*\\*+)*/|//[^\\n]*");
-    s = std::regex_replace(s, comments, " ");
+    s = withoutComments(s);
     std::string add;
     word(s, "attribute", "in");
     word(s, "varying", vertex ? "out" : "in");
@@ -133,13 +159,11 @@ static std::string prepare(std::string s, bool vertex, const Options &opt, std::
         s.replace(0, e == std::string::npos ? s.size() : e, "#version " + std::to_string(std::max(number, 330)) + " core");
     }
     // Words that only this compiler keeps for itself. Iris for 1.17 brings its own texture2D(sampler2D sampler, vec2)
-    static const std::regex sampler("\\bsampler\\b");
-    s = std::regex_replace(s, sampler, "cm_sampler");
+    word(s, "sampler", "cm_sampler");
     for (const char *old : {"texture2D", "texture3D"}) {
         if (s.find(old) == std::string::npos) continue;
         std::regex own(std::string("\\bvec4\\s+") + old + "\\s*\\(");
-        std::regex word(std::string("\\b") + old + "\\b");
-        s = std::regex_replace(s, word, std::regex_search(s, own) ? std::string("cm_") + old : std::string("texture"));
+        word(s, old, std::regex_search(s, own) ? std::string("cm_") + old : std::string("texture"));
     }
     // uniform vec2 a = vec2(1.0, 2.0); the number is kept aside
     if (s.find("uniform") != std::string::npos) {

@@ -1017,3 +1017,35 @@ static void oldStart() {
     O.now[AT_NORMAL][2] = 1;
     for (int i = 0; i < 4; i++) O.light[0].diffuse[i] = 1;
 }
+
+// ---- the older names of shaders and programs, both called "objects" (GL_ARB_shader_objects)
+
+API GLuint glCreateShaderObjectARB(GLenum type) { return glCreateShader(type); }
+API GLuint glCreateProgramObjectARB(void) { return glCreateProgram(); }
+API void glDeleteObjectARB(GLuint n) { if (glIsProgram(n)) glDeleteProgram(n); else glDeleteShader(n); }
+API void glAttachObjectARB(GLuint n, GLuint shader) { glAttachShader(n, shader); }
+API void glDetachObjectARB(GLuint n, GLuint shader) { glDetachShader(n, shader); }
+API void glUseProgramObjectARB(GLuint n) { glUseProgram(n); }
+API GLuint glGetHandleARB(GLenum what) { return what == 0x8B40 ? S.prog : 0; }
+API void glGetInfoLogARB(GLuint n, GLsizei max, GLsizei *length, GLchar *out) { if (glIsProgram(n)) glGetProgramInfoLog(n, max, length, out); else glGetShaderInfoLog(n, max, length, out); }
+API void glGetObjectParameterivARB(GLuint n, GLenum what, GLint *out) {
+    bool program = glIsProgram(n);
+    if (what == 0x8B4E) *out = program ? 0x8B40 : 0x8B48;
+    else if (program) glGetProgramiv(n, what, out);
+    else glGetShaderiv(n, what == 0x8B4F ? GL_SHADER_TYPE : what, out);
+}
+API void glGetObjectParameterfvARB(GLuint n, GLenum what, GLfloat *out) { GLint v = 0; glGetObjectParameterivARB(n, what, &v); *out = (GLfloat)v; }
+void glGetAttachedShaders(GLuint n, GLsizei max, GLsizei *length, GLuint *out) {
+    Prog *p = find(progs, n);
+    int i = 0;
+    for (auto &s : shaders) if (p && i < max && std::find(p->shaders.begin(), p->shaders.end(), s.second) != p->shaders.end()) out[i++] = s.first;
+    if (length) *length = i;
+}
+API void glGetAttachedObjectsARB(GLuint n, GLsizei max, GLsizei *length, GLuint *out) { glGetAttachedShaders(n, max, length, out); }
+API void glClientActiveTextureARB(GLenum t) { glClientActiveTexture(t); }
+API void glMultiTexCoord2fARB(GLenum t, GLfloat x, GLfloat y) { glMultiTexCoord2f(t, x, y); }
+API void glMultiTexCoord4fARB(GLenum t, GLfloat x, GLfloat y, GLfloat z, GLfloat w) { glMultiTexCoord4f(t, x, y, z, w); }
+API void glSecondaryColor3fEXT(GLfloat r, GLfloat g, GLfloat b) { glSecondaryColor3f(r, g, b); }
+API void glSecondaryColorPointerEXT(GLint n, GLenum type, GLsizei stride, const void *p) { glSecondaryColorPointer(n, type, stride, p); }
+API void glFogCoordfEXT(GLfloat f) { glFogCoordf(f); }
+API void glFogCoordPointerEXT(GLenum type, GLsizei stride, const void *p) { glFogCoordPointer(type, stride, p); }

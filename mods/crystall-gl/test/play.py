@@ -100,7 +100,49 @@ def online(url):
     return json.loads(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "crystall-test"}), timeout=60).read())
 
 
-def fabric(version, game):
+def modrinth(game, slug, folder, query=""):
+    versions = online("https://api.modrinth.com/v2/project/%s/version%s" % (slug, query))
+    best = next((x for x in versions if x["version_type"] == "release"), versions[0])
+    f = next((f for f in best["files"] if f["primary"]), best["files"][0])
+    print("[Test]", slug, best["version_number"])
+    mojang["fetch"](f["url"], os.path.join(game, folder, f["filename"].replace(" ", "_")))
+    return f["filename"].replace(" ", "_")
+
+
+PACKS = {"iris": "makeup-ultra-fast-shaders", "optifine": "makeup-ultra-fast-shaders", "bsl": "bsl-shaders", "complementary": "complementary-reimagined"}
+OPTIFINE = {"1.7.10": "E7", "1.8.9": "M5", "1.12.2": "G5", "1.13.2": "G5", "1.14.4": "G5", "1.15.2": "G6", "1.16.5": "G8"}
+
+
+def optifine(version, game, client, pack):
+    """OptiFine from its own page, put into a copy of the game's jar: (the new jar, more of the classpath)"""
+    import urllib.request, zipfile
+    name = "OptiFine_%s_HD_U_%s.jar" % (version, OPTIFINE[version])
+    installer = os.path.join(WORK, name)
+    if not os.path.exists(installer):
+        ask = lambda url: urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 crystall-test"}), timeout=120).read()
+        page = ask("https://optifine.net/adloadx?f=" + name).decode("utf-8", "replace")
+        open(installer, "wb").write(ask("https://optifine.net/" + re.search(r"downloadx\?f=[^'\"]+", page).group(0).replace("&amp;", "&")))
+    changed, whole = os.path.join(WORK, "changed-" + name), os.path.join(WORK, "whole-" + name)
+    subprocess.run([os.path.join(os.environ["JAVA_HOME"], "bin", "java"), "-cp", installer, "optifine.Patcher", client, installer, changed], check=True)
+    # Signed by Mojang: not with other classes next to them, so without the signature
+    with zipfile.ZipFile(whole, "w", zipfile.ZIP_DEFLATED) as z, zipfile.ZipFile(changed) as new, zipfile.ZipFile(client) as old:
+        done = set()
+        for source in (new, old):
+            names = source.namelist()
+            # From 1.13 on there is a copy for Forge and one for the game itself
+            for n in sorted(names, key=lambda n: not n.startswith("notch/")):
+                to = n.removeprefix("notch/")
+                if n.endswith("/") or n.startswith(("META-INF/", "srg/")) or to in done:
+                    continue
+                done.add(to)
+                z.writestr(to, source.read(n))
+    file = modrinth(game, pack, "shaderpacks")
+    open(os.path.join(game, "optionsshaders.txt"), "w").write("shaderPack=%s\n" % file)
+    print("[Test]", name)
+    return whole
+
+
+def fabric(version, game, pack):
     """Fabric with Sodium, Iris and one shader pack: (main class, more of the classpath)"""
     loader = online("https://meta.fabricmc.net/v2/versions/loader/" + version)[0]["loader"]["version"]
     profile = online("https://meta.fabricmc.net/v2/versions/loader/%s/%s/profile/json" % (version, loader))
@@ -110,17 +152,10 @@ def fabric(version, game):
         path = "%s/%s/%s/%s-%s.jar" % (group.replace(".", "/"), name, v, name, v)
         paths.append(mojang["fetch"](lib["url"] + path, os.path.join(WORK, "libraries", path)))
 
-    def modrinth(slug, folder, query):
-        versions = online("https://api.modrinth.com/v2/project/%s/version%s" % (slug, query))
-        best = next((x for x in versions if x["version_type"] == "release"), versions[0])
-        f = next((f for f in best["files"] if f["primary"]), best["files"][0])
-        print("[Test]", slug, best["version_number"])
-        mojang["fetch"](f["url"], os.path.join(game, folder, f["filename"].replace(" ", "_")))
-        return f["filename"].replace(" ", "_")
     only = "?loaders=%%5B%%22fabric%%22%%5D&game_versions=%%5B%%22%s%%22%%5D" % version
     for slug in ("sodium", "iris"):
-        modrinth(slug, "mods", only)
-    pack = modrinth(os.environ.get("PACK", "makeup-ultra-fast-shaders"), "shaderpacks", "")
+        modrinth(game, slug, "mods", only)
+    pack = modrinth(game, pack, "shaderpacks")
     os.makedirs(os.path.join(game, "config"), exist_ok=True)
     open(os.path.join(game, "config", "iris.properties"), "w").write("enableShaders=true\nshaderPack=%s\n" % pack)
     return profile["mainClass"], paths
@@ -128,8 +163,9 @@ def fabric(version, game):
 
 def main():
     version, out = sys.argv[1], os.path.abspath(sys.argv[2])
-    iris = version.endswith("-iris")
-    version = version.removesuffix("-iris")
+    # 1.12.2-optifine-bsl: with OptiFine and this shader pack
+    full, (version, *more) = version, version.split("-")
+    pack = PACKS[more[-1]] if more else ""
     os.makedirs(out, exist_ok=True)
     info, paths = mojang["get"](version)
     number = tuple(int(x) for x in version.split("."))
@@ -145,15 +181,18 @@ def main():
         paths = [p for p in paths if not any(x in p for x in ("/org/lwjgl/", "java-objc-bridge", "/jna"))]
         paths += [p for p in newer if "/org/lwjgl/" in p or "java-objc-bridge" in p or "/jna" in p]
     mojang["assets"](info)
-    game = os.path.join(WORK, "run-" + version)
+    game = os.path.join(WORK, "run-" + full)
     # A world of a version that is newer than the game would not open
     world(os.path.join(game, "saves", "test"), 0 if number < (1, 9) else 169 if number < (1, 10) else 922 if number < (1, 12) else 1343 if number < (1, 13) else 1631 if number < (1, 14) else 1976 if number < (1, 15) else 2230)
     open(os.path.join(game, "options.txt"), "w").write(
         "onboardAccessibility:false\ntutorialStep:none\nmaxFps:260\nenableVsync:false\nrenderDistance:8\nsimulationDistance:6\npauseOnLostFocus:false\nguiScale:2\n"
         "skipMultiplayerWarning:true\nnarrator:0\nautoJump:false\n")
     main_class = info["mainClass"]
-    if iris:
-        main_class, more = fabric(version, game)
+    if "optifine" in more:
+        client = next(p for p in paths if p.endswith(os.path.join("versions", version + ".jar")))
+        paths[paths.index(client)] = optifine(version, game, client, pack)
+    if "iris" in more:
+        main_class, more = fabric(version, game, pack)
         paths = more + [p for p in paths if "/org/ow2/asm/" not in p]  # Fabric brings its own ASM and takes no second
     new = number >= (1, 20)
     run = os.path.join(WORK, version + ".txt")

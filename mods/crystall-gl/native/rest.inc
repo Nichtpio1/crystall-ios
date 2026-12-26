@@ -121,8 +121,13 @@ void glGetSynciv(GLsync s, GLenum what, GLsizei max, GLsizei *length, GLint *out
 
 static const char *const EXTENSIONS[] = {"GL_ARB_buffer_storage", "GL_ARB_timer_query", "GL_ARB_sampler_objects", "GL_ARB_vertex_array_object", "GL_ARB_framebuffer_object",
     "GL_ARB_map_buffer_range", "GL_ARB_copy_buffer", "GL_ARB_sync", "GL_ARB_draw_elements_base_vertex", "GL_ARB_uniform_buffer_object", "GL_ARB_texture_swizzle", "GL_ARB_depth_clamp",
-    "GL_ARB_explicit_attrib_location", "GL_ARB_instanced_arrays", "GL_EXT_texture_filter_anisotropic", "GL_ARB_texture_filter_anisotropic", "GL_NV_fog_distance"};
-#define EXTENSION_COUNT ((int)(sizeof EXTENSIONS / sizeof *EXTENSIONS) - !compat)  // the last one is for old versions
+    "GL_ARB_explicit_attrib_location", "GL_ARB_instanced_arrays", "GL_EXT_texture_filter_anisotropic", "GL_ARB_texture_filter_anisotropic",
+    // From here on for old versions: what they or their shader mods ask for by the older name
+    "GL_NV_fog_distance", "GL_ARB_shader_objects", "GL_ARB_vertex_shader", "GL_ARB_fragment_shader", "GL_ARB_shading_language_100", "GL_ARB_vertex_buffer_object", "GL_ARB_multitexture",
+    "GL_ARB_draw_buffers", "GL_ARB_texture_float", "GL_ARB_depth_texture", "GL_ARB_shadow", "GL_ARB_texture_non_power_of_two", "GL_ARB_texture_rg", "GL_ARB_half_float_pixel", "GL_ARB_occlusion_query",
+    "GL_ARB_texture_env_combine", "GL_ARB_texture_cube_map", "GL_ARB_shader_texture_lod", "GL_ARB_instanced_arrays", "GL_ARB_draw_instanced", "GL_EXT_framebuffer_object", "GL_EXT_framebuffer_blit",
+    "GL_EXT_blend_func_separate", "GL_EXT_blend_equation_separate", "GL_EXT_secondary_color", "GL_EXT_fog_coord", "GL_EXT_packed_depth_stencil", "GL_EXT_gpu_shader4", "GL_EXT_bgra"};
+#define EXTENSION_COUNT ((int)(sizeof EXTENSIONS / sizeof *EXTENSIONS) - (compat ? 0 : 29))
 const GLubyte *glGetString(GLenum what) {
     static std::string name, all;
     switch (what) {
