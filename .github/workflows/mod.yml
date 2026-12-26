@@ -37,6 +37,7 @@ jobs:
           mkdir -p ~/out
           cd mods/crystall-mod
           bash inside.sh ~/inside > ~/out/inside.txt 2>&1 || { tail -40 ~/out/inside.txt; exit 1; }
+          gradle remapJar -Pinside=$HOME/inside --console=plain > ~/out/build.txt 2>&1; cp build/libs/crystall-0.1.0.jar ~/out/
           RUN=; METAL=
           if [ "${{ matrix.name }}" = metal ]; then
             bash test-metal.sh > ~/out/metal.txt 2>&1 || { tail -40 ~/out/metal.txt; exit 1; }
@@ -48,9 +49,14 @@ jobs:
             RUN='xvfb-run -a -s "-screen 0 1920x1200x24"'
           fi
           (eval $RUN gradle runFinished -Pinside=$HOME/inside $METAL -Pbeside="${{ matrix.beside }}" -Pw=${{ matrix.w }} -Ph=${{ matrix.h }} --console=plain > ~/out/log.txt 2>&1; echo "ended with $?" >> ~/out/log.txt) &
-          for i in $(seq 240); do sleep 5; kill -0 $! 2>/dev/null || break; done
-          kill $! 2>/dev/null && echo "it did not end" >> ~/out/log.txt
-          cp build/libs/crystall-0.1.0.jar ~/out/
+          for i in $(seq 66); do sleep 5; kill -0 $! 2>/dev/null || break; done
+          if kill -0 $! 2>/dev/null; then
+            echo "it did not end" >> ~/out/log.txt
+            ps aux | grep -v grep | grep -i "java\|xvfb" | cut -c1-400 > ~/out/stuck.txt
+            for p in $(jps -q); do timeout 20 jstack $p >> ~/out/stuck.txt 2>&1; done
+            cp -r run/logs ~/out/ 2>/dev/null
+            for p in $(jps -q); do kill -9 $p; done
+          fi
           cp -r run/crash-reports ~/out/ 2>/dev/null
           for p in run/screenshots/*.png; do
             t=~/out/$(basename "$p" .png).jpg
