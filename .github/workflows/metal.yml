@@ -1,4 +1,5 @@
 name: Test Crystall Metal
+# GitHub does not always have a free Mac: then the test has to be started again
 
 # Builds the Metal engine (mods/crystall-metal) and plays real Minecraft with it on a Mac. The pictures,
 # the frame times and the log go to the branches crystall-metal-results-metal, -opengl and -shaders.
