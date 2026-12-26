@@ -1,0 +1,9 @@
+UITEST tall-04-LauncherProfiles-2 cut off: "Fabric with shaders and many mods" has 253 x 20, needs 273 x 20
+UITEST tall-04-LauncherProfiles-3 cut off: "Fabric with shaders and many mods" has 253 x 20, needs 273 x 20
+UITEST cloud ok put: one, {
+    path = "Library/Application Support/minecraft/saves/Cloud world";
+    rev = 1;
+    stamp = "1798310696 8";
+}, (
+    "Cloud world 0A0A0A0A 1.zip"
+)
