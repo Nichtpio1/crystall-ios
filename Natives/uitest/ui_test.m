@@ -227,11 +227,11 @@ static void Startup(void) {
         [cable play];
     });
     sleep(5);
-    const double moments[] = {1.7, 4.4, 5.3, 5.8, 3.6};
+    NSArray<NSNumber *> *moments = @[@1.7, @4.4, @5.3, @5.8, @3.6];
     for (int i = 0; i < 5; i++) {
         Main(^{
             cable.backgroundColor = UIColor.clearColor;
-            NSString *still = [NSString stringWithFormat:@"run++; now.linked = %@; now.failed = %@; draw(%f); 1", i < 4 ? @"4.13" : @"undefined", i < 4 ? @"undefined" : @"3.2", moments[i]];
+            NSString *still = [NSString stringWithFormat:@"run++; now.linked = %@; now.failed = %@; draw(%@); 1", i < 4 ? @"4.13" : @"undefined", i < 4 ? @"undefined" : @"3.2", moments[i]];
             for (UIView *v in cable.subviews) if ([v isKindOfClass:WKWebView.class]) [(WKWebView *)v evaluateJavaScript:still completionHandler:^(id result, NSError *error) {
                 if (error) fprintf(stderr, "UITEST cable: %s\n", error.description.UTF8String);
             }];
