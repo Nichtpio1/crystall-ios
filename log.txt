@@ -1,0 +1,17 @@
+345 functions, 414 old ones, 210 again under an older name
+== 1.12.2-optifine
+2026-12-26 17:45:00.464 java[1305:6883] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[Shim] TIME things: 65 fps
+[Shim] TIME above: 83 fps
+[Test] makeup-ultra-fast-shaders 9.6b
+[Test] OptiFine_1.12.2_HD_U_G5.jar
+the game ended with 0
+== 1.12.2-optifine-bsl
+2026-12-26 17:47:27.839 java[3607:14658] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+2026-12-26 17:48:03.972 java[3607:14658] [CrystallGL] fragment shader: program_source:136:10: error: expected unqualified-id
+2026-12-26 17:48:03.973 java[3607:14658] [CrystallGL] fragment shader: (null)
+[Shim] TIME things: 62 fps
+[Shim] TIME above: 51 fps
+[Test] bsl-shaders 10.1.10
+[Test] OptiFine_1.12.2_HD_U_G5.jar
+the game ended with 0
