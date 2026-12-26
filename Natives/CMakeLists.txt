@@ -138,6 +138,7 @@ add_executable(Crystall
 
   installer/FabricInstallViewController.m
   installer/ForgeInstallViewController.m
+  installer/OptiFineInstallViewController.m
   installer/ModpackInstallViewController.m
   installer/FabricUtils.m
   installer/modpack/ModpackUtils.m

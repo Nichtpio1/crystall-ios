@@ -56,6 +56,7 @@ public final class Tools {
         String[] launchArgs = getMinecraftArgs(profile, versionInfo);
         // System.out.println("Minecraft Args: " + Arrays.toString(launchArgs));
 
+        finishOptiFine(versionInfo);
         final String launchClassPath = generateLaunchClassPath(versionInfo);
 
         System.out.println("Args init finished. Now starting game");
@@ -74,6 +75,36 @@ public final class Tools {
         Class<?> clazz = loader.loadClass(versionInfo.mainClass);
         Method method = clazz.getMethod("main", String[].class);
         method.invoke(null, new Object[]{launchArgs});
+    }
+
+    // OptiFine's file has only what it changes in Minecraft's classes. Its own patcher puts them together, as its
+    // installer does: once, at the first start (Natives/installer/OptiFineInstallViewController.m)
+    private static void finishOptiFine(JMinecraftVersionList.Version info) {
+        for (DependentLibrary library : info.libraries) {
+            if (!library.name.startsWith("optifine:OptiFine:")) continue;
+            File jar = new File(DIR_HOME_LIBRARY, artifactToPath(library)), client = new File(DIR_HOME_VERSION, info.id + "/" + info.id + ".jar");
+            File part = new File(jar.getPath() + ".part");
+            if (!jar.isFile() || !client.isFile()) continue;
+            boolean open = false;
+            try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(jar)) {
+                if (zip.getEntry("optifine/Patcher.class") == null) continue;
+                for (java.util.zip.ZipEntry entry : java.util.Collections.list(zip.entries())) if (entry.getName().endsWith(".xdelta")) { open = true; break; }
+            } catch (IOException e) {
+                e.printStackTrace();
+                continue;
+            }
+            if (!open) continue;
+            System.out.println("Putting OptiFine together with Minecraft");
+            part.delete();
+            try (java.net.URLClassLoader loader = new java.net.URLClassLoader(new java.net.URL[]{jar.toURI().toURL()}, Tools.class.getClassLoader())) {
+                loader.loadClass("optifine.Patcher").getMethod("main", String[].class).invoke(null, new Object[]{new String[]{client.getPath(), jar.getPath(), part.getPath()}});
+                java.nio.file.Files.move(part.toPath(), jar.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (Throwable e) {
+                // It can also do this while the game runs, only slower
+                e.printStackTrace();
+                part.delete();
+            }
+        }
     }
 
     public static String[] getMinecraftArgs(MinecraftAccount profile, JMinecraftVersionList.Version versionInfo) {
@@ -498,6 +529,12 @@ createLibraryInfo(libItem);
                 inheritLibraryList.addAll(Arrays.asList(customVer.libraries));
                 inheritsVer.libraries = inheritLibraryList.toArray(new DependentLibrary[0]);
                 preProcessLibraries(inheritsVer.libraries);
+
+                // Before 1.13 the arguments are one text; a version on top of it may still have a list
+                if (inheritsVer.arguments == null && inheritsVer.minecraftArguments != null && customVer.minecraftArguments == null
+                        && customVer.arguments != null && customVer.arguments.game != null) {
+                    for (Object arg : customVer.arguments.game) if (arg instanceof String) inheritsVer.minecraftArguments += " " + arg;
+                }
 
                 // Inheriting Minecraft 1.13+ with append custom args
                 if (inheritsVer.arguments != null && customVer.arguments != null) {

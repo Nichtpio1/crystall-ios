@@ -363,7 +363,7 @@
 "login.warn.message.ios19_jitdead" = "Aufgrund von Änderungen in iOS, die das Aktivieren von JIT verhindern, kann Crystall in seinem aktuellen Zustand nicht funktionieren.\n\nMit OK wird die App geschlossen.";
 "Profiles" = "Profile";
 "preference.title.renderer.release.mg" = "MobileGlues";
-"preference.title.renderer.debug.metal" = "Crystall Metal (ab 1.17) – ohne OpenGL, BETA";
+"preference.title.renderer.debug.metal" = "Crystall Metal (ab 1.7.10) – ohne OpenGL, BETA";
 "preference.title.renderer.debug.mg" = "MobileGlues (1.17+) – stellt OpenGL 4.0 bereit, EXPERIMENTELL";
 "preference.title.performance_hud" = "Leistungsanzeige einblenden";
 "preference.detail.performance_hud" = "Zeigt, wenn verfügbar, die Leistungsüberwachung als Overlay an.";
@@ -897,3 +897,7 @@
 "crystall.report.ask" = "%@ hat sich von selbst geschlossen";
 "crystall.report.ask.text" = "Möchtest du es melden? Du kannst das Log ansehen, bevor es gesendet wird. Es hilft, den Fehler zu beheben.";
 "crystall.report.later" = "Jetzt nicht";
+
+"crystall.optifine.how" = "Such deine Version, tippe auf „(Mirror)“, dann auf „Download“";
+"crystall.optifine.file" = "Datei wählen";
+"crystall.optifine.wrong" = "Das ist nicht OptiFine, oder die Datei heißt anders als auf der Seite.";

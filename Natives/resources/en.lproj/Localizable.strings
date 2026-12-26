@@ -243,7 +243,7 @@
 "preference.title.renderer.debug.auto" = "Auto: gl4es or ANGLE";
 "preference.title.renderer.debug.gl4es" = "holy gl4es - exports OpenGL 2.1";
 "preference.title.renderer.debug.angle" = "ANGLE (1.17+) - exports OpenGL 3.2 (Core Profile, limited)";
-"preference.title.renderer.debug.metal" = "Crystall Metal (1.17 and later) - no OpenGL, BETA";
+"preference.title.renderer.debug.metal" = "Crystall Metal (1.7.10 and later) - no OpenGL, BETA";
 "preference.title.renderer.debug.mg" = "MobileGlues (1.17+) - exports OpenGL 4.0, EXPERIMENTAL";
 "preference.title.renderer.debug.zink" = "Zink (Mesa 21.0) - exports OpenGL 4.1";
 
@@ -889,3 +889,7 @@
 "crystall.report.ask" = "%@ closed by itself";
 "crystall.report.ask.text" = "Would you like to report it? You can look at the log before it is sent. It helps to fix it.";
 "crystall.report.later" = "Not now";
+
+"crystall.optifine.how" = "Find your version, tap “(Mirror)”, then “Download”";
+"crystall.optifine.file" = "Choose a file";
+"crystall.optifine.wrong" = "This is not OptiFine, or it has another name than on its page.";
