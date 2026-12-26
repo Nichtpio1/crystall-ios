@@ -31,6 +31,7 @@ make_one arm64 & A=$!
 make_one x86_64 & B=$!
 wait $A; wait $B
 lipo -create "$OUT/Crystall-arm64" "$OUT/Crystall-x86_64" -output "$APP/Contents/MacOS/Crystall"
+cp "$HERE"/../Natives/resources/report.{html,js} "$APP/Contents/Resources/"
 cp "$HERE/../website/sky.jpg" "$APP/Contents/Resources/sky.jpg"
 cp "$HERE/../LICENSE" "$APP/Contents/Resources/LICENSE" 2>/dev/null || true
 sed "s/VERSION/$2/g" "$HERE/Info.plist" > "$APP/Contents/Info.plist"
