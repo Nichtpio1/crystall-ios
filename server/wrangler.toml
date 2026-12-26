@@ -1,0 +1,13 @@
+name = "crystall"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+[triggers]
+crons = ["23 4 * * *"]
+[[d1_databases]]
+binding = "DB"
+database_name = "crystall"
+database_id = "DATABASE_ID"
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]

@@ -1,0 +1,16 @@
+-- state: 0 new, 1 shown with its text, 2 hidden
+CREATE TABLE IF NOT EXISTS reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, made INTEGER NOT NULL, state INTEGER NOT NULL DEFAULT 0,
+  result TEXT NOT NULL, problem TEXT NOT NULL DEFAULT '', platform TEXT NOT NULL, app TEXT NOT NULL DEFAULT '',
+  game TEXT NOT NULL, loader TEXT NOT NULL DEFAULT '', renderer TEXT NOT NULL DEFAULT '', device TEXT NOT NULL DEFAULT '',
+  extra TEXT NOT NULL DEFAULT '', text TEXT NOT NULL DEFAULT '', has_log INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS reports_game ON reports (game, state);
+CREATE INDEX IF NOT EXISTS reports_state ON reports (state, id);
+-- Logs are only for the developer and are deleted after 90 days
+CREATE TABLE IF NOT EXISTS logs (report INTEGER PRIMARY KEY, made INTEGER NOT NULL, data BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS reviews (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, made INTEGER NOT NULL, state INTEGER NOT NULL DEFAULT 0,
+  stars INTEGER NOT NULL, name TEXT NOT NULL DEFAULT '', platform TEXT NOT NULL, text TEXT NOT NULL DEFAULT '');
+CREATE INDEX IF NOT EXISTS reviews_state ON reviews (state, id);
+-- How often an address sent something today; the address itself is not kept
+CREATE TABLE IF NOT EXISTS hits (who TEXT PRIMARY KEY, day INTEGER NOT NULL, count INTEGER NOT NULL);

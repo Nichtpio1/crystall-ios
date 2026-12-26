@@ -1,0 +1,30 @@
+// node server/test.mjs <address of a running server> <its key>
+const [at, key] = process.argv.slice(2); let bad = 0;
+const ok = (yes, what) => { console.log(yes ? 'ok     ' : 'FAILED ', what); if (!yes) bad++; };
+const get = async (p, more) => { const r = await fetch(at + p, more), t = await r.text(); let d; try { d = JSON.parse(t); } catch { d = t; } return { s: r.status, d, h: r.headers }; };
+const post = (p, d, more = {}) => get(p, { method: 'POST', body: typeof d === 'string' ? d : JSON.stringify(d), ...more });
+const admin = { headers: { authorization: 'Bearer ' + key } }, wait = () => new Promise(r => setTimeout(r, 50));
+const good = { result: 'broken', problem: 'crash', platform: 'ipad', app: '1.0b117', game: '1.21.11', loader: 'fabric', renderer: 'metal', device: 'iPad13,16', text: 'It closes <b>at</b> 80 %', log: 'line\n'.repeat(50000) + 'end' };
+let r = await post('/api/report', good); ok(r.s === 200 && r.d.id > 0, 'a report is taken'); const id = r.d.id;
+ok(r.h.get('access-control-allow-origin') === '*', 'pages elsewhere may send one');
+ok((await post('/api/report', { ...good, result: 'works', problem: undefined, text: '', log: '' })).s === 200, 'it works, without words');
+for (const [what, change] of [['a made-up result', { result: 'x' }], ['no reason', { problem: '' }], ['a rude version', { game: 'rude words' }], ['a rude app version', { app: 'x' }], ['a made-up renderer', { renderer: "'; DROP" }], ['no words', { text: '' }], ['a made-up device', { platform: 'fridge' }]])
+  ok((await post('/api/report', { ...good, ...change })).s === 400, 'refused: ' + what);
+for (const game of ['26.3', '1.7.10', '25w14a', 'b1.7.3', '1.21.11-rc1', '1.21-pre2', '26.4-snapshot-3']) { r = await post('/api/report', { ...good, game, log: '' }, { headers: { 'cf-connecting-ip': '192.0.2.' + game.length } }); ok(r.s === 200 || r.s === 429, 'version ' + game + ' ' + r.s); }
+ok((await post('/api/report', 'nonsense')).s === 400, 'refused: nonsense');
+r = await get('/api/list'); ok(r.d.rows.some(x => x.game === '1.21.11' && x.result === 'broken' && x.renderer === 'metal'), 'it is counted');
+r = await get('/api/version?game=1.21.11'); ok(r.d.reports.length === 2 && r.d.reports.every(x => x.text === '' && x.device === ''), 'typed words are not shown yet');
+ok((await get('/admin/items')).s === 401 && (await get('/admin/items', { headers: { authorization: 'Bearer wrong' } })).s === 401 && (await get('/admin/log?id=' + id)).s === 401, 'only the key opens the rest');
+r = await get('/admin/items?of=reports&state=0', admin); ok(r.s === 200 && r.d.items.some(x => x.id === id && x.has_log) && r.d.waiting.reports > 1, 'the developer sees it');
+r = await get('/admin/log?id=' + id, admin); ok(r.d === good.log, 'with the whole log');
+ok((await post('/admin/set?of=reports', { id, state: 1 }, admin)).s === 200, 'show it'); await wait();
+r = await get('/api/version?game=1.21.11'); ok(r.d.reports.some(x => x.text === good.text && x.device === good.device), 'now its words are there');
+await post('/admin/set?of=reports', { id, state: 2 }, admin); r = await get('/api/version?game=1.21.11'); ok(r.d.reports.length === 1, 'hidden is gone');
+await post('/admin/set?of=reports', { id, state: 'delete' }, admin); ok((await get('/admin/log?id=' + id, admin)).s === 404, 'deleted with its log');
+ok((await post('/api/review', { stars: 5, name: 'Alex', platform: 'ipad', text: 'Very good' })).s === 200, 'a review'); ok((await post('/api/review', { stars: 2, platform: 'android', text: 'Crashes for me' })).s === 200, 'a bad one too');
+ok((await post('/api/review', { stars: 9, platform: 'ipad', text: 'Very good' })).s === 400, 'not nine stars');
+r = await get('/api/reviews'); ok(r.d.count === 0, 'not shown yet'); r = await get('/admin/items?of=reviews', admin); for (const i of r.d.items) await post('/admin/set?of=reviews', { id: i.id, state: 1 }, admin);
+r = await get('/api/reviews'); ok(r.d.count === 2 && r.d.average === 3.5 && r.d.reviews[1].name === 'Alex', 'average 3.5');
+await post('/api/review', { stars: 5, platform: 'ipad', text: 'Very good' }); ok((await post('/api/review', { stars: 5, platform: 'ipad', text: 'Very good' })).s === 429, 'not more than three a day');
+r = await get('/admin'); ok(r.s === 200 && r.h.get('content-security-policy').includes("'none'"), 'the page for the developer'); ok((await get('/nothing')).s === 404, 'nothing else');
+process.exit(bad ? 1 : 0);

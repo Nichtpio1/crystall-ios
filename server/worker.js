@@ -1,0 +1,181 @@
+// Crystall's reports and reviews: a Cloudflare Worker with a D1 database.
+//   GET  /api/list      what works, by Minecraft version        GET  /api/version?game=1.21.11   the reports of one version
+//   GET  /api/reviews   the shown reviews                       POST /api/report, /api/review
+//   /admin              where the developer reads and shows them (needs ADMIN_KEY)
+// What a report says with fixed words is counted at once. Anything a person typed is only shown after the developer looked at it.
+import adminPage from './admin.html';
+
+export const RESULTS = ['works', 'problems', 'broken'];
+export const PROBLEMS = ['crash', 'freeze', 'picture', 'controls', 'sound', 'slow', 'other'];
+export const PLATFORMS = ['iphone', 'ipad', 'android', 'windows', 'mac', 'linux'];
+export const LOADERS = ['vanilla', 'fabric', 'quilt', 'forge', 'neoforge', 'cleanroom', 'other'];
+export const RENDERERS = ['auto', 'metal', 'vulkan', 'mobileglues', 'gl4es', 'angle', 'zink', 'ltw', 'kopper', 'other'];
+const DAY = 86400000, LOG_DAYS = 90, MOST_LOG = 1500000;
+
+const headers = { 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' };
+const json = (data, status = 200, more = {}) => new Response(JSON.stringify(data), { status, headers: { ...headers, 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...more } });
+class Wrong extends Error { constructor(text, status = 400) { super(text); this.status = status; } }
+
+const one = (value, list, name, fallback) => {
+  if (list.includes(value)) return value;
+  if (fallback !== undefined && (value === undefined || value === '')) return fallback;
+  throw new Wrong('Please choose: ' + name);
+};
+// Plain text of one person: no control characters, not too long
+const words = (value, most, lines = false) => {
+  if (typeof value !== 'string') return '';
+  value = value.replace(lines ? /[\u0000-\u0009\u000b-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g : /[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ').trim();
+  return [...value].slice(0, most).join('');
+};
+const hex = data => [...new Uint8Array(data)].map(b => b.toString(16).padStart(2, '0')).join('');
+async function sign(env, text) {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.ADMIN_KEY), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return hex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(text)));
+}
+
+/** Counts one more for this address today; too many are refused. */
+async function limit(env, request, what, most) {
+  const day = Math.floor(Date.now() / DAY), who = (await sign(env, `${what}|${day}|${request.headers.get('cf-connecting-ip') || ''}`)).slice(0, 32);
+  const row = await env.DB.prepare('INSERT INTO hits (who, day, count) VALUES (?, ?, 1) ON CONFLICT (who) DO UPDATE SET count = count + 1 RETURNING count').bind(who, day).first();
+  if (row.count > most) throw new Wrong('That was a lot for one day. Please try again tomorrow.', 429);
+}
+
+async function body(request, most) {
+  if (Number(request.headers.get('content-length') || 0) > most) throw new Wrong('That is too big.', 413);
+  const text = await request.text();
+  if (text.length > most) throw new Wrong('That is too big.', 413);
+  try { const data = JSON.parse(text); if (data && typeof data === 'object' && !Array.isArray(data)) return data; } catch { /* below */ }
+  throw new Wrong('This could not be read.');
+}
+
+async function report(request, env) {
+  const m = await body(request, MOST_LOG * 2);
+  const result = one(m.result, RESULTS, 'how it runs'), problem = result === 'works' ? '' : one(m.problem, PROBLEMS, 'what is wrong');
+  const platform = one(m.platform, PLATFORMS, 'your device'), loader = one(m.loader, LOADERS, 'the mod loader', ''), renderer = one(m.renderer, RENDERERS, 'the renderer', '');
+  const game = words(m.game, 24), app = words(m.app, 24);
+  // 1.21.11, 26.3, 1.21-pre1, 25w14a, b1.7.3
+  if (!/^(?:[abc]?\d{1,2}(?:\.\d{1,3}){1,3}(?:[_-](?:pre|rc|snapshot)-?\d{1,2}|_\d{1,2})?|\d{2}w\d{2}[a-z])$/.test(game)) throw new Wrong('Please write the Minecraft version like 1.21.11');
+  if (app && !/^[0-9]{1,3}(?:\.[0-9]{1,4}){1,3}(?:b[0-9]{1,4})?$/.test(app)) throw new Wrong('Please write the Crystall version like 1.0b117');
+  const text = words(m.text, 2000, true);
+  if (result !== 'works' && text.length < 5) throw new Wrong('Please say in a few words what happened.');
+  const log = typeof m.log === 'string' ? m.log.slice(-MOST_LOG) : '';
+  await limit(env, request, 'report', 12);
+  const made = Date.now();
+  const row = await env.DB.prepare('INSERT INTO reports (made, result, problem, platform, app, game, loader, renderer, device, extra, text, has_log) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id')
+    .bind(made, result, problem, platform, app, game, loader, renderer, words(m.device, 60), words(m.extra, 200), text, log ? 1 : 0).first();
+  if (log) {
+    const packed = await new Response(new Blob([log]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+    if (packed.byteLength < 900000) await env.DB.prepare('INSERT INTO logs (report, made, data) VALUES (?, ?, ?)').bind(row.id, made, packed).run();
+    else await env.DB.prepare('UPDATE reports SET has_log = 0 WHERE id = ?').bind(row.id).run();
+  }
+  kept.clear();
+  return json({ ok: true, id: row.id });
+}
+
+async function review(request, env) {
+  const m = await body(request, 20000);
+  if (![1, 2, 3, 4, 5].includes(m.stars)) throw new Wrong('Please choose 1 to 5 stars.');
+  const platform = one(m.platform, PLATFORMS, 'your device'), text = words(m.text, 800, true);
+  if (text.length < 5) throw new Wrong('Please write a few words.');
+  await limit(env, request, 'review', 3);
+  await env.DB.prepare('INSERT INTO reviews (made, stars, name, platform, text) VALUES (?, ?, ?, ?, ?)').bind(Date.now(), m.stars, words(m.name, 30), platform, text).run();
+  return json({ ok: true });
+}
+
+// Lists are kept for a minute, so that many visitors at once do not use up the database
+const kept = new Map();
+async function keep(key, make) {
+  const now = Date.now(), have = kept.get(key);
+  if (have && have.until > now) return have.data;
+  const data = await make();
+  if (kept.size > 200) kept.clear();
+  kept.set(key, { until: now + 60000, data });
+  return data;
+}
+const cached = async (key, make) => json(await keep(key, make), 200, { 'cache-control': 'public, max-age=60' });
+
+const list = env => cached('list', async () => {
+  const { results } = await env.DB.prepare('SELECT game, platform, renderer, result, COUNT(*) AS n, MAX(made) AS last FROM reports WHERE state < 2 GROUP BY game, platform, renderer, result').all();
+  return { rows: results };
+});
+const version = (env, game) => cached('v ' + game, async () => {
+  // Typed words only when the developer has let them through
+  const { results } = await env.DB.prepare(`SELECT id, made, result, problem, platform, app, loader, renderer,
+    CASE state WHEN 1 THEN device ELSE '' END AS device, CASE state WHEN 1 THEN extra ELSE '' END AS extra, CASE state WHEN 1 THEN text ELSE '' END AS text
+    FROM reports WHERE game = ? AND state < 2 ORDER BY id DESC LIMIT 60`).bind(game).all();
+  return { game, reports: results };
+});
+const reviews = env => cached('reviews', async () => {
+  const [all, last] = await env.DB.batch([
+    env.DB.prepare('SELECT stars, COUNT(*) AS n FROM reviews WHERE state = 1 GROUP BY stars'),
+    env.DB.prepare('SELECT made, stars, name, platform, text FROM reviews WHERE state = 1 ORDER BY id DESC LIMIT 60')]);
+  const count = all.results.reduce((a, r) => a + r.n, 0);
+  return { count, average: count ? all.results.reduce((a, r) => a + r.n * r.stars, 0) / count : 0, stars: Object.fromEntries(all.results.map(r => [r.stars, r.n])), reviews: last.results };
+});
+
+async function admin(request, env, url) {
+  const given = (request.headers.get('authorization') || '').replace(/^Bearer /, '');
+  // Compared by their signatures, so the time it takes says nothing about the key
+  if (!given || await sign(env, given) !== await sign(env, env.ADMIN_KEY)) {
+    await limit(env, request, 'admin', 20);
+    throw new Wrong('This is not the right key.', 401);
+  }
+  const table = url.searchParams.get('of') === 'reviews' ? 'reviews' : 'reports';
+  if (url.pathname === '/admin/items') {
+    const state = Number(url.searchParams.get('state')) || 0, before = Number(url.searchParams.get('before')) || Number.MAX_SAFE_INTEGER;
+    const [items, counts] = await env.DB.batch([
+      env.DB.prepare(`SELECT * FROM ${table} WHERE state = ? AND id < ? ORDER BY id DESC LIMIT 50`).bind(state, before),
+      env.DB.prepare("SELECT 'reports' AS of, COUNT(*) AS n FROM reports WHERE state = 0 UNION ALL SELECT 'reviews', COUNT(*) FROM reviews WHERE state = 0")]);
+    return json({ items: items.results, waiting: Object.fromEntries(counts.results.map(r => [r.of, r.n])) });
+  }
+  if (url.pathname === '/admin/log') {
+    const row = await env.DB.prepare('SELECT data FROM logs WHERE report = ?').bind(Number(url.searchParams.get('id')) || 0).first();
+    if (!row) throw new Wrong('This log is gone. Logs are kept for 90 days.', 404);
+    const text = new Response(new Blob([new Uint8Array(row.data)]).stream().pipeThrough(new DecompressionStream('gzip')));
+    return new Response(await text.text(), { headers: { ...headers, 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
+  }
+  if (url.pathname === '/admin/set' && request.method === 'POST') {
+    const m = await body(request, 1000);
+    if (!Number.isSafeInteger(m.id)) throw new Wrong('Which one?');
+    if (m.state === 'delete') {
+      await env.DB.prepare(`DELETE FROM ${table} WHERE id = ?`).bind(m.id).run();
+      if (table === 'reports') await env.DB.prepare('DELETE FROM logs WHERE report = ?').bind(m.id).run();
+    } else if ([0, 1, 2].includes(m.state)) await env.DB.prepare(`UPDATE ${table} SET state = ? WHERE id = ?`).bind(m.state, m.id).run();
+    else throw new Wrong('What should happen with it?');
+    kept.clear();
+    return json({ ok: true });
+  }
+  throw new Wrong('There is nothing here.', 404);
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url), get = request.method === 'GET';
+    try {
+      if (!env.ADMIN_KEY || env.ADMIN_KEY.length < 12) throw new Wrong('The server still needs its key.', 503);
+      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...headers, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });
+      if (get && url.pathname === '/admin') return new Response(adminPage, { headers: { 'content-type': 'text/html; charset=utf-8', 'x-frame-options': 'DENY', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'cache-control': 'no-store',
+        'content-security-policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" } });
+      if (url.pathname.startsWith('/admin/')) return await admin(request, env, url);
+      if (get && url.pathname === '/api/list') return await list(env);
+      if (get && url.pathname === '/api/version') return await version(env, words(url.searchParams.get('game'), 24));
+      if (get && url.pathname === '/api/reviews') return await reviews(env);
+      if (request.method === 'POST' && url.pathname === '/api/report') return await report(request, env);
+      if (request.method === 'POST' && url.pathname === '/api/review') return await review(request, env);
+      if (get && url.pathname === '/') return Response.redirect('https://nichtpio1.github.io/crystall-ios/', 302);
+      throw new Wrong('There is nothing here.', 404);
+    } catch (e) {
+      if (e instanceof Wrong) return json({ error: e.message }, e.status);
+      console.error(e);
+      return json({ error: 'The server has a problem right now. Please try again later.' }, 500);
+    }
+  },
+  // Once a day: old logs and yesterday's counts go
+  async scheduled(event, env) {
+    const old = Date.now() - LOG_DAYS * DAY;
+    await env.DB.batch([
+      env.DB.prepare('UPDATE reports SET has_log = 0 WHERE id IN (SELECT report FROM logs WHERE made < ?)').bind(old),
+      env.DB.prepare('DELETE FROM logs WHERE made < ?').bind(old),
+      env.DB.prepare('DELETE FROM hits WHERE day < ?').bind(Math.floor(Date.now() / DAY))]);
+  }
+};

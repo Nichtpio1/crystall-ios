@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Crystall reports</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#17131c;color:#f6f2fa;font:16px/1.5 system-ui,sans-serif}
+main{width:min(860px,100% - 32px);margin:28px auto 80px}h1{font-size:26px;margin:0 0 18px}
+button,input{font:inherit;color:inherit;border:0;border-radius:9px;background:#322a3d;padding:9px 16px;min-height:42px}button{cursor:pointer}button:hover{background:#40364e}
+button.on,button.main{background:#8b46c8}input{width:100%;background:#221c2a;border:1px solid #4a3e58}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.item{background:#221c2a;border-radius:12px;padding:18px;margin-top:12px}
+.item p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 14px}.soft{color:#c5bbd1;font-size:15px}b.works{color:#57d47c}b.problems{color:#ffb84d}b.broken{color:#ff7d76}
+pre{max-height:60vh;overflow:auto;background:#100d14;border-radius:9px;padding:14px;font:12.5px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}#note{color:#ffb84d;min-height:1.5em}
+</style></head><body><main>
+<h1>Crystall reports</h1>
+<form id="login"><p class="soft">The key you chose as ADMIN_KEY. It stays in this tab only.</p><div class="row"><input id="key" type="password" autocomplete="current-password" aria-label="Key"></div><button class="main">Open</button></form>
+<div id="app" hidden><div class="row" id="of"></div><div class="row" id="state"></div><div id="items"></div><button id="more" hidden style="margin-top:16px">Older ones</button></div><p id="note" role="status"></p>
+</main><script>
+const $ = id => document.getElementById(id), make = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+let key = sessionStorage.getItem('key') || '', of = 'reports', state = 0, last = null, waiting = {};
+const ask = async (path, more = {}) => { const r = await fetch('/admin/' + path, { ...more, headers: { authorization: 'Bearer ' + key } }); if (!r.ok) throw Object.assign(new Error((await r.json()).error), { status: r.status }); return r; };
+const tell = e => { $('note').textContent = e ? e.message || e : ''; if (e && e.status === 401) { sessionStorage.removeItem('key'); $('login').hidden = false; $('app').hidden = true; } };
+function tabs() {
+  $('of').replaceChildren(...['reports', 'reviews'].map(o => { const b = make('button', o[0].toUpperCase() + o.slice(1) + (waiting[o] ? ` (${waiting[o]} new)` : ''), o === of ? 'on' : ''); b.onclick = () => { of = o; load(); }; return b; }));
+  $('state').replaceChildren(...['New', 'Shown', 'Hidden'].map((n, i) => { const b = make('button', n, i === state ? 'on' : ''); b.onclick = () => { state = i; load(); }; return b; }));
+}
+function item(i) {
+  const box = make('div', null, 'item'), head = make('div'), act = make('div', null, 'row');
+  if (of === 'reviews') head.append(make('b', '★'.repeat(i.stars) + '☆'.repeat(5 - i.stars)), ' ' + (i.name || 'No name') + ', ' + i.platform);
+  else head.append(make('b', i.result, i.result), ` ${i.problem}  Minecraft ${i.game} ${i.loader}, ${i.renderer || 'renderer unknown'}`);
+  box.append(head, make('div', [new Date(i.made).toLocaleString(), of === 'reports' && `#${i.id}`, i.device || (of === 'reports' && i.platform), i.app && 'Crystall ' + i.app, i.extra].filter(Boolean).join(' · '), 'soft'), make('p', i.text || '(no text)'), act);
+  const button = (name, work, cls) => { const b = make('button', name, cls); b.onclick = async () => { b.disabled = true; try { await work(b); tell(); } catch (e) { tell(e); } b.disabled = false; }; act.append(b); };
+  const set = to => async () => { await ask('set?of=' + of, { method: 'POST', body: JSON.stringify({ id: i.id, state: to }) }); box.remove(); if (state === 0) { waiting[of]--; tabs(); } };
+  if (state !== 1) button('Show on the website', set(1), 'main');
+  if (state !== 2) button('Hide', set(2));
+  if (i.has_log) {
+    const log = async () => (await ask('log?id=' + i.id)).text();
+    button('Log', async () => { const old = box.querySelector('pre'); if (old) old.remove(); else { box.append(make('pre', await log())); } });
+    button('Copy all', async b => { const t = await log(); await navigator.clipboard.writeText(`${head.textContent}\n${box.children[1].textContent}\n${i.text}\n\n${t}`); b.textContent = 'Copied'; });
+  }
+  button('Delete', async b => { if (b.textContent !== 'Really delete?') { b.textContent = 'Really delete?'; return; } await set('delete')(); });
+  return box;
+}
+async function load(older) {
+  try {
+    const d = await (await ask(`items?of=${of}&state=${state}` + (older ? '&before=' + last : ''))).json();
+    waiting = d.waiting; tabs(); tell(); $('login').hidden = true; $('app').hidden = false;
+    if (!older) $('items').replaceChildren();
+    $('items').append(...d.items.map(item)); if (!older && !d.items.length) $('items').append(make('p', 'Nothing here.', 'soft'));
+    last = d.items.at(-1)?.id; $('more').hidden = d.items.length < 50; sessionStorage.setItem('key', key);
+  } catch (e) { tell(e); }
+}
+$('login').onsubmit = e => { e.preventDefault(); key = $('key').value.trim(); load(); };
+$('more').onclick = () => load(true);
+if (key) load();
+</script></body></html>
