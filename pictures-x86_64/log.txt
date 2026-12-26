@@ -1,56 +1,56 @@
--rwxr-xr-x 1 runner runner 6185152 Dec 26 12:22 /home/runner/work/crystall-ios/crystall-ios/out/libcrystallplay.so
-	linux-vdso.so.1 (0x00007ffefffe6000)
-	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f1b46319000)
-	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f1b46000000)
-	/lib64/ld-linux-x86-64.so.2 (0x00007f1b46cba000)
+-rwxr-xr-x 1 runner runner 6185152 Dec 26 13:24 /home/runner/work/crystall-ios/crystall-ios/out/libcrystallplay.so
+	linux-vdso.so.1 (0x00007fffdb3f8000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f463a853000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f4639c00000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f463a94a000)
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/WorldsPage.axaml.cs(57,39): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/WorldsPage.axaml.cs(57,39): warning CS8603: Possible null reference return. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
+/home/runner/work/crystall-ios/crystall-ios/linux/Pages/BenchPage.axaml.cs(81,31): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
+/home/runner/work/crystall-ios/crystall-ios/linux/Pages/BenchPage.axaml.cs(81,98): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
+/home/runner/work/crystall-ios/crystall-ios/linux/Pages/BenchPage.axaml.cs(81,17): warning CS8604: Possible null reference argument for parameter 'Color' in 'Entry.Entry(string Name, string Numbers, string More, double Low, double Fps, double Most, IBrush Color, bool HasBar)'. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
+/home/runner/work/crystall-ios/crystall-ios/linux/Pages/BenchPage.axaml.cs(95,112): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
+/home/runner/work/crystall-ios/crystall-ios/linux/Pages/BenchPage.axaml.cs(95,31): warning CS8604: Possible null reference argument for parameter 'item' in 'void List<string>.Add(string item)'. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/GetPage.axaml.cs(31,29): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/GetPage.axaml.cs(31,29): warning CS8602: Dereference of a possibly null reference. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/GetPage.axaml.cs(31,20): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/GetPage.axaml.cs(31,20): warning CS8603: Possible null reference return. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
-/home/runner/work/crystall-ios/crystall-ios/linux/Pages/BenchPage.axaml.cs(81,31): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
-/home/runner/work/crystall-ios/crystall-ios/linux/Pages/BenchPage.axaml.cs(81,98): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
-/home/runner/work/crystall-ios/crystall-ios/linux/Pages/BenchPage.axaml.cs(81,17): warning CS8604: Possible null reference argument for parameter 'Color' in 'Entry.Entry(string Name, string Numbers, string More, double Low, double Fps, double Most, IBrush Color, bool HasBar)'. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/HomePage.axaml.cs(55,21): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/HomePage.axaml.cs(58,52): warning CS8602: Dereference of a possibly null reference. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
-/home/runner/work/crystall-ios/crystall-ios/linux/Pages/BenchPage.axaml.cs(95,112): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
-/home/runner/work/crystall-ios/crystall-ios/linux/Pages/BenchPage.axaml.cs(95,31): warning CS8604: Possible null reference argument for parameter 'item' in 'void List<string>.Add(string item)'. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
-/home/runner/work/crystall-ios/crystall-ios/linux/Pages/ModsPage.axaml.cs(15,29): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
-/home/runner/work/crystall-ios/crystall-ios/linux/Pages/ModsPage.axaml.cs(15,29): warning CS8602: Dereference of a possibly null reference. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
-/home/runner/work/crystall-ios/crystall-ios/linux/Pages/ModsPage.axaml.cs(15,20): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
-/home/runner/work/crystall-ios/crystall-ios/linux/Pages/ModsPage.axaml.cs(15,20): warning CS8603: Possible null reference return. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/HomePage.axaml.cs(66,21): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/HomePage.axaml.cs(68,38): warning CS8602: Dereference of a possibly null reference. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/HomePage.axaml.cs(68,162): warning CS8602: Dereference of a possibly null reference. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/GetPage.axaml.cs(74,28): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/GetPage.axaml.cs(74,28): warning CS8602: Dereference of a possibly null reference. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
+/home/runner/work/crystall-ios/crystall-ios/linux/Pages/ModsPage.axaml.cs(15,29): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
+/home/runner/work/crystall-ios/crystall-ios/linux/Pages/ModsPage.axaml.cs(15,29): warning CS8602: Dereference of a possibly null reference. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
+/home/runner/work/crystall-ios/crystall-ios/linux/Pages/ModsPage.axaml.cs(15,20): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
+/home/runner/work/crystall-ios/crystall-ios/linux/Pages/ModsPage.axaml.cs(15,20): warning CS8603: Possible null reference return. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
+/home/runner/work/crystall-ios/crystall-ios/linux/Pages/ModsPage.axaml.cs(46,21): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
+/home/runner/work/crystall-ios/crystall-ios/linux/Pages/ModsPage.axaml.cs(48,70): warning CS8602: Dereference of a possibly null reference. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
+/home/runner/work/crystall-ios/crystall-ios/linux/Pages/PairPanel.axaml.cs(40,69): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
+/home/runner/work/crystall-ios/crystall-ios/linux/Pages/PairPanel.axaml.cs(40,69): warning CS8604: Possible null reference argument for parameter 'pad' in 'Task PairPanel.PairAsync(FoundPad pad)'. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
+/home/runner/work/crystall-ios/crystall-ios/linux/Pages/ModsPage.axaml.cs(54,21): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
+/home/runner/work/crystall-ios/crystall-ios/linux/Pages/ModsPage.axaml.cs(56,45): warning CS8602: Dereference of a possibly null reference. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/StreamPage.axaml.cs(32,91): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/StreamPage.axaml.cs(32,91): warning CS8604: Possible null reference argument for parameter 's' in 'int int.Parse(string s)'. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/StreamPage.axaml.cs(33,57): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/StreamPage.axaml.cs(33,57): warning CS8604: Possible null reference argument for parameter 's' in 'int int.Parse(string s)'. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
-/home/runner/work/crystall-ios/crystall-ios/linux/Pages/ModsPage.axaml.cs(46,21): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
-/home/runner/work/crystall-ios/crystall-ios/linux/Pages/ModsPage.axaml.cs(48,70): warning CS8602: Dereference of a possibly null reference. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
-/home/runner/work/crystall-ios/crystall-ios/linux/Pages/PairPanel.axaml.cs(39,69): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
-/home/runner/work/crystall-ios/crystall-ios/linux/Pages/PairPanel.axaml.cs(39,69): warning CS8604: Possible null reference argument for parameter 'pad' in 'Task PairPanel.PairAsync(FoundPad pad)'. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/PcPage.axaml.cs(34,29): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/PcPage.axaml.cs(34,29): warning CS8602: Dereference of a possibly null reference. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/PcPage.axaml.cs(34,20): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/PcPage.axaml.cs(34,20): warning CS8603: Possible null reference return. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
-/home/runner/work/crystall-ios/crystall-ios/linux/Pages/ModsPage.axaml.cs(54,21): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
-/home/runner/work/crystall-ios/crystall-ios/linux/Pages/ModsPage.axaml.cs(56,45): warning CS8602: Dereference of a possibly null reference. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
-/home/runner/work/crystall-ios/crystall-ios/linux/Pages/ShotsPage.axaml.cs(58,39): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
-/home/runner/work/crystall-ios/crystall-ios/linux/Pages/ShotsPage.axaml.cs(58,39): warning CS8603: Possible null reference return. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/SettingsPage.axaml.cs(102,18): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/SettingsPage.axaml.cs(102,18): warning CS8602: Dereference of a possibly null reference. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/SettingsPage.axaml.cs(110,18): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/SettingsPage.axaml.cs(110,18): warning CS8602: Dereference of a possibly null reference. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
-/home/runner/work/crystall-ios/crystall-ios/linux/Pages/PcPage.axaml.cs(73,78): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
-/home/runner/work/crystall-ios/crystall-ios/linux/Pages/PcPage.axaml.cs(73,78): warning CS8604: Possible null reference argument for parameter 'item' in 'void List<Entry>.Add(Entry item)'. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/SettingsPage.axaml.cs(128,65): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/SettingsPage.axaml.cs(132,19): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/SettingsPage.axaml.cs(133,35): warning CS8602: Dereference of a possibly null reference. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/SettingsPage.axaml.cs(148,17): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
+/home/runner/work/crystall-ios/crystall-ios/linux/Pages/PcPage.axaml.cs(73,78): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
+/home/runner/work/crystall-ios/crystall-ios/linux/Pages/PcPage.axaml.cs(73,78): warning CS8604: Possible null reference argument for parameter 'item' in 'void List<Entry>.Add(Entry item)'. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
+/home/runner/work/crystall-ios/crystall-ios/linux/Pages/ShotsPage.axaml.cs(58,39): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
+/home/runner/work/crystall-ios/crystall-ios/linux/Pages/ShotsPage.axaml.cs(58,39): warning CS8603: Possible null reference return. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/PcPage.axaml.cs(116,21): warning CS8600: Converting null literal or possible null value to non-nullable type. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/PcPage.axaml.cs(116,21): warning CS8602: Dereference of a possibly null reference. [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Settings.cs(94,130): warning CA1416: This call site is reachable on all platforms. 'FileStreamOptions.UnixCreateMode.set' is unsupported on: 'windows'. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1416) [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
@@ -59,15 +59,20 @@
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/HomePage.axaml : Avalonia warning AVLN3001: XAML resource "avares://crystall/Pages/HomePage.axaml" won't be reachable via runtime loader, as no public constructor was found [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/SettingsPage.axaml : Avalonia warning AVLN3001: XAML resource "avares://crystall/Pages/SettingsPage.axaml" won't be reachable via runtime loader, as no public constructor was found [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
 /home/runner/work/crystall-ios/crystall-ios/linux/Pages/WorldsPage.axaml : Avalonia warning AVLN3001: XAML resource "avares://crystall/Pages/WorldsPage.axaml" won't be reachable via runtime loader, as no public constructor was found [/home/runner/work/crystall-ios/crystall-ios/linux/Crystall.Linux.csproj]
--rwxr-xr-x 1 runner runner 43788792 Dec 26 12:22 /home/runner/work/crystall-ios/crystall-ios/out/Crystall-x86_64.AppImage
+-rwxr-xr-x 1 runner runner 48814584 Dec 26 13:25 /home/runner/work/crystall-ios/crystall-ios/out/Crystall-x86_64.AppImage
+old: opened after 766 ms, 4280 ms of the processor for it, 57 % while it searches, 2840 ms for nine pages
+::notice::old: opened 766 ms, start 4280 ms, searching 57 %, nine pages 2840 ms
+new: opened after 420 ms, 820 ms of the processor for it, 2 % while it searches, 1080 ms for nine pages
+::notice::new: opened 420 ms, start 820 ms, searching 2 %, nine pages 1080 ms
+ok      quiet while it searches
 ok      a wrong code is refused
 ok      an unknown PC is refused
 ok      the right code pairs
 ok      a wrong key is refused
 ok      state: PadInfo { Name = iPad Air, Model = iPad13,16, Version = 1.0, Battery = 82, Charging = False, Free = 81300000000, Game = Minecraft Legends, Streamable = True, Java = False, Platform = , Android = False }
 ok      library: 2 versions, 3 games
-ok      worlds: World { Folder = Über den Wolken, Name = Über den Wolken, Date = 1798287765, Size = 400006 }
-ok      screenshots: Shot { Instance = one, File = 2026-12-23_18.00.00.png, Date = 1798287765, Size = 296373 }
+ok      worlds: World { Folder = Über den Wolken, Name = Über den Wolken, Date = 1798291593, Size = 400006 }
+ok      screenshots: Shot { Instance = one, File = 2026-12-23_18.00.00.png, Date = 1798291593, Size = 296373 }
 ok      small screenshot: 296373 bytes
 ok      no picture where there is none
 ok      a world comes over whole
@@ -95,7 +100,7 @@ ok      nothing else stays there
 ok      nor after a mistake
 ok      an unknown version is refused
 ok      the pointer's place
-ok      there and back: 0.3 ms
+ok      there and back: 0.2 ms
 ok      the stream ends quietly
 ok      stream: 41 pictures of 60 made in 0.7 s, the first after 0.0 s, the next 39 in 0.6 s, a new start 0.0 s after asking, 488 KB
 ok      sound: 0.7 s of 0.2 s made
@@ -123,34 +128,28 @@ ok      packs are found too
 ok      finds an iPad: FoundPad { Name = iPad vön, Address = 192.168.1.7, Port = 8080 }
 ok      broken answers do no harm
 All fine
-0.1.9
+0.1.11
 looking for the iPad
 1
 ok      paired
 ok      the keys are only for this user
 ok      a second one only shows the first
-   4961 runner    20   0   36.3g 212220 130568 S 146.7   1.3   0:26.25 crystall
+   5716 runner    20   0   36.3g 212612 133044 S 193.3   1.3   0:32.48 crystall
 ok      it closes
-[mp4 @ 0x7f70dc00d240] Starting second pass: moving the moov atom to the beginning of the file
-[aac @ 0x7f70dc010800] Qavg: 28292.846
-[mp4 @ 0x7f70dc10db40] Starting second pass: moving the moov atom to the beginning of the file
-[aac @ 0x7f70dc09ce40] Qavg: 563.938
--rw-r--r-- 1 runner runner 100741 Dec 26 12:24 /tmp/tmp.rgLnbotB6r/home/Pictures/Crystall/Minecraft Legends 2026-12-26 12-24-04.png
--rw-r--r-- 1 runner runner 168772 Dec 26 12:24 /tmp/tmp.rgLnbotB6r/home/Videos/Crystall/Minecraft Legends 2026-12-26 12-24-06.mp4
--rw-r--r-- 1 runner runner 746131 Dec 26 12:24 /tmp/tmp.rgLnbotB6r/home/Videos/Crystall/Minecraft Legends 2026-12-26 12-24-10.mp4
+[mp4 @ 0x7f31dc02a240] Starting second pass: moving the moov atom to the beginning of the file
+[aac @ 0x7f31dc1177c0] Qavg: 546.755
+[mp4 @ 0x7f31dc20e080] Starting second pass: moving the moov atom to the beginning of the file
+[aac @ 0x7f31dc20ef80] Qavg: 459.930
+-rw-r--r-- 1 runner runner 100457 Dec 26 13:27 /tmp/tmp.Iar2HNvb6A/home/Pictures/Crystall/Minecraft Legends 2026-12-26 13-27-52.png
+-rw-r--r-- 1 runner runner 169340 Dec 26 13:27 /tmp/tmp.Iar2HNvb6A/home/Videos/Crystall/Minecraft Legends 2026-12-26 13-27-54.mp4
+-rw-r--r-- 1 runner runner 747719 Dec 26 13:27 /tmp/tmp.Iar2HNvb6A/home/Videos/Crystall/Minecraft Legends 2026-12-26 13-27-58.mp4
 ok      a screenshot
 ok      a clip and a recording
-h264,1280,720,3.068456,184
-aac,3.093000,146
+h264,1280,720,3.080689,185
+aac,3.114000,147
 ok      it plays
-h264,1280,720,13.206478,794
-aac,13.248000,622
-[null @ 0x5638d5765740] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 177 >= 177
-[null @ 0x5638d5765740] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 181 >= 181
-[null @ 0x5638d5765740] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 467 >= 467
-[null @ 0x5638d5765740] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 539 >= 539
-[null @ 0x5638d5765740] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 600 >= 600
-[null @ 0x5638d5765740] Application provided invalid, non monotonically increasing dts to muxer in stream 0: 725 >= 725
+h264,1280,720,13.242467,796
+aac,13.269000,623
 ok      it plays
       3 input 040000000400000000
       3 input 040000000200000000
@@ -159,4 +158,4 @@ ok      it plays
       1 port 51515
       1 input 015701
       1 input 015700
-      1 code 521644
+      1 code 611768
