@@ -270,7 +270,7 @@ public partial class PlayWindow : Window
         if (_speaker is { } speaker) speaker.Volume = Settings.Now.Volume / 100f;
         if (_recorder.Recording) RecordText.Text = TimeSpan.FromMilliseconds(Environment.TickCount64 - _recordStart).ToString(@"m\:ss");
         if (_latest is null && _stream is not null && Environment.TickCount64 - _started > 8000)
-            MiddleText.Text = _java ? "No picture yet. If the game is on the screen of the device, this version's renderer cannot be shown on a PC; Crystall Metal can." : "No picture yet. The game may still be loading.";
+            MiddleText.Text = _java ? "No picture yet. Minecraft often shows none while it loads its mods; then it comes by itself. If the game is already on the screen of the device, choose the Metal or MobileGlues renderer for this version there." : "No picture yet. The game may still be loading.";
     }
 
     // ---- Pictures and clips

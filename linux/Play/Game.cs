@@ -233,7 +233,7 @@ sealed class Game
         string? recording = _recorder.Recording ? TimeSpan.FromMilliseconds(Tick - _recordStart).ToString(@"m\:ss") : null;
         if (stats != _over.Stats || recording != _over.Recording) { (_over.Stats, _over.Recording) = (stats, recording); _over.Changed = true; }
         if (!_picture && _stream is not null && Tick - _started > 8000)
-            Middle(_java ? "No picture yet. If the game is on the screen of the device, this version's renderer cannot be shown on a PC; Crystall Metal can." : "No picture yet. The game may still be loading.");
+            Middle(_java ? "No picture yet. Minecraft often shows none while it loads its mods; then it comes by itself. If the game is already on the screen of the device, choose the Metal or MobileGlues renderer for this version there." : "No picture yet. The game may still be loading.");
         if (_stream is not null && Tick > _nextState && _pad is { } pad)
         {
             _nextState = Tick + 15000;
