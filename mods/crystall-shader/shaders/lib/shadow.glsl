@@ -1,0 +1,58 @@
+// The shadow map: near the player it has more pixels than far away.
+uniform mat4 shadowModelView, shadowProjection;
+
+const float SHADOW_BEND = 0.86;
+
+float shadowBend(vec2 p) { return length(p) * SHADOW_BEND + (1.0 - SHADOW_BEND); }
+
+vec3 bendShadow(vec3 p) { return vec3(p.xy / shadowBend(p.xy), p.z * 0.25); }
+
+#ifdef FSH
+#ifdef SHADOWS
+uniform sampler2DShadow shadowtex1;
+#ifdef COLORED_SHADOWS
+uniform sampler2DShadow shadowtex0;
+uniform sampler2D shadowcolor0;
+#endif
+
+// p: a place seen from the camera, n: its normal
+vec3 shadowAt(vec3 p, vec3 n, float noise) {
+    float away = max(abs(p.x), abs(p.z)) / shadowDistance;
+    if (away > 1.0) return vec3(1.0);
+    vec4 s = shadowProjection * (shadowModelView * vec4(p, 1.0));
+    float bend = shadowBend(s.xy);
+    // Against stripes: a little away from the surface, more where the map is coarse
+    s = shadowProjection * (shadowModelView * vec4(p + n * (0.035 + 0.28 * bend * 1024.0 / float(shadowMapResolution)), 1.0));
+    vec3 at = bendShadow(s.xyz) * 0.5 + 0.5;
+    if (at.x <= 0.0 || at.y <= 0.0 || at.x >= 1.0 || at.y >= 1.0) return vec3(1.0);
+    at.z -= 0.00012;
+    float lit;
+#if SHADOW_SOFT == 0
+    lit = shadow2D(shadowtex1, at).x;
+#else
+    float r = (SHADOW_SOFT == 1 ? 1.1 : 1.9) / float(shadowMapResolution);
+    float turn = noise * 6.2832;
+    vec2 a = vec2(cos(turn), sin(turn)) * r, b = vec2(-a.y, a.x);
+#if SHADOW_SOFT == 1
+    lit = (shadow2D(shadowtex1, at + vec3(a, 0.0)).x + shadow2D(shadowtex1, at - vec3(a, 0.0)).x) * 0.5;
+#else
+    lit = (shadow2D(shadowtex1, at + vec3(a, 0.0)).x + shadow2D(shadowtex1, at - vec3(a, 0.0)).x
+        + shadow2D(shadowtex1, at + vec3(b * 0.55, 0.0)).x + shadow2D(shadowtex1, at - vec3(b * 0.55, 0.0)).x) * 0.25;
+#endif
+#endif
+    vec3 c = vec3(lit);
+#ifdef COLORED_SHADOWS
+    if (lit > 0.01) {
+        float glass = 1.0 - shadow2D(shadowtex0, at).x;
+        if (glass > 0.01) {
+            vec4 t = texture2D(shadowcolor0, at.xy);
+            c *= mix(vec3(1.0), linear(t.rgb) * 1.5 * (1.0 - t.a * 0.4), glass);
+        }
+    }
+#endif
+    return mix(c, vec3(1.0), smoothstep(0.82, 1.0, away));
+}
+#else
+vec3 shadowAt(vec3 p, vec3 n, float noise) { return vec3(1.0); }
+#endif
+#endif

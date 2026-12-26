@@ -18,6 +18,7 @@
 #import "PLProfiles.h"
 #import "SurfaceViewController.h"
 #import "CrystallClips.h"
+#import "CrystallModLink.h"
 #import "CrystallLoadingView.h"
 #import "CrystallDeviceExtras.h"
 #import "TrackedTextField.h"
@@ -54,6 +55,8 @@ static GameSurfaceView* pojavWindow;
 @property(nonatomic) CGFloat screenScale;
 @property(nonatomic) CGFloat mouseSpeed;
 @property(nonatomic) CGRect clickRange;
+@property(nonatomic) BOOL modHolds; // a finger that went down in a menu of Crystall's mod
+@property(nonatomic) CFTimeInterval modTouched; // when it was lifted
 @property(nonatomic) BOOL isMacCatalystApp, shouldHideControlsFromRecording,
     shouldTriggerClick, shouldTriggerHaptic, slideableHotbar, toggleHidden;
 
@@ -717,6 +720,21 @@ static void resumeAudio(int tries) {
     }
 }
 
+// In the menus of a game with Crystall's mod: the finger is the left mouse button, and the mod finds out what it means
+- (BOOL)modTakesTouch:(CGPoint)at event:(int)event {
+    if (!CrystallModTouches || virtualMouseEnabled || (isGrabbing && !self.modHolds)) return NO;
+    if (!isGrabbing && event != ACTION_UP) [self sendTouchPoint:at withEvent:event];
+    if (event == ACTION_DOWN) {
+        self.modHolds = YES;
+        CallbackBridge_nativeSendMouseButton(GLFW_MOUSE_BUTTON_LEFT, 1, 0);
+    } else if (event == ACTION_UP && self.modHolds) {
+        self.modHolds = NO;
+        self.modTouched = CACurrentMediaTime();
+        CallbackBridge_nativeSendMouseButton(GLFW_MOUSE_BUTTON_LEFT, 0, 0);
+    }
+    return YES;
+}
+
 - (void)sendTouchEvent:(UITouch *)touchEvent withUIEvent:(UIEvent *)uievent withEvent:(int)event
 {
     CGPoint locationInView = [touchEvent locationInView:self.rootView];
@@ -760,6 +778,7 @@ static void resumeAudio(int tries) {
         }
 
         if (touchEvent == self.primaryTouch) {
+            if ([self modTakesTouch:locationInView event:event]) return;
             if ([self isTouchInactive:self.primaryTouch]) return; // FIXME: should be? ACTION_UP will never be sent
             if (event == ACTION_MOVE && isGrabbing) {
                 event = ACTION_MOVE_MOTION;
@@ -863,6 +882,8 @@ static void resumeAudio(int tries) {
     }
     
     if (!self.shouldTriggerClick) return;
+    // The mod has seen the finger itself. The tap may just have closed the menu
+    if (CrystallModTouches && !virtualMouseEnabled && (!isGrabbing || self.modHolds || CACurrentMediaTime() - self.modTouched < 0.25)) return;
 
     if (sender.state == UIGestureRecognizerStateRecognized) {
         if (currentHotbarSlot == -1) {
@@ -943,6 +964,7 @@ static void resumeAudio(int tries) {
     }
     if (sender.state == UIGestureRecognizerStateBegan) {
         self.shouldTriggerClick = NO;
+        if (CrystallModTouches && !virtualMouseEnabled && !isGrabbing) return;
         if (currentHotbarSlot == -1) {
 
             if (self.enableMouseGestures) {

@@ -4,6 +4,7 @@
 
 #define CLIPBOARD_COPY 2000
 #define CLIPBOARD_PASTE 2001
+#define CLIPBOARD_CRYSTALL 2100 // no clipboard: a question of Crystall's mod, see CrystallModLink
 
 UIViewController* tmpRootVC;
 

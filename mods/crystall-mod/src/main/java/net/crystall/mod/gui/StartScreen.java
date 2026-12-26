@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.crystall.mod.Crystall;
 import net.crystall.mod.Paint;
+import net.crystall.mod.Touch;
 import net.crystall.mod.Words;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.DrawContext;
@@ -56,7 +57,7 @@ public final class StartScreen extends TitleScreen {
         }
         boolean low = height < 260;
         column = Math.min(200, width - 40);
-        left = Math.max(16, width > 480 ? width / 14 : 16);
+        left = Math.max(16, width > 480 ? width / 14 : 16) + Touch.inset(0);
         int pitch = low ? 22 : 24, gap = low ? 4 : 8;
         logoScale = low ? 0.5F : 0.7F;
 
@@ -111,7 +112,7 @@ public final class StartScreen extends TitleScreen {
         own.forEach(this::addDrawableChild);
         row(own, y);
         row(small, y + pitch);
-        int x = width - 6;
+        int x = width - 6 - Touch.inset(2);
         for (ClickableWidget widget : rest) {
             x -= widget.getWidth();
             widget.setPosition(x, 6);

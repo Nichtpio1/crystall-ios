@@ -798,7 +798,10 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     margv[++margc] = "-Dorg.lwjgl.glfw.checkThread0=false";
     NSMutableArray<NSString *> *added = [NSMutableArray new];
     if (serverMod) [added addObject:serverMod];
-    if (crystallMod) [added addObject:crystallMod];
+    if (crystallMod) {
+        [added addObject:crystallMod];
+        margv[++margc] = "-Dcrystall.app=ios"; // the mod may ask, see CrystallModLink
+    }
     if (added.count) margv[++margc] = [NSString stringWithFormat:@"-Dfabric.addMods=%@", [added componentsJoinedByString:@":"]].UTF8String;
     // Crystall's mod always brings Crystall Metal along: it only draws when it is the chosen renderer
     if (crystallMod && ![[PLProfiles resolveKeyForCurrentProfile:@"renderer"] isEqual:@ RENDERER_NAME_METAL]) margv[++margc] = "-Dcrystall.metal.lib=off";

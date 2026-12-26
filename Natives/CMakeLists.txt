@@ -159,6 +159,7 @@ add_executable(Crystall
   CrystallControllerNav.m
   CrystallPadKeyboard.m
   CrystallMod.m
+  CrystallModLink.m
   CrystallQuickInstall.m
   CrystallDeviceExtras.m
   CrystallFocusStyle.m

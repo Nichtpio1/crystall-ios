@@ -25,10 +25,14 @@ public final class Crystall implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         Config.load();
+        App.find();
+        Shader.unpack();
     }
 
     /** Twenty times a second */
     public static void tick(MinecraftClient client) {
+        App.tick();
+        Touch.tick(client);
         if (client.player == null) {
             return;
         }

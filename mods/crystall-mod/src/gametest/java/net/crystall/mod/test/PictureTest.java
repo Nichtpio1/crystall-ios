@@ -75,20 +75,22 @@ public class PictureTest implements FabricClientGameTest {
             sizes(context, "pause");
             check(context.computeOnClient(c -> fits(c.currentScreen)), "all buttons of the pause menu are on the screen");
             open(context, "settings", () -> new SettingsScreen(new GameMenuScreen(true)));
-            context.runOnClient(c -> press(c.currentScreen, 1));
-            context.waitTicks(4);
-            sizes(context, "settings-play");
-            context.runOnClient(c -> press(c.currentScreen, 2));
-            context.waitTicks(4);
-            shot(context, "settings-hud");
-            context.runOnClient(c -> press(c.currentScreen, 3));
-            context.waitTicks(4);
-            shot(context, "settings-keys");
+            for (String page : new String[] {"play", "speed", "shader", "hud", "keys"}) {
+                context.runOnClient(c -> ((SettingsScreen) c.currentScreen).show(page));
+                context.waitTicks(4);
+                if (page.equals("speed")) {
+                    sizes(context, "settings-speed");
+                } else {
+                    shot(context, "settings-" + page);
+                }
+            }
             context.runOnClient(c -> net.crystall.mod.hud.Hud.PARTS.forEach(p -> p.on(true)));
             open(context, "hud", () -> new HudScreen(null));
             context.setScreen(() -> null);
             open(context, "inventory", () -> new InventoryScreen(MinecraftClient.getInstance().player));
             context.setScreen(() -> null);
+            TouchTest.run(context, PictureTest::check, name -> shot(context, name));
+            TouchTest.shader(context, PictureTest::check, name -> shot(context, name));
             for (String block : new String[] {"chest", "furnace", "crafting_table", "anvil", "enchanting_table", "brewing_stand", "stonecutter", "loom", "smithing_table", "grindstone"}) {
                 run(world, "execute at @p run setblock ~2 ~ ~ " + block);
                 world.getServer().runOnServer(server -> {
@@ -159,12 +161,6 @@ public class PictureTest implements FabricClientGameTest {
             }
             return in && alone;
         });
-    }
-
-    /** The n-th button from above */
-    private static void press(Screen screen, int number) {
-        // By the name Minecraft gives it: the finished mod no longer has the one of the source code
-        ((net.minecraft.client.gui.widget.PressableWidget) screen.children().get(number)).onPress(new net.minecraft.client.input.MouseInput(0, 0));
     }
 
     private static void run(TestSingleplayerContext world, String... commands) {

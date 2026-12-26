@@ -3,7 +3,7 @@ name: Test the Crystall mod
 on:
   push:
     branches: ['crystall-mod*']
-    paths: ['mods/crystall-mod/**', 'mods/crystall-metal/**', '.github/workflows/mod.yml']
+    paths: ['mods/crystall-mod/**', 'mods/crystall-metal/**', 'mods/crystall-shader/**', '.github/workflows/mod.yml']
 permissions:
   contents: write
 concurrency:
@@ -37,7 +37,7 @@ jobs:
           mkdir -p ~/out
           cd mods/crystall-mod
           bash inside.sh ~/inside > ~/out/inside.txt 2>&1 || { tail -40 ~/out/inside.txt; exit 1; }
-          gradle remapJar -Pinside=$HOME/inside --console=plain > ~/out/build.txt 2>&1; cp build/libs/crystall-0.1.0.jar ~/out/
+          gradle remapJar -Pinside=$HOME/inside --console=plain > ~/out/build.txt 2>&1; cp build/libs/crystall-0.2.0.jar ~/out/
           RUN=; METAL=
           if [ "${{ matrix.name }}" = metal ]; then
             bash test-metal.sh > ~/out/metal.txt 2>&1 || { tail -40 ~/out/metal.txt; exit 1; }

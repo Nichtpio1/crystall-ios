@@ -4,7 +4,7 @@ plugins {
     id("fabric-loom") version "1.14.10"
 }
 
-version = "0.1.0"
+version = "0.2.0"
 
 // Older ones: gradle -Pmc=1.21.10
 val mc = providers.gradleProperty("mc").getOrElse("1.21.11")
@@ -73,7 +73,19 @@ tasks.withType<JavaCompile>().configureEach {
     options.release.set(21)
 }
 
+// The Crystall shader (mods/crystall-shader), as one file in shaderpacks
+val shader by tasks.registering(Exec::class) {
+    val file = layout.buildDirectory.file("shader/crystall-shader.zip")
+    val source = file("../crystall-shader")
+    inputs.dir(source.resolve("shaders"))
+    inputs.file(source.resolve("make.py"))
+    outputs.file(file)
+    doFirst { file.get().asFile.parentFile.mkdirs() }
+    commandLine(if (System.getProperty("os.name").startsWith("Windows")) "python" else "python3", source.resolve("make.py").path, "zip", file.get().asFile.path)
+}
+
 tasks.processResources {
+    from(shader)
     inputs.property("version", project.version)
     filesMatching("fabric.mod.json") { expand(mapOf("version" to project.version)) }
 }

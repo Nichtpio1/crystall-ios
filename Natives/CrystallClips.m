@@ -72,6 +72,16 @@ static CGAffineTransform CKTurn(CMSampleBufferRef buffer, BOOL wide) {
     }];
 }
 
++ (void)rateChanged {
+    if (getPrefBool(@"video.full_rate")) {
+        [self holdRate];
+        return;
+    }
+    if (!holding) return;
+    holding = NO;
+    [RPScreenRecorder.sharedRecorder stopCaptureWithHandler:nil];
+}
+
 + (void)start {
     if (clips) return;
     RPScreenRecorder *recorder = RPScreenRecorder.sharedRecorder;

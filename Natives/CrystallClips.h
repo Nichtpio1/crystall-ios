@@ -6,6 +6,9 @@
 // The game is on screen: starts by itself when it was on the last time
 + (void)gameAppears:(UIViewController *)game;
 
+// The switch for the full frame rate was changed while the game runs
++ (void)rateChanged;
+
 // "Clips" in the menu
 + (void)openFrom:(UIViewController *)game;
 

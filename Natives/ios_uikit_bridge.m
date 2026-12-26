@@ -5,6 +5,7 @@
 #import "LauncherPreferences.h"
 #import "LauncherSplitViewController.h"
 #import "CrystallKeys.h"
+#import "CrystallModLink.h"
 #import "CrystallReport.h"
 #import "PLLogOutputView.h"
 #import "SurfaceViewController.h"
@@ -109,6 +110,15 @@ jstring UIKit_accessClipboard(JNIEnv* env, jint action, jbyteArray copySrc) {
             (*env)->ReleaseByteArrayElements(env, copySrc, copySrcC, JNI_ABORT);
         }
         return NULL;
+    } else if (action == CLIPBOARD_CRYSTALL && copySrc) {
+        jbyte *bytes = (*env)->GetByteArrayElements(env, copySrc, 0);
+        if (!bytes) return NULL;
+        NSString *request = [[NSString alloc] initWithBytes:bytes length:(*env)->GetArrayLength(env, copySrc) encoding:NSUTF8StringEncoding];
+        (*env)->ReleaseByteArrayElements(env, copySrc, bytes, JNI_ABORT);
+        NSString *answer;
+        @autoreleasepool { answer = request ? CrystallModAnswer(request) : nil; }
+        // Only plain characters in it, see CMLState
+        return answer ? (*env)->NewStringUTF(env, answer.UTF8String) : NULL;
     } else {
         // unknown request
         NSLog(@"Warning: unknown clipboard action: %x", action);
