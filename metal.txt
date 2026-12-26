@@ -1,0 +1,23 @@
+CMake Warning (deprecated) at third_party/glslang/CMakeLists.txt:111 (message):
+  ENABLE_HLSL is deprecated.  The HLSL front-end will be removed in a future
+  major release of glslang.  See
+  https://github.com/KhronosGroup/glslang/issues/4210 for details.
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+ld: warning: ignoring duplicate libraries: '../third_party/glslang/glslang/libglslang.a', '../third_party/spirv-tools/source/libSPIRV-Tools.a'
+[100%] Linking CXX shared library libshaderc_shared.dylib
+[100%] Built target shaderc_shared
+0000000000021414 T _spvSoftwareVersionString
+-- Installing: /Users/runner/metal-tools/share/spirv_cross_c/cmake/spirv_cross_cConfig-release.cmake
+libshaderc_shared.1.dylib
+libshaderc_shared.dylib
+libspirv-cross-c.a
+libspirv-cross-core.a
+libspirv-cross-cpp.a
+libspirv-cross-glsl.a
+libspirv-cross-hlsl.a
+libspirv-cross-msl.a
+libspirv-cross-reflect.a
+libspirv-cross-util.a
+pkgconfig
