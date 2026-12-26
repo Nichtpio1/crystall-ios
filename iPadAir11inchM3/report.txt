@@ -3,6 +3,7 @@ cloud ok both played: one, {
 cloud ok put a third time: one, {
 cloud ok put again: two!, {
 cloud ok put: one, {
+cloud ok switch on: one, {
 cloud ok take: one, {
 tall-28-modpack cut off: "僵尸入侵 100 天（高版本惊变重制）—— Same as Forge Labs 100 Days Zombie Apocalypse in new Minecraft" has 485 x 18, needs 734 x 18
 tall-28-modpack cut off: "A compilation of Vanilla Plus mods & packs to perfect the Minecraft experience without drifting too far from the feel of the base game!" has 477 x 18, needs 915 x 18
