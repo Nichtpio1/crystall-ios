@@ -5,6 +5,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <regex>
+#include <set>
 #include <shaderc/shaderc.h>
 #include <spirv_cross/spirv_cross_c.h>
 
@@ -34,6 +35,27 @@ static void word(std::string &s, const char *from, const std::string &to) {
         if ((at && part(at - 1)) || part(at + n)) continue;
         out.append(s, done, at - done).append(to);
         done = at + n;
+    }
+    if (done) s = out.append(s, done, std::string::npos);
+}
+// Names that are fine in GLSL but mean something in Metal's language (SPIRV-Cross lets some of them through): bool new = ...
+static void renamed(std::string &s) {
+    static const std::set<std::string> words = {"new", "delete", "operator", "private", "protected", "virtual", "friend", "catch", "try", "throw", "constexpr", "decltype", "nullptr", "alignas", "alignof",
+        "typeid", "wchar_t", "char", "explicit", "export", "mutable", "register", "signed", "auto", "and", "or", "not", "xor", "bitand", "bitor", "compl", "and_eq", "or_eq", "not_eq", "xor_eq"};
+    std::string out;
+    size_t done = 0;
+    for (size_t i = 0; i < s.size();) {
+        if (!isalpha((unsigned char)s[i]) && s[i] != '_') {
+            // 1u, 0x1F: not the start of a name
+            if (isdigit((unsigned char)s[i])) while (i < s.size() && (isalnum((unsigned char)s[i]) || s[i] == '_')) i++;
+            else i++;
+            continue;
+        }
+        size_t from = i;
+        while (i < s.size() && (isalnum((unsigned char)s[i]) || s[i] == '_')) i++;
+        if (i - from < 2 || i - from > 9 || !words.count(s.substr(from, i - from))) continue;
+        out.append(s, done, from - done).append("cm_").append(s, from, i - from);
+        done = i;
     }
     if (done) s = out.append(s, done, std::string::npos);
 }
@@ -176,6 +198,7 @@ static std::string prepare(std::string s, bool vertex, const Options &opt, std::
         int number = n == std::string::npos ? 330 : atoi(s.c_str() + n);
         s.replace(0, e == std::string::npos ? s.size() : e, "#version " + std::to_string(std::max(number, 330)) + " core");
     }
+    renamed(s);
     // Words that only this compiler keeps for itself. Iris for 1.17 brings its own texture2D(sampler2D sampler, vec2)
     word(s, "sampler", "cm_sampler");
     for (const char *old : {"texture2D", "texture3D"}) {

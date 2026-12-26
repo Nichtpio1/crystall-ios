@@ -36,7 +36,7 @@ def nbt(v):
 def world(folder, data=2230):
     os.makedirs(folder, exist_ok=True)
     level = {"Data": {
-        "DataVersion": data, "version": 19133, "LevelName": "test", "generatorName": "default", "generatorVersion": 1, "generatorOptions": {},
+        "DataVersion": data, "version": 19133, "LevelName": "test", "generatorName": "default", "generatorVersion": 1, "generatorOptions": {} if data > 1444 else "",
         "RandomSeed": ("l", 7), "GameType": 1, "allowCommands": True, "initialized": False, "hardcore": False, "Difficulty": True, "MapFeatures": True,
         "Time": ("l", 6000), "DayTime": ("l", 5000), "LastPlayed": ("l", 1600000000000), "SpawnX": 0, "SpawnY": 90, "SpawnZ": 0,
         "Version": {"Id": data, "Name": "1.15.2", "Snapshot": False},
