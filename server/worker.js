@@ -10,6 +10,8 @@ export const PROBLEMS = ['crash', 'freeze', 'picture', 'controls', 'sound', 'slo
 export const PLATFORMS = ['iphone', 'ipad', 'android', 'windows', 'mac', 'linux'];
 export const LOADERS = ['vanilla', 'fabric', 'quilt', 'forge', 'neoforge', 'cleanroom', 'other'];
 export const RENDERERS = ['auto', 'metal', 'vulkan', 'mobileglues', 'gl4es', 'angle', 'zink', 'ltw', 'kopper', 'other'];
+// Besides the Minecraft: Java Edition versions: the other games, and Crystall itself (the app closes)
+export const GAMES = ['Minecraft Legends', 'Minecraft Dungeons', 'Minecraft Dungeons II', 'Crystall'];
 const DAY = 86400000, LOG_DAYS = 90, MOST_LOG = 1500000;
 
 const headers = { 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' };
@@ -60,11 +62,11 @@ async function report(request, env) {
   const platform = one(m.platform, PLATFORMS, 'your device'), loader = one(m.loader, LOADERS, 'the mod loader', ''), renderer = one(m.renderer, RENDERERS, 'the renderer', '');
   const game = words(m.game, 24), app = words(m.app, 24);
   // 1.21.11, 26.3, 1.21-pre1, 25w14a, b1.7.3
-  if (!/^(?:[abc]?\d{1,2}(?:\.\d{1,3}){1,3}(?:[_-](?:pre|rc|snapshot)-?\d{1,2}|_\d{1,2})?|\d{2}w\d{2}[a-z])$/.test(game)) throw new Wrong('Please write the Minecraft version like 1.21.11');
+  if (!GAMES.includes(game) && !/^(?:[abc]?\d{1,2}(?:\.\d{1,3}){1,3}(?:[_-](?:pre|rc|snapshot)-?\d{1,2}|_\d{1,2})?|\d{2}w\d{2}[a-z])$/.test(game)) throw new Wrong('Please write the Minecraft version like 1.21.11');
   if (app && !/^[0-9]{1,3}(?:\.[0-9]{1,4}){1,3}(?:b[0-9]{1,4})?$/.test(app)) throw new Wrong('Please write the Crystall version like 1.0b117');
-  const text = words(m.text, 2000, true);
-  if (result !== 'works' && text.length < 5) throw new Wrong('Please say in a few words what happened.');
-  const log = typeof m.log === 'string' ? m.log.slice(-MOST_LOG) : '';
+  const text = words(m.text, 2000, true), log = typeof m.log === 'string' ? m.log.slice(-MOST_LOG) : '';
+  // A log says enough by itself
+  if (result !== 'works' && text.length < 5 && !log) throw new Wrong('Please say in a few words what happened, or add the log.');
   await limit(env, request, 'report', 12);
   const made = Date.now();
   const row = await env.DB.prepare('INSERT INTO reports (made, result, problem, platform, app, game, loader, renderer, device, extra, text, has_log) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id')

@@ -10,9 +10,9 @@ ok((await post('/admin/claim', { key })).s === 200, 'the first browser gets the 
 let r = await post('/api/report', good); ok(r.s === 200 && r.d.id > 0, 'a report is taken'); const id = r.d.id;
 ok(r.h.get('access-control-allow-origin') === '*', 'pages elsewhere may send one');
 ok((await post('/api/report', { ...good, result: 'works', problem: undefined, text: '', log: '' })).s === 200, 'it works, without words');
-for (const [what, change] of [['a made-up result', { result: 'x' }], ['no reason', { problem: '' }], ['a rude version', { game: 'rude words' }], ['a rude app version', { app: 'x' }], ['a made-up renderer', { renderer: "'; DROP" }], ['no words', { text: '' }], ['a made-up device', { platform: 'fridge' }]])
+for (const [what, change] of [['a made-up result', { result: 'x' }], ['no reason', { problem: '' }], ['a rude version', { game: 'rude words' }], ['a rude app version', { app: 'x' }], ['a made-up renderer', { renderer: "'; DROP" }], ['neither words nor a log', { text: '', log: '' }], ['a made-up device', { platform: 'fridge' }]])
   ok((await post('/api/report', { ...good, ...change })).s === 400, 'refused: ' + what);
-for (const game of ['26.3', '1.7.10', '25w14a', 'b1.7.3', '1.21.11-rc1', '1.21-pre2', '26.4-snapshot-3']) { r = await post('/api/report', { ...good, game, log: '' }, { headers: { 'cf-connecting-ip': '192.0.2.' + game.length } }); ok(r.s === 200 || r.s === 429, 'version ' + game + ' ' + r.s); }
+for (const game of ['Minecraft Legends', 'Minecraft Dungeons II', 'Crystall', '26.3', '1.7.10', '25w14a', 'b1.7.3', '1.21.11-rc1', '1.21-pre2', '26.4-snapshot-3']) { r = await post('/api/report', { ...good, game, log: '' }, { headers: { 'cf-connecting-ip': '192.0.2.' + game.length } }); ok(r.s === 200 || r.s === 429, 'version ' + game + ' ' + r.s); }
 ok((await post('/api/report', 'nonsense')).s === 400, 'refused: nonsense');
 r = await get('/api/list'); ok(r.d.rows.some(x => x.game === '1.21.11' && x.result === 'broken' && x.renderer === 'metal'), 'it is counted');
 r = await get('/api/version?game=1.21.11'); ok(r.d.reports.length === 2 && r.d.reports.every(x => x.text === '' && x.device === ''), 'typed words are not shown yet');

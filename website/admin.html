@@ -27,7 +27,7 @@ function tabs() {
 function item(i) {
   const box = make('div', null, 'item'), head = make('div'), act = make('div', null, 'row');
   if (of === 'reviews') head.append(make('b', '★'.repeat(i.stars) + '☆'.repeat(5 - i.stars)), ' ' + (i.name || 'No name') + ', ' + i.platform);
-  else head.append(make('b', i.result, i.result), ` ${i.problem}  Minecraft ${i.game} ${i.loader}, ${i.renderer || 'renderer unknown'}`);
+  else head.append(make('b', i.result, i.result), ` ${i.problem}  ${/^\d|^[abc]\d/.test(i.game) ? 'Minecraft ' : ''}${i.game} ${i.loader}${i.renderer ? ', ' + i.renderer : ''}`);
   box.append(head, make('div', [new Date(i.made).toLocaleString(), of === 'reports' && `#${i.id}`, i.device || (of === 'reports' && i.platform), i.app && 'Crystall ' + i.app, i.extra].filter(Boolean).join(' · '), 'soft'), make('p', i.text || '(no text)'), act);
   const button = (name, work, cls) => { const b = make('button', name, cls); b.onclick = async () => { b.disabled = true; try { await work(b); tell(); } catch (e) { tell(e); } b.disabled = false; }; act.append(b); };
   const set = to => async () => { await ask('set?of=' + of, { method: 'POST', body: JSON.stringify({ id: i.id, state: to }) }); box.remove(); if (state === 0) { waiting[of]--; tabs(); } };

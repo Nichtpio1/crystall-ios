@@ -9,6 +9,7 @@
       works: "Works", problems: "Has problems", broken: "Doesn’t run", wrong: "What is wrong?",
       crash: "It crashes", freeze: "It freezes", picture: "The picture is wrong", controls: "Controls", sound: "Sound", slow: "Too slow", other: "Something else",
       text: "What happened?", textHint: "For example: it closes when I open my world. Before that I installed Sodium.", textGood: "Anything to add? (optional)",
+      what_: "Game", java: "Minecraft: Java Edition", itself: "The Crystall app itself", happened: "{n} closed by itself. The log can tell why. If you like, add what you were doing.", textLog: "What were you doing? (optional)", textHintGame: "For example: it closes as soon as I load a campaign.",
       game: "Minecraft version", app: "Crystall version", loader: "Mod loader", renderer: "Renderer", device: "Your device", model: "Model (optional)", modelHint: "For example iPad Air 5",
       extra: "Mods or shader pack (optional)", choose: "Choose", vanilla: "None", auto: "Automatic",
       log: "Send the log along", logWeb: "Log file (optional)", logSee: "Look at the log", logNone: "There is no log yet. Start the game once, then it is here.",
@@ -24,7 +25,7 @@
       works: "Läuft", problems: "Hat Probleme", broken: "Läuft nicht", wrong: "Was stimmt nicht?",
       crash: "Es stürzt ab", freeze: "Es friert ein", picture: "Das Bild ist falsch", controls: "Steuerung", sound: "Ton", slow: "Zu langsam", other: "Etwas anderes",
       text: "Was ist passiert?", textHint: "Zum Beispiel: Es schließt sich, wenn ich meine Welt öffne. Davor habe ich Sodium installiert.", textGood: "Noch etwas? (freiwillig)",
-      game: "Minecraft-Version", app: "Crystall-Version", loader: "Mod-Loader", renderer: "Renderer", device: "Dein Gerät", model: "Modell (freiwillig)", modelHint: "Zum Beispiel iPad Air 5",
+      what_: "Spiel", java: "Minecraft: Java Edition", itself: "Die Crystall-App selbst", happened: "{n} hat sich von selbst geschlossen. Mit dem Log lässt sich herausfinden, warum. Schreib gern dazu, was du gerade gemacht hast.", textLog: "Was hast du gerade gemacht? (freiwillig)", textHintGame: "Zum Beispiel: Es schließt sich, sobald ich eine Kampagne lade.", game: "Minecraft-Version", app: "Crystall-Version", loader: "Mod-Loader", renderer: "Renderer", device: "Dein Gerät", model: "Modell (freiwillig)", modelHint: "Zum Beispiel iPad Air 5",
       extra: "Mods oder Shader-Pack (freiwillig)", choose: "Auswählen", vanilla: "Keiner", auto: "Automatisch",
       log: "Log mitschicken", logWeb: "Log-Datei (freiwillig)", logSee: "Log ansehen", logNone: "Es gibt noch kein Log. Starte das Spiel einmal, dann ist es hier.",
       logWhy: "Das Log zeigt, was schiefging. Nur der Entwickler von Crystall kann es lesen, nach 90 Tagen wird es gelöscht. Namen, Adressen und Anmeldedaten werden vor dem Senden entfernt.",
@@ -33,6 +34,8 @@
       offline: "Der Server für Berichte antwortet nicht. Bitte versuch es später noch einmal.", share: "Stattdessen das Log teilen"
     }
   };
+  // The other games, and Crystall itself; everything else is a version of Minecraft: Java Edition
+  var GAMES = ["Minecraft Legends", "Minecraft Dungeons", "Minecraft Dungeons II", "Crystall"];
   var LISTS = {
     result: ["works", "problems", "broken"], problem: ["crash", "freeze", "picture", "controls", "sound", "slow", "other"],
     platform: { ipad: "iPad", iphone: "iPhone", android: "Android", windows: "Windows", mac: "Mac", linux: "Linux" },
@@ -58,7 +61,9 @@
       .replace(/(^|[^\w.+@-])((?:\d{1,3}\.){3}\d{1,3})(?![\w.])/g, function (all, before, ip) { return /^(?:127\.|0\.0\.0\.0)/.test(ip) || ip.split(".").some(function (n) { return +n > 255; }) ? all : before + "(address)"; })
       .replace(/(^|[^\w:])(?:[0-9a-f]{1,4}:){5,7}[0-9a-f]{1,4}(?![\w:])/gi, "$1(address)").replace(/(^|[^\w:])(?:[0-9a-f]{1,4}:){2,6}(?::[0-9a-f]{1,4}){1,5}(?![\w:])/gi, "$1(address)").replace(/(^|[^\w:])[0-9a-f]{1,4}:(?::[0-9a-f]{1,4}){2,6}(?![\w:])/gi, "$1(address)")
       .replace(/((?:\/home\/|\/Users\/|[A-Z]:\\+Users\\+))[^\/\\\s"']+/g, "$1(name)")
-      .replace(/(\[CHAT\]).*/g, "$1 (hidden)");
+      .replace(/(\[CHAT\]).*/g, "$1 (hidden)")
+      // Steam: numbers of accounts, and the names of the computers at home
+      .replace(/\b7656119\d{10}\b/g, "(steam id)").replace(/(\[steam-lan\]).*/g, "$1 (hidden)").replace(/((?:persona|account)[_ -]?(?:name|id)["']?\s*[:=]\s*["']?)[^\s"',;]+/gi, "$1(hidden)");
     Object.keys(hidden).forEach(function (n) {
       log = log.replace(new RegExp("(^|\\W)" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?!\\w)", "g"), "$1(player)");
     });
@@ -151,38 +156,50 @@
     }))]);
   }
 
-  /** info: { inApp, lang, platform, device, os, app, version (the id of the profile's version), renderer, log, names, close, share } */
+  /** info: { inApp, lang, platform, device, os, app, version (the id of the profile's version), renderer, log, names, close, share,
+      game (one of GAMES, when it is not Minecraft: Java Edition), gameLog (the log of Legends and Dungeons), crashed (it just closed by itself) } */
   function form(host, info) {
-    var ui = start(host, info), t = ui.t, said = { result: "", problem: "" }, log = info.log ? clean(info.log, info.names) : "";
+    var ui = start(host, info), t = ui.t, said = { result: info.crashed ? "broken" : "", problem: info.crashed ? "crash" : "" }, logs = {}, log = "";
     var problems = chips("problem", t("wrong"), LISTS.problem, t, false, function (k) { said.problem = k; });
-    problems.hidden = true;
+    problems.hidden = !info.crashed;
     var text = make("textarea", { maxlength: 2000 }), textField = field(t("text"), text);
     var results = chips("result", t("title"), LISTS.result, t, true, function (k) {
       said.result = k;
       problems.hidden = k === "works";
-      textField.firstChild.textContent = t(k === "works" ? "textGood" : "text");
-      text.placeholder = k === "works" ? "" : t("textHint");
+      words();
     });
+    function words() {
+      var good = said.result === "works";
+      textField.firstChild.textContent = t(good ? "textGood" : log && (!with_ || with_.checked) ? "textLog" : "text");
+      text.placeholder = good ? "" : t(isJava() ? "textHint" : "textHintGame");
+    }
     results.style.marginTop = "0";
     results.firstChild.style.cssText = "font-size:22px;margin-bottom:6px";
     results.insertBefore(make("p", { cls: "soft", text: t("sub"), style: "margin-bottom:14px" }), results.lastChild);
-    text.placeholder = t("textHint");
+    if (info.crashed) {
+      results.querySelector("[value=broken]").checked = problems.querySelector("[value=crash]").checked = true;
+      results.childNodes[1].textContent = t("happened").replace("{n}", info.game && info.game !== "Crystall" ? info.game : info.game ? "Crystall" : "Minecraft");
+    }
+    var which = make("select", { onchange: function () { turn(); } }, [make("option", { value: "", text: t("java") })].concat(GAMES.map(function (g) { return make("option", { value: g, text: g === "Crystall" ? t("itself") : g }); })));
+    which.value = info.game || "";
+    function isJava() { return !which.value; }
     var game = make("input", { value: gameOf(info.version), placeholder: "1.21.11", autocomplete: "off", autocapitalize: "off", spellcheck: "false", maxlength: 24 });
     var app = make("input", { value: info.app || "", placeholder: "1.0b117", autocomplete: "off", autocapitalize: "off", spellcheck: "false", maxlength: 24 });
     var loader = choice(LISTS.loader, t, info.version ? null : t("choose")), renderer = choice(LISTS.renderer, t, info.version ? null : t("choose")), platform = choice(LISTS.platform, t, t("choose"));
     if (info.version) { loader.value = loaderOf(info.version); renderer.value = rendererOf(info.renderer); }
     if (info.platform) platform.value = info.platform;
     var model = make("input", { placeholder: t("modelHint"), value: info.device || "", maxlength: 60 }), extra = make("input", { maxlength: 160, placeholder: "Sodium, Iris, BSL" });
-    var seen = make("pre"), see = make("details", { ontoggle: function () { if (see.open) seen.textContent = log; } }, [make("summary", { text: t("logSee") }), seen]), with_ = null, logField;
-    see.hidden = !log;
+    var seen = make("pre"), see = make("details", { ontoggle: function () { if (see.open) seen.textContent = log; } }, [make("summary", { text: t("logSee") }), seen]), with_ = null, logField, logSays;
+    see.hidden = true;
     if (info.inApp) {
-      with_ = make("input", { type: "checkbox" });
-      with_.checked = !!log; with_.disabled = !log;
-      logField = make("div", { cls: "f" }, [make("label", { cls: "check" }, [with_, t("log")]), make("p", { cls: "soft", text: t(log ? "logWhy" : "logNone") }), see]);
+      with_ = make("input", { type: "checkbox", onchange: function () { words(); } });
+      logSays = make("p", { cls: "soft" });
+      logField = make("div", { cls: "f" }, [make("label", { cls: "check" }, [with_, t("log")]), logSays, see]);
     } else {
       var file = make("input", { type: "file", accept: ".txt,.log,text/plain", onchange: function () {
         var f = file.files[0]; log = ""; see.hidden = true; see.open = false;
-        if (f) f.slice(Math.max(0, f.size - 4e6)).text().then(function (s) { log = clean(s, []); see.hidden = !log; });
+        words();
+        if (f) f.slice(Math.max(0, f.size - 4e6)).text().then(function (s) { log = clean(s, []); see.hidden = !log; words(); });
       } });
       logField = field(t("logWeb"), file);
       logField.appendChild(make("p", { cls: "soft", text: t("logWhy"), style: "margin-top:8px" }));
@@ -190,11 +207,25 @@
     }
     var say = make("p", { cls: "say", role: "status" }), go = make("button", { cls: "go", type: "submit", text: t("send") }), end = make("div", { cls: "end" }, [go]);
     if (info.close) end.appendChild(make("button", { cls: "plain", type: "button", text: t("close"), onclick: info.close }));
+    var java = [field(t("game"), game), field(t("loader"), loader), field(t("renderer"), renderer), field(t("extra"), extra)];
+    // Only Minecraft: Java Edition has versions, mod loaders and renderers; the other games have a log of their own
+    function turn() {
+      java.forEach(function (f) { f.hidden = !isJava(); });
+      if (info.inApp) {
+        var from = isJava() || which.value === "Crystall" ? "log" : "gameLog";
+        if (logs[from] == null) logs[from] = info[from] ? clean(info[from], info.names) : "";
+        log = logs[from];
+        with_.checked = !!log; with_.disabled = !log;
+        logSays.textContent = t(log ? "logWhy" : "logNone");
+        see.hidden = !log; see.open = false;
+      }
+      words();
+    }
     var all = make("form", { novalidate: "", onsubmit: function (e) {
       e.preventDefault();
       say.className = "say"; say.textContent = ""; go.disabled = true; go.textContent = t("sending");
-      call("report", { result: said.result, problem: said.problem, platform: platform.value, app: app.value.trim(), game: game.value.trim(), loader: loader.value, renderer: renderer.value,
-        device: [model.value.trim(), info.os].filter(Boolean).join(", "), extra: extra.value, text: text.value, log: !with_ || with_.checked ? log : "" }).then(function () {
+      call("report", { result: said.result, problem: said.problem, platform: platform.value, app: app.value.trim(), game: which.value || game.value.trim(), loader: isJava() ? loader.value : "", renderer: isJava() ? renderer.value : "",
+        device: [model.value.trim(), info.os].filter(Boolean).join(", "), extra: isJava() ? extra.value : "", text: text.value, log: !with_ || with_.checked ? log : "" }).then(function () {
         ui.box.textContent = "";
         var close = info.close && make("button", { cls: "go", type: "button", text: t("close"), onclick: info.close });
         ui.box.appendChild(make("h3", { text: t("thanks"), tabindex: "-1" }));
@@ -206,17 +237,21 @@
         say.className = "say no"; say.textContent = e.said ? e.message : t("offline");
         if (!e.said && info.share && !end.querySelector(".share")) end.appendChild(make("button", { cls: "plain share", type: "button", text: t("share"), onclick: info.share }));
       });
-    } }, [results, problems, textField,
-      make("div", { cls: "two" }, [field(t("game"), game), field(t("loader"), loader), field(t("renderer"), renderer), field(t("app"), app), info.platform ? null : field(t("device"), platform), field(t("model"), model)]),
-      field(t("extra"), extra), logField, make("p", { cls: "soft", text: t("what"), style: "margin-top:20px" }), say, end]);
+    } }, [results, problems, textField, field(t("what_"), which),
+      make("div", { cls: "two" }, [java[0], java[1], java[2], field(t("app"), app), info.platform ? null : field(t("device"), platform), field(t("model"), model)]),
+      java[3], logField, make("p", { cls: "soft", text: t("what"), style: "margin-top:20px" }), say, end]);
     Array.prototype.forEach.call(all.querySelectorAll(".two .f"), function (f) { f.style.margin = "0"; });
     ui.box.appendChild(all);
+    turn();
   }
 
   // ---------------- the list ----------------
   function dateOf(n) { return new Date(n).toLocaleDateString("en", { day: "numeric", month: "short", year: "numeric" }); }
   function label(kind, k) { return LISTS[kind][k] || { vanilla: "no mods", auto: "Automatic renderer", other: "Other " + kind }[k] || ""; }
   function newer(a, b) {
+    // The other games before the versions of Minecraft: Java Edition
+    var ga = GAMES.indexOf(a), gb = GAMES.indexOf(b);
+    if (ga >= 0 || gb >= 0) return ga < 0 ? 1 : gb < 0 ? -1 : ga - gb;
     function parts(s) { return (s.match(/\d+/g) || []).map(Number); }
     // Snapshots and very old versions after the numbered ones
     var oa = /^\d+\./.test(a) ? 0 : 1, ob = /^\d+\./.test(b) ? 0 : 1, x = parts(a), y = parts(b);
@@ -227,14 +262,14 @@
   function verdict(n) { var all = n.works + n.problems + n.broken; return n.works * 2 >= all && n.works >= n.broken ? "works" : n.broken * 2 > all ? "broken" : "problems"; }
   function list(host, info) {
     var ui = start(host, info || {}), rows = [], words = { works: "Works", problems: "Has problems", broken: "Doesn’t run" };
-    var find = make("input", { type: "search", placeholder: "1.21.11", "aria-label": "Search a Minecraft version" }), device = choice(LISTS.platform, ui.t, "All devices"), renderer = choice(LISTS.renderer, function (k) { return label("renderer", k); }, "All renderers");
+    var find = make("input", { type: "search", placeholder: "1.21.11 or Legends", "aria-label": "Search a version or a game" }), device = choice(LISTS.platform, ui.t, "All devices"), renderer = choice(LISTS.renderer, function (k) { return label("renderer", k); }, "All renderers");
     device.setAttribute("aria-label", "Device"); renderer.setAttribute("aria-label", "Renderer");
     var sum = make("div", { cls: "sum" }), entries = make("div", { cls: "entries" }), note = make("p", { cls: "soft", role: "status", style: "margin-top:18px", text: "Loading…" });
     [make("div", { cls: "tools" }, [find, device, renderer]), sum, note, entries].forEach(function (e) { ui.box.appendChild(e); });
     function draw() {
       var games = {}, total = { works: 0, problems: 0, broken: 0 }, want = find.value.trim().toLowerCase();
       rows.forEach(function (r) {
-        if (want && r.game.toLowerCase().indexOf(want) !== 0 || device.value && r.platform !== device.value || renderer.value && r.renderer !== renderer.value || total[r.result] == null) return;
+        if (want && (GAMES.indexOf(r.game) < 0 ? r.game.toLowerCase().indexOf(want) !== 0 : r.game.toLowerCase().indexOf(want) < 0) || device.value && r.platform !== device.value || renderer.value && r.renderer !== renderer.value || total[r.result] == null) return;
         var g = games[r.game] = games[r.game] || { works: 0, problems: 0, broken: 0 };
         g[r.result] += r.n; total[r.result] += r.n;
       });
@@ -255,7 +290,7 @@
                 make("div", { cls: "soft", text: [r.device || label("platform", r.platform), label("loader", r.loader), label("renderer", r.renderer), r.extra, r.app && "Crystall " + r.app, dateOf(r.made)].filter(Boolean).join(" · ") }), r.text ? make("p", { text: r.text }) : null]));
             });
           }).catch(function () { inside.textContent = ""; inside.appendChild(make("p", { cls: "soft", text: ui.t("offline") })); });
-        } }, [make("summary", {}, [make("b", { text: name }), make("span", { cls: "bar", role: "img", "aria-label": g.works + " works, " + g.problems + " problems, " + g.broken + " do not run" }, LISTS.result.map(function (k) { return g[k] ? make("i", { cls: k, style: "flex:" + g[k] }) : null; })),
+        } }, [make("summary", {}, [make("b", { text: name === "Crystall" ? "The Crystall app" : name }), make("span", { cls: "bar", role: "img", "aria-label": g.works + " works, " + g.problems + " problems, " + g.broken + " do not run" }, LISTS.result.map(function (k) { return g[k] ? make("i", { cls: k, style: "flex:" + g[k] }) : null; })),
           make("span", { cls: "badge" }, [make("i", { cls: "dot " + is }), words[is] + " (" + all + ")"])]), inside]);
         entries.appendChild(open);
       });
@@ -283,5 +318,5 @@
     Array.prototype.forEach.call(ui.box.querySelectorAll(".two .f"), function (f) { f.style.margin = "0"; });
   }
 
-  window.CrystallReport = { form: form, list: list, review: review, clean: clean, server: server, call: call, stars: stars, gameOf: gameOf, loaderOf: loaderOf, rendererOf: rendererOf, dateOf: dateOf, platform: LISTS.platform };
+  window.CrystallReport = { form: form, list: list, review: review, clean: clean, server: server, call: call, stars: stars, games: GAMES, gameOf: gameOf, loaderOf: loaderOf, rendererOf: rendererOf, dateOf: dateOf, platform: LISTS.platform };
 })();
