@@ -20,6 +20,7 @@
     "SplashOverlayMixin",
     "SpriteContentsMixin",
     "TextureContentsMixin",
+    "ToastMixin",
     "TooltipComponentMixin",
     "TranslationStorageMixin"
   ],

@@ -55,7 +55,8 @@ public final class Hud {
     }
 
     public static void draw(DrawContext c, MinecraftClient client) {
-        if (client.player == null || client.options.hudHidden || client.getDebugHud().shouldShowDebugHud() || client.currentScreen instanceof net.crystall.mod.gui.HudScreen) {
+        if (client.player == null || client.options.hudHidden || client.getDebugHud().shouldShowDebugHud() || client.currentScreen instanceof net.crystall.mod.gui.HudScreen
+            || client.currentScreen instanceof net.crystall.mod.gui.PauseScreen) {
             return;
         }
         int w = c.getScaledWindowWidth(), h = c.getScaledWindowHeight();

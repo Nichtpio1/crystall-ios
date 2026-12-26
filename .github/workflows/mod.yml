@@ -1,22 +1,27 @@
 name: Test the Crystall mod
-# Builds mods/crystall-mod and plays real Minecraft with it. The pictures and the log go to the branch crystall-mod-results.
+# Builds mods/crystall-mod and plays real Minecraft with it. The pictures, the log and the mod go to the branches results-mod-*.
 on:
   push:
     branches: ['crystall-mod*']
-    paths: ['mods/crystall-mod/**', '.github/workflows/mod.yml']
+    paths: ['mods/crystall-mod/**', 'mods/crystall-metal/**', '.github/workflows/mod.yml']
 permissions:
   contents: write
 concurrency:
   group: mod-${{ github.ref_name }}
   cancel-in-progress: true
 jobs:
-  pictures:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
+  # Always the finished file with Crystall Metal and Bobby inside, started the way a launcher does it.
+  #   ipad: alone, with OpenGL      phone: a phone's shape, next to Sodium and Iris      metal: drawn by Crystall Metal
+  play:
+    runs-on: ${{ matrix.name == 'metal' && 'macos-15' || 'ubuntu-24.04' }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        screen: ['ipad 1600 1100', 'phone 1520 700']
+        include:
+          - { name: ipad, w: 1600, h: 1100, beside: '' }
+          - { name: phone, w: 1520, h: 700, beside: 'maven.modrinth:sodium:mc1.21.11-0.8.15-fabric,maven.modrinth:iris:1.10.8+1.21.11-fabric' }
+          - { name: metal, w: 1600, h: 1000, beside: '' }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -29,23 +34,33 @@ jobs:
       - name: Play
         run: |
           set +e
-          read NAME W H <<< "${{ matrix.screen }}"
           mkdir -p ~/out
-          sudo apt-get update -qq; sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
           cd mods/crystall-mod
-          gradle remapJar --console=plain > ~/out/build.txt 2>&1 || { tail -40 ~/out/build.txt; exit 1; }
-          LIBGL_ALWAYS_SOFTWARE=1 timeout 1200 xvfb-run -a -s "-screen 0 1920x1200x24" gradle runPictures -Pw=$W -Ph=$H --console=plain > ~/out/log.txt 2>&1
-          echo "ended with $?" >> ~/out/log.txt
-          cp run/screenshots/*.png ~/out/; cp -r run/crash-reports ~/out/ 2>/dev/null
+          bash inside.sh ~/inside > ~/out/inside.txt 2>&1 || { tail -40 ~/out/inside.txt; exit 1; }
+          RUN=; METAL=
+          if [ "${{ matrix.name }}" = metal ]; then
+            bash test-metal.sh > ~/out/metal.txt 2>&1 || { tail -40 ~/out/metal.txt; exit 1; }
+            METAL="-Pmetal=$PWD/build/native/libcrystallmetal.dylib"
+            export MTL_DEBUG_LAYER=1
+          else
+            sudo apt-get update -qq; sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri libglx-mesa0 imagemagick >/dev/null
+            export LIBGL_ALWAYS_SOFTWARE=1
+            RUN='xvfb-run -a -s "-screen 0 1920x1200x24"'
+          fi
+          (eval $RUN gradle runFinished -Pinside=$HOME/inside $METAL -Pbeside="${{ matrix.beside }}" -Pw=${{ matrix.w }} -Ph=${{ matrix.h }} --console=plain > ~/out/log.txt 2>&1; echo "ended with $?" >> ~/out/log.txt) &
+          for i in $(seq 240); do sleep 5; kill -0 $! 2>/dev/null || break; done
+          kill $! 2>/dev/null && echo "it did not end" >> ~/out/log.txt
           cp build/libs/crystall-0.1.0.jar ~/out/
+          cp -r run/crash-reports ~/out/ 2>/dev/null
+          for p in run/screenshots/*.png; do
+            t=~/out/$(basename "$p" .png).jpg
+            if [ -x /usr/bin/sips ]; then sips -s format jpeg -s formatOptions 85 "$p" --out "$t" >/dev/null; else convert "$p" -quality 88 "$t"; fi
+          done
           grep "\[Test\]" ~/out/log.txt
           tail -30 ~/out/log.txt
       - name: Hand over
         if: always()
         run: |
-          read NAME W H <<< "${{ matrix.screen }}"
           cd ~/out; echo ${{ github.sha }} > sha.txt
-          sudo apt-get install -y -qq imagemagick >/dev/null
-          for p in *.png; do convert "$p" -quality 88 "${p%.png}.jpg" && rm "$p"; done
           git init -q; git add -A; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Pictures of ${{ github.sha }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/results-mod-$NAME
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/results-mod-${{ matrix.name }}

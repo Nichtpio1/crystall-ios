@@ -34,6 +34,9 @@ abstract class DrawContextMixin {
     /** Minecraft writes dark grey on its light inventories */
     @ModifyVariable(method = "drawText(Lnet/minecraft/client/font/TextRenderer;Lnet/minecraft/text/OrderedText;IIIZ)V", at = @At("HEAD"), argsOnly = true, ordinal = 2)
     private int crystall$light(int color) {
+        if (Look.toast) {
+            return color == 0xFF500050 ? 0xFFB98AE0 : color == 0xFF000000 ? 0xFFF1ECF7 : color;
+        }
         return color == 0xFF404040 && Config.CONTAINERS.on() && MinecraftClient.getInstance().currentScreen instanceof HandledScreen ? 0xFFDCD3E6 : color;
     }
 }

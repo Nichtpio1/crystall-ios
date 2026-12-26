@@ -10,6 +10,11 @@ import net.minecraft.util.Identifier;
 public final class Look {
     private static final Map<Identifier, Boolean> ORIGINAL = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** A message is being drawn that has dark words on a light ground without the mod */
+    public static boolean toast;
+    /** Where the slider being drawn begins */
+    private static int slider;
+
     private Look() {
     }
 
@@ -46,7 +51,7 @@ public final class Look {
                  "widget/checkbox", "widget/checkbox_highlighted", "widget/checkbox_selected", "widget/checkbox_selected_highlighted",
                  "widget/tab", "widget/tab_highlighted", "widget/tab_selected", "widget/tab_selected_highlighted",
                  "widget/scroller", "widget/scroller_background", "tooltip/background", "tooltip/frame", "popup/background",
-                 "toast/advancement", "toast/system", "toast/now_playing",
+                 "toast/advancement", "toast/system", "toast/now_playing", "toast/recipe", "toast/tutorial",
                  "container/slot_highlight_back", "container/slot_highlight_front",
                  "hud/hotbar", "hud/hotbar_selection", "hud/hotbar_offhand_left", "hud/hotbar_offhand_right",
                  "hud/experience_bar_background", "hud/experience_bar_progress" -> {
@@ -63,11 +68,15 @@ public final class Look {
             case "widget/button", "widget/button_highlighted" -> Paint.button(c, x, y, w, h, lit ? 1 : 0, true, false, false, alpha);
             case "widget/button_disabled" -> Paint.button(c, x, y, w, h, 0, false, false, false, alpha);
             case "widget/slider", "widget/slider_highlighted" -> {
+                slider = x;
                 Paint.round(c, x, y, w, h, 4, Paint.fade(lit ? 0xFF2A2333 : Paint.PANEL, alpha));
                 Paint.ring(c, x, y, w, h, 4, 0.5F, Paint.fade(Paint.EDGE, alpha));
             }
-            case "widget/slider_handle", "widget/slider_handle_highlighted" ->
-                Paint.round(c, x + 1, y + 2, w - 2, h - 4, 3, Paint.fade(lit ? Paint.ACCENT_LIGHT : Paint.ACCENT, alpha));
+            // Filled up to the value: a knob would cover the words
+            case "widget/slider_handle", "widget/slider_handle_highlighted" -> {
+                Paint.round(c, slider + 1, y + 1, x + w - slider - 2, h - 2, 3.5F, Paint.fade(lit ? 0xFF7440A6 : 0xFF5F3589, alpha));
+                Paint.round(c, x + w - 4, y + 4, 1.5F, h - 8, 0.75F, Paint.fade(0xD0FFFFFF, alpha));
+            }
             case "widget/text_field", "widget/text_field_highlighted" -> {
                 Paint.round(c, x, y, w, h, 4, Paint.fade(Paint.DEEP, alpha));
                 Paint.ring(c, x, y, w, h, 4, lit ? 1 : 0.5F, Paint.fade(lit ? Paint.ACCENT_LIGHT : 0x40FFFFFF, alpha));
@@ -93,7 +102,7 @@ public final class Look {
                 Paint.round(c, x, y, w, h, 7, Paint.PANEL);
                 Paint.ring(c, x, y, w, h, 7, 0.5F, Paint.EDGE);
             }
-            case "toast/advancement", "toast/system", "toast/now_playing" -> {
+            case "toast/advancement", "toast/system", "toast/now_playing", "toast/recipe", "toast/tutorial" -> {
                 Paint.round(c, x + 1, y + 1, w - 2, h - 2, 5, 0xF2231D2C);
                 Paint.ring(c, x + 1, y + 1, w - 2, h - 2, 5, 0.5F, Paint.EDGE);
             }

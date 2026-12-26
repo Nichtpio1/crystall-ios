@@ -14,7 +14,7 @@ import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.util.Util;
 
-/** Minecraft's pause menu as a column at the left: the world stays in view. All its own buttons are there. */
+/** Minecraft's pause menu as a column at the left: the world stays in view. The buttons other mods add are there too. */
 public final class PauseScreen extends GameMenuScreen {
     private int column;
     private int left;
@@ -34,6 +34,8 @@ public final class PauseScreen extends GameMenuScreen {
         for (Element child : List.copyOf(children())) {
             if (child instanceof TextWidget) {
                 remove(child);
+            } else if (child instanceof ClickableWidget widget && (says(widget, "menu.sendFeedback") || says(widget, "menu.reportBugs") || says(widget, "menu.feedback"))) {
+                remove(child); // They are on minecraft.net, the room is needed
             } else if (child instanceof ClickableWidget widget) {
                 all.add(widget);
             }
@@ -76,6 +78,10 @@ public final class PauseScreen extends GameMenuScreen {
         }
     }
 
+    private static boolean says(ClickableWidget widget, String key) {
+        return widget.getMessage().getContent() instanceof net.minecraft.text.TranslatableTextContent t && t.getKey().equals(key);
+    }
+
     @Override
     public void renderBackground(DrawContext c, int mouseX, int mouseY, float delta) {
         float in = Math.clamp((Util.getMeasuringTimeMs() - start) / 160F, 0, 1);
@@ -84,7 +90,7 @@ public final class PauseScreen extends GameMenuScreen {
         Paint.ring(c, 6, 6, column + 20, height - 12, 8, 0.5F, Paint.fade(Paint.EDGE, in));
         ServerInfo server = client.getCurrentServerEntry();
         String name = server != null ? server.name : client.getServer() != null ? client.getServer().getSaveProperties().getLevelName() : "";
-        c.drawText(textRenderer, TextWidget.trim(net.minecraft.text.Text.literal(name), textRenderer, column), left, 17, Paint.fade(Paint.TEXT, in), false);
+        c.drawText(textRenderer, Paint.fit(net.minecraft.text.Text.literal(name), textRenderer, column), left, 17, Paint.fade(Paint.TEXT, in), false);
         c.drawText(textRenderer, Hud.day(client) + " · " + Hud.place(client), left, 29, Paint.fade(Paint.SOFT, in), false);
     }
 }

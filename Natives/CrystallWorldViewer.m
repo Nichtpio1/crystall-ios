@@ -2,6 +2,7 @@
 #import <CommonCrypto/CommonDigest.h>
 #import <WebKit/WebKit.h>
 #import "authenticator/BaseAuthenticator.h"
+#import "CrystallMod.h"
 #import "CrystallQuickInstall.h"
 #import "CrystallServers.h"
 #import "CrystallShortcuts.h"
@@ -527,6 +528,7 @@ static BOOL fetchingBobby;
         NSString *lower = file.lowercaseString;
         if ([lower hasPrefix:@"bobby"] && [lower hasSuffix:@".jar"]) there = YES;
     }
+    if ([CrystallMod isOnFor:(NSDictionary *)PLProfiles.current.selectedProfile] && [CrystallMod pathForMinecraft:target[@"mc"] loader:target[@"loader"]]) there = YES; // Bobby is inside
     BOOL can = [@[@"fabric", @"quilt"] containsObject:target[@"loader"] ?: @""];
     return @{@"state": there ? @"on" : fetchingBobby ? @"busy" : can ? @"off" : @"no", @"profile": PLProfiles.current.selectedProfileName ?: @""};
 }

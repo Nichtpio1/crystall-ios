@@ -64,8 +64,6 @@ public class PictureTest implements FabricClientGameTest {
             world.getClientWorld().waitForChunksRender();
             context.waitTicks(40);
             sizes(context, "game");
-            context.runOnClient(c -> Config.get("", ""));
-            KeyBinding.setKeyPressed(Crystall.ZOOM.getDefaultKey(), true);
             context.runOnClient(c -> Crystall.ZOOM.setPressed(true));
             context.waitTicks(20);
             shot(context, "zoom");
@@ -91,11 +89,11 @@ public class PictureTest implements FabricClientGameTest {
             context.setScreen(() -> null);
             open(context, "inventory", () -> new InventoryScreen(MinecraftClient.getInstance().player));
             context.setScreen(() -> null);
-            for (String block : new String[] {"chest", "furnace", "crafting_table", "anvil", "enchanting_table", "brewing_stand"}) {
-                run(world, "execute at @p rotated ~ 0 run setblock ~ ~2 ~ " + block);
+            for (String block : new String[] {"chest", "furnace", "crafting_table", "anvil", "enchanting_table", "brewing_stand", "stonecutter", "loom", "smithing_table", "grindstone"}) {
+                run(world, "execute at @p run setblock ~2 ~ ~ " + block);
                 world.getServer().runOnServer(server -> {
                     var player = server.getPlayerManager().getPlayerList().getFirst();
-                    var at = player.getBlockPos().up(2);
+                    var at = player.getBlockPos().east(2);
                     var state = player.getEntityWorld().getBlockState(at);
                     player.openHandledScreen(state.createScreenHandlerFactory(player.getEntityWorld(), at));
                 });
@@ -108,6 +106,18 @@ public class PictureTest implements FabricClientGameTest {
                 });
                 context.waitTicks(4);
             }
+            run(world, "gamemode creative @p");
+            context.waitTicks(5);
+            open(context, "creative", () -> new net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen(MinecraftClient.getInstance().player, MinecraftClient.getInstance().player.networkHandler.getEnabledFeatures(), true));
+            context.setScreen(() -> null);
+            open(context, "advancements", () -> new net.minecraft.client.gui.screen.advancement.AdvancementsScreen(MinecraftClient.getInstance().player.networkHandler.getAdvancementHandler(), null));
+            context.setScreen(() -> null);
+            open(context, "statistics", () -> new net.minecraft.client.gui.screen.StatsScreen(null, MinecraftClient.getInstance().player.getStatHandler()));
+            context.setScreen(() -> null);
+            open(context, "chat", () -> new net.minecraft.client.gui.screen.ChatScreen("/time ", false));
+            context.setScreen(() -> null);
+            run(world, "gamemode survival @p");
+            context.waitTicks(5);
             // The tooltip of the shulker box
             context.setScreen(() -> new InventoryScreen(MinecraftClient.getInstance().player));
             context.waitTicks(5);

@@ -6,7 +6,6 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.widget.PressableWidget;
-import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.client.input.AbstractInput;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -44,10 +43,10 @@ public class FlatButton extends PressableWidget {
         int room = getX() + getWidth() - 6 - at;
         if (second != null) {
             int y = getY() + (getHeight() - 20) / 2;
-            c.drawText(font, TextWidget.trim(getMessage(), font, room), at, y, color, false);
-            c.drawText(font, TextWidget.trim(second, font, room), at, y + 11, Paint.fade(main ? 0xFFE9DAF6 : Paint.SOFT, alpha), false);
+            c.drawText(font, Paint.fit(getMessage(), font, room), at, y, color, false);
+            c.drawText(font, Paint.fit(second, font, room), at, y + 11, Paint.fade(main ? 0xFFE9DAF6 : Paint.SOFT, alpha), false);
         } else {
-            var text = TextWidget.trim(getMessage(), font, room);
+            var text = Paint.fit(getMessage(), font, room);
             c.drawText(font, text, left ? at : getX() + (getWidth() - font.getWidth(text)) / 2, getY() + (getHeight() - 8) / 2, color, false);
         }
     }

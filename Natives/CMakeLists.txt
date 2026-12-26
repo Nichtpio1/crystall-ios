@@ -158,6 +158,7 @@ add_executable(Crystall
   ContentBrowserViewController.m
   CrystallControllerNav.m
   CrystallPadKeyboard.m
+  CrystallMod.m
   CrystallQuickInstall.m
   CrystallDeviceExtras.m
   CrystallFocusStyle.m

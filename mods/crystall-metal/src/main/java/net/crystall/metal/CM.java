@@ -23,6 +23,9 @@ public final class CM {
     public static synchronized boolean usable() {
         if (usable == null) {
             usable = false;
+            if (!MetalPlugin.alone()) {
+                return false;
+            }
             String file = System.getProperty("crystall.metal.lib");
             boolean apple = System.getProperty("os.name", "").toLowerCase().contains("mac") || System.getProperty("os.name", "").toLowerCase().contains("ios");
             if (file == null && !apple || "off".equals(file)) {

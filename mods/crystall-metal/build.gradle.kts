@@ -76,6 +76,14 @@ tasks.processResources {
     inputs.property("version", project.version)
     filesMatching("fabric.mod.json") {
         expand(mapOf("version" to project.version))
+        // gradle -Pnested=true: for the inside of the Crystall mod, which also has to start next to Sodium (MetalPlugin)
+        if (providers.gradleProperty("nested").isPresent) {
+            var skip = false
+            filter { line ->
+                if (line.contains("\"breaks\"")) skip = true
+                if (skip) (if (line.trim() == "}") { skip = false; "\"suggests\": {}" } else "") else line
+            }
+        }
         // gradle -Pandroid=true: the same mod for Crystall for Android, where the engine in vulkan/ draws
         if (providers.gradleProperty("android").isPresent) {
             filter { it.replace("Crystall Metal", "Crystall Vulkan").replace("Apple's Metal", "Vulkan").replace("crystall-ios", "Crystall-android") }

@@ -18,6 +18,7 @@
 #import "authenticator/BaseAuthenticator.h"
 #import "ios_uikit_bridge.h"
 #import "CrystallCloud.h"
+#import "CrystallMod.h"
 #import "CrystallBenchmark.h"
 #import "CrystallBuiltInJIT.h"
 #import "JavaLauncher.h"
@@ -391,6 +392,7 @@ static NSString *keepsServerChunks(NSString *gameDir, NSDictionary *launchTarget
     if (![mainClass isKindOfClass:NSString.class] || ![mainClass containsString:@"fabricmc"]) return nil;
     NSString *mod = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"servers/crystall-servers.jar"];
     if (![fm fileExistsAtPath:mod]) return nil;
+    if ([CrystallMod pathForLaunch:launchTarget]) return mod; // Bobby is inside
     for (NSString *file in [fm contentsOfDirectoryAtPath:[gameDir stringByAppendingPathComponent:@"mods"] error:nil]) {
         NSString *lower = file.lowercaseString;
         if ([lower hasPrefix:@"bobby"] && [lower hasSuffix:@".jar"]) return mod;
@@ -585,7 +587,7 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     }
 
     BOOL launchJar = NO;
-    NSString *metalAgent, *benchmark, *serverMod;
+    NSString *metalAgent, *benchmark, *serverMod, *crystallMod;
     NSString *gameDir;
     NSString *defaultJRETag;
     NSCAssert(launchTarget, @"Unexpected nil launchTarget");
@@ -645,6 +647,7 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
         disableForgeEarlyWindow(gameDir, launchTarget);
         [CrystallCloud gameStarts];
         serverMod = keepsServerChunks(gameDir, launchTarget);
+        crystallMod = [CrystallMod pathForLaunch:launchTarget];
         // 1.14 to 1.19 would join a server before the game has loaded (crystall_join.h)
         NSString *joining = launchTarget[@"inheritsFrom"] ?: launchTarget[@"id"];
         int minor = [joining isKindOfClass:NSString.class] && [joining hasPrefix:@"1."] ? [joining substringFromIndex:2].intValue : 0;
@@ -793,7 +796,12 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     margv[++margc] = [NSString stringWithFormat:@"-Duser.timezone=%@", NSTimeZone.localTimeZone.name].UTF8String;
     margv[++margc] = [NSString stringWithFormat:@"-DUIScreen.maximumFramesPerSecond=%d", (int)UIScreen.mainScreen.maximumFramesPerSecond].UTF8String;
     margv[++margc] = "-Dorg.lwjgl.glfw.checkThread0=false";
-    if (serverMod) margv[++margc] = [NSString stringWithFormat:@"-Dfabric.addMods=%@", serverMod].UTF8String;
+    NSMutableArray<NSString *> *added = [NSMutableArray new];
+    if (serverMod) [added addObject:serverMod];
+    if (crystallMod) [added addObject:crystallMod];
+    if (added.count) margv[++margc] = [NSString stringWithFormat:@"-Dfabric.addMods=%@", [added componentsJoinedByString:@":"]].UTF8String;
+    // Crystall's mod always brings Crystall Metal along: it only draws when it is the chosen renderer
+    if (crystallMod && ![[PLProfiles resolveKeyForCurrentProfile:@"renderer"] isEqual:@ RENDERER_NAME_METAL]) margv[++margc] = "-Dcrystall.metal.lib=off";
     margv[++margc] = "-Dorg.lwjgl.system.allocator=system";
     //margv[++margc] = "-Dorg.lwjgl.util.NoChecks=true";
     margv[++margc] = "-Dlog4j2.formatMsgNoLookups=true";

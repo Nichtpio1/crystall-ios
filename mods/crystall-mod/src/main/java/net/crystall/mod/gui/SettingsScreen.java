@@ -165,9 +165,9 @@ public final class SettingsScreen extends Screen {
                 Paint.ring(c, getX(), getY(), getWidth(), getHeight(), 5, 1, Paint.ACCENT_LIGHT);
             }
             int room = getWidth() - 50;
-            c.drawText(textRenderer, net.minecraft.client.gui.widget.TextWidget.trim(getMessage(), textRenderer, room), getX() + 8, getY() + (getHeight() == 30 ? 6 : 7), Paint.TEXT, false);
+            c.drawText(textRenderer, Paint.fit(getMessage(), textRenderer, room), getX() + 8, getY() + (getHeight() == 30 ? 6 : 7), Paint.TEXT, false);
             if (getHeight() == 30) {
-                c.drawText(textRenderer, net.minecraft.client.gui.widget.TextWidget.trim(Words.text(what.id + ".more"), textRenderer, room), getX() + 8, getY() + 17, Paint.FAINT, false);
+                c.drawText(textRenderer, Paint.fit(Words.text(what.id + ".more"), textRenderer, room), getX() + 8, getY() + 17, Paint.FAINT, false);
             }
             Paint.toggle(c, getX() + getWidth() - 32, getY() + (getHeight() - 13) / 2F, moved.to(what.on()));
             c.disableScissor();

@@ -10,6 +10,10 @@ group = "net.crystall"
 repositories {
     maven("https://maven.fabricmc.net/")
     mavenCentral()
+    exclusiveContent {
+        forRepository { maven("https://api.modrinth.com/maven") }
+        filter { includeGroup("maven.modrinth") }
+    }
 }
 
 // The two mods that travel inside: gradle -Pinside=<folder with crystall-metal.jar and bobby.jar>
@@ -40,12 +44,16 @@ loom {
     }
 }
 
+val fabricApi: Configuration by configurations.creating { isTransitive = false }
+
 dependencies {
     minecraft("com.mojang:minecraft:1.21.11")
     mappings("net.fabricmc:yarn:1.21.11+build.4:v2")
     modImplementation("net.fabricmc:fabric-loader:0.20.1")
     "modGametestImplementation"("net.fabricmc.fabric-api:fabric-api:0.141.6+1.21.11")
-    inside?.listFiles { f -> f.name.endsWith(".jar") }?.sorted()?.forEach { include(files(it)) }
+    fabricApi("net.fabricmc.fabric-api:fabric-api:0.141.6+1.21.11")
+    // gradle -Pbeside=maven.modrinth:sodium:…,maven.modrinth:iris:…: other mods for the start with the finished file
+    providers.gradleProperty("beside").orNull?.split(",")?.filter { it.isNotBlank() }?.forEach { fabricApi(it) }
 }
 
 java {
@@ -64,3 +72,28 @@ tasks.processResources {
 }
 
 tasks.withType<org.gradle.api.tasks.bundling.Jar>().configureEach { archiveBaseName.set("crystall") }
+
+tasks.remapJar {
+    inside?.let { folder -> nestedJars.from(fileTree(folder) { include("*.jar") }) }
+}
+
+// The finished file, with everything inside, started like the launcher does: gradle runFinished
+val testJar by tasks.registering(org.gradle.api.tasks.bundling.Jar::class) {
+    from(gametest.output)
+    archiveClassifier.set("test-dev")
+    destinationDirectory.set(layout.buildDirectory.dir("test"))
+}
+val remapTestJar by tasks.registering(net.fabricmc.loom.task.RemapJarTask::class) {
+    inputFile.set(testJar.flatMap { it.archiveFile })
+    archiveClassifier.set("test")
+    destinationDirectory.set(layout.buildDirectory.dir("test"))
+    addNestedDependencies.set(false)
+}
+tasks.register<net.fabricmc.loom.task.prod.ClientProductionRunTask>("runFinished") {
+    mods.from(tasks.remapJar, remapTestJar, fabricApi)
+    jvmArgs.addAll("-Dfabric.client.gametest", "-Dfabric.client.gametest.disableNetworkSynchronizer")
+    providers.gradleProperty("metal").orNull?.let { jvmArgs.add("-Dcrystall.metal.lib=$it") }
+    programArgs.addAll("--width", providers.gradleProperty("w").getOrElse("1600"), "--height", providers.gradleProperty("h").getOrElse("1100"))
+    runDir.set(file(providers.gradleProperty("runDir").getOrElse("run")))
+    useXVFB.set(false)
+}

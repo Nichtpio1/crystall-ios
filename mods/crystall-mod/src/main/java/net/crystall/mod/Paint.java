@@ -255,4 +255,13 @@ public final class Paint {
         round(context, x, y, 24, 13, 6.5F, mix(0xFF453A54, ACCENT, part));
         round(context, x + 2 + part * 11, y + 2, 9, 9, 4.5F, 0xFFFFFFFF);
     }
+
+    /** The text, shortened when it is too long */
+    public static net.minecraft.text.OrderedText fit(net.minecraft.text.Text text, net.minecraft.client.font.TextRenderer font, int width) {
+        if (font.getWidth(text) <= width) {
+            return text.asOrderedText();
+        }
+        net.minecraft.text.StringVisitable dots = net.minecraft.text.StringVisitable.plain("…");
+        return net.minecraft.util.Language.getInstance().reorder(net.minecraft.text.StringVisitable.concat(font.trimToWidth(text, Math.max(0, width - font.getWidth(dots))), dots));
+    }
 }
