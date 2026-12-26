@@ -78,7 +78,6 @@ tall-28-modpack-6 cut off: "A lightweight optimization pack with only essential 
 tall-28-modpack-6 cut off: "A modpack contains mods that improve the vanilla game experience without changing the game's mechanism." has 307 x 18, needs 754 x 18
 tall-28-modpack-6 cut off: "A Server for the FiskHeroes / Fisk's SuperHeroes mod that utilizes Official HeroPacks" has 307 x 18, needs 580 x 18
 tall-28-modpack-6 cut off: "Featuring guns, explosives, vehicles, and more, BlockFront is an action-packed Minecraft mod that lets players immerse themselves in realistic World War II combat." has 307 x 18, needs 1120 x 18
-tall-28-modpack-6 cut off: "It's regular one block survival, but with many dwellers to give you a chilling experience (optimized)" has 307 x 18, needs 670 x 18
 tall-28-modpack-6 cut off: "Live a real prehistoric experience surrounded by impressive and realistic dinosaurs!" has 307 x 18, needs 568 x 18
 tall-28-modpack-6 cut off: "Official HeroPack-Verse SuperHeroes Server" has 307 x 20, needs 339 x 20
 tall-28-modpack-6 cut off: "One of The Best optimization modpack for Minecraft designed to enhance performance and improve gameplay experience." has 315 x 18, needs 840 x 18
@@ -113,6 +112,7 @@ tall-28-modpack-8 cut off: "Lucky Block Challenge!, Lucky Blocks, Lucky OneBlock
 tall-28-modpack-8 cut off: "mc26.4.1 alpha! - A lightweight, open-source performance modpack for Fabric" has 307 x 18, needs 536 x 18
 tall-28-modpack-8 cut off: "一个机械动力玩家的梦中情包，只有优化mod和机械动力mod。 / A mechanical power player's dream mod pack, featuring only optimization mods and the Create mod." has 307 x 18, needs 418 x 18
 tall-28-modpack-8 cut off: "轻量级机械动力整合包，基于最新NeoForge优化，专注自动化玩法，流畅低耗。 /  / Lightweight Create modpack on NeoForge, optimized for smooth automation gameplay." has 307 x 18, needs 529 x 18
+tall-28-modpack-8 cut off: "OneClient (Modpack / Client) [ Optimized FPS / Vulkan ]" has 307 x 20, needs 422 x 20
 tall-28-modpack-8 cut off: "The official Conquest Reforged modpack, for Fabric!" has 307 x 18, needs 358 x 18
 tall-28-modpack-8 cut off: "Version 1.21 | Vanilla+ Experience With The Player in Mind | A New Era of Better MC!" has 307 x 18, needs 570 x 18
 tall-28-modpack-8 cut off: "You are on an expedition, but your place to stay has seemingly been abandoned. Having it falling apart, can you survive the Alaskan wilderness? Gathering supplies, keeping yourself warm and not becoming a bears next meal." has 307 x 18, needs 1533 x 18
