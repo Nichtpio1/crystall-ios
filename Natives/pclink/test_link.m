@@ -240,7 +240,9 @@ static int Watch(void) {
         } sound:^(const uint8_t *data, size_t length) {} pointer:^(BOOL shown, float x, float y) {}
         over:^(NSString *reason) { end = reason; dispatch_semaphore_signal(over); }];
         if (never) {
-            Check(dispatch_semaphore_wait(over, dispatch_time(DISPATCH_TIME_NOW, 20 * NSEC_PER_SEC)) == 0 && [end isEqual:@"Nothing will come"], [@"it says when no picture will come: " stringByAppendingString:end ?: @"nothing"]);
+            NSDate *start = NSDate.date;
+            BOOL ended = dispatch_semaphore_wait(over, dispatch_time(DISPATCH_TIME_NOW, 25 * NSEC_PER_SEC)) == 0;
+            Check(ended && [end isEqual:@"Nothing will come"], [NSString stringWithFormat:@"it says when no picture will come (%@, %.0f s, %d pictures)", ended ? end ?: @"no reason" : @"still on", -start.timeIntervalSinceNow, pictures]);
             [wire close];
             continue;
         }

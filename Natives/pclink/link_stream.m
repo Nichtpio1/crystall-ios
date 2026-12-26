@@ -98,6 +98,8 @@ NSString *CrystallLinkStream(CrystallLinkPeer *peer, NSDictionary *wish, SenderE
 
     // Where the game's pointer is, and whether the game is still there
     way->pointer[0] = 2;
+    __block double asks = CACurrentMediaTime() + 12;
+    double start = asks - 12;
     __block int tick = 0, rate = asked.kilobits, calm = 0, changed = 0;
     dispatch_source_t timer = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, queue);
     dispatch_source_set_timer(timer, DISPATCH_TIME_NOW, 30 * NSEC_PER_MSEC, 5 * NSEC_PER_MSEC);
@@ -107,7 +109,13 @@ NSString *CrystallLinkStream(CrystallLinkPeer *peer, NSDictionary *wish, SenderE
             shutdown(peer.socket, SHUT_RD);
             return;
         }
-        NSString *none = tick >= 400 && tick % 33 == 0 && !way->any ? silent(tick * 0.03) : nil;
+        // By the clock: a busy device leaves ticks out
+        NSString *none = nil;
+        double now = CACurrentMediaTime();
+        if (!way->any && now >= asks) {
+            asks = now + 1;
+            none = silent(now - start);
+        }
         if (none) {
             NSData *why = [none dataUsingEncoding:NSUTF8StringEncoding];
             [peer send:LINK_ERROR bytes:why.bytes length:why.length];
@@ -131,12 +139,12 @@ NSString *CrystallLinkStream(CrystallLinkPeer *peer, NSDictionary *wish, SenderE
         if (!engine.look) return;
         int at[6] = {0};
         engine.look(at);
-        uint8_t now[9] = {at[2] || !at[3]};
-        PutFloat(now + 1, at[4] > 0 ? (float) at[0] / at[4] : 0.5f);
-        PutFloat(now + 5, at[5] > 0 ? (float) at[1] / at[5] : 0.5f);
-        if (memcmp(now, way->pointer, 9) == 0) return;
-        memcpy(way->pointer, now, 9);
-        [peer send:LINK_POINTER bytes:now length:9];
+        uint8_t place[9] = {at[2] || !at[3]};
+        PutFloat(place + 1, at[4] > 0 ? (float) at[0] / at[4] : 0.5f);
+        PutFloat(place + 5, at[5] > 0 ? (float) at[1] / at[5] : 0.5f);
+        if (memcmp(place, way->pointer, 9) == 0) return;
+        memcpy(way->pointer, place, 9);
+        [peer send:LINK_POINTER bytes:place length:9];
     });
     dispatch_resume(timer);
 
