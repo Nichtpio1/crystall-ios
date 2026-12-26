@@ -262,6 +262,11 @@
                   return whenNotInGame() && (UIScreen.mainScreen.maximumFramesPerSecond > 60);
               }
             },
+            @{@"key": @"full_rate",
+              @"hasDetail": @YES,
+              @"icon": @"flame",
+              @"type": self.typeSwitch
+            },
             @{@"key": @"performance_hud",
               @"hasDetail": @YES,
               @"icon": @"waveform.path.ecg",

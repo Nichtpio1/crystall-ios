@@ -22,6 +22,7 @@
             @"renderer": @"auto",
             @"resolution": @(100),
             @"max_framerate": @YES,
+            @"full_rate": @NO, // see CrystallClips.holdRate
             @"performance_hud": @NO,
             @"fullscreen_airplay": @YES,
             @"silence_other_audio": @NO,

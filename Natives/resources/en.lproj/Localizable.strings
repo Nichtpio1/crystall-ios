@@ -253,6 +253,8 @@
 "preference.detail.resolution" = "Allows you to decrease the game resolution.";
 "preference.title.max_framerate" = "Maximum framerate";
 "preference.detail.max_framerate" = "Allows you to limit the game framerate to 60FPS on ProMotion displays.";
+"preference.title.full_rate" = "Full FPS when it gets warm";
+"preference.detail.full_rate" = "When your device gets warm, iOS slows the screen down to 40 pictures a second, and Minecraft with it. While the screen is being recorded iOS does not do that. So Crystall lets it record and throws every picture away: no video, nothing is saved or sent. iOS asks you when the game starts. It can get warmer.";
 
 "preference.title.performance_hud" = "Show Performance HUD";
 "preference.detail.performance_hud" = "When available, show the performance monitoring overlay.";

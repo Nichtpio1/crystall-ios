@@ -1,11 +1,13 @@
 #import <ReplayKit/ReplayKit.h>
 #import "CrystallClipBuffer.h"
 #import "CrystallClips.h"
+#import "LauncherPreferences.h"
 #import "utils.h"
 
 static NSString *const CKOn = @"crystall.clips.on";
 static CrystallClipBuffer *clips;
 static __weak UIViewController *screen;
+static BOOL holding; // recording only for the screen's speed, see holdRate
 
 @implementation CrystallClips
 
@@ -52,9 +54,32 @@ static CGAffineTransform CKTurn(CMSampleBufferRef buffer, BOOL wide) {
     }
 }
 
+// A warm device: iOS lets the screen run at 40 Hz instead of 60, and no game is faster than the screen. As long as
+// something records the screen it stays at 60. So the screen is recorded, and every picture is thrown away at once.
++ (void)holdRate {
+    RPScreenRecorder *recorder = RPScreenRecorder.sharedRecorder;
+    if (clips || holding || !screen || !getPrefBool(@"video.full_rate") || !recorder.available) return;
+    holding = YES;
+    recorder.microphoneEnabled = NO;
+    recorder.cameraEnabled = NO;
+    [recorder startCaptureWithHandler:^(CMSampleBufferRef sample, RPSampleBufferType type, NSError *error) {} completionHandler:^(NSError *error) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            NSLog(@"[Clips] Full frame rate: %@", error ?: @"on");
+            if (!error) return;
+            holding = NO;
+            if (error.code == RPRecordingErrorUserDeclined) setPrefBool(@"video.full_rate", NO);
+        });
+    }];
+}
+
 + (void)start {
     if (clips) return;
     RPScreenRecorder *recorder = RPScreenRecorder.sharedRecorder;
+    if (holding) {
+        holding = NO;
+        [recorder stopCaptureWithHandler:^(NSError *error) { dispatch_async(dispatch_get_main_queue(), ^{ [self start]; }); }];
+        return;
+    }
     if (!recorder.available) {
         [self say:localize(@"crystall.clips.busy", nil)];
         return;
@@ -93,15 +118,21 @@ static CGAffineTransform CKTurn(CMSampleBufferRef buffer, BOOL wide) {
 + (void)stop {
     CrystallClipBuffer *buffer = clips;
     clips = nil;
-    [RPScreenRecorder.sharedRecorder stopCaptureWithHandler:nil];
+    [RPScreenRecorder.sharedRecorder stopCaptureWithHandler:^(NSError *error) { dispatch_async(dispatch_get_main_queue(), ^{ [self holdRate]; }); }];
     [buffer stop];
     [self say:localize(@"crystall.clips.stopped", nil)];
 }
 
 + (void)gameAppears:(UIViewController *)game {
     screen = game;
-    if (![NSUserDefaults.standardUserDefaults boolForKey:CKOn]) return;
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ [self start]; });
+    BOOL on = [NSUserDefaults.standardUserDefaults boolForKey:CKOn];
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ on ? [self start] : [self holdRate]; });
+    // iOS ends it when one leaves the app
+    [NSNotificationCenter.defaultCenter addObserverForName:UIApplicationDidBecomeActiveNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) {
+        if (!holding || RPScreenRecorder.sharedRecorder.recording) return;
+        holding = NO;
+        [self holdRate];
+    }];
 }
 
 + (void)openFrom:(UIViewController *)game {

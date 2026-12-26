@@ -238,6 +238,8 @@
 "preference.detail.resolution" = "Ermöglicht es dir die Spielauflösung zu verringern.";
 "preference.title.max_framerate" = "Maximale Framerate";
 "preference.detail.max_framerate" = "Erlaubt es dir, die Framerate auf 60FPS auf ProMotion-Displays zu beschränken.";
+"preference.title.full_rate" = "Volle FPS, auch wenn es warm wird";
+"preference.detail.full_rate" = "Wird dein Gerät warm, bremst iOS den Bildschirm auf 40 Bilder pro Sekunde und Minecraft gleich mit. Solange der Bildschirm aufgenommen wird, macht iOS das nicht. Also lässt Crystall ihn aufnehmen und wirft jedes Bild sofort weg: kein Video, nichts wird gespeichert oder verschickt. iOS fragt dich beim Spielstart. Das Gerät kann wärmer werden.";
 
 "preference.title.fullscreen_airplay" = "Vollbild-AirPlay";
 "preference.detail.fullscreen_airplay" = "Ermöglicht es dir nur das Spielfenster auf ein externes Display zu spiegeln, anstatt den ganzen Bildschirm zu spiegeln.";
