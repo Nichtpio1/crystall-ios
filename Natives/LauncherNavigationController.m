@@ -171,8 +171,10 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     }
 }
 
-- (void)askToSignInAgain:(NSString *)why {
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:localize(@"login.msa.again.title", nil) message:why preferredStyle:UIAlertControllerStyleAlert];
+- (void)askToSignInAgain:(NSString *)why { [self askToSignIn:localize(@"login.msa.again.title", nil) why:why]; }
+
+- (void)askToSignIn:(NSString *)title why:(NSString *)why {
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:title message:why preferredStyle:UIAlertControllerStyleAlert];
     [alert addAction:[UIAlertAction actionWithTitle:localize(@"login.msa.again.later", nil) style:UIAlertActionStyleCancel handler:nil]];
     UIAlertAction *now = [UIAlertAction actionWithTitle:localize(@"Sign in", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
         LauncherMenuViewController *menu = [(UINavigationController *)self.splitViewController.viewControllers.firstObject viewControllers].firstObject;
@@ -374,6 +376,11 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         UIViewController *view = [(UINavigationController *)self.splitViewController.viewControllers[0]
         viewControllers][0];
         [view performSelector:@selector(selectAccount:) withObject:sender];
+        return;
+    }
+
+    if (!BaseAuthenticator.mayPlay) {
+        [self askToSignIn:localize(@"login.needs_minecraft.title", nil) why:localize(@"login.needs_minecraft", nil)];
         return;
     }
 

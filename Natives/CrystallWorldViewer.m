@@ -113,8 +113,7 @@ static NSInteger CWVersionNumber(NSString *name) {
 
 // Whether the game may be downloaded: the same rule as for playing it
 - (BOOL)mayFetch {
-    NSDictionary *account = BaseAuthenticator.current.authData;
-    return [account[@"username"] hasPrefix:@"Demo."] || account[@"xboxGamertag"] != nil;
+    return BaseAuthenticator.mayPlay;
 }
 
 static NSData *CWDownload(NSString *address) {
