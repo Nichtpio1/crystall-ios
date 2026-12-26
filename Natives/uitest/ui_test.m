@@ -433,9 +433,14 @@ int main(int argc, char *argv[]) {
     [NSThread detachNewThreadWithBlock:^{
         while (!UIWindow.mainWindow) usleep(100000);
         sleep(3);
-        Visit(YES);
-        Turn(UIInterfaceOrientationMaskLandscapeRight);
-        Visit(YES);
+        for (NSURL *file in @[MakeVideo(AVVideoCodecTypeH264), MakeVideo(AVVideoCodecTypeJPEG)]) {
+            AVURLAsset *asset = [AVURLAsset assetWithURL:file];
+            fprintf(stderr, "UITEST video %s: %llu bytes, playable %d, tracks %d, %.1f s\n", file.lastPathComponent.UTF8String, [[NSFileManager.defaultManager attributesOfItemAtPath:file.path error:nil] fileSize],
+                asset.playable, (int)[asset tracksWithMediaType:AVMediaTypeVideo].count, CMTimeGetSeconds(asset.duration));
+        }
+        Present(^{ return [CrystallGames steamPage]; }, YES);
+        sleep(2);
+        Startup();
         [@"" writeToFile:[out stringByAppendingPathComponent:@"done"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
     }];
     @autoreleasepool { return UIApplicationMain(argc, argv, nil, NSStringFromClass(AppDelegate.class)); }
