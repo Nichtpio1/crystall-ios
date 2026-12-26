@@ -309,6 +309,7 @@ native: dep_mg
 java:
 	echo '[Crystall v$(VERSION)] java - start'
 	$(MAKE) -C JavaApp -j$(JOBS) BOOTJDK=$(BOOTJDK)
+	bash mods/crystall-servers/build.sh "$(BOOTJDK)" JavaApp/build/mods/crystall-servers.jar
 	echo '[Crystall v$(VERSION)] java - end'
 
 jre: native
@@ -421,6 +422,7 @@ payload: native dep_mg java jre assets
 	fi
 	cp -R $(SOURCEDIR)/JavaApp/libs/others/* $(WORKINGDIR)/Crystall.app/libs/ || exit 1
 	cp $(SOURCEDIR)/JavaApp/build/*.jar $(SOURCEDIR)/JavaApp/build/lwjgl-cleanroom.zip $(WORKINGDIR)/Crystall.app/libs/ || exit 1
+	mkdir -p $(WORKINGDIR)/Crystall.app/servers && cp $(SOURCEDIR)/JavaApp/build/mods/crystall-servers.jar $(WORKINGDIR)/Crystall.app/servers/ || exit 1
 	cp -R $(SOURCEDIR)/JavaApp/libs/caciocavallo/* $(WORKINGDIR)/Crystall.app/libs_caciocavallo || exit 1
 	cp -R $(SOURCEDIR)/JavaApp/libs/caciocavallo17/* $(WORKINGDIR)/Crystall.app/libs_caciocavallo17 || exit 1
 	$(call METHOD_DIRCHECK,$(OUTPUTDIR)/Payload)

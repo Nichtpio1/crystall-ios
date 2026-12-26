@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "crystall-servers",
+  "version": "1.0.0",
+  "name": "Crystall Servers",
+  "description": "Keeps the chunks around you on a server, for Crystall's World Viewer. Works together with Bobby.",
+  "authors": ["Nichtpino1"],
+  "license": "GPL-3.0-or-later",
+  "environment": "client",
+  "entrypoints": { "client": ["net.crystall.servers.SaveServers"] },
+  "depends": { "bobby": "*" }
+}
