@@ -1,16 +1,13 @@
 #import "BaseAuthenticator.h"
 #import <CommonCrypto/CommonDigest.h>
 
-@interface LocalAuthenticator : BaseAuthenticator
-@end
-
 static NSString *offlineUUIDForUsername(NSString *username) {
     NSString *seed = [NSString stringWithFormat:@"OfflinePlayer:%@", username];
     NSData *data = [seed dataUsingEncoding:NSUTF8StringEncoding];
-    unsigned char digest[CC_MD5_DIGEST_LENGTH];
+    unsigned char digest[CC_MD5_DIGEST_LENGTH] = {0};
     CC_MD5(data.bytes, (CC_LONG)data.length, digest);
 
-    // Version 3 (name-based MD5) and RFC 4122 variant bits
+    // Java UUID.nameUUIDFromBytes: version 3 (MD5) and RFC 4122 variant.
     digest[6] = (digest[6] & 0x0F) | 0x30;
     digest[8] = (digest[8] & 0x3F) | 0x80;
 
@@ -25,32 +22,42 @@ static NSString *offlineUUIDForUsername(NSString *username) {
 @implementation LocalAuthenticator
 
 - (void)loginWithCallback:(Callback)callback {
-    NSString *rawInput = [self.authData[@"input"] isKindOfClass:NSString.class] ? self.authData[@"input"] : @"";
-    NSString *username = [rawInput stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
-    if (username.length == 0) {
-        username = @"Player";
+    id input = self.authData[@"input"];
+    NSString *username = [input isKindOfClass:NSString.class] ? [input stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet] : @"";
+
+    NSRegularExpression *validName = [NSRegularExpression regularExpressionWithPattern:@"^[A-Za-z0-9_]{3,16}$" options:0 error:nil];
+    NSUInteger matches = [validName numberOfMatchesInString:username options:0 range:NSMakeRange(0, username.length)];
+    if (matches != 1) {
+        if (callback) callback(@"Username must be 3–16 characters and contain only letters, numbers, or underscores.", NO);
+        return;
     }
 
     self.authData[@"username"] = username;
     self.authData[@"oldusername"] = username;
     self.authData[@"profileId"] = offlineUUIDForUsername(username);
     self.authData[@"accessToken"] = @"0";
-    self.authData[@"xboxGamertag"] = @"";
+    self.authData[@"clientToken"] = @"0";
+    // Local accounts have no Xbox identity. Leave xboxGamertag absent so the
+    // account list correctly labels this entry as a local account.
+    [self.authData removeObjectForKey:@"xboxGamertag"];
+    [self.authData removeObjectForKey:@"xuid"];
+    [self.authData removeObjectForKey:@"expiresAt"];
 
     BOOL saved = [super saveChanges];
-    if (callback) {
-        callback(saved ? nil : @"Failed to save local account.", saved);
-    }
+    if (callback) callback(saved ? nil : @"Failed to save local account.", saved);
 }
 
 - (void)refreshTokenWithCallback:(Callback)callback {
+    NSString *username = [self.authData[@"username"] isKindOfClass:NSString.class] ? self.authData[@"username"] : @"";
+    if (username.length == 0) {
+        if (callback) callback(@"Local account has no username. Please add it again.", NO);
+        return;
+    }
     if (![self.authData[@"profileId"] isKindOfClass:NSString.class] || [self.authData[@"profileId"] length] == 0) {
-        NSString *username = self.authData[@"username"] ?: @"Player";
         self.authData[@"profileId"] = offlineUUIDForUsername(username);
     }
-    if (callback) {
-        callback(nil, YES);
-    }
+    self.authData[@"accessToken"] = @"0";
+    if (callback) callback(nil, YES);
 }
 
 @end
