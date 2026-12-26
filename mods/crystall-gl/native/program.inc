@@ -102,14 +102,30 @@ static void put(Prog *p, int place, glsl::Base from, int rows, int cols, int cou
     }
 }
 
-static id<MTLFunction> function(const std::string &msl, const char *what) {
+static id<MTLLibrary> library(const std::string &msl, const char *what) {
     MTLCompileOptions *o = [MTLCompileOptions new];
     o.languageVersion = MTLLanguageVersion2_3;
     o.preserveInvariance = YES;
     NSError *e = nil;
     id<MTLLibrary> lib = [dev newLibraryWithSource:@(msl.c_str()) options:o error:&e];
     if (!lib) LOG(@"%s shader: %@\n%s", what, e.localizedDescription, msl.c_str());
-    return [lib newFunctionWithName:@"main0"];
+    return lib;
+}
+static id<MTLFunction> function(const std::string &msl, const char *what) { return [library(msl, what) newFunctionWithName:@"main0"]; }
+// With function constant 0: which alpha test
+static id<MTLFunction> tested(Prog *p, int alpha) {
+    if (!p->testLibrary) p->testLibrary = library(p->g.msl[1], "fragment");
+    MTLFunctionConstantValues *v = [MTLFunctionConstantValues new];
+    int32_t n = alpha;
+    [v setConstantValue:&n type:MTLDataTypeInt atIndex:0];
+    NSError *e = nil;
+    id<MTLFunction> f = [p->testLibrary newFunctionWithName:@"main0" constantValues:v error:&e];
+    if (!f) LOG(@"fragment shader: %@", e.localizedDescription);
+    return f;
+}
+static void forget(Prog *p) {
+    p->vf = p->ff = p->ffLogic = nil, p->testLibrary = nil;
+    for (auto &f : p->ffTest) f = nil;
 }
 
 static bool link(Prog *p);
@@ -140,7 +156,7 @@ static bool link(Prog *p) {
     }
     for (auto &k : p->pipes) drop(k.second);
     p->pipes.clear();
-    p->vf = p->ff = p->ffLogic = nil;
+    forget(p);
     p->builtin.clear(), p->looked = false, p->given = 0;
     p->places.clear(), p->firstPlace.clear(), p->samplerPlace.clear(), p->units.clear();
     for (int s = 0; s < 2; s++) p->data[s].assign(p->g.globals[s], 0), p->version[s]++;

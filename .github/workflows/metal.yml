@@ -32,7 +32,7 @@ jobs:
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
         # With +: the names of caches allow no commas
-        part: ["old1.16.5+1.14.4", "old1.15.2+1.13.2", "old1.8.9+1.7.10+1.6.4", "old1.12.2-optifine+1.12.2-optifine-bsl", "old1.8.9-optifine+1.7.10-optifine+1.16.5-iris", "old1.16.5-optifine+1.15.2-optifine", "old1.14.4-optifine+1.13.2-optifine+1.17.1-iris"]
+        part: ["old1.16.5+1.14.4", "old1.15.2+1.13.2", "old1.8.9+1.7.10+1.6.4", "old1.12.2-optifine+1.12.2-optifine-bsl", "old1.8.9-optifine+1.7.10-optifine+1.16.5-iris-complementary", "old1.16.5-optifine+1.15.2-optifine", "old1.14.4-optifine+1.13.2-optifine+1.17.1-iris-complementary"]
     permissions:
       contents: write
     steps:

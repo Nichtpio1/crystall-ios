@@ -136,6 +136,9 @@ static MTLBlendOperation operation(GLenum o) {
 }
 static MTLCompareFunction compare(GLenum f) { return (MTLCompareFunction)(f - GL_NEVER); }
 
+// Decimals in memory for a whole number in the shader: OpenGL leaves open what comes out, Metal refuses. It gets the constant
+static bool usable(const glsl::Input &in, uint8_t type) { return type && (in.base == glsl::FLOAT || whole(unpackType(type), type & 64)); }
+
 static id<MTLRenderPipelineState> build(Prog *p, const PipeKey &k) {
     if (p->broken) return nil;
     // Whole numbers in memory that the shader wants as decimals, or with the other sign (Metal takes neither): the shader is made again
@@ -156,12 +159,12 @@ static id<MTLRenderPipelineState> build(Prog *p, const PipeKey &k) {
             p->g.msl[0] = g.msl[0];
             p->g.msl[1] = g.msl[1];
             p->g.inputs = g.inputs;
-            p->vf = p->ff = p->ffLogic = nil;
+            forget(p);
         } else LOG(@"%s", log.c_str());
     }
     if (!p->vf) p->vf = function(p->g.msl[0], "vertex");
-    id<MTLFunction> __strong &ff = k.logic ? p->ffLogic : p->ff;
-    if (!ff) ff = function(k.logic ? glsl::orReverse(p->g.msl[1]) : p->g.msl[1], "fragment");
+    id<MTLFunction> __strong &ff = p->g.alphaTest ? p->ffTest[k.alpha] : k.logic ? p->ffLogic : p->ff;
+    if (!ff) ff = p->g.alphaTest ? tested(p, k.alpha) : function(k.logic ? glsl::orReverse(p->g.msl[1]) : p->g.msl[1], "fragment");
     if (!p->vf || !ff) { p->broken = true; return nil; }
     MTLVertexDescriptor *vd = [MTLVertexDescriptor vertexDescriptor];
     bool constants = false;
@@ -169,7 +172,7 @@ static id<MTLRenderPipelineState> build(Prog *p, const PipeKey &k) {
         int at = in.location + c;
         if (at >= ATTRIBUTES) continue;
         MTLVertexAttributeDescriptor *a = vd.attributes[at];
-        uint8_t t = k.v.type[at];
+        uint8_t t = usable(in, k.v.type[at]) ? k.v.type[at] : 0;
         if (t) {
             a.format = vertexFormat(unpackType(t), (t >> 4 & 3) + 1, t & 64, in.base);
             a.offset = k.v.off[at];
@@ -208,7 +211,7 @@ static id<MTLRenderPipelineState> build(Prog *p, const PipeKey &k) {
         c.alphaBlendOperation = (MTLBlendOperation)k.op[1];
     }
     // Without anything to write and without discard the graphics chip can leave the fragment shader out
-    bool needed = color || p->g.fragDepth || p->g.msl[1].find("discard") != std::string::npos;
+    bool needed = color || p->g.fragDepth || (p->g.alphaTest ? p->g.discards || k.alpha : p->g.msl[1].find("discard") != std::string::npos);
     d.fragmentFunction = needed ? ff : nil;
     d.depthAttachmentPixelFormat = (MTLPixelFormat)k.depth;
     d.stencilAttachmentPixelFormat = (MTLPixelFormat)k.stencil;
@@ -362,6 +365,7 @@ static bool prepare(int shape) {
     if (S.blendOn) for (int i = 0; i < 2; i++) k.op[i] = operation(S.op[i]);
     k.logic = S.logicOn && S.logic == GL_OR_REVERSE && apple;
     k.shape = shape;
+    if (p->g.alphaTest && O.alphaOn && O.alphaFunc != GL_ALWAYS) k.alpha = (uint8_t)(O.alphaFunc - GL_NEVER + 1);
     id<MTLRenderPipelineState> pipe = nil;
     if (p->last < p->pipes.size() && !memcmp(&p->pipes[p->last].first, &k, sizeof k)) pipe = p->pipes[p->last].second;
     else {
@@ -431,7 +435,7 @@ static bool prepare(int shape) {
         if (p->g.blocks[i].slot[1] >= 0) fbuf(b, off, p->g.blocks[i].slot[1]);
     }
     textures(p);
-    for (auto &in : p->g.inputs) if (in.location < ATTRIBUTES && !v->key.type[in.location]) {
+    for (auto &in : p->g.inputs) if (in.location < ATTRIBUTES && !usable(in, v->key.type[in.location])) {
         [enc setVertexBytes:drawConstant ?: S.constant length:sizeof S.constant atIndex:CONSTANT_SLOT];
         break;
     }

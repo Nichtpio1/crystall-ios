@@ -218,7 +218,7 @@ struct PipeKey {
     Vao::Key v;
     uint16_t color[COLORS], depth, stencil;
     uint8_t mask[COLORS], blend[COLORS];
-    uint8_t bf[4], op[2], logic, shape;
+    uint8_t bf[4], op[2], logic, shape, alpha;
 };
 
 struct Prog {
@@ -234,7 +234,8 @@ struct Prog {
     std::vector<int> binding;                // per block
     std::vector<uint8_t> data[2];
     uint64_t version[2] = {1, 1};
-    id<MTLFunction> vf, ff, ffLogic;
+    id<MTLFunction> vf, ff, ffLogic, ffTest[9];  // ffTest: with one of the alpha tests
+    id<MTLLibrary> testLibrary;
     std::set<std::string> cast;              // see Options::casts
     bool broken = false;
     std::vector<std::pair<PipeKey, id<MTLRenderPipelineState>>> pipes;

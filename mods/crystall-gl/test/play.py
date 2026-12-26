@@ -76,21 +76,21 @@ def script(new, out, asks=False, wait=14):
 
 def script_old(number, out):
     """Before 1.13: other names, no ^, no way into the Nether by a command"""
-    s = ["focus", "wait 14", "save %s/01-title.png" % out, "click 640 276", "wait 2", "save %s/02-worlds.png" % out, "click 640 136", "wait 0.5", "click 482 556", "ingame", "wait 25", "save %s/03-spawn.png" % out]
+    s = ["focus", "wait 14", "save %s/01-title.png" % out, "click 640 276", "wait 2", "save %s/02-worlds.png" % out, "click 640 136" if number >= (1, 8) else "click 640 286", "wait 0.5", "click 482 556", "ingame", "wait 25", "save %s/03-spawn.png" % out]
 
     def command(*lines):
         for c in lines:
             s.extend(["key 84", "wait 0.4", "text /" + c, "key 257", "wait 0.4"])
     cow, sheep = ("cow", "sheep") if number >= (1, 11) else ("Cow", "Sheep")
-    command("time set 5000", "gamemode 1", "tp @p ~ ~12 ~ 0 20" if number >= (1, 8) else "tp @p ~ ~12 ~", "setblock ~ ~-1 ~ glass", "setblock ~ ~-1 ~5 stone", "setblock ~-2 ~-1 ~5 stone",
+    command("time set 5000", "gamemode 1", "tp Test ~ ~12 ~ 0 20" if number >= (1, 8) else "tp Test ~ ~12 ~", "setblock ~ ~-1 ~ glass", "setblock ~ ~-1 ~5 stone", "setblock ~-2 ~-1 ~5 stone",
             "summon %s ~-2 ~ ~5 {NoAI:1b}" % cow, "summon %s ~ ~ ~5 {NoAI:1b,Color:14b}" % sheep, "setblock ~2 ~ ~5 stained_glass 14", "setblock ~3 ~ ~6 glowstone", "setblock ~1 ~1 ~6 enchanting_table",
-            "setblock ~-1 ~1 ~6 chest", "give @p diamond_sword", "enchant @p 16 1")
+            "setblock ~-1 ~1 ~6 chest", "give Test diamond_sword", "enchant Test 16 1")
     s.extend(["wait 3", "save %s/04-things.png" % out, "time things", "key 69", "wait 1.5", "save %s/05-inventory.png" % out, "key 256", "wait 0.5", "key 292", "wait 1.5", "save %s/06-f3.png" % out, "key 292"])
     command("time set 18000")
     s.extend(["wait 2", "save %s/07-night.png" % out])
     command("time set 5000", "weather rain")
     s.extend(["wait 6", "save %s/08-rain.png" % out])
-    command("weather clear", "setblock ~ ~39 ~ glass", "tp @p ~ ~40 ~ 30 25" if number >= (1, 8) else "tp @p ~ ~40 ~")
+    command("weather clear", "setblock ~ ~39 ~ glass", "tp Test ~ ~40 ~ 30 25" if number >= (1, 8) else "tp Test ~ ~40 ~")
     s.extend(["wait 15", "save %s/09-above.png" % out, "time above", "wait 1", "quit"])
     return s
 
@@ -100,8 +100,10 @@ def online(url):
     return json.loads(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "crystall-test"}), timeout=60).read())
 
 
-def modrinth(game, slug, folder, query=""):
-    versions = online("https://api.modrinth.com/v2/project/%s/version%s" % (slug, query))
+def modrinth(game, slug, folder, query="", oldest=False):
+    versions = online("https://api.modrinth.com/v2/project/%s/version%s" % (slug, query)) or online("https://api.modrinth.com/v2/project/%s/version" % slug)
+    if oldest:
+        versions = versions[-1:]
     best = next((x for x in versions if x["version_type"] == "release"), versions[0])
     f = next((f for f in best["files"] if f["primary"]), best["files"][0])
     print("[Test]", slug, best["version_number"])
@@ -136,7 +138,7 @@ def optifine(version, game, client, pack):
                     continue
                 done.add(to)
                 z.writestr(to, source.read(n))
-    file = modrinth(game, pack, "shaderpacks")
+    file = modrinth(game, pack, "shaderpacks", "?game_versions=%%5B%%22%s%%22%%5D" % version)
     open(os.path.join(game, "optionsshaders.txt"), "w").write("shaderPack=%s\n" % file)
     print("[Test]", name)
     return whole
@@ -155,7 +157,8 @@ def fabric(version, game, pack):
     only = "?loaders=%%5B%%22fabric%%22%%5D&game_versions=%%5B%%22%s%%22%%5D" % version
     for slug in ("sodium", "iris"):
         modrinth(game, slug, "mods", only)
-    pack = modrinth(game, pack, "shaderpacks")
+    # The Iris of 1.16 and 1.17 is from 2022 and cannot do what packs ask for today
+    pack = modrinth(game, pack, "shaderpacks", "", version.startswith(("1.16", "1.17")))
     os.makedirs(os.path.join(game, "config"), exist_ok=True)
     open(os.path.join(game, "config", "iris.properties"), "w").write("enableShaders=true\nshaderPack=%s\n" % pack)
     return profile["mainClass"], paths

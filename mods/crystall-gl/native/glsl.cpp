@@ -56,6 +56,23 @@ static std::string withoutComments(const std::string &s) {
     return out;
 }
 
+// glAlphaFunc works on what any shader writes. Which comparison is chosen when the pipeline is made, so without one it costs nothing
+static const char *const ALPHA_TEST = "cm_AlphaTest";
+static std::string withAlphaTest(std::string s) {
+    std::string out;
+    static const std::regex first("layout\\s*\\(\\s*location\\s*=\\s*0\\s*\\)\\s*out\\s+vec4\\s+(\\w+)\\s*;"), any("\\bout\\s+vec4\\s+(\\w+)\\s*;");
+    std::smatch m;
+    if (has(s, "vec4 cm_FragColor;")) out = "cm_FragColor";
+    else if (has(s, "vec4 cm_FragData0;")) out = "cm_FragData0";
+    else if (has(s, "gl_FragData")) return s;
+    else if (std::regex_search(s, m, first) || std::regex_search(s, m, any)) out = m[1];
+    if (out.empty() || !has(s, "main")) return s;
+    word(s, "main", "cm_main");
+    return s + "\nlayout(constant_id = 0) const int cm_AlphaTest = 0;\nuniform float cm_AlphaRef;\nvoid main() {\n    cm_main();\n    float a = " + out + ".a;\n"
+        "    if (cm_AlphaTest != 0) {\n        bool good = cm_AlphaTest == 2 ? a < cm_AlphaRef : cm_AlphaTest == 3 ? a == cm_AlphaRef : cm_AlphaTest == 4 ? a <= cm_AlphaRef : cm_AlphaTest == 5 ? a > cm_AlphaRef\n"
+        "            : cm_AlphaTest == 6 ? a != cm_AlphaRef : cm_AlphaTest == 7 && a >= cm_AlphaRef;\n        if (!good) discard;\n    }\n}\n";
+}
+
 // GLSL 1.10 and 1.20: attribute, varying, gl_FragColor, gl_Vertex, gl_ModelViewMatrix ...
 // What OpenGL fills in by itself becomes a uniform or an attribute with cm_ in front (old.inc gives them their numbers)
 static std::string modern(std::string s, bool vertex) {
@@ -140,7 +157,8 @@ static std::string modern(std::string s, bool vertex) {
         at = line = std::min(end + 1, s.size());
     }
     if (at && s[at - 1] != '\n') add = "\n" + add;
-    return s.insert(at, add);
+    s.insert(at, add);
+    return vertex ? s : withAlphaTest(s);
 }
 
 // Everything that OpenGL allows and the compiler does not
@@ -450,7 +468,13 @@ bool build(const std::string &vs, const std::string &fs, const Options &asked, P
             std::regex fixed("layout\\s*\\(\\s*location\\s*=\\s*(\\d+)\\s*\\)\\s*in\\s+\\w+\\s+" + in.name + "\\b");
             std::smatch m;
             if (std::regex_search(text[0], m, fixed)) at = atoi(m[1].str().c_str());
-            else while (used & mask << at) at++;
+            else {
+                // Better not on a place that has a name, even if this shader does without it: the game may feed it
+                int named = used;
+                for (auto &o : opt.inputs) named |= 1 << o.second;
+                while (at < 16 && named & mask << at) at++;
+                if (at + in.columns > 16) for (at = 0; used & mask << at;) at++;
+            }
             in.location = at;
             used |= mask << at;
         }
@@ -488,6 +512,8 @@ bool build(const std::string &vs, const std::string &fs, const Options &asked, P
     if (p != std::string::npos) out.msl[0].replace(p, 12, "[[position, invariant]]");
     out.vertexId = out.msl[0].find("[[vertex_id]]") != std::string::npos;
     out.fragDepth = out.msl[1].find("[[depth(") != std::string::npos;
+    out.alphaTest = has(text[1], ALPHA_TEST) && has(out.msl[1], "function_constant(0)");
+    out.discards = has(withoutComments(fs), "discard");
     for (auto &s : starts) for (auto &u : out.uniforms) if (u.name == s.first) u.start = s.second;
     return true;
 }

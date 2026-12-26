@@ -52,6 +52,8 @@ struct Program {
     bool vertexId = false;        // it looks at the number of the vertex
     bool fragDepth = false;
     int outputs = 0;              // bits: the colors it writes
+    bool alphaTest = false;       // it can do OpenGL's old alpha test: function constant 0 says which, cm_AlphaRef is the limit
+    bool discards = false;        // it throws pixels away by itself
 };
 
 struct Options {
