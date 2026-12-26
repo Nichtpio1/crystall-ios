@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b126",
-          "buildVersion": "126",
-          "date": "2026-12-26T19:58:31Z",
-          "localizedDescription": "- **Crystall Metal for old versions.** The Metal renderer now draws Minecraft from 1.6 on; until now it began with 1.17. With or without mods, no OpenGL translation in between. If something looks wrong, choose another renderer in the profile and tell us with a report.\n- **Shader packs on old versions.** From 1.7.10 to 1.16.5 they work through OptiFine, drawn by Metal. Tried with MakeUp Ultra Fast and BSL.\n- **OptiFine in a few taps.** Profiles › + › OptiFine opens OptiFine's own page. Tap the download there, and Crystall makes a profile of it. The Shaders page in Mods & more leads there too when a version needs it.\n- **Skin page:** the text and buttons are there at once, also while the 3D figure still loads.\n- **Worlds in iCloud:** the switch of a world always shows whether it is on.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b126/Crystall.ipa",
-          "size": 321725816,
+          "version": "1.0b127",
+          "buildVersion": "127",
+          "date": "2026-12-26T20:15:07Z",
+          "localizedDescription": "- **Minecraft 26.4 no longer stops a few seconds after a world opens** when it is drawn with MobileGlues. It was the clouds: since 26.4 the game keeps them in a kind of memory MobileGlues did not know. Found through your crash reports, thank you! Fixed after the reports, not yet tried on an iPhone or iPad.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b127/Crystall.ipa",
+          "size": 321726378,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b126",
-      "versionDate": "2026-12-26T19:58:31Z",
-      "versionDescription": "- **Crystall Metal for old versions.** The Metal renderer now draws Minecraft from 1.6 on; until now it began with 1.17. With or without mods, no OpenGL translation in between. If something looks wrong, choose another renderer in the profile and tell us with a report.\n- **Shader packs on old versions.** From 1.7.10 to 1.16.5 they work through OptiFine, drawn by Metal. Tried with MakeUp Ultra Fast and BSL.\n- **OptiFine in a few taps.** Profiles › + › OptiFine opens OptiFine's own page. Tap the download there, and Crystall makes a profile of it. The Shaders page in Mods & more leads there too when a version needs it.\n- **Skin page:** the text and buttons are there at once, also while the 3D figure still loads.\n- **Worlds in iCloud:** the switch of a world always shows whether it is on.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b126/Crystall.ipa",
-      "size": 321725816,
+      "version": "1.0b127",
+      "versionDate": "2026-12-26T20:15:07Z",
+      "versionDescription": "- **Minecraft 26.4 no longer stops a few seconds after a world opens** when it is drawn with MobileGlues. It was the clouds: since 26.4 the game keeps them in a kind of memory MobileGlues did not know. Found through your crash reports, thank you! Fixed after the reports, not yet tried on an iPhone or iPad.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b127/Crystall.ipa",
+      "size": 321726378,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
