@@ -115,6 +115,16 @@ PACKS = {"iris": "makeup-ultra-fast-shaders", "optifine": "makeup-ultra-fast-sha
 OPTIFINE = {"1.7.10": "E7", "1.8.9": "M5", "1.12.2": "G5", "1.13.2": "G5", "1.14.4": "G5", "1.15.2": "G6", "1.16.5": "G8"}
 
 
+def old_classes():
+    """Crystall's own additions to LWJGL 2's classes, compiled: a folder for the front of the classpath"""
+    out, root = os.path.join(WORK, "old-classes"), os.path.join(HERE, "..", "..", "..", "JavaApp")
+    os.makedirs(out, exist_ok=True)
+    libs = os.path.join(root, "libs", "lwjgl")
+    subprocess.run([os.path.join(os.environ["JAVA_HOME"], "bin", "javac"), "-nowarn", "-implicit:none", "-d", out, "-cp", os.pathsep.join(os.path.join(libs, n) for n in os.listdir(libs)),
+                    os.path.join(root, "src", "lwjgl", "org", "lwjgl", "opengl", "ARBVertexShader.java")], check=True)
+    return out
+
+
 def optifine(version, game, client, pack):
     """OptiFine from its own page, put into a copy of the game's jar: (the new jar, more of the classpath)"""
     import urllib.request, zipfile
@@ -176,7 +186,7 @@ def main():
         # LWJGL 2: the same classes in front of LWJGL 3 as in Crystall
         _, newer = mojang["get"]("1.20.6")
         libs = os.path.join(HERE, "..", "..", "..", "JavaApp", "libs", "lwjgl")
-        paths = [os.path.join(libs, n + ".jar") for n in ("lwjgl-lwjglx", "lwjgl", "lwjgl-glfw", "lwjgl-opengl", "lwjgl-openal", "lwjgl-stb")] + [p for p in paths if not any(x in p for x in ("/lwjgl/", "jinput", "jutils", "java-objc-bridge", "/jna"))]
+        paths = [old_classes()] + [os.path.join(libs, n + ".jar") for n in ("lwjgl-lwjglx", "lwjgl", "lwjgl-glfw", "lwjgl-opengl", "lwjgl-openal", "lwjgl-stb")] + [p for p in paths if not any(x in p for x in ("/lwjgl/", "jinput", "jutils", "java-objc-bridge", "/jna"))]
         paths += [p for p in newer if "/org/lwjgl/" in p and "natives" in p or "java-objc-bridge" in p or "/jna" in p]
     elif number < (1, 19):
         # Their LWJGL knows no Apple chips: the one of 1.19, as the launchers do it
@@ -246,4 +256,5 @@ def main():
     sys.exit(1 if code else 0)
 
 
-main()
+if __name__ == "__main__":
+    main()
