@@ -1,0 +1,27 @@
+345 functions, 414 old ones, 210 again under an older name
+== 1.8.9-optifine
+2026-12-26 17:20:11.389 java[1542:7635] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[Shim] TIME things: 98 fps
+[Shim] TIME above: 60 fps
+[Test] makeup-ultra-fast-shaders 9.6b
+[Test] OptiFine_1.8.9_HD_U_M5.jar
+the game ended with 0
+== 1.7.10-optifine
+2026-12-26 17:22:41.309 java[3639:15077] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[Shim] NOT IN THE GAME
+[Shim] TIME things: 30 fps
+[Shim] TIME above: 30 fps
+[Test] makeup-ultra-fast-shaders 9.6b
+[Test] OptiFine_1.7.10_HD_U_E7.jar
+the game ended with 0
+== 1.16.5-iris
+2026-12-26 17:27:37.560 java[9062:30068] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+2026-12-26 17:28:55.348 java[9062:30068] [CrystallGL] a pipeline: Vertex attribute blockEntityId(6) of type int cannot be read using MTLAttributeFormatChar4Normalized
+[Shim] TIME things: 53 fps
+[Shim] TIME above: 75 fps
+2026-12-26 17:30:25.974 java[9062:30068] [CrystallGL] a pipeline: Vertex attribute blockEntityId(6) of type int cannot be read using MTLAttributeFormatChar4Normalized
+2026-12-26 17:30:48.037 java[9062:30068] [CrystallGL] a pipeline: Vertex attribute blockEntityId(6) of type int cannot be read using MTLAttributeFormatChar4Normalized
+[Test] sodium mc1.16.5-0.2.0
+[Test] iris 1.4.5+1.16.5
+[Test] makeup-ultra-fast-shaders 9.6b
+the game ended with 0
