@@ -1,0 +1,47 @@
+Darwin iad20-eo1208-bc1c1fca-1497-4804-b543-b0507ae92f9e-BA08ABE0D79E.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+Architectures in the fat file: /Users/runner/metal-tools/lib/libshaderc_combined.a are: x86_64 arm64 
+build/native-mac/libcrystallmetal.dylib: replacing existing signature
+build/native-mac/libcrystallmetal.dylib (architecture x86_64):
+	@rpath/libcrystallmetal.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 3502.1.255)
+	/System/Library/Frameworks/Metal.framework/Versions/A/Metal (compatibility version 1.0.0, current version 368.12.0)
+	/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore (compatibility version 1.2.0, current version 1.11.0)
+	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2575.60.5)
+	/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics (compatibility version 64.0.0, current version 1889.5.3)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 1900.180.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)
+	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 3502.1.255)
+build/native-mac/libcrystallmetal.dylib (architecture arm64):
+	@rpath/libcrystallmetal.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 3502.1.255)
+	/System/Library/Frameworks/Metal.framework/Versions/A/Metal (compatibility version 1.0.0, current version 368.12.0)
+	/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore (compatibility version 1.2.0, current version 1.11.0)
+	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2575.60.5)
+	/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics (compatibility version 64.0.0, current version 1889.5.3)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 1900.180.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)
+	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 3502.1.255)
+Architectures in the fat file: build/native-mac/libcrystallmetal.dylib are: x86_64 arm64 
+total 35344
+-rwxr-xr-x  1 runner  staff  18095856 Dec 26 00:59 libcrystallmetal.dylib
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+sources for 1.21.10 in /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older-1.21.10
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+sources for 1.21.8 in /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older-1.21.8
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+total 39984
+-rw-r--r--  1 runner  staff  6820575 Dec 26 01:01 Crystall-Metal-Mac-1.21.10.jar
+-rw-r--r--  1 runner  staff  6820173 Dec 26 01:00 Crystall-Metal-Mac-1.21.11.jar
+-rw-r--r--  1 runner  staff  6821106 Dec 26 01:02 Crystall-Metal-Mac-1.21.8.jar
+metal ended with 0
+title: 613 fps, median 1.07 ms, slowest 1% 6.35 ms, graphics chip 0.63 ms
+day: 625 fps, median 0.71 ms, slowest 1% 6.60 ms, graphics chip 0.69 ms
+rain: 615 fps, median 0.73 ms, slowest 1% 6.28 ms, graphics chip 0.70 ms
