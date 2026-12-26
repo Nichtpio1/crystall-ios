@@ -167,6 +167,8 @@ def main():
                 if version == "26.1":
                     text = older.rename(text)
                 text = text.replace("net.minecraft.client.util.TextureAllocationException", "IllegalStateException")
+                # Only the Fabric mod has to look for other mods that draw
+                text = text.replace("!MetalPlugin.alone()", "false")
                 if "WINDOW_ERROR" in text:
                     text = text.replace("WINDOW_ERROR", "com.mojang.blaze3d.GLFWErrorCapture.Error")
                 if text.strip():
