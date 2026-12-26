@@ -95,6 +95,23 @@ static std::string withAlphaTest(std::string s) {
         "            : cm_AlphaTest == 6 ? a != cm_AlphaRef : cm_AlphaTest == 7 && a >= cm_AlphaRef;\n        if (!good) discard;\n    }\n}\n";
 }
 
+// Does what is left after #if and #define write to an own output, and not to gl_FragColor?
+static bool ownOutput(const std::string &s) {
+    static const std::regex own("\\bout\\s+\\w+\\s+\\w+\\s*;");
+    if (!has(s, "out") || !std::regex_search(s, own)) return false;
+    size_t v = s.find("#version"), e = v == std::string::npos ? v : s.find('\n', v);
+    std::string text = "#version 330 core\n" + (v == std::string::npos ? s : e == std::string::npos ? std::string() : s.substr(e + 1));
+    static thread_local shaderc_compiler_t compiler = shaderc_compiler_initialize();
+    shaderc_compilation_result_t r = shaderc_compile_into_preprocessed_text(compiler, text.data(), text.size(), shaderc_fragment_shader, "shader", "main", nullptr);
+    bool yes = false;
+    if (shaderc_result_get_compilation_status(r) == shaderc_compilation_status_success) {
+        std::string left(shaderc_result_get_bytes(r), shaderc_result_get_length(r));
+        yes = std::regex_search(left, own) && !has(left, "gl_FragColor");
+    }
+    shaderc_result_release(r);
+    return yes;
+}
+
 // GLSL 1.10 and 1.20: attribute, varying, gl_FragColor, gl_Vertex, gl_ModelViewMatrix ...
 // What OpenGL fills in by itself becomes a uniform or an attribute with cm_ in front (old.inc gives them their numbers)
 static std::string modern(std::string s, bool vertex) {
@@ -141,7 +158,11 @@ static std::string modern(std::string s, bool vertex) {
     } else {
         if (has(s, "gl_Color")) word(s, "gl_Color", "cm_FrontColor"), add += "in vec4 cm_FrontColor;\n";
         if (has(s, "gl_SecondaryColor")) word(s, "gl_SecondaryColor", "cm_FrontSecondaryColor"), add += "in vec4 cm_FrontSecondaryColor;\n";
-        if (has(s, "gl_FragColor")) word(s, "gl_FragColor", "cm_FragColor"), add += "layout(location = 0) out vec4 cm_FragColor;\n";
+        if (has(s, "gl_FragColor")) {
+            // Written for old and new GLSL at once, the new half has an output of its own: two would want the same place
+            if (!ownOutput(s)) add += "layout(location = 0) out vec4 cm_FragColor;\n";
+            word(s, "gl_FragColor", "cm_FragColor");
+        }
         static const std::regex data("\\bgl_FragData\\s*\\[\\s*(\\d+)\\s*\\]");
         if (has(s, "gl_FragData")) {
             for (int i = 0; i < 8; i++) if (std::regex_search(s, std::regex("\\bgl_FragData\\s*\\[\\s*" + std::to_string(i) + "\\s*\\]"))) {
