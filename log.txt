@@ -3,47 +3,47 @@
 26.3 javac 0 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-made build/agent.jar 203001
-mods/crystall-metal-26/test.sh: line 64:  1287 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
-title: 22 fps
-day: 279 fps
-far: 224 fps
+made build/agent.jar 203726
+mods/crystall-metal-26/test.sh: line 64:  5530 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
+title: 13 fps
+day: 261 fps
+far: 285 fps
 pack bliss-shader is on
-bliss-shader-day: 61 fps
+bliss-shader-day: 52 fps
 pack bsl-shaders is on
-bsl-shaders-day: 138 fps
+bsl-shaders-day: 120 fps
 pack complementary-reimagined is on
-complementary-reimagined-day: 111 fps
+complementary-reimagined-day: 89 fps
 pack complementary-unbound is on
-complementary-unbound-day: 114 fps
+complementary-unbound-day: 110 fps
 pack makeup-ultra-fast-shaders is on
-makeup-ultra-fast-shaders-day: 138 fps
+makeup-ultra-fast-shaders-day: 168 fps
 pack photon-shader is on
-photon-shader-day: 55 fps
+photon-shader-day: 60 fps
 pack solas-shader is on
-solas-shader-day: 96 fps
+solas-shader-day: 88 fps
     parentTexture = <null> 
     parentRelativeLevel = 0 
     parentRelativeSlice = 0 
     buffer = <null> 
     bufferOffset = 0 
     bufferBytesPerRow = 0 
-    iosurface = 0x6000070580a0 
+    iosurface = 0x6000060bb2d0 
     iosurfacePlane = 0 
     allowGPUOptimizedContents = YES
-[16:25:35] [Driver/INFO]: [STDOUT]: [Driver] pack solas-shader is on
-[16:25:38] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-day
-[16:25:53] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 105 of 125: CM.await < Recorder.await < MetalEncoder$1.awaitCompletion < MappableRingBuffer.currentBuffer
-[16:25:53] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 1 of 125: MetalPass.setUniform < FrontendRenderPass.setUniform < HashMap.forEach < FrontendRenderPass.setPipeline
-[16:25:53] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 1 of 125: FluidState.isEmpty < LevelChunkSection.setBlockState < LevelChunkSection.setBlockState < LevelChunk.setBlockState
-[16:25:53] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 1 of 125: HashMap.getNode < HashMap.get < UberGpuBuffer.getAllocation < SectionRenderDispatcher.getRenderSectionSlice
-[16:25:53] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day: 96 fps
-[16:25:58] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-far
-[16:26:00] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-sky
-[16:26:03] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-hand
-[16:26:07] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-night
-[16:26:16] [Driver/INFO]: [STDOUT]: [Driver] picture after
-[16:26:16] [Driver/INFO]: [STDOUT]: [Driver] finished
+[03:21:24] [Driver/INFO]: [STDOUT]: [Driver] pack solas-shader is on
+[03:21:27] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-day
+[03:21:43] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 109 of 125: CM.await < Recorder.await < MetalEncoder$1.awaitCompletion < MappableRingBuffer.currentBuffer
+[03:21:43] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 2 of 125: JNI.invokePZ < SDLEvents.nSDL_PollEvent < SDLEvents.SDL_PollEvent < SDLEventHandler.pollEvents
+[03:21:43] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 1 of 125: HashMap.put < Frame.custom < Frame.fill < ShaderRenderer.begin
+[03:21:43] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 1 of 125: ParticleGroup.tickParticle < ParticleGroup.tickParticles < ParticleEngine.lambda$tick$0 < IdentityHashMap.forEach
+[03:21:43] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day: 88 fps
+[03:21:48] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-far
+[03:21:50] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-sky
+[03:21:53] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-hand
+[03:21:57] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-night
+[03:22:06] [Driver/INFO]: [STDOUT]: [Driver] picture after
+[03:22:06] [Driver/INFO]: [STDOUT]: [Driver] finished
 bsl-shaders https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
 complementary-reimagined https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
 complementary-unbound https://cdn.modrinth.com/data/R6NEzAwj/versions/6R8q1g3h/ComplementaryUnbound_r5.10.1.zip
