@@ -2,10 +2,10 @@ cloud ok both played: one, {
 cloud ok put a third time: one, {
 cloud ok put again: two!, {
 cloud ok put: one, {
+cloud ok switch on: one, {
 cloud ok take: one, {
 tall-04-LauncherProfiles-2 cut off: "Fabric with shaders and many mods" has 253 x 20, needs 273 x 20
 tall-04-LauncherProfiles-3 cut off: "Fabric with shaders and many mods" has 253 x 20, needs 273 x 20
-tall-13-cloud-both cut off: "Cloud world (iPhone 2026-12-26 19.12)" has 255 x 20, needs 300 x 20
 tall-22-buttons-2 cut off: "Right thumbstick click" has 166 x 20, needs 168 x 20
 tall-22-buttons-3 cut off: "Right thumbstick click" has 166 x 20, needs 168 x 20
 tall-22-buttons-4 cut off: "Right thumbstick click" has 166 x 20, needs 168 x 20
@@ -124,7 +124,6 @@ tall-28-modpack-8 cut off: "Version 1.21 | Vanilla+ Experience With The Player i
 tall-28-modpack-8 cut off: "You are on an expedition, but your place to stay has seemingly been abandoned. Having it falling apart, can you survive the Alaskan wilderness? Gathering supplies, keeping yourself warm and not becoming a bears next meal." has 307 x 18, needs 1533 x 18
 tall-30-version-editor cut off: ". -> /Documents/instances/default" has 173 x 17, needs 258 x 20
 tall-31-version-chooser cut off: ". -> /Documents/instances/default" has 173 x 17, needs 258 x 20
-wide-13-cloud-both cut off: "Cloud world (iPhone 2026-12-26 19.20)" has 263 x 20, needs 303 x 20
 wide-28-modpack cut off: "僵尸入侵 100 天（高版本惊变重制）—— Same as Forge Labs 100 Days Zombie Apocalypse in new Minecraft" has 319 x 18, needs 734 x 18
 wide-28-modpack cut off: "Beautiful graphics, speedy performance and familiar features in a simple package. Deep Freeze alpha!" has 327 x 18, needs 697 x 18
 wide-28-modpack cut off: "COBBLEVERSE - Pokemon Adventure [Cobblemon]" has 297 x 20, needs 390 x 20

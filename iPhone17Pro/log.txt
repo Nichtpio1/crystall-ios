@@ -1,8 +1,8 @@
+    stamp = "1798315026 8";
     version = "";
 }, (
     "Cloud world 0A0A0A0A 3.zip"
 )
-UITEST wide-13-cloud-both cut off: "Cloud world (iPhone 2026-12-26 19.20)" has 263 x 20, needs 303 x 20
 UITEST wide-28-modpack cut off: "Version 1.20 | A Proper Vanilla+ Modpack | Don't play Vanilla play this!" has 319 x 18, needs 475 x 18
 UITEST wide-28-modpack cut off: "COBBLEVERSE - Pokemon Adventure [Cobblemon]" has 297 x 20, needs 390 x 20
 UITEST wide-28-modpack cut off: "Start a true Pokémon adventure in Minecraft: Cobblemon 1.8.4 | ALL 1025 Pokémon! | Mega Evolutions | Gyms & Badges | Starter Kit | Unique Structures | Custom Music | Shaders | Optimized | So much more! [1.21.1]" has 297 x 18, needs 1461 x 18
