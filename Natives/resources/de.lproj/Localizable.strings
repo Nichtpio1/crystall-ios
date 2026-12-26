@@ -901,3 +901,4 @@
 "crystall.servers.add" = "Server hinzufügen";
 "crystall.servers.add_text" = "Die Adresse eines Minecraft-Servers für die Java Edition.";
 "crystall.servers.name" = "Name (freiwillig)";
+"crystall.skins" = "Skin";

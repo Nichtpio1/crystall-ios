@@ -185,6 +185,7 @@ add_executable(Crystall
   CrystallBestSettings.m
   pclink/link_stream.m
   CrystallServers.m
+  CrystallSkins.m
   CrystallWorldViewer.m
   CrystallLoadingView.m
   CustomControlsViewController.m
