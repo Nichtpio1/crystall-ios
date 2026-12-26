@@ -4,6 +4,7 @@
 #import "LauncherPreferences.h"
 #import "PLProfiles.h"
 #import "SurfaceViewController.h"
+#import "UIKit+hook.h"
 #import "utils.h"
 
 BOOL CrystallModTouches;

@@ -7,7 +7,7 @@ float cloudHeap(vec2 at, float rain) {
     vec2 wind = vec2(frameTimeCounter * 1.6, frameTimeCounter * 0.5);
     float n = textureLod(noisetex, (at + wind) * 0.00042, 0.0).r;
     float large = textureLod(noisetex, (at + wind * 0.7) * 0.00009 + 0.37, 0.0).r;
-    return n * 0.72 + large * 0.42 - mix(0.60, 0.40, rain);
+    return n * 0.72 + large * 0.42 - mix(0.57, 0.40, rain);
 }
 
 float cloudAt(vec3 p, float rain, bool fine) {
@@ -17,7 +17,7 @@ float cloudAt(vec3 p, float rain, bool fine) {
     // Flat below, round above
     d -= h * h * 0.30 + sq(max(0.16 - h, 0.0) * 3.2);
     if (fine && d > -0.02) d -= (textureLod(noisetex, p.xz * 0.0031 + vec2(p.y * 0.0043, frameTimeCounter * 0.0007), 0.0).g) * 0.17;
-    return clamp(d * 7.0, 0.0, 1.0);
+    return clamp(d * 5.5, 0.0, 1.0);
 }
 
 // rgb: light of the clouds, a: how much of the sky behind is left
