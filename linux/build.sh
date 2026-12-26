@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Made on GitHub by .github/workflows/linux.yml
 # Makes Crystall for Linux: linux/build.sh <output folder> <version> <folder that keeps SDL and FFmpeg>
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd); mkdir -p "$1"; OUT=$(cd "$1" && pwd) VERSION=$2 KEEP=$3
