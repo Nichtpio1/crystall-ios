@@ -6,7 +6,7 @@ Crystall for Linux is an app that talks to Crystall on your iPad, iPhone or Andr
 - **Get mods:** search Modrinth and put a mod, with what it needs, straight on the device.
 - **Benchmark:** start it on the device and watch the results.
 
-**Quick start:** paste `curl -L https://nichtpio1.github.io/crystall-ios/linux | sh` into a terminal. It downloads Crystall, adds it to your app menu and opens it, without sudo.
+**Quick start:** paste `wget -O- https://nichtpio1.github.io/crystall-ios/linux | sh` into a terminal (without wget: `curl -L` instead of `wget -O-`). It downloads Crystall, adds it to your app menu and opens it, without sudo.
 
 **Or by hand:** download the AppImage for your processor. `x86_64` is for almost every PC and the Steam Deck, `aarch64` for ARM. Make it executable (right click, Properties, or `chmod +x Crystall-x86_64.AppImage`) and open it. Nothing has to be installed. Under Settings you can add it to your app menu. It looks for updates once a day and installs them when you say so.
 
