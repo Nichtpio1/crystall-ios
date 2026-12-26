@@ -4,6 +4,7 @@
 #import "LauncherNavigationController.h"
 #import "LauncherPreferences.h"
 #import "LauncherSplitViewController.h"
+#import "CrystallReport.h"
 #import "PLLogOutputView.h"
 #import "SurfaceViewController.h"
 
@@ -119,6 +120,7 @@ void UIKit_launchMinecraftSurfaceVC(UIWindow* window, NSDictionary* metadata) {
     setPrefObject(@"internal.selected_account", BaseAuthenticator.current.authData[@"username"]);
     dispatch_async(dispatch_get_main_queue(), ^{
         tmpRootVC = window.rootViewController;
+        [CrystallReport playing:nil version:[metadata[@"id"] isKindOfClass:NSString.class] ? metadata[@"id"] : @""];
         [UIView animateWithDuration:0.2 animations:^{
             window.alpha = 0;
         } completion:^(BOOL b){

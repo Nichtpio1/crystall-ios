@@ -177,6 +177,7 @@ add_executable(Crystall
   CrystallPCPage.m
   CrystallCrashReason.m
   CrystallCrashHelp.m
+  CrystallReport.m
   CrystallBenchmark.m
   CrystallBestSettings.m
   pclink/link_stream.m

@@ -1,4 +1,5 @@
 #import "CrystallCrashHelp.h"
+#import "CrystallReport.h"
 #import "CrystallCrashReason.h"
 #import "CrystallQuickInstall.h"
 #import "LauncherPreferences.h"
@@ -115,6 +116,7 @@ static BOOL SwitchOff(NSString *file, NSString *folder) {
                     [self tell:Say(@"done") text:Say(@"again") from:screen close:close];
                 });
             }
+            [alert addAction:[UIAlertAction actionWithTitle:localize(@"crystall.report", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *a) { [CrystallReport openForMinecraft]; }]];
             [alert addAction:[UIAlertAction actionWithTitle:Say(@"log") style:UIAlertActionStyleCancel handler:nil]];
             [screen presentViewController:alert animated:YES completion:nil];
         });

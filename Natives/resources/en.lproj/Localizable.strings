@@ -869,3 +869,10 @@
 "crystall.cleanroom.file" = "Choose installer file";
 "crystall.cleanroom.wrong" = "This file is not a Cleanroom installer.";
 "crystall.cleanroom.experimental" = "Experimental";
+
+/* Reports */
+"crystall.report" = "Report";
+"crystall.report.how" = "Report how it runs";
+"crystall.report.ask" = "%@ closed by itself";
+"crystall.report.ask.text" = "Would you like to report it? You can look at the log before it is sent. It helps to fix it.";
+"crystall.report.later" = "Not now";

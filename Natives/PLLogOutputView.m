@@ -1,6 +1,7 @@
 #import "CrystallCrashHelp.h"
 #import "PLLogOutputView.h"
 #import "CrystallLoadingView.h"
+#import "CrystallReport.h"
 #import "SurfaceViewController.h"
 #import "utils.h"
 
@@ -174,6 +175,7 @@ static PLLogOutputView* current;
 + (BOOL)handleExitCode:(int)code {
     CrystallLoadingGameEnded();
     if (!current) return NO;
+    [CrystallReport ended]; // the log says it now
     dispatch_async(dispatch_get_main_queue(), ^(void){
         if (current.navController.view.hidden) {
             [current actionToggleLogOutput];
@@ -182,9 +184,12 @@ static PLLogOutputView* current;
         UINavigationBar *navigationBar = current.navigationBar;
         navigationBar.topItem.title = [NSString stringWithFormat:
             localize(@"game.title.exit_code", nil), code];
-        navigationBar.items[0].leftBarButtonItem = [[UIBarButtonItem alloc]
+        UIBarButtonItem *share = [[UIBarButtonItem alloc]
             initWithBarButtonSystemItem:UIBarButtonSystemItemAction
             target:current action:@selector(actionShareLatestlog)];
+        UIBarButtonItem *report = [[UIBarButtonItem alloc] initWithTitle:localize(@"crystall.report", nil)
+            style:UIBarButtonItemStyleDone target:CrystallReport.class action:@selector(openForMinecraft)];
+        navigationBar.items[0].leftBarButtonItems = code != 0 ? @[share, report] : @[share];
         // Why it ended, in plain words
         static dispatch_once_t once;
         if (code != 0) dispatch_once(&once, ^{

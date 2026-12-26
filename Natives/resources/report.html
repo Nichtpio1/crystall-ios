@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="color-scheme" content="light dark">
+<title>Crystall</title>
+<style>
+  /* The report form on its own, for when a game or Crystall closed by itself (CrystallReport.m); on Home it is part of home.html */
+  :root { --bg: #f2f2f7; --card: #fff; --label: #000; --label2: rgba(60, 60, 67, .75); --sep: rgba(60, 60, 67, .2); --accent-fill: #7d35bd; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1c1c1e; --card: #2c2c2e; --label: #fff; --label2: rgba(235, 235, 245, .7); --sep: rgba(84, 84, 88, .6); --accent-fill: #8b46c8; }
+  }
+  body { margin: 0; padding: 22px 20px calc(40px + env(safe-area-inset-bottom)); background: var(--bg); color: var(--label);
+    font: 17px/1.35 -apple-system, system-ui, sans-serif; -webkit-text-size-adjust: 100%; -webkit-user-select: none; user-select: none; }
+  #form { max-width: 720px; margin: 0 auto; }
+</style>
+</head>
+<body>
+<div id="form"></div>
+<script src="report.js"></script>
+<script>
+  function say(action) { return function () { window.webkit.messageHandlers.report.postMessage(action); }; }
+  function start(info) {
+    info.inApp = true; info.close = say("close"); info.share = say("share");
+    if (/crystall[-_ ]metal/i.test(info.log || "") && !/vulkan/.test(info.renderer || "")) info.renderer = "metal";
+    CrystallReport.form(document.getElementById("form"), info);
+  }
+</script>
+</body>
+</html>

@@ -877,3 +877,10 @@
 "crystall.cleanroom.file" = "Installer-Datei wählen";
 "crystall.cleanroom.wrong" = "Diese Datei ist kein Cleanroom-Installer.";
 "crystall.cleanroom.experimental" = "Experimentell";
+
+/* Reports */
+"crystall.report" = "Melden";
+"crystall.report.how" = "Melden, wie es läuft";
+"crystall.report.ask" = "%@ hat sich von selbst geschlossen";
+"crystall.report.ask.text" = "Möchtest du es melden? Du kannst das Log ansehen, bevor es gesendet wird. Es hilft, den Fehler zu beheben.";
+"crystall.report.later" = "Jetzt nicht";

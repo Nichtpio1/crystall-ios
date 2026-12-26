@@ -3,6 +3,7 @@
 #import <sys/sysctl.h>
 #import <UIKit/UIKit.h>
 
+#import "CrystallReport.h"
 #import "AppDelegate.h"
 #import "CrystallLoadingView.h"
 #import "customcontrols/CustomControlsUtils.h"
@@ -324,6 +325,7 @@ int main(int argc, char *argv[]) {
     setenv("BUNDLE_PATH", dirname(argv[0]), 1);
     isJailbroken = init_checkForJailbreak();
     init_setupHomeDirectory();
+    [CrystallReport start];
     init_redirectStdio();
     init_logDeviceAndVer(argv[0]);
 

@@ -1,4 +1,5 @@
 #import "SceneDelegate.h"
+#import "CrystallReport.h"
 #import "CrystallPC.h"
 #import "CrystallShortcuts.h"
 #import "ios_uikit_bridge.h"
@@ -31,6 +32,10 @@ extern UIWindow *mainWindow;
         [CrystallShortcuts handleURL:context.URL];
     }
     [CrystallShortcuts handleLaunchURLFromContainer];
+    // Did it close by itself the last time?
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        [CrystallReport askAfterCrash];
+    });
     // Crystall for Windows, once the launcher has settled
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [CrystallPC update];

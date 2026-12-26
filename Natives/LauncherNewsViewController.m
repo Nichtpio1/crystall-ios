@@ -11,6 +11,7 @@
 #import "CrystallBackdrop.h"
 #import "CrystallSnow.h"
 #import "CrystallRemux.h"
+#import "CrystallReport.h"
 #import "CrystallShortcuts.h"
 #import "CrystallBenchmark.h"
 #import "CrystallWorldViewer.h"
@@ -552,44 +553,9 @@ enum {
 
 // What a report needs to know (resources/report.js takes private things out of the log before it is sent)
 - (void)openReport {
-    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
-        // The game ends the app, so its log is the one of the last start. The beginning says which mods there are, the end what went wrong
-        NSFileHandle *file = [NSFileHandle fileHandleForReadingAtPath:[NSString stringWithFormat:@"%s/latestlog.old.txt", getenv("AME_HOME")]];
-        NSMutableData *log = [NSMutableData new];
-        unsigned long long size = 0, head = 256 << 10, tail = 1536 << 10;
-        if ([file seekToEndReturningOffset:&size error:nil] && size) {
-            [file seekToOffset:0 error:nil];
-            NSData *part = [file readDataUpToLength:(NSUInteger)(size > head + tail ? head : size) error:nil];
-            if (part) [log appendData:part];
-            if (size > head + tail) {
-                [log appendData:[@"\n\n(...)\n\n" dataUsingEncoding:NSUTF8StringEncoding]];
-                [file seekToOffset:size - tail error:nil];
-                part = [file readDataUpToLength:(NSUInteger)tail error:nil];
-                if (part) [log appendData:part];
-            }
-        }
-        [file closeAndReturnError:nil];
-        // Cut in the middle of a letter it would not be UTF-8 any more
-        NSString *text = [[NSString alloc] initWithData:log encoding:NSUTF8StringEncoding] ?: [[NSString alloc] initWithData:log encoding:NSISOLatin1StringEncoding] ?: @"";
-        struct utsname name;
-        uname(&name);
-        dispatch_async(dispatch_get_main_queue(), ^{
-            NSMutableArray *names = [NSMutableArray new];
-            NSDictionary *auth = BaseAuthenticator.current.authData;
-            for (NSString *key in @[@"username", @"xboxGamertag"]) if ([auth[key] isKindOfClass:NSString.class]) [names addObject:auth[key]];
-            BOOL pad = UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad;
-            id jit = getPrefObject(@"debug.jit_method");
-            NSDictionary *info = @{
-                @"platform": pad ? @"ipad" : @"iphone",
-                @"device": @(name.machine),
-                @"os": [NSString stringWithFormat:@"%@ %@, JIT: %@", pad ? @"iPadOS" : @"iOS", UIDevice.currentDevice.systemVersion, [jit isKindOfClass:NSString.class] ? jit : @"?"],
-                @"app": NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] ?: @"",
-                @"log": text, @"names": names
-            };
-            NSData *json = [NSJSONSerialization dataWithJSONObject:info options:0 error:nil];
-            if (json) [self.webView evaluateJavaScript:[NSString stringWithFormat:@"window.Crystall && window.Crystall.report(%@);", [[NSString alloc] initWithData:json encoding:NSUTF8StringEncoding]] completionHandler:nil];
-        });
-    });
+    [CrystallReport info:^(NSString *json) {
+        [self.webView evaluateJavaScript:[NSString stringWithFormat:@"window.Crystall && window.Crystall.report(%@);", json] completionHandler:nil];
+    }];
 }
 
 // The page sends document coordinates; turn them into a rect in the web view.

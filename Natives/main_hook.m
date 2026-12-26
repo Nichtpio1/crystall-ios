@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+#import "CrystallReport.h"
 #import "PLLogOutputView.h"
 #import "SurfaceViewController.h"
 #import "ios_uikit_bridge.h"
@@ -55,6 +56,7 @@ void hooked___assert_rtn(const char* func, const char* file, int line, const cha
 
 void hooked_exit(int code) {
     NSLog(@"exit(%d) called", code);
+    [CrystallReport ended];
     if (code != 0) {
         // Log who called exit: native code (a mod's library, the renderer) can quit without any message
         char threadName[64] = {0};

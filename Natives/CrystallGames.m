@@ -1,5 +1,6 @@
 #import "CrystallBackdrop.h"
 #import "CrystallGames.h"
+#import "CrystallReport.h"
 #import "CrystallWatch.h"
 #import "CrystallBuiltInJIT.h"
 #import "CrystallSteamFiles.h"
@@ -140,6 +141,9 @@ API_AVAILABLE(ios(15.0))
 // The engine's screen has its own way back (CrystallGamesEntry.hasOwnBackButton): no button of Crystall's over it
 @property(nonatomic) BOOL engineHasBackButton;
 @property(nonatomic) NSTimer *controlsTimer;
+// For a report: the game, and how long the engine's log was when it was opened
+@property(nonatomic) NSString *gameTitle;
+@property(nonatomic) unsigned long long logStart;
 @end
 
 // The engine draws its starting screen, the menu button and the touch controls in one window above the game. It makes that
@@ -188,6 +192,18 @@ static void CGKeepControlsVisible(UIWindowScene *scene) {
     [super viewDidDisappear:animated];
     [self.controlsTimer invalidate];
     self.controlsTimer = nil;
+    if (!self.beingDismissed) return;
+    [CrystallReport playing:nil version:nil];
+    NSString *title = self.gameTitle;
+    unsigned long long start = self.logStart;
+    if (!title) return;
+    // The engine needs a moment to work out how it ended
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)), dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+        if (![CrystallReport gameCrashedSince:start]) return;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (!CrystallGames.openedGame) [CrystallReport askForGame:title];
+        });
+    });
 }
 
 - (void)viewDidLoad {
@@ -761,6 +777,16 @@ API_AVAILABLE(ios(15.0))
         [self label:status style:UIFontTextStyleFootnote weight:UIFontWeightRegular color:UIColor.secondaryLabelColor],
     ]];
 
+    UIButtonConfiguration *reportConfig = [UIButtonConfiguration grayButtonConfiguration];
+    reportConfig.title = localize(@"crystall.report.how", nil);
+    reportConfig.image = [UIImage systemImageNamed:@"exclamationmark.bubble"];
+    reportConfig.imagePadding = 8;
+    reportConfig.buttonSize = UIButtonConfigurationSizeLarge;
+    reportConfig.cornerStyle = UIButtonConfigurationCornerStyleLarge;
+    reportConfig.baseForegroundColor = CGAccent();
+    UIButton *report = [UIButton buttonWithConfiguration:reportConfig primaryAction:
+        [UIAction actionWithHandler:^(UIAction *action) { [CrystallReport openForGame:title]; }]];
+
     self.source = [self label:localize(@"crystall.games.source", nil) style:UIFontTextStyleCaption1
                        weight:UIFontWeightRegular color:UIColor.tertiaryLabelColor];
     self.source.hidden = YES;
@@ -772,7 +798,7 @@ API_AVAILABLE(ios(15.0))
     [self showVersion];
 
     UIStackView *page = [self show:@[self.banner, kind, self.version, buttons, self.about, shotsSection,
-        how, howStream, state, stateStream, self.source]];
+        how, howStream, state, stateStream, report, self.source]];
     [page setCustomSpacing:10 afterView:self.banner];
     [page setCustomSpacing:20 afterView:buttons];
     [page setCustomSpacing:24 afterView:shotsSection];
@@ -1278,7 +1304,9 @@ static NSString *openedTitle;
         [top presentViewController:container animated:YES completion:nil];
         openedContainer = container;
         openedTitle = @"Steam";
-        for (NSDictionary *game in self.games) if ([game[@"id"] isEqual:gameID]) openedTitle = game[@"title"];
+        for (NSDictionary *game in self.games) if ([game[@"id"] isEqual:gameID]) openedTitle = container.gameTitle = game[@"title"];
+        container.logStart = [NSFileManager.defaultManager attributesOfItemAtPath:CrystallReport.gameLogPath error:nil].fileSize;
+        if (container.gameTitle) [CrystallReport playing:container.gameTitle version:nil];
     }
 }
 
