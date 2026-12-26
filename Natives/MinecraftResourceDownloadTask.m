@@ -394,7 +394,6 @@ static NSDictionary *downloadEntry(NSString *url, NSUInteger size, NSString *sha
 
     return NO;
 }
-}
 
 #pragma mark - File verification
 
