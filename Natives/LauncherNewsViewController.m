@@ -14,6 +14,7 @@
 #import "CrystallReport.h"
 #import "CrystallShortcuts.h"
 #import "CrystallBenchmark.h"
+#import "CrystallCloud.h"
 #import "CrystallServers.h"
 #import "CrystallSkins.h"
 #import "CrystallWorldViewer.h"
@@ -136,6 +137,8 @@ enum {
         [self showWarningAlert:@"limited_ram" hasPreference:YES exitWhenCompleted:NO];
     }
 
+    __weak LauncherNewsViewController *weakPage = self;
+    CrystallCloud.changed = ^{ [weakPage setNeedsHomeRefresh]; };
     self.navigationItem.leftBarButtonItem = [LauncherSplitViewController sidebarItemFor:self.splitViewController];
     self.navigationItem.rightBarButtonItem = [sidebarViewController drawAccountButton];
     self.navigationItem.leftItemsSupplementBackButton = true;
@@ -320,6 +323,7 @@ enum {
 
     CrystallServers.changed = ^{ [weakHome setNeedsHomeRefresh]; };
     data[@"servers"] = [CrystallServers list];
+    data[@"cloud"] = [CrystallCloud line] ?: @"";
     [CrystallServers refresh];
 
     // The signed-in account
@@ -511,6 +515,8 @@ enum {
         [CrystallServers addFrom:self];
     } else if ([action isEqualToString:@"removeServer"]) {
         if ([body[@"key"] isKindOfClass:NSString.class]) [CrystallServers remove:body[@"key"]];
+    } else if ([action isEqualToString:@"cloud"]) {
+        [CrystallCloud openFrom:self];
     } else if ([action isEqualToString:@"skins"]) {
         [CrystallSkins openFrom:self];
     } else if ([action isEqualToString:@"watch"]) {

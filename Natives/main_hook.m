@@ -1,4 +1,5 @@
 #import <Foundation/Foundation.h>
+#import "CrystallCloud.h"
 #import "CrystallReport.h"
 #import "PLLogOutputView.h"
 #import "SurfaceViewController.h"
@@ -75,6 +76,7 @@ void hooked_exit(int code) {
         dispatch_async(dispatch_get_main_queue(), ^{
             [UIApplication.sharedApplication performSelector:@selector(suspend)];
         });
+        if (!NSThread.isMainThread) [CrystallCloud saveAfterGame];
         usleep(100*1000);
         orig_exit(0);
         return;

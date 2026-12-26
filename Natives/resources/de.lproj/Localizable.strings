@@ -902,3 +902,23 @@
 "crystall.servers.add_text" = "Die Adresse eines Minecraft-Servers für die Java Edition.";
 "crystall.servers.name" = "Name (freiwillig)";
 "crystall.skins" = "Skin";
+
+"crystall.cloud" = "Welten in iCloud";
+"crystall.cloud.choose" = "Ordner wählen";
+"crystall.cloud.folder" = "Ordner";
+"crystall.cloud.start" = "Wähle iCloud Drive oder einen Ordner darin, auf jedem deiner Geräte denselben. Dann schalte die Welten ein, die du überall haben möchtest.";
+"crystall.cloud.folder_text" = "Deine Welten liegen in „Crystall Worlds“ in diesem Ordner, jede als ZIP-Datei. Wähle auf deinen anderen Geräten denselben Ordner.";
+"crystall.cloud.here" = "Auf diesem Gerät";
+"crystall.cloud.there" = "Nur in iCloud";
+"crystall.cloud.here_text" = "Eine eingeschaltete Welt wird gesichert, wenn du aufhörst zu spielen. Hast du sie auf zwei Geräten gleichzeitig gespielt, bleiben beide Versionen. Die letzten fünf ersetzten Welten liegen im Ordner „world-backups“.";
+"crystall.cloud.there_text" = "Tippe auf eine Welt, um sie ins gewählte Profil zu holen. Löschen kannst du sie in der App Dateien.";
+"crystall.cloud.here_none" = "Noch keine Welten";
+"crystall.cloud.there_none" = "Sonst ist dort nichts";
+"crystall.cloud.putting" = "Wird in iCloud gesichert…";
+"crystall.cloud.taking" = "Wird aus iCloud geholt…";
+"crystall.cloud.waiting" = "Wartet auf iCloud";
+"crystall.cloud.same" = "Aktuell";
+"crystall.cloud.later" = "Nach dem Spielen";
+"crystall.cloud.both" = "Auf zwei Geräten gespielt: Beide Versionen sind hier";
+"crystall.cloud.failed" = "Das hat nicht geklappt: %@";
+"crystall.cloud.count" = "%d aktuell";

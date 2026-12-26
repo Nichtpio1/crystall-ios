@@ -894,3 +894,23 @@
 "crystall.servers.add_text" = "The address of a Minecraft server for Java Edition.";
 "crystall.servers.name" = "Name (optional)";
 "crystall.skins" = "Skin";
+
+"crystall.cloud" = "Worlds in iCloud";
+"crystall.cloud.choose" = "Choose a folder";
+"crystall.cloud.folder" = "Folder";
+"crystall.cloud.start" = "Choose iCloud Drive or a folder in it, on each of your devices the same one. Then switch on the worlds you want to have everywhere.";
+"crystall.cloud.folder_text" = "Your worlds are in “Crystall Worlds” in this folder, each as a zip file. Choose the same folder on your other devices.";
+"crystall.cloud.here" = "On this device";
+"crystall.cloud.there" = "Only in iCloud";
+"crystall.cloud.here_text" = "A world that is on is saved when you stop playing. If you played it on two devices at once, both versions stay. The last five worlds that were replaced are in the folder “world-backups”.";
+"crystall.cloud.there_text" = "Tap a world to get it into the chosen profile. To delete one from iCloud, use the Files app.";
+"crystall.cloud.here_none" = "No worlds yet";
+"crystall.cloud.there_none" = "Nothing else there";
+"crystall.cloud.putting" = "Saving to iCloud…";
+"crystall.cloud.taking" = "Getting it from iCloud…";
+"crystall.cloud.waiting" = "Waiting for iCloud";
+"crystall.cloud.same" = "Up to date";
+"crystall.cloud.later" = "After you stop playing";
+"crystall.cloud.both" = "Played on two devices: both versions are here";
+"crystall.cloud.failed" = "That did not work: %@";
+"crystall.cloud.count" = "%d up to date";

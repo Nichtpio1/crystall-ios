@@ -673,7 +673,7 @@ static NSString *CBFolderName(NSString *name) {
         }
         NSString *placeError = nil;
         NSString *placed = isWorld
-            ? [self extractWorld:path name:filename.stringByDeletingPathExtension into:folder error:&placeError]
+            ? [ContentBrowserViewController extractWorld:path name:filename.stringByDeletingPathExtension into:folder error:&placeError]
             : [self moveFile:path named:filename into:folder error:&placeError];
         [fm removeItemAtPath:path error:nil];
         if (!placed) {
@@ -735,7 +735,7 @@ static NSString *CBFolderName(NSString *name) {
 }
 
 // Unpacks a world zip into saves/, wherever level.dat sits inside it. Returns the new folder name.
-- (NSString *)extractWorld:(NSString *)zipPath name:(NSString *)fallbackName into:(NSString *)saves error:(NSString **)errorOut {
++ (NSString *)extractWorld:(NSString *)zipPath name:(NSString *)fallbackName into:(NSString *)saves error:(NSString **)errorOut {
     NSFileManager *fm = NSFileManager.defaultManager;
     NSError *error;
     UZKArchive *archive = [[UZKArchive alloc] initWithPath:zipPath error:&error];

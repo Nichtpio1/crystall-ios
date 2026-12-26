@@ -184,6 +184,7 @@ add_executable(Crystall
   CrystallBenchmark.m
   CrystallBestSettings.m
   pclink/link_stream.m
+  CrystallCloud.m
   CrystallServers.m
   CrystallSkins.m
   CrystallWorldViewer.m

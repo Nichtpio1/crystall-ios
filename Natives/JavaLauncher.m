@@ -17,6 +17,7 @@
 
 #import "authenticator/BaseAuthenticator.h"
 #import "ios_uikit_bridge.h"
+#import "CrystallCloud.h"
 #import "CrystallBenchmark.h"
 #import "CrystallBuiltInJIT.h"
 #import "JavaLauncher.h"
@@ -631,6 +632,7 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
         metalAgent = useMetalMod(gameDir, launchTarget);
         benchmark = [CrystallBenchmark prepareLaunchIn:gameDir];
         disableForgeEarlyWindow(gameDir, launchTarget);
+        [CrystallCloud gameStarts];
         serverMod = keepsServerChunks(gameDir, launchTarget);
         // 1.14 to 1.19 would join a server before the game has loaded (crystall_join.h)
         NSString *joining = launchTarget[@"inheritsFrom"] ?: launchTarget[@"id"];

@@ -1,4 +1,5 @@
 #import "SceneDelegate.h"
+#import "CrystallCloud.h"
 #import "CrystallReport.h"
 #import "CrystallPC.h"
 #import "CrystallShortcuts.h"
@@ -39,6 +40,7 @@ extern UIWindow *mainWindow;
     // Crystall for Windows, once the launcher has settled
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         [CrystallPC update];
+        [CrystallCloud sync];
     });
     // Once the launcher has settled, the widgets learn about the instances
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
@@ -76,6 +78,7 @@ extern UIWindow *mainWindow;
 - (void)sceneWillEnterForeground:(UIScene *)scene {
     // Called as the scene transitions from the background to the foreground.
     // Use this method to undo the changes made on entering the background.
+    [CrystallCloud sync];
 }
 
 
