@@ -177,7 +177,7 @@ footer p+p{margin-top:10px}
   <div class="card" style="margin-top:20px">
     <h3>Updates on iPhone and iPad</h3>
     <p>Add this source in SideStore or AltStore. New versions then show up there.</p>
-    <div class="source"><code id="url">https://nichtpio1.github.io/crystall-ios/source.json</code><button class="pill" id="copy" type="button">Copy</button></div>
+    <div class="source"><code>https://nichtpio1.github.io/crystall-ios/source.json</code><button class="pill" type="button">Copy</button></div>
     <p class="more">On your iPhone or iPad: <a href="sidestore://source?url=https://nichtpio1.github.io/crystall-ios/source.json">add to SideStore</a> or <a href="altstore://source?url=https://nichtpio1.github.io/crystall-ios/source.json">add to AltStore</a></p>
   </div>
 </div></section>
@@ -232,7 +232,9 @@ footer p+p{margin-top:10px}
       <h3>Linux</h3>
       <p>New: the same for Linux, as one file that needs no installation. An early beta.</p>
       <a class="pill" href="https://github.com/Nichtpio1/crystall-ios/releases/download/linux/Crystall-x86_64.AppImage">Download for Linux</a>
-      <p class="more">For almost every PC. <a href="https://github.com/Nichtpio1/crystall-ios/releases/download/linux/Crystall-aarch64.AppImage">For ARM</a>. Make the file executable, then open it. The app updates itself.</p>
+      <p>Or paste this into a terminal. It downloads Crystall, adds it to your app menu and opens it:</p>
+      <div class="source"><code>curl -L https://nichtpio1.github.io/crystall-ios/linux | sh</code><button class="pill" type="button">Copy</button></div>
+      <p class="more">For almost every PC. <a href="https://github.com/Nichtpio1/crystall-ios/releases/download/linux/Crystall-aarch64.AppImage">For ARM</a>. A downloaded file must be made executable before you open it. The app updates itself.</p>
     </div>
     <div class="card">
       <h3>Crystall Metal for Mac</h3>
@@ -301,14 +303,14 @@ footer p+p{margin-top:10px}
     });
   }).catch(() => {});
 
-  const url = document.getElementById('url').textContent, copy = document.getElementById('copy');
-  copy.onclick = async () => {
-    try { await navigator.clipboard.writeText(url); copy.textContent = 'Copied'; }
-    catch { getSelection().selectAllChildren(document.getElementById('url')); copy.textContent = 'Selected'; }
+  for (const copy of document.querySelectorAll('.source button')) copy.onclick = async () => {
+    const line = copy.previousElementSibling;
+    try { await navigator.clipboard.writeText(line.textContent); copy.textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren(line); copy.textContent = 'Selected'; }
     setTimeout(() => copy.textContent = 'Copy', 2000);
   };
   // The newest version, from the same file SideStore reads. Without it the buttons lead to the list of releases
-  fetch(url).then(r => r.json()).then(s => {
+  fetch('source.json').then(r => r.json()).then(s => {
     const v = s.apps[0].versions[0], base = 'https://github.com/Nichtpio1/crystall-ios/releases/download/';
     if (!/^[0-9.b]+$/.test(v.version) || !v.downloadURL.startsWith(base)) return;
     document.getElementById('now').textContent = ', newest version ' + v.version;

@@ -1,0 +1,51 @@
+#!/bin/sh
+# Installs or updates Crystall for Linux, for you only and without sudo:
+#   curl -L https://nichtpio1.github.io/crystall-ios/linux | sh
+# To remove it, delete the three files named below.
+
+main() {
+  set -eu
+  say() { printf '%s\n' "$*"; }
+
+  [ "$(uname -s)" = Linux ] || { say "This is for Linux. Every version: https://nichtpio1.github.io/crystall-ios"; exit 1; }
+  case "$(uname -m)" in
+    x86_64|amd64) kind=x86_64 ;;
+    aarch64|arm64) kind=aarch64 ;;
+    *) say "Crystall needs a 64-bit PC (x86_64) or ARM (aarch64), this is $(uname -m)."; exit 1 ;;
+  esac
+
+  data=${XDG_DATA_HOME:-$HOME/.local/share}
+  app=$HOME/Applications/Crystall.AppImage
+  menu=$data/applications/io.github.nichtpio1.crystall.desktop
+  icon=$data/icons/hicolor/256x256/apps/io.github.nichtpio1.crystall.png
+  mkdir -p "${app%/*}" "${menu%/*}" "${icon%/*}"
+
+  say "Downloading Crystall..."
+  trap 'rm -f "$app.new"' EXIT
+  curl -fL --progress-bar -o "$app.new" "https://github.com/Nichtpio1/crystall-ios/releases/download/linux/Crystall-$kind.AppImage"
+  chmod +x "$app.new"
+  mv -f "$app.new" "$app"
+
+  # Among the other programs. The picture is not worth stopping for
+  curl -fsL -o "$icon" https://nichtpio1.github.io/crystall-ios/crystall-icon.png || true
+  path=$(printf '%s' "$app" | sed 's/[\\"`$]/\\&/g; s/%/%%/g')
+  cat > "$menu" <<ENTRY
+[Desktop Entry]
+Type=Application
+Name=Crystall
+Comment=Your worlds, mods and games from Crystall on an iPhone, iPad or Android device
+Exec="$path"
+Icon=io.github.nichtpio1.crystall
+Terminal=false
+Categories=Game;
+StartupWMClass=crystall
+ENTRY
+
+  say "Done. Crystall is in your app menu and in $app"
+  if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+    nohup "$app" > /dev/null 2>&1 < /dev/null &
+  fi
+}
+
+# At the very end, so that half a download does nothing
+main
