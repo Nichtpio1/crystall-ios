@@ -74,7 +74,19 @@ public final class Tools {
             
         Class<?> clazz = loader.loadClass(versionInfo.mainClass);
         Method method = clazz.getMethod("main", String[].class);
+        java.util.Set<Thread> before = Thread.getAllStackTraces().keySet();
         method.invoke(null, new Object[]{launchArgs});
+        if (versionInfo.mainClass.endsWith(".RubyDung")) endWithTheGame(before);
+    }
+
+    // The very first versions (rd-132211 to rd-161348) play in a thread of their own. Esc ends it, and nothing calls
+    // System.exit as every later version does: the screen would stay black
+    private static void endWithTheGame(java.util.Set<Thread> before) throws InterruptedException {
+        for (Thread thread : Thread.getAllStackTraces().keySet()) {
+            if (!before.contains(thread) && !thread.isDaemon() && !thread.getName().startsWith("AWT-")) thread.join();
+        }
+        System.out.println("The game has ended");
+        System.exit(0);
     }
 
     // OptiFine's file has only what it changes in Minecraft's classes. Its own patcher puts them together, as its

@@ -1119,6 +1119,8 @@ static Attachment *attachmentOf(Fbo *f, GLenum a) {
     return a == GL_STENCIL_ATTACHMENT ? &f->stencil : &f->depth;
 }
 static void attach(GLenum target, GLenum a, Tex *t, int level, int slice) {
+    // OptiFine for 1.7.10 asks for place 0, too. That is nothing in OpenGL
+    if ((a < GL_COLOR_ATTACHMENT0 || a >= GL_COLOR_ATTACHMENT0 + COLORS) && a != GL_DEPTH_ATTACHMENT && a != GL_STENCIL_ATTACHMENT && a != GL_DEPTH_STENCIL_ATTACHMENT) return fail(GL_INVALID_ENUM);
     GLuint n = target == GL_READ_FRAMEBUFFER ? S.readFbo : S.drawFbo;
     Fbo *f = n ? find(fbos, n) : nullptr;
     if (!f) return fail(GL_INVALID_OPERATION);

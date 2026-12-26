@@ -5,6 +5,11 @@ plugins {
 }
 
 version = "0.1.0"
+
+// Older ones: gradle -Pmc=1.21.10
+val mc = providers.gradleProperty("mc").getOrElse("1.21.11")
+val mappingsBuild = mapOf("1.21.11" to "4", "1.21.10" to "3", "1.21.8" to "1").getValue(mc)
+val fabricApiVersion = mapOf("1.21.11" to "0.141.6+1.21.11", "1.21.10" to "0.138.4+1.21.10", "1.21.8" to "0.136.1+1.21.8").getValue(mc)
 group = "net.crystall"
 
 repositories {
@@ -47,11 +52,11 @@ loom {
 val fabricApi: Configuration by configurations.creating { isTransitive = false }
 
 dependencies {
-    minecraft("com.mojang:minecraft:1.21.11")
-    mappings("net.fabricmc:yarn:1.21.11+build.4:v2")
+    minecraft("com.mojang:minecraft:$mc")
+    mappings("net.fabricmc:yarn:$mc+build.$mappingsBuild:v2")
     modImplementation("net.fabricmc:fabric-loader:0.20.1")
-    "modGametestImplementation"("net.fabricmc.fabric-api:fabric-api:0.141.6+1.21.11")
-    fabricApi("net.fabricmc.fabric-api:fabric-api:0.141.6+1.21.11")
+    "modGametestImplementation"("net.fabricmc.fabric-api:fabric-api:$fabricApiVersion")
+    fabricApi("net.fabricmc.fabric-api:fabric-api:$fabricApiVersion")
     // gradle -Pbeside=maven.modrinth:sodium:…,maven.modrinth:iris:…: other mods for the start with the finished file
     providers.gradleProperty("beside").orNull?.split(",")?.filter { it.isNotBlank() }?.forEach { fabricApi(it) }
 }

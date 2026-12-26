@@ -1021,7 +1021,7 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     // Free split VC
     tmpRootVC = nil;
 
-    return pJLI_Launch(++margc, margv,
+    int code = pJLI_Launch(++margc, margv,
                    0, NULL, // sizeof(const_jargs) / sizeof(char *), const_jargs,
                    0, NULL, // sizeof(const_appclasspath) / sizeof(char *), const_appclasspath,
                    // These values are ignored in Java 17, so keep it anyways
@@ -1031,4 +1031,10 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
                    "java", "openjdk",
                    /* (const_jargs != NULL) ? JNI_TRUE : */ JNI_FALSE,
                    JNI_TRUE, JNI_FALSE, JNI_TRUE);
+    // A game that ended without System.exit: leave as if it had, not with a black screen
+    if ([launchTarget isKindOfClass:NSDictionary.class]) {
+        NSLog(@"[JavaLauncher] Java has ended with %d", code);
+        exit(code);
+    }
+    return code;
 }
