@@ -149,6 +149,7 @@ public class PictureTest implements FabricClientGameTest {
             settle(context, 40);
             picture(context, name + "-night");
         }
+        race(context, world);
         if (!IRIS) {
             context.setScreen(() -> new net.crystall.metal.gui.ShadersScreen(null));
             context.waitTicks(5);
@@ -163,6 +164,55 @@ public class PictureTest implements FabricClientGameTest {
         chunks(context, world);
         context.waitTicks(20);
         picture(context, "off-again");
+    }
+
+    /** Two packs in turns, several times: one after the other they are never measured under the same conditions */
+    private static void race(ClientGameTestContext context, TestSingleplayerContext world) {
+        String ours = null, other = null;
+        for (String pack : Shaders.packs()) {
+            if (pack.toLowerCase().startsWith("crystall")) {
+                ours = pack;
+            } else if (pack.toLowerCase().startsWith("makeup")) {
+                other = pack;
+            }
+        }
+        if (IRIS || ours == null || other == null) {
+            return;
+        }
+        String mine = ours, theirs = other;
+        run(world, "time set 3500");
+        for (String place : new String[] {"land", "lake"}) {
+            if (place.equals("lake")) {
+                run(world, "execute at @e[tag=lake] run tp @p ~0.5 ~ ~-1.5 0 18");
+                context.waitTicks(40);
+            }
+            for (int round = 0; round < 4; round++) {
+                for (int k = 0; k < 3; k++) {
+                    int which = (k + round) % 3;
+                    context.runOnClient(client -> {
+                        if (which < 2) {
+                            java.util.Map<String, String> o = new java.util.HashMap<>();
+                            String[] keys = {"GODRAYS", "AO", "WATER_CAUSTICS"};
+                            for (String key : keys) {
+                                o.put(key, which == 0 ? "true" : "false");
+                            }
+                            o.put("COLORED_SHADOWS", "false");
+                            o.put("WATER_REFLECTION", which == 0 ? "2" : "1");
+                            o.put("CLOUDS", which == 0 ? "2" : "1");
+                            o.put("SHADOW_SOFT", which == 0 ? "1" : "0");
+                            o.put("shadowMapResolution", which == 0 ? "1536" : "1024");
+                            o.put("shadowDistance", which == 0 ? "96.0" : "64.0");
+                            Shaders.setOptions(mine, o);
+                        }
+                        select(which < 2 ? mine : theirs);
+                    });
+                    context.waitTicks(10);
+                    chunks(context, world);
+                    context.waitTicks(20);
+                    time(context, "race " + place + " " + (which == 0 ? "crystall normal" : which == 1 ? "crystall fast" : "makeup"));
+                }
+            }
+        }
     }
 
     /** Packs follow the time of day over about a hundred frames. Iris is drawn by the processor in the test, with ten ticks in each frame. */
