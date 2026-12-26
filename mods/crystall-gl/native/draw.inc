@@ -12,18 +12,20 @@ GLboolean glIsVertexArray(GLuint n) { return n && find(vaos, n); }
 void glBindVertexArray(GLuint n) { S.vao = n; }
 void glEnableVertexAttribArray(GLuint i) { Vao *v = vaoNow(); if (v && i < ATTRIBUTES && !v->a[i].on) v->a[i].on = true, v->dirty = true; }
 void glDisableVertexAttribArray(GLuint i) { Vao *v = vaoNow(); if (v && i < ATTRIBUTES && v->a[i].on) v->a[i].on = false, v->dirty = true; }
-static void pointer(GLuint i, GLint size, GLenum type, bool norm, bool integer, GLsizei stride, const void *at) {
-    Vao *v = vaoNow();
-    if (!v || i >= ATTRIBUTES) return fail(GL_INVALID_OPERATION);
+static bool setPointer(Attribute &a, GLint size, GLenum type, bool norm, bool integer, GLsizei stride, const void *at) {
     static const int bytes[] = {1, 1, 2, 2, 4, 4, 4, 0, 0, 0, 8, 2};
     int one = type >= GL_BYTE && type <= GL_HALF_FLOAT ? bytes[type - GL_BYTE] : 4;
     if (size == GL_BGRA) size = 4;
     if (!stride) stride = type == GL_INT_2_10_10_10_REV || type == GL_UNSIGNED_INT_2_10_10_10_REV ? 4 : one * size;
     Buf *b = S.array ? find(bufs, S.array) : nullptr;
-    Attribute &a = v->a[i];
-    if (a.size == size && a.type == type && a.norm == norm && a.integer == integer && a.stride == stride && a.off == (uint64_t)at && a.buf == b) return;
+    if (a.size == size && a.type == type && a.norm == norm && a.integer == integer && a.stride == stride && a.off == (uint64_t)at && a.buf == b) return false;
     a.size = size, a.type = type, a.norm = norm, a.integer = integer, a.stride = stride, a.off = (uint64_t)at, a.buf = b;
-    v->dirty = true;
+    return true;
+}
+static void pointer(GLuint i, GLint size, GLenum type, bool norm, bool integer, GLsizei stride, const void *at) {
+    Vao *v = vaoNow();
+    if (!v || i >= ATTRIBUTES) return fail(GL_INVALID_OPERATION);
+    if (setPointer(v->a[i], size, type, norm, integer, stride, at)) v->dirty = true;
 }
 void glVertexAttribPointer(GLuint i, GLint size, GLenum type, GLboolean norm, GLsizei stride, const void *at) { pointer(i, size, type, norm, false, stride, at); }
 void glVertexAttribIPointer(GLuint i, GLint size, GLenum type, GLsizei stride, const void *at) { pointer(i, size, type, false, true, stride, at); }
@@ -337,8 +339,8 @@ static void readyTextures(Prog *p) {
 }
 
 static bool prepare(int shape) {
-    Prog *p = find(progs, S.prog);
-    Vao *v = vaoNow();
+    Prog *p = drawProg ?: find(progs, S.prog);
+    Vao *v = drawVao ?: vaoNow();
     if (!p || !p->linked || !v) return false;
     readyTextures(p);
     if (!beginPass()) return false;
@@ -430,7 +432,7 @@ static bool prepare(int shape) {
     }
     textures(p);
     for (auto &in : p->g.inputs) if (in.location < ATTRIBUTES && !v->key.type[in.location]) {
-        [enc setVertexBytes:S.constant length:sizeof S.constant atIndex:CONSTANT_SLOT];
+        [enc setVertexBytes:drawConstant ?: S.constant length:sizeof S.constant atIndex:CONSTANT_SLOT];
         break;
     }
     P.drew = true;
@@ -440,7 +442,7 @@ static bool prepare(int shape) {
 
 // first: how many vertices to skip, for every buffer that goes on with the vertices
 static bool vertices(int64_t first) {
-    Vao *v = vaoNow();
+    Vao *v = drawVao ?: vaoNow();
     for (int i = 0; i < v->layout.n; i++) {
         Buf *b = v->layout.bufs[i].buf;
         if (!b || !b->b) return false;
@@ -458,14 +460,28 @@ static MTLPrimitiveType primitive(GLenum mode) {
         case GL_POINTS: return MTLPrimitiveTypePoint;
         case GL_LINES: return MTLPrimitiveTypeLine;
         case GL_LINE_STRIP: case GL_LINE_LOOP: return MTLPrimitiveTypeLineStrip;
-        case GL_TRIANGLE_STRIP: return MTLPrimitiveTypeTriangleStrip;
+        case GL_TRIANGLE_STRIP: case QUAD_STRIP: return MTLPrimitiveTypeTriangleStrip;
         default: return MTLPrimitiveTypeTriangle;
     }
 }
 
+// The squares of Minecraft before 1.17, all with the same list
+static id<MTLBuffer> squares(int n) {
+    static id<MTLBuffer> list;
+    static int have;
+    if (n <= have) return list;
+    have = std::max(n, std::max(8192, have * 2));
+    drop(list);
+    list = [dev newBufferWithLength:(NSUInteger)have * 24 options:MTLResourceStorageModeShared];
+    uint32_t *o = (uint32_t *)list.contents;
+    for (uint32_t i = 0; i < (uint32_t)have * 4; i += 4) for (uint32_t k : {0, 1, 2, 2, 3, 0}) *o++ = i + k;
+    return list;
+}
+
 // Metal has no fans, no squares and no closed lines: the vertices are listed instead
-static bool unknownToMetal(GLenum mode) { return mode == GL_TRIANGLE_FAN || mode == GL_LINE_LOOP || mode == 7 /* quads */; }
+static bool unknownToMetal(GLenum mode) { return mode == GL_TRIANGLE_FAN || mode == POLYGON || mode == GL_LINE_LOOP || mode == QUADS; }
 template <class F> static Room listed(GLenum mode, int count, int &n, F at) {
+    if (mode == POLYGON) mode = GL_TRIANGLE_FAN;
     n = mode == GL_TRIANGLE_FAN ? std::max(0, count - 2) * 3 : mode == GL_LINE_LOOP ? count + 1 : count / 4 * 6;
     Room r = room(std::max(4, n * 4));
     uint32_t *o = (uint32_t *)r.p;
@@ -477,6 +493,10 @@ template <class F> static Room listed(GLenum mode, int count, int &n, F at) {
 
 static void arrays(GLenum mode, GLint first, GLsizei count, GLsizei instances) {
     if (count < 1 || instances < 1 || !prepare(shapeOf(mode))) return;
+    if (mode == QUADS) {
+        if (count >= 4 && vertices(first)) [enc drawIndexedPrimitives:MTLPrimitiveTypeTriangle indexCount:count / 4 * 6 indexType:MTLIndexTypeUInt32 indexBuffer:squares(count / 4) indexBufferOffset:0 instanceCount:instances];
+        return;
+    }
     if (unknownToMetal(mode)) {
         int n;
         Room r = listed(mode, count, n, [](int i) { return (uint32_t)i; });
@@ -511,29 +531,29 @@ static void elements(GLenum mode, GLsizei count, GLenum type, uint64_t off, GLsi
         from = r.b, off = r.off, size = 4;
     } else b->lastUse = b->lastMain = cur;
     // The first vertex goes into the buffer's place, not into the draw: some Macs mix the pieces up otherwise
-    bool number = base && find(progs, S.prog)->g.vertexId;
+    bool number = base && !drawProg && find(progs, S.prog)->g.vertexId;
     if (!vertices(number ? 0 : base)) return;
     MTLIndexType t = size == 2 ? MTLIndexTypeUInt16 : MTLIndexTypeUInt32;
     if (number) [enc drawIndexedPrimitives:primitive(mode) indexCount:count indexType:t indexBuffer:from indexBufferOffset:off instanceCount:instances baseVertex:base baseInstance:0];
     else [enc drawIndexedPrimitives:primitive(mode) indexCount:count indexType:t indexBuffer:from indexBufferOffset:off instanceCount:instances];
 }
 
-void glDrawArrays(GLenum mode, GLint first, GLsizei count) { arrays(mode, first, count, 1); }
+void glDrawArrays(GLenum mode, GLint first, GLsizei count) { if (!oldArrays(mode, first, count)) arrays(mode, first, count, 1); }
 void glDrawArraysInstanced(GLenum mode, GLint first, GLsizei count, GLsizei n) { arrays(mode, first, count, n); }
-void glMultiDrawArrays(GLenum mode, const GLint *first, const GLsizei *count, GLsizei n) { for (int i = 0; i < n; i++) arrays(mode, first[i], count[i], 1); }
-void glDrawElements(GLenum mode, GLsizei count, GLenum type, const void *at) { elements(mode, count, type, (uint64_t)at, 1, 0); }
-void glDrawRangeElements(GLenum mode, GLuint, GLuint, GLsizei count, GLenum type, const void *at) { elements(mode, count, type, (uint64_t)at, 1, 0); }
-void glDrawElementsBaseVertex(GLenum mode, GLsizei count, GLenum type, const void *at, GLint base) { elements(mode, count, type, (uint64_t)at, 1, base); }
-void glDrawRangeElementsBaseVertex(GLenum mode, GLuint, GLuint, GLsizei count, GLenum type, const void *at, GLint base) { elements(mode, count, type, (uint64_t)at, 1, base); }
+void glMultiDrawArrays(GLenum mode, const GLint *first, const GLsizei *count, GLsizei n) { for (int i = 0; i < n; i++) glDrawArrays(mode, first[i], count[i]); }
+void glDrawElements(GLenum mode, GLsizei count, GLenum type, const void *at) { if (!oldElements(mode, count, type, (uint64_t)at, 0)) elements(mode, count, type, (uint64_t)at, 1, 0); }
+void glDrawRangeElements(GLenum mode, GLuint, GLuint, GLsizei count, GLenum type, const void *at) { glDrawElements(mode, count, type, at); }
+void glDrawElementsBaseVertex(GLenum mode, GLsizei count, GLenum type, const void *at, GLint base) { if (!oldElements(mode, count, type, (uint64_t)at, base)) elements(mode, count, type, (uint64_t)at, 1, base); }
+void glDrawRangeElementsBaseVertex(GLenum mode, GLuint, GLuint, GLsizei count, GLenum type, const void *at, GLint base) { glDrawElementsBaseVertex(mode, count, type, at, base); }
 void glDrawElementsInstanced(GLenum mode, GLsizei count, GLenum type, const void *at, GLsizei n) { elements(mode, count, type, (uint64_t)at, n, 0); }
 void glDrawElementsInstancedBaseVertex(GLenum mode, GLsizei count, GLenum type, const void *at, GLsizei n, GLint base) { elements(mode, count, type, (uint64_t)at, n, base); }
-void glMultiDrawElements(GLenum mode, const GLsizei *count, GLenum type, const void *const *at, GLsizei n) { for (int i = 0; i < n; i++) elements(mode, count[i], type, (uint64_t)at[i], 1, 0); }
+void glMultiDrawElements(GLenum mode, const GLsizei *count, GLenum type, const void *const *at, GLsizei n) { for (int i = 0; i < n; i++) glDrawElements(mode, count[i], type, at[i]); }
 // How Sodium draws the world: one preparation, then only the places change
 void glMultiDrawElementsBaseVertex(GLenum mode, const GLsizei *count, GLenum type, const void *const *at, GLsizei n, const GLint *base) {
     Buf *b = vaoNow() ? vaoNow()->index : nullptr;
     int size = type == GL_UNSIGNED_SHORT ? 2 : 4;
     bool plain = b && b->b && type != GL_UNSIGNED_BYTE && !unknownToMetal(mode) && find(progs, S.prog) && !find(progs, S.prog)->g.vertexId;
-    if (!plain) { for (int i = 0; i < n; i++) elements(mode, count[i], type, (uint64_t)at[i], 1, base[i]); return; }
+    if (!plain || compat) { for (int i = 0; i < n; i++) glDrawElementsBaseVertex(mode, count[i], type, at[i], base[i]); return; }
     if (n < 1 || !prepare(shapeOf(mode))) return;
     b->lastUse = b->lastMain = cur;
     MTLPrimitiveType prim = primitive(mode);

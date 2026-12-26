@@ -59,6 +59,9 @@ struct Options {
     std::map<std::string, Base> casts;           // attributes that are whole numbers in memory but not in the shader
 };
 
+// Shaders from before OpenGL 3.2 are taken too: their words are changed to the new ones
+extern bool compat;
+
 // Compiles only, for glCompileShader
 bool check(const std::string &src, bool vertex, std::string &error);
 bool build(const std::string &vs, const std::string &fs, const Options &opt, Program &out, std::string &error);

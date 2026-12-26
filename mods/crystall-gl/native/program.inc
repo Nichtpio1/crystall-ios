@@ -112,6 +112,7 @@ static id<MTLFunction> function(const std::string &msl, const char *what) {
     return [lib newFunctionWithName:@"main0"];
 }
 
+static bool link(Prog *p);
 void glLinkProgram(GLuint n) {
     Prog *p = find(progs, n);
     if (!p) return fail(GL_INVALID_VALUE);
@@ -128,15 +129,19 @@ void glLinkProgram(GLuint n) {
         return;
     }
     p->opt.casts.clear();
+    link(p);
+}
+static bool link(Prog *p) {
     p->cast.clear();
     p->g = {};
     if (!glsl::build(p->vs, p->fs, p->opt, p->g, p->log)) {
         LOG(@"a program does not link: %s", p->log.c_str());
-        return;
+        return false;
     }
     for (auto &k : p->pipes) drop(k.second);
     p->pipes.clear();
     p->vf = p->ff = p->ffLogic = nil;
+    p->builtin.clear(), p->looked = false, p->given = 0;
     p->places.clear(), p->firstPlace.clear(), p->samplerPlace.clear(), p->units.clear();
     for (int s = 0; s < 2; s++) p->data[s].assign(p->g.globals[s], 0), p->version[s]++;
     for (size_t i = 0; i < p->g.uniforms.size(); i++) {
@@ -162,7 +167,7 @@ void glLinkProgram(GLuint n) {
             put(p, p->firstPlace[i], glsl::INT, u.rows, u.cols, 1, w, false);
         }
     }
-    p->linked = true;
+    return p->linked = true;
 }
 void glValidateProgram(GLuint) {}
 void glGetProgramiv(GLuint n, GLenum what, GLint *out) {
@@ -189,6 +194,7 @@ void glGetProgramiv(GLuint n, GLenum what, GLint *out) {
 }
 void glGetProgramInfoLog(GLuint n, GLsizei max, GLsizei *length, GLchar *out) { Prog *p = find(progs, n); text(p ? p->log : "", max, length, out); }
 void glUseProgram(GLuint n) {
+    REC(glUseProgram(n))
     GLuint before = S.prog;
     S.prog = n;
     if (before == n || !before) return;

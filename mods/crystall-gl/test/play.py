@@ -33,13 +33,13 @@ def nbt(v):
     return 10, out + b"\0"
 
 
-def world(folder):
+def world(folder, data=2230):
     os.makedirs(folder, exist_ok=True)
     level = {"Data": {
-        "DataVersion": 2230, "version": 19133, "LevelName": "test", "generatorName": "default", "generatorVersion": 1, "generatorOptions": {},
+        "DataVersion": data, "version": 19133, "LevelName": "test", "generatorName": "default", "generatorVersion": 1, "generatorOptions": {},
         "RandomSeed": ("l", 7), "GameType": 1, "allowCommands": True, "initialized": False, "hardcore": False, "Difficulty": True, "MapFeatures": True,
         "Time": ("l", 6000), "DayTime": ("l", 5000), "LastPlayed": ("l", 1600000000000), "SpawnX": 0, "SpawnY": 90, "SpawnZ": 0,
-        "Version": {"Id": 2230, "Name": "1.15.2", "Snapshot": False},
+        "Version": {"Id": data, "Name": "1.15.2", "Snapshot": False},
         "GameRules": {"doDaylightCycle": "false", "doMobSpawning": "false", "doWeatherCycle": "false", "sendCommandFeedback": "false", "commandBlockOutput": "false"}}}
     open(os.path.join(folder, "level.dat"), "wb").write(gzip.compress(b"\x0a\0\0" + nbt(level)[1]))
 
@@ -116,7 +116,8 @@ def main():
         paths += [p for p in newer if "/org/lwjgl/" in p or "java-objc-bridge" in p or "/jna" in p]
     mojang["assets"](info)
     game = os.path.join(WORK, "run-" + version)
-    world(os.path.join(game, "saves", "test"))
+    # A world of a version that is newer than the game would not open
+    world(os.path.join(game, "saves", "test"), 1631 if number < (1, 14) else 1976 if number < (1, 15) else 2230)
     open(os.path.join(game, "options.txt"), "w").write(
         "onboardAccessibility:false\ntutorialStep:none\nmaxFps:260\nenableVsync:false\nrenderDistance:8\nsimulationDistance:6\npauseOnLostFocus:false\nguiScale:2\n"
         "skipMultiplayerWarning:true\nnarrator:0\nautoJump:false\n")
@@ -156,6 +157,8 @@ def main():
     fake = os.path.join(tools, "osascript")
     open(fake, "w").write('#!/bin/sh\necho "[Shim] MESSAGE $*" >&2\necho 1\n')
     os.chmod(fake, 0o755)
+    if number < (1, 17):
+        os.environ["CRYSTALL_GL_OLD"] = "1"  # as Crystall does it
     env = dict(os.environ, REAL_GLFW=glfw, SCRIPT=run, PATH=tools + os.pathsep + os.environ["PATH"])
     process = subprocess.Popen(args, cwd=game, env=env)
     try:

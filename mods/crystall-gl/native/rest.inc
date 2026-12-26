@@ -10,33 +10,33 @@ static bool *flag(GLenum what) {
         case GL_COLOR_LOGIC_OP: return &S.logicOn;
         case GL_DEPTH_CLAMP: return &S.clamp;
         case GL_PRIMITIVE_RESTART: return &S.restart;
-        default: return &S.other[what];
+        default: if (compat) if (bool *b = oldFlag(what)) return b; return &S.other[what];
     }
 }
-void glEnable(GLenum what) { if (what == GL_BLEND) S.blendOn = 255; else *flag(what) = true; }
-void glDisable(GLenum what) { if (what == GL_BLEND) S.blendOn = 0; else *flag(what) = false; }
+void glEnable(GLenum what) { REC(glEnable(what)) if (what == GL_BLEND) S.blendOn = 255; else *flag(what) = true; }
+void glDisable(GLenum what) { REC(glDisable(what)) if (what == GL_BLEND) S.blendOn = 0; else *flag(what) = false; }
 void glEnablei(GLenum what, GLuint i) { if (what == GL_BLEND) S.blendOn |= 1u << i; else glEnable(what); }
 void glDisablei(GLenum what, GLuint i) { if (what == GL_BLEND) S.blendOn &= ~(1u << i); else glDisable(what); }
 GLboolean glIsEnabled(GLenum what) { return what == GL_BLEND ? S.blendOn & 1 : *flag(what); }
 GLboolean glIsEnabledi(GLenum what, GLuint i) { return what == GL_BLEND ? S.blendOn >> i & 1 : *flag(what); }
-void glBlendFuncSeparate(GLenum a, GLenum b, GLenum c, GLenum d) { S.bf[0] = a, S.bf[1] = b, S.bf[2] = c, S.bf[3] = d; }
+void glBlendFuncSeparate(GLenum a, GLenum b, GLenum c, GLenum d) { REC(glBlendFuncSeparate(a, b, c, d)) S.bf[0] = a, S.bf[1] = b, S.bf[2] = c, S.bf[3] = d; }
 void glBlendFunc(GLenum a, GLenum b) { glBlendFuncSeparate(a, b, a, b); }
 void glBlendFuncSeparatei(GLuint, GLenum a, GLenum b, GLenum c, GLenum d) { glBlendFuncSeparate(a, b, c, d); }
 void glBlendFunci(GLuint, GLenum a, GLenum b) { glBlendFunc(a, b); }
-void glBlendEquationSeparate(GLenum a, GLenum b) { S.op[0] = a, S.op[1] = b; }
+void glBlendEquationSeparate(GLenum a, GLenum b) { REC(glBlendEquationSeparate(a, b)) S.op[0] = a, S.op[1] = b; }
 void glBlendEquation(GLenum a) { glBlendEquationSeparate(a, a); }
 void glBlendColor(GLfloat r, GLfloat g, GLfloat b, GLfloat a) { S.blendColor[0] = r, S.blendColor[1] = g, S.blendColor[2] = b, S.blendColor[3] = a; }
 // Metal's order is the other way around: alpha is the lowest bit
 void glColorMaski(GLuint i, GLboolean r, GLboolean g, GLboolean b, GLboolean a) { if (i < COLORS) S.mask[i] = (r ? 8 : 0) | (g ? 4 : 0) | (b ? 2 : 0) | (a ? 1 : 0); }
-void glColorMask(GLboolean r, GLboolean g, GLboolean b, GLboolean a) { for (int i = 0; i < COLORS; i++) glColorMaski(i, r, g, b, a); }
-void glDepthFunc(GLenum f) { S.depthFunc = f; }
-void glDepthMask(GLboolean on) { S.depthMask = on; }
+void glColorMask(GLboolean r, GLboolean g, GLboolean b, GLboolean a) { REC(glColorMask(r, g, b, a)) for (int i = 0; i < COLORS; i++) glColorMaski(i, r, g, b, a); }
+void glDepthFunc(GLenum f) { REC(glDepthFunc(f)) S.depthFunc = f; }
+void glDepthMask(GLboolean on) { REC(glDepthMask(on)) S.depthMask = on; }
 void glDepthRange(GLdouble a, GLdouble b) { S.near = (float)a, S.far = (float)b; }
 void glDepthRangef(GLfloat a, GLfloat b) { S.near = a, S.far = b; }
-void glCullFace(GLenum f) { S.cullFace = f; }
-void glFrontFace(GLenum f) { S.front = f; }
+void glCullFace(GLenum f) { REC(glCullFace(f)) S.cullFace = f; }
+void glFrontFace(GLenum f) { REC(glFrontFace(f)) S.front = f; }
 void glPolygonMode(GLenum, GLenum m) { S.fill = m; }
-void glPolygonOffset(GLfloat slope, GLfloat units) { S.biasSlope = slope, S.biasUnits = units; }
+void glPolygonOffset(GLfloat slope, GLfloat units) { REC(glPolygonOffset(slope, units)) S.biasSlope = slope, S.biasUnits = units; }
 void glLogicOp(GLenum o) { S.logic = o; }
 void glScissor(GLint x, GLint y, GLsizei w, GLsizei h) { S.scissor[0] = x, S.scissor[1] = y, S.scissor[2] = w, S.scissor[3] = h; }
 void glViewport(GLint x, GLint y, GLsizei w, GLsizei h) { S.viewport[0] = x, S.viewport[1] = y, S.viewport[2] = w, S.viewport[3] = h; }
@@ -47,8 +47,8 @@ void glStencilOpSeparate(GLenum face, GLenum s, GLenum d, GLenum p) { int a, b; 
 void glStencilOp(GLenum s, GLenum d, GLenum p) { glStencilOpSeparate(GL_FRONT_AND_BACK, s, d, p); }
 void glStencilMaskSeparate(GLenum face, GLuint m) { int a, b; sides(face, a, b); for (int i = a; i <= b; i++) S.st[i].write = m; }
 void glStencilMask(GLuint m) { glStencilMaskSeparate(GL_FRONT_AND_BACK, m); }
-void glLineWidth(GLfloat) {}
-void glPointSize(GLfloat) {}
+void glLineWidth(GLfloat w) { REC(glLineWidth(w)) O.lineWidth = w; }
+void glPointSize(GLfloat s) { REC(glPointSize(s)) O.pointSize = s; }
 void glHint(GLenum, GLenum) {}
 void glPrimitiveRestartIndex(GLuint) {}  // Metal's is always the highest number, like everybody sets it
 void glPointParameteri(GLenum, GLint) {}
@@ -121,8 +121,8 @@ void glGetSynciv(GLsync s, GLenum what, GLsizei max, GLsizei *length, GLint *out
 
 static const char *const EXTENSIONS[] = {"GL_ARB_buffer_storage", "GL_ARB_timer_query", "GL_ARB_sampler_objects", "GL_ARB_vertex_array_object", "GL_ARB_framebuffer_object",
     "GL_ARB_map_buffer_range", "GL_ARB_copy_buffer", "GL_ARB_sync", "GL_ARB_draw_elements_base_vertex", "GL_ARB_uniform_buffer_object", "GL_ARB_texture_swizzle", "GL_ARB_depth_clamp",
-    "GL_ARB_explicit_attrib_location", "GL_ARB_instanced_arrays", "GL_EXT_texture_filter_anisotropic", "GL_ARB_texture_filter_anisotropic"};
-static const int EXTENSION_COUNT = sizeof EXTENSIONS / sizeof *EXTENSIONS;
+    "GL_ARB_explicit_attrib_location", "GL_ARB_instanced_arrays", "GL_EXT_texture_filter_anisotropic", "GL_ARB_texture_filter_anisotropic", "GL_NV_fog_distance"};
+#define EXTENSION_COUNT ((int)(sizeof EXTENSIONS / sizeof *EXTENSIONS) - !compat)  // the last one is for old versions
 const GLubyte *glGetString(GLenum what) {
     static std::string name, all;
     switch (what) {
@@ -130,13 +130,14 @@ const GLubyte *glGetString(GLenum what) {
         case GL_RENDERER: if (name.empty()) name = std::string("Metal, ") + (dev ? dev.name.UTF8String : "?"); return (const GLubyte *)name.c_str();
         case GL_VERSION: return (const GLubyte *)"3.3 Crystall Metal";
         case GL_SHADING_LANGUAGE_VERSION: return (const GLubyte *)"3.30";
-        case GL_EXTENSIONS: if (all.empty()) for (auto e : EXTENSIONS) all += std::string(e) + " "; return (const GLubyte *)all.c_str();
+        case GL_EXTENSIONS: if (all.empty()) for (int i = 0; i < EXTENSION_COUNT; i++) all += std::string(EXTENSIONS[i]) + " "; return (const GLubyte *)all.c_str();
         default: return nullptr;
     }
 }
 const GLubyte *glGetStringi(GLenum what, GLuint i) { return what == GL_EXTENSIONS && i < EXTENSION_COUNT ? (const GLubyte *)EXTENSIONS[i] : nullptr; }
 
 static int numbers(GLenum what, double *o) {
+    if (compat) if (int n = oldNumbers(what, o)) return n;
     auto one = [&](double v) { o[0] = v; return 1; };
     auto tex = [&](GLenum t) { auto i = S.tex[S.unit].find(t); return one(i == S.tex[S.unit].end() ? 0 : i->second); };
     switch (what) {
@@ -227,12 +228,12 @@ static int numbers(GLenum what, double *o) {
             return one(0);
     }
 }
-#define GET(name, type) void name(GLenum what, type *out) { double v[4]; for (int i = 0, n = numbers(what, v); i < n; i++) out[i] = (type)v[i]; }
+#define GET(name, type) void name(GLenum what, type *out) { double v[16]; for (int i = 0, n = numbers(what, v); i < n; i++) out[i] = (type)v[i]; }
 GET(glGetFloatv, GLfloat)
 GET(glGetDoublev, GLdouble)
-void glGetIntegerv(GLenum what, GLint *out) { double v[4]; for (int i = 0, n = numbers(what, v); i < n; i++) out[i] = (GLint)(int64_t)v[i]; }
-void glGetInteger64v(GLenum what, GLint64 *out) { if (what == GL_TIMESTAMP) *out = clock_gettime_nsec_np(CLOCK_UPTIME_RAW); else { double v[4]; for (int i = 0, n = numbers(what, v); i < n; i++) out[i] = (GLint64)v[i]; } }
-void glGetBooleanv(GLenum what, GLboolean *out) { double v[4]; for (int i = 0, n = numbers(what, v); i < n; i++) out[i] = v[i] != 0; }
+void glGetIntegerv(GLenum what, GLint *out) { double v[16]; for (int i = 0, n = numbers(what, v); i < n; i++) out[i] = (GLint)(int64_t)v[i]; }
+void glGetInteger64v(GLenum what, GLint64 *out) { if (what == GL_TIMESTAMP) *out = clock_gettime_nsec_np(CLOCK_UPTIME_RAW); else { double v[16]; for (int i = 0, n = numbers(what, v); i < n; i++) out[i] = (GLint64)v[i]; } }
+void glGetBooleanv(GLenum what, GLboolean *out) { double v[16]; for (int i = 0, n = numbers(what, v); i < n; i++) out[i] = v[i] != 0; }
 void glGetIntegeri_v(GLenum what, GLuint i, GLint *out) {
     *out = 0;
     if (what == GL_UNIFORM_BUFFER_BINDING && i < UBOS) for (auto &k : bufs) if (S.ubo[i].b && k.second == S.ubo[i].b) *out = k.first;
@@ -297,7 +298,9 @@ API int CrystallGLAttach(void *layerPointer) {
         backColor->target = backDepth->target = GL_TEXTURE_2D;
         backFbo->color[0].t = backColor;
         backFbo->depth.t = backDepth;
-        LOG(@"OpenGL 3.3 on %@", dev.name);
+        compat = glsl::compat = getenv("CRYSTALL_GL_OLD") != nullptr;
+        if (compat) oldStart();
+        LOG(@"OpenGL 3.3%s on %@", compat ? " and what was before it" : "", dev.name);
     }
     layer = l;
     layer.device = dev;

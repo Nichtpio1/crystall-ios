@@ -22,8 +22,105 @@ static const char *vectorOf(Base b, int n) {
     return names[b][n - 1];
 }
 
+bool compat = false;
+
+static bool has(const std::string &s, const char *word) { return s.find(word) != std::string::npos; }
+static void word(std::string &s, const char *from, const std::string &to) {
+    if (has(s, from)) s = std::regex_replace(s, std::regex(std::string("\\b") + from + "\\b"), to);
+}
+
+// GLSL 1.10 and 1.20: attribute, varying, gl_FragColor, gl_Vertex, gl_ModelViewMatrix ...
+// What OpenGL fills in by itself becomes a uniform or an attribute with cm_ in front (old.inc gives them their numbers)
+static std::string modern(std::string s, bool vertex) {
+    // Comments could hold any of the words
+    static const std::regex comments("/\\*[^*]*\\*+(?:[^/*][^*]*\\*+)*/|//[^\\n]*");
+    s = std::regex_replace(s, comments, " ");
+    std::string add;
+    word(s, "attribute", "in");
+    word(s, "varying", vertex ? "out" : "in");
+    // "texture" is a function now, but many old shaders call their picture that
+    static const std::regex name("\\btexture\\b(?!\\s*\\()");
+    if (has(s, "texture")) s = std::regex_replace(s, name, "cm_u_texture");
+    for (auto &f : {std::pair<const char *, const char *>{"texture2DLodEXT", "textureLod"}, {"texture2DLod", "textureLod"}, {"texture2DProj", "textureProj"}, {"texture2DGradARB", "textureGrad"},
+                    {"texture3DLod", "textureLod"}, {"textureCubeLod", "textureLod"}, {"textureCube", "texture"}, {"texture1D", "texture"}}) word(s, f.first, f.second);
+    if (has(s, "shadow2D")) {
+        word(s, "shadow2DProj", "cm_shadow2DProj");
+        word(s, "shadow2D", "cm_shadow2D");
+        add += "vec4 cm_shadow2D(sampler2DShadow s, vec3 p) { return vec4(texture(s, p)); }\nvec4 cm_shadow2DProj(sampler2DShadow s, vec4 p) { return vec4(textureProj(s, p)); }\n";
+    }
+    if (vertex) {
+        word(s, "ftransform\\s*\\(\\s*\\)", "(gl_ModelViewProjectionMatrix * gl_Vertex)");
+        if (has(s, "gl_Vertex")) {
+            std::string before = s;
+            word(s, "gl_Vertex", "cm_Vertex");
+            if (s != before) add += "in vec4 cm_Vertex;\n";
+        }
+        if (has(s, "gl_Normal")) {
+            std::string before = s;
+            word(s, "gl_Normal", "cm_Normal");
+            if (s != before) add += "in vec3 cm_Normal;\n";
+        }
+        if (has(s, "gl_Color")) word(s, "gl_Color", "cm_Color"), add += "in vec4 cm_Color;\n";
+        if (has(s, "gl_SecondaryColor")) word(s, "gl_SecondaryColor", "cm_SecondaryColor"), add += "in vec4 cm_SecondaryColor;\n";
+        if (has(s, "gl_FogCoord")) word(s, "gl_FogCoord", "cm_FogCoord"), add += "in float cm_FogCoord;\n";
+        for (int i = 0; i < 8; i++) {
+            std::string n = "MultiTexCoord" + std::to_string(i);
+            if (has(s, ("gl_" + n).c_str())) word(s, ("gl_" + n).c_str(), "cm_" + n), add += "in vec4 cm_" + n + ";\n";
+        }
+        if (has(s, "gl_ClipVertex")) word(s, "gl_ClipVertex", "cm_ClipVertex"), add += "vec4 cm_ClipVertex;\n";
+        if (has(s, "gl_FrontColor")) word(s, "gl_FrontColor", "cm_FrontColor"), add += "out vec4 cm_FrontColor;\n";
+        if (has(s, "gl_BackColor")) word(s, "gl_BackColor", "cm_BackColor"), add += "vec4 cm_BackColor;\n";
+        if (has(s, "gl_FrontSecondaryColor")) word(s, "gl_FrontSecondaryColor", "cm_FrontSecondaryColor"), add += "out vec4 cm_FrontSecondaryColor;\n";
+    } else {
+        if (has(s, "gl_Color")) word(s, "gl_Color", "cm_FrontColor"), add += "in vec4 cm_FrontColor;\n";
+        if (has(s, "gl_SecondaryColor")) word(s, "gl_SecondaryColor", "cm_FrontSecondaryColor"), add += "in vec4 cm_FrontSecondaryColor;\n";
+        if (has(s, "gl_FragColor")) word(s, "gl_FragColor", "cm_FragColor"), add += "layout(location = 0) out vec4 cm_FragColor;\n";
+        static const std::regex data("\\bgl_FragData\\s*\\[\\s*(\\d+)\\s*\\]");
+        if (has(s, "gl_FragData")) {
+            for (int i = 0; i < 8; i++) if (std::regex_search(s, std::regex("\\bgl_FragData\\s*\\[\\s*" + std::to_string(i) + "\\s*\\]"))) {
+                add += "layout(location = " + std::to_string(i) + ") out vec4 cm_FragData" + std::to_string(i) + ";\n";
+            }
+            s = std::regex_replace(s, data, "cm_FragData$1");
+        }
+    }
+    const char *way = vertex ? "out" : "in";
+    if (has(s, "gl_TexCoord")) word(s, "gl_TexCoord", "cm_TexCoord"), add += std::string(way) + " vec4 cm_TexCoord[8];\n";
+    if (has(s, "gl_FogFragCoord")) word(s, "gl_FogFragCoord", "cm_FogFragCoord"), add += std::string(way) + " float cm_FogFragCoord;\n";
+    for (const char *m : {"ModelViewProjectionMatrixInverse", "ModelViewProjectionMatrix", "ModelViewMatrixInverse", "ModelViewMatrixTranspose", "ModelViewMatrix", "ProjectionMatrixInverse", "ProjectionMatrixTranspose",
+                          "ProjectionMatrix", "NormalMatrix"}) {
+        std::string n = m, before = s;
+        if (!has(s, ("gl_" + n).c_str())) continue;
+        word(s, ("gl_" + n).c_str(), "cm_" + n);
+        if (s != before) add += std::string("uniform ") + (n == "NormalMatrix" ? "mat3" : "mat4") + " cm_" + n + ";\n";
+    }
+    if (has(s, "gl_TextureMatrix")) word(s, "gl_TextureMatrix", "cm_TextureMatrix"), add += "uniform mat4 cm_TextureMatrix[8];\n";
+    if (has(s, "gl_Fog")) {
+        std::string before = s;
+        word(s, "gl_Fog", "cm_Fog");
+        if (s != before) add += "struct cm_FogParameters { vec4 color; float density, start, end, scale; };\nuniform cm_FogParameters cm_Fog;\n";
+    }
+    if (has(s, "gl_LightSource")) word(s, "gl_LightSource", "cm_LightSource"), add += "struct cm_LightParameters { vec4 ambient, diffuse, position; };\nuniform cm_LightParameters cm_LightSource[8];\n";
+    if (has(s, "gl_LightModel")) word(s, "gl_LightModel", "cm_LightModel"), add += "struct cm_LightModelParameters { vec4 ambient; };\nuniform cm_LightModelParameters cm_LightModel;\n";
+    // Behind the lines that must come first
+    size_t at = 0, line = 0;
+    while (line < s.size()) {
+        size_t end = std::min(s.find('\n', line), s.size()), first = s.find_first_not_of(" \t\r", line);
+        if (first != std::string::npos && first < end) {
+            if (!s.compare(first, 10, "#extension")) s.replace(line, end - line, ""), end = line;
+            else if (s.compare(first, 8, "#version")) break;
+        }
+        at = line = std::min(end + 1, s.size());
+    }
+    if (at && s[at - 1] != '\n') add = "\n" + add;
+    return s.insert(at, add);
+}
+
 // Everything that OpenGL allows and the compiler does not
 static std::string prepare(std::string s, bool vertex, const Options &opt, std::vector<std::pair<std::string, std::vector<float>>> *starts) {
+    if (compat) {
+        size_t at = s.find("#version"), n = at == std::string::npos ? at : s.find_first_of("0123456789", at);
+        if (n == std::string::npos || atoi(s.c_str() + n) < 140 || s.substr(n, 40).find("compatibility") < s.substr(n, 40).find('\n')) s = modern(s, vertex);
+    }
     size_t v = s.find("#version");
     if (v == std::string::npos) {
         s = "#version 330 core\n" + s;
@@ -289,7 +386,13 @@ bool check(const std::string &src, bool vertex, std::string &error) {
     return toSpirv(prepare(src, vertex, {}, nullptr), vertex, v, error);
 }
 
-bool build(const std::string &vs, const std::string &fs, const Options &opt, Program &out, std::string &error) {
+bool build(const std::string &vs, const std::string &fs, const Options &asked, Program &out, std::string &error) {
+    Options opt = asked;
+    if (compat) {
+        // The old attributes have their places, whatever else the program brings
+        for (auto &b : {std::pair<const char *, int>{"cm_Vertex", 0}, {"cm_Normal", 2}, {"cm_Color", 3}, {"cm_SecondaryColor", 4}, {"cm_FogCoord", 5}}) opt.inputs[b.first] = b.second;
+        for (int i = 0; i < 8; i++) opt.inputs["cm_MultiTexCoord" + std::to_string(i)] = 8 + i;
+    }
     std::vector<std::pair<std::string, std::vector<float>>> starts;
     std::string text[2] = {prepare(vs, true, opt, &starts), prepare(fs, false, opt, &starts)};
     std::vector<uint32_t> spirv[2];
@@ -351,6 +454,8 @@ bool build(const std::string &vs, const std::string &fs, const Options &opt, Pro
     }
 
     if (!finish(a, true, out, error) || !finish(b, false, out, error)) return false;
+    for (auto &u : out.uniforms) if (!u.name.compare(0, 5, "cm_u_")) u.name.erase(0, 5);
+    for (auto &u : out.samplers) if (!u.name.compare(0, 5, "cm_u_")) u.name.erase(0, 5);
     // The same calculation in two shaders must give the same depth
     size_t p = out.msl[0].find("[[position]]");
     if (p != std::string::npos) out.msl[0].replace(p, 12, "[[position, invariant]]");

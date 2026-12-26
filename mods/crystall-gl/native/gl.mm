@@ -21,6 +21,7 @@
 #include <atomic>
 #include <condition_variable>
 #include <deque>
+#include <functional>
 #include <map>
 #include <mutex>
 #include <set>
@@ -201,6 +202,7 @@ struct Layout {  // the attributes, sorted into Metal's vertex buffers
 
 struct Vao {
     Attribute a[ATTRIBUTES];
+    Attribute c[ATTRIBUTES];      // glVertexPointer and the others of the old kind, see old.h
     Buf *index = nullptr;
     bool dirty = true;
     Layout layout;
@@ -237,6 +239,10 @@ struct Prog {
     bool broken = false;
     std::vector<std::pair<PipeKey, id<MTLRenderPipelineState>>> pipes;
     size_t last = 0;
+    struct Builtin { int place, what, i; };
+    std::vector<Builtin> builtin;            // uniforms that OpenGL fills in itself, see old.inc
+    bool looked = false;
+    uint64_t given = 0;
 };
 
 struct Query { uint64_t serial = 0; };
@@ -290,7 +296,10 @@ static Fbo *fboOf(GLuint n) {
     Fbo *f = n ? find(fbos, n) : nullptr;
     return f ?: backFbo;
 }
-static Vao *vaoNow() { return find(vaos, S.vao); }
+static Vao *zeroVao;  // only the old OpenGL has one without a name
+static Vao *vaoNow() { return S.vao ? find(vaos, S.vao) : zeroVao; }
+
+#include "old.h"
 
 // ---------------------------------------------------------------- command buffers
 
@@ -479,6 +488,12 @@ void glDeleteBuffers(GLsizei n, const GLuint *names) {
         for (auto &v : vaos) {
             if (v.second->index == b) v.second->index = nullptr;
             for (auto &a : v.second->a) if (a.buf == b) a.buf = nullptr, v.second->dirty = true;
+            for (auto &a : v.second->c) if (a.buf == b) a.buf = nullptr, a.off = 0;
+        }
+        if (zeroVao) {
+            if (zeroVao->index == b) zeroVao->index = nullptr;
+            for (auto &a : zeroVao->a) if (a.buf == b) a.buf = nullptr, a.off = 0;
+            for (auto &a : zeroVao->c) if (a.buf == b) a.buf = nullptr, a.off = 0;
         }
         for (auto &u : S.ubo) if (u.b == b) u.b = nullptr;
         for (auto &t : texs) if (t.second && t.second->buffer == b) t.second->buffer = nullptr;
@@ -776,8 +791,9 @@ void glDeleteTextures(GLsizei n, const GLuint *names) {
     }
 }
 GLboolean glIsTexture(GLuint n) { return n && find(texs, n); }
-void glActiveTexture(GLenum t) { S.unit = std::min<int>(t - GL_TEXTURE0, UNITS - 1); }
+void glActiveTexture(GLenum t) { REC(glActiveTexture(t)) S.unit = std::min<int>(t - GL_TEXTURE0, UNITS - 1); }
 void glBindTexture(GLenum target, GLuint n) {
+    REC(glBindTexture(target, n))
     if (n) {
         Tex *&t = texs[n];
         if (!t) t = new Tex, t->name = n, t->target = plainTarget(target);
@@ -1398,7 +1414,7 @@ static void clear(GLbitfield bits, const float *color, float depth, int stencil)
     A.first = true;
 }
 
-void glClear(GLbitfield bits) { clear(bits, S.clearColor, S.clearDepth, S.clearStencil); }
+void glClear(GLbitfield bits) { REC(glClear(bits)) clear(bits, S.clearColor, S.clearDepth, S.clearStencil); }
 void glClearColor(GLfloat r, GLfloat g, GLfloat b, GLfloat a) { S.clearColor[0] = r, S.clearColor[1] = g, S.clearColor[2] = b, S.clearColor[3] = a; }
 void glClearDepth(GLdouble d) { S.clearDepth = (float)std::max(0.0, std::min(1.0, d)); }
 void glClearDepthf(GLfloat d) { glClearDepth(d); }
@@ -1569,4 +1585,5 @@ void glGetTexImage(GLenum target, GLint level, GLenum format, GLenum type, void 
 
 #include "program.inc"
 #include "draw.inc"
+#include "old.inc"
 #include "rest.inc"
