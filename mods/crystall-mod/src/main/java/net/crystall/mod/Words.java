@@ -50,7 +50,7 @@ public final class Words {
         put("fire.more", "You see more while you burn.", "Du siehst mehr, während du brennst.");
         put("death", "Place of death", "Todesort");
         put("death.more", "The death screen shows the coordinates.", "Der Todesbildschirm zeigt die Koordinaten.");
-        put("keys.hint", "Change them under Options, Controls.", "Ändern unter Optionen, Steuerung.");
+        put("keys.hint", "Change them under Options, Controls. Playing by touch: add a button with the key to your touch controls.", "Ändern unter Optionen, Steuerung. Beim Spielen mit den Fingern: Leg dir in der Touch-Steuerung einen Knopf mit der Taste an.");
         put("key.none", "not set", "nicht belegt");
         put("died", "You died at %s", "Gestorben bei %s");
         put("hud.hint", "Drag to move, tap to switch on or off", "Ziehen zum Verschieben, Tippen für an oder aus");

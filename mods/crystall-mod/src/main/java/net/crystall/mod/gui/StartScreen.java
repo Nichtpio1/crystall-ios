@@ -29,6 +29,8 @@ public final class StartScreen extends TitleScreen {
     private int logoY;
     private float logoScale;
     private PlayerSkinWidget figure;
+    private final java.util.Map<ClickableWidget, int[]> places = new java.util.IdentityHashMap<>();
+    private boolean settled;
 
     public StartScreen(boolean fade) {
         super(false);
@@ -126,6 +128,28 @@ public final class StartScreen extends TitleScreen {
         } else {
             figure = null;
         }
+        places.clear();
+        for (Element child : children()) {
+            if (child instanceof ClickableWidget widget) {
+                places.put(widget, new int[] {widget.getX(), widget.getY()});
+            }
+        }
+        settled = false;
+    }
+
+    /** Other mods change the start screen after it was built, and count on Minecraft's places for its buttons */
+    private void settle() {
+        settled = true;
+        for (Element child : List.copyOf(children())) {
+            if (child instanceof ClickableWidget widget) {
+                int[] place = places.get(widget);
+                if (place != null) {
+                    widget.setPosition(place[0], place[1]);
+                } else if (widget.getClass().getName().startsWith("com.terraformersmc.modmenu.")) {
+                    remove(widget); // There is a button for the mods already
+                }
+            }
+        }
     }
 
     private void row(List<ClickableWidget> widgets, int y) {
@@ -140,6 +164,9 @@ public final class StartScreen extends TitleScreen {
     public void render(DrawContext c, int mouseX, int mouseY, float delta) {
         if (start == 0) {
             start = Util.getMeasuringTimeMs();
+        }
+        if (!settled) {
+            settle();
         }
         float in = fade ? Math.clamp((Util.getMeasuringTimeMs() - start) / 500F, 0, 1) : 1;
         renderPanoramaBackground(c, delta);

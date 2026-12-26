@@ -49,6 +49,8 @@
       data: "Data from {s}",
       wrongLoader: "{k} mod(s) in {p} are for another mod loader and do not work: {l}", swap: "Get the {l} versions",
       swapping: "Getting the right versions… {i} of {k}", swapped: "{k} mod(s) replaced.", swapLeft: "Not replaced: {l}",
+      crystallMod: "Crystall mod", crystallModText: "New menus, a HUD, zoom and full brightness for Minecraft. Crystall Metal and Bobby are inside.",
+      crystallModOn: "It starts with {p} the next time you play.", crystallModOff: "{p} plays without it.",
       vanillaMods: "{p} has no mod loader. Mods need a Fabric, Quilt, Forge or NeoForge profile.",
       shaderHint: "Shader packs need Iris (Fabric) or Oculus (Forge) in the profile.", findIris: "Find Iris", shaderOptiFine: "Shader packs for Minecraft {v} need OptiFine. Get it from its own page; Crystall makes a profile of it.", getOptiFine: "Get OptiFine",
       datapackInfo: "Data packs are added to one of the profile’s worlds.",
@@ -96,6 +98,8 @@
       data: "Daten von {s}",
       wrongLoader: "{k} Mod(s) in {p} sind für einen anderen Mod-Loader und laufen nicht: {l}", swap: "{l}-Versionen holen",
       swapping: "Die richtigen Versionen werden geholt… {i} von {k}", swapped: "{k} Mod(s) ersetzt.", swapLeft: "Nicht ersetzt: {l}",
+      crystallMod: "Crystall-Mod", crystallModText: "Neue Menüs, ein HUD, Zoom und volle Helligkeit für Minecraft. Crystall Metal und Bobby sind schon drin.",
+      crystallModOn: "Beim nächsten Spielen startet sie mit {p}.", crystallModOff: "{p} spielt ohne sie.",
       vanillaMods: "{p} hat keinen Mod-Loader. Mods brauchen ein Fabric-, Quilt-, Forge- oder NeoForge-Profil.",
       shaderHint: "Shader brauchen Iris (Fabric) oder Oculus (Forge) im Profil.", findIris: "Iris suchen", shaderOptiFine: "Shader für Minecraft {v} brauchen OptiFine. Hol es von seiner eigenen Seite; Crystall macht daraus ein Profil.", getOptiFine: "OptiFine holen",
       datapackInfo: "Datenpakete kommen in eine der Welten des Profils.",
@@ -795,9 +799,36 @@
     }
     return n;
   }
+  // Crystall's own mod is part of the app: a switch, nothing to download
+  function crystallMod(prof) {
+    var box = h("div", "vlist cmod"), row = h("div", "vrow mod"), ic = h("img", "ic"), vt = h("div", "vt"), on = prof.crystallMod === "on";
+    ic.src = S.crystal; ic.alt = "";
+    row.appendChild(ic);
+    vt.appendChild(h("b", null, t("crystallMod")));
+    vt.appendChild(h("small", null, t("crystallModText")));
+    row.appendChild(vt);
+    var b = h("button", "switch" + (on ? " on" : ""));
+    b.type = "button";
+    b.setAttribute("role", "switch");
+    b.setAttribute("aria-checked", String(on));
+    b.setAttribute("aria-label", t("crystallMod"));
+    b.appendChild(h("i"));
+    b.onclick = async function () {
+      try {
+        if (!(await call("crystallMod", { profile: prof.key, on: !on })).ok) return;
+      } catch (e) { return toast(e.message || String(e), "warn"); }
+      prof.crystallMod = on ? "off" : "on";
+      renderNotices();
+      toast(t(on ? "crystallModOff" : "crystallModOn", { p: prof.name }), "ok");
+    };
+    row.appendChild(b);
+    box.appendChild(row);
+    return box;
+  }
   function renderNotices() {
     var box = $("notices"), prof = currentProfile(), info = profileInfo(), type = S.mine ? "mod" : S.type;
     box.textContent = "";
+    if (type === "mod" && prof && prof.crystallMod) box.appendChild(crystallMod(prof));
     if (!S.mine && S.source === "curseforge" && !S.cfKey) return;
     if (type === "mod" && prof && S.swap) box.appendChild(notice(S.swap, "info"));
     else if (type === "mod" && prof && info.loader && S.wrong.length) {
@@ -1698,6 +1729,7 @@
     S.lang = String(data.lang || navigator.language || "en").slice(0, 2).toLowerCase();
     S.latest = data.latest || null;
     S.cfKey = !!data.cfKey;
+    S.crystal = data.crystal || "";
     S.profiles = (data.profiles || []).map(function (p) { p.info = parseProfile(p); return p; });
     var remembered = load("profile", null);
     var has = function (k) { return S.profiles.some(function (p) { return p.key === k; }); };

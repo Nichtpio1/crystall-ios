@@ -1,6 +1,7 @@
 #include <CommonCrypto/CommonDigest.h>
 #import <WebKit/WebKit.h>
 #import "CrystallLoadingView.h"
+#import "CrystallMod.h"
 #import "LauncherSplitViewController.h"
 #import "installer/OptiFineInstallViewController.h"
 #import "installer/modpack/ModrinthAPI.h"
@@ -255,6 +256,8 @@ static NSString *CBFolderName(NSString *name) {
         page.minecraft = CBString(body[@"minecraft"]);
         [self presentViewController:[[UINavigationController alloc] initWithRootViewController:page] animated:YES completion:nil];
         reply(@{@"ok": @YES}, nil);
+    } else if ([action isEqualToString:@"crystallMod"]) {
+        reply(@{@"ok": @([CrystallMod switch:[CBScalar(body[@"on"]) boolValue] forProfile:CBString(body[@"profile"])])}, nil);
     } else if ([action isEqualToString:@"openURL"]) {
         NSURL *url = [NSURL URLWithString:CBString(body[@"url"]) ?: @""];
         NSString *scheme = url.scheme.lowercaseString;
@@ -307,6 +310,7 @@ static NSString *CBFolderName(NSString *name) {
 - (NSDictionary *)pageData {
     NSMutableDictionary *data = [NSMutableDictionary new];
     data[@"lang"] = currentLanguageCode();
+    data[@"crystal"] = [self defaultProfileIcon];
     id latest = getPrefObject(@"internal.latest_version");
     if ([latest isKindOfClass:NSDictionary.class] && [NSJSONSerialization isValidJSONObject:latest]) {
         data[@"latest"] = latest;
@@ -327,7 +331,9 @@ static NSString *CBFolderName(NSString *name) {
             @"version": version,
             @"icon": [icon hasPrefix:@"data:image"] ? icon : [self defaultProfileIcon]
         }.mutableCopy;
-        [entry addEntriesFromDictionary:[self versionInfo:version]];
+        NSDictionary *info = [self versionInfo:version];
+        [entry addEntriesFromDictionary:info];
+        if ([CrystallMod pathForMinecraft:info[@"inherits"] loader:info[@"loader"]]) entry[@"crystallMod"] = [CrystallMod isOnFor:profile] ? @"on" : @"off";
         [profiles addObject:entry];
     }
     [profiles sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) {

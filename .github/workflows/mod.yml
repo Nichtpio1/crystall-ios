@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   # Always the finished file with Crystall Metal and Bobby inside, started the way a launcher does it.
-  #   ipad: alone, with OpenGL      phone: a phone's shape, next to Sodium and Iris      metal: drawn by Crystall Metal
+  #   ipad: alone, with OpenGL      phone: a phone's shape, next to Sodium, Iris and Mod Menu      metal: drawn by Crystall Metal
   play:
     runs-on: ${{ matrix.name == 'metal' && 'macos-15' || 'ubuntu-24.04' }}
     timeout-minutes: 30
@@ -20,7 +20,7 @@ jobs:
       matrix:
         include:
           - { name: ipad, w: 1600, h: 1100, beside: '' }
-          - { name: phone, w: 1520, h: 700, beside: 'maven.modrinth:sodium:mc1.21.11-0.8.15-fabric,maven.modrinth:iris:1.10.8+1.21.11-fabric' }
+          - { name: phone, w: 1520, h: 700, beside: 'maven.modrinth:sodium:mc1.21.11-0.8.15-fabric,maven.modrinth:iris:1.10.8+1.21.11-fabric,maven.modrinth:modmenu:17.0.1,maven.modrinth:placeholder-api:2.8.2+1.21.10' }
           - { name: metal, w: 1600, h: 1000, beside: '' }
     steps:
       - uses: actions/checkout@v5

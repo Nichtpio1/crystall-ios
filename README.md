@@ -83,6 +83,7 @@ Thanks to everyone who built the original:
 
 ## Third party components and their licenses
 - [Caciocavallo](https://github.com/PojavLauncherTeam/caciocavallo): [GNU GPLv2 License](https://github.com/PojavLauncherTeam/caciocavallo/blob/master/LICENSE).
+- [Bobby](https://github.com/Johni0702/bobby) by Johni0702 (inside the Crystall mod, unchanged): [GNU LGPLv3 License](https://github.com/Johni0702/bobby/blob/master/LICENSE.LESSER.md).
 - [IHSlib](https://github.com/mariotaku/ihslib) by mariotaku (streaming from Steam on a PC): [GNU LGPLv3 License](https://github.com/mariotaku/ihslib/blob/master/LICENSE).
 - [protobuf-c](https://github.com/protobuf-c/protobuf-c): [2-Clause BSD License](https://github.com/protobuf-c/protobuf-c/blob/master/LICENSE).
 - [jsr305](https://code.google.com/p/jsr-305): [3-Clause BSD License](http://opensource.org/licenses/BSD-3-Clause).
