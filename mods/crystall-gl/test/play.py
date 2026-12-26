@@ -44,8 +44,8 @@ def world(folder, data=2230):
     open(os.path.join(folder, "level.dat"), "wb").write(gzip.compress(b"\x0a\0\0" + nbt(level)[1]))
 
 
-def script(new, out, asks=False):
-    s = ["focus", "wait 14", "save %s/01-title.png" % out]
+def script(new, out, asks=False, wait=14):
+    s = ["focus", "wait %d" % wait, "save %s/01-title.png" % out]
     if not new:
         s += ["click 640 276", "wait 2", "save %s/02-worlds.png" % out, "click 640 136", "wait 0.5", "click 482 556"]
         if asks:
@@ -142,7 +142,7 @@ def main():
     elif number < (1, 19):
         # Their LWJGL knows no Apple chips: the one of 1.19, as the launchers do it
         _, newer = mojang["get"]("1.19")
-        paths = [p for p in paths if "/org/lwjgl/" not in p and "java-objc-bridge" not in p]
+        paths = [p for p in paths if not any(x in p for x in ("/org/lwjgl/", "java-objc-bridge", "/jna"))]
         paths += [p for p in newer if "/org/lwjgl/" in p or "java-objc-bridge" in p or "/jna" in p]
     mojang["assets"](info)
     game = os.path.join(WORK, "run-" + version)
@@ -157,7 +157,7 @@ def main():
         paths = more + [p for p in paths if "/org/ow2/asm/" not in p]  # Fabric brings its own ASM and takes no second
     new = number >= (1, 20)
     run = os.path.join(WORK, version + ".txt")
-    open(run, "w").write("\n".join(script(new, out, (1, 16) <= number < (1, 17)) if number >= (1, 13) else script_old(number, out)) + "\n")
+    open(run, "w").write("\n".join(script(new, out, (1, 16) <= number < (1, 17), 14 if number >= (1, 17) else 40) if number >= (1, 13) else script_old(number, out)) + "\n")
     # GLFW of the game, next to ours
     natives = os.path.join(WORK, "natives-" + version)
     os.makedirs(natives, exist_ok=True)
