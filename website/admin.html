@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Crystall reports</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://*.workers.dev; base-uri 'none'; form-action 'none'"><title>Crystall reports</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#17131c;color:#f6f2fa;font:16px/1.5 system-ui,sans-serif}
 main{width:min(860px,100% - 32px);margin:28px auto 80px}h1{font-size:26px;margin:0 0 18px}
@@ -10,13 +10,16 @@ button.on,button.main{background:#8b46c8}input{width:100%;background:#221c2a;bor
 pre{max-height:60vh;overflow:auto;background:#100d14;border-radius:9px;padding:14px;font:12.5px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}#note{color:#ffb84d;min-height:1.5em}
 </style></head><body><main>
 <h1>Crystall reports</h1>
-<form id="login"><p class="soft">The key you chose as ADMIN_KEY. It stays in this tab only.</p><div class="row"><input id="key" type="password" autocomplete="current-password" aria-label="Key"></div><button class="main">Open</button></form>
-<div id="app" hidden><div class="row" id="of"></div><div class="row" id="state"></div><div id="items"></div><button id="more" hidden style="margin-top:16px">Older ones</button></div><p id="note" role="status"></p>
+<div id="login" hidden><p class="soft">This page is only for the developer. Open it with your private link.</p><button id="claim">Set up this browser</button></div>
+<div id="app" hidden><div class="row"><button id="link">Copy my private link</button><span class="soft" style="align-self:center">Opens this page on your phone. Keep it to yourself.</span></div><div class="row" id="of"></div><div class="row" id="state"></div><div id="items"></div><button id="more" hidden style="margin-top:16px">Older ones</button></div><p id="note" role="status"></p>
 </main><script>
 const $ = id => document.getElementById(id), make = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
-let key = sessionStorage.getItem('key') || '', of = 'reports', state = 0, last = null, waiting = {};
-const ask = async (path, more = {}) => { const r = await fetch('/admin/' + path, { ...more, headers: { authorization: 'Bearer ' + key } }); if (!r.ok) throw Object.assign(new Error((await r.json()).error), { status: r.status }); return r; };
-const tell = e => { $('note').textContent = e ? e.message || e : ''; if (e && e.status === 401) { sessionStorage.removeItem('key'); $('login').hidden = false; $('app').hidden = true; } };
+// The key comes with the private link (behind the #, so it is never sent to the server as an address) and stays in this browser
+if (/^#[0-9a-f]{64}$/.test(location.hash)) { localStorage.setItem('crystall-key', location.hash.slice(1)); history.replaceState(null, '', location.pathname); }
+let key = localStorage.getItem('crystall-key') || '', of = 'reports', state = 0, last = null, waiting = {};
+let at = '';
+const ask = async (path, more = {}) => { if (!at) { at = (await (await fetch('server.json', { cache: 'no-store' })).json()).api; if (!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/.test(at)) { at = ''; throw new Error('The server is not online yet.'); } } const r = await fetch(at + '/admin/' + path, { ...more, headers: { authorization: 'Bearer ' + key } }); if (!r.ok) throw Object.assign(new Error((await r.json()).error), { status: r.status }); return r; };
+const tell = e => { $('note').textContent = e ? e.message || e : ''; if (e && e.status === 401) { localStorage.removeItem('crystall-key'); $('login').hidden = false; $('app').hidden = true; } };
 function tabs() {
   $('of').replaceChildren(...['reports', 'reviews'].map(o => { const b = make('button', o[0].toUpperCase() + o.slice(1) + (waiting[o] ? ` (${waiting[o]} new)` : ''), o === of ? 'on' : ''); b.onclick = () => { of = o; load(); }; return b; }));
   $('state').replaceChildren(...['New', 'Shown', 'Hidden'].map((n, i) => { const b = make('button', n, i === state ? 'on' : ''); b.onclick = () => { state = i; load(); }; return b; }));
@@ -44,10 +47,14 @@ async function load(older) {
     waiting = d.waiting; tabs(); tell(); $('login').hidden = true; $('app').hidden = false;
     if (!older) $('items').replaceChildren();
     $('items').append(...d.items.map(item)); if (!older && !d.items.length) $('items').append(make('p', 'Nothing here.', 'soft'));
-    last = d.items.at(-1)?.id; $('more').hidden = d.items.length < 50; sessionStorage.setItem('key', key);
+    last = d.items.at(-1)?.id; $('more').hidden = d.items.length < 50;
   } catch (e) { tell(e); }
 }
-$('login').onsubmit = e => { e.preventDefault(); key = $('key').value.trim(); load(); };
+$('claim').onclick = async () => {
+  const made = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join('');
+  try { await ask('claim', { method: 'POST', body: JSON.stringify({ key: made }) }); localStorage.setItem('crystall-key', key = made); load(); } catch (e) { tell(e); }
+};
+$('link').onclick = async () => { try { await navigator.clipboard.writeText(location.origin + location.pathname + '#' + key); $('link').textContent = 'Copied'; } catch (e) { tell(e); } };
 $('more').onclick = () => load(true);
-if (key) load();
+if (key) load(); else $('login').hidden = false;
 </script></body></html>

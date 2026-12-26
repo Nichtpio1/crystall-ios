@@ -1,9 +1,9 @@
 // Crystall's reports and reviews: a Cloudflare Worker with a D1 database.
 //   GET  /api/list      what works, by Minecraft version        GET  /api/version?game=1.21.11   the reports of one version
 //   GET  /api/reviews   the shown reviews                       POST /api/report, /api/review
-//   /admin              where the developer reads and shows them (needs ADMIN_KEY)
+//   /admin/...          for website/admin.html, where the developer reads and shows them (with the key that page made for itself)
+// To put it online: paste this file into the editor of the Worker 'crystall' in the Cloudflare page. The database is bound as DB.
 // What a report says with fixed words is counted at once. Anything a person typed is only shown after the developer looked at it.
-import adminPage from './admin.html';
 
 export const RESULTS = ['works', 'problems', 'broken'];
 export const PROBLEMS = ['crash', 'freeze', 'picture', 'controls', 'sound', 'slow', 'other'];
@@ -28,8 +28,14 @@ const words = (value, most, lines = false) => {
   return [...value].slice(0, most).join('');
 };
 const hex = data => [...new Uint8Array(data)].map(b => b.toString(16).padStart(2, '0')).join('');
+// A random word of this server, made once: visitors' addresses and the developer's key are only kept as signatures made with it
+let salt;
 async function sign(env, text) {
-  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(env.ADMIN_KEY), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  if (!salt) {
+    await env.DB.prepare("INSERT OR IGNORE INTO setup (name, value) VALUES ('salt', ?)").bind(hex(crypto.getRandomValues(new Uint8Array(32)))).run();
+    salt = (await env.DB.prepare("SELECT value FROM setup WHERE name = 'salt'").first()).value;
+  }
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(salt), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return hex(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(text)));
 }
 
@@ -114,9 +120,19 @@ const reviews = env => cached('reviews', async () => {
 });
 
 async function admin(request, env, url) {
+  // The first browser gets the key, but only after the owner put the row 'open' into the database
+  if (url.pathname === '/admin/claim' && request.method === 'POST') {
+    await limit(env, request, 'claim', 20);
+    const { key } = await body(request, 1000);
+    if (typeof key !== 'string' || !/^[0-9a-f]{64}$/.test(key)) throw new Wrong('This is not a key.');
+    const signed = await sign(env, 'key|' + key);
+    if (!await env.DB.prepare("DELETE FROM setup WHERE name = 'open' RETURNING name").first()) throw new Wrong('This page already belongs to someone. Open it with your private link.', 403);
+    await env.DB.prepare("INSERT OR REPLACE INTO setup (name, value) VALUES ('key', ?)").bind(signed).run();
+    return json({ ok: true });
+  }
   const given = (request.headers.get('authorization') || '').replace(/^Bearer /, '');
-  // Compared by their signatures, so the time it takes says nothing about the key
-  if (!given || await sign(env, given) !== await sign(env, env.ADMIN_KEY)) {
+  const right = given && await env.DB.prepare("SELECT 1 FROM setup WHERE name = 'key' AND value = ?").bind(await sign(env, 'key|' + given)).first();
+  if (!right) {
     await limit(env, request, 'admin', 20);
     throw new Wrong('This is not the right key.', 401);
   }
@@ -152,10 +168,8 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url), get = request.method === 'GET';
     try {
-      if (!env.ADMIN_KEY || env.ADMIN_KEY.length < 12) throw new Wrong('The server still needs its key.', 503);
-      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...headers, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' } });
-      if (get && url.pathname === '/admin') return new Response(adminPage, { headers: { 'content-type': 'text/html; charset=utf-8', 'x-frame-options': 'DENY', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'cache-control': 'no-store',
-        'content-security-policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" } });
+      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...headers, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type, authorization', 'access-control-max-age': '86400' } });
+      if (get && url.pathname === '/admin') return Response.redirect('https://nichtpio1.github.io/crystall-ios/admin.html', 302);
       if (url.pathname.startsWith('/admin/')) return await admin(request, env, url);
       if (get && url.pathname === '/api/list') return await list(env);
       if (get && url.pathname === '/api/version') return await version(env, words(url.searchParams.get('game'), 24));

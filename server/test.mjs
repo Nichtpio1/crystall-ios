@@ -1,10 +1,12 @@
-// node server/test.mjs <address of a running server> <its key>
-const [at, key] = process.argv.slice(2); let bad = 0;
+// node server/test.mjs <address of a running server whose setup table has the row 'open'>
+const [at] = process.argv.slice(2), key = 'ab'.repeat(32); let bad = 0;
 const ok = (yes, what) => { console.log(yes ? 'ok     ' : 'FAILED ', what); if (!yes) bad++; };
 const get = async (p, more) => { const r = await fetch(at + p, more), t = await r.text(); let d; try { d = JSON.parse(t); } catch { d = t; } return { s: r.status, d, h: r.headers }; };
 const post = (p, d, more = {}) => get(p, { method: 'POST', body: typeof d === 'string' ? d : JSON.stringify(d), ...more });
 const admin = { headers: { authorization: 'Bearer ' + key } }, wait = () => new Promise(r => setTimeout(r, 50));
 const good = { result: 'broken', problem: 'crash', platform: 'ipad', app: '1.0b117', game: '1.21.11', loader: 'fabric', renderer: 'metal', device: 'iPad13,16', text: 'It closes <b>at</b> 80 %', log: 'line\n'.repeat(50000) + 'end' };
+ok((await get('/admin/items', admin)).s === 401, 'no key yet'); ok((await post('/admin/claim', { key: 'short' })).s === 400, 'refused: a short key');
+ok((await post('/admin/claim', { key })).s === 200, 'the first browser gets the key'); ok((await post('/admin/claim', { key: 'cd'.repeat(32) })).s === 403, 'the second does not');
 let r = await post('/api/report', good); ok(r.s === 200 && r.d.id > 0, 'a report is taken'); const id = r.d.id;
 ok(r.h.get('access-control-allow-origin') === '*', 'pages elsewhere may send one');
 ok((await post('/api/report', { ...good, result: 'works', problem: undefined, text: '', log: '' })).s === 200, 'it works, without words');
@@ -26,5 +28,5 @@ ok((await post('/api/review', { stars: 9, platform: 'ipad', text: 'Very good' })
 r = await get('/api/reviews'); ok(r.d.count === 0, 'not shown yet'); r = await get('/admin/items?of=reviews', admin); for (const i of r.d.items) await post('/admin/set?of=reviews', { id: i.id, state: 1 }, admin);
 r = await get('/api/reviews'); ok(r.d.count === 2 && r.d.average === 3.5 && r.d.reviews[1].name === 'Alex', 'average 3.5');
 await post('/api/review', { stars: 5, platform: 'ipad', text: 'Very good' }); ok((await post('/api/review', { stars: 5, platform: 'ipad', text: 'Very good' })).s === 429, 'not more than three a day');
-r = await get('/admin'); ok(r.s === 200 && r.h.get('content-security-policy').includes("'none'"), 'the page for the developer'); ok((await get('/nothing')).s === 404, 'nothing else');
+r = await get('/admin', { redirect: 'manual' }); ok(r.s === 302 && r.h.get('location').endsWith('/admin.html'), 'the page for the developer'); ok((await get('/admin/items', { method: 'OPTIONS' })).h.get('access-control-allow-headers').includes('authorization'), 'which may send its key'); ok((await get('/nothing')).s === 404, 'nothing else');
 process.exit(bad ? 1 : 0);
