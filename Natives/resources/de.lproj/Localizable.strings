@@ -837,6 +837,7 @@
 "crystall.crash.space" = "Der Speicherplatz dieses Geräts ist voll. Lösche etwas und versuche es noch einmal.";
 "crystall.crash.memory" = "Minecraft hatte zu wenig Speicher.";
 "crystall.crash.toomuch" = "Minecraft bekam mehr Speicher, als iOS erlaubt.";
+"crystall.crash.compiler" = "Ein Teil von Java 8, der das Spiel schneller macht, ist abgestürzt. Crystall lässt ihn ab jetzt weg: Schließe Crystall, öffne es wieder und drücke auf Spielen.";
 "crystall.crash.java" = "Eine Mod braucht Java %@, das diese Minecraft-Version nicht benutzt. Sie ist wahrscheinlich für ein neueres Minecraft.";
 "crystall.crash.broken" = "Diese Datei ist beschädigt: %@. Lade sie neu herunter.";
 "crystall.crash.mod" = "Die Mod „%@“ hat den Absturz verursacht.";

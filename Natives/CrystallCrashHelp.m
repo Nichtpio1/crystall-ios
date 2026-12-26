@@ -80,6 +80,7 @@ static BOOL SwitchOff(NSString *file, NSString *folder) {
         CrystallCrashReason *reason = log ? [CrystallCrashReason in:log] : nil;
         if (!reason) return;
         NSLog(@"[CrashHelp] %@: %@", reason.kind, [reason.names componentsJoinedByString:@", "]);
+        if ([reason.kind isEqualToString:@"compiler"]) setPrefBool(@"internal.java8_quick", YES); // see JavaLauncher
         NSMutableDictionary *old = [NSMutableDictionary new], *off = [NSMutableDictionary new];
         for (NSString *mod in reason.replace) old[mod] = FileOf(mod, folder);
         for (NSString *mod in reason.off) off[mod] = FileOf(mod, folder);

@@ -77,6 +77,7 @@ static void Add(NSMutableArray<NSString *> *list, NSString *one) { if (one.lengt
 
     if ([log containsString:@"No space left on device"]) return [self kind:@"space" names:@[]];
     if (All(@"java\\.lang\\.OutOfMemoryError: (Java heap space|GC overhead)", log).count) return [self kind:@"memory" names:@[]];
+    if ([log containsString:@"bytes for Chunk::new"] && [log containsString:@"C2Compiler"]) return [self kind:@"compiler" names:@[]];
     if (All(@"There is insufficient memory for the Java Runtime|OutOfMemoryError: unable to create (?:new )?native thread|Could not reserve enough space", log).count) return [self kind:@"toomuch" names:@[]];
     NSArray<NSString *> *java = All(@"UnsupportedClassVersionError: (\\S+) has been compiled by a more recent version of the Java Runtime \\(class file version (\\d+)", log).firstObject;
     if (java) return [self kind:@"java" names:@[[NSString stringWithFormat:@"%d", java[1].intValue - 44]]];

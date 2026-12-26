@@ -457,6 +457,14 @@ static NSArray<NSString *> *modsThatNeedOpenGL(NSString *modsDir, BOOL shaders) 
 // Minecraft's own list of graphics backends. Returns the path of the agent when it is to be used.
 //
 // Everything up to 1.21.5, and 1.21.6 to 1.21.11 without Fabric, gets neither: a library takes the place of OpenGL (rendererForLaunch).
+// Since 26.4 Minecraft makes its chunk buffer as large as the largest texel buffer. OpenGL ES 3.0, all that iOS has, knows
+// none and answers 0: "Cannot fit allocation of size 11968 into staging buffer of size 0", as soon as a world opens
+static BOOL chunksNeedTexelBuffers(NSString *version) {
+    NSArray<NSString *> *numbers = [version isKindOfClass:NSString.class] ? [version componentsSeparatedByString:@"."] : @[];
+    int major = numbers.count ? numbers[0].intValue : 0;
+    return major > 26 || (major == 26 && numbers.count > 1 && numbers[1].intValue >= 4);
+}
+
 static NSString *useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
     static NSString *const modName = @"crystall-metal.jar";
     NSString *modsDir = [gameDir stringByAppendingPathComponent:@"mods"];
@@ -465,6 +473,10 @@ static NSString *useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
     BOOL chosen = [[PLProfiles resolveKeyForCurrentProfile:@"renderer"] isEqual:@ RENDERER_NAME_METAL];
     NSString *version = launchTarget[@"inheritsFrom"] ?: launchTarget[@"id"];
     MetalWay way = metalWay(launchTarget);
+    if (!chosen && way == MetalWayAgent && chunksNeedTexelBuffers(version) && !modsThatNeedOpenGL(modsDir, NO).count) {
+        NSLog(@"[JavaLauncher] OpenGL on iOS cannot hold the chunks of Minecraft %@: Crystall Metal draws instead", version);
+        chosen = YES;
+    }
     if (chosen && way == MetalWayNone) {
         NSLog(@"[JavaLauncher] Crystall Metal needs Minecraft 1.%d or later. Using MobileGlues", OldestForMetal);
         chosen = NO;
@@ -858,6 +870,13 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
             margv[++margc] = "-XX:+MirrorMappedCodeCache";
             java8Mirrored = [fm fileExistsAtPath:[javaHome stringByAppendingPathComponent:@"lib/jli/libjli.dylib"]];
         }
+    }
+
+    // Java 8's optimizing compiler can ask for 128 MB at once under that mapping, which ends the game. Where that
+    // happened (CrystallCrashHelp keeps it), only the quick compiler works from then on
+    if (java8Mirrored && !launchJar && getPrefBool(@"internal.java8_quick")) {
+        NSLog(@"[JavaLauncher] Java 8 uses its quick compiler only");
+        margv[++margc] = "-XX:TieredStopAtLevel=1";
     }
 
     // Garbage collector settings of Mojang's own launcher: G1 with short pauses and large
