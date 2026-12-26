@@ -1,0 +1,188 @@
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/natives-1.6.4/libglfw_real.dylib: replacing existing signature
+[LWJGL] Version: 3.3.3-snapshot+SNAPSHOT
+	 OS: Mac OS X v15.8.3
+	JRE: macOS aarch64 21.0.13.1
+	JVM: OpenJDK 64-Bit Server VM v21.0.13.1+2-LTS by Eclipse Adoptium
+[LWJGL] Loading JNI library: lwjgl
+	Module: org.lwjgl
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/liblwjgl.dylib
+[LWJGL] Loading library: /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/natives-1.6.4/libshim.dylib
+	Module: org.lwjgl.glfw
+	Success
+2026-12-26 18:38:58 [CLIENT] [INFO] Setting user: Test
+2026-12-26 18:38:58 [CLIENT] [INFO] (Session ID is null)
+Completely ignored arguments: [--assetIndex, legacy, --uuid, 00000000000000000000000000000001, --accessToken, 0, --versionType, release, --userType, legacy, --userProperties, {}]
+[LWJGL] Loading library: objc
+	Module: org.lwjgl
+	libobjc.dylib not found in org.lwjgl.librarypath=/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64
+[LWJGL] MemoryUtil allocator: StdlibAllocator
+	Loaded from system paths: /usr/lib/libobjc.A.dylib
+[LWJGL] Initial mode: 1024 x 768 x 24 @60Hz
+2026-12-26 18:38:58 [CLIENT] [INFO] LWJGL Version: 3.3.3-snapshot+SNAPSHOT
+2026-12-26 18:38:59.059 java[3903:15694] Metal API Validation Enabled
+2026-12-26 18:38:59.109 java[3903:15694] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[LWJGL] Closure Registry: ConcurrentHashMap
+LWJGLX: ready-handle context created
+LWJGLX: GL caps init
+[LWJGL] Loading JNI library: lwjgl_opengl
+	Module: org.lwjgl.opengl
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/liblwjgl_opengl.dylib
+[LWJGL] Loading library: /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/libcrystallgl.dylib
+	Module: org.lwjgl.opengl
+	Success
+java.lang.ClassNotFoundException: org.lwjgl.input.InfdevMouse
+	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:641)
+	at java.base/jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(ClassLoaders.java:188)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)
+	at java.base/java.lang.Class.forName0(Native Method)
+	at java.base/java.lang.Class.forName(Class.java:423)
+	at java.base/java.lang.Class.forName(Class.java:414)
+	at org.lwjgl.input.Mouse.<clinit>(Mouse.java:158)
+	at org.lwjgl.opengl.Display.create(Display.java:735)
+	at org.lwjgl.opengl.Display.create(Display.java:245)
+	at atv.O(SourceFile:284)
+	at atv.d(SourceFile:599)
+	at net.minecraft.client.main.Main.main(SourceFile:101)
+Grab: false
+2026-12-26 18:38:59 [CLIENT] [INFO] Reloading ResourceManager: Default
+
+Starting up SoundSystem...
+Initializing LWJGL OpenAL
+    (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+[LWJGL] Loading library: openal
+	Module: org.lwjgl.openal
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/libopenal.dylib
+[Shim] focus
+OpenAL initialized.
+
+[Shim] wait 14
+2026-12-26 18:39:00 [CLIENT] [SEVERE] Realms: Server not available!
+[Shim] save /Users/runner/work/_temp/results/1.6.4/01-title.png
+[Shim] picture /Users/runner/work/_temp/results/1.6.4/01-title.png ok
+[Shim] click 640 276
+[Shim] wait 2
+[Shim] save /Users/runner/work/_temp/results/1.6.4/02-worlds.png
+[Shim] picture /Users/runner/work/_temp/results/1.6.4/02-worlds.png ok
+[Shim] click 640 286
+[Shim] wait 0.5
+[Shim] click 482 556
+2026-12-26 18:39:18 [SERVER] [INFO] Starting integrated minecraft server version 1.6.4
+2026-12-26 18:39:18 [SERVER] [INFO] Generating keypair
+2026-12-26 18:39:18 [SERVER] [INFO] Preparing start region for level 0
+[Shim] ingame
+2026-12-26 18:39:19 [SERVER] [INFO] Preparing spawn area: 31%
+2026-12-26 18:39:20 [SERVER] [INFO] Preparing spawn area: 62%
+2026-12-26 18:39:21 [SERVER] [INFO] Preparing spawn area: 99%
+2026-12-26 18:39:22 [SERVER] [INFO] Test[/127.0.0.1:0] logged in with entity id 92 at (115.5, 70.0, 216.5)
+2026-12-26 18:39:22 [SERVER] [INFO] Test joined the game
+Setting up custom skins
+Grab: true
+java.net.UnknownHostException: skins.minecraft.net
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:567)
+	at java.base/java.net.Socket.connect(Socket.java:751)
+	at java.base/java.net.Socket.connect(Socket.java:686)
+	at java.base/sun.net.NetworkClient.doConnect(NetworkClient.java:183)
+	at java.base/sun.net.www.http.HttpClient.openServer(HttpClient.java:539)
+	at java.base/sun.net.www.http.HttpClient.openServer(HttpClient.java:644)
+	at java.base/sun.net.www.http.HttpClient.<init>(HttpClient.java:290)
+	at java.base/sun.net.www.http.HttpClient.New(HttpClient.java:394)
+	at java.base/sun.net.www.http.HttpClient.New(HttpClient.java:416)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getNewHttpClient(HttpURLConnection.java:1327)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect0(HttpURLConnection.java:1305)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect(HttpURLConnection.java:1146)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.connect(HttpURLConnection.java:1075)
+	at bid.run(SourceFile:68)
+java.net.UnknownHostException: skins.minecraft.net
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:567)
+	at java.base/java.net.Socket.connect(Socket.java:751)
+	at java.base/sun.net.NetworkClient.doConnect(NetworkClient.java:183)
+	at java.base/sun.net.www.http.HttpClient.openServer(HttpClient.java:539)
+	at java.base/sun.net.www.http.HttpClient.<init>(HttpClient.java:290)
+	at java.base/sun.net.www.http.HttpClient.New(HttpClient.java:394)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getNewHttpClient(HttpURLConnection.java:1327)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect0(HttpURLConnection.java:1305)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect(HttpURLConnection.java:1146)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.connect(HttpURLConnection.java:1075)
+	at bid.run(SourceFile:68)
+[Shim] wait 25
+[Shim] save /Users/runner/work/_temp/results/1.6.4/03-spawn.png
+[Shim] picture /Users/runner/work/_temp/results/1.6.4/03-spawn.png ok
+[Shim] key 84
+Grab: false
+[Shim] wait 0.4
+[Shim] text /time set 5000
+[Shim] key 257
+Grab: true
+2026-12-26 18:39:49 [SERVER] [INFO] [Test: Set the time to 5000]
+2026-12-26 18:39:49 [CLIENT] [INFO] [CHAT] Set the time to 5000
+[Shim] wait 0.4
+[Shim] key 84
+Grab: false
+[Shim] text /gamemode 1
+Grab: true
+2026-12-26 18:39:50 [SERVER] [INFO] [Test: Set own game mode to Creative Mode]
+2026-12-26 18:39:50 [CLIENT] [INFO] [CHAT] Your game mode has been updated
+[Shim] text /tp Test ~ ~12 ~
+2026-12-26 18:39:52 [SERVER] [INFO] [Test: Teleported Test to 115.5,82.0,216.5]
+2026-12-26 18:39:52 [CLIENT] [INFO] [CHAT] Teleported Test to 115.5,82.0,216.5
+[Shim] text /setblock ~ ~-1 ~ glass
+2026-12-26 18:39:54 [CLIENT] [INFO] [CHAT] Unknown command. Try /help for a list of commands
+[Shim] text /setblock ~ ~-1 ~5 stone
+2026-12-26 18:39:55 [CLIENT] [INFO] [CHAT] Unknown command. Try /help for a list of commands
+[Shim] text /setblock ~-2 ~-1 ~5 stone
+2026-12-26 18:39:57 [CLIENT] [INFO] [CHAT] Unknown command. Try /help for a list of commands
+[Shim] text /summon Cow ~-2 ~ ~5 {NoAI:1b}
+[Shim] text /summon Sheep ~ ~ ~5 {NoAI:1b,Color:14b}
+[Shim] text /setblock ~2 ~ ~5 stained_glass 14
+[Shim] text /setblock ~3 ~ ~6 glowstone
+[Shim] text /setblock ~1 ~1 ~6 enchanting_table
+[Shim] text /setblock ~-1 ~1 ~6 chest
+[Shim] text /give Test diamond_sword
+2026-12-26 18:40:08 [CLIENT] [INFO] [CHAT] 'diamond_sword' is not a valid number
+[Shim] text /enchant Test 16 1
+2026-12-26 18:40:10 [CLIENT] [INFO] [CHAT] The target doesn't hold an item
+[Shim] save /Users/runner/work/_temp/results/1.6.4/04-things.png
+[Shim] picture /Users/runner/work/_temp/results/1.6.4/04-things.png ok
+[Shim] time things
+[Shim] TIME things: 67 fps
+[Shim] save /Users/runner/work/_temp/results/1.6.4/05-inventory.png
+[Shim] picture /Users/runner/work/_temp/results/1.6.4/05-inventory.png ok
+[Shim] save /Users/runner/work/_temp/results/1.6.4/06-f3.png
+[Shim] picture /Users/runner/work/_temp/results/1.6.4/06-f3.png ok
+[Shim] text /time set 18000
+2026-12-26 18:40:25 [SERVER] [INFO] [Test: Set the time to 18000]
+2026-12-26 18:40:25 [CLIENT] [INFO] [CHAT] Set the time to 18000
+[Shim] save /Users/runner/work/_temp/results/1.6.4/07-night.png
+[Shim] picture /Users/runner/work/_temp/results/1.6.4/07-night.png ok
+[Shim] text /time set 5000
+2026-12-26 18:40:29 [SERVER] [INFO] [Test: Set the time to 5000]
+2026-12-26 18:40:29 [CLIENT] [INFO] [CHAT] Set the time to 5000
+[Shim] text /weather rain
+2026-12-26 18:40:31 [SERVER] [INFO] [Test: Changing to rainy weather]
+2026-12-26 18:40:31 [CLIENT] [INFO] [CHAT] Changing to rainy weather
+[Shim] save /Users/runner/work/_temp/results/1.6.4/08-rain.png
+[Shim] picture /Users/runner/work/_temp/results/1.6.4/08-rain.png ok
+[Shim] text /weather clear
+2026-12-26 18:40:38 [SERVER] [INFO] [Test: Changing to clear weather]
+2026-12-26 18:40:38 [CLIENT] [INFO] [CHAT] Changing to clear weather
+[Shim] text /setblock ~ ~39 ~ glass
+[Shim] text /tp Test ~ ~40 ~
+2026-12-26 18:40:42 [SERVER] [INFO] [Test: Teleported Test to 115.5,110.0,216.5]
+2026-12-26 18:40:42 [CLIENT] [INFO] [CHAT] Teleported Test to 115.5,110.0,216.5
+[Shim] save /Users/runner/work/_temp/results/1.6.4/09-above.png
+[Shim] picture /Users/runner/work/_temp/results/1.6.4/09-above.png ok
+[Shim] time above
+[Shim] TIME above: 89 fps
+[Shim] quit
+2026-12-26 18:41:04 [CLIENT] [INFO] Stopping!
+2026-12-26 18:41:04 [SERVER] [INFO] Stopping server
+2026-12-26 18:41:04 [SERVER] [INFO] Saving players
+2026-12-26 18:41:04 [SERVER] [INFO] Test left the game
+2026-12-26 18:41:04 [SERVER] [INFO] Saving worlds
+2026-12-26 18:41:04 [SERVER] [INFO] Saving chunks for level 'test'/Overworld
+2026-12-26 18:41:04 [SERVER] [INFO] Saving chunks for level 'test'/Nether
+2026-12-26 18:41:04 [SERVER] [INFO] Saving chunks for level 'test'/The End
+
+SoundSystem shutting down...
+    Author: Paul Lamb, www.paulscode.com
+the game ended with 0

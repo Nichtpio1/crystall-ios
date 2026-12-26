@@ -1,0 +1,18 @@
+345 functions, 414 old ones, 210 again under an older name
+== 1.12.2-optifine-bsl
+2026-12-26 18:36:24.236 java[1461:7331] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[Shim] TIME things: 57 fps
+[Shim] TIME above: 88 fps
+[Test] bsl-shaders 10.1.10
+[Test] OptiFine_1.12.2_HD_U_G5.jar
+the game ended with 0
+== 1.6.4
+2026-12-26 18:38:59.109 java[3903:15694] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[Shim] TIME things: 67 fps
+[Shim] TIME above: 89 fps
+the game ended with 0
+== 1.13.2
+2026-12-26 18:41:17.402 java[6613:23532] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[Shim] TIME things: 166 fps
+[Shim] TIME above: 175 fps
+the game ended with 0
