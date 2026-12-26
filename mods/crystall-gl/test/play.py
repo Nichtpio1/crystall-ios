@@ -44,10 +44,13 @@ def world(folder, data=2230):
     open(os.path.join(folder, "level.dat"), "wb").write(gzip.compress(b"\x0a\0\0" + nbt(level)[1]))
 
 
-def script(new, out):
+def script(new, out, asks=False):
     s = ["focus", "wait 14", "save %s/01-title.png" % out]
     if not new:
-        s += ["click 640 276", "wait 2", "save %s/02-worlds.png" % out, "click 640 136", "wait 0.5", "click 482 556", "wait 6", "save %s/02-loading.png" % out]
+        s += ["click 640 276", "wait 2", "save %s/02-worlds.png" % out, "click 640 136", "wait 0.5", "click 482 556"]
+        if asks:
+            s += ["wait 1.5", "click 798 272"]  # "I know what I'm doing!"
+        s += ["wait 6", "save %s/02-loading.png" % out]
     s += ["ingame", "wait 20", "save %s/03-spawn.png" % out]
 
     def command(*lines):
@@ -154,7 +157,7 @@ def main():
         paths = more + [p for p in paths if "/org/ow2/asm/" not in p]  # Fabric brings its own ASM and takes no second
     new = number >= (1, 20)
     run = os.path.join(WORK, version + ".txt")
-    open(run, "w").write("\n".join(script(new, out) if number >= (1, 13) else script_old(number, out)) + "\n")
+    open(run, "w").write("\n".join(script(new, out, (1, 16) <= number < (1, 17)) if number >= (1, 13) else script_old(number, out)) + "\n")
     # GLFW of the game, next to ours
     natives = os.path.join(WORK, "natives-" + version)
     os.makedirs(natives, exist_ok=True)

@@ -141,8 +141,18 @@ static void step() {
         l >> x >> y;
         glfwGetWindowSize_(window, &w, &h);
         x = x * w / 1280, y = y * h / 640;
-        if (posFn) posFn(window, x - 1, y), posFn(window, x, y);
-        if (buttonFn) buttonFn(window, 0, 1, 0), buttonFn(window, 0, 0, 0);
+        // Held for a moment, like a finger: lists before 1.9 look only whether it is down
+        static bool down;
+        if (!down) {
+            if (posFn) posFn(window, x - 1, y), posFn(window, x, y);
+            if (buttonFn) buttonFn(window, 0, 1, 0);
+            down = true;
+        }
+        done = waited >= 0.25;
+        if (done) {
+            if (buttonFn) buttonFn(window, 0, 0, 0);
+            down = false;
+        }
     } else if (what == "key") {
         int k;
         l >> k;
