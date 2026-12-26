@@ -16,6 +16,8 @@
       logWhy: "The log shows what went wrong. Only the developer of Crystall can read it, and it is deleted after 90 days. Names, addresses and sign-in data are taken out before it is sent.",
       what: "Version, device type and result are shown at once. Your text and the model are shown after the developer has read them.",
       send: "Send report", sending: "Sending…", thanks: "Thank you, the report has arrived.", again: "Write another one", close: "Close",
+      fixed: "What you reported is fixed", fixedWhat: "You wrote about {g}: “{p}”. That is fixed in Crystall {v}.", fixedTry: "Please try it again. Does it work now?", fixedGet: "You have {a}. Update Crystall, then try it again.",
+      fixedYes: "It works", fixedNo: "Still not", fixedGood: "Great, thank you! Your report now says that it works.", fixedBad: "Thank you, then we look at it again. A new report with the log helps most.",
       offline: "The server for reports does not answer. Please try again later.", share: "Share the log instead",
       rTitle: "Write a review", stars: "Stars", name: "Name (optional)", nameHint: "Not your real one", rText: "What do you think of Crystall?", rSend: "Send review", rThanks: "Thank you. It appears here after the developer has checked it for spam and insults.",
       star: "{n} of 5 stars"
@@ -31,6 +33,8 @@
       logWhy: "Das Log zeigt, was schiefging. Nur der Entwickler von Crystall kann es lesen, nach 90 Tagen wird es gelöscht. Namen, Adressen und Anmeldedaten werden vor dem Senden entfernt.",
       what: "Version, Geräteart und Ergebnis erscheinen sofort. Dein Text und das Modell erscheinen, nachdem der Entwickler sie gelesen hat.",
       send: "Bericht senden", sending: "Wird gesendet…", thanks: "Danke, der Bericht ist angekommen.", again: "Noch einen schreiben", close: "Schließen",
+      fixed: "Dein gemeldeter Fehler ist behoben", fixedWhat: "Du hast zu {g} geschrieben: „{p}“. Das ist in Crystall {v} behoben.", fixedTry: "Bitte probier es noch einmal. Läuft es jetzt?", fixedGet: "Du hast {a}. Aktualisiere Crystall und probier es dann noch einmal.",
+      fixedYes: "Es läuft", fixedNo: "Immer noch nicht", fixedGood: "Super, danke! In deinem Bericht steht jetzt, dass es läuft.", fixedBad: "Danke, dann schauen wir es uns noch einmal an. Am meisten hilft ein neuer Bericht mit dem Log.",
       offline: "Der Server für Berichte antwortet nicht. Bitte versuch es später noch einmal.", share: "Stattdessen das Log teilen"
     }
   };
@@ -106,6 +110,15 @@
     }).then(function (r) { return r.json().then(function (d) { if (!r.ok) { var e = new Error(d.error); e.said = true; throw e; } return d; }); });
   }
 
+  // ---------------- the reports of this device: [[id, ticket], ...] ----------------
+  // An app keeps them itself (info.keep, info.drop), the website keeps them in the browser
+  var OWN = "crystall.reports", own = {
+    all: function () { try { var l = JSON.parse(localStorage.getItem(OWN) || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } },
+    set: function (l) { try { localStorage.setItem(OWN, JSON.stringify(l.slice(-20))); } catch (e) { /* then nobody is asked later */ } },
+    keep: function (one) { own.set(own.all().concat([one])); },
+    drop: function (id) { own.set(own.all().filter(function (r) { return r[0] !== id; })); }
+  };
+
   // ---------------- building blocks ----------------
   var CSS = ".cr{--c:var(--card,#221c2a);--f:var(--field,rgba(127,120,140,.2));--t:var(--label,#f6f2fa);--s:var(--label2,#c5bbd1);--a:var(--accent-fill,#8b46c8);--l:var(--sep,#4a3e58);--good:#57d47c;--mid:#ffb84d;--bad:#ff7d76;color:var(--t);font-size:16px;line-height:1.45;text-align:left}"
     + ":root:not(.dark) .cr.app{--good:#1c7a36;--mid:#8f4a00;--bad:#c0271f}@media(prefers-color-scheme:dark){:root:not(.light) .cr.app{--good:#57d47c;--mid:#ffb84d;--bad:#ff7d76}}"
@@ -126,6 +139,7 @@
     + ".cr .entries summary{display:grid;grid-template-columns:minmax(90px,1fr) 2fr auto;gap:6px 18px;align-items:center;padding:15px 18px;list-style:none}.cr .entries summary::-webkit-details-marker{display:none}.cr .entries summary b{font-size:17px}"
     + ".cr .bar{display:flex;gap:3px;height:8px}.cr .bar i{border-radius:4px;min-width:5px}.cr .badge{display:inline-flex;gap:8px;align-items:center;justify-content:flex-end;font-size:15px;min-width:128px}"
     + ".cr .in{padding:0 18px 18px}.cr .one{padding:12px 0;border-top:1px solid var(--l)}.cr .one p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:5px}"
+    + ".cr .fixed{margin:0 0 16px;padding:18px 20px;border-radius:16px;background:var(--c)}.cr .fixed h3{font-size:19px}.cr .fixed .end{margin-top:14px}"
     + ".cr .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:26px}.cr .sum{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:22px;font-size:16px}.cr .sum span{display:inline-flex;gap:9px;align-items:center}"
     + "@media(max-width:560px){.cr .entries summary{grid-template-columns:1fr auto}.cr .bar{grid-row:2;grid-column:1/-1}}[hidden]{display:none!important}";
   function make(tag, more, inside) {
@@ -225,7 +239,8 @@
       e.preventDefault();
       say.className = "say"; say.textContent = ""; go.disabled = true; go.textContent = t("sending");
       call("report", { result: said.result, problem: said.problem, platform: platform.value, app: app.value.trim(), game: which.value || game.value.trim(), loader: isJava() ? loader.value : "", renderer: isJava() ? renderer.value : "",
-        device: [model.value.trim(), info.os].filter(Boolean).join(", "), extra: isJava() ? extra.value : "", text: text.value, log: !with_ || with_.checked ? log : "" }).then(function () {
+        device: [model.value.trim(), info.os].filter(Boolean).join(", "), extra: isJava() ? extra.value : "", text: text.value, log: !with_ || with_.checked ? log : "" }).then(function (d) {
+        if (d && d.ticket) (info.inApp ? info.keep || function () {} : own.keep)([d.id, d.ticket]);
         ui.box.textContent = "";
         var close = info.close && make("button", { cls: "go", type: "button", text: t("close"), onclick: info.close });
         ui.box.appendChild(make("h3", { text: t("thanks"), tabindex: "-1" }));
@@ -243,6 +258,47 @@
     Array.prototype.forEach.call(all.querySelectorAll(".two .f"), function (f) { f.style.margin = "0"; });
     ui.box.appendChild(all);
     turn();
+  }
+
+  // ---------------- what you reported is fixed ----------------
+  function before(a, b) {
+    var x = (a.match(/\d+/g) || []).map(Number), y = (b.match(/\d+/g) || []).map(Number);
+    for (var i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0);
+    return false;
+  }
+  /** Asks about the reports of this device and draws a card for each that is fixed. info: { inApp, lang, platform, app, reports, drop, report (opens a new one) } */
+  function news(host, info) {
+    var reports = info.inApp ? info.reports || [] : own.all(), drop = info.inApp ? info.drop : own.drop;
+    if (!reports.length) return Promise.resolve(0);
+    return call("mine", { reports: reports }).then(function (d) {
+      var ui = null, n = 0;
+      d.reports.forEach(function (r) {
+        if (r.state === "done" || r.state === "gone") return drop(r.id);
+        if (r.state !== "fixed") return;
+        ui = ui || start(host, info); n++;
+        var t = ui.t, ticket = reports.filter(function (o) { return o[0] === r.id; })[0][1], game = r.game === "Crystall" ? t("itself") : GAMES.indexOf(r.game) < 0 ? "Minecraft " + r.game : r.game;
+        // A log of another device can be reported, too: its versions are not the ones of this app
+        var old = info.app && info.platform === r.platform && before(info.app, r.fixed), say = make("p", { cls: "say", role: "status" }), end = make("div", { cls: "end" });
+        function answer(works) {
+          return function () {
+            var all = end.querySelectorAll("button");
+            all[0].disabled = all[1].disabled = true; say.className = "say"; say.textContent = "";
+            call("again", { id: r.id, ticket: ticket, works: works, app: info.platform === r.platform ? info.app || "" : "" }).then(function () {
+              if (works) drop(r.id);
+              what.textContent = t(works ? "fixedGood" : "fixedBad"); end.textContent = "";
+              if (works) return end.remove();
+              what.previousSibling.remove();
+              if (info.report) end.appendChild(make("button", { cls: "go", type: "button", text: t("send"), onclick: info.report }));
+              else end.remove();
+            }).catch(function (e) { all[0].disabled = all[1].disabled = false; say.className = "say no"; say.textContent = e.said ? e.message : t("offline"); });
+          };
+        }
+        var what = make("p", { cls: "soft", role: "status", text: t("fixedWhat").replace("{g}", game).replace("{p}", t(r.problem || r.result)).replace("{v}", r.fixed) + " " + t(old ? "fixedGet" : "fixedTry").replace("{a}", info.app || "") });
+        if (!old) [["fixedYes", true, "go"], ["fixedNo", false, "plain"]].forEach(function (b) { end.appendChild(make("button", { cls: b[2], type: "button", text: t(b[0]), onclick: answer(b[1]) })); });
+        ui.box.appendChild(make("section", { cls: "fixed" }, [make("h3", { text: t("fixed") }), what, say, old ? null : end]));
+      });
+      return n;
+    });
   }
 
   // ---------------- the list ----------------
@@ -287,7 +343,7 @@
             inside.textContent = "";
             d.reports.filter(function (r) { return (!device.value || r.platform === device.value) && (!renderer.value || r.renderer === renderer.value); }).forEach(function (r) {
               inside.appendChild(make("div", { cls: "one" }, [make("div", {}, [make("i", { cls: "dot " + r.result, style: "margin-right:9px" }), make("b", { text: r.result === "works" ? words.works : r.problem ? ui.t(r.problem) : words[r.result] })]),
-                make("div", { cls: "soft", text: [r.device || label("platform", r.platform), label("loader", r.loader), label("renderer", r.renderer), r.extra, r.app && "Crystall " + r.app, dateOf(r.made)].filter(Boolean).join(" · ") }), r.text ? make("p", { text: r.text }) : null]));
+                make("div", { cls: "soft", text: [r.device || label("platform", r.platform), label("loader", r.loader), label("renderer", r.renderer), r.extra, r.app && "Crystall " + r.app, dateOf(r.made)].filter(Boolean).join(" · ") }), r.fixed ? make("div", { cls: "soft", text: (r.was && r.result === "works" ? "Reported as “" + ui.t(r.was.split("/")[1] || r.was.split("/")[0]) + "”, fixed" : r.answer > 1 ? "Still not solved" : "Fixed") + " in " + r.fixed }) : null, r.text ? make("p", { text: r.text }) : null]));
             });
           }).catch(function () { inside.textContent = ""; inside.appendChild(make("p", { cls: "soft", text: ui.t("offline") })); });
         } }, [make("summary", {}, [make("b", { text: name === "Crystall" ? "The Crystall app" : name }), make("span", { cls: "bar", role: "img", "aria-label": g.works + " works, " + g.problems + " problems, " + g.broken + " do not run" }, LISTS.result.map(function (k) { return g[k] ? make("i", { cls: k, style: "flex:" + g[k] }) : null; })),
@@ -318,5 +374,5 @@
     Array.prototype.forEach.call(ui.box.querySelectorAll(".two .f"), function (f) { f.style.margin = "0"; });
   }
 
-  window.CrystallReport = { form: form, list: list, review: review, clean: clean, server: server, call: call, stars: stars, games: GAMES, gameOf: gameOf, loaderOf: loaderOf, rendererOf: rendererOf, dateOf: dateOf, platform: LISTS.platform };
+  window.CrystallReport = { form: form, news: news, list: list, review: review, clean: clean, server: server, call: call, stars: stars, games: GAMES, gameOf: gameOf, loaderOf: loaderOf, rendererOf: rendererOf, dateOf: dateOf, platform: LISTS.platform };
 })();

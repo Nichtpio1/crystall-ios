@@ -28,6 +28,7 @@ dialog::backdrop{background:#0b0810cc}
   <a class="top" href="./"><img src="crystall.png" width="40" height="40" alt="">Crystall</a>
   <h1>What runs in Crystall</h1>
   <p class="lead">Players report how each Minecraft version, Minecraft Legends and the Dungeons games run on their device. Tap one to see the details. This list is what people say, not a promise.</p>
+  <div id="news"></div>
   <button class="open" id="open" type="button">Report how it runs</button>
   <div id="list"></div>
 </main>
@@ -39,6 +40,7 @@ dialog::backdrop{background:#0b0810cc}
   list.load().catch(() => {});
   const open = () => { CrystallReport.form(document.getElementById('form'), { close: () => sheet.close(), sent: () => list.load().catch(() => {}) }); sheet.showModal(); };
   document.getElementById('open').onclick = open;
+  CrystallReport.news(document.getElementById('news'), { report: open }).catch(() => {});
   if (location.hash === '#new') open();
 }
 </script>

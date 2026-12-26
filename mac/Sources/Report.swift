@@ -13,6 +13,8 @@ import WebKit
     static let shared = Reports()
     @Published var form: Form?
     @Published var asks = false
+    @Published var fixed: Fixed?
+    @Published var asksAgain = false
     private var crash: URL?
     private static let seen = "crashSeen"
 
@@ -29,6 +31,59 @@ import WebKit
         UserDefaults.standard.set(now.timeIntervalSince1970, forKey: Reports.seen)
         crash = Reports.newest(in: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/DiagnosticReports"), since: max(last, now.addingTimeInterval(-2 * 86400)))
         asks = crash != nil
+    }
+
+    // MARK: The reports sent from here
+
+    /// The server gives every report a ticket, so that only this Mac can ask what became of it.
+    private struct News: Decodable {
+        struct One: Decodable { let id: Int, state: String, problem: String?, platform: String?, game: String?, fixed: String? }
+        let reports: [One]
+    }
+    struct Fixed { let id: Int, ticket: String, text: String }
+    private static let sent = "reportsSent"
+    private static var all: [[Any]] {
+        get { UserDefaults.standard.array(forKey: sent) as? [[Any]] ?? [] }
+        set { UserDefaults.standard.set(Array(newValue.suffix(20)), forKey: sent) }
+    }
+    static func keep(_ one: [Any]) { if one.count == 2, one[0] is Int, one[1] is String { all.append(one) } }
+
+    private func call(_ path: String, _ what: [String: Any]) async throws -> Data {
+        struct Place: Decodable { let api: URL }
+        let place = try await Web.json(Place.self, URL(string: "https://nichtpio1.github.io/crystall-ios/server.json")!).api
+        guard place.scheme == "https", place.host?.hasSuffix(".workers.dev") == true else { throw PadError.said("The server for reports does not answer.") }
+        var ask = URLRequest(url: place.appendingPathComponent("api/" + path))
+        ask.httpMethod = "POST"
+        ask.httpBody = try JSONSerialization.data(withJSONObject: what)
+        let (data, answer) = try await Web.session.data(for: ask)
+        guard (answer as? HTTPURLResponse)?.statusCode == 200 else { throw PadError.said("The server for reports does not answer.") }
+        return data
+    }
+
+    /// Is something fixed that was reported from here? Then the player is asked whether it works now.
+    func lookForFixes() async {
+        let mine = Reports.all
+        guard !mine.isEmpty, let data = try? await call("mine", ["reports": mine]), let news = try? JSONDecoder().decode(News.self, from: data) else { return }
+        Reports.all.removeAll { one in news.reports.contains { $0.id == one[0] as? Int && ["done", "gone"].contains($0.state) } }
+        let names = ["crash": "It crashes", "freeze": "It freezes", "picture": "The picture is wrong", "controls": "Controls", "sound": "Sound", "slow": "Too slow"]
+        for one in news.reports where one.state == "fixed" {
+            // Fixed in a version that is not here yet
+            if let version = one.fixed, one.platform == "mac", Updater.newer(version, than: Updater.mine) { continue }
+            guard let ticket = mine.first(where: { $0[0] as? Int == one.id })?[1] as? String else { continue }
+            let game = one.game == "Crystall" ? "Crystall" : (one.game?.first?.isNumber == true ? "Minecraft " : "") + (one.game ?? "")
+            fixed = Fixed(id: one.id, ticket: ticket, text: "You wrote about \(game): “\(names[one.problem ?? ""] ?? "Something else")”. That is fixed in Crystall \(one.fixed ?? ""). Please try it again. Does it work now?")
+            asksAgain = !asks
+            return
+        }
+    }
+
+    func answer(works: Bool) {
+        guard let one = fixed else { return }
+        fixed = nil
+        Task {
+            guard (try? await call("again", ["id": one.id, "ticket": one.ticket, "works": works])) != nil else { return }
+            if works { Reports.all.removeAll { $0[0] as? Int == one.id } }
+        }
     }
 
     /// About this app; with the crash it just had, or without one
@@ -77,7 +132,8 @@ private struct ReportPage: NSViewRepresentable {
         func webView(_ web: WKWebView, didFinish navigation: WKNavigation!) { web.evaluateJavaScript("start(\(page.form.json));") }
         func webView(_ web: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy { action.request.url?.isFileURL == true ? .allow : .cancel }
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-            if message.body as? String == "close" { page.close() }
+            if let one = (message.body as? [String: Any])?["keep"] as? [Any] { Reports.keep(one) }
+            else if message.body as? String == "close" { page.close() }
             else if let to = Ask.save("Crystall log \(Words.stamp).txt") { try? page.form.log.write(to: to, atomically: true, encoding: .utf8) }
         }
     }
