@@ -8,7 +8,7 @@ Crystall for Windows is a program for your PC that talks to Crystall on your iPa
 - **Screenshots:** see them and save them to the PC.
 - **Mods, resource packs and shader packs:** switch mods on and off, remove, add by dropping.
 - **Streaming:** play the iPad's running game in a window on the PC with keyboard, mouse or an Xbox controller. Resolution, frame rate, quality and sound can be chosen; there are screenshots, recordings, clips of the last seconds and a mini window.
-- **Get mods:** search Modrinth in the program and put a mod, with what it needs, straight on the iPad.
+- **Get mods:** search Modrinth in the program and put a mod, with what it needs, straight on the iPad. Cleanroom instances get Forge's mods for 1.12.2.
 - **Daily backups:** with one switch, your worlds are saved to the PC once a day while the iPad is connected. The last 7 are kept.
 - **Next to the clock:** the program can stay there and open with Windows. It also tells you when there is an update and installs it.
 - **Log:** read and copy the iPad's log on the PC when a game crashes.

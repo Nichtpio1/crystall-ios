@@ -269,6 +269,7 @@ public partial class PlayWindow : Window
         StatsText.Text = $"Speed  {pictures} fps     Delay  {(count > 0 ? (sum / count / 1000).ToString() : "–")} ms     {bytes * 8 / 1e6:0.0} Mbit/s{battery}";
         if (_speaker is { } speaker) speaker.Volume = Settings.Now.Volume / 100f;
         if (_recorder.Recording) RecordText.Text = TimeSpan.FromMilliseconds(Environment.TickCount64 - _recordStart).ToString(@"m\:ss");
+        // The device says itself when none will come; until then the stream waits
         if (_latest is null && _stream is not null && Environment.TickCount64 - _started > 8000)
             MiddleText.Text = _java ? "No picture yet. Minecraft often shows none while it loads its mods; then it comes by itself. If the game is already on the screen of the device, choose the Metal or MobileGlues renderer for this version there." : "No picture yet. The game may still be loading.";
     }
