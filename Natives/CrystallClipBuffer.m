@@ -80,7 +80,7 @@ static const double CBPiece = 2;
     AVAssetWriter *writer = _writer;
     _writer = nil;
     _video = _audio = nil;
-    writer.delegate = nil;
+    // Its delegate cannot be taken away once it runs; what it still sends is not listened to
     if (writer.status == AVAssetWriterStatusWriting) [writer cancelWriting];
 }
 
