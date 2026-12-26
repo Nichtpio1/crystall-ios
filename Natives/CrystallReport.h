@@ -22,6 +22,11 @@
 + (NSString *)gameLogPath;
 + (BOOL)gameCrashedSince:(unsigned long long)place;
 
+// The reports this device sent, [[id, ticket], ...]: Home asks what became of them. With the ticket only this device can
++ (NSArray *)sent;
++ (void)keep:(id)one;
++ (void)forget:(id)number;
+
 // What Home gives to its own sheet
 + (void)info:(void (^)(NSString *json))then;
 

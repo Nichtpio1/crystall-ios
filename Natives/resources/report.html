@@ -23,6 +23,7 @@
   function say(action) { return function () { window.webkit.messageHandlers.report.postMessage(action); }; }
   function start(info) {
     info.inApp = true; info.close = say("close"); info.share = say("share");
+    info.keep = function (one) { window.webkit.messageHandlers.report.postMessage({ keep: one }); };
     if (/crystall[-_ ]metal/i.test(info.log || "") && !/vulkan/.test(info.renderer || "")) info.renderer = "metal";
     CrystallReport.form(document.getElementById("form"), info);
   }

@@ -34,7 +34,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         Updater.shared.follow()
         MainActor.assumeIsolated {
-            if ProcessInfo.processInfo.environment["CRYSTALL_PAGE"] == nil { Reports.shared.look() }
+            if ProcessInfo.processInfo.environment["CRYSTALL_PAGE"] == nil { Reports.shared.look(); Task { await Reports.shared.lookForFixes() } }
             else if ProcessInfo.processInfo.environment["CRYSTALL_REPORT"] != nil { Reports.shared.aboutThisApp(crashed: true) }
         }
         // For the pictures that are made of the app while it is built
@@ -118,6 +118,11 @@ struct MainView: View {
             Button("Report") { reports.aboutThisApp(crashed: true) }.keyboardShortcut(.defaultAction)
             Button("Not Now", role: .cancel) {}
         } message: { Text("Would you like to report it? You can look at the log before it is sent. It helps to fix it.") }
+        .alert("What you reported is fixed", isPresented: $reports.asksAgain, presenting: reports.fixed) { _ in
+            Button("It Works") { reports.answer(works: true) }.keyboardShortcut(.defaultAction)
+            Button("Still Not") { reports.answer(works: false) }
+            Button("Later", role: .cancel) {}
+        } message: { Text($0.text) }
     }
 
     @ViewBuilder private var device: some View {
