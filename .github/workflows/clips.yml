@@ -14,8 +14,9 @@ jobs:
       - name: Test
         run: |
           mkdir -p out
-          clang -fobjc-arc -Wall -Wno-deprecated-declarations -INatives scripts/clip_test.m Natives/CrystallClipBuffer.m -framework Foundation -framework AVFoundation -framework CoreMedia -framework CoreVideo -framework CoreGraphics -framework CoreAudio -framework UniformTypeIdentifiers -o clip_test > out/log.txt 2>&1 && (./clip_test >> out/log.txt 2>&1; echo "exit $?" >> out/log.txt)
-          cat out/log.txt
+          set +e
+          clang -g -fobjc-arc -Wall -Wno-deprecated-declarations -INatives scripts/clip_test.m Natives/CrystallClipBuffer.m -framework Foundation -framework AVFoundation -framework CoreMedia -framework CoreVideo -framework CoreGraphics -framework CoreAudio -framework UniformTypeIdentifiers -o clip_test > out/log.txt 2>&1 && (./clip_test >> out/log.txt 2>&1; R=$?; echo "exit $R" >> out/log.txt; [ $R -gt 1 ] && lldb -b -o run -k "bt all" -k quit ./clip_test 2>&1 | tail -150 >> out/log.txt)
+          cat out/log.txt; tail -1 out/log.txt | grep -q "exit 0"
       - name: Keep the result
         if: always()
         run: |
