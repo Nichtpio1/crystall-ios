@@ -102,8 +102,8 @@ async function mine(request, env) {
   for (const one of reports.slice(0, 20)) {
     const [id, given] = Array.isArray(one) ? one : [];
     if (!Number.isSafeInteger(id)) continue;
-    const r = given === await ticket(env, id) && await env.DB.prepare('SELECT result, problem, game, fixed, answer FROM reports WHERE id = ?').bind(id).first();
-    out.push(!r ? { id, state: 'gone' } : r.answer === 1 ? { id, state: 'done' } : r.fixed && !r.answer ? { id, state: 'fixed', result: r.result, problem: r.problem, game: r.game, fixed: r.fixed } : { id, state: 'open' });
+    const r = given === await ticket(env, id) && await env.DB.prepare('SELECT result, problem, platform, game, fixed, answer FROM reports WHERE id = ?').bind(id).first();
+    out.push(!r ? { id, state: 'gone' } : r.answer === 1 ? { id, state: 'done' } : r.fixed && !r.answer ? { id, state: 'fixed', result: r.result, problem: r.problem, platform: r.platform, game: r.game, fixed: r.fixed } : { id, state: 'open' });
   }
   return json({ reports: out });
 }

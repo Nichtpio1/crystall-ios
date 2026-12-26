@@ -363,6 +363,8 @@ enum {
 #else
     data[@"build"] = version;
 #endif
+    data[@"reports"] = CrystallReport.sent;
+    data[@"platform"] = UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad ? @"ipad" : @"iphone";
     return data;
 }
 
@@ -542,6 +544,10 @@ enum {
         [nav enterModInstaller];
     } else if ([action isEqualToString:@"reportInfo"]) {
         [self openReport];
+    } else if ([action isEqualToString:@"keepReport"]) {
+        if (body[@"id"] && body[@"ticket"]) [CrystallReport keep:@[body[@"id"], body[@"ticket"]]];
+    } else if ([action isEqualToString:@"dropReport"]) {
+        [CrystallReport forget:body[@"id"]];
     } else if ([action isEqualToString:@"sendLogs"]) {
         NSURL *log = [NSURL fileURLWithPath:[NSString stringWithFormat:@"%s/latestlog.old.txt", getenv("AME_HOME")]];
         UIActivityViewController *share = [[UIActivityViewController alloc] initWithActivityItems:@[log] applicationActivities:nil];

@@ -128,6 +128,24 @@ static NSString *Log(NSString *path) {
 // The game ends the app, so its log is the one of the last start
 + (void)info:(void (^)(NSString *json))then { [self info:@{} log:InHome(@"latestlog.old.txt") then:then]; }
 
+#pragma mark - The reports of this device
+
+static NSString *const Sent = @"crystall.reports";
+
++ (NSArray *)sent { return [NSUserDefaults.standardUserDefaults arrayForKey:Sent] ?: @[]; }
+
++ (void)keep:(id)one {
+    if (![one isKindOfClass:NSArray.class] || [one count] != 2 || ![one[0] isKindOfClass:NSNumber.class] || ![one[1] isKindOfClass:NSString.class]) return;
+    NSArray *all = [self.sent arrayByAddingObject:one];
+    if (all.count > 20) all = [all subarrayWithRange:NSMakeRange(all.count - 20, 20)];
+    [NSUserDefaults.standardUserDefaults setObject:all forKey:Sent];
+}
+
++ (void)forget:(id)number {
+    NSArray *left = [self.sent filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSArray *one, NSDictionary *b) { return ![one.firstObject isEqual:number]; }]];
+    [NSUserDefaults.standardUserDefaults setObject:left forKey:Sent];
+}
+
 #pragma mark - The report on its own
 
 + (void)open:(NSDictionary *)more log:(NSString *)path {
@@ -220,7 +238,8 @@ static NSString *Log(NSString *path) {
 }
 
 - (void)userContentController:(WKUserContentController *)controller didReceiveScriptMessage:(WKScriptMessage *)message {
-    if ([message.body isEqual:@"close"]) [self dismissViewControllerAnimated:YES completion:nil];
+    if ([message.body isKindOfClass:NSDictionary.class]) [CrystallReport keep:message.body[@"keep"]];
+    else if ([message.body isEqual:@"close"]) [self dismissViewControllerAnimated:YES completion:nil];
     else if ([message.body isEqual:@"share"]) {
         UIActivityViewController *share = [[UIActivityViewController alloc] initWithActivityItems:@[[NSURL fileURLWithPath:self.log]] applicationActivities:nil];
         share.popoverPresentationController.sourceView = self.view;

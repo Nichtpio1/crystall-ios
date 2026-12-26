@@ -294,6 +294,8 @@
     <span><i>LB</i><i>RB</i><b data-t="padPages"></b></span>
   </div>
 
+  <div id="reportNews"></div>
+
   <section id="profilesSec">
     <div class="head"><h2 data-t="profiles"></h2><span class="sub" id="profilesSub"></span><button class="more" data-action="profiles" data-t="seeAll"></button></div>
     <div class="strip" id="strip"></div>
@@ -828,6 +830,7 @@
 
     if (data.counts) $("vVersions").textContent = data.counts.versions;
     renderProfiles(data.profiles);
+    reportNews(data);
     if (data.build) $("build").textContent = "Crystall " + data.build;
     if ("event" in data) { // events.css
       var l = document.documentElement.classList;
@@ -853,7 +856,7 @@
     sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true"); sheet.setAttribute("aria-label", t("report"));
     sheet.appendChild(inside);
     function close() { sheet.remove(); document.documentElement.style.overflow = ""; if (back && back.focus) back.focus(); }
-    info.inApp = true; info.lang = state.lang; info.close = close;
+    info.inApp = true; info.lang = state.lang; info.close = close; info.keep = function (one) { send("keepReport", { id: one[0], ticket: one[1] }); };
     info.version = (data.profile && data.profile.version) || "";
     info.renderer = data.renderer;
     // The Metal mod draws whatever the profile says
@@ -863,7 +866,20 @@
     document.documentElement.style.overflow = "hidden";
     CrystallReport.form(inside, info);
   }
-  function activate(el) {
+  // What this device reported and is fixed now
+  var newsAt = 0;
+  function reportNews(data) {
+    if (!data.reports || !data.reports.length || Date.now() - newsAt < 1800000) return;
+    newsAt = Date.now();
+    var host = $("reportNews");
+    CrystallReport.news(host, { inApp: true, lang: state.lang, platform: data.platform, app: String(data.build || "").split(" ")[0], reports: data.reports,
+      drop: function (id) { send("dropReport", { id: id }); }, report: function () { activate(document.querySelector('.sc[data-action="report"]')); } }).then(function () {
+      // So that a controller reaches them
+      Array.prototype.forEach.call(host.querySelectorAll("button"), function (b) { b.setAttribute("data-action", "news"); });
+    }).catch(function () { newsAt = Date.now() - 1500000; });
+  }
+  function activate(el, clicked) {
+    if (el.getAttribute("data-action") === "news") { if (!clicked) el.click(); return; }
     if (el.hasAttribute("data-off")) { nudge(el); return; }
     var action = el.getAttribute("data-action");
     if (action === "nextTip") { state.tip++; showTip(); return; }
@@ -881,7 +897,7 @@
   }
   document.addEventListener("click", function (e) {
     var el = e.target.closest("[data-action]");
-    if (el) activate(el);
+    if (el) activate(el, true);
   });
 
   // ---------------- controller and keyboard ----------------
