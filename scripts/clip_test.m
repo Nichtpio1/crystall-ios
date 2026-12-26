@@ -45,20 +45,22 @@ static CMSampleBufferRef sound(double at, double clock) {
 static int failed;
 static void check(BOOL ok, NSString *what) { printf("%s %s\n", ok ? "ok  " : "FAIL", what.UTF8String); if (!ok) failed = 1; }
 
-// Which second is on the picture at this place of the file?
+// Which second is on the picture at this place of the file? Read as the encoder got it, without going through colours
 static double secondAt(AVAsset *asset, double at) {
-    AVAssetImageGenerator *look = [AVAssetImageGenerator assetImageGeneratorWithAsset:asset];
-    look.requestedTimeToleranceBefore = look.requestedTimeToleranceAfter = kCMTimeZero;
-    NSError *error;
-    CGImageRef image = [look copyCGImageAtTime:CMTimeMakeWithSeconds(at, 600) actualTime:NULL error:&error];
-    if (!image) { printf("no picture at %.1f: %s\n", at, error.description.UTF8String); return -1; }
-    uint8_t pixel[4] = {0};
-    CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
-    CGContextRef c = CGBitmapContextCreate(pixel, 1, 1, 8, 4, space, kCGImageAlphaNoneSkipLast);
-    CGContextDrawImage(c, CGRectMake(0, 0, 1, 1), image);
-    CGContextRelease(c); CGColorSpaceRelease(space); CGImageRelease(image);
-    // From 0-255 back to video's 16-235
-    return (pixel[1] * 219 / 255.0 + 16 - 30) / 2;
+    AVAssetReader *reader = [AVAssetReader assetReaderWithAsset:asset error:nil];
+    AVAssetReaderTrackOutput *track = [AVAssetReaderTrackOutput assetReaderTrackOutputWithTrack:[asset tracksWithMediaType:AVMediaTypeVideo].firstObject
+        outputSettings:@{(id)kCVPixelBufferPixelFormatTypeKey: @(kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange)}];
+    [reader addOutput:track];
+    reader.timeRange = CMTimeRangeMake(CMTimeMakeWithSeconds(at, 600), CMTimeMakeWithSeconds(1, 600));
+    [reader startReading];
+    CMSampleBufferRef sample = [track copyNextSampleBuffer];
+    if (!sample) { printf("no picture at %.1f: %s\n", at, reader.error.description.UTF8String); return -1; }
+    CVPixelBufferRef pixels = CMSampleBufferGetImageBuffer(sample);
+    CVPixelBufferLockBaseAddress(pixels, kCVPixelBufferLock_ReadOnly);
+    int light = *(uint8_t *)CVPixelBufferGetBaseAddressOfPlane(pixels, 0);
+    CVPixelBufferUnlockBaseAddress(pixels, kCVPixelBufferLock_ReadOnly);
+    CFRelease(sample);
+    return (light - 30) / 2.0;
 }
 
 static void run(double length, double moment, double clock, BOOL withSound, double expected) {
