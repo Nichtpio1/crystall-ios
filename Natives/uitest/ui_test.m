@@ -350,7 +350,7 @@ static void Visit(BOOL deep) {
         Down(name, page);
     }
     Main(^{ [CrystallSkins openFrom:Top()]; });
-    Shot(@"12-skins", 5);
+    Shot(@"12-skins", 15);
     Close();
     Main(^{ [CrystallCloud openFrom:Top()]; });
     Shot(@"13-cloud-start", 1.5);
