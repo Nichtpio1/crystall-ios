@@ -57,6 +57,8 @@ dependencies {
     modImplementation("net.fabricmc:fabric-loader:0.20.1")
     "modGametestImplementation"("net.fabricmc.fabric-api:fabric-api:$fabricApiVersion")
     fabricApi("net.fabricmc.fabric-api:fabric-api:$fabricApiVersion")
+    // The part that plays the test is not in the Fabric API one downloads
+    if (mc == "1.21.11") fabricApi("net.fabricmc.fabric-api:fabric-client-gametest-api-v1:4.3.5+bfe9fcf43e")
     // gradle -Pbeside=maven.modrinth:sodium:…,maven.modrinth:iris:…: other mods for the start with the finished file
     providers.gradleProperty("beside").orNull?.split(",")?.filter { it.isNotBlank() }?.forEach { fabricApi(it) }
 }
