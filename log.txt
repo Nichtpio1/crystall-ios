@@ -1,0 +1,8 @@
+patch 0001-uniform-keyword-only.patch 0 
+patch 0002-catch-shader-conversion-errors.patch 0 
+patch 0003-texture-buffer-target.patch 0 
+files 27 clean before 25 clean after 25
+src/main/cpp/gl/buffer.cpp before 0 after 0
+
+src/main/cpp/gl/gl_native.cpp before 0 after 0
+
