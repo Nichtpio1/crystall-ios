@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b119",
-          "buildVersion": "119",
-          "date": "2026-12-26T01:13:00Z",
-          "localizedDescription": "- When Minecraft crashes, there is now a \"Report\" button above the log. Version, renderer, device and the log are filled in; you can send it without typing anything.\n- When Crystall or a game closes by itself, Crystall asks the next time you open it whether you want to report it. It does not ask when you closed it yourself.\n- The same for Minecraft Legends, Minecraft Dungeons and Minecraft Dungeons II: a \"Report how it runs\" button on their pages, a question after a crash, and their own place in the public list.\n- You can report Crystall itself, too.\n\nNew and only tested on a computer so far: tell us on Discord if it asks when it should not.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b119/Crystall.ipa",
-          "size": 321491488,
+          "version": "1.0b120",
+          "buildVersion": "120",
+          "date": "2026-12-26T04:12:29Z",
+          "localizedDescription": "- Crystall Metal was tidied up inside, so that the Mac and Android versions share its code. On iPhone and iPad it should look and run as before; tell us with \"Report\" if it does not.\n- The report form and a tip on Home have clearer words.\n- New next to this app: Crystall for Linux, a first beta. See the website.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b120/Crystall.ipa",
+          "size": 321491454,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b119",
-      "versionDate": "2026-12-26T01:13:00Z",
-      "versionDescription": "- When Minecraft crashes, there is now a \"Report\" button above the log. Version, renderer, device and the log are filled in; you can send it without typing anything.\n- When Crystall or a game closes by itself, Crystall asks the next time you open it whether you want to report it. It does not ask when you closed it yourself.\n- The same for Minecraft Legends, Minecraft Dungeons and Minecraft Dungeons II: a \"Report how it runs\" button on their pages, a question after a crash, and their own place in the public list.\n- You can report Crystall itself, too.\n\nNew and only tested on a computer so far: tell us on Discord if it asks when it should not.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b119/Crystall.ipa",
-      "size": 321491488,
+      "version": "1.0b120",
+      "versionDate": "2026-12-26T04:12:29Z",
+      "versionDescription": "- Crystall Metal was tidied up inside, so that the Mac and Android versions share its code. On iPhone and iPad it should look and run as before; tell us with \"Report\" if it does not.\n- The report form and a tip on Home have clearer words.\n- New next to this app: Crystall for Linux, a first beta. See the website.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b120/Crystall.ipa",
+      "size": 321491454,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
