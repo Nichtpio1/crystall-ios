@@ -1,0 +1,24 @@
+name: The clip recorder on a Mac
+
+on:
+  push:
+    branches: ['crystall-clips*']
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: |
+          mkdir -p out
+          clang -fobjc-arc -Wall -Wno-deprecated-declarations -INatives scripts/clip_test.m Natives/CrystallClipBuffer.m -framework Foundation -framework AVFoundation -framework CoreMedia -framework CoreVideo -framework CoreGraphics -framework CoreAudio -framework UniformTypeIdentifiers -o clip_test > out/log.txt 2>&1 && (./clip_test >> out/log.txt 2>&1; echo "exit $?" >> out/log.txt)
+          cat out/log.txt
+      - name: Keep the result
+        if: always()
+        run: |
+          cd out && echo "${{ github.sha }}" > sha.txt && git init -q -b results && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Clips of ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" results:crystall-results-clips

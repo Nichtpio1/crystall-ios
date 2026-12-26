@@ -922,3 +922,16 @@
 "crystall.cloud.both" = "Auf zwei Geräten gespielt: Beide Versionen sind hier";
 "crystall.cloud.failed" = "Das hat nicht geklappt: %@";
 "crystall.cloud.count" = "%d aktuell";
+
+"crystall.clips" = "Clips";
+"crystall.clips.off_text" = "Crystall behält die letzten 30 Sekunden deines Spiels, mit Ton. Passiert etwas Tolles, sicherst du es in diesem Menü. Das kostet etwas Tempo, und iOS fragt dich vorher.";
+"crystall.clips.on_text" = "Die letzten 30 Sekunden, bevor du dieses Menü geöffnet hast, kommen in Fotos.";
+"crystall.clips.turn_on" = "Einschalten";
+"crystall.clips.turn_off" = "Ausschalten";
+"crystall.clips.save" = "Letzte 30 Sekunden sichern";
+"crystall.clips.saving" = "Clip wird gesichert…";
+"crystall.clips.saved" = "Der Clip ist in Fotos";
+"crystall.clips.started" = "Clips sind an";
+"crystall.clips.stopped" = "Clips sind aus";
+"crystall.clips.early" = "Es gibt noch nichts zu sichern";
+"crystall.clips.busy" = "iOS nimmt gerade schon etwas anderes auf";

@@ -184,6 +184,8 @@ add_executable(Crystall
   CrystallBenchmark.m
   CrystallBestSettings.m
   pclink/link_stream.m
+  CrystallClipBuffer.m
+  CrystallClips.m
   CrystallCloud.m
   CrystallServers.m
   CrystallSkins.m
@@ -254,6 +256,7 @@ target_link_libraries(Crystall
   "-framework PhotosUI"
   "-framework QuartzCore"
   "-framework QuickLook"
+  "-framework ReplayKit"
   "-framework UIKit"
   "-framework UniformTypeIdentifiers"
   "-framework UserNotifications"
