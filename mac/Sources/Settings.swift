@@ -22,8 +22,6 @@ struct Settings: Codable, Equatable {
     var clips = Settings.home(.moviesDirectory, "Crystall"), pictures = Settings.home(.picturesDirectory, "Crystall"), backups = Settings.home(.documentDirectory, "Crystall Backups")
     var lookForUpdates = true, stay = false, dailyBackup = false
     var backedUp: [String: Copied] = [:]
-    /// Minecraft on this Mac: folders that were chosen, and the mods that are off because of Crystall Metal
-    var metalFolders: [ChosenFolder] = [], metalOff: [String: [String]] = [:]
 
     static func home(_ kind: FileManager.SearchPathDirectory, _ name: String) -> String {
         (FileManager.default.urls(for: kind, in: .userDomainMask).first ?? FileManager.default.homeDirectoryForCurrentUser).appendingPathComponent(name).path

@@ -89,8 +89,8 @@ static class Desktop
     static string Quoted(string path) => "\"" + path.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("`", "\\`").Replace("$", "\\$").Replace("%", "%%") + "\"";
     public static string Entry(string image, string icon, string more) =>
         $"[Desktop Entry]\nType=Application\nName=Crystall\nComment=Your worlds, mods and games from Crystall on an iPhone, iPad or Android device\nExec={Quoted(image)}{more}\nIcon={icon}\nTerminal=false\nCategories=Game;\nStartupWMClass=crystall\n";
-    static string Config => Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-    static string Data => Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+    static string Config => Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify);
+    static string Data => Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify);
     static string Menu => Path.Combine(Data, "applications", "io.github.nichtpio1.crystall.desktop");
     static string Picture => Path.Combine(Data, "icons", "hicolor", "256x256", "apps", "io.github.nichtpio1.crystall.png");
 

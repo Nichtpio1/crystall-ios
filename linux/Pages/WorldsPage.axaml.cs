@@ -25,7 +25,8 @@ public partial class WorldsPage : PadPage
         Unloaded += (_, _) => _stop?.Cancel();
     }
 
-    Instance? Chosen => Version.SelectedItem as Instance;
+    // The boxes speak up while the page is still being put together, before they have their names
+    Instance? Chosen => Version?.SelectedItem as Instance;
 
     protected override void Show()
     {

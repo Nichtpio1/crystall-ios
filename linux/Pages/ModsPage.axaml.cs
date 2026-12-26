@@ -10,7 +10,8 @@ public partial class ModsPage : PadPage
 
     public ModsPage() { InitializeComponent(); Files.Dropped(DropArea, Dropped); }
 
-    Instance? Chosen => Version.SelectedItem as Instance;
+    // The boxes speak up while the page is still being put together, before they have their names
+    Instance? Chosen => Version?.SelectedItem as Instance;
     string Kind => (string)((ComboBoxItem)KindBox.SelectedItem).Tag;
 
     protected override void Show()

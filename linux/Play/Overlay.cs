@@ -64,7 +64,7 @@ sealed class Overlay : IDisposable
             if (Middle is not null) DrawMiddle(canvas, w, h, scale);
             if (Stats is not null) Pill(canvas, Stats, _small, 14, h - 14, 0, 1);
             if (Recording is not null) Pill(canvas, "●  " + Recording, _small, w - 14, 14, 1, 0, Red);
-            if (Note is not null) Pill(canvas, Note, _font, w / 2, h - 24, .5f, 1);
+            if (Note is not null) Pill(canvas, Note, _font, w / 2, h - (Stats is null ? 24 : 56), .5f, 1);
             if (ShowTools) DrawTools(canvas, w, scale);
         }
         Native.cr_overlay(_bitmap.GetPixels(), width, height);

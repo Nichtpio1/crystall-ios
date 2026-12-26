@@ -47,9 +47,10 @@ sealed class Settings
     }
     public int MouseSpeed { get; set; } = 100;
     public int KeepSeconds { get; set; } = 30;
-    public string Clips { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), "Crystall");
-    public string Pictures { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Crystall");
-    public string Backups { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Crystall Backups");
+    // DoNotVerify: without it a folder that is not there yet is no name at all
+    public string Clips { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyVideos, Environment.SpecialFolderOption.DoNotVerify), "Crystall");
+    public string Pictures { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures, Environment.SpecialFolderOption.DoNotVerify), "Crystall");
+    public string Backups { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments, Environment.SpecialFolderOption.DoNotVerify), "Crystall Backups");
 
     public bool LookForUpdates { get; set; } = true;
     /// <summary>Closing the window leaves the app in the tray.</summary>
@@ -63,7 +64,7 @@ sealed class Settings
 
     public static Settings Now { get; private set; } = new();
     public static string Folder { get; } = Environment.GetEnvironmentVariable("CRYSTALL_DATA") is { Length: > 0 } other ? other
-        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Crystall");
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), "Crystall");
     static string FileName => Path.Combine(Folder, "settings.json");
     static readonly JsonSerializerOptions Pretty = new() { WriteIndented = true };
 

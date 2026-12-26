@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 enum Page: String, CaseIterable, Identifiable {
-    case home, worlds, mods, get, shots, streaming, metal, settings
+    case home, worlds, mods, get, shots, streaming, settings
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -12,7 +12,6 @@ enum Page: String, CaseIterable, Identifiable {
         case .get: "Get mods"
         case .shots: "Screenshots"
         case .streaming: "Streaming"
-        case .metal: "Metal for Minecraft"
         case .settings: "Settings"
         }
     }
@@ -24,7 +23,6 @@ enum Page: String, CaseIterable, Identifiable {
         case .get: "square.and.arrow.down"
         case .shots: "photo.on.rectangle"
         case .streaming: "play.display"
-        case .metal: "cube"
         case .settings: "gearshape"
         }
     }
@@ -106,7 +104,6 @@ struct MainView: View {
                 case .get: GetPage()
                 case .shots: ShotsPage()
                 case .streaming: StreamingPage()
-                case .metal: MetalPage()
                 case .settings: SettingsPage()
                 }
             }

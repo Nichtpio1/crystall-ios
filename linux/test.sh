@@ -17,7 +17,7 @@ convert "$HERE/website/sky.jpg" -crop 64x64+300+100 +repage "$V/saves/Skyblock/i
 # Minecraft on this PC, once in the home folder and once as a Flatpak
 mkdir -p "$HOME/.minecraft/saves/On this PC" "$HOME/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Mine/minecraft/mods"
 echo x > "$HOME/.minecraft/saves/On this PC/level.dat"; printf '[General]\nname=My 1.21\n' > "$HOME/.var/app/org.prismlauncher.PrismLauncher/data/PrismLauncher/instances/Mine/instance.cfg"
-ffmpeg -v error -loop 1 -i "$HERE/website/sky.jpg" -t 8 -r 60 -vf "scale=1920:-2,crop=1280:720:x='n':y=0,drawbox=x=100:y=100:w=80:h=80:color=red:t=fill" -c:v libx264 -preset fast -tune zerolatency -x264-params keyint=120:bframes=0:repeat-headers=1 -pix_fmt yuv420p -bsf:v h264_mp4toannexb -f h264 "$D/stream.h264" || fail "no film to stream"
+ffmpeg -v error -loop 1 -i "$HERE/website/sky.jpg" -t 8 -r 60 -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1280:720:x='n':y=0,drawbox=x=100:y=100:w=80:h=80:color=red:t=fill" -c:v libx264 -preset fast -tune zerolatency -x264-params keyint=120:bframes=0:repeat-headers=1 -pix_fmt yuv420p -bsf:v h264_mp4toannexb -f h264 "$D/stream.h264" || fail "no film to stream"
 CHECK=$(ls "$HERE"/windows/Crystall.Check/bin/Release/net*/Crystall.Check.dll | head -1)
 dotnet "$CHECK" fake 51515 "$F" "$D/stream.h264" > "$D/fake.log" 2>&1 &
 
@@ -59,8 +59,9 @@ shots=$(find "$HOME" -name '*.png' -path '*Crystall/*' | wc -l) clips=$(find "$H
 [ "$shots" = 1 ] && echo "ok      a screenshot" || fail "$shots screenshots"
 [ "$clips" = 2 ] && echo "ok      a clip and a recording" || fail "$clips films"
 find "$HOME" -name '*.png' -path '*Crystall/*' -exec cp {} "$P/d-screenshot.png" \;
-find "$HOME" -name '*.mp4' | sort | while read -r f; do ffprobe -v error -show_entries stream=codec_name,width,height,duration,nb_frames -of csv=p=0 "$f"; ffmpeg -v error -xerror -i "$f" -f null - && echo "ok      it plays" || echo "FAILED  a broken film"; done | tee "$D/films"; grep -q FAILED "$D/films" && bad=1
+find "$HOME" -name '*.mp4' | sort | while read -r f; do ffprobe -v error -show_entries stream=codec_name,width,height,duration,nb_frames -of csv=p=0 "$f" < /dev/null; ffmpeg -nostdin -v error -xerror -i "$f" -f null - && echo "ok      it plays" || echo "FAILED  a broken film"; done | tee "$D/films"; grep -q FAILED "$D/films" && bad=1
 grep -aE "Exception|Error|rror:" "$D/all.log" "$D/play.log" | sort | uniq -c | head -20
+grep -a -A6 "Unhandled exception" "$D/all.log" "$D/play.log" | cut -c1-200 | head -30
 sort "$D/fake.log" | uniq -c | sort -rn | head -12
 for f in "$P"/*.png; do convert "$f" -quality 88 "${f%.png}.jpg" && rm "$f"; done
 exit $bad
