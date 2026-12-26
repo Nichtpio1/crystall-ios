@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b128",
-          "buildVersion": "128",
-          "date": "2026-12-26T20:45:54Z",
-          "localizedDescription": "- **Esc in the very first versions (rd-132211 to rd-161348) no longer leaves a black screen.** Those versions simply stop when you press it, without telling anyone. Crystall now closes, as it does after \"Quit Game\".\n- **OptiFine shader packs on 1.7.10 no longer end the game** with Crystall Metal. OptiFine asked for something there that OpenGL leaves out, and Metal ended the game over it.\n\nBoth not yet tried on an iPhone or iPad.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b128/Crystall.ipa",
-          "size": 321729319,
+          "version": "1.0b129",
+          "buildVersion": "129",
+          "date": "2026-12-26T21:07:13Z",
+          "localizedDescription": "- **The Crystall mod: Minecraft itself in a new look.** One switch under Mods & more, My mods, and the game starts with it. For Minecraft 1.21.11 with Fabric; more versions follow.\n  - A new start screen: your last world or server is one tap away, and your skin stands next to it.\n  - A new pause menu at the side, so that you still see your world. New buttons, sliders, tabs and tooltips in every menu, and dark inventories. A resource pack you use keeps its own look.\n  - A HUD you put together yourself: frames per second, position, day and time, ping, armor, effects, pressed keys. Drag each part where you want it.\n  - Zoom (hold Z, the wheel zooms further), full brightness (B), a lower fire, always sprint, the place where you died, a look into shulker boxes, the time in the chat. Everything can be switched off.\n  - Crystall Metal and [Bobby](https://github.com/Johni0702/bobby) by Johni0702 are inside: nothing else to install. Metal draws when it is the chosen renderer; next to Sodium or Iris it steps aside.\n- **60 FPS on a warm device.** When an iPhone or iPad gets warm, iOS slows the screen down to 40 pictures a second, and every game with it. New switch under Settings, Video: \"Full FPS when it gets warm\". It uses that iOS keeps the full speed while the screen is recorded; Crystall throws the pictures away, nothing is saved. Found by a player who switched on Clips.\n\nThe mod was tried in real Minecraft on a computer, not yet on an iPhone or iPad.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b129/Crystall.ipa",
+          "size": 322873268,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b128",
-      "versionDate": "2026-12-26T20:45:54Z",
-      "versionDescription": "- **Esc in the very first versions (rd-132211 to rd-161348) no longer leaves a black screen.** Those versions simply stop when you press it, without telling anyone. Crystall now closes, as it does after \"Quit Game\".\n- **OptiFine shader packs on 1.7.10 no longer end the game** with Crystall Metal. OptiFine asked for something there that OpenGL leaves out, and Metal ended the game over it.\n\nBoth not yet tried on an iPhone or iPad.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b128/Crystall.ipa",
-      "size": 321729319,
+      "version": "1.0b129",
+      "versionDate": "2026-12-26T21:07:13Z",
+      "versionDescription": "- **The Crystall mod: Minecraft itself in a new look.** One switch under Mods & more, My mods, and the game starts with it. For Minecraft 1.21.11 with Fabric; more versions follow.\n  - A new start screen: your last world or server is one tap away, and your skin stands next to it.\n  - A new pause menu at the side, so that you still see your world. New buttons, sliders, tabs and tooltips in every menu, and dark inventories. A resource pack you use keeps its own look.\n  - A HUD you put together yourself: frames per second, position, day and time, ping, armor, effects, pressed keys. Drag each part where you want it.\n  - Zoom (hold Z, the wheel zooms further), full brightness (B), a lower fire, always sprint, the place where you died, a look into shulker boxes, the time in the chat. Everything can be switched off.\n  - Crystall Metal and [Bobby](https://github.com/Johni0702/bobby) by Johni0702 are inside: nothing else to install. Metal draws when it is the chosen renderer; next to Sodium or Iris it steps aside.\n- **60 FPS on a warm device.** When an iPhone or iPad gets warm, iOS slows the screen down to 40 pictures a second, and every game with it. New switch under Settings, Video: \"Full FPS when it gets warm\". It uses that iOS keeps the full speed while the screen is recorded; Crystall throws the pictures away, nothing is saved. Found by a player who switched on Clips.\n\nThe mod was tried in real Minecraft on a computer, not yet on an iPhone or iPad.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b129/Crystall.ipa",
+      "size": 322873268,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
