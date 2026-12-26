@@ -11,6 +11,7 @@ on:
       - 'mods/crystall-metal/**'
       - 'mods/crystall-metal-26/**'
       - 'mods/crystall-gl/**'
+      - 'mods/crystall-shader/**'
       - '.github/workflows/metal.yml'
       - 'scripts/metal_engine.sh'
   workflow_dispatch:
@@ -32,7 +33,7 @@ jobs:
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
         # With +: the names of caches allow no commas
-        part: ${{ fromJSON(startsWith(github.ref_name, 'crystall-metal-mac') && '["mac"]' || startsWith(github.ref_name, 'crystall-metal-vulkan') && '["vulkanpacks"]' || startsWith(github.ref_name, 'crystall-metal-items') && '["v26.4.1"]' || '["v26.3-packs", "v26.4.1", "shaders"]') }}
+        part: ${{ fromJSON(startsWith(github.ref_name, 'crystall-metal-mac') && '["mac"]' || startsWith(github.ref_name, 'crystall-metal-vulkan') && '["vulkanpacks"]' || startsWith(github.ref_name, 'crystall-metal-items') && '["v26.4.1"]' || startsWith(github.ref_name, 'crystall-metal-shader') && '["shaders"]' || '["v26.3-packs", "v26.4.1", "shaders"]') }}
     permissions:
       contents: write
     steps:
