@@ -19,13 +19,13 @@ Day dayFor(vec3 sun, vec3 light, float rain) {
     float day = smoothstep(-0.12, 0.16, h);
     float dusk = smoothstep(-0.22, 0.02, h) * (1.0 - smoothstep(0.06, 0.42, h));
 
-    vec3 sunlight = mix(vec3(3.4, 1.25, 0.34), vec3(3.9, 3.5, 2.95), noon) * smoothstep(0.0, 0.1, h);
+    vec3 sunlight = mix(vec3(3.4, 1.25, 0.34), vec3(3.55, 3.2, 2.7), noon) * smoothstep(0.0, 0.1, h);
     vec3 moonlight = vec3(0.10, 0.155, 0.27) * smoothstep(0.0, 0.12, -h);
     d.direct = sunlight + moonlight;
 
-    d.zenith = mix(vec3(0.0035, 0.0075, 0.021), vec3(0.085, 0.235, 0.62), day);
+    d.zenith = mix(vec3(0.0035, 0.0075, 0.021), vec3(0.042, 0.175, 0.60), day);
     d.zenith = mix(d.zenith, vec3(0.085, 0.13, 0.31), dusk * 0.75);
-    d.horizon = mix(vec3(0.012, 0.021, 0.046), vec3(0.50, 0.70, 0.96), day);
+    d.horizon = mix(vec3(0.012, 0.021, 0.046), vec3(0.27, 0.53, 0.93), day);
     d.horizon = mix(d.horizon, vec3(0.47, 0.34, 0.37), dusk * 0.8);
     d.glow = mix(vec3(1.5, 0.52, 0.13) * dusk * 1.25, vec3(0.75, 0.68, 0.55), noon * day);
     d.ambient = mix(vec3(0.018, 0.028, 0.055), vec3(0.62, 0.80, 1.08), day);
@@ -43,7 +43,7 @@ Day dayFor(vec3 sun, vec3 light, float rain) {
 
 vec3 skyAt(Day d, vec3 v) {
     float up = max(v.y, 0.0);
-    float low = exp(-up * 5.2);
+    float low = exp(-up * 4.6);
     vec3 c = mix(d.zenith, d.horizon, low * 0.92 + 0.08 * (1.0 - up));
     float s = max(dot(v, d.sun), 0.0);
     float s4 = sq(sq(s));

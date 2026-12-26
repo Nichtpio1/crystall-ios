@@ -204,7 +204,9 @@ void main() {
     c = ground * keep + glowing * (1.0 - keep);
 
     // What the water mirrors
-    vec3 r = reflect(v, facing);
+    // Seen flat, the backs of the waves are hidden behind their crests: the mirror is calmer than the water
+    vec3 calm = flatness > 0.3 ? normalize(vec3(-wave.x, mix(2.6, 1.2, seen), -wave.y)) : facing;
+    vec3 r = reflect(v, calm);
     if (flatness > 0.3) r.y = abs(r.y);
     float fresnel = 0.02 + 0.98 * pow(1.0 - seen, 5.0) / (1.0 + 5.0 * wave.z);
 #if defined OVERWORLD
