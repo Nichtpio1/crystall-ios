@@ -2,6 +2,7 @@
 #import <WebKit/WebKit.h>
 #import "CrystallLoadingView.h"
 #import "LauncherSplitViewController.h"
+#import "installer/OptiFineInstallViewController.h"
 #import "installer/modpack/ModrinthAPI.h"
 #import "ContentBrowserViewController.h"
 #import "CrystallFocusStyle.h"
@@ -238,10 +239,21 @@ static NSString *CBFolderName(NSString *name) {
         [self install:body reply:reply];
     } else if ([action isEqualToString:@"remove"]) {
         [self remove:body reply:reply];
+    } else if ([action isEqualToString:@"modList"]) {
+        [self modList:CBString(body[@"profile"]) reply:reply];
+    } else if ([action isEqualToString:@"switchMods"]) {
+        reply(@{@"ok": @YES}, [self switchMods:body[@"files"] on:[CBScalar(body[@"on"]) boolValue] profile:CBString(body[@"profile"])]);
+    } else if ([action isEqualToString:@"removeMod"]) {
+        reply(@{@"ok": @YES}, [self removeMod:CBString(body[@"file"]) profile:CBString(body[@"profile"])]);
     } else if ([action isEqualToString:@"worlds"]) {
         reply([self worldsForProfile:CBString(body[@"profile"])], nil);
     } else if ([action isEqualToString:@"openFolder"]) {
         [self openFolder:body];
+        reply(@{@"ok": @YES}, nil);
+    } else if ([action isEqualToString:@"optifine"]) {
+        OptiFineInstallViewController *page = [OptiFineInstallViewController new];
+        page.minecraft = CBString(body[@"minecraft"]);
+        [self presentViewController:[[UINavigationController alloc] initWithRootViewController:page] animated:YES completion:nil];
         reply(@{@"ok": @YES}, nil);
     } else if ([action isEqualToString:@"openURL"]) {
         NSURL *url = [NSURL URLWithString:CBString(body[@"url"]) ?: @""];
@@ -354,7 +366,92 @@ static NSString *CBFolderName(NSString *name) {
     NSString *file = CBString(entry[@"file"]);
     if (!CBIsSafeName(file)) return nil;
     NSString *folder = [self folderForType:CBString(entry[@"type"]) world:CBString(entry[@"world"]) gameDir:gameDir];
-    return folder ? [folder stringByAppendingPathComponent:file] : nil;
+    if (!folder) return nil;
+    NSString *path = [folder stringByAppendingPathComponent:file], *off = [path stringByAppendingString:@".disabled"];
+    NSFileManager *fm = NSFileManager.defaultManager;
+    return ![fm fileExistsAtPath:path] && [fm fileExistsAtPath:off] ? off : path;
+}
+
+#pragma mark - "My mods": everything in the folder, also what was put there by hand
+
+// Reading every jar takes a moment: what was read once is kept as long as the file stays the same
+- (NSString *)sha1OfMod:(NSString *)path about:(NSDictionary *)about {
+    static NSString *const Store = @"crystall.modHashes";
+    static NSMutableDictionary *known;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ known = [[NSUserDefaults.standardUserDefaults dictionaryForKey:Store] mutableCopy] ?: [NSMutableDictionary new]; });
+    NSString *name = path.lastPathComponent;
+    if ([name hasSuffix:@".disabled"]) name = name.stringByDeletingPathExtension;
+    NSString *key = [NSString stringWithFormat:@"%@ %llu %.0f", name, about.fileSize, about.fileModificationDate.timeIntervalSince1970];
+    @synchronized (known) {
+        NSString *sha1 = CBString(known[key]);
+        if (sha1.length == 40) return sha1;
+    }
+    NSString *sha1 = CBSHA1OfFile(path);
+    if (sha1.length != 40) return @"";
+    @synchronized (known) {
+        if (known.count > 2000) [known removeAllObjects];
+        known[key] = sha1;
+        [NSUserDefaults.standardUserDefaults setObject:known.copy forKey:Store];
+    }
+    return sha1;
+}
+
+- (void)modList:(NSString *)profileKey reply:(CBReply)reply {
+    NSString *gameDir = [self gameDirForProfile:profileKey];
+    if (!gameDir) return reply(@[], nil);
+    NSMutableDictionary *keys = [NSMutableDictionary new];
+    NSDictionary *index = [self loadIndex:gameDir];
+    for (NSString *key in index) {
+        NSDictionary *entry = CBDict(index[key]);
+        if ([CBString(entry[@"type"]) isEqualToString:@"mod"] && CBString(entry[@"file"])) keys[entry[@"file"]] = key;
+    }
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSFileManager *fm = NSFileManager.defaultManager;
+        NSString *folder = [gameDir stringByAppendingPathComponent:@"mods"];
+        NSMutableArray *list = [NSMutableArray new];
+        for (NSString *name in [fm contentsOfDirectoryAtPath:folder error:nil]) {
+            @autoreleasepool {
+                BOOL off = [name hasSuffix:@".disabled"];
+                NSString *plain = off ? name.stringByDeletingPathExtension : name;
+                if ([name hasPrefix:@"."] || ![plain.pathExtension.lowercaseString isEqualToString:@"jar"]) continue;
+                NSString *path = [folder stringByAppendingPathComponent:name];
+                NSDictionary *about = [fm attributesOfItemAtPath:path error:nil];
+                if (![about.fileType isEqualToString:NSFileTypeRegular]) continue;
+                // On and off at once: the one that is on counts
+                if (off && [fm fileExistsAtPath:[folder stringByAppendingPathComponent:plain]]) continue;
+                [list addObject:@{@"file": plain, @"on": @(!off), @"size": @(about.fileSize), @"sha1": [self sha1OfMod:path about:about], @"key": keys[plain] ?: @""}];
+            }
+        }
+        [list sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) { return [(NSString *)a[@"file"] localizedStandardCompare:b[@"file"]]; }];
+        reply(list, nil);
+    });
+}
+
+// Off: the file gets another ending, no mod loader looks at it then
+- (NSString *)switchMods:(NSArray *)files on:(BOOL)on profile:(NSString *)profileKey {
+    NSString *gameDir = [self gameDirForProfile:profileKey];
+    if (!gameDir || ![files isKindOfClass:NSArray.class]) return localize(@"browse.error.profile", nil);
+    NSFileManager *fm = NSFileManager.defaultManager;
+    for (NSString *file in files) {
+        if (!CBIsSafeName(file)) return localize(@"browse.error.save", nil);
+        NSString *path = [NSString pathWithComponents:@[gameDir, @"mods", file]], *off = [path stringByAppendingString:@".disabled"];
+        NSString *from = on ? off : path, *to = on ? path : off;
+        if (![fm fileExistsAtPath:from]) continue;
+        NSError *error;
+        [fm removeItemAtPath:to error:nil];
+        if (![fm moveItemAtPath:from toPath:to error:&error]) return error.localizedDescription;
+    }
+    return nil;
+}
+
+- (NSString *)removeMod:(NSString *)file profile:(NSString *)profileKey {
+    NSString *gameDir = [self gameDirForProfile:profileKey];
+    if (!gameDir || !CBIsSafeName(file)) return localize(@"browse.error.profile", nil);
+    NSString *path = [self pathForEntry:@{@"type": @"mod", @"file": file} gameDir:gameDir];
+    NSError *error;
+    if (![NSFileManager.defaultManager removeItemAtPath:path error:&error]) return error.localizedDescription;
+    return nil;  // the index forgets it by itself, see installedForProfile:
 }
 
 #pragma mark - Index of installed content
@@ -380,10 +477,12 @@ static NSString *CBFolderName(NSString *name) {
     // Forget what was deleted or renamed outside the browser
     NSMutableDictionary *index = [self loadIndex:gameDir];
     NSMutableDictionary *alive = [NSMutableDictionary new];
+    NSMutableArray *asleep = [NSMutableArray new];
     for (NSString *key in index) {
         NSDictionary *entry = CBDict(index[key]);
         NSString *path = entry ? [self pathForEntry:entry gameDir:gameDir] : nil;
         if (path && [fm fileExistsAtPath:path]) alive[key] = entry;
+        if (alive[key] && [path hasSuffix:@".disabled"]) [asleep addObject:key];
     }
     if (alive.count != index.count) {
         [self saveIndex:alive gameDir:gameDir];
@@ -398,7 +497,7 @@ static NSString *CBFolderName(NSString *name) {
         }
         files[sub] = names;
     }
-    NSDictionary *result = @{@"index": alive, @"files": files};
+    NSDictionary *result = @{@"index": alive, @"files": files, @"off": asleep};
     return [NSJSONSerialization isValidJSONObject:result] ? result : @{@"index": @{}, @"files": files};
 }
 
@@ -562,6 +661,8 @@ static NSString *CBFolderName(NSString *name) {
         reply(nil, localize(@"browse.error.world_zip", nil));
         return;
     }
+    // An update of a mod that is off stays off. "replaces": the file of the older version, also one put there by hand
+    NSString *replaces = [type isEqualToString:@"mod"] && CBIsSafeName(CBString(body[@"replaces"])) ? body[@"replaces"] : nil;
     NSString *indexKey = isDatapack ? [NSString stringWithFormat:@"%@@%@", key, world] : key;
     int64_t size = [file[@"size"] isKindOfClass:NSNumber.class] ? [file[@"size"] longLongValue] : 0;
 
@@ -578,7 +679,7 @@ static NSString *CBFolderName(NSString *name) {
         }
         NSString *placeError = nil;
         NSString *placed = isWorld
-            ? [self extractWorld:path name:filename.stringByDeletingPathExtension into:folder error:&placeError]
+            ? [ContentBrowserViewController extractWorld:path name:filename.stringByDeletingPathExtension into:folder error:&placeError]
             : [self moveFile:path named:filename into:folder error:&placeError];
         [fm removeItemAtPath:path error:nil];
         if (!placed) {
@@ -589,11 +690,21 @@ static NSString *CBFolderName(NSString *name) {
         dispatch_async(dispatch_get_main_queue(), ^{
             NSMutableDictionary *index = [self loadIndex:gameDir];
             NSDictionary *old = CBDict(index[indexKey]);
+            NSString *placedPath = [folder stringByAppendingPathComponent:placed], *placedOff = [placedPath stringByAppendingString:@".disabled"];
+            BOOL off = NO;
+            if (replaces) {
+                NSString *was = [folder stringByAppendingPathComponent:replaces], *wasOff = [was stringByAppendingString:@".disabled"];
+                off = [fm fileExistsAtPath:wasOff] && ([was isEqualToString:placedPath] || ![fm fileExistsAtPath:was]);
+                if (![was isEqualToString:placedPath]) [fm removeItemAtPath:was error:nil];
+                [fm removeItemAtPath:wasOff error:nil];
+            }
             // An update replaces the old file; a world is never deleted to make room
             if (old && !isWorld && ![CBString(old[@"file"]) isEqualToString:placed]) {
                 NSString *oldPath = [self pathForEntry:old gameDir:gameDir];
                 if (oldPath) [fm removeItemAtPath:oldPath error:nil];
             }
+            if (!isWorld) [fm removeItemAtPath:placedOff error:nil];
+            if (off) [fm moveItemAtPath:placedPath toPath:placedOff error:nil];
             NSMutableDictionary *entry = @{
                 @"source": CBScalar(meta[@"source"]),
                 @"id": CBScalar(meta[@"id"]),
@@ -630,7 +741,7 @@ static NSString *CBFolderName(NSString *name) {
 }
 
 // Unpacks a world zip into saves/, wherever level.dat sits inside it. Returns the new folder name.
-- (NSString *)extractWorld:(NSString *)zipPath name:(NSString *)fallbackName into:(NSString *)saves error:(NSString **)errorOut {
++ (NSString *)extractWorld:(NSString *)zipPath name:(NSString *)fallbackName into:(NSString *)saves error:(NSString **)errorOut {
     NSFileManager *fm = NSFileManager.defaultManager;
     NSError *error;
     UZKArchive *archive = [[UZKArchive alloc] initWithPath:zipPath error:&error];

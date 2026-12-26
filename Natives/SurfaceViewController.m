@@ -17,6 +17,7 @@
 #import "MinecraftResourceUtils.h"
 #import "PLProfiles.h"
 #import "SurfaceViewController.h"
+#import "CrystallClips.h"
 #import "CrystallLoadingView.h"
 #import "CrystallDeviceExtras.h"
 #import "TrackedTextField.h"
@@ -336,6 +337,9 @@ BOOL CrystallMicrophoneWanted(void) {
     [super viewDidAppear:animated];
     [self setNeedsUpdateOfPrefersPointerLocked];
     [CrystallDeviceExtras startGameWatchIn:self];
+    static BOOL seen;
+    if (!seen) [CrystallClips gameAppears:self];
+    seen = YES;
 }
 
 void CrystallResumeGameAudio(void); // crystall_audio.m

@@ -7,4 +7,7 @@
 
 - (NSString *)imageName;
 
+// Unpacks a zip with a world into a folder of worlds; answers with the new folder's name
++ (NSString *)extractWorld:(NSString *)zipPath name:(NSString *)fallbackName into:(NSString *)saves error:(NSString **)errorOut;
+
 @end

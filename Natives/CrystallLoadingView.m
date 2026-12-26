@@ -4,6 +4,7 @@
 #import "PLProfiles.h"
 #import "utils.h"
 
+#include "crystall_join.h"
 #include <math.h>
 #include <stdatomic.h>
 #include <stdio.h>
@@ -770,6 +771,7 @@ static CAShapeLayer *CLLineLayer(UIColor *color) {
 #pragma mark - Hooks from the log thread, the renderer and the exit handler
 
 void CrystallLoadingNoteLog(const char *text) {
+    CrystallJoinNoteLog(text);
     if (!text || !atomic_load(&loadingActive)) return;
     NSInteger stage = -1, mods = -1;
     if (strstr(text, "Beginning JVM launch")) stage = MAX(stage, CrystallLoadingStageJavaPrepare);

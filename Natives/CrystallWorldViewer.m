@@ -2,6 +2,8 @@
 #import <CommonCrypto/CommonDigest.h>
 #import <WebKit/WebKit.h>
 #import "authenticator/BaseAuthenticator.h"
+#import "CrystallQuickInstall.h"
+#import "CrystallServers.h"
 #import "CrystallShortcuts.h"
 #import "CrystallWorldViewer.h"
 #import "LauncherPreferences.h"
@@ -20,7 +22,7 @@ static NSString *const CWScheme = @"crystall-world";
 
 // Answers crystall-world://app/...: the page's own files, and under api/ the worlds and the game's jar
 @interface CrystallWorldFiles : NSObject <WKURLSchemeHandler>
-@property(nonatomic) NSArray<NSDictionary *> *worlds; // {name, path, version, group, date, icon}, Classic also {file}
+@property(nonatomic) NSArray<NSDictionary *> *worlds; // {name, path, version, group, date, icon}, Classic also {file}, servers {server, size}
 @property(nonatomic) NSMutableDictionary<NSString *, NSDictionary *> *single; // The small files of an Alpha dimension: {region: {chunk: path}}
 @property(nonatomic) NSMutableSet<NSValue *> *running;
 @property(nonatomic) dispatch_queue_t queue;
@@ -62,10 +64,62 @@ static NSString *const CWScheme = @"crystall-world";
                 @"version": [profile[@"lastVersionId"] isKindOfClass:NSString.class] ? profile[@"lastVersionId"] : @"",
                 @"icon": @([NSFileManager.defaultManager fileExistsAtPath:world[@"icon"]])}];
         }
+        [self addServersIn:[game stringByAppendingPathComponent:@".bobby"] of:profile named:key to:worlds seen:seen];
     }
     [worlds sortUsingComparator:^NSComparisonResult(NSDictionary *a, NSDictionary *b) { return [b[@"date"] compare:a[@"date"]]; }];
     self.worlds = worlds;
     return self;
+}
+
+// What the mod Bobby kept of the servers one played on: .bobby/<server>/<number>/<namespace>/<dimension>/r.0.0.mca
+- (void)addServersIn:(NSString *)root of:(NSDictionary *)profile named:(NSString *)key to:(NSMutableArray *)worlds seen:(NSMutableSet *)seen {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    if ([seen containsObject:root]) return;
+    [seen addObject:root];
+    NSArray<NSDictionary *> *known = nil;
+    for (NSString *server in [fm contentsOfDirectoryAtPath:root error:nil]) {
+        NSString *folder = [root stringByAppendingPathComponent:server];
+        for (NSString *seed in [fm contentsOfDirectoryAtPath:folder error:nil]) {
+            NSString *path = [folder stringByAppendingPathComponent:seed];
+            unsigned long long size = 0;
+            NSDate *date = NSDate.distantPast;
+            for (NSString *file in [fm enumeratorAtPath:path]) {
+                if (![file hasSuffix:@".mca"]) continue;
+                NSDictionary *attributes = [fm attributesOfItemAtPath:[path stringByAppendingPathComponent:file] error:nil];
+                if (attributes.fileSize <= 8192) continue;
+                size += attributes.fileSize;
+                if (attributes.fileModificationDate) date = [date laterDate:attributes.fileModificationDate];
+            }
+            if (!size) continue;
+            // Its folder names have _ for the : of a port
+            NSString *address = server.stringByRemovingPercentEncoding ?: server;
+            if ([server isEqualToString:@"unknown"]) {
+                for (NSDictionary *join in [NSUserDefaults.standardUserDefaults arrayForKey:@"crystall.joined"]) {
+                    if ([join[@"at"] compare:date] == NSOrderedAscending) address = join[@"address"];
+                }
+            }
+            NSRange port = [address rangeOfString:@"_[0-9]+$" options:NSRegularExpressionSearch];
+            if (port.location != NSNotFound) address = [address stringByReplacingCharactersInRange:NSMakeRange(port.location, 1) withString:@":"];
+            if ([address hasSuffix:@":25565"]) address = [address substringToIndex:address.length - 6];
+            NSString *name = address;
+            if (!known) known = [CrystallServers list];
+            for (NSDictionary *one in known) {
+                NSString *other = [one[@"address"] lowercaseString];
+                if ([other hasSuffix:@":25565"]) other = [other substringToIndex:other.length - 6];
+                if ([other isEqualToString:address.lowercaseString]) name = one[@"name"];
+            }
+            [worlds addObject:@{@"name": name, @"path": path, @"group": key, @"date": date, @"icon": @NO, @"server": address, @"size": @(size),
+                @"version": [profile[@"lastVersionId"] isKindOfClass:NSString.class] ? profile[@"lastVersionId"] : @""}];
+        }
+    }
+}
+
+// Where the region files of a dimension are
+static NSString *CWRegions(NSDictionary *world, NSString *dimension) {
+    if (!world[@"server"]) return [[world[@"path"] stringByAppendingPathComponent:dimension] stringByAppendingPathComponent:@"region"];
+    NSString *folder = @{@"": @"minecraft/overworld", @"DIM-1": @"minecraft/the_nether", @"DIM1": @"minecraft/the_end"}[dimension];
+    if (!folder && [dimension hasPrefix:@"dimensions/"]) folder = [dimension substringFromIndex:11];
+    return folder ? [world[@"path"] stringByAppendingPathComponent:folder] : nil;
 }
 
 // The game version in an id, as one number (1.21.11: 1021011); 0 when there is none. Loaders put their own version
@@ -163,9 +217,10 @@ static NSDictionary *CWDictionary(NSData *data) {
     NSMutableArray *list = [NSMutableArray new];
     [self.worlds enumerateObjectsUsingBlock:^(NSDictionary *world, NSUInteger i, BOOL *stop) {
         [list addObject:@{@"id": @(i).stringValue, @"name": world[@"name"], @"group": world[@"group"], @"icon": world[@"icon"],
-                          @"date": @([world[@"date"] timeIntervalSince1970] * 1000), @"file": world[@"file"] ?: @""}];
+                          @"date": @([world[@"date"] timeIntervalSince1970] * 1000), @"file": world[@"file"] ?: @"",
+                          @"server": world[@"server"] ?: @"", @"size": world[@"size"] ?: @0, @"pic": (world[@"server"] ? [CrystallServers iconOf:world[@"server"]] : nil) ?: @""}];
     }];
-    return [self json:@{@"lang": currentLanguageCode(), @"worlds": list}];
+    return [self json:@{@"lang": currentLanguageCode(), @"worlds": list, @"keep": [CrystallWorldViewer keepsServers]}];
 }
 
 // Alpha and Infdev kept every chunk in a file of its own: 1a/2/c.-q.1u.dat, all numbers with 36 digits
@@ -216,26 +271,36 @@ static NSDictionary *CWDictionary(NSData *data) {
 - (NSData *)infoOf:(NSDictionary *)world {
     if (world[@"file"]) return [self json:@{@"dims": @[]}];
     NSFileManager *fm = NSFileManager.defaultManager;
-    NSString *root = world[@"path"], *more = [root stringByAppendingPathComponent:@"dimensions"];
+    BOOL server = world[@"server"] != nil;
+    NSString *root = world[@"path"], *more = server ? root : [root stringByAppendingPathComponent:@"dimensions"];
     NSMutableArray *paths = [@[@"", @"DIM-1", @"DIM1"] mutableCopy], *dims = [NSMutableArray new];
     for (NSString *space in [fm contentsOfDirectoryAtPath:more error:nil]) {
         for (NSString *name in [fm contentsOfDirectoryAtPath:[more stringByAppendingPathComponent:space] error:nil]) {
+            if (server && [@[@"minecraft/overworld", @"minecraft/the_nether", @"minecraft/the_end"] containsObject:[NSString stringWithFormat:@"%@/%@", space, name]]) continue;
             [paths addObject:[NSString stringWithFormat:@"dimensions/%@/%@", space, name]];
         }
     }
     for (NSString *path in paths) {
-        NSString *folder = [[root stringByAppendingPathComponent:path] stringByAppendingPathComponent:@"region"];
+        NSString *folder = CWRegions(world, path), *last = nil;
+        NSDate *newest = nil;
         NSMutableArray *regions = [NSMutableArray new];
         // .mcr is Beta's; a world that was converted still has them, but plays from the .mca files
         for (NSString *kind in @[@".mca", @".mcr"]) {
             if (regions.count) break;
             for (NSString *file in [fm contentsOfDirectoryAtPath:folder error:nil]) {
-                if ([file hasPrefix:@"r."] && [file hasSuffix:kind] &&
-                    [fm attributesOfItemAtPath:[folder stringByAppendingPathComponent:file] error:nil].fileSize > 8192) [regions addObject:file];
+                if (![file hasPrefix:@"r."] || ![file hasSuffix:kind]) continue;
+                NSDictionary *attributes = [fm attributesOfItemAtPath:[folder stringByAppendingPathComponent:file] error:nil];
+                if (attributes.fileSize <= 8192) continue;
+                [regions addObject:file];
+                NSDate *date = attributes.fileModificationDate;
+                if (date && (!newest || [date compare:newest] == NSOrderedDescending)) {
+                    newest = date;
+                    last = file;
+                }
             }
         }
-        if (!regions.count && ![path hasPrefix:@"dimensions"]) [regions addObjectsFromArray:[self singleChunksIn:[root stringByAppendingPathComponent:path]].allKeys];
-        if (regions.count) [dims addObject:@{@"path": path, @"regions": regions}];
+        if (!regions.count && !server && ![path hasPrefix:@"dimensions"]) [regions addObjectsFromArray:[self singleChunksIn:[root stringByAppendingPathComponent:path]].allKeys];
+        if (regions.count) [dims addObject:@{@"path": path, @"regions": regions, @"last": last ?: @"", @"date": @(newest.timeIntervalSince1970)}];
     }
     return [self json:@{@"dims": dims}];
 }
@@ -280,7 +345,15 @@ static NSDictionary *CWDictionary(NSData *data) {
             NSString *folder = query[@"p"].stringByDeletingLastPathComponent.stringByDeletingLastPathComponent;
             return [self regionFrom:[self singleChunksIn:[world[@"path"] stringByAppendingPathComponent:folder]][query[@"p"].lastPathComponent]];
         }
-        return [NSData dataWithContentsOfFile:[world[@"path"] stringByAppendingPathComponent:query[@"p"]] options:NSDataReadingMappedIfSafe error:nil];
+        NSString *file = [world[@"path"] stringByAppendingPathComponent:query[@"p"]];
+        if (world[@"server"]) {
+            // The page asks for region/r.0.0.mca as in a world
+            NSString *folder = query[@"p"].stringByDeletingLastPathComponent;
+            if (![folder.lastPathComponent isEqualToString:@"region"]) return nil;
+            file = [CWRegions(world, folder.stringByDeletingLastPathComponent) stringByAppendingPathComponent:query[@"p"].lastPathComponent];
+            if (!file) return nil;
+        }
+        return [NSData dataWithContentsOfFile:file options:NSDataReadingMappedIfSafe error:nil];
     }
     return nil;
 }
@@ -324,6 +397,7 @@ static NSDictionary *CWDictionary(NSData *data) {
 
 @interface CrystallWorldViewer () <WKScriptMessageHandler, WKNavigationDelegate>
 @property(nonatomic) WKWebView *web;
+@property(nonatomic) CrystallWorldFiles *files;
 @property(nonatomic) CADisplayLink *link;
 @property(nonatomic, copy) NSString *lastPad;
 @property(nonatomic) BOOL padReady;
@@ -343,7 +417,8 @@ static NSDictionary *CWDictionary(NSData *data) {
     [super viewDidLoad];
     self.view.backgroundColor = [UIColor colorWithRed:0.05 green:0.04 blue:0.08 alpha:1];
     WKWebViewConfiguration *config = [WKWebViewConfiguration new];
-    [config setURLSchemeHandler:[CrystallWorldFiles new] forURLScheme:CWScheme];
+    self.files = [CrystallWorldFiles new];
+    [config setURLSchemeHandler:self.files forURLScheme:CWScheme];
     CWMessageProxy *proxy = [CWMessageProxy new];
     proxy.target = self;
     [config.userContentController addScriptMessageHandler:proxy name:@"crystall"];
@@ -428,12 +503,54 @@ static NSDictionary *CWDictionary(NSData *data) {
     NSString *action = body[@"action"];
     if ([action isEqual:@"close"]) {
         [self dismissViewControllerAnimated:YES completion:nil];
+    } else if ([action isEqual:@"keepServers"]) {
+        [self keepServers];
+    } else if ([action isEqual:@"forgetServer"] && [body[@"world"] isKindOfClass:NSString.class]) {
+        [self forgetServer:body[@"world"]];
     } else if ([action isEqual:@"photo"] && [body[@"data"] isKindOfClass:NSString.class]) {
         NSData *data = [[NSData alloc] initWithBase64EncodedString:body[@"data"] options:0];
         UIImage *image = data ? [UIImage imageWithData:data] : nil;
         if (image) UIImageWriteToSavedPhotosAlbum(image, self, @selector(image:savedWithError:context:), NULL);
         else [self photoSaved:NO];
     }
+}
+
+#pragma mark - Servers
+
+static BOOL fetchingBobby;
+
+// Whether the chosen profile keeps what one sees on servers. That is done by the mod Bobby (github.com/Johni0702/bobby).
++ (NSDictionary *)keepsServers {
+    NSDictionary *target = [CrystallQuickInstall targetOfSelectedProfile];
+    BOOL there = NO;
+    for (NSString *file in [NSFileManager.defaultManager contentsOfDirectoryAtPath:[CrystallQuickInstall.gameFolder stringByAppendingPathComponent:@"mods"] error:nil]) {
+        NSString *lower = file.lowercaseString;
+        if ([lower hasPrefix:@"bobby"] && [lower hasSuffix:@".jar"]) there = YES;
+    }
+    BOOL can = [@[@"fabric", @"quilt"] containsObject:target[@"loader"] ?: @""];
+    return @{@"state": there ? @"on" : fetchingBobby ? @"busy" : can ? @"off" : @"no", @"profile": PLProfiles.current.selectedProfileName ?: @""};
+}
+
+- (void)keepServers {
+    if (fetchingBobby) return;
+    fetchingBobby = YES;
+    [CrystallQuickInstall installMods:@[@"bobby"] done:^(NSArray<NSString *> *failed, NSString *error) {
+        fetchingBobby = NO;
+        NSMutableDictionary *state = [CrystallWorldViewer keepsServers].mutableCopy;
+        if (failed.count) state[@"error"] = error ?: @"";
+        NSString *text = [[NSString alloc] initWithData:[NSJSONSerialization dataWithJSONObject:state options:0 error:nil] encoding:NSUTF8StringEncoding];
+        [self.web evaluateJavaScript:[NSString stringWithFormat:@"worldview.keeps(%@)", text] completionHandler:nil];
+    }];
+}
+
+// Deletes what was kept of a server
+- (void)forgetServer:(NSString *)number {
+    NSDictionary *world = [self.files worldFrom:@{@"w": number}];
+    if (!world[@"server"]) return;
+    NSError *error;
+    BOOL gone = [NSFileManager.defaultManager removeItemAtPath:world[@"path"] error:&error];
+    if (!gone) NSLog(@"[WorldViewer] %@ was not deleted: %@", world[@"server"], error.localizedDescription);
+    [self.web evaluateJavaScript:[NSString stringWithFormat:@"worldview.forgot('%ld', %@)", (long)number.integerValue, gone ? @"true" : @"false"] completionHandler:nil];
 }
 
 - (void)image:(UIImage *)image savedWithError:(NSError *)error context:(void *)context {

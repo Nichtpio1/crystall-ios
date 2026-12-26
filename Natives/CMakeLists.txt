@@ -109,6 +109,7 @@ add_executable(Crystall
   dyld_bypass_validation.m
   dyld_patch_platform.m
   main.m
+  crystall_join.c
   main_hook.m
   JavaLauncher.m
   external/fishhook/fishhook.c
@@ -184,6 +185,11 @@ add_executable(Crystall
   CrystallBenchmark.m
   CrystallBestSettings.m
   pclink/link_stream.m
+  CrystallClipBuffer.m
+  CrystallClips.m
+  CrystallCloud.m
+  CrystallServers.m
+  CrystallSkins.m
   CrystallWorldViewer.m
   CrystallLoadingView.m
   CustomControlsViewController.m
@@ -251,6 +257,7 @@ target_link_libraries(Crystall
   "-framework PhotosUI"
   "-framework QuartzCore"
   "-framework QuickLook"
+  "-framework ReplayKit"
   "-framework UIKit"
   "-framework UniformTypeIdentifiers"
   "-framework UserNotifications"

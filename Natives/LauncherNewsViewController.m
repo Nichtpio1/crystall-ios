@@ -14,6 +14,9 @@
 #import "CrystallReport.h"
 #import "CrystallShortcuts.h"
 #import "CrystallBenchmark.h"
+#import "CrystallCloud.h"
+#import "CrystallServers.h"
+#import "CrystallSkins.h"
 #import "CrystallWorldViewer.h"
 #import "CrystallBestSettings.h"
 #import "CrystallPCPage.h"
@@ -134,6 +137,8 @@ enum {
         [self showWarningAlert:@"limited_ram" hasPreference:YES exitWhenCompleted:NO];
     }
 
+    __weak LauncherNewsViewController *weakPage = self;
+    CrystallCloud.changed = ^{ [weakPage setNeedsHomeRefresh]; };
     self.navigationItem.leftBarButtonItem = [LauncherSplitViewController sidebarItemFor:self.splitViewController];
     self.navigationItem.rightBarButtonItem = [sidebarViewController drawAccountButton];
     self.navigationItem.leftItemsSupplementBackButton = true;
@@ -315,6 +320,11 @@ enum {
     CrystallQuickInstall.changed = ^{ [weakHome setNeedsHomeRefresh]; };
     data[@"quick"] = [CrystallQuickInstall stateForSelectedProfile];
     data[@"shotCount"] = @(shots.count);
+
+    CrystallServers.changed = ^{ [weakHome setNeedsHomeRefresh]; };
+    data[@"servers"] = [CrystallServers list];
+    data[@"cloud"] = [CrystallCloud line] ?: @"";
+    [CrystallServers refresh];
 
     // The signed-in account
     NSDictionary *auth = BaseAuthenticator.current.authData;
@@ -499,6 +509,16 @@ enum {
         [CrystallBenchmark openFrom:self];
     } else if ([action isEqualToString:@"worldViewer"]) {
         [CrystallWorldViewer presentFrom:self];
+    } else if ([action isEqualToString:@"joinServer"]) {
+        if ([body[@"key"] isKindOfClass:NSString.class]) [CrystallShortcuts play:PLProfiles.current.selectedProfileName server:body[@"key"]];
+    } else if ([action isEqualToString:@"addServer"]) {
+        [CrystallServers addFrom:self];
+    } else if ([action isEqualToString:@"removeServer"]) {
+        if ([body[@"key"] isKindOfClass:NSString.class]) [CrystallServers remove:body[@"key"]];
+    } else if ([action isEqualToString:@"cloud"]) {
+        [CrystallCloud openFrom:self];
+    } else if ([action isEqualToString:@"skins"]) {
+        [CrystallSkins openFrom:self];
     } else if ([action isEqualToString:@"watch"]) {
         [CrystallWatch openFrom:self];
     } else if ([action isEqualToString:@"worlds"]) {

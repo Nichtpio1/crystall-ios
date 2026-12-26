@@ -15,6 +15,9 @@
 // A crystall:// link (or a livecontainer:// one carrying it). Returns NO if it is not ours.
 + (BOOL)handleURL:(NSURL *)url;
 
+// Starts an instance and joins a server
++ (void)play:(NSString *)profileName server:(NSString *)address;
+
 // LiveContainer keeps the link it launched us with: picks it up once at start
 + (void)handleLaunchURLFromContainer;
 

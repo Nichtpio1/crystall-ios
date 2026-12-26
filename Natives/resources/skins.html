@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<!-- Skins and capes come through the app, never from here -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src file: 'self'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'">
+<title>Skin</title>
+<style>
+  :root { --bg: #f2f2f7; --card: #fff; --fill: rgba(118, 118, 128, .14); --label: #000; --label2: rgba(60, 60, 67, .62); --line: rgba(60, 60, 67, .16); --accent: #7d35bd; --stage: #dcd7e4; --red: #d70015; --seg: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #000; --card: #1c1c1e; --fill: rgba(118, 118, 128, .28); --label: #fff; --label2: rgba(235, 235, 245, .62); --line: rgba(84, 84, 88, .6); --accent: #8b46c8; --stage: #242028; --red: #ff6961; --seg: #636366; } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--label); font: 16px/1.35 -apple-system, "SF Pro Text", system-ui, "Segoe UI", sans-serif; -webkit-text-size-adjust: 100%; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  button, input { font: inherit; color: inherit; } button { border: 0; background: none; padding: 0; } button:active { opacity: .6; } button:disabled { opacity: .45; }
+  [hidden] { display: none !important; } svg { display: block; }
+  main { height: 100%; display: grid; grid-template-columns: minmax(300px, 42%) 1fr; }
+  .left { display: flex; flex-direction: column; padding: 20px 0 20px 20px; min-height: 0; }
+  #stage { flex: 1; min-height: 0; border-radius: 22px; background: var(--stage); position: relative; overflow: hidden; touch-action: none; }
+  #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #who { position: absolute; left: 18px; top: 14px; right: 18px; font-weight: 600; pointer-events: none; } #who small { display: block; font-weight: 400; font-size: 13px; color: var(--label2); }
+  .under { padding-top: 14px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .seg { display: flex; border-radius: 12px; background: var(--fill); padding: 3px; } .seg button { padding: 0 14px; height: 38px; border-radius: 9px; font-size: 15px; } .seg .on { background: var(--seg); font-weight: 600; }
+  .btn { height: 44px; padding: 0 20px; border-radius: 13px; background: var(--fill); font-weight: 600; } .btn.main { background: var(--accent); color: #fff; flex: 1; min-width: 150px; } .btn.red { color: var(--red); }
+  .right { overflow-y: auto; padding: 20px 20px calc(30px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; }
+  h2 { font-size: 20px; margin: 0 0 12px; } section + section { margin-top: 28px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
+  .tile { border-radius: 16px; background: var(--card); padding: 12px 8px 10px; box-shadow: inset 0 0 0 1px var(--line); display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; min-height: 144px; justify-content: flex-end; }
+  .tile.on { box-shadow: inset 0 0 0 2.5px var(--accent); }
+  .tile canvas { height: 92px; image-rendering: pixelated; } .tile .cape { height: 80px; }
+  .tile span { font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tile.add { background: none; justify-content: center; color: var(--label2); text-align: center; } .tile.add span { white-space: normal; } .tile.add svg { width: 30px; height: 30px; color: var(--accent); }
+  .note { color: var(--label2); font-size: 14px; margin: 0 0 12px; } .note.bad { color: var(--red); }
+  #ask { display: flex; gap: 10px; margin-bottom: 14px; } #ask input { flex: 1; min-width: 0; height: 44px; border-radius: 13px; border: 0; background: var(--fill); padding: 0 14px; -webkit-user-select: text; user-select: text; outline: none; }
+  #say { min-height: 20px; font-size: 14px; color: var(--label2); padding-top: 10px; } #say.bad { color: var(--red); }
+  @media (max-width: 700px) { html, body { height: auto; } main { display: block; height: auto; } .left { padding: 14px 16px 0; } #stage { flex: none; height: 46vh; min-height: 280px; } .right { padding: 18px 16px calc(30px + env(safe-area-inset-bottom)); overflow: visible; } }
+  @media (max-height: 460px) { .left { padding-top: 10px; padding-bottom: 10px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="left">
+    <div id="stage"><canvas id="view"></canvas><div id="who"></div></div>
+    <div class="under">
+      <div class="seg" role="group"><button id="wide"></button><button id="slim"></button></div>
+      <button class="btn main" id="wear"></button>
+      <button class="btn red" id="remove" hidden></button>
+    </div>
+    <div id="say" role="status"></div>
+  </div>
+  <div class="right">
+    <section>
+      <h2 data-t="skins"></h2>
+      <div id="ask" hidden><input id="name" type="text" maxlength="16" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button class="btn" id="find"></button></div>
+      <div class="grid" id="skins"></div>
+      <input id="file" type="file" accept="image/png,image/*" hidden>
+    </section>
+    <section id="capeSec" hidden>
+      <h2 data-t="capes"></h2>
+      <div class="grid" id="capes"></div>
+    </section>
+  </div>
+</main>
+<script src="skins.js"></script>
+</body>
+</html>

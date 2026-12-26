@@ -17,6 +17,7 @@
 
 #import "authenticator/BaseAuthenticator.h"
 #import "ios_uikit_bridge.h"
+#import "CrystallCloud.h"
 #import "CrystallBenchmark.h"
 #import "CrystallBuiltInJIT.h"
 #import "JavaLauncher.h"
@@ -383,6 +384,20 @@ static void replaceMCEFForIOS(NSString *gameDir, NSDictionary *launchTarget) {
     }
 }
 
+// Bobby keeps the chunks one saw on a server, for the World Viewer. It leaves out the ones around the player when they
+// leave, so a small mod of Crystall's (mods/crystall-servers) goes with it. It stays in the app: Fabric gets its path.
+static NSString *keepsServerChunks(NSString *gameDir, NSDictionary *launchTarget) {
+    NSString *mainClass = launchTarget[@"mainClass"];
+    if (![mainClass isKindOfClass:NSString.class] || ![mainClass containsString:@"fabricmc"]) return nil;
+    NSString *mod = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"servers/crystall-servers.jar"];
+    if (![fm fileExistsAtPath:mod]) return nil;
+    for (NSString *file in [fm contentsOfDirectoryAtPath:[gameDir stringByAppendingPathComponent:@"mods"] error:nil]) {
+        NSString *lower = file.lowercaseString;
+        if ([lower hasPrefix:@"bobby"] && [lower hasSuffix:@".jar"]) return mod;
+    }
+    return nil;
+}
+
 // A Fabric mod's own description, or nil
 static NSDictionary *fabricModInfo(NSString *path) {
     UZKArchive *archive = [[UZKArchive alloc] initWithPath:path error:nil];
@@ -570,7 +585,7 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     }
 
     BOOL launchJar = NO;
-    NSString *metalAgent, *benchmark;
+    NSString *metalAgent, *benchmark, *serverMod;
     NSString *gameDir;
     NSString *defaultJRETag;
     NSCAssert(launchTarget, @"Unexpected nil launchTarget");
@@ -628,6 +643,13 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
         metalAgent = useMetalMod(gameDir, launchTarget);
         benchmark = [CrystallBenchmark prepareLaunchIn:gameDir];
         disableForgeEarlyWindow(gameDir, launchTarget);
+        [CrystallCloud gameStarts];
+        serverMod = keepsServerChunks(gameDir, launchTarget);
+        // 1.14 to 1.19 would join a server before the game has loaded (crystall_join.h)
+        NSString *joining = launchTarget[@"inheritsFrom"] ?: launchTarget[@"id"];
+        int minor = [joining isKindOfClass:NSString.class] && [joining hasPrefix:@"1."] ? [joining substringFromIndex:2].intValue : 0;
+        if (getenv("CRYSTALL_QUICKPLAY_SERVER") && minor >= 14 && minor <= 19) setenv("CRYSTALL_JOIN_WAIT", "1", 1);
+        else unsetenv("CRYSTALL_JOIN_WAIT");
     } else {
         defaultJRETag = @"execute_jar";
         gameDir = @(getenv("GAME_DIR"));
@@ -771,6 +793,7 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     margv[++margc] = [NSString stringWithFormat:@"-Duser.timezone=%@", NSTimeZone.localTimeZone.name].UTF8String;
     margv[++margc] = [NSString stringWithFormat:@"-DUIScreen.maximumFramesPerSecond=%d", (int)UIScreen.mainScreen.maximumFramesPerSecond].UTF8String;
     margv[++margc] = "-Dorg.lwjgl.glfw.checkThread0=false";
+    if (serverMod) margv[++margc] = [NSString stringWithFormat:@"-Dfabric.addMods=%@", serverMod].UTF8String;
     margv[++margc] = "-Dorg.lwjgl.system.allocator=system";
     //margv[++margc] = "-Dorg.lwjgl.util.NoChecks=true";
     margv[++margc] = "-Dlog4j2.formatMsgNoLookups=true";

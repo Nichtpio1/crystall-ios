@@ -219,6 +219,23 @@
   .vtools { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; }
   .vtools span { font-size: 14px; color: var(--label2); }
 
+  .mbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 12px; }
+  .mbar .mt { flex: 1; min-width: 170px; }
+  .mbar b { display: block; font-size: 17px; }
+  .mbar small { display: block; font-size: 13px; color: var(--label2); }
+  .mbar small.warn { color: var(--orange); }
+  .mod .ic { width: 40px; height: 40px; border-radius: 9px; }
+  .mod .ph { font-size: 18px; }
+  .mod.off .ic, .mod.off .vt { opacity: .45; }
+  .mod .get { min-width: 0; }
+  .bin { flex: none; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; color: var(--label2); }
+  .bin svg { width: 17px; height: 17px; }
+  .switch { flex: none; width: 51px; height: 31px; border-radius: 16px; background: var(--fill2); padding: 2px; transition: background .2s; }
+  .switch i { display: block; width: 27px; height: 27px; border-radius: 14px; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, .2); transition: transform .2s; }
+  .switch.on { background: #34c759; }
+  .switch.on i { transform: translateX(20px); }
+  .switch:active { opacity: 1; }
+
   .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
   .gallery button { display: block; border-radius: 12px; overflow: hidden; background: var(--card); text-align: left; }
   .gallery img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--fill); }

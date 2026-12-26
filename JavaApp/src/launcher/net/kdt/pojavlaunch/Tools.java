@@ -216,6 +216,8 @@ public final class Tools {
                 host = server.substring(0, colon);
                 port = server.substring(colon + 1);
             }
+            // The app holds the game's question for the address back until it has loaded; a number is never asked for
+            if (System.getenv("CRYSTALL_JOIN_WAIT") != null && (host.indexOf(':') >= 0 || host.matches("[0-9.]+"))) host = "join.crystall";
             out.add("--server");
             out.add(host);
             out.add("--port");
