@@ -464,6 +464,15 @@ static id CSNBTRead(const uint8_t *b, size_t n, size_t *p, uint8_t type, int dep
         if (item.value.length) request[item.name] = item.value;
     }
     if (!request[@"profile"]) return YES;
+    [self playSoon:request];
+    return YES;
+}
+
++ (void)play:(NSString *)profileName server:(NSString *)address {
+    if (profileName.length && address.length) [self playSoon:@{@"profile": profileName, @"server": address}];
+}
+
++ (void)playSoon:(NSDictionary *)request {
     pendingPlay = request.mutableCopy;
     [pendingTimer invalidate];
     __block int tries = 0;
@@ -475,7 +484,6 @@ static id CSNBTRead(const uint8_t *b, size_t n, size_t *p, uint8_t type, int dep
             pendingPlay = nil;
         }
     }];
-    return YES;
 }
 
 + (void)handleLaunchURLFromContainer {
@@ -530,6 +538,11 @@ static id CSNBTRead(const uint8_t *b, size_t n, size_t *p, uint8_t type, int dep
     }
     if (request[@"server"] && !request[@"world"]) {
         setenv(CSServerEnv, [request[@"server"] UTF8String], 1);
+        // Before 1.20 the game does not know the name of a server it was started into: the World Viewer looks here
+        NSMutableArray *joined = [[NSUserDefaults.standardUserDefaults arrayForKey:@"crystall.joined"] ?: @[] mutableCopy];
+        [joined addObject:@{@"address": request[@"server"], @"at": NSDate.date}];
+        if (joined.count > 200) [joined removeObjectAtIndex:0];
+        [NSUserDefaults.standardUserDefaults setObject:joined forKey:@"crystall.joined"];
     } else {
         unsetenv(CSServerEnv);
     }

@@ -632,6 +632,11 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
         benchmark = [CrystallBenchmark prepareLaunchIn:gameDir];
         disableForgeEarlyWindow(gameDir, launchTarget);
         serverMod = keepsServerChunks(gameDir, launchTarget);
+        // 1.14 to 1.19 would join a server before the game has loaded (crystall_join.h)
+        NSString *joining = launchTarget[@"inheritsFrom"] ?: launchTarget[@"id"];
+        int minor = [joining isKindOfClass:NSString.class] && [joining hasPrefix:@"1."] ? [joining substringFromIndex:2].intValue : 0;
+        if (getenv("CRYSTALL_QUICKPLAY_SERVER") && minor >= 14 && minor <= 19) setenv("CRYSTALL_JOIN_WAIT", "1", 1);
+        else unsetenv("CRYSTALL_JOIN_WAIT");
     } else {
         defaultJRETag = @"execute_jar";
         gameDir = @(getenv("GAME_DIR"));

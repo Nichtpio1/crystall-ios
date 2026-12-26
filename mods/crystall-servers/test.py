@@ -95,12 +95,17 @@ def main():
         if "Done (" in open(results + "/server.txt").read():
             break
     open(game + "/options.txt", "w").write("onboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\npauseOnLostFocus:false\nrenderDistance:6\nmaxFps:30\nsoundCategory_master:0.0\njoinedFirstServer:true\n")
-    asked = ["--quickPlayMultiplayer", "localhost:25565"] if number >= (1, 20) else ["--server", "localhost", "--port", "25565"]
+    # Joins as Crystall does: older versions wait for their loading, asked with a number to see that this works too
+    env = dict(os.environ, LIBGL_ALWAYS_SOFTWARE="1", GALLIUM_DRIVER="llvmpipe")
+    if number < (1, 20):
+        subprocess.run(["gcc", "-shared", "-fPIC", "-o", home + "/wait.so", os.path.join(os.path.dirname(os.path.abspath(__file__)), "wait.c"), "-ldl", "-lpthread"], check=True)
+        env.update(LD_PRELOAD=home + "/wait.so", CRYSTALL_JOIN_WAIT="1", CRYSTALL_QUICKPLAY_SERVER="127.0.0.1:25565")
+    asked = ["--quickPlayMultiplayer", "localhost:25565"] if number >= (1, 20) else ["--server", "join.crystall", "--port", "25565"]
     clog = open(results + "/game.txt", "w")
     c = subprocess.Popen(["xvfb-run", "-a", "-s", "-screen 0 854x480x24", "java", "-Xmx2G", "-Djava.library.path=" + home + "/natives", "-Dfabric.addMods=" + mod,
                           "-cp", ":".join(path + [jar]), fabric["mainClass"], "--username", "Tester", "--version", version, "--gameDir", game, "--assetsDir", home + "/assets",
                           "--assetIndex", mc["assetIndex"]["id"], "--uuid", "00000000000000000000000000000001", "--accessToken", "0", "--userType", "legacy", "--versionType", "release"] + asked,
-                         cwd=game, stdout=clog, stderr=clog, env=dict(os.environ, LIBGL_ALWAYS_SOFTWARE="1", GALLIUM_DRIVER="llvmpipe"))
+                         cwd=game, stdout=clog, stderr=clog, env=env)
     joined = 0
     for _ in range(150):
         time.sleep(2)

@@ -9,13 +9,15 @@ var TEXT = {
     fetching: "Loading Minecraft's textures, only this once (about 30 MB)", back: "Back", time: "Time of day", morning: "Morning", evening: "Evening", night: "Night", runs: "Let time run", bright: "Full bright",
     slice: "Slice the world", sliceHint: "Take everything above a height away.", height: "Up to height", caves: "Show caves", whole: "Whole world", places: "Fly to", player: "Where you left off", spawn: "World spawn",
     view: "View", detail: "Full detail", distance: "Distance", speed: "Flying speed", chunks: "chunks", building: "building", saved: "Photo saved", notSaved: "Photo not saved. Allow Photos for Crystall in Settings", overworld: "Overworld", nether: "Nether", end: "End", all: "All",
-    hint: "Left: fly · Right: look around · Tap a block to see what it is", hintKeys: "WASD to fly, drag to look, Space and Shift for up and down, click a block", xray: "X-ray: only ores, chests and spawners" },
+    hint: "Left: fly · Right: look around · Tap a block to see what it is", hintKeys: "WASD to fly, drag to look, Space and Shift for up and down, click a block", xray: "X-ray: only ores, chests and spawners",
+    servers: "Servers you visited", serversHint: "Play on a server, leave, and look at everything you saw there from above. Only what you were close enough to see is kept.", keep: "Keep the servers I visit", keeping: "Installing", kept: "On for {p}", keepFor: "Adds the free mod Bobby to {p}.", keepNo: "This works with Fabric from Minecraft 1.16 on. Choose such a profile on Home first; {p} has no Fabric.", keepFail: "That did not work: {e}", forget: "Delete", forgetSure: "Tap again to delete", yours: "Your worlds" },
   de: { title: "Welt-Ansicht", choose: "Flieg durch deine Welten, ohne Minecraft zu starten.", none: "Noch keine Welten", noneHint: "Erstelle in Minecraft eine Welt, dann erscheint sie hier.",
     loading: "Lese die Blöcke des Spiels", opening: "Öffne die Welt", failed: "Diese Welt lässt sich nicht anzeigen", noJar: "Die Blöcke und Texturen von Minecraft fehlen. Verbinde dich mit dem Internet und melde dich in Crystall mit deinem Microsoft-Konto an, oder starte einmal eine Minecraft-Version ab 1.13.",
     fetching: "Lade die Texturen von Minecraft, nur dieses eine Mal (etwa 30 MB)", back: "Zurück", time: "Tageszeit", morning: "Morgen", evening: "Abend", night: "Nacht", runs: "Zeit laufen", bright: "Ganz hell",
     slice: "Welt aufschneiden", sliceHint: "Nimmt alles über einer Höhe weg.", height: "Bis Höhe", caves: "Höhlen zeigen", whole: "Ganze Welt", places: "Flieg zu", player: "Wo du aufgehört hast", spawn: "Weltspawn",
     view: "Ansicht", detail: "Volle Details", distance: "Sichtweite", speed: "Fluggeschwindigkeit", chunks: "Chunks", building: "baue", saved: "Foto gesichert", notSaved: "Foto nicht gesichert. Erlaube Crystall in den Einstellungen Fotos", overworld: "Oberwelt", nether: "Nether", end: "Ende", all: "Alles",
-    hint: "Links: fliegen · Rechts: umsehen · Tippe auf einen Block, um zu sehen, was es ist", hintKeys: "WASD zum Fliegen, ziehen zum Umsehen, Leertaste und Shift für hoch und runter, Block anklicken", xray: "Röntgen: nur Erze, Truhen und Spawner" }
+    hint: "Links: fliegen · Rechts: umsehen · Tippe auf einen Block, um zu sehen, was es ist", hintKeys: "WASD zum Fliegen, ziehen zum Umsehen, Leertaste und Shift für hoch und runter, Block anklicken", xray: "Röntgen: nur Erze, Truhen und Spawner",
+    servers: "Besuchte Server", serversHint: "Spiel auf einem Server, geh wieder runter und sieh dir alles, was du dort gesehen hast, von oben an. Behalten wird nur, was nah genug war.", keep: "Besuchte Server behalten", keeping: "Wird installiert", kept: "An für {p}", keepFor: "Fügt {p} den kostenlosen Mod Bobby hinzu.", keepNo: "Das geht mit Fabric ab Minecraft 1.16. Wähle zuerst auf der Startseite so ein Profil; {p} hat kein Fabric.", keepFail: "Das hat nicht geklappt: {e}", forget: "Löschen", forgetSure: "Zum Löschen nochmal tippen", yours: "Deine Welten" }
 };
 var T = TEXT.en;
 function native(action, extra) {
@@ -1132,18 +1134,38 @@ function cover_(title, text, bar, button) {
   c.appendChild(box);
 }
 var BACK = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
-var worlds = [];
+var worlds = [], keep = null;
 function chooser() {
   dim = null; world = null; $("ui").hidden = true; document.body.classList.remove("clean");
   var c = $("cover"), p = el("div", "pick"), bar = el("div", "bar"), b = el("button", "round glass"); c.classList.remove("gone"); c.textContent = "";
   b.innerHTML = BACK; b.onclick = goBack; b.setAttribute("aria-label", T.back); bar.appendChild(b); bar.appendChild(el("h1", "", T.title)); p.appendChild(bar);
-  p.appendChild(el("p", "", worlds.length ? T.choose : T.noneHint));
+  var own = worlds.filter(function (w) { return !w.server; }), visited = worlds.filter(function (w) { return w.server; });
+  p.appendChild(el("p", "", own.length ? T.choose : T.noneHint));
+  p.appendChild(cards(own));
+  if (keep) {
+    p.appendChild(el("h2", "", T.servers)); p.appendChild(el("p", "sub", T.serversHint));
+    p.appendChild(keeper()); if (visited.length) p.appendChild(cards(visited));
+  }
+  c.appendChild(p);
+}
+// Whether the chosen profile keeps the servers one plays on, and the button that makes it so
+function keeper() {
+  var k = keep, box = el("div", "keep " + k.state), words = function (s) { return s.replace("{p}", k.profile).replace("{e}", k.error || ""); };
+  if (k.state === "on") { box.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>'; box.appendChild(el("span", "", words(T.kept))); return box; }
+  if (k.state === "no") { box.appendChild(el("span", "", words(T.keepNo))); return box; }
+  var b = el("button", "btn", k.state === "busy" ? T.keeping : T.keep); b.disabled = k.state === "busy";
+  b.onclick = function () { k.state = "busy"; k.error = ""; native("keepServers"); box.replaceWith(keeper()); };
+  box.appendChild(b); box.appendChild(el("span", "", words(k.error ? T.keepFail : T.keepFor))); return box;
+}
+function size(n) { return n >= 1e9 ? (n / 1e9).toFixed(1) + " GB" : n >= 1e6 ? Math.round(n / 1e6) + " MB" : Math.max(1, Math.round(n / 1e3)) + " KB"; }
+function cards(list) {
   var grid = el("div", "grid");
-  worlds.forEach(function (w) {
-    var card = el("button", "world"), pic = el(w.icon ? "img" : "i", "pic"), t = el("div");
-    if (w.icon) pic.src = api("file", { w: w.id, p: "icon.png" });
+  list.forEach(function (w) {
+    var card = el("button", "world"), pic = el(w.icon || w.pic ? "img" : "i", "pic"), t = el("div");
+    if (w.icon || w.pic) pic.src = w.pic || api("file", { w: w.id, p: "icon.png" });
     t.appendChild(el("b", "", w.name)); t.appendChild(el("span", "", new Date(w.date).toLocaleDateString(T === TEXT.de ? "de" : "en", { day: "numeric", month: "short", year: "numeric" }))); if (w.group) t.appendChild(el("span", "", w.group));
     card.appendChild(pic); card.appendChild(t); card.onclick = function () { open(w); }; grid.appendChild(card);
+    if (w.server) { server(w, card, t); return; }
     // Its real name and version, from level.dat
     if (w.level === undefined) w.level = bytes(api("file", { w: w.id, p: w.file || "level.dat" })).then(function (b) { return ask(workers[0], w.file ? { type: "level", bytes: new Uint8Array(b) } : { type: "nbt", bytes: new Uint8Array(b) }); }).then(function (m) {
       if (w.file) return { name: m && m.name !== "A Nice World" && m.name || "", version: "Classic" };
@@ -1157,7 +1179,48 @@ function chooser() {
       if (line) { if (!t.children[2]) t.appendChild(el("span")); t.children[2].textContent = line; }
     });
   });
-  p.appendChild(grid); c.appendChild(p);
+  return grid;
+}
+function server(w, card, t) {
+  t.children[1].textContent += " · " + size(w.size);
+  if (w.server !== w.name) t.lastChild.textContent = w.server;
+  var x = el("button", "del"), sure = 0; x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.500h4V7M7 7l1 12.500h8L17 7"/></svg>'; x.setAttribute("aria-label", T.forget);
+  x.onclick = function (e) {
+    e.stopPropagation();
+    if (sure) { native("forgetServer", { world: w.id }); return; }
+    sure = setTimeout(function () { sure = 0; x.classList.remove("sure"); x.lastChild.remove(); }, 3500);
+    x.classList.add("sure"); x.appendChild(el("span", "", T.forgetSure));
+  };
+  var hold = el("div", "held"); card.replaceWith(hold); hold.appendChild(card); hold.appendChild(x);
+}
+// Where one stood last on a server: in the middle of the chunks that were saved last
+function lastSeen(w) {
+  var d = w.dims.slice().sort(function (a, b) { return b.date - a.date; })[0];
+  if (!d || !d.last) return Promise.resolve(null);
+  return bytes(api("file", { w: w.id, p: (d.path ? d.path + "/" : "") + "region/" + d.last })).then(function (b) {
+    var v = new DataView(b), n = d.last.split("."), all = [], x = 0, z = 0;
+    if (b.byteLength < 8192) return null;
+    for (var i = 0; i < 1024; i++) if (v.getUint32(i * 4)) all.push([v.getUint32(4096 + i * 4), i & 31, i >> 5]);
+    if (!all.length) return null;
+    var newest = Math.max.apply(null, all.map(function (a) { return a[0]; }));
+    all = all.filter(function (a) { return a[0] >= newest - 60; });
+    all.forEach(function (a) { x += a[1]; z += a[2]; });
+    x /= all.length; z /= all.length;
+    var at = { x: (n[1] * 32 + x) * 16 + 8, y: d.kind === 0 ? 75 : 60, z: (n[2] * 32 + z) * 16 + 8, dim: d.key };
+    if (d.kind === 1) return at;
+    // How high the land is there: the highest part of that chunk with something in it
+    var c = all.sort(function (a, b) { return Math.hypot(a[1] - x, a[2] - z) - Math.hypot(b[1] - x, b[2] - z); })[0], p = (v.getUint32((c[2] * 32 + c[1]) * 4) >>> 8) * 4096;
+    if (b.byteLength < p + 5 || v.getUint8(p + 4) !== 2) return at;
+    return ask(workers[0], { type: "nbt", bytes: new Uint8Array(b.slice(p + 5, p + 4 + v.getUint32(p))) }).then(function (m) {
+      var r = m && m.root, top = -9;
+      ((r && (r.sections || r.Level && r.Level.Sections)) || []).forEach(function (s) {
+        var list = s.block_states ? s.block_states.palette : s.Palette;
+        if (list && list.some(function (o) { return !/:(cave_|void_)?air$/.test(o.Name || ":air"); })) top = Math.max(top, s.Y);
+      });
+      if (top > -9) at.y = top * 16 + 8;
+      return at;
+    }).catch(function () { return at; });
+  }).catch(function () { return null; });
 }
 function goBack() { if (world && !single) { clearWorld(); chooser(); } else native("close"); }
 $("bBack").onclick = goBack;
@@ -1179,9 +1242,9 @@ function open(w) {
     location.search = "?list=1&world=" + encodeURIComponent(w.id);
     return new Promise(function () { /* the page goes away */ });
   });
-  return ready.then(function () { return Promise.all([json(api("info", { w: w.id })), bytes(api("file", { w: w.id, p: w.file || "level.dat" }))]); }).then(function (r) {
+  return ready.then(function () { return Promise.all([json(api("info", { w: w.id })), w.server ? null : bytes(api("file", { w: w.id, p: w.file || "level.dat" }))]); }).then(function (r) {
     if (world !== w) return;
-    return ask(workers[0], { type: w.file ? "level" : "nbt", bytes: new Uint8Array(r[1]) }).then(function (m) {
+    return (w.server ? lastSeen({ id: w.id, dims: r[0].dims.map(describe) }).then(function (at) { return { at: at }; }) : ask(workers[0], { type: w.file ? "level" : "nbt", bytes: new Uint8Array(r[1]) })).then(function (m) {
       var D = m && m.root && (m.root.Data || m.root) || {}, pl = D.Player, seenDims = {};
       w.dims = r[0].dims.map(describe).filter(function (d) { return seenDims[d.key] ? false : (seenDims[d.key] = true); });
       if (w.file && m && m.blocks) {
@@ -1191,7 +1254,7 @@ function open(w) {
       }
       if (!w.dims.length) throw new Error("empty");
       var pdim = pl && pl.Dimension; if (typeof pdim === "number") pdim = pdim === -1 ? "minecraft:the_nether" : pdim === 1 ? "minecraft:the_end" : "minecraft:overworld";
-      places.player = pl && pl.Pos ? { x: pl.Pos[0], y: pl.Pos[1], z: pl.Pos[2], dim: pdim || "minecraft:overworld" } : null;
+      places.player = pl && pl.Pos ? { x: pl.Pos[0], y: pl.Pos[1], z: pl.Pos[2], dim: pdim || "minecraft:overworld" } : m && m.at || null;
       var sp = D.spawn && D.spawn.ints ? { x: D.spawn.ints[0], y: D.spawn.ints[1], z: D.spawn.ints[2], dim: D.spawn.dimension || "minecraft:overworld" } : D.SpawnX !== undefined ? { x: D.SpawnX, y: D.SpawnY, z: D.SpawnZ, dim: "minecraft:overworld" } : null;
       places.spawn = sp;
       $("goPlayer").hidden = !places.player; $("goSpawn").hidden = !sp;
@@ -1231,7 +1294,7 @@ function begin() {
   if (!gl) { cover_(T.failed, "WebGL 2", false, T.back); return; }
   try { var kept = JSON.parse(localStorage.getItem("worldview") || "{}"); ["near", "far", "speed"].forEach(function (k) { if (typeof kept[k] === "number") opt[k] = kept[k]; }); setBright(kept.bright === true); } catch (e) { /* defaults */ }
   json(api("worlds", { lang: new URLSearchParams(location.search).get("lang") || "en" })).then(function (r) {
-    T = TEXT[(r.lang || "en").slice(0, 2)] || TEXT.en; worlds = r.worlds;
+    T = TEXT[(r.lang || "en").slice(0, 2)] || TEXT.en; worlds = r.worlds; keep = r.keep || null;
     document.querySelectorAll("[data-t]").forEach(function (e) { e.textContent = T[e.dataset.t]; });
     setupGL();
     return startWorkers();
@@ -1246,6 +1309,6 @@ window.worldview = { bench: function (n) {
   var b = new Uint8Array(4), t = performance.now();
   for (var i = 0; i < n; i++) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.DEPTH_BUFFER_BIT); view = matrices(canvas.width, canvas.height); scene(view, light(), false); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); }
   return [(performance.now() - t) / n, canvas.width, canvas.height, stats.draws, stats.quads];
-}, get assets() { return assets; }, cam: cam, opt: opt, stats: stats, near: near, tiles: tiles, workers: workers, get fps() { return fps; }, get scale() { return scale; }, get left() { return [wanted - built, farOrder.length]; }, pad: function (p) { appPad = p && { axes: p[0], buttons: p[1].map(function (v) { return { value: v }; }) }; if (!p) was = []; }, saved: function (ok) { say(ok ? T.saved : T.notSaved); }, setTime: function (t) { time = t; showTime(); }, pick: pickAt, rebuild: rebuild, get anims() { return anims.length; }, back: goBack };
+}, get assets() { return assets; }, cam: cam, opt: opt, stats: stats, near: near, tiles: tiles, workers: workers, get fps() { return fps; }, get scale() { return scale; }, get left() { return [wanted - built, farOrder.length]; }, pad: function (p) { appPad = p && { axes: p[0], buttons: p[1].map(function (v) { return { value: v }; }) }; if (!p) was = []; }, saved: function (ok) { say(ok ? T.saved : T.notSaved); }, setTime: function (t) { time = t; showTime(); }, pick: pickAt, rebuild: rebuild, keeps: function (k) { keep = k; var box = document.querySelector(".keep"); if (box) box.replaceWith(keeper()); }, forgot: function (id, gone) { if (gone) worlds = worlds.filter(function (w) { return w.id !== id; }); if (!world) chooser(); }, get anims() { return anims.length; }, back: goBack };
 begin();
 })();

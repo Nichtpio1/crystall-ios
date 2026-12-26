@@ -889,3 +889,7 @@
 "crystall.report.ask" = "%@ closed by itself";
 "crystall.report.ask.text" = "Would you like to report it? You can look at the log before it is sent. It helps to fix it.";
 "crystall.report.later" = "Not now";
+
+"crystall.servers.add" = "Add server";
+"crystall.servers.add_text" = "The address of a Minecraft server for Java Edition.";
+"crystall.servers.name" = "Name (optional)";

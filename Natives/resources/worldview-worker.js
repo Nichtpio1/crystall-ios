@@ -1413,7 +1413,8 @@ onmessage = function (event) {
       postMessage(classicLevel(m));
     } else if (m.type === "nbt") {
       // level.dat: gzip around NBT
-      var plain = inflate(m.bytes, gzipStart(m.bytes), m.bytes.length).slice();
+      // level.dat is gzip, a chunk of a region file is zlib
+      var plain = inflate(m.bytes, m.bytes[0] === 31 ? gzipStart(m.bytes) : 2, m.bytes.length).slice();
       postMessage({ type: "nbt", id: m.id, root: parseNBT(plain, true) });
     }
   } catch (e) {

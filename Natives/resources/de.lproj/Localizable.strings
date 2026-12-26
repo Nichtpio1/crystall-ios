@@ -897,3 +897,7 @@
 "crystall.report.ask" = "%@ hat sich von selbst geschlossen";
 "crystall.report.ask.text" = "Möchtest du es melden? Du kannst das Log ansehen, bevor es gesendet wird. Es hilft, den Fehler zu beheben.";
 "crystall.report.later" = "Jetzt nicht";
+
+"crystall.servers.add" = "Server hinzufügen";
+"crystall.servers.add_text" = "Die Adresse eines Minecraft-Servers für die Java Edition.";
+"crystall.servers.name" = "Name (freiwillig)";

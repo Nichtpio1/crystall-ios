@@ -14,6 +14,7 @@
 #import "CrystallReport.h"
 #import "CrystallShortcuts.h"
 #import "CrystallBenchmark.h"
+#import "CrystallServers.h"
 #import "CrystallWorldViewer.h"
 #import "CrystallBestSettings.h"
 #import "CrystallPCPage.h"
@@ -316,6 +317,10 @@ enum {
     data[@"quick"] = [CrystallQuickInstall stateForSelectedProfile];
     data[@"shotCount"] = @(shots.count);
 
+    CrystallServers.changed = ^{ [weakHome setNeedsHomeRefresh]; };
+    data[@"servers"] = [CrystallServers list];
+    [CrystallServers refresh];
+
     // The signed-in account
     NSDictionary *auth = BaseAuthenticator.current.authData;
     NSString *user = auth[@"username"];
@@ -499,6 +504,12 @@ enum {
         [CrystallBenchmark openFrom:self];
     } else if ([action isEqualToString:@"worldViewer"]) {
         [CrystallWorldViewer presentFrom:self];
+    } else if ([action isEqualToString:@"joinServer"]) {
+        if ([body[@"key"] isKindOfClass:NSString.class]) [CrystallShortcuts play:PLProfiles.current.selectedProfileName server:body[@"key"]];
+    } else if ([action isEqualToString:@"addServer"]) {
+        [CrystallServers addFrom:self];
+    } else if ([action isEqualToString:@"removeServer"]) {
+        if ([body[@"key"] isKindOfClass:NSString.class]) [CrystallServers remove:body[@"key"]];
     } else if ([action isEqualToString:@"watch"]) {
         [CrystallWatch openFrom:self];
     } else if ([action isEqualToString:@"worlds"]) {

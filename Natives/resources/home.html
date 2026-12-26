@@ -123,6 +123,16 @@
   .ptile.on::after { content: ""; position: absolute; top: 12px; right: 12px; width: 20px; height: 20px; border-radius: 10px; background: var(--accent-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/20px no-repeat; }
   .ptile.add { align-items: center; justify-content: center; color: var(--accent); background: transparent; box-shadow: inset 0 0 0 1.5px var(--sep); font-size: 15px; font-weight: 600; min-height: 128px; }
   .ptile.add svg { width: 28px; height: 28px; }
+  .srv { width: 190px; }
+  .srv .top { display: flex; align-items: center; gap: 10px; }
+  .srv .sig { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--label2); font-variant-numeric: tabular-nums; }
+  .srv.s-off { opacity: .6; }
+  .srv.s-off img { filter: grayscale(1); }
+  .srv .who { color: var(--label); font-weight: 600; }
+  .srv.s-wait .who { color: var(--label2); font-weight: 400; }
+  .srv .x { display: none; width: 26px; height: 26px; border-radius: 13px; background: #d23c3c; color: #fff; align-items: center; justify-content: center; margin-left: auto; }
+  .srv .x svg { width: 12px; height: 12px; }
+  .editing .srv .x { display: flex; } .editing .srv .sig { display: none; }
 
   /* ---------- stat tiles ---------- */
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
@@ -301,6 +311,11 @@
     <div class="strip" id="strip"></div>
   </section>
 
+  <section id="serversSec">
+    <div class="head"><h2 data-t="servers"></h2><span class="sub" id="serversSub"></span><button class="more" id="serversEdit" data-action="editServers"></button></div>
+    <div class="strip" id="servers"></div>
+  </section>
+
   <div class="stats">
     <button class="stat" data-action="settings">
       <span class="sl"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="2" y="4" width="12" height="8" rx="1.5"/><path d="M5 4v8M8 4v8M11 4v8"/></svg><span data-t="memoryShort"></span></span>
@@ -407,7 +422,7 @@
       change: "Change", play: "Play", thisProfile: "This profile", version: "Version", loader: "Mod loader",
       renderer: "Renderer", lastPlayed: "Last played", installed: "Installed versions",
       profiles: "Profiles", seeAll: "See all", shortcuts: "Shortcuts", newProfile: "New profile", installMod: "Mods & more",
-      controls: "Touch controls", settings: "Settings", runJar: "Run a .jar", report: "Report", worldViewer: "World Viewer", worldViewerSub: "Fly through your worlds in 3D, without starting Minecraft",
+      controls: "Touch controls", settings: "Settings", runJar: "Run a .jar", report: "Report", worldViewer: "World Viewer", worldViewerSub: "Your worlds and the servers you visited in 3D, without starting Minecraft",
       devices: "Your devices", watch: "Play from another device", watchSub: "Shows a game from your other iPhone or iPad here",
       worlds: "Copy worlds", worldsSub: "Between this device and another iPhone or iPad", pc: "My PC", pcSub: "Connect Crystall for Windows, see paired PCs",
       bench: "Benchmark", benchSub: "See which settings and shaders run best", best: "Best settings", bestSub: "Set up for this device", checkUpdate: "Check for updates",
@@ -421,6 +436,7 @@
       signIn: "Sign in", accMicrosoft: "Microsoft account", accLocal: "Local account", accDemo: "Demo account",
       profileCount: "{n} profiles", profileOne: "1 profile", playedAgo: "played {x}",
       padSelect: "Select", padPages: "Pages", newTile: "New profile",
+      servers: "Servers", serversEmpty: "Tap one to start Minecraft and join", serverAdd: "Add server", serverPlayers: "{n} of {m} online", serverOff: "Not reachable", serverWait: "Asking…", edit: "Edit", done: "Done",
       quickInstall: "Quick install", packTitle: "Performance pack", packSub: "Sodium, Lithium, Iris and Fabric API in one tap", packSubNoApi: "Sodium, Lithium and Iris in one tap",
       stInstalled: "Installed", stInstalling: "Installing…", stInstallAll: "Install all", stInstall: "Install", stUnsupported: "Not for {l}", stNeedsLoader: "Needs a mod loader", stRetry: "Failed – try again",
       needsLoader: "These mods need a mod loader. Get Fabric to use them.", getFabric: "Install Fabric", vanillaShort: "Vanilla",
@@ -458,7 +474,7 @@
       change: "Wechseln", play: "Spielen", thisProfile: "Dieses Profil", version: "Version", loader: "Mod-Loader",
       renderer: "Renderer", lastPlayed: "Zuletzt gespielt", installed: "Installierte Versionen",
       profiles: "Profile", seeAll: "Alle", shortcuts: "Schnellzugriff", newProfile: "Neues Profil", installMod: "Mods & mehr",
-      controls: "Touch-Steuerung", settings: "Einstellungen", runJar: ".jar ausführen", report: "Melden", worldViewer: "Welt-Ansicht", worldViewerSub: "Flieg in 3D durch deine Welten, ohne Minecraft zu starten",
+      controls: "Touch-Steuerung", settings: "Einstellungen", runJar: ".jar ausführen", report: "Melden", worldViewer: "Welt-Ansicht", worldViewerSub: "Deine Welten und besuchte Server in 3D, ohne Minecraft zu starten",
       devices: "Deine Geräte", watch: "Von anderem Gerät spielen", watchSub: "Zeigt hier ein Spiel von deinem anderen iPhone oder iPad",
       worlds: "Welten kopieren", worldsSub: "Zwischen diesem und einem anderen iPhone oder iPad", pc: "Mein PC", pcSub: "Crystall für Windows verbinden, gekoppelte PCs",
       bench: "Benchmark", benchSub: "Welche Einstellungen und Shader laufen am besten?", best: "Beste Einstellungen", bestSub: "Für dieses Gerät einrichten", checkUpdate: "Nach Updates suchen",
@@ -472,6 +488,7 @@
       signIn: "Anmelden", accMicrosoft: "Microsoft-Konto", accLocal: "Lokales Konto", accDemo: "Demo-Konto",
       profileCount: "{n} Profile", profileOne: "1 Profil", playedAgo: "gespielt {x}",
       padSelect: "Auswählen", padPages: "Seiten", newTile: "Neues Profil",
+      servers: "Server", serversEmpty: "Tippe einen an: Minecraft startet und tritt bei", serverAdd: "Server hinzufügen", serverPlayers: "{n} von {m} online", serverOff: "Nicht erreichbar", serverWait: "Frage nach…", edit: "Bearbeiten", done: "Fertig",
       quickInstall: "Schnell installieren", packTitle: "Leistungspaket", packSub: "Sodium, Lithium, Iris und Fabric API mit einem Tipp", packSubNoApi: "Sodium, Lithium und Iris mit einem Tipp",
       stInstalled: "Installiert", stInstalling: "Wird installiert…", stInstallAll: "Alle installieren", stInstall: "Installieren", stUnsupported: "Nicht für {l}", stNeedsLoader: "Braucht einen Mod-Loader", stRetry: "Fehler – nochmal",
       needsLoader: "Diese Mods brauchen einen Mod-Loader. Hol dir Fabric, um sie zu nutzen.", getFabric: "Fabric installieren", vanillaShort: "Vanilla",
@@ -771,6 +788,45 @@
     $("profilesSub").textContent = n === 1 ? t("profileOne") : fill(t("profileCount"), { n: n });
   }
 
+  // The servers one plays on: a tap starts the game and joins
+  var editing = false;
+  function renderServers(list) {
+    var strip = $("servers"), keep = strip.scrollLeft, here = focused && strip.contains(focused) ? focused.getAttribute("data-key") || "" : null, on = 0;
+    list = Array.isArray(list) ? list : [];
+    if (!list.length) editing = false;
+    strip.classList.toggle("editing", editing);
+    strip.textContent = "";
+    list.forEach(function (s) {
+      var b = document.createElement("button"), top = document.createElement("span"), img = document.createElement("img"), sig = document.createElement("span"), x = document.createElement("span");
+      var d = document.createElement("div"), name = document.createElement("b"), who = document.createElement("small"), line = document.createElement("small");
+      b.className = "ptile srv s-" + s.state; b.title = s.address;
+      b.setAttribute("data-action", editing ? "removeServer" : "joinServer");
+      b.setAttribute("data-key", s.address);
+      top.className = "top"; sig.className = "sig"; who.className = "who"; x.className = "x";
+      x.innerHTML = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
+      img.src = s.icon || defaultIcon; img.alt = "";
+      if (s.state === "on" && s.ping) sig.textContent = s.ping + " ms";
+      name.textContent = s.name;
+      who.textContent = s.state === "on" ? fill(t("serverPlayers"), { n: s.online.toLocaleString(state.lang), m: s.max.toLocaleString(state.lang) }) : t(s.state === "off" ? "serverOff" : "serverWait");
+      line.textContent = s.text || s.address;
+      if (s.state === "on") on += s.online;
+      top.appendChild(img); top.appendChild(sig); top.appendChild(x); d.appendChild(name); d.appendChild(who); d.appendChild(line);
+      b.appendChild(top); b.appendChild(d); strip.appendChild(b);
+      if (here === s.address) { focused = b; b.classList.add("focus"); }
+    });
+    var add = document.createElement("button");
+    add.className = "ptile add";
+    add.setAttribute("data-action", "addServer");
+    add.innerHTML = '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 6v16M6 14h16"/></svg><span></span>';
+    add.querySelector("span").textContent = t("serverAdd");
+    strip.appendChild(add);
+    if (here === "") { focused = add; add.classList.add("focus"); }
+    strip.scrollLeft = keep;
+    text("serversSub", list.length ? "" : t("serversEmpty"));
+    $("serversEdit").hidden = !list.length;
+    $("serversEdit").textContent = t(editing ? "done" : "edit");
+  }
+
   function update(data) {
     if (!data) return;
     for (var key in data) state.data[key] = data[key];
@@ -830,6 +886,7 @@
 
     if (data.counts) $("vVersions").textContent = data.counts.versions;
     renderProfiles(data.profiles);
+    renderServers(data.servers);
     reportNews(data);
     if (data.build) $("build").textContent = "Crystall " + data.build;
     if ("event" in data) { // events.css
@@ -883,6 +940,7 @@
     if (el.hasAttribute("data-off")) { nudge(el); return; }
     var action = el.getAttribute("data-action");
     if (action === "nextTip") { state.tip++; showTip(); return; }
+    if (action === "editServers") { editing = !editing; renderServers(state.data.servers); return; }
     var extra = rectOf(el);
     if (el.hasAttribute("data-key")) extra.key = el.getAttribute("data-key");
     if (action === "report") {
@@ -1188,6 +1246,12 @@
       counts: { versions: 4, profiles: 3 }, build: "1.0 · 271802d",
       crystal: params.get("crystal") || "pink", event: params.get("event") || "",
       shots: demoShots(), shotCount: 14,
+      servers: [
+        { name: "Survival with friends", address: "play.example.org", state: "on", online: 7, max: 20, ping: 24, text: "Season 4 has started" },
+        { name: "Big network", address: "mc.example.net", state: "on", online: 31874, max: 100000, ping: 41, text: "Minigames, Skyblock and more" },
+        { name: "Creative", address: "10.0.0.5:25566", state: "off" },
+        { name: "Another one", address: "test.example.com", state: "wait" }
+      ],
       quick: { loader: "fabric", mc: "1.21.11", pack: params.get("pack") || "available", mods: [
         { slug: "fabric-api", name: "Fabric API", state: "installed" }, { slug: "sodium", name: "Sodium", state: "installing" },
         { slug: "iris", name: "Iris Shaders", state: "available" }, { slug: "lithium", name: "Lithium", state: "error", error: "HTTP 500" },

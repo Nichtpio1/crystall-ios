@@ -10,6 +10,7 @@
 #include <execinfo.h>
 #include <libgen.h>
 #include <pthread.h>
+#include "crystall_join.h"
 #include "external/fishhook/fishhook.h"
 
 mach_port_t excPort;
@@ -195,13 +196,19 @@ int hooked_open(const char *path, int oflag, ...) {
     return orig_open(path, oflag, mode);
 }
 
+static crystall_getaddrinfo_t orig_getaddrinfo;
+static int hooked_getaddrinfo(const char *host, const char *service, const struct addrinfo *hints, struct addrinfo **result) {
+    return CrystallJoinGetaddrinfo(orig_getaddrinfo, host, service, hints, result);
+}
+
 void init_hookFunctions() {
     struct rebinding rebindings[] = (struct rebinding[]){
         {"abort", hooked_abort, (void *)&orig_abort},
         {"__assert_rtn", hooked___assert_rtn, NULL},
         {"exit", hooked_exit, (void *)&orig_exit},
         {"dlopen", hooked_dlopen, (void *)&orig_dlopen},
-        {"open", hooked_open, (void *)&orig_open}
+        {"open", hooked_open, (void *)&orig_open},
+        {"getaddrinfo", hooked_getaddrinfo, (void *)&orig_getaddrinfo}
     };
     rebind_symbols(rebindings, sizeof(rebindings)/sizeof(struct rebinding));
 }
