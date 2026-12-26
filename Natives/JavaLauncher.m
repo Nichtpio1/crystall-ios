@@ -763,6 +763,9 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     margv[++margc] = "-Dorg.lwjgl.system.allocator=system";
     //margv[++margc] = "-Dorg.lwjgl.util.NoChecks=true";
     margv[++margc] = "-Dlog4j2.formatMsgNoLookups=true";
+    // Minecraft 1.21.11 and newer bring a network library for macOS (netty's kqueue). It ends the game on iOS as soon
+    // as a server is asked; Java's own network code does the same job, as it did in all older versions
+    margv[++margc] = "-Dio.netty.transport.noNative=true";
     // Sodium checks that LWJGL is exactly the version it was built against and stops the game
     // otherwise. Crystall runs its own LWJGL 3.3.3 build for iOS, so switch that check off;
     // together with the POJAV_RENDERER cleanup above, Sodium no longer needs the Podium mod.
