@@ -1,6 +1,11 @@
 345 functions, 414 old ones, 210 again under an older name
 == 1.7.10-optifine
-2026-12-26 20:10:08.809 java[7239:20483] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+2026-12-26 20:20:56.263 java[1307:6879] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+2026-12-26 20:21:28.078 java[1307:6879] [CrystallGL] picture 8 (1024 x 640, format 70) is no depth picture
+2026-12-26 20:21:28.078 java[1307:6879] [CrystallGL] picture 8 (1024 x 640, format 70) is no depth picture
+2026-12-26 20:21:28.173 java[1307:6879] [CrystallGL] picture 8 (1024 x 640, format 70) is no depth picture
+[Shim] TIME things: 36 fps
+[Shim] TIME above: 36 fps
 [Test] makeup-ultra-fast-shaders 9.6b
 [Test] OptiFine_1.7.10_HD_U_E7.jar
-the game ended with -6
+the game ended with 0
