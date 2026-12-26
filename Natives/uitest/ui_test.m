@@ -164,10 +164,10 @@ static NSURL *MakeGif(void) {
     return file;
 }
 
-static NSURL *MakeVideo(void) {
-    NSURL *file = Temporary(@"mine.mov");
+static NSURL *MakeVideo(AVVideoCodecType codec) {
+    NSURL *file = Temporary([codec isEqualToString:AVVideoCodecTypeH264] ? @"mine.mov" : @"photos.mov");
     AVAssetWriter *writer = [AVAssetWriter assetWriterWithURL:file fileType:AVFileTypeQuickTimeMovie error:nil];
-    AVAssetWriterInput *input = [AVAssetWriterInput assetWriterInputWithMediaType:AVMediaTypeVideo outputSettings:@{AVVideoCodecKey: AVVideoCodecTypeJPEG, AVVideoWidthKey: @640, AVVideoHeightKey: @360}];
+    AVAssetWriterInput *input = [AVAssetWriterInput assetWriterInputWithMediaType:AVMediaTypeVideo outputSettings:@{AVVideoCodecKey: codec, AVVideoWidthKey: @640, AVVideoHeightKey: @360}];
     AVAssetWriterInputPixelBufferAdaptor *frames = [AVAssetWriterInputPixelBufferAdaptor assetWriterInputPixelBufferAdaptorWithAssetWriterInput:input
         sourcePixelBufferAttributes:@{(id)kCVPixelBufferPixelFormatTypeKey: @(kCVPixelFormatType_32BGRA), (id)kCVPixelBufferWidthKey: @640, (id)kCVPixelBufferHeightKey: @360}];
     [writer addInput:input];
@@ -243,7 +243,7 @@ static void Startup(void) {
     WatchStartup(CrystallStartupController, nil, 0, 25);
     NSURL *broken = Temporary(@"broken.mp4");
     [@"no video" writeToURL:broken atomically:YES encoding:NSUTF8StringEncoding error:nil];
-    NSArray<NSURL *> *mine = @[MakeGif(), MakeVideo()];
+    NSArray<NSURL *> *mine = @[MakeGif(), MakeVideo(AVVideoCodecTypeH264)];
     for (NSURL *file in mine) {
         NSString *problem = [CrystallStartup useFile:file];
         if (problem) fprintf(stderr, "UITEST own %s: %s\n", file.lastPathComponent.UTF8String, problem.UTF8String);
