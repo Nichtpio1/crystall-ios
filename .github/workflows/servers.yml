@@ -11,10 +11,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
+        with: { distribution: temurin, java-version: 25 }
       - run: |
           mkdir out; cd out; git init -q -b out
-          python3 ../mods/crystall-gl/test/lwjgl2.py b1.7.3 1.2.5 1.5.2 1.6.4 1.7.10 1.7.10-optifine 1.8.9 1.8.9-optifine 1.12.2 1.12.2-optifine > log.txt 2>&1 || true
+          python3 ../.github/look.py > log.txt 2>&1 || true
           tail -200 log.txt; echo "$GITHUB_SHA" > sha.txt; git add -A
           git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Results"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/crystall-servers-results-lwjgl
