@@ -105,6 +105,7 @@ static void run(double length, double moment, double clock, BOOL withSound, doub
 }
 
 int main(void) {
+    setlinebuf(stdout);
     @autoreleasepool {
         run(50, 45.3, 100000, YES, 30);
         run(20, 14.5, 5, YES, 14.5);
