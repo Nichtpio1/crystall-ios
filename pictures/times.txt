@@ -1,3 +1,3 @@
-title: 15 fps
-day: 197 fps
-far: 166 fps
+title: 22 fps
+day: 172 fps
+far: 214 fps
