@@ -143,6 +143,7 @@ footer p+p{margin-top:10px}
       <li id="android" hidden><b></b><span>Android downloads</span></li>
       <li id="pc" hidden><b></b><span>Windows downloads</span></li>
       <li id="mac" hidden><b></b><span>Mac downloads</span></li>
+      <li id="linux" hidden><b></b><span>Linux downloads</span></li>
     </ul>
     <nav aria-label="Page">
       <a href="#mobile">Mobile</a>
@@ -186,10 +187,11 @@ footer p+p{margin-top:10px}
   <div class="list">
     <div><h3>Most Java versions</h3><p>From old betas to the newest snapshots. The Java each version needs downloads by itself.</p></div>
     <div><h3>Mods</h3><p>Fabric, Forge, Quilt and OptiFine. Fabric API, Sodium, Iris and others install with one tap.</p></div>
-    <div><h3>Crystall Metal</h3><p>On iPhone and iPad: a renderer made for Apple's graphics chips, with shader packs such as BSL and Complementary. The sky at the top of this page was drawn with it. For Minecraft 1.17 and newer. Shader packs need 1.21.6 to 1.21.11 with Fabric, or 26.1 to 26.3.</p></div>
+    <div><h3>Crystall Metal</h3><p>On iPhone and iPad: a renderer made for Apple's graphics chips, with shader packs such as BSL and Complementary. The sky at the top of this page was drawn with it. For Minecraft 1.17 and newer. Shader packs need 1.21.6 to 1.21.11 with Fabric, or 26.1 to 26.3. On Android the same idea is called Crystall Vulkan: a first beta for 1.21.6 to 1.21.11 with Fabric.</p></div>
     <div><h3>Play your way</h3><p>Touch buttons you can move and change, controllers, or keyboard and mouse.</p></div>
     <div><h3>Your worlds in 3D</h3><p>Fly through a world without starting the game, or, on iPhone and iPad, put it on your Home Screen as an icon.</p></div>
     <div><h3>Legends and Dungeons</h3><p>On iPhone and iPad: the Steam versions of Minecraft Legends, Dungeons and Dungeons II. An experiment: they run, but slowly, and need iOS 18 and an M-series chip to be any fun.</p></div>
+    <div><h3>Reports after a crash</h3><p>When something crashes, Crystall offers to report it with the log. <a href="reports.html">The list</a> shows everyone what runs on which device.</p></div>
   </div>
 </div></section>
 
@@ -226,6 +228,18 @@ footer p+p{margin-top:10px}
       <a class="pill" href="https://github.com/Nichtpio1/crystall-ios/releases/download/mac/Crystall-Mac.dmg">Download for Mac</a>
       <p class="more">macOS 14 or newer, Apple chip or Intel. Liquid Glass needs macOS 26. The app updates itself.</p>
     </div>
+    <div class="card">
+      <h3>Linux</h3>
+      <p>New: the same for Linux, as one file that needs no installation. An early beta.</p>
+      <a class="pill" href="https://github.com/Nichtpio1/crystall-ios/releases/download/linux/Crystall-x86_64.AppImage">Download for Linux</a>
+      <p class="more">For almost every PC. <a href="https://github.com/Nichtpio1/crystall-ios/releases/download/linux/Crystall-aarch64.AppImage">For ARM</a>. Make the file executable, then open it. The app updates itself.</p>
+    </div>
+    <div class="card">
+      <h3>Crystall Metal for Mac</h3>
+      <p>New: a mod for Minecraft on your Mac. It draws the game with Apple's Metal and runs shader packs. For 1.21.6 to 1.21.11 with Fabric.</p>
+      <a class="pill quiet" href="https://github.com/Nichtpio1/crystall-ios/releases/tag/metal-mac">Get the mod</a>
+      <p class="more">Crystall for Mac can put it into your Minecraft for you. An early beta that only GitHub's Macs have tested so far.</p>
+    </div>
   </div>
   <h3 class="on" id="windows">Crystall for Windows</h3>
   <p class="intro">Connect once with a 6-digit code. Then your PC shows the worlds, screenshots and mods on your iPhone, iPad or Android device, backs up worlds every day, gets mods from Modrinth, sends worlds and mods from Minecraft on the PC to it and back, starts the benchmark, and plays the running game of an iPhone or iPad in a window with keyboard, mouse or an Xbox controller. Everything stays in your own Wi-Fi.</p>
@@ -250,7 +264,7 @@ footer p+p{margin-top:10px}
     <details><summary>Why is it not in the App Store?</summary><p>Crystall downloads Minecraft, mods and Java and runs them. Apple's rules don't allow App Store apps to download and run code like that. Full speed also needs JIT, which App Store apps can't use. Crystall can start without JIT too, but that alone would not get it into the App Store.</p></details>
     <details><summary>Can I play without JIT?</summary><p>Yes, Minecraft 1.17 to 1.21. Choose "No JIT (slow)" under JIT method in Crystall's settings. You then need no StikDebug and no pairing, but the game is many times slower, and mods with their own native libraries don't load. Streaming games from Steam on your PC and looking at your worlds in 3D need no JIT either.</p></details>
     <details><summary>Are my worlds safe?</summary><p>Crystall is a beta, so keep a backup of worlds you care about. Crystall for Windows and Crystall for Mac can make one for you.</p></details>
-    <details><summary>What is missing on Android?</summary><p>Crystall Metal, Legends and Dungeons stay on iPhone and iPad, because they are built on Apple's graphics. Playing the device's game on a PC or on a second phone is planned. Worlds, screenshots, mods, backups and the benchmark already work with Crystall for Windows and Mac.</p></details>
+    <details><summary>What is missing on Android?</summary><p>Legends and Dungeons stay on iPhone and iPad. Instead of Crystall Metal, Android has Crystall Vulkan, which is a new beta. Playing the device's game on a PC or on a second phone is planned. Worlds, screenshots, mods, backups and the benchmark already work with Crystall for Windows and Mac.</p></details>
     <details><summary>Windows warns me about the download. Why?</summary><p>Windows warns about new programs that are not signed. Signing needs a certificate that costs money every year, and Crystall is a free project, so it doesn't have one. To open it, choose "More info", then "Run anyway". You can read all of its code on GitHub.</p></details>
     <details><summary>My Mac doesn't open the app. Why?</summary><p>macOS stops apps that are not signed by Apple. That signature costs money every year too. Open System Settings, then Privacy &amp; Security, and choose "Open Anyway" near the bottom. You need to do this once.</p></details>
     <details><summary>Something doesn't work. Where do I report it?</summary><p><span class="needs" hidden>Use <a href="reports.html#new">the report form</a>; you can add the log there and need no account. Or ask</span><span class="without">Ask</span> on <a href="https://discord.gg/7FeUgZ2kpY">Discord</a> or open an issue on GitHub for <a href="https://github.com/Nichtpio1/crystall-ios/issues">iPhone and iPad</a> or for <a href="https://github.com/Nichtpio1/Crystall-android/issues">Android</a>, and say which device, which Crystall version and which Minecraft version you use.</p></details>
@@ -328,7 +342,7 @@ footer p+p{margin-top:10px}
   // Written each hour by .github/downloads.py
   // downloads.json is made now and then; GitHub itself knows the number of this moment (it answers 60 times an hour)
   fetch('downloads.json', { cache: 'no-cache' }).then(r => r.json()).then(async d => {
-    count('ios', d.ios); count('android', d.android); count('pc', d.windows); count('mac', d.mac);
+    count('ios', d.ios); count('android', d.android); count('pc', d.windows); count('mac', d.mac); if (d.linux + d.linuxArm) count('linux', d.linux + d.linuxArm);
     let ios = 0, pc = null, mac = null;
     for (let page = 1; ; page++) {
       const answer = await fetch('https://api.github.com/repos/Nichtpio1/crystall-ios/releases?per_page=100&page=' + page);

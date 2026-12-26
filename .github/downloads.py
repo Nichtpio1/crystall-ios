@@ -37,7 +37,8 @@ def count(releases, before, android=()):
     ios = sum(a['download_count'] for a in assets if a['name'].endswith('.ipa'))
     # A deleted old version does not take its downloads with it
     apk = sum(a['download_count'] for r in android for a in r['assets'] if a['name'].endswith('.apk'))
-    return {'ios': max(ios, old.get('ios', 0)), 'android': max(apk, old.get('android', 0)), **one('windows', ('Crystall-Setup.exe', 'Crystall-Windows.exe'), assets, old), **one('mac', ('Crystall-Mac.dmg',), assets, old)}
+    return {'ios': max(ios, old.get('ios', 0)), 'android': max(apk, old.get('android', 0)), **one('windows', ('Crystall-Setup.exe', 'Crystall-Windows.exe'), assets, old), **one('mac', ('Crystall-Mac.dmg',), assets, old),
+            **one('linux', ('Crystall-x86_64.AppImage',), assets, old), **one('linuxArm', ('Crystall-aarch64.AppImage',), assets, old)}
 
 def test():
     def releases(ipa, id, n): return [{'assets': [{'name': 'Crystall.ipa', 'id': 1, 'download_count': ipa}, {'name': 'Crystall-with-Java.ipa', 'id': 2, 'download_count': 5}]},
@@ -54,6 +55,8 @@ def test():
     g = count(mac(20, 3), f); h = count(mac(30, 2), g); assert (g['mac'], h['mac'], h['windows']) == (3, 5, 16)
     apk = [{'assets': [{'name': 'Crystall-1.0b4-arm64-v8a.apk', 'id': 5, 'download_count': 4}, {'name': 'x.txt', 'id': 6, 'download_count': 9}]}]
     i = count([], h, apk); assert (i['android'], count([], i)['android'], i['mac']) == (4, 4, 5)
+    lin = lambda id, n: [{'assets': [{'name': 'Crystall-x86_64.AppImage', 'id': id, 'download_count': n}, {'name': 'Crystall-aarch64.AppImage', 'id': id + 1, 'download_count': 1}]}]
+    j = count(lin(40, 2), i); k = count(lin(50, 3), j); assert (k['linux'], k['linuxArm'], k['mac']) == (5, 2, 5)
     print('downloads.py: fine')
 
 if sys.argv[1] == 'test':
