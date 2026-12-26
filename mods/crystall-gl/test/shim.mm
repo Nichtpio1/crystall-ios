@@ -63,6 +63,9 @@ OUT void glfwWindowHint(int, int) {}
 OUT void glfwWindowHintString(int, const char *) {}
 OUT void glfwMakeContextCurrent(GLFWwindow *w) { current = w; CrystallGLCurrent(w != nullptr); }
 OUT GLFWwindow *glfwGetCurrentContext(void) { return current; }
+// Minecraft before 1.13 takes this for milliseconds, as Crystall's window gives it
+OUT uint64_t glfwGetTimerValue(void) { return (uint64_t)(CFAbsoluteTimeGetCurrent() * 1000); }
+OUT uint64_t glfwGetTimerFrequency(void) { return 1000; }
 OUT void glfwSwapInterval(int n) { CrystallGLInterval(n); }
 OUT int glfwExtensionSupported(const char *) { return 0; }
 OUT void *glfwGetProcAddress(const char *name) { return dlsym(RTLD_DEFAULT, name); }

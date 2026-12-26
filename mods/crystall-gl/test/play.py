@@ -134,8 +134,8 @@ def main():
         # LWJGL 2: the same classes in front of LWJGL 3 as in Crystall
         _, newer = mojang["get"]("1.20.6")
         libs = os.path.join(HERE, "..", "..", "..", "JavaApp", "libs", "lwjgl")
-        paths = [os.path.join(libs, n + ".jar") for n in ("lwjgl-lwjglx", "lwjgl", "lwjgl-glfw", "lwjgl-opengl", "lwjgl-openal", "lwjgl-stb")] + [p for p in paths if "/lwjgl/" not in p and "jinput" not in p and "jutils" not in p]
-        paths += [p for p in newer if "/org/lwjgl/" in p and "natives" in p]
+        paths = [os.path.join(libs, n + ".jar") for n in ("lwjgl-lwjglx", "lwjgl", "lwjgl-glfw", "lwjgl-opengl", "lwjgl-openal", "lwjgl-stb")] + [p for p in paths if not any(x in p for x in ("/lwjgl/", "jinput", "jutils", "java-objc-bridge", "/jna"))]
+        paths += [p for p in newer if "/org/lwjgl/" in p and "natives" in p or "java-objc-bridge" in p or "/jna" in p]
     elif number < (1, 19):
         # Their LWJGL knows no Apple chips: the one of 1.19, as the launchers do it
         _, newer = mojang["get"]("1.19")
@@ -176,7 +176,8 @@ def main():
     args = [java, *old, "-Xmx3G", "-XstartOnFirstThread", "-Dorg.lwjgl.glfw.libname=" + shim, "-Dorg.lwjgl.opengl.libname=" + os.path.join(BUILD, "libcrystallgl.dylib"),
             "-cp", os.pathsep.join(paths), main_class, "--username", "Test", "--version", version, "--gameDir", game, "--assetsDir", os.path.join(WORK, "assets"),
             "--assetIndex", info["assetIndex"]["id"], "--uuid", "00000000000000000000000000000001", "--accessToken", "0", "--versionType", "release",
-            "--width", "1280", "--height", "640", "--userType", "legacy", "--userProperties", "{}"]
+            "--width", "1024" if number < (1, 13) else "1280",  # the screen of the test Mac; the old window code does not notice a smaller window
+             "--height", "640", "--userType", "legacy", "--userProperties", "{}"]
     if new:
         args += ["--quickPlaySingleplayer", "test"]
     # Message windows of the game would wait for a click for ever: their text goes to the log instead
