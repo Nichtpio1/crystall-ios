@@ -121,7 +121,7 @@ def old_classes():
     os.makedirs(out, exist_ok=True)
     libs = os.path.join(root, "libs", "lwjgl")
     subprocess.run([os.path.join(os.environ["JAVA_HOME"], "bin", "javac"), "-nowarn", "-implicit:none", "-d", out, "-cp", os.pathsep.join(os.path.join(libs, n) for n in os.listdir(libs)),
-                    os.path.join(root, "src", "lwjgl", "org", "lwjgl", "opengl", "ARBVertexShader.java")], check=True)
+                    *[os.path.join(root, "src", "lwjgl", "org", "lwjgl", "opengl", n + ".java") for n in ("ARBVertexShader", "ARBOcclusionQuery")]], check=True)
     return out
 
 
