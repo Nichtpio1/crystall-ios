@@ -3,8 +3,8 @@
   "identifier": "com.crystall.ios.source",
   "subtitle": "Minecraft: Java Edition launcher for iOS",
   "description": "Play Minecraft: Java Edition on iPhone and iPad. Crystall is a launcher built on Amethyst-iOS with a new Home screen, controller support everywhere, one-tap mods (Fabric API, Sodium, Iris and more) and Java that downloads by itself the first time a version needs it.\n\nBeta: things can still break. A Minecraft: Java Edition account is needed, and JIT (for example with StikDebug) for the game to run.",
-  "iconURL": "https://raw.githubusercontent.com/Nichtpio1/crystall-ios/main/branding/crystall-icon.png",
-  "website": "https://github.com/Nichtpio1/crystall-ios",
+  "iconURL": "https://nichtpio1.github.io/crystall-ios/crystall-icon.png",
+  "website": "https://nichtpio1.github.io/crystall-ios/",
   "tintColor": "#7d35bd",
   "apps": [
     {
@@ -13,7 +13,7 @@
       "developerName": "Nichtpino1",
       "subtitle": "Minecraft: Java Edition launcher (beta)",
       "localizedDescription": "Play Minecraft: Java Edition on iPhone and iPad. Crystall is a launcher built on Amethyst-iOS with a new Home screen, controller support everywhere, one-tap mods (Fabric API, Sodium, Iris and more) and Java that downloads by itself the first time a version needs it.\n\nBeta: things can still break. A Minecraft: Java Edition account is needed, and JIT (for example with StikDebug) for the game to run.",
-      "iconURL": "https://raw.githubusercontent.com/Nichtpio1/crystall-ios/main/branding/crystall-icon.png",
+      "iconURL": "https://nichtpio1.github.io/crystall-ios/crystall-icon.png",
       "tintColor": "#7d35bd",
       "category": "games",
       "beta": true,

@@ -13,7 +13,8 @@ import sys
 import urllib.request
 
 repo, out = sys.argv[1], sys.argv[2]
-raw = f"https://raw.githubusercontent.com/{repo}/main"
+# The website serves the source too (website.yml); the one on GitHub stays for everybody who added that address
+site = "https://{}.github.io/{}".format(repo.split("/")[0].lower(), repo.split("/")[1])
 
 
 def api(path):
@@ -62,7 +63,7 @@ app = {
     "developerName": "Nichtpino1",
     "subtitle": "Minecraft: Java Edition launcher (beta)",
     "localizedDescription": description,
-    "iconURL": f"{raw}/branding/crystall-icon.png",
+    "iconURL": f"{site}/crystall-icon.png",
     "tintColor": "#7d35bd",
     "category": "games",
     "beta": True,
@@ -100,8 +101,8 @@ source = {
     "identifier": "com.crystall.ios.source",
     "subtitle": "Minecraft: Java Edition launcher for iOS",
     "description": description,
-    "iconURL": f"{raw}/branding/crystall-icon.png",
-    "website": f"https://github.com/{repo}",
+    "iconURL": f"{site}/crystall-icon.png",
+    "website": f"{site}/",
     "tintColor": "#7d35bd",
     "apps": [app],
     "news": [],

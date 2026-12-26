@@ -44,7 +44,7 @@ Crystall is in **beta**: expect bugs, and keep a backup of worlds you care about
 
 **SideStore / AltStore (gets updates):** add this source, then install Crystall from it:
 ```
-https://raw.githubusercontent.com/Nichtpio1/crystall-ios/main/source.json
+https://nichtpio1.github.io/crystall-ios/source.json
 ```
 
 **Or download it yourself:** take `Crystall.ipa` from the newest [release](https://github.com/Nichtpio1/crystall-ios/releases)
