@@ -34,6 +34,8 @@ jobs:
       - uses: actions/cache/save@v4
         if: always() && steps.keep.outputs.cache-hit != 'true' && hashFiles('keep/done') != ''
         with: { path: keep, key: "linux-${{ matrix.cpu }}-${{ hashFiles('linux/native/build.sh') }}" }
+      - name: Speed
+        run: mkdir -p pictures; timeout 240 bash linux/speed.sh "out/Crystall-${{ matrix.cpu }}.AppImage" "https://github.com/$GITHUB_REPOSITORY/releases/download/linux/Crystall-${{ matrix.cpu }}.AppImage" 2>&1 | tee -a log; exit ${PIPESTATUS[0]}
       - name: Test
         run: |
           mkdir -p pictures

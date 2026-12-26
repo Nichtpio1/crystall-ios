@@ -28,7 +28,8 @@ public partial class PairPanel : UserControl
             for (int round = 0; !cancel.IsCancellationRequested; round++)
             {
                 foreach (FoundPad pad in await Finder.SearchAsync(TimeSpan.FromSeconds(round == 0 ? 1.5 : 4), cancel)) all[pad.Name] = pad;
-                Found.ItemsSource = all.Values.OrderBy(p => p.Name).ToList();
+                List<FoundPad> now = [.. all.Values.OrderBy(p => p.Name)];
+                if (Found.ItemsSource is not List<FoundPad> before || !before.SequenceEqual(now)) Found.ItemsSource = now;
                 Looking.IsVisible = all.Count == 0 ? true : false;
                 if (round == 3) LookingText.Text = "Still looking. If nothing appears: does a firewall on this PC let Crystall through, may Crystall use the local network in the settings of the iPhone or iPad, and is “My PC” on in Crystall for Android?";
             }

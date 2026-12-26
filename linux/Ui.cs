@@ -43,14 +43,33 @@ namespace Crystall
         public double Size { get => GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
         public IBrush? Foreground { get => GetValue(ForegroundProperty); set => SetValue(ForegroundProperty, value); }
         static Glyph() { AffectsRender<Glyph>(KindProperty, ForegroundProperty); AffectsMeasure<Glyph>(SizeProperty); VerticalAlignmentProperty.OverrideDefaultValue<Glyph>(VerticalAlignment.Center); IsHitTestVisibleProperty.OverrideDefaultValue<Glyph>(false); }
+        static readonly Dictionary<string, Geometry> Shapes = [];
+        static Geometry Shape(string path) => Shapes.TryGetValue(path, out Geometry? shape) ? shape : Shapes[path] = StreamGeometry.Parse(path);
         protected override Size MeasureOverride(Size available) => new(Size, Size);
         public override void Render(DrawingContext to)
         {
             if (Kind is null || !Icons.All.TryGetValue(Kind, out string? path)) return;
             double scale = Size / 24;
             using (to.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation((Bounds.Width - Size) / 2, (Bounds.Height - Size) / 2)))
-                to.DrawGeometry(null, new Pen(Foreground, Math.Max(1.6, 1.3 / scale), null, PenLineCap.Round, PenLineJoin.Round), StreamGeometry.Parse(path));
+                to.DrawGeometry(null, new Pen(Foreground, Math.Max(1.6, 1.3 / scale), null, PenLineCap.Round, PenLineJoin.Round), Shape(path));
         }
+    }
+
+    /// <summary>Three dots that take turns while something is searched. A moving bar would draw 60 times a second, too much for a computer without a graphics chip.</summary>
+    public sealed class Waiting : Control
+    {
+        static readonly IBrush On = new SolidColorBrush(Color.Parse("#A468DC")), Off = new SolidColorBrush(Color.Parse("#4A4550"));
+        readonly DispatcherTimer _next = new() { Interval = TimeSpan.FromMilliseconds(500) };
+        int _at;
+        public Waiting()
+        {
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
+            _next.Tick += (_, _) => { if (!IsEffectivelyVisible) return; _at = (_at + 1) % 3; InvalidateVisual(); };
+        }
+        protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) { base.OnAttachedToVisualTree(e); _next.Start(); }
+        protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) { _next.Stop(); base.OnDetachedFromVisualTree(e); }
+        protected override Size MeasureOverride(Size available) => new(36, 8);
+        public override void Render(DrawingContext to) { for (int i = 0; i < 3; i++) to.DrawEllipse(i == _at ? On : Off, null, new Point(4 + i * 14, 4), 4, 4); }
     }
 
     /// <summary>A result of the benchmark: the slowest moments strong, the average behind it.</summary>

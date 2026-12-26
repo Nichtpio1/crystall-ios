@@ -21,7 +21,10 @@ static class Program
         // One window is enough: the open one comes to the front
         if (!First(args.Contains("--tray"))) return 0;
         Hidden = args.Contains("--tray");
-        return AppBuilder.Configure<App>().UsePlatformDetect().WithInterFont().StartWithClassicDesktopLifetime(args, ShutdownMode.OnExplicitShutdown);
+        return AppBuilder.Configure<App>().UsePlatformDetect().WithInterFont()
+            // Without a graphics chip only what changed is drawn again, not the whole window. GL drawn by the processor is slower than drawing right away
+            .With(new X11PlatformOptions { UseRetainedFramebuffer = true, GlxRendererBlacklist = ["llvmpipe", "softpipe", "swrast", "Software Rasterizer"] })
+            .StartWithClassicDesktopLifetime(args, ShutdownMode.OnExplicitShutdown);
     }
 
     static bool First(bool hidden)
