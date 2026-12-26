@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b120",
-          "buildVersion": "120",
-          "date": "2026-12-26T04:12:29Z",
-          "localizedDescription": "- Crystall Metal was tidied up inside, so that the Mac and Android versions share its code. On iPhone and iPad it should look and run as before; tell us with \"Report\" if it does not.\n- The report form and a tip on Home have clearer words.\n- New next to this app: Crystall for Linux, a first beta. See the website.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b120/Crystall.ipa",
-          "size": 321491454,
+          "version": "1.0b121",
+          "buildVersion": "121",
+          "date": "2026-12-26T12:37:05Z",
+          "localizedDescription": "- **Fixed a crash (from your reports):** pressing Play without an account and then signing in closed Crystall on iPadOS 26 and newer. It now goes on and starts the game.\n- **Fixed a crash (from your reports):** opening the controls editor while a version was still downloading closed Crystall as soon as its Java was unpacked.\n- **Signing in:** when Microsoft has ended your sign-in, Crystall says so in plain words and opens the sign-in page. The old message was hard to read and showed your sign-in key. Please don't share screenshots or logs with that old message; Crystall now removes such keys from its logs.\n- **Streaming to a PC or Mac:** Crystall no longer gives up after 12 seconds when Minecraft shows no picture yet. Forge and Cleanroom on old versions such as 1.12.2 draw nothing while they load their mods; the picture now comes as soon as there is one.\n- **Streaming** can now send the picture of the Zink renderer too.\n- **Cleanroom:** the mod browser finds Forge mods for 1.12.2 in Cleanroom versions, and the loading screen names it correctly. Crystall for Windows, Mac and Linux know it now as well.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b121/Crystall.ipa",
+          "size": 321495498,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b120",
-      "versionDate": "2026-12-26T04:12:29Z",
-      "versionDescription": "- Crystall Metal was tidied up inside, so that the Mac and Android versions share its code. On iPhone and iPad it should look and run as before; tell us with \"Report\" if it does not.\n- The report form and a tip on Home have clearer words.\n- New next to this app: Crystall for Linux, a first beta. See the website.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b120/Crystall.ipa",
-      "size": 321491454,
+      "version": "1.0b121",
+      "versionDate": "2026-12-26T12:37:05Z",
+      "versionDescription": "- **Fixed a crash (from your reports):** pressing Play without an account and then signing in closed Crystall on iPadOS 26 and newer. It now goes on and starts the game.\n- **Fixed a crash (from your reports):** opening the controls editor while a version was still downloading closed Crystall as soon as its Java was unpacked.\n- **Signing in:** when Microsoft has ended your sign-in, Crystall says so in plain words and opens the sign-in page. The old message was hard to read and showed your sign-in key. Please don't share screenshots or logs with that old message; Crystall now removes such keys from its logs.\n- **Streaming to a PC or Mac:** Crystall no longer gives up after 12 seconds when Minecraft shows no picture yet. Forge and Cleanroom on old versions such as 1.12.2 draw nothing while they load their mods; the picture now comes as soon as there is one.\n- **Streaming** can now send the picture of the Zink renderer too.\n- **Cleanroom:** the mod browser finds Forge mods for 1.12.2 in Cleanroom versions, and the loading screen names it correctly. Crystall for Windows, Mac and Linux know it now as well.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b121/Crystall.ipa",
+      "size": 321495498,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
