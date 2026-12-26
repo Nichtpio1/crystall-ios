@@ -19,7 +19,7 @@ sealed class Overlay : IDisposable
 
     public List<Tool> Tools = [];
     public bool ShowTools, Changed = true;
-    public string? Middle, Note, Stats, Recording, Hint;
+    public string? Middle, Note, Stats, Recording;
     public List<(string Name, Action Do)> Buttons = [];
 
     public Overlay()
@@ -70,6 +70,7 @@ sealed class Overlay : IDisposable
         Native.cr_overlay(_bitmap.GetPixels(), width, height);
     }
 
+    static float Long(SKFont font, string text) => font.MeasureText(font.Typeface.GetGlyphs(text));
     void Write(SKCanvas canvas, string text, float x, float middle, SKFont font, SKColor color)
     {
         _paint.Style = SKPaintStyle.Fill;
@@ -82,7 +83,7 @@ sealed class Overlay : IDisposable
 
     void Pill(SKCanvas canvas, string text, SKFont font, float x, float y, float alongX, float alongY, SKColor? color = null)
     {
-        float room = canvas.LocalClipBounds.Width - 28, w = Math.Min(font.MeasureText(text) + 26, room), h = font.Size + 17;
+        float room = canvas.LocalClipBounds.Width - 28, w = Math.Min(Long(font, text) + 26, room), h = font.Size + 17;
         var area = SKRect.Create(x - w * alongX, y - h * alongY, w, h);
         Fill(canvas, area, 7, Panel);
         canvas.Save();
@@ -105,7 +106,7 @@ sealed class Overlay : IDisposable
     void DrawTools(SKCanvas canvas, float w, float scale)
     {
         // Only the drawings where there is no room for the names
-        float Wide(Tool t, bool named) => named ? 46 + _font.MeasureText(t.Name) : 40;
+        float Wide(Tool t, bool named) => named ? 46 + Long(_font, t.Name) : 40;
         bool named = Tools.Sum(t => Wide(t, true)) + 34 < w;
         float all = Tools.Sum(t => Wide(t, named)) + 10, x = (w - all) / 2;
         var bar = SKRect.Create(x, 12, all, 44);
@@ -139,16 +140,16 @@ sealed class Overlay : IDisposable
         foreach (string word in Middle!.Split(' '))
         {
             string more = line.Length == 0 ? word : line + " " + word;
-            if (line.Length > 0 && _big.MeasureText(more) > Math.Min(520, w - 40)) { lines.Add(line); line = word; } else line = more;
+            if (line.Length > 0 && Long(_big, more) > Math.Min(520, w - 40)) { lines.Add(line); line = word; } else line = more;
         }
         lines.Add(line);
         float y = h / 2 - lines.Count * 13 - (Buttons.Count > 0 ? 26 : 0);
-        foreach (string one in lines) { Write(canvas, one, (w - _big.MeasureText(one)) / 2, y + 13, _big, Text1); y += 26; }
+        foreach (string one in lines) { Write(canvas, one, (w - Long(_big, one)) / 2, y + 13, _big, Text1); y += 26; }
         if (Buttons.Count == 0) return;
-        float all = Buttons.Sum(b => _font.MeasureText(b.Name) + 36) + (Buttons.Count - 1) * 8, x = (w - all) / 2;
+        float all = Buttons.Sum(b => Long(_font, b.Name) + 36) + (Buttons.Count - 1) * 8, x = (w - all) / 2;
         for (int i = 0; i < Buttons.Count; i++)
         {
-            var area = SKRect.Create(x, y + 18, _font.MeasureText(Buttons[i].Name) + 36, 34);
+            var area = SKRect.Create(x, y + 18, Long(_font, Buttons[i].Name) + 36, 34);
             bool over = Spot(area, scale, Buttons[i].Do);
             Fill(canvas, area, 6, i == 0 ? over ? new(0x98, 0x55, 0xD3) : Accent : over ? Over : Panel);
             Write(canvas, Buttons[i].Name, x + 18, area.MidY, _font, Text1);
