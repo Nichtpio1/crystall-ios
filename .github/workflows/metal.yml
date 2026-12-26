@@ -11,6 +11,7 @@ on:
       - 'mods/crystall-metal/**'
       - 'mods/crystall-metal-26/**'
       - 'mods/crystall-gl/**'
+      - 'mods/crystall-shader/**'
       - '.github/workflows/metal.yml'
       - 'scripts/metal_engine.sh'
   workflow_dispatch:

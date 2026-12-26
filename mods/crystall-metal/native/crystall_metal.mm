@@ -1479,6 +1479,7 @@ static void run(const uint8_t *data, size_t len) {
                 ps.ah = r.i();
                 bool none = false;
                 View *first = d;
+                auto part = [&](View *v) { return ps.ax > 0 || ps.ay > 0 || ps.aw < v->tex->w >> v->base || ps.ah < v->tex->h >> v->base; };
                 for (int i = 0; i < a; i++) {
                     View *c = ps.color[i] = r.o<View>();
                     bool clear = r.i();
@@ -1489,7 +1490,15 @@ static void run(const uint8_t *data, size_t len) {
                     none = none || c->none;
                     first = c;
                     if (!clear || c->none) continue;
-                    if (c->base == 0) {
+                    if (part(c)) {
+                        // Only this part: the picture of all item icons gets a new one this way (Minecraft 26.4)
+                        Tex *t = c->tex;
+                        bool deep = clearDepth && d && !d->none;
+                        beginRender(&t, 1, c->base, d ? d->tex : nullptr);
+                        float zf = (float)z;
+                        clearQuad(col, deep ? &zf : nullptr, ps.ax, ps.ay, ps.aw, ps.ah);
+                        if (deep) clearDepth = false;
+                    } else if (c->base == 0) {
                         memcpy(c->tex->cc, col, 16);
                         c->tex->clearPending = true;
                     } else {
@@ -1503,8 +1512,14 @@ static void run(const uint8_t *data, size_t len) {
                     ps.depth = nullptr;
                     break;
                 }
-                if (clearDepth && d) setClear(d->tex, 0, z);
-                ps.area = ps.ax > 0 || ps.ay > 0 || ps.aw < first->tex->w >> first->base || ps.ah < first->tex->h >> first->base;
+                if (clearDepth && d && part(d)) {
+                    float zf = (float)z;
+                    beginRender(nullptr, 0, 0, d->tex);
+                    clearQuad(nullptr, &zf, ps.ax, ps.ay, ps.aw, ps.ah);
+                } else if (clearDepth && d) {
+                    setClear(d->tex, 0, z);
+                }
+                ps.area = part(first);
                 break;
             }
             case OP_VERTICES_AT: {
