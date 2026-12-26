@@ -93,6 +93,13 @@ ol.steps{list-style:none;counter-reset:s;margin:32px 0 0;padding:0;display:grid;
 figure{margin:32px 0 0}
 figure img{border-radius:12px;border:1px solid var(--line)}
 figcaption{font-size:14px;color:var(--soft);margin-top:10px}
+.reviews{columns:2 320px;column-gap:20px;margin-top:26px}
+.reviews:empty{display:none}
+.reviews div{break-inside:avoid;background:var(--panel);border-radius:14px;padding:20px 22px;margin-bottom:20px}
+.reviews p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.reviews small{color:var(--soft);font-size:15px}
+#mine{--card:var(--panel);--field:#2c2536;--sep:#443951;--label:var(--ink);--label2:var(--soft);--accent-fill:var(--purple)}
+#mine[hidden],[hidden]{display:none!important}
 details{border-bottom:1px solid var(--line)}
 summary{padding:18px 0;font-weight:600;cursor:pointer}
 details p{color:var(--soft);padding-bottom:20px;max-width:44em}
@@ -142,6 +149,8 @@ footer p+p{margin-top:10px}
       <a href="#features">Features</a>
       <a href="#install">How to install</a>
       <a href="#pc-apps">PC</a>
+      <a href="reports.html" class="needs" hidden>What runs</a>
+      <a href="#reviews" class="needs" hidden>Reviews</a>
       <a href="#questions">Questions</a>
     </nav>
   </div>
@@ -226,6 +235,13 @@ footer p+p{margin-top:10px}
   <figure><img src="mac.jpg" width="1078" height="740" loading="lazy" alt="Crystall for Mac: Minecraft Legends is running on the iPad, with a button to play it on this Mac, and a list of versions to start"><figcaption>Shown on macOS 15, with example data.</figcaption></figure>
 </div></section>
 
+<section id="reviews" class="needs" hidden><div class="wrap">
+  <h2>Reviews</h2>
+  <p class="intro" id="average">Nobody has written one yet. Yours can be the first.</p>
+  <div class="reviews" id="said"></div>
+  <div class="row" style="justify-content:flex-start;margin-top:26px"><button class="pill" id="write" type="button">Write a review</button><a class="pill quiet" href="reports.html">See what runs</a></div>
+  <div class="card" id="mine" hidden style="margin-top:22px;display:block"></div>
+</div></section>
 <section id="questions"><div class="wrap">
   <h2>Questions</h2>
   <div style="margin-top:20px">
@@ -237,7 +253,7 @@ footer p+p{margin-top:10px}
     <details><summary>What is missing on Android?</summary><p>Crystall Metal, Legends and Dungeons stay on iPhone and iPad, because they are built on Apple's graphics. Playing the device's game on a PC or on a second phone is planned. Worlds, screenshots, mods, backups and the benchmark already work with Crystall for Windows and Mac.</p></details>
     <details><summary>Windows warns me about the download. Why?</summary><p>Windows warns about new programs that are not signed. Signing needs a certificate that costs money every year, and Crystall is a free project, so it doesn't have one. To open it, choose "More info", then "Run anyway". You can read all of its code on GitHub.</p></details>
     <details><summary>My Mac doesn't open the app. Why?</summary><p>macOS stops apps that are not signed by Apple. That signature costs money every year too. Open System Settings, then Privacy &amp; Security, and choose "Open Anyway" near the bottom. You need to do this once.</p></details>
-    <details><summary>Something doesn't work. Where do I report it?</summary><p>Ask on <a href="https://discord.gg/7FeUgZ2kpY">Discord</a> or open an issue on GitHub for <a href="https://github.com/Nichtpio1/crystall-ios/issues">iPhone and iPad</a> or for <a href="https://github.com/Nichtpio1/Crystall-android/issues">Android</a>, and say which device, which Crystall version and which Minecraft version you use.</p></details>
+    <details><summary>Something doesn't work. Where do I report it?</summary><p><span class="needs" hidden>Use <a href="reports.html#new">the report form</a>; you can add the log there and need no account. Or ask</span><span class="without">Ask</span> on <a href="https://discord.gg/7FeUgZ2kpY">Discord</a> or open an issue on GitHub for <a href="https://github.com/Nichtpio1/crystall-ios/issues">iPhone and iPad</a> or for <a href="https://github.com/Nichtpio1/Crystall-android/issues">Android</a>, and say which device, which Crystall version and which Minecraft version you use.</p></details>
   </div>
 </div></section>
 </main>
@@ -245,11 +261,32 @@ footer p+p{margin-top:10px}
   <p>Crystall is based on <a href="https://github.com/AngelAuraMC/Amethyst-iOS">Amethyst</a> by AngelAuraMC, which grew out of PojavLauncher. Legends and Dungeons: includes work from BCD by <a href="https://github.com/thebcd69/bcd-games">thebcd69</a>.</p>
   <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
   <p>The visitor counter counts each browser once. It runs on <a href="https://abacus.jasoncameron.dev/">Abacus</a>, which gets a request from your browser for it. The download numbers come from GitHub, include updates and are refreshed about every hour.</p>
+  <p class="needs" hidden>Reports and reviews are kept in a database at Cloudflare. It has what you type into the form and no internet address. Logs are deleted after 90 days. To have something removed, ask on Discord.</p>
   <button id="snow" type="button">Turn off the snow</button>
 </div></footer>
 <canvas class="snow" id="flakes" aria-hidden="true"></canvas>
+<script src="report.js"></script>
 <script>
 {
+  // Reports and reviews, once their server is there
+  const R = window.CrystallReport;
+  if (R) R.server().then(() => {
+    document.querySelectorAll('.needs').forEach(e => e.hidden = false);
+    document.querySelectorAll('.without').forEach(e => e.hidden = true);
+    document.getElementById('write').onclick = e => { const mine = document.getElementById('mine'); mine.hidden = false; e.target.hidden = true; R.review(mine); mine.querySelector('input').focus(); };
+    return R.call('reviews').then(d => {
+      if (!d.count) return;
+      document.getElementById('average').textContent = `${d.average.toFixed(1)} of 5 stars from ${d.count} ${d.count === 1 ? 'review' : 'reviews'}. Good and bad ones are shown; only spam and insults are not.`;
+      for (const one of d.reviews) {
+        const box = document.createElement('div'), text = document.createElement('p'), who = document.createElement('small');
+        text.textContent = one.text;
+        who.textContent = [one.name, R.platform[one.platform], R.dateOf(one.made)].filter(Boolean).join(', ');
+        box.append(R.stars(one.stars), text, who);
+        document.getElementById('said').append(box);
+      }
+    });
+  }).catch(() => {});
+
   const url = document.getElementById('url').textContent, copy = document.getElementById('copy');
   copy.onclick = async () => {
     try { await navigator.clipboard.writeText(url); copy.textContent = 'Copied'; }

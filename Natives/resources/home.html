@@ -49,6 +49,11 @@
   button:active, .tap:active { opacity: .55; }
   [data-action] { scroll-margin: 90px 0 40px; }
 
+  /* ---------- a report about how a version runs ---------- */
+  #report { position: fixed; inset: 0; z-index: 60; overflow: auto; -webkit-overflow-scrolling: touch; background: var(--bg); padding: 22px 20px 60px; }
+  body.hasbg #report { background: #1c1c1e; }
+  #report > div { max-width: 720px; margin: 0 auto; }
+
   /* ---------- controller focus ---------- */
   .focus { box-shadow: 0 0 0 3px var(--accent) !important; }
   .row.focus, .sc.focus, .stat.focus { box-shadow: inset 0 0 0 3px var(--accent) !important; }
@@ -345,7 +350,7 @@
         <button class="sc" data-action="controls"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7h10a6 6 0 0 1 5.8 7.4l-.9 3.8a2.6 2.6 0 0 1-4.4 1.2L16 17h-6l-2.5 2.4a2.6 2.6 0 0 1-4.4-1.2l-.9-3.8A6 6 0 0 1 8 7z"/><path d="M8.5 10.5v4M6.5 12.5h4"/><circle cx="17.5" cy="11.5" r=".6" fill="currentColor"/><circle cx="19" cy="14" r=".6" fill="currentColor"/></svg><span data-t="controls"></span></button>
         <button class="sc" data-action="settings"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="13" r="3.2"/><path d="M13 3v2.5M13 20.5V23M3 13h2.5M20.5 13H23M5.9 5.9l1.8 1.8M18.3 18.3l1.8 1.8M5.9 20.1l1.8-1.8M18.3 7.7l1.8-1.8"/></svg><span data-t="settings"></span></button>
         <button class="sc" data-action="runJar"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h8l5 5v13H7z"/><path d="M15 4v5h5"/><path d="M11.5 13.5 15 16l-3.5 2.5z" fill="currentColor"/></svg><span data-t="runJar"></span></button>
-        <button class="sc" data-action="sendLogs"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3.5v12M8.5 8 13 3.5 17.5 8"/><path d="M8 11.5H6.5v11h13v-11H18"/></svg><span data-t="sendLogs"></span></button>
+        <button class="sc" data-action="report"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 23V4M6 5h13.500l-3 4.500 3 4.500H6"/></svg><span data-t="report"></span></button>
         <button class="sc wide" data-action="worldViewer"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3l9 5-9 5-9-5z"/><path d="M4 8v10l9 5 9-5V8M13 13v10"/><path d="M8.500 15.500v3M17.500 15.500v3"/></svg><span><b data-t="worldViewer"></b><i data-t="worldViewerSub"></i></span></button>
         <button class="sc wide" data-action="benchmark"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.500 20.500a10 10 0 1 1 15 0"/><path d="M13 14l4.500-5"/><circle cx="13" cy="14" r="1.500" fill="currentColor"/></svg><span><b data-t="bench"></b><i data-t="benchSub"></i></span></button>
       </div>
@@ -389,6 +394,7 @@
 </main>
 
 <script src="focusring.js"></script>
+<script src="report.js"></script>
 <script>
 (function () {
   "use strict";
@@ -399,7 +405,7 @@
       change: "Change", play: "Play", thisProfile: "This profile", version: "Version", loader: "Mod loader",
       renderer: "Renderer", lastPlayed: "Last played", installed: "Installed versions",
       profiles: "Profiles", seeAll: "See all", shortcuts: "Shortcuts", newProfile: "New profile", installMod: "Mods & more",
-      controls: "Touch controls", settings: "Settings", runJar: "Run a .jar", sendLogs: "Send logs", worldViewer: "World Viewer", worldViewerSub: "Fly through your worlds in 3D, without starting Minecraft",
+      controls: "Touch controls", settings: "Settings", runJar: "Run a .jar", report: "Report", worldViewer: "World Viewer", worldViewerSub: "Fly through your worlds in 3D, without starting Minecraft",
       devices: "Your devices", watch: "Play from another device", watchSub: "Shows a game from your other iPhone or iPad here",
       worlds: "Copy worlds", worldsSub: "Between this device and another iPhone or iPad", pc: "My PC", pcSub: "Connect Crystall for Windows, see paired PCs",
       bench: "Benchmark", benchSub: "See which settings and shaders run best", best: "Best settings", bestSub: "Set up for this device", checkUpdate: "Check for updates",
@@ -422,7 +428,7 @@
         "The Auto renderer picks the right one for each Minecraft version, so you rarely need to change it.",
         "If the game closes by itself while loading, give it a little less memory in the settings. {D} stops apps that use too much.",
         "A render distance of 6 to 8 chunks keeps the game smooth on most devices.",
-        "“Send logs” shares the log of your last game. Add it when you report a crash.",
+        "Something crashes or freezes? “Report” sends it to us with the log. When a version runs well, tell others there too.",
         "“Run a .jar” starts mod installers such as Forge or OptiFine right on your {d}.",
         "“Mods & more” finds mods, shaders, resource packs and worlds on Modrinth and CurseForge and installs what they need with them.",
         "A Bluetooth mouse, keyboard or game controller works in the game.",
@@ -450,7 +456,7 @@
       change: "Wechseln", play: "Spielen", thisProfile: "Dieses Profil", version: "Version", loader: "Mod-Loader",
       renderer: "Renderer", lastPlayed: "Zuletzt gespielt", installed: "Installierte Versionen",
       profiles: "Profile", seeAll: "Alle", shortcuts: "Schnellzugriff", newProfile: "Neues Profil", installMod: "Mods & mehr",
-      controls: "Touch-Steuerung", settings: "Einstellungen", runJar: ".jar ausführen", sendLogs: "Logs senden", worldViewer: "Welt-Ansicht", worldViewerSub: "Flieg in 3D durch deine Welten, ohne Minecraft zu starten",
+      controls: "Touch-Steuerung", settings: "Einstellungen", runJar: ".jar ausführen", report: "Melden", worldViewer: "Welt-Ansicht", worldViewerSub: "Flieg in 3D durch deine Welten, ohne Minecraft zu starten",
       devices: "Deine Geräte", watch: "Von anderem Gerät spielen", watchSub: "Zeigt hier ein Spiel von deinem anderen iPhone oder iPad",
       worlds: "Welten kopieren", worldsSub: "Zwischen diesem und einem anderen iPhone oder iPad", pc: "Mein PC", pcSub: "Crystall für Windows verbinden, gekoppelte PCs",
       bench: "Benchmark", benchSub: "Welche Einstellungen und Shader laufen am besten?", best: "Beste Einstellungen", bestSub: "Für dieses Gerät einrichten", checkUpdate: "Nach Updates suchen",
@@ -517,7 +523,7 @@
   function send(action, extra) {
     var msg = { action: action };
     if (extra) for (var k in extra) msg[k] = extra[k];
-    try { window.webkit.messageHandlers.crystall.postMessage(msg); } catch (e) { /* preview in a browser */ }
+    try { return window.webkit.messageHandlers.crystall.postMessage(msg); } catch (e) { /* preview in a browser */ }
   }
 
   // ---------------- pixel art helpers ----------------
@@ -838,12 +844,39 @@
     // Document coordinates; the app subtracts its scroll offset.
     return { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height };
   }
+  // ---------------- reports (report.js) ----------------
+  function report(info) {
+    var old = $("report");
+    if (old) old.remove();
+    var data = state.data || {}, back = document.activeElement, sheet = document.createElement("div"), inside = document.createElement("div");
+    sheet.id = "report";
+    sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-modal", "true"); sheet.setAttribute("aria-label", t("report"));
+    sheet.appendChild(inside);
+    function close() { sheet.remove(); document.documentElement.style.overflow = ""; if (back && back.focus) back.focus(); }
+    info.inApp = true; info.lang = state.lang; info.close = close;
+    info.version = (data.profile && data.profile.version) || "";
+    info.renderer = data.renderer;
+    // The Metal mod draws whatever the profile says
+    if (/crystall[-_ ]metal/i.test(info.log || "") && !/vulkan/.test(info.renderer || "")) info.renderer = "metal";
+    info.share = function () { send("sendLogs", { x: window.scrollX + innerWidth / 2, y: window.scrollY + innerHeight / 2, w: 1, h: 1 }); };
+    document.body.appendChild(sheet);
+    document.documentElement.style.overflow = "hidden";
+    CrystallReport.form(inside, info);
+  }
   function activate(el) {
     if (el.hasAttribute("data-off")) { nudge(el); return; }
     var action = el.getAttribute("data-action");
     if (action === "nextTip") { state.tip++; showTip(); return; }
     var extra = rectOf(el);
     if (el.hasAttribute("data-key")) extra.key = el.getAttribute("data-key");
+    if (action === "report") {
+      // Without the server the log can still be shared
+      CrystallReport.server().then(function () {
+        var answer = send("reportInfo", extra);
+        if (answer && answer.then) answer.then(function (info) { if (info) report(info); });
+      }, function () { send("sendLogs", extra); });
+      return;
+    }
     send(action, extra);
   }
   document.addEventListener("click", function (e) {
@@ -1105,7 +1138,7 @@
   window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(paintScene, 60); });
 
   // ---------------- start ----------------
-  window.Crystall = { update: update, pad: pad };
+  window.Crystall = { update: update, pad: pad, report: report };
   $("pIcon").src = defaultIcon;
   $("sAvatar").src = defaultAvatar;
   // The skin face comes from the internet; offline the plain face stays

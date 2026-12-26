@@ -33,6 +33,7 @@
 #import "PLProfiles.h"
 #import "UIKit+hook.h"
 #import "utils.h"
+#include <sys/utsname.h>
 
 // Rows of the sidebar, in the order LauncherMenuViewController adds them
 enum {
@@ -538,6 +539,8 @@ enum {
         if (first) [FolderBrowserViewController presentForPath:first.URLByDeletingLastPathComponent.path];
     } else if ([action isEqualToString:@"runJar"]) {
         [nav enterModInstaller];
+    } else if ([action isEqualToString:@"reportInfo"]) {
+        [self openReport];
     } else if ([action isEqualToString:@"sendLogs"]) {
         NSURL *log = [NSURL fileURLWithPath:[NSString stringWithFormat:@"%s/latestlog.old.txt", getenv("AME_HOME")]];
         UIActivityViewController *share = [[UIActivityViewController alloc] initWithActivityItems:@[log] applicationActivities:nil];
@@ -545,6 +548,48 @@ enum {
         share.popoverPresentationController.sourceRect = [self rectFromMessage:body];
         [self presentViewController:share animated:YES completion:nil];
     }
+}
+
+// What a report needs to know (resources/report.js takes private things out of the log before it is sent)
+- (void)openReport {
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        // The game ends the app, so its log is the one of the last start. The beginning says which mods there are, the end what went wrong
+        NSFileHandle *file = [NSFileHandle fileHandleForReadingAtPath:[NSString stringWithFormat:@"%s/latestlog.old.txt", getenv("AME_HOME")]];
+        NSMutableData *log = [NSMutableData new];
+        unsigned long long size = 0, head = 256 << 10, tail = 1536 << 10;
+        if ([file seekToEndReturningOffset:&size error:nil] && size) {
+            [file seekToOffset:0 error:nil];
+            NSData *part = [file readDataUpToLength:(NSUInteger)(size > head + tail ? head : size) error:nil];
+            if (part) [log appendData:part];
+            if (size > head + tail) {
+                [log appendData:[@"\n\n(...)\n\n" dataUsingEncoding:NSUTF8StringEncoding]];
+                [file seekToOffset:size - tail error:nil];
+                part = [file readDataUpToLength:(NSUInteger)tail error:nil];
+                if (part) [log appendData:part];
+            }
+        }
+        [file closeAndReturnError:nil];
+        // Cut in the middle of a letter it would not be UTF-8 any more
+        NSString *text = [[NSString alloc] initWithData:log encoding:NSUTF8StringEncoding] ?: [[NSString alloc] initWithData:log encoding:NSISOLatin1StringEncoding] ?: @"";
+        struct utsname name;
+        uname(&name);
+        dispatch_async(dispatch_get_main_queue(), ^{
+            NSMutableArray *names = [NSMutableArray new];
+            NSDictionary *auth = BaseAuthenticator.current.authData;
+            for (NSString *key in @[@"username", @"xboxGamertag"]) if ([auth[key] isKindOfClass:NSString.class]) [names addObject:auth[key]];
+            BOOL pad = UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad;
+            id jit = getPrefObject(@"debug.jit_method");
+            NSDictionary *info = @{
+                @"platform": pad ? @"ipad" : @"iphone",
+                @"device": @(name.machine),
+                @"os": [NSString stringWithFormat:@"%@ %@, JIT: %@", pad ? @"iPadOS" : @"iOS", UIDevice.currentDevice.systemVersion, [jit isKindOfClass:NSString.class] ? jit : @"?"],
+                @"app": NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] ?: @"",
+                @"log": text, @"names": names
+            };
+            NSData *json = [NSJSONSerialization dataWithJSONObject:info options:0 error:nil];
+            if (json) [self.webView evaluateJavaScript:[NSString stringWithFormat:@"window.Crystall && window.Crystall.report(%@);", [[NSString alloc] initWithData:json encoding:NSUTF8StringEncoding]] completionHandler:nil];
+        });
+    });
 }
 
 // The page sends document coordinates; turn them into a rect in the web view.

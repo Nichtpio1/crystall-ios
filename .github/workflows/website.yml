@@ -2,7 +2,7 @@ name: Website
 on:
   push:
     branches: ['main']
-    paths: ['website/**', '.github/workflows/website.yml']
+    paths: ['website/**', 'Natives/resources/report.js', '.github/workflows/website.yml']
   # The site offers Crystall for Windows and Mac: it goes online once both can be downloaded
   workflow_run:
     workflows: ['Crystall for Windows', 'Crystall for Mac']
@@ -42,6 +42,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: main }
+      # The form for reports is the same as in the app
+      - run: cp Natives/resources/report.js website/
       - run: python3 .github/downloads.py test && python3 .github/downloads.py website
         env:
           GH_TOKEN: ${{ github.token }}
