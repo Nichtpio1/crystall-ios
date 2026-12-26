@@ -214,7 +214,7 @@ static NSString *metalFile(NSString *name) {
     return [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:[@"metal" stringByAppendingPathComponent:name]];
 }
 
-static const int OldestForMetal = 7; // 1.7: tried down to 1.7.10
+static const int OldestForMetal = 6; // 1.6: tried down to 1.6.4
 
 static MetalWay metalWay(id launchTarget) {
     if (![launchTarget isKindOfClass:NSDictionary.class]) return MetalWayNone;
