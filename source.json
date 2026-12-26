@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b122",
-          "buildVersion": "122",
-          "date": "2026-12-26T14:29:04Z",
-          "localizedDescription": "- **Fixed a crash with servers (from your reports):** Minecraft 1.21.11 and newer could close as soon as you added or opened a server, for example Hypixel. They bring a network library for the Mac that does not work on an iPhone or iPad; Crystall no longer loads it.\n- **Accounts:** Crystall now checks before every game, not only before a download, that you are signed in with a Microsoft account that has Minecraft. The old \"Local account\" is gone, as Crystall has no offline accounts. If you still use one, Crystall asks you to sign in with Microsoft; your worlds and mods stay. Playing without internet still works once you have signed in, and an account without Minecraft can play the free demo.\n- **Streaming to a PC or Mac:** the wait for the first picture is measured by the clock now, so a slow start is no longer mistaken for a broken stream.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b122/Crystall.ipa",
-          "size": 321493874,
+          "version": "1.0b123",
+          "buildVersion": "123",
+          "date": "2026-12-26T14:44:30Z",
+          "localizedDescription": "- **Your report got fixed? Crystall tells you.** When something you reported is fixed, Home says so and asks you to try it again. Tap \"It works\" and your report says that it works now, for everyone to see on \"What runs in Crystall\". Tap \"Still not\" and we look at it again. This is for reports you send from this version on; older ones do not know which device they came from.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b123/Crystall.ipa",
+          "size": 321497432,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b122",
-      "versionDate": "2026-12-26T14:29:04Z",
-      "versionDescription": "- **Fixed a crash with servers (from your reports):** Minecraft 1.21.11 and newer could close as soon as you added or opened a server, for example Hypixel. They bring a network library for the Mac that does not work on an iPhone or iPad; Crystall no longer loads it.\n- **Accounts:** Crystall now checks before every game, not only before a download, that you are signed in with a Microsoft account that has Minecraft. The old \"Local account\" is gone, as Crystall has no offline accounts. If you still use one, Crystall asks you to sign in with Microsoft; your worlds and mods stay. Playing without internet still works once you have signed in, and an account without Minecraft can play the free demo.\n- **Streaming to a PC or Mac:** the wait for the first picture is measured by the clock now, so a slow start is no longer mistaken for a broken stream.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b122/Crystall.ipa",
-      "size": 321493874,
+      "version": "1.0b123",
+      "versionDate": "2026-12-26T14:44:30Z",
+      "versionDescription": "- **Your report got fixed? Crystall tells you.** When something you reported is fixed, Home says so and asks you to try it again. Tap \"It works\" and your report says that it works now, for everyone to see on \"What runs in Crystall\". Tap \"Still not\" and we look at it again. This is for reports you send from this version on; older ones do not know which device they came from.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b123/Crystall.ipa",
+      "size": 321497432,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
