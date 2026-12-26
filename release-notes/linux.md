@@ -10,4 +10,6 @@ Crystall for Linux is an app that talks to Crystall on your iPad, iPhone or Andr
 
 **Or by hand:** download the AppImage for your processor. `x86_64` is for almost every PC and the Steam Deck, `aarch64` for ARM. Make it executable (right click, Properties, or `chmod +x Crystall-x86_64.AppImage`) and open it. Nothing has to be installed. Under Settings you can add it to your app menu. It looks for updates once a day and installs them when you say so.
 
-This is a beta. It was tested on Ubuntu at GitHub with test programs, not yet by a person on their own PC, on a Steam Deck or with a real iPad.
+If it does not find your device by itself (for example inside a virtual machine), click "Enter the address yourself" and type the address that Crystall shows on the device under "My PC".
+
+This is a beta. Connecting an iPhone and playing its game on Debian were tried by a person; a Steam Deck was not yet.
