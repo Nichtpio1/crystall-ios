@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "crystall",
+  "version": "${version}",
+  "name": "Crystall",
+  "description": "Better menus, an own HUD, zoom and more. With Crystall Metal and Bobby inside.",
+  "authors": [
+    "Nichtpino1"
+  ],
+  "contact": {
+    "homepage": "https://nichtpio1.github.io/crystall-ios",
+    "sources": "https://github.com/Nichtpio1/crystall-ios"
+  },
+  "license": "GPL-3.0-or-later",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "net.crystall.mod.Crystall"
+    ]
+  },
+  "accessWidener": "crystall.accesswidener",
+  "mixins": [
+    "crystall.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11"
+  }
+}

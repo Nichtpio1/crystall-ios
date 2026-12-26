@@ -1,0 +1,51 @@
+name: Test the Crystall mod
+# Builds mods/crystall-mod and plays real Minecraft with it. The pictures and the log go to the branch crystall-mod-results.
+on:
+  push:
+    branches: ['crystall-mod*']
+    paths: ['mods/crystall-mod/**', '.github/workflows/mod.yml']
+permissions:
+  contents: write
+concurrency:
+  group: mod-${{ github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        screen: ['ipad 1600 1100', 'phone 1520 700']
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: 9.2.1
+      - name: Play
+        run: |
+          set +e
+          read NAME W H <<< "${{ matrix.screen }}"
+          mkdir -p ~/out
+          sudo apt-get update -qq; sudo apt-get install -y -qq xvfb libgl1-mesa-dri >/dev/null
+          cd mods/crystall-mod
+          gradle remapJar --console=plain > ~/out/build.txt 2>&1 || { tail -40 ~/out/build.txt; exit 1; }
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 1200 xvfb-run -a -s "-screen 0 1920x1200x24" gradle runPictures -Pw=$W -Ph=$H --console=plain > ~/out/log.txt 2>&1
+          echo "ended with $?" >> ~/out/log.txt
+          cp run/screenshots/*.png ~/out/; cp -r run/crash-reports ~/out/ 2>/dev/null
+          cp build/libs/crystall-0.1.0.jar ~/out/
+          grep "\[Test\]" ~/out/log.txt
+          tail -30 ~/out/log.txt
+      - name: Hand over
+        if: always()
+        run: |
+          read NAME W H <<< "${{ matrix.screen }}"
+          cd ~/out; echo ${{ github.sha }} > sha.txt
+          sudo apt-get install -y -qq imagemagick >/dev/null
+          for p in *.png; do convert "$p" -quality 88 "${p%.png}.jpg" && rm "$p"; done
+          git init -q; git add -A; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Pictures of ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/results-mod-$NAME

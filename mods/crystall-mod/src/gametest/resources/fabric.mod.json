@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "crystall-test",
+  "version": "1",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": [
+      "net.crystall.mod.test.PictureTest"
+    ]
+  }
+}

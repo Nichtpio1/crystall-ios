@@ -1,0 +1,9 @@
+accessWidener v2 named
+accessible class net/minecraft/client/gui/DrawContext$ScissorStack
+accessible field net/minecraft/client/gui/DrawContext state Lnet/minecraft/client/gui/render/state/GuiRenderState;
+accessible field net/minecraft/client/gui/DrawContext scissorStack Lnet/minecraft/client/gui/DrawContext$ScissorStack;
+accessible field net/minecraft/client/gui/screen/Screen drawables Ljava/util/List;
+accessible field net/minecraft/client/gui/screen/TitleScreen splashText Lnet/minecraft/client/gui/screen/SplashTextRenderer;
+accessible field net/minecraft/client/gui/screen/SplashTextRenderer text Lnet/minecraft/text/Text;
+accessible field net/minecraft/client/option/GameOptions allKeys [Lnet/minecraft/client/option/KeyBinding;
+mutable field net/minecraft/client/option/GameOptions allKeys [Lnet/minecraft/client/option/KeyBinding;

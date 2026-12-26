@@ -1,0 +1,29 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.crystall.mod.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ChatHudMixin",
+    "ConnectScreenMixin",
+    "DeathScreenMixin",
+    "DrawContextMixin",
+    "GameOptionsMixin",
+    "GameRendererMixin",
+    "InGameHudMixin",
+    "InGameOverlayRendererMixin",
+    "ItemStackMixin",
+    "LightmapTextureManagerMixin",
+    "MinecraftClientMixin",
+    "MouseMixin",
+    "PressableWidgetMixin",
+    "SplashOverlayMixin",
+    "SpriteContentsMixin",
+    "TextureContentsMixin",
+    "TooltipComponentMixin",
+    "TranslationStorageMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
