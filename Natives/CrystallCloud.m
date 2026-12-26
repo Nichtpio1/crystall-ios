@@ -419,7 +419,8 @@ static void CLRun(BOOL put) {
 - (void)look {
     NSDictionary *links = CLLinks();
     NSMutableDictionary<NSString *, NSString *> *linked = [NSMutableDictionary new];
-    for (NSString *number in links) linked[CLLong(links[number][@"path"])] = number;
+    // The same folder can be reached by two ways
+    for (NSString *number in links) linked[CLLong(links[number][@"path"]).stringByResolvingSymlinksInPath] = number;
     NSMutableArray *here = [NSMutableArray new], *others = [NSMutableArray new];
     NSMutableSet *seen = [NSMutableSet new];
     NSDictionary *profiles = PLProfiles.current.profiles;
@@ -427,10 +428,10 @@ static void CLRun(BOOL put) {
         NSDictionary *profile = profiles[key];
         if (![profile isKindOfClass:NSDictionary.class]) continue;
         NSString *saves = [[CrystallShortcuts gameDirForProfile:profile] stringByAppendingPathComponent:@"saves"];
-        if ([seen containsObject:saves]) continue;
-        [seen addObject:saves];
+        if ([seen containsObject:saves.stringByResolvingSymlinksInPath]) continue;
+        [seen addObject:saves.stringByResolvingSymlinksInPath];
         for (NSDictionary *world in [CrystallShortcuts worldsForProfile:profile]) {
-            NSString *path = [saves stringByAppendingPathComponent:world[@"folder"]], *number = linked[path];
+            NSString *path = [saves stringByAppendingPathComponent:world[@"folder"]], *number = linked[path.stringByResolvingSymlinksInPath];
             NSString *version = [profile[@"lastVersionId"] isKindOfClass:NSString.class] ? profile[@"lastVersionId"] : @"";
             NSString *state = nil;
             @synchronized (CrystallCloud.class) { state = number ? states[number] : nil; }
@@ -480,6 +481,7 @@ static void CLRun(BOOL put) {
     }
     NSDictionary *world = list[at.row];
     cell.textLabel.text = world[@"name"];
+    cell.textLabel.numberOfLines = 0;
     if (at.section == 1) {
         cell.detailTextLabel.text = world[@"text"];
         cell.selectionStyle = UITableViewCellSelectionStyleNone;
