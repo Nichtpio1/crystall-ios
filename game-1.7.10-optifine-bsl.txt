@@ -1,0 +1,2023 @@
+Mod: agu.class
+Mod: agy.class
+Mod: agz.class
+Mod: aho.class
+Same: ArrayCache.class
+Mod: b.class
+Mod: bbj.class
+Mod: bbk.class
+Mod: bbl.class
+Mod: bbm.class
+Mod: bbn.class
+Mod: bbu.class
+Mod: bef.class
+Mod: bix.class
+Mod: bjf.class
+Mod: bjg.class
+Mod: bjh.class
+Mod: bji.class
+Mod: bjj.class
+Mod: blb.class
+Same: Blender.class
+Mod: blg.class
+Mod: blh.class
+Mod: blm.class
+Mod: blo.class
+Same: BlockPos.class
+Same: BlockUtils.class
+Mod: blt.class
+Mod: blu.class
+Mod: blv.class
+Mod: blw.class
+Mod: bma.class
+Mod: bmb.class
+Mod: bmc.class
+Mod: bmh.class
+Mod: bmi.class
+Mod: bmj.class
+Mod: bmt.class
+Mod: bmv.class
+Mod: bmx.class
+Mod: bmy.class
+Mod: bnl.class
+Mod: bnm.class
+Mod: bnn.class
+Mod: bno.class
+Mod: bnx.class
+Mod: boh.class
+Mod: bok.class
+Mod: bov.class
+Mod: bpp.class
+Mod: bpq.class
+Mod: bpr.class
+Mod: bps.class
+Mod: bpu.class
+Mod: bpv.class
+Mod: bpw.class
+Mod: bpx.class
+Mod: bpz.class
+Mod: bqa.class
+Mod: bqb.class
+Mod: bqc.class
+Mod: bqd.class
+Mod: bqe.class
+Mod: bqf.class
+Mod: bqg.class
+Mod: bqh.class
+Mod: bqi.class
+Mod: bql.class
+Mod: bqm.class
+Mod: bqp.class
+Mod: brp.class
+Mod: bsx.class
+Mod: bsy.class
+Mod: bsz.class
+Mod: buu.class
+Mod: c.class
+Same: CacheLocal.class
+Same: CacheLocalByte.class
+Same: CapeImageBuffer.class
+Same: CapeUtils.class
+Same: ChunkCacheOF.class
+Same: ClearWater.class
+Same: CompactArrayList.class
+Same: Config.class
+Same: ConnectedParser.class
+Same: ConnectedProperties.class
+Same: ConnectedTextures.class
+Same: CrashReporter$1.class
+Same: CrashReporter.class
+Same: CustomColorizer.class
+Same: CustomItemProperties.class
+Same: CustomItems.class
+Same: CustomItemsComparator.class
+Same: CustomSky.class
+Same: CustomSkyLayer.class
+Mod: d.class
+Same: DisplayModeComparator.class
+Same: DynamicLight$1.class
+Same: DynamicLight.class
+Same: DynamicLights.class
+Same: DynamicLightsMap.class
+Mod: e.class
+Same: EntitySorterFast.class
+Same: EntityUtils.class
+Mod: f.class
+Same: FieldLocatorFixed.class
+Same: FieldLocatorName.class
+Same: FieldLocatorType.class
+Same: FieldLocatorTypes.class
+Same: FileDownloadThread.class
+Same: FileUploadThread.class
+Same: FontUtils.class
+Mod: g.class
+Same: GlStateManager.class
+Same: GlVersion.class
+Same: GuiAnimationSettingsOF.class
+Same: GuiDetailSettingsOF.class
+Same: GuiMessage.class
+Same: GuiOptionButtonOF.class
+Same: GuiOptionSliderOF.class
+Same: GuiOtherSettingsOF.class
+Same: GuiPerformanceSettingsOF.class
+Same: GuiQualitySettingsOF.class
+Same: GuiScreenOF.class
+Mod: h.class
+Same: HttpListener.class
+Same: HttpPipeline$1.class
+Same: HttpPipeline.class
+Same: HttpPipelineConnection.class
+Same: HttpPipelineReceiver.class
+Same: HttpPipelineRequest.class
+Same: HttpPipelineSender.class
+Same: HttpRequest.class
+Same: HttpResponse.class
+Same: HttpUtils.class
+Mod: i.class
+Same: IFieldLocator.class
+Same: IFileDownloadListener.class
+Same: IFileUploadListener.class
+Same: IntegerCache.class
+Same: IOptionControl.class
+Same: ItemRendererOF.class
+Same: IWrUpdateControl.class
+Same: IWrUpdateListener.class
+Same: IWrUpdater.class
+Mod: j.class
+Same: Json.class
+Same: Lang.class
+Same: MatchBlock.class
+Same: Matches.class
+Same: MathUtils.class
+Same: Mipmaps.class
+Same: ModelPlayerItem.class
+Same: ModelSprite.class
+Mod: mq.class
+Mod: mr.class
+Same: NaturalProperties.class
+Same: NaturalTextures.class
+Same: NbtTagValue.class
+Same: net/optifine/entity/model/anim/ConstantFloat.class
+Same: net/optifine/entity/model/anim/ExpressionParser$1.class
+Same: net/optifine/entity/model/anim/ExpressionParser.class
+Same: net/optifine/entity/model/anim/ExpressionType.class
+Same: net/optifine/entity/model/anim/FunctionBool.class
+Same: net/optifine/entity/model/anim/FunctionFloat.class
+Same: net/optifine/entity/model/anim/FunctionType$1.class
+Same: net/optifine/entity/model/anim/FunctionType.class
+Same: net/optifine/entity/model/anim/IExpression.class
+Same: net/optifine/entity/model/anim/IExpressionBool.class
+Same: net/optifine/entity/model/anim/IExpressionFloat.class
+Same: net/optifine/entity/model/anim/IExpressionResolver.class
+Same: net/optifine/entity/model/anim/IParameters.class
+Same: net/optifine/entity/model/anim/Parameters.class
+Same: net/optifine/entity/model/anim/ParametersVariable.class
+Same: net/optifine/entity/model/anim/ParseException.class
+Same: net/optifine/entity/model/anim/TestExpressions.class
+Same: net/optifine/entity/model/anim/Token.class
+Same: net/optifine/entity/model/anim/TokenParser.class
+Same: net/optifine/entity/model/anim/TokenType$Const.class
+Same: net/optifine/entity/model/anim/TokenType.class
+Same: NextTickHashSet.class
+Same: NumUtils.class
+Same: optifine/Differ.class
+Same: optifine/HashUtils.class
+Same: optifine/Installer.class
+Same: optifine/InstallerFrame$IvjEventHandler.class
+Same: optifine/InstallerFrame.class
+Same: optifine/IResourceProvider.class
+Same: optifine/json/ContainerFactory.class
+Same: optifine/json/ContentHandler.class
+Same: optifine/json/ItemList.class
+Same: optifine/json/JSONArray.class
+Same: optifine/json/JSONAware.class
+Same: optifine/json/JSONObject.class
+Same: optifine/json/JSONParser.class
+Same: optifine/json/JSONStreamAware.class
+Same: optifine/json/JSONValue.class
+Same: optifine/json/JSONWriter.class
+Same: optifine/json/ParseException.class
+Same: optifine/json/Yylex.class
+Same: optifine/json/Yytoken.class
+Same: optifine/LaunchUtils.class
+Same: optifine/OptiFineClassTransformer.class
+Same: optifine/OptiFineForgeTweaker.class
+Same: optifine/OptiFineTweaker.class
+Same: optifine/Patcher.class
+Same: optifine/Utils$OS.class
+Same: optifine/Utils.class
+Same: optifine/xdelta/BitArray.class
+Same: optifine/xdelta/ByteArraySeekableSource.class
+Same: optifine/xdelta/Checksum.class
+Same: optifine/xdelta/DebugDiffWriter.class
+Same: optifine/xdelta/Delta.class
+Same: optifine/xdelta/DeltaException.class
+Same: optifine/xdelta/DiffWriter.class
+Same: optifine/xdelta/EratosthenesPrimes.class
+Same: optifine/xdelta/GDiffPatcher.class
+Same: optifine/xdelta/GDiffWriter.class
+Same: optifine/xdelta/PatchException.class
+Same: optifine/xdelta/RandomAccessFileSeekableSource.class
+Same: optifine/xdelta/SeekableSource.class
+Same: optifine/xdelta/SeekableSourceInputStream.class
+Same: optifine/xdelta/SimplePrime.class
+Same: optifine/ZipResourceProvider.class
+Same: PlayerConfiguration.class
+Same: PlayerConfigurationParser.class
+Same: PlayerConfigurationReceiver.class
+Same: PlayerConfigurations.class
+Same: PlayerItemModel.class
+Same: PlayerItemParser.class
+Same: PlayerItemRenderer.class
+Same: PropertiesOrdered.class
+Mod: qd.class
+Mod: qe.class
+Mod: qh.class
+Mod: qi.class
+Mod: qj.class
+Same: RandomMobs.class
+Same: RandomMobsProperties.class
+Same: RandomMobsRule.class
+Same: RangeInt.class
+Same: RangeListInt.class
+Same: Reflector.class
+Same: ReflectorClass.class
+Same: ReflectorConstructor.class
+Same: ReflectorField.class
+Same: ReflectorFields.class
+Same: ReflectorForge.class
+Same: ReflectorMethod.class
+Same: ReflectorRaw.class
+Same: RenderPlayerOF.class
+Same: ResourceUtils.class
+Same: ResUtils.class
+Same: shadersmod/client/BlockAlias.class
+Same: shadersmod/client/BlockAliases.class
+Same: shadersmod/client/ClippingHelperShadow.class
+Same: shadersmod/client/CustomTexture.class
+Same: shadersmod/client/DefaultTexture.class
+Same: shadersmod/client/EnumShaderOption.class
+Same: shadersmod/client/GuiButtonEnumShaderOption$1.class
+Same: shadersmod/client/GuiButtonEnumShaderOption.class
+Same: shadersmod/client/GuiButtonShaderOption.class
+Same: shadersmod/client/GuiShaderOptions.class
+Same: shadersmod/client/GuiShaders$1.class
+Same: shadersmod/client/GuiShaders.class
+Same: shadersmod/client/GuiSliderShaderOption.class
+Same: shadersmod/client/GuiSlotShaders.class
+Same: shadersmod/client/HFNoiseTexture.class
+Same: shadersmod/client/ICustomTexture.class
+Same: shadersmod/client/IShaderPack.class
+Same: shadersmod/client/MultiTexID.class
+Same: shadersmod/client/Property.class
+Same: shadersmod/client/PropertyDefaultFastFancyOff.class
+Same: shadersmod/client/PropertyDefaultTrueFalse.class
+Same: shadersmod/client/ScreenShaderOptions.class
+Same: shadersmod/client/ShaderLine.class
+Same: shadersmod/client/ShaderMacros$1.class
+Same: shadersmod/client/ShaderMacros.class
+Same: shadersmod/client/ShaderOption.class
+Same: shadersmod/client/ShaderOptionProfile.class
+Same: shadersmod/client/ShaderOptionRest.class
+Same: shadersmod/client/ShaderOptionScreen.class
+Same: shadersmod/client/ShaderOptionSwitch.class
+Same: shadersmod/client/ShaderOptionSwitchConst.class
+Same: shadersmod/client/ShaderOptionVariable.class
+Same: shadersmod/client/ShaderOptionVariableConst.class
+Same: shadersmod/client/ShaderPackDefault.class
+Same: shadersmod/client/ShaderPackFolder.class
+Same: shadersmod/client/ShaderPackNone.class
+Same: shadersmod/client/ShaderPackParser$1.class
+Same: shadersmod/client/ShaderPackParser.class
+Same: shadersmod/client/ShaderPackZip.class
+Same: shadersmod/client/ShaderParser.class
+Same: shadersmod/client/ShaderProfile.class
+Same: shadersmod/client/ShaderProgramData.class
+Same: shadersmod/client/Shaders$1.class
+Same: shadersmod/client/Shaders.class
+Same: shadersmod/client/ShadersBuiltIn.class
+Same: shadersmod/client/ShadersRender.class
+Same: shadersmod/client/ShadersTess.class
+Same: shadersmod/client/ShadersTex.class
+Same: shadersmod/client/ShaderUtils.class
+Same: shadersmod/client/SimpleShaderTexture.class
+Same: shadersmod/client/SMath.class
+Same: shadersmod/common/SMCLog.class
+Same: shadersmod/common/SMCVersion.class
+Same: shadersmod/uniform/CustomUniform.class
+Same: shadersmod/uniform/CustomUniforms.class
+Same: shadersmod/uniform/LegacyUniforms.class
+Same: shadersmod/uniform/ShaderExpressionResolver.class
+Same: shadersmod/uniform/ShaderParameterBool$1.class
+Same: shadersmod/uniform/ShaderParameterBool.class
+Same: shadersmod/uniform/ShaderParameterFloat$1.class
+Same: shadersmod/uniform/ShaderParameterFloat.class
+Same: shadersmod/uniform/ShaderUniformBase.class
+Same: shadersmod/uniform/ShaderUniformFloat.class
+Same: shadersmod/uniform/ShaderUniformFloat4.class
+Same: shadersmod/uniform/ShaderUniformInt.class
+Same: shadersmod/uniform/Smoother.class
+Same: shadersmod/uniform/UniformType$1.class
+Same: shadersmod/uniform/UniformType.class
+Same: SmoothFloat.class
+Same: StrUtils.class
+Mod: sw.class
+Same: TextureAnimation.class
+Same: TextureAnimationFrame.class
+Same: TextureAnimations.class
+Same: TextureUtils$1.class
+Same: TextureUtils$2.class
+Same: TextureUtils.class
+Same: TimedEvent.class
+Same: TooltipManager.class
+Same: TooltipProvider.class
+Same: TooltipProviderEnumShaderOptions.class
+Same: TooltipProviderOptions.class
+Same: TooltipProviderShaderOptions.class
+Same: VersionCheckThread.class
+Same: VertexData.class
+Same: VillagerProfession.class
+Same: WorldRendererSmooth.class
+Same: WorldRendererThreaded.class
+Same: WorldServerMultiOF.class
+Same: WorldServerOF.class
+Same: WrDisplayListAllocator.class
+Same: WrDisplayListBlock.class
+Same: WrUpdateControl.class
+Same: WrUpdaterSmooth.class
+Same: WrUpdaterThreaded.class
+Same: WrUpdates.class
+Same: WrUpdateState.class
+Same: WrUpdateThread$1.class
+Same: WrUpdateThread$ThreadUpdateControl.class
+Same: WrUpdateThread$ThreadUpdateListener.class
+Same: WrUpdateThread.class
+Same: assets/minecraft/mcpatcher/ctm/default/0_glass_white/glass_pane_white.properties
+Same: assets/minecraft/mcpatcher/ctm/default/0_glass_white/glass_white.properties
+Same: assets/minecraft/mcpatcher/ctm/default/10_glass_purple/glass_pane_purple.properties
+Same: assets/minecraft/mcpatcher/ctm/default/10_glass_purple/glass_purple.properties
+Same: assets/minecraft/mcpatcher/ctm/default/11_glass_blue/glass_blue.properties
+Same: assets/minecraft/mcpatcher/ctm/default/11_glass_blue/glass_pane_blue.properties
+Same: assets/minecraft/mcpatcher/ctm/default/12_glass_brown/glass_brown.properties
+Same: assets/minecraft/mcpatcher/ctm/default/12_glass_brown/glass_pane_brown.properties
+Same: assets/minecraft/mcpatcher/ctm/default/13_glass_green/glass_green.properties
+Same: assets/minecraft/mcpatcher/ctm/default/13_glass_green/glass_pane_green.properties
+Same: assets/minecraft/mcpatcher/ctm/default/14_glass_red/glass_pane_red.properties
+Same: assets/minecraft/mcpatcher/ctm/default/14_glass_red/glass_red.properties
+Same: assets/minecraft/mcpatcher/ctm/default/15_glass_black/glass_black.properties
+Same: assets/minecraft/mcpatcher/ctm/default/15_glass_black/glass_pane_black.properties
+Same: assets/minecraft/mcpatcher/ctm/default/1_glass_orange/glass_orange.properties
+Same: assets/minecraft/mcpatcher/ctm/default/1_glass_orange/glass_pane_orange.properties
+Same: assets/minecraft/mcpatcher/ctm/default/2_glass_magenta/glass_magenta.properties
+Same: assets/minecraft/mcpatcher/ctm/default/2_glass_magenta/glass_pane_magenta.properties
+Same: assets/minecraft/mcpatcher/ctm/default/3_glass_light_blue/glass_light_blue.properties
+Same: assets/minecraft/mcpatcher/ctm/default/3_glass_light_blue/glass_pane_light_blue.properties
+Same: assets/minecraft/mcpatcher/ctm/default/4_glass_yellow/glass_pane_yellow.properties
+Same: assets/minecraft/mcpatcher/ctm/default/4_glass_yellow/glass_yellow.properties
+Same: assets/minecraft/mcpatcher/ctm/default/5_glass_lime/glass_lime.properties
+Same: assets/minecraft/mcpatcher/ctm/default/5_glass_lime/glass_pane_lime.properties
+Same: assets/minecraft/mcpatcher/ctm/default/6_glass_pink/glass_pane_pink.properties
+Same: assets/minecraft/mcpatcher/ctm/default/6_glass_pink/glass_pink.properties
+Same: assets/minecraft/mcpatcher/ctm/default/7_glass_gray/glass_gray.properties
+Same: assets/minecraft/mcpatcher/ctm/default/7_glass_gray/glass_pane_gray.properties
+Same: assets/minecraft/mcpatcher/ctm/default/8_glass_silver/glass_pane_silver.properties
+Same: assets/minecraft/mcpatcher/ctm/default/8_glass_silver/glass_silver.properties
+Same: assets/minecraft/mcpatcher/ctm/default/9_glass_cyan/glass_cyan.properties
+Same: assets/minecraft/mcpatcher/ctm/default/9_glass_cyan/glass_pane_cyan.properties
+Same: assets/minecraft/mcpatcher/ctm/default/bookshelf.properties
+Same: assets/minecraft/mcpatcher/ctm/default/glass.properties
+Same: assets/minecraft/mcpatcher/ctm/default/glasspane.properties
+Same: assets/minecraft/mcpatcher/ctm/default/sandstone.properties
+Same: assets/minecraft/optifine/template.natural.properties
+Same: doc/cit.properties
+Same: doc/cit_single.properties
+Same: doc/color.properties
+Same: doc/colormap.properties
+Same: doc/ctm.properties
+Same: doc/mob.properties
+Same: doc/shaders.properties
+Same: doc/sky.properties
+Same: patch.cfg
+Mod: assets/minecraft/mcpatcher/ctm/default/0.png
+Mod: assets/minecraft/mcpatcher/ctm/default/0_glass_white/0.png
+Mod: assets/minecraft/mcpatcher/ctm/default/0_glass_white/1.png
+Mod: assets/minecraft/mcpatcher/ctm/default/0_glass_white/10.png
+Mod: assets/minecraft/mcpatcher/ctm/default/1.png
+Mod: assets/minecraft/mcpatcher/ctm/default/10.png
+Mod: assets/minecraft/mcpatcher/ctm/default/10_glass_purple/0.png
+Mod: assets/minecraft/mcpatcher/ctm/default/10_glass_purple/1.png
+Mod: assets/minecraft/mcpatcher/ctm/default/10_glass_purple/10.png
+Mod: assets/minecraft/mcpatcher/ctm/default/11_glass_blue/0.png
+Mod: assets/minecraft/mcpatcher/ctm/default/11_glass_blue/1.png
+Mod: assets/minecraft/mcpatcher/ctm/default/11_glass_blue/10.png
+Mod: assets/minecraft/mcpatcher/ctm/default/12_glass_brown/0.png
+Mod: assets/minecraft/mcpatcher/ctm/default/12_glass_brown/1.png
+Mod: assets/minecraft/mcpatcher/ctm/default/12_glass_brown/10.png
+Mod: assets/minecraft/mcpatcher/ctm/default/13_glass_green/0.png
+Mod: assets/minecraft/mcpatcher/ctm/default/13_glass_green/1.png
+Mod: assets/minecraft/mcpatcher/ctm/default/13_glass_green/10.png
+Mod: assets/minecraft/mcpatcher/ctm/default/14_glass_red/0.png
+Mod: assets/minecraft/mcpatcher/ctm/default/14_glass_red/1.png
+Mod: assets/minecraft/mcpatcher/ctm/default/14_glass_red/10.png
+Mod: assets/minecraft/mcpatcher/ctm/default/15_glass_black/0.png
+Mod: assets/minecraft/mcpatcher/ctm/default/15_glass_black/1.png
+Mod: assets/minecraft/mcpatcher/ctm/default/15_glass_black/10.png
+Mod: assets/minecraft/mcpatcher/ctm/default/1_glass_orange/0.png
+Mod: assets/minecraft/mcpatcher/ctm/default/1_glass_orange/1.png
+Mod: assets/minecraft/mcpatcher/ctm/default/1_glass_orange/10.png
+Mod: assets/minecraft/mcpatcher/ctm/default/2_glass_magenta/0.png
+Mod: assets/minecraft/mcpatcher/ctm/default/2_glass_magenta/1.png
+Mod: assets/minecraft/mcpatcher/ctm/default/2_glass_magenta/10.png
+Mod: assets/minecraft/mcpatcher/ctm/default/3_glass_light_blue/0.png
+Mod: assets/minecraft/mcpatcher/ctm/default/3_glass_light_blue/1.png
+Mod: assets/minecraft/mcpatcher/ctm/default/3_glass_light_blue/10.png
+Mod: assets/minecraft/mcpatcher/ctm/default/4_glass_yellow/0.png
+Mod: assets/minecraft/mcpatcher/ctm/default/4_glass_yellow/1.png
+Mod: assets/minecraft/mcpatcher/ctm/default/4_glass_yellow/10.png
+Mod: assets/minecraft/mcpatcher/ctm/default/5_glass_lime/0.png
+Mod: assets/minecraft/mcpatcher/ctm/default/5_glass_lime/1.png
+Mod: assets/minecraft/mcpatcher/ctm/default/5_glass_lime/10.png
+Mod: assets/minecraft/mcpatcher/ctm/default/6_glass_pink/0.png
+Mod: assets/minecraft/mcpatcher/ctm/default/6_glass_pink/1.png
+Mod: assets/minecraft/mcpatcher/ctm/default/6_glass_pink/10.png
+Mod: assets/minecraft/mcpatcher/ctm/default/7_glass_gray/0.png
+Mod: assets/minecraft/mcpatcher/ctm/default/7_glass_gray/1.png
+Mod: assets/minecraft/mcpatcher/ctm/default/7_glass_gray/10.png
+Mod: assets/minecraft/mcpatcher/ctm/default/8_glass_silver/0.png
+Mod: assets/minecraft/mcpatcher/ctm/default/8_glass_silver/1.png
+Mod: assets/minecraft/mcpatcher/ctm/default/8_glass_silver/10.png
+Mod: assets/minecraft/mcpatcher/ctm/default/9_glass_cyan/0.png
+Mod: assets/minecraft/mcpatcher/ctm/default/9_glass_cyan/1.png
+Mod: assets/minecraft/mcpatcher/ctm/default/9_glass_cyan/10.png
+Same: doc/images/biome_grid_template.png
+Same: doc/images/ctm_template.png
+Same: doc/images/horizontal_template.png
+Same: doc/images/lightmap_template.png
+Same: doc/images/skybox.png
+Same: doc/images/vertical_template.png
+Mod: assets/minecraft/shaders/post/fxaa_of_2x.json
+Mod: assets/minecraft/shaders/post/fxaa_of_4x.json
+Mod: assets/minecraft/shaders/program/fxaa_of_2x.json
+Mod: assets/minecraft/shaders/program/fxaa_of_4x.json
+Same: buildof.txt
+Same: changelog.txt
+Same: doc/hd_fonts.txt
+Same: doc/shaders.txt
+Same: doc/todo.txt
+Mod: assets/minecraft/shaders/program/fxaa_of_2x.fsh
+Mod: assets/minecraft/shaders/program/fxaa_of_2x.vsh
+Mod: assets/minecraft/shaders/program/fxaa_of_4x.fsh
+Mod: assets/minecraft/shaders/program/fxaa_of_4x.vsh
+Same: assets/minecraft/optifine/lang/cs_CZ.lang
+Same: assets/minecraft/optifine/lang/de_DE.lang
+Same: assets/minecraft/optifine/lang/en_GB.lang
+Same: assets/minecraft/optifine/lang/en_US.lang
+Same: assets/minecraft/optifine/lang/es_ES.lang
+Same: assets/minecraft/optifine/lang/es_MX.lang
+Same: assets/minecraft/optifine/lang/et_EE.lang
+Same: assets/minecraft/optifine/lang/fr_CA.lang
+Same: assets/minecraft/optifine/lang/fr_FR.lang
+Same: assets/minecraft/optifine/lang/hu_HU.lang
+Same: assets/minecraft/optifine/lang/it_it.lang
+Same: assets/minecraft/optifine/lang/ja_JP.lang
+Same: assets/minecraft/optifine/lang/ko_KR.lang
+Same: assets/minecraft/optifine/lang/lb_LU.lang
+Same: assets/minecraft/optifine/lang/pl_PL.lang
+Same: assets/minecraft/optifine/lang/pt_br.lang
+Same: assets/minecraft/optifine/lang/ro_RO.lang
+Same: assets/minecraft/optifine/lang/ru_RU.lang
+Same: assets/minecraft/optifine/lang/sv_SE.lang
+Same: assets/minecraft/optifine/lang/uk_UA.lang
+Same: assets/minecraft/optifine/lang/zh_CN.lang
+Same: assets/minecraft/optifine/lang/zh_TW.lang
+Same: META-INF/MANIFEST.MF
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/natives-1.7.10/libglfw_real.dylib: replacing existing signature
+[LWJGL] Version: 3.3.3-snapshot+SNAPSHOT
+	 OS: Mac OS X v15.8.3
+	JRE: macOS aarch64 21.0.13.1
+	JVM: OpenJDK 64-Bit Server VM v21.0.13.1+2-LTS by Eclipse Adoptium
+[LWJGL] Loading JNI library: lwjgl
+	Module: org.lwjgl
+	Extracting: file:/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/build/play/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar!/macos/arm64/org/lwjgl/liblwjgl.dylib
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/liblwjgl.dylib
+[LWJGL] Loading library: /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/natives-1.7.10/libshim.dylib
+	Module: org.lwjgl.glfw
+	Success
+[20:44:39] [main/INFO]: Setting user: Test
+[20:44:39] [main/INFO]: (Session ID is token:0:00000000000000000000000000000001)
+Completely ignored arguments: [--versionType, release]
+[LWJGL] Loading library: objc
+	Module: org.lwjgl
+	libobjc.dylib not found in org.lwjgl.librarypath=/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64
+[LWJGL] MemoryUtil allocator: StdlibAllocator
+	Loaded from system paths: /usr/lib/libobjc.A.dylib
+[LWJGL] Initial mode: 1024 x 768 x 24 @60Hz
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: ModLoader
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: FMLRenderAccessLibrary
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraft.src.FMLRenderAccessLibrary
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: LightCache
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: BlockCoord
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraftforge.common.MinecraftForge
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraftforge.common.ForgeHooks
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraftforge.client.MinecraftForgeClient
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraftforge.client.ForgeHooksClient
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: cpw.mods.fml.common.FMLCommonHandler
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: cpw.mods.fml.client.FMLClientHandler
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraftforge.client.IItemRenderer$ItemRenderType
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Method not present: aqo.getSkyRenderer
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Method not present: aqo.getCloudRenderer
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Method not present: aqo.getWeatherRenderer
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Method not present: ahb.countEntities
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Method not present: ahb.finishSetup
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraftforge.client.IRenderHandler
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraftforge.common.DimensionManager
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraftforge.event.world.WorldEvent$Load
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraftforge.client.event.GuiScreenEvent$DrawScreenEvent$Pre
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraftforge.client.event.GuiScreenEvent$DrawScreenEvent$Post
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraftforge.client.event.EntityViewRenderEvent$FogColors
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraftforge.client.event.EntityViewRenderEvent$FogDensity
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraftforge.client.event.EntityViewRenderEvent$RenderFogEvent
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraftforge.client.event.RenderItemInFrameEvent
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraftforge.client.event.RenderLivingEvent$Pre
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraftforge.client.event.RenderLivingEvent$Post
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraftforge.client.event.RenderLivingEvent$Specials$Pre
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraftforge.client.event.RenderLivingEvent$Specials$Post
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: cpw.mods.fml.common.eventhandler.EventBus
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: cpw.mods.fml.common.eventhandler.Event$Result
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraftforge.event.ForgeEventFactory
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraftforge.event.world.ChunkWatchEvent$UnWatch
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Method not present: aji.getBedDirection
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Method not present: aji.isBed
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Method not present: aji.isBedFoot
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Method not present: aji.canRenderInPass
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Method not present: aji.hasTileEntity
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Method not present: aji.canCreatureSpawn
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Field not present: sa.captureDrops
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Field not present: sa.capturedDrops
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Method not present: sa.shouldRenderInPass
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Method not present: sa.canRiderInteract
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Method not present: aor.shouldRenderInPass
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Method not present: aor.getRenderBoundingBox
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Method not present: adb.onEntitySwing
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Method not present: rw.isCurativeItem
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Method not present: add.hasEffect
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Method not present: adr.getRecordResource
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraft.launchwrapper.Launch
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: cpw.mods.fml.client.SplashProgress
+java.lang.NoClassDefFoundError: net/minecraft/launchwrapper/IClassTransformer
+	at java.base/java.lang.ClassLoader.defineClass1(Native Method)
+	at java.base/java.lang.ClassLoader.defineClass(ClassLoader.java:1027)
+	at java.base/java.security.SecureClassLoader.defineClass(SecureClassLoader.java:150)
+	at java.base/jdk.internal.loader.BuiltinClassLoader.defineClass(BuiltinClassLoader.java:862)
+	at java.base/jdk.internal.loader.BuiltinClassLoader.findClassOnClassPathOrNull(BuiltinClassLoader.java:760)
+	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClassOrNull(BuiltinClassLoader.java:681)
+	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:639)
+	at java.base/jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(ClassLoaders.java:188)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)
+	at java.base/java.lang.Class.forName0(Native Method)
+	at java.base/java.lang.Class.forName(Class.java:423)
+	at java.base/java.lang.Class.forName(Class.java:414)
+	at ReflectorClass.getTargetClass(ReflectorClass.java:45)
+	at ReflectorClass.<init>(ReflectorClass.java:24)
+	at ReflectorClass.<init>(ReflectorClass.java:15)
+	at Reflector.<clinit>(Reflector.java:212)
+	at ReflectorForge.putLaunchBlackboard(ReflectorForge.java:50)
+	at Config.initGameSettings(Config.java:194)
+	at bbj.<init>(GameSettings.java:389)
+	at bao.ag(SourceFile:286)
+	at bao.f(SourceFile:713)
+	at net.minecraft.client.main.Main.main(SourceFile:148)
+Caused by: java.lang.ClassNotFoundException: net.minecraft.launchwrapper.IClassTransformer
+	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:641)
+	at java.base/jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(ClassLoaders.java:188)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)
+	... 22 more
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraftforge.fml.common.Loader
+[20:44:40] [Client thread/INFO]: [OptiFine] (Reflector) Class not present: net.minecraftforge.fml.common.ModContainer
+[20:44:40] [Client thread/INFO]: LWJGL Version: 3.3.3-snapshot+SNAPSHOT
+2026-12-26 20:44:40.244 java[1342:7186] Metal API Validation Enabled
+2026-12-26 20:44:40.452 java[1342:7186] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[LWJGL] Closure Registry: ConcurrentHashMap
+LWJGLX: ready-handle context created
+LWJGLX: GL caps init
+[LWJGL] Loading JNI library: lwjgl_opengl
+	Module: org.lwjgl.opengl
+	Extracting: file:/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/build/play/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar!/macos/arm64/org/lwjgl/opengl/liblwjgl_opengl.dylib
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/liblwjgl_opengl.dylib
+[LWJGL] Loading library: /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/libcrystallgl.dylib
+	Module: org.lwjgl.opengl
+	Success
+java.lang.ClassNotFoundException: org.lwjgl.input.InfdevMouse
+	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:641)
+	at java.base/jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(ClassLoaders.java:188)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)
+	at java.base/java.lang.Class.forName0(Native Method)
+	at java.base/java.lang.Class.forName(Class.java:423)
+	at org.lwjgl.input.Mouse.<clinit>(Mouse.java:158)
+	at org.lwjgl.opengl.Display.create(Display.java:735)
+	at org.lwjgl.opengl.Display.create(Display.java:245)
+	at bao.ag(SourceFile:327)
+	at bao.f(SourceFile:713)
+	at net.minecraft.client.main.Main.main(SourceFile:148)
+Grab: false
+[20:44:40] [Client thread/INFO]: [OptiFine] 
+[20:44:40] [Client thread/INFO]: [OptiFine] OptiFine_1.7.10_HD_U_E7
+[20:44:40] [Client thread/INFO]: [OptiFine] Build: 20180404-111312
+[20:44:40] [Client thread/INFO]: [OptiFine] OS: Mac OS X (aarch64) version 15.8.3
+[20:44:40] [Client thread/INFO]: [OptiFine] Java: 21.0.13.1, Eclipse Adoptium
+[20:44:40] [Client thread/INFO]: [OptiFine] VM: OpenJDK 64-Bit Server VM (mixed mode, sharing), Eclipse Adoptium
+[20:44:40] [Client thread/INFO]: [OptiFine] LWJGL: 3.3.3-snapshot+SNAPSHOT
+[20:44:40] [Client thread/INFO]: [OptiFine] OpenGL: Metal, Apple Paravirtual device, version 3.3 Crystall Metal, Crystall
+[20:44:40] [Client thread/INFO]: [OptiFine] OpenGL Version: 3.3.0
+[20:44:40] [Client thread/INFO]: [OptiFine] Maximum texture size: 16384x16384
+[20:44:40] [Thread-2/INFO]: [OptiFine] Checking for new version
+[20:44:41] [Thread-2/INFO]: [OptiFine] Version found: E7
+[Shim] focus
+[20:44:41] [Client thread/INFO]: [Shaders] ShadersMod version: 2.4.12
+[20:44:41] [Client thread/INFO]: [Shaders] OpenGL Version: 3.3 Crystall Metal
+[20:44:41] [Client thread/INFO]: [Shaders] Vendor:  Crystall
+[20:44:41] [Client thread/INFO]: [Shaders] Renderer: Metal, Apple Paravirtual device
+[20:44:41] [Client thread/INFO]: [Shaders] Capabilities:  2.0  2.1  3.0  3.2  - 
+[20:44:41] [Client thread/INFO]: [Shaders] GL_MAX_DRAW_BUFFERS: 8
+[20:44:41] [Client thread/INFO]: [Shaders] GL_MAX_COLOR_ATTACHMENTS_EXT: 8
+[20:44:41] [Client thread/INFO]: [Shaders] GL_MAX_TEXTURE_IMAGE_UNITS: 16
+[20:44:41] [Client thread/INFO]: [Shaders] Load ShadersMod configuration.
+[20:44:41] [Client thread/INFO]: [Shaders] Loaded shaderpack: BSL_v10.1.10.zip
+[20:44:41] [Client thread/INFO]: [OptiFine] [Shaders] Worlds: -1, 0, 1
+[20:44:42] [Client thread/WARN]: [OptiFine] Ambiguous shader option: colortexR
+[20:44:42] [Client thread/WARN]: [OptiFine]  - in world-1/deferred1.vsh: colortex5
+[20:44:42] [Client thread/WARN]: [OptiFine]  - in world-1/deferred1.vsh: colortex0
+[20:44:42] [Client thread/WARN]: [OptiFine] Ambiguous shader option: colortexR
+[20:44:42] [Client thread/WARN]: [OptiFine]  - in world-1/deferred1.vsh, world-1/deferred1.fsh: colortex5
+[20:44:42] [Client thread/WARN]: [OptiFine]  - in world-1/deferred1.fsh: colortex0
+[20:44:43] [Client thread/WARN]: [OptiFine] Ambiguous shader option: colortexR
+[20:44:43] [Client thread/WARN]: [OptiFine]  - in world-1/deferred1.vsh, world-1/deferred1.fsh, world0/deferred1.vsh: colortex5
+[20:44:43] [Client thread/WARN]: [OptiFine]  - in world0/deferred1.vsh: colortex0
+[20:44:43] [Client thread/WARN]: [OptiFine]  - in world-1/deferred1.vsh, world-1/deferred1.fsh, world0/deferred1.vsh, world0/deferred1.fsh: colortex5
+[20:44:43] [Client thread/WARN]: [OptiFine]  - in world0/deferred1.fsh: colortex0
+[20:44:44] [Client thread/WARN]: [OptiFine]  - in world-1/deferred1.vsh, world-1/deferred1.fsh, world0/deferred1.vsh, world0/deferred1.fsh, world1/deferred1.vsh: colortex5
+[20:44:44] [Client thread/WARN]: [OptiFine]  - in world1/deferred1.vsh: colortex0
+[20:44:44] [Client thread/WARN]: [OptiFine]  - in world-1/deferred1.vsh, world-1/deferred1.fsh, world0/deferred1.vsh, world0/deferred1.fsh, world1/deferred1.vsh, world1/deferred1.fsh: colortex5
+[20:44:44] [Client thread/WARN]: [OptiFine]  - in world1/deferred1.fsh: colortex0
+[20:44:44] [Client thread/INFO]: [OptiFine] [Shaders] Parsing block mappings: /shaders/block.properties
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:firefly_bush
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.10039=minecraft:firefly_bush
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Invalid block metadata: half=lower
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.10200=minecraft:double_plant:half=lower
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:beetroots
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:kelp
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:kelp_plant
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:azalea
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:flowering_azalea
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:big_dripleaf
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:big_dripleaf_stem
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:small_dripleaf
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:spore_blossom
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cave_vines_plant
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cave_vines
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.10700=minecraft:kelp minecraft:kelp_plant minecraft:azalea minecraft:flowering_azalea minecraft:big_dripleaf minecraft:big_dripleaf_stem minecraft:small_dripleaf minecraft:spore_blossom minecraft:cave_vines_plant:berries=false minecraft:cave_vines:berries=false
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:ice_crystal
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.10945=minecraft:ice_crystal
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:sculk_sensor
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:sculk_catalyst
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:sculk_shrieker
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15007=minecraft:sculk_sensor:sculk_sensor_phase=active minecraft:sculk_catalyst:bloom=true minecraft:sculk_shrieker:shrieking=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:respawn_anchor
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:respawn_anchor
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:respawn_anchor
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15010=minecraft:respawn_anchor:charges=1 minecraft:respawn_anchor:charges=2 minecraft:respawn_anchor:charges=3 minecraft:respawn_anchor:charges=4
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:jack_o_lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:campfire
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:copper_bulb
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:exposed_copper_bulb
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:weathered_copper_bulb
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:oxidized_copper_bulb
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_copper_bulb
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_exposed_copper_bulb
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_weathered_copper_bulb
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_oxidized_copper_bulb
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15014=minecraft:jack_o_lantern minecraft:campfire:lit=true minecraft:copper_bulb:lit=true minecraft:exposed_copper_bulb:lit=true minecraft:weathered_copper_bulb:lit=true minecraft:oxidized_copper_bulb:lit=true minecraft:waxed_copper_bulb:lit=true minecraft:waxed_exposed_copper_bulb:lit=true minecraft:waxed_weathered_copper_bulb:lit=true minecraft:waxed_oxidized_copper_bulb:lit=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:ochre_froglight
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15015=minecraft:ochre_froglight
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:verdant_froglight
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15017=minecraft:verdant_froglight
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:sea_pickle
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15018=minecraft:sea_pickle:waterlogged=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:soul_campfire
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15019=minecraft:soul_campfire:lit=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:large_amethyst_bud
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:amethyst_cluster
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:calibrated_sculk_sensor
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15022=minecraft:large_amethyst_bud minecraft:amethyst_cluster minecraft:calibrated_sculk_sensor:sculk_sensor_phase=active
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:pearlescent_froglight
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15023=minecraft:pearlescent_froglight
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:end_rod
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15025=minecraft:end_rod
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Invalid block metadata: lit=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:redstone_wall_torch
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:crimson_stem
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:crimson_hyphae
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15026=minecraft:redstone_torch:lit=true minecraft:redstone_wall_torch:lit=true minecraft:crimson_stem minecraft:crimson_hyphae
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:crying_obsidian
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15035=minecraft:crying_obsidian 
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:wall_torch
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:glow_lichen
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:copper_torch
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:copper_wall_torch
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15043=minecraft:glow_lichen minecraft:copper_torch minecraft:copper_wall_torch
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:soul_torch
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:soul_wall_torch
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:warped_stem
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:warped_hyphae
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15044=minecraft:soul_torch minecraft:soul_wall_torch minecraft:warped_stem minecraft:warped_hyphae
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:small_amethyst_bud
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:medium_amethyst_bud
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15047=minecraft:small_amethyst_bud minecraft:medium_amethyst_bud 
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:shroomlight
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:magma_block
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15102=minecraft:shroomlight minecraft:magma_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Invalid block metadata: lit=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:copper_lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:exposed_copper_lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:weathered_copper_lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:oxidized_copper_lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_copper_lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_exposed_copper_lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_weathered_copper_lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_oxidized_copper_lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15118=minecraft:copper_lantern:hanging=false minecraft:exposed_copper_lantern:hanging=false minecraft:weathered_copper_lantern:hanging=false minecraft:oxidized_copper_lantern:hanging=false minecraft:waxed_copper_lantern:hanging=false minecraft:waxed_exposed_copper_lantern:hanging=false minecraft:waxed_weathered_copper_lantern:hanging=false minecraft:waxed_oxidized_copper_lantern:hanging=false 
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:sea_lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:soul_lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15119=minecraft:sea_lantern minecraft:soul_lantern:hanging=false
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Invalid block metadata: lit=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:blast_furnace
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:smoker
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15214=minecraft:furnace:lit=true minecraft:blast_furnace:lit=true minecraft:smoker:lit=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:soul_fire
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15419=minecraft:soul_fire
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15614=minecraft:lantern:hanging=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:copper_lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:exposed_copper_lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:weathered_copper_lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:oxidized_copper_lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_copper_lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_exposed_copper_lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_weathered_copper_lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_oxidized_copper_lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15618=minecraft:copper_lantern:hanging=true minecraft:exposed_copper_lantern:hanging=true minecraft:weathered_copper_lantern:hanging=true minecraft:oxidized_copper_lantern:hanging=true minecraft:waxed_copper_lantern:hanging=true minecraft:waxed_exposed_copper_lantern:hanging=true minecraft:waxed_weathered_copper_lantern:hanging=true minecraft:waxed_oxidized_copper_lantern:hanging=true 
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:soul_lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15619=minecraft:soul_lantern:hanging=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cave_vines_plant
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cave_vines
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15728=minecraft:cave_vines_plant:berries=true minecraft:cave_vines:berries=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:red_candle
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15801=minecraft:red_candle:lit=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:orange_candle
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:brown_candle
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15802=minecraft:orange_candle:lit=true minecraft:brown_candle:lit=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:yellow_candle
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15803=minecraft:yellow_candle:lit=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:lime_candle
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15804=minecraft:lime_candle:lit=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:green_candle
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15805=minecraft:green_candle:lit=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cyan_candle
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15807=minecraft:cyan_candle:lit=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:blue_candle
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15809=minecraft:blue_candle:lit=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:purple_candle
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15810=minecraft:purple_candle:lit=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:magenta_candle
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15811=minecraft:magenta_candle:lit=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:pink_candle
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15813=minecraft:pink_candle:lit=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:candle
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15814=minecraft:candle:lit=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:light_blue_candle
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15820=minecraft:light_blue_candle:lit=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:white_candle
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:gray_candle
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:light_gray_candle
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:black_candle
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15825=minecraft:white_candle:lit=true minecraft:gray_candle:lit=true minecraft:light_gray_candle:lit=true minecraft:black_candle:lit=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:deepslate_redstone_ore
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.15938=minecraft:redstone_ore:lit=true minecraft:deepslate_redstone_ore:lit=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:deepslate_iron_ore
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:copper_ore
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:deepslate_copper_ore
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:deepslate_gold_ore
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Invalid block metadata: lit=false
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:deepslate_redstone_ore
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:deepslate_emerald_ore
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:deepslate_lapis_ore
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:deepslate_diamond_ore
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:nether_gold_ore
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:nether_quartz_ore
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.16099=minecraft:nether_gold_ore minecraft:nether_quartz_ore
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:red_stained_glass
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:red_stained_glass_pane
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.20151=minecraft:red_stained_glass minecraft:red_stained_glass_pane
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:orange_stained_glass
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:brown_stained_glass
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:orange_stained_glass_pane
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:brown_stained_glass_pane
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.20152=minecraft:orange_stained_glass minecraft:brown_stained_glass minecraft:orange_stained_glass_pane minecraft:brown_stained_glass_pane
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:yellow_stained_glass
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:yellow_stained_glass_pane
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.20153=minecraft:yellow_stained_glass minecraft:yellow_stained_glass_pane
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:lime_stained_glass
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:green_stained_glass
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.20154=minecraft:lime_stained_glass minecraft:green_stained_glass
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:lime_stained_glass_pane
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:green_stained_glass_pane
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.20155=minecraft:lime_stained_glass_pane minecraft:green_stained_glass_pane
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cyan_stained_glass
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cyan_stained_glass_pane
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.20157=minecraft:cyan_stained_glass minecraft:cyan_stained_glass_pane
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:blue_stained_glass
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:blue_stained_glass_pane
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.20159=minecraft:blue_stained_glass minecraft:blue_stained_glass_pane
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:purple_stained_glass
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:purple_stained_glass_pane
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.20160=minecraft:purple_stained_glass minecraft:purple_stained_glass_pane
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:magenta_stained_glass
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:magenta_stained_glass_pane
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.20161=minecraft:magenta_stained_glass minecraft:magenta_stained_glass_pane
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:pink_stained_glass
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:pink_stained_glass_pane
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.20163=minecraft:pink_stained_glass minecraft:pink_stained_glass_pane
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:light_blue_stained_glass
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:light_blue_stained_glass_pane
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.20170=minecraft:light_blue_stained_glass minecraft:light_blue_stained_glass_pane
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:tinted_glass
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.20175=minecraft:tinted_glass
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:honey_block
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.20264=minecraft:honey_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:slime_block
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.20267=minecraft:slime_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:brittle_ice
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:nether_portal
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.20310=minecraft:nether_portal
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:water_cauldron
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.20400=minecraft:water_cauldron
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:oak_log
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:oak_wood
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stripped_oak_log
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stripped_oak_wood
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:oak_planks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:spruce_log
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:spruce_wood
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stripped_spruce_log
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stripped_spruce_wood
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:spruce_planks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:birch_log
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:birch_wood
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stripped_birch_log
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stripped_birch_wood
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:birch_planks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:jungle_log
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:jungle_wood
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stripped_jungle_log
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stripped_jungle_wood
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:jungle_planks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:acacia_log
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:acacia_wood
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stripped_acacia_log
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stripped_acacia_wood
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:acacia_planks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:dark_oak_log
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:dark_oak_wood
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stripped_dark_oak_log
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stripped_dark_oak_wood
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:dark_oak_planks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:mangrove_log
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:mangrove_wood
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stripped_mangrove_log
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stripped_mangrove_wood
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:mangrove_planks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cherry_wood
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stripped_cherry_log
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stripped_cherry_wood
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cherry_planks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:bamboo_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stripped_bamboo_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:bamboo_planks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:bamboo_mosaic
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stripped_crimson_stem
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stripped_crimson_hyphae
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:crimson_planks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stripped_warped_stem
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stripped_warped_hyphae
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:warped_planks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:smooth_stone
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stone_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cracked_stone_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:chiseled_stone_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:mossy_stone_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:granite
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:polished_granite
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:diorite
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:polished_diorite
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:andesite
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:polished_andesite
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:deepslate
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cobbled_deepslate
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:chiseled_deepslate
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:polished_deepslate
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:deepslate_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cracked_deepslate_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:deepslate_tiles
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cracked_deepslate_tiles
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:reinforced_deepslate
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:tuff
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:chiseled_tuff
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:polished_tuff
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:tuff_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:chiseled_tuff_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:packed_mud
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:mud_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:resin_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:chiseled_resin_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:chiseled_sandstone
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:smooth_sandstone
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cut_sandstone
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:red_sandstone
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:chiseled_red_sandstone
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:smooth_red_sandstone
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cut_red_sandstone
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:chiseled_cinnabar
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:polished_cinnabar
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cinnabar_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:chiseled_sulfur
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:polished_sulfur
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:sulfur_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:prismarine_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:dark_prismarine
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:nether_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cracked_nether_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:chiseled_nether_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:red_nether_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:basalt
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:smooth_basalt
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:polished_basalt
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:blackstone
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:gilded_blackstone
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:chiseled_polished_blackstone
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:polished_blackstone
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:polished_blackstone_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cracked_polished_blackstone_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:end_stone_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:purpur_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:purpur_pillar
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:calcite
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:polished_calcite
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:polished_calcite_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:calcite_pillar
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:packed_ice_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:chiseled_packed_ice
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:snow_brick
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:netherite_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:chiseled_quartz_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:quartz_bricks
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:quartz_pillar
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:smooth_quartz_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:amethyst_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:copper_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:chiseled_copper
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cut_copper
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:exposed_copper
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:exposed_chiseled_copper
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:exposed_cut_copper
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:weathered_copper
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:weathered_chiseled_copper
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:weathered_cut_copper
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:oxidized_copper
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:oxidized_chiseled_copper
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:oxidized_cut_copper
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_copper_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_chiseled_copper
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_cut_copper
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_exposed_copper
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_exposed_chiseled_copper
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_exposed_cut_copper
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_weathered_copper
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_weathered_chiseled_copper
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_weathered_cut_copper
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_oxidized_copper
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_oxidized_chiseled_copper
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_oxidized_cut_copper
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:white_wool
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:orange_wool
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:magenta_wool
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:light_blue_wool
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:yellow_wool
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:lime_wool
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:pink_wool
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:gray_wool
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:light_gray_wool
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cyan_wool
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:purple_wool
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:blue_wool
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:brown_wool
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:green_wool
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:red_wool
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:black_wool
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:white_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:orange_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:magenta_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:light_blue_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:yellow_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:lime_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:pink_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:gray_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:light_gray_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cyan_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:purple_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:blue_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:brown_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:green_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:red_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:black_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:white_concrete
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:orange_concrete
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:magenta_concrete
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:light_blue_concrete
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:yellow_concrete
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:lime_concrete
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:pink_concrete
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:gray_concrete
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:light_gray_concrete
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cyan_concrete
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:purple_concrete
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:blue_concrete
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:brown_concrete
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:green_concrete
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:red_concrete
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:black_concrete
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:white_concrete_powder
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:orange_concrete_powder
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:magenta_concrete_powder
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:light_blue_concrete_powder
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:yellow_concrete_powder
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:lime_concrete_powder
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:pink_concrete_powder
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:gray_concrete_powder
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:light_gray_concrete_powder
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cyan_concrete_powder
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:purple_concrete_powder
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:blue_concrete_powder
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:brown_concrete_powder
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:green_concrete_powder
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:red_concrete_powder
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:black_concrete_powder
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:white_glazed_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:orange_glazed_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:magenta_glazed_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:light_blue_glazed_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:yellow_glazed_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:lime_glazed_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:pink_glazed_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:gray_glazed_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:light_gray_glazed_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cyan_glazed_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:purple_glazed_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:blue_glazed_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:brown_glazed_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:green_glazed_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:red_glazed_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:black_glazed_terracotta
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:grass_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:podzol
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:dirt_path
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:coarse_dirt
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:rooted_dirt
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:mud
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:red_sand
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:blue_ice
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:snow_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:moss_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:calcite
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:dripstone_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:prismarine
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cinnabar
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:sulfur
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:potent_sulfur
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:crimson_nylium
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:warped_nylium
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:soul_soil
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:bone_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:ancient_debris
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:raw_iron_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:raw_copper_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:raw_gold_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:budding_amethyst
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:mushroom_stem
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:nether_wart_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:warped_wart_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:tube_coral_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:brain_coral_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:bubble_coral_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:fire_coral_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:horn_coral_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:dead_tube_coral_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:dead_brain_coral_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:dead_bubble_coral_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:dead_fire_coral_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:dead_horn_coral_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:wet_sponge
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:melon
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:carved_pumpkin
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:hay_bale
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:bee_nest
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:honeycomb_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:resin_block
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:sculk
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:oak_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:spruce_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:birch_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:jungle_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:acacia_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:dark_oak_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:mangrove_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cherry_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:bamboo_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:bamboo_mosaic_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:crimson_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:warped_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Invalid block metadata: type=double
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cobblestone_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:mossy_cobblestone_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:smooth_stone_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:stone_brick_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:mossy_stone_brick_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:granite_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:polished_granite_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:diorite_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:polished_diorite_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:andesite_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:polished_andesite_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cobbled_deepslate_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:polished_deepslate_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:deepslate_brick_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:deepslate_tile_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:tuff_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:polished_tuff_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:tuff_brick_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:brick_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:mud_brick_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:sandstone_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:smooth_sandstone_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cut_sandstone_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:red_sandstone_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:smooth_red_sandstone_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cut_red_sandstone_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:prismarine_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:prismarine_brick_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:dark_prismarine_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:nether_brick_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:red_nether_brick_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:blackstone_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:polished_blackstone_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:polished_blackstone_brick_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:end_stone_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:purpur_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:quartz_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:smooth_quartz_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:cut_copper_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:exposed_cut_copper_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:weathered_cut_copper_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:oxidized_cut_copper_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_cut_copper_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_exposed_cut_copper_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_weathered_cut_copper_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:waxed_oxidized_cut_copper_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:calcite_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:polished_calcite_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:polished_calcite_brick_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:packed_ice_brick_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:snow_brick_slab
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:end_gateway
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Invalid block metadata: eye=true
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.25318=minecraft:end_portal_frame:eye=true
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:magma
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:sea_lantern
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:gold_oreminecraft
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:slime
+[20:44:44] [Client thread/WARN]: [OptiFine] Shaders: Block not found for name: minecraft:nether_portal
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid block ID mapping: block.20300=minecraft:nether_portal
+[20:44:44] [Client thread/WARN]: [OptiFine] [Shaders] Invalid option: MCBL_RANDOM, key: screen.MCBL
+[20:44:44] [Client thread/INFO]: [Shaders] Custom variable: tAmin
+[20:44:44] [Client thread/WARN]: [Shaders] Expression already defined: BIOME_MEGA_SPRUCE_TAIGA
+[20:44:44] [Client thread/INFO]: [Shaders] Custom variable: tAlin
+[20:44:44] [Client thread/WARN]: [Shaders] Expression already defined: BIOME_MEGA_SPRUCE_TAIGA
+[20:44:44] [Client thread/INFO]: [Shaders] Custom variable: hA
+[20:44:44] [Client thread/WARN]: [Shaders] Expression already defined: BIOME_MEGA_SPRUCE_TAIGA
+[20:44:44] [Client thread/INFO]: [Shaders] Custom variable: tAfrc
+[20:44:44] [Client thread/INFO]: [Shaders] Custom variable: tAfrs
+[20:44:44] [Client thread/INFO]: [Shaders] Custom variable: tAmix
+[20:44:44] [Client thread/INFO]: [Shaders] Custom uniform: timeAngle
+[20:44:44] [Client thread/INFO]: [Shaders] Custom uniform: shadowFade
+[20:44:44] [Client thread/INFO]: [Shaders] Custom uniform: timeBrightness
+[20:44:44] [Client thread/INFO]: [Shaders] Custom variable: blindFactorSqrt
+[20:44:44] [Client thread/INFO]: [Shaders] Custom uniform: blindFactor
+[20:44:44] [Client thread/INFO]: [Shaders] Custom variable: yCold1
+[20:44:44] [Client thread/INFO]: [Shaders] Custom variable: yCold2
+[20:44:44] [Client thread/INFO]: [Shaders] Custom variable: yCold3
+[20:44:44] [Client thread/INFO]: [Shaders] Custom uniform: isCold
+[20:44:44] [Client thread/INFO]: [Shaders] Custom uniform: isDesert
+[20:44:44] [Client thread/INFO]: [Shaders] Custom uniform: isMesa
+[20:44:44] [Client thread/INFO]: [Shaders] Custom uniform: isSwamp
+[20:44:44] [Client thread/INFO]: [Shaders] Custom uniform: isMushroom
+[20:44:44] [Client thread/INFO]: [Shaders] Custom uniform: isSavanna
+[20:44:44] [Client thread/INFO]: [Shaders] Custom uniform: isJungle
+[20:44:44] [Client thread/INFO]: [Shaders] Custom uniform: isValley
+[20:44:44] [Client thread/INFO]: [Shaders] Custom uniform: isCrimson
+[20:44:44] [Client thread/INFO]: [Shaders] Custom uniform: isWarped
+[20:44:44] [Client thread/INFO]: [Shaders] Custom uniform: isBasalt
+[20:44:44] [Client thread/INFO]: [Shaders] Custom uniform: framemod8
+[20:44:44] [Client thread/INFO]: [Shaders] Custom uniform: framemod2
+If on Windows, make sure to provide all of the necessary dll's as specified in the twitchsdk README. Also, make sure to set the PATH environment variable to point to the directory containing the dll's.
+[20:44:44] [Client thread/ERROR]: Couldn't initialize twitch stream
+[20:44:44] [Client thread/INFO]: Reloading ResourceManager: Default
+[20:44:44] [Client thread/INFO]: [OptiFine] *** Reloading textures ***
+[20:44:44] [Client thread/INFO]: [OptiFine] Resource packs: Default
+[Shim] wait 14
+
+Starting up SoundSystem...
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/ambient/cave/cave1.ogg does not exist, cannot add it to event minecraft:ambient.cave.cave
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/ambient/cave/cave10.ogg does not exist, cannot add it to event minecraft:ambient.cave.cave
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/ambient/cave/cave11.ogg does not exist, cannot add it to event minecraft:ambient.cave.cave
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/ambient/weather/rain1.ogg does not exist, cannot add it to event minecraft:ambient.weather.rain
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/ambient/weather/rain2.ogg does not exist, cannot add it to event minecraft:ambient.weather.rain
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/ambient/weather/rain3.ogg does not exist, cannot add it to event minecraft:ambient.weather.rain
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/ambient/weather/thunder1.ogg does not exist, cannot add it to event minecraft:ambient.weather.thunder
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/ambient/weather/thunder2.ogg does not exist, cannot add it to event minecraft:ambient.weather.thunder
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/ambient/weather/thunder3.ogg does not exist, cannot add it to event minecraft:ambient.weather.thunder
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/fallbig.ogg does not exist, cannot add it to event minecraft:game.player.hurt.fall.big
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/fallsmall.ogg does not exist, cannot add it to event minecraft:game.player.hurt.fall.small
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/fallbig.ogg does not exist, cannot add it to event minecraft:game.neutral.hurt.fall.big
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/fallsmall.ogg does not exist, cannot add it to event minecraft:game.neutral.hurt.fall.small
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/fallbig.ogg does not exist, cannot add it to event minecraft:game.hostile.hurt.fall.big
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/fallsmall.ogg does not exist, cannot add it to event minecraft:game.hostile.hurt.fall.small
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/hit1.ogg does not exist, cannot add it to event minecraft:game.player.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/hit2.ogg does not exist, cannot add it to event minecraft:game.player.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/hit3.ogg does not exist, cannot add it to event minecraft:game.player.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/hit1.ogg does not exist, cannot add it to event minecraft:game.neutral.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/hit2.ogg does not exist, cannot add it to event minecraft:game.neutral.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/hit3.ogg does not exist, cannot add it to event minecraft:game.neutral.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/hit1.ogg does not exist, cannot add it to event minecraft:game.hostile.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/hit2.ogg does not exist, cannot add it to event minecraft:game.hostile.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/hit3.ogg does not exist, cannot add it to event minecraft:game.hostile.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/hit1.ogg does not exist, cannot add it to event minecraft:game.player.die
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/hit2.ogg does not exist, cannot add it to event minecraft:game.player.die
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/hit3.ogg does not exist, cannot add it to event minecraft:game.player.die
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/hit1.ogg does not exist, cannot add it to event minecraft:game.neutral.die
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/hit2.ogg does not exist, cannot add it to event minecraft:game.neutral.die
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/hit3.ogg does not exist, cannot add it to event minecraft:game.neutral.die
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/hit1.ogg does not exist, cannot add it to event minecraft:game.hostile.die
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/hit2.ogg does not exist, cannot add it to event minecraft:game.hostile.die
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/damage/hit3.ogg does not exist, cannot add it to event minecraft:game.hostile.die
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/dig/cloth1.ogg does not exist, cannot add it to event minecraft:dig.cloth
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/dig/cloth2.ogg does not exist, cannot add it to event minecraft:dig.cloth
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/dig/cloth3.ogg does not exist, cannot add it to event minecraft:dig.cloth
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/dig/grass1.ogg does not exist, cannot add it to event minecraft:dig.grass
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/dig/grass2.ogg does not exist, cannot add it to event minecraft:dig.grass
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/dig/grass3.ogg does not exist, cannot add it to event minecraft:dig.grass
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/dig/gravel1.ogg does not exist, cannot add it to event minecraft:dig.gravel
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/dig/gravel2.ogg does not exist, cannot add it to event minecraft:dig.gravel
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/dig/gravel3.ogg does not exist, cannot add it to event minecraft:dig.gravel
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/dig/sand1.ogg does not exist, cannot add it to event minecraft:dig.sand
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/dig/sand2.ogg does not exist, cannot add it to event minecraft:dig.sand
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/dig/sand3.ogg does not exist, cannot add it to event minecraft:dig.sand
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/dig/snow1.ogg does not exist, cannot add it to event minecraft:dig.snow
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/dig/snow2.ogg does not exist, cannot add it to event minecraft:dig.snow
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/dig/snow3.ogg does not exist, cannot add it to event minecraft:dig.snow
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/dig/stone1.ogg does not exist, cannot add it to event minecraft:dig.stone
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/dig/stone2.ogg does not exist, cannot add it to event minecraft:dig.stone
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/dig/stone3.ogg does not exist, cannot add it to event minecraft:dig.stone
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/dig/wood1.ogg does not exist, cannot add it to event minecraft:dig.wood
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/dig/wood2.ogg does not exist, cannot add it to event minecraft:dig.wood
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/dig/wood3.ogg does not exist, cannot add it to event minecraft:dig.wood
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/fire/fire.ogg does not exist, cannot add it to event minecraft:fire.fire
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/fire/ignite.ogg does not exist, cannot add it to event minecraft:fire.ignite
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/fireworks/blast1.ogg does not exist, cannot add it to event minecraft:fireworks.blast
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/fireworks/blast_far1.ogg does not exist, cannot add it to event minecraft:fireworks.blast_far
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/fireworks/largeBlast1.ogg does not exist, cannot add it to event minecraft:fireworks.largeBlast
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/fireworks/largeBlast_far1.ogg does not exist, cannot add it to event minecraft:fireworks.largeBlast_far
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/fireworks/launch1.ogg does not exist, cannot add it to event minecraft:fireworks.launch
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/fireworks/twinkle1.ogg does not exist, cannot add it to event minecraft:fireworks.twinkle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/fireworks/twinkle_far1.ogg does not exist, cannot add it to event minecraft:fireworks.twinkle_far
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/liquid/lava.ogg does not exist, cannot add it to event minecraft:liquid.lava
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/liquid/lavapop.ogg does not exist, cannot add it to event minecraft:liquid.lavapop
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/liquid/splash.ogg does not exist, cannot add it to event minecraft:game.neutral.swim.splash
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/liquid/splash2.ogg does not exist, cannot add it to event minecraft:game.neutral.swim.splash
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/liquid/splash.ogg does not exist, cannot add it to event minecraft:game.player.swim.splash
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/liquid/splash2.ogg does not exist, cannot add it to event minecraft:game.player.swim.splash
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/liquid/splash.ogg does not exist, cannot add it to event minecraft:game.hostile.swim.splash
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/liquid/splash2.ogg does not exist, cannot add it to event minecraft:game.hostile.swim.splash
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/liquid/swim1.ogg does not exist, cannot add it to event minecraft:game.player.swim
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/liquid/swim2.ogg does not exist, cannot add it to event minecraft:game.player.swim
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/liquid/swim3.ogg does not exist, cannot add it to event minecraft:game.player.swim
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/liquid/swim1.ogg does not exist, cannot add it to event minecraft:game.neutral.swim
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/liquid/swim2.ogg does not exist, cannot add it to event minecraft:game.neutral.swim
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/liquid/swim3.ogg does not exist, cannot add it to event minecraft:game.neutral.swim
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/liquid/swim1.ogg does not exist, cannot add it to event minecraft:game.hostile.swim
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/liquid/swim2.ogg does not exist, cannot add it to event minecraft:game.hostile.swim
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/liquid/swim3.ogg does not exist, cannot add it to event minecraft:game.hostile.swim
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/liquid/water.ogg does not exist, cannot add it to event minecraft:liquid.water
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/minecart/base.ogg does not exist, cannot add it to event minecraft:minecart.base
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/minecart/inside.ogg does not exist, cannot add it to event minecraft:minecart.inside
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/bat/death.ogg does not exist, cannot add it to event minecraft:mob.bat.death
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/bat/hurt1.ogg does not exist, cannot add it to event minecraft:mob.bat.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/bat/hurt2.ogg does not exist, cannot add it to event minecraft:mob.bat.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/bat/hurt3.ogg does not exist, cannot add it to event minecraft:mob.bat.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/bat/idle1.ogg does not exist, cannot add it to event minecraft:mob.bat.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/bat/idle2.ogg does not exist, cannot add it to event minecraft:mob.bat.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/bat/idle3.ogg does not exist, cannot add it to event minecraft:mob.bat.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/bat/loop.ogg does not exist, cannot add it to event minecraft:mob.bat.loop
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/bat/takeoff.ogg does not exist, cannot add it to event minecraft:mob.bat.takeoff
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/blaze/breathe1.ogg does not exist, cannot add it to event minecraft:mob.blaze.breathe
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/blaze/breathe2.ogg does not exist, cannot add it to event minecraft:mob.blaze.breathe
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/blaze/breathe3.ogg does not exist, cannot add it to event minecraft:mob.blaze.breathe
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/blaze/death.ogg does not exist, cannot add it to event minecraft:mob.blaze.death
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/blaze/hit1.ogg does not exist, cannot add it to event minecraft:mob.blaze.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/blaze/hit2.ogg does not exist, cannot add it to event minecraft:mob.blaze.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/blaze/hit3.ogg does not exist, cannot add it to event minecraft:mob.blaze.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cat/hiss1.ogg does not exist, cannot add it to event minecraft:mob.cat.hiss
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cat/hiss2.ogg does not exist, cannot add it to event minecraft:mob.cat.hiss
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cat/hiss3.ogg does not exist, cannot add it to event minecraft:mob.cat.hiss
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cat/hitt1.ogg does not exist, cannot add it to event minecraft:mob.cat.hitt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cat/hitt2.ogg does not exist, cannot add it to event minecraft:mob.cat.hitt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cat/hitt3.ogg does not exist, cannot add it to event minecraft:mob.cat.hitt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cat/meow1.ogg does not exist, cannot add it to event minecraft:mob.cat.meow
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cat/meow2.ogg does not exist, cannot add it to event minecraft:mob.cat.meow
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cat/meow3.ogg does not exist, cannot add it to event minecraft:mob.cat.meow
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cat/purr1.ogg does not exist, cannot add it to event minecraft:mob.cat.purr
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cat/purr2.ogg does not exist, cannot add it to event minecraft:mob.cat.purr
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cat/purr3.ogg does not exist, cannot add it to event minecraft:mob.cat.purr
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cat/purreow1.ogg does not exist, cannot add it to event minecraft:mob.cat.purreow
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cat/purreow2.ogg does not exist, cannot add it to event minecraft:mob.cat.purreow
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/chicken/hurt1.ogg does not exist, cannot add it to event minecraft:mob.chicken.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/chicken/hurt2.ogg does not exist, cannot add it to event minecraft:mob.chicken.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/chicken/plop.ogg does not exist, cannot add it to event minecraft:mob.chicken.plop
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/chicken/say1.ogg does not exist, cannot add it to event minecraft:mob.chicken.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/chicken/say2.ogg does not exist, cannot add it to event minecraft:mob.chicken.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/chicken/say3.ogg does not exist, cannot add it to event minecraft:mob.chicken.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/chicken/step1.ogg does not exist, cannot add it to event minecraft:mob.chicken.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/chicken/step2.ogg does not exist, cannot add it to event minecraft:mob.chicken.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cow/hurt1.ogg does not exist, cannot add it to event minecraft:mob.cow.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cow/hurt2.ogg does not exist, cannot add it to event minecraft:mob.cow.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cow/hurt3.ogg does not exist, cannot add it to event minecraft:mob.cow.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cow/say1.ogg does not exist, cannot add it to event minecraft:mob.cow.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cow/say2.ogg does not exist, cannot add it to event minecraft:mob.cow.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cow/say3.ogg does not exist, cannot add it to event minecraft:mob.cow.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cow/step1.ogg does not exist, cannot add it to event minecraft:mob.cow.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cow/step2.ogg does not exist, cannot add it to event minecraft:mob.cow.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/cow/step3.ogg does not exist, cannot add it to event minecraft:mob.cow.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/creeper/death.ogg does not exist, cannot add it to event minecraft:mob.creeper.death
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/creeper/say1.ogg does not exist, cannot add it to event minecraft:mob.creeper.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/creeper/say2.ogg does not exist, cannot add it to event minecraft:mob.creeper.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/creeper/say3.ogg does not exist, cannot add it to event minecraft:mob.creeper.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/enderdragon/end.ogg does not exist, cannot add it to event minecraft:mob.enderdragon.end
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/enderdragon/growl1.ogg does not exist, cannot add it to event minecraft:mob.enderdragon.growl
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/enderdragon/growl2.ogg does not exist, cannot add it to event minecraft:mob.enderdragon.growl
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/enderdragon/growl3.ogg does not exist, cannot add it to event minecraft:mob.enderdragon.growl
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/enderdragon/hit1.ogg does not exist, cannot add it to event minecraft:mob.enderdragon.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/enderdragon/hit2.ogg does not exist, cannot add it to event minecraft:mob.enderdragon.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/enderdragon/hit3.ogg does not exist, cannot add it to event minecraft:mob.enderdragon.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/enderdragon/wings1.ogg does not exist, cannot add it to event minecraft:mob.enderdragon.wings
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/enderdragon/wings2.ogg does not exist, cannot add it to event minecraft:mob.enderdragon.wings
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/enderdragon/wings3.ogg does not exist, cannot add it to event minecraft:mob.enderdragon.wings
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/endermen/death.ogg does not exist, cannot add it to event minecraft:mob.endermen.death
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/endermen/hit1.ogg does not exist, cannot add it to event minecraft:mob.endermen.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/endermen/hit2.ogg does not exist, cannot add it to event minecraft:mob.endermen.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/endermen/hit3.ogg does not exist, cannot add it to event minecraft:mob.endermen.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/endermen/idle1.ogg does not exist, cannot add it to event minecraft:mob.endermen.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/endermen/idle2.ogg does not exist, cannot add it to event minecraft:mob.endermen.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/endermen/idle3.ogg does not exist, cannot add it to event minecraft:mob.endermen.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/endermen/portal.ogg does not exist, cannot add it to event minecraft:mob.endermen.portal
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/endermen/portal2.ogg does not exist, cannot add it to event minecraft:mob.endermen.portal
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/endermen/scream1.ogg does not exist, cannot add it to event minecraft:mob.endermen.scream
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/endermen/scream2.ogg does not exist, cannot add it to event minecraft:mob.endermen.scream
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/endermen/scream3.ogg does not exist, cannot add it to event minecraft:mob.endermen.scream
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/endermen/stare.ogg does not exist, cannot add it to event minecraft:mob.endermen.stare
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/ghast/affectionate_scream.ogg does not exist, cannot add it to event minecraft:mob.ghast.affectionate_scream
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/ghast/charge.ogg does not exist, cannot add it to event minecraft:mob.ghast.charge
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/ghast/death.ogg does not exist, cannot add it to event minecraft:mob.ghast.death
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/ghast/fireball4.ogg does not exist, cannot add it to event minecraft:mob.ghast.fireball
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/ghast/moan1.ogg does not exist, cannot add it to event minecraft:mob.ghast.moan
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/ghast/moan2.ogg does not exist, cannot add it to event minecraft:mob.ghast.moan
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/ghast/moan3.ogg does not exist, cannot add it to event minecraft:mob.ghast.moan
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/ghast/scream1.ogg does not exist, cannot add it to event minecraft:mob.ghast.scream
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/ghast/scream2.ogg does not exist, cannot add it to event minecraft:mob.ghast.scream
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/ghast/scream3.ogg does not exist, cannot add it to event minecraft:mob.ghast.scream
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/angry1.ogg does not exist, cannot add it to event minecraft:mob.horse.angry
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/armor.ogg does not exist, cannot add it to event minecraft:mob.horse.armor
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/breathe1.ogg does not exist, cannot add it to event minecraft:mob.horse.breathe
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/breathe2.ogg does not exist, cannot add it to event minecraft:mob.horse.breathe
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/breathe3.ogg does not exist, cannot add it to event minecraft:mob.horse.breathe
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/death.ogg does not exist, cannot add it to event minecraft:mob.horse.death
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/angry1.ogg does not exist, cannot add it to event minecraft:mob.horse.donkey.angry
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/angry2.ogg does not exist, cannot add it to event minecraft:mob.horse.donkey.angry
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/death.ogg does not exist, cannot add it to event minecraft:mob.horse.donkey.death
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/hit1.ogg does not exist, cannot add it to event minecraft:mob.horse.donkey.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/hit2.ogg does not exist, cannot add it to event minecraft:mob.horse.donkey.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/hit3.ogg does not exist, cannot add it to event minecraft:mob.horse.donkey.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/idle1.ogg does not exist, cannot add it to event minecraft:mob.horse.donkey.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/idle2.ogg does not exist, cannot add it to event minecraft:mob.horse.donkey.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/idle3.ogg does not exist, cannot add it to event minecraft:mob.horse.donkey.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/gallop1.ogg does not exist, cannot add it to event minecraft:mob.horse.gallop
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/gallop2.ogg does not exist, cannot add it to event minecraft:mob.horse.gallop
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/gallop3.ogg does not exist, cannot add it to event minecraft:mob.horse.gallop
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/hit1.ogg does not exist, cannot add it to event minecraft:mob.horse.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/hit2.ogg does not exist, cannot add it to event minecraft:mob.horse.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/hit3.ogg does not exist, cannot add it to event minecraft:mob.horse.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/idle1.ogg does not exist, cannot add it to event minecraft:mob.horse.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/idle2.ogg does not exist, cannot add it to event minecraft:mob.horse.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/idle3.ogg does not exist, cannot add it to event minecraft:mob.horse.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/jump.ogg does not exist, cannot add it to event minecraft:mob.horse.jump
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/land.ogg does not exist, cannot add it to event minecraft:mob.horse.land
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/leather.ogg does not exist, cannot add it to event minecraft:mob.horse.leather
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/skeleton/death.ogg does not exist, cannot add it to event minecraft:mob.horse.skeleton.death
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/skeleton/hit1.ogg does not exist, cannot add it to event minecraft:mob.horse.skeleton.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/skeleton/hit2.ogg does not exist, cannot add it to event minecraft:mob.horse.skeleton.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/skeleton/hit3.ogg does not exist, cannot add it to event minecraft:mob.horse.skeleton.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/skeleton/idle1.ogg does not exist, cannot add it to event minecraft:mob.horse.skeleton.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/skeleton/idle2.ogg does not exist, cannot add it to event minecraft:mob.horse.skeleton.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/skeleton/idle3.ogg does not exist, cannot add it to event minecraft:mob.horse.skeleton.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/soft1.ogg does not exist, cannot add it to event minecraft:mob.horse.soft
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/soft2.ogg does not exist, cannot add it to event minecraft:mob.horse.soft
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/soft3.ogg does not exist, cannot add it to event minecraft:mob.horse.soft
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/wood1.ogg does not exist, cannot add it to event minecraft:mob.horse.wood
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/wood2.ogg does not exist, cannot add it to event minecraft:mob.horse.wood
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/wood3.ogg does not exist, cannot add it to event minecraft:mob.horse.wood
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/zombie/death.ogg does not exist, cannot add it to event minecraft:mob.horse.zombie.death
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/zombie/hit1.ogg does not exist, cannot add it to event minecraft:mob.horse.zombie.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/zombie/hit2.ogg does not exist, cannot add it to event minecraft:mob.horse.zombie.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/zombie/hit3.ogg does not exist, cannot add it to event minecraft:mob.horse.zombie.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/zombie/idle1.ogg does not exist, cannot add it to event minecraft:mob.horse.zombie.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/zombie/idle2.ogg does not exist, cannot add it to event minecraft:mob.horse.zombie.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/horse/zombie/idle3.ogg does not exist, cannot add it to event minecraft:mob.horse.zombie.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/irongolem/death.ogg does not exist, cannot add it to event minecraft:mob.irongolem.death
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/irongolem/hit1.ogg does not exist, cannot add it to event minecraft:mob.irongolem.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/irongolem/hit2.ogg does not exist, cannot add it to event minecraft:mob.irongolem.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/irongolem/hit3.ogg does not exist, cannot add it to event minecraft:mob.irongolem.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/irongolem/throw.ogg does not exist, cannot add it to event minecraft:mob.irongolem.throw
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/irongolem/walk1.ogg does not exist, cannot add it to event minecraft:mob.irongolem.walk
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/irongolem/walk2.ogg does not exist, cannot add it to event minecraft:mob.irongolem.walk
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/irongolem/walk3.ogg does not exist, cannot add it to event minecraft:mob.irongolem.walk
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/magmacube/big1.ogg does not exist, cannot add it to event minecraft:mob.magmacube.big
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/magmacube/big2.ogg does not exist, cannot add it to event minecraft:mob.magmacube.big
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/magmacube/big3.ogg does not exist, cannot add it to event minecraft:mob.magmacube.big
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/magmacube/jump1.ogg does not exist, cannot add it to event minecraft:mob.magmacube.jump
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/magmacube/jump2.ogg does not exist, cannot add it to event minecraft:mob.magmacube.jump
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/magmacube/jump3.ogg does not exist, cannot add it to event minecraft:mob.magmacube.jump
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/magmacube/small1.ogg does not exist, cannot add it to event minecraft:mob.magmacube.small
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/magmacube/small2.ogg does not exist, cannot add it to event minecraft:mob.magmacube.small
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/magmacube/small3.ogg does not exist, cannot add it to event minecraft:mob.magmacube.small
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/pig/death.ogg does not exist, cannot add it to event minecraft:mob.pig.death
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/pig/say1.ogg does not exist, cannot add it to event minecraft:mob.pig.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/pig/say2.ogg does not exist, cannot add it to event minecraft:mob.pig.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/pig/say3.ogg does not exist, cannot add it to event minecraft:mob.pig.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/pig/step1.ogg does not exist, cannot add it to event minecraft:mob.pig.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/pig/step2.ogg does not exist, cannot add it to event minecraft:mob.pig.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/pig/step3.ogg does not exist, cannot add it to event minecraft:mob.pig.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/sheep/say1.ogg does not exist, cannot add it to event minecraft:mob.sheep.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/sheep/say2.ogg does not exist, cannot add it to event minecraft:mob.sheep.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/sheep/say3.ogg does not exist, cannot add it to event minecraft:mob.sheep.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/sheep/shear.ogg does not exist, cannot add it to event minecraft:mob.sheep.shear
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/sheep/step1.ogg does not exist, cannot add it to event minecraft:mob.sheep.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/sheep/step2.ogg does not exist, cannot add it to event minecraft:mob.sheep.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/sheep/step3.ogg does not exist, cannot add it to event minecraft:mob.sheep.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/silverfish/hit1.ogg does not exist, cannot add it to event minecraft:mob.silverfish.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/silverfish/hit2.ogg does not exist, cannot add it to event minecraft:mob.silverfish.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/silverfish/hit3.ogg does not exist, cannot add it to event minecraft:mob.silverfish.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/silverfish/kill.ogg does not exist, cannot add it to event minecraft:mob.silverfish.kill
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/silverfish/say1.ogg does not exist, cannot add it to event minecraft:mob.silverfish.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/silverfish/say2.ogg does not exist, cannot add it to event minecraft:mob.silverfish.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/silverfish/say3.ogg does not exist, cannot add it to event minecraft:mob.silverfish.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/silverfish/step1.ogg does not exist, cannot add it to event minecraft:mob.silverfish.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/silverfish/step2.ogg does not exist, cannot add it to event minecraft:mob.silverfish.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/silverfish/step3.ogg does not exist, cannot add it to event minecraft:mob.silverfish.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/skeleton/death.ogg does not exist, cannot add it to event minecraft:mob.skeleton.death
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/skeleton/hurt1.ogg does not exist, cannot add it to event minecraft:mob.skeleton.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/skeleton/hurt2.ogg does not exist, cannot add it to event minecraft:mob.skeleton.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/skeleton/hurt3.ogg does not exist, cannot add it to event minecraft:mob.skeleton.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/skeleton/say1.ogg does not exist, cannot add it to event minecraft:mob.skeleton.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/skeleton/say2.ogg does not exist, cannot add it to event minecraft:mob.skeleton.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/skeleton/say3.ogg does not exist, cannot add it to event minecraft:mob.skeleton.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/skeleton/step1.ogg does not exist, cannot add it to event minecraft:mob.skeleton.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/skeleton/step2.ogg does not exist, cannot add it to event minecraft:mob.skeleton.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/skeleton/step3.ogg does not exist, cannot add it to event minecraft:mob.skeleton.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/slime/attack1.ogg does not exist, cannot add it to event minecraft:mob.slime.attack
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/slime/attack2.ogg does not exist, cannot add it to event minecraft:mob.slime.attack
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/slime/big1.ogg does not exist, cannot add it to event minecraft:mob.slime.big
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/slime/big2.ogg does not exist, cannot add it to event minecraft:mob.slime.big
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/slime/big3.ogg does not exist, cannot add it to event minecraft:mob.slime.big
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/slime/small1.ogg does not exist, cannot add it to event minecraft:mob.slime.small
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/slime/small2.ogg does not exist, cannot add it to event minecraft:mob.slime.small
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/slime/small3.ogg does not exist, cannot add it to event minecraft:mob.slime.small
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/spider/death.ogg does not exist, cannot add it to event minecraft:mob.spider.death
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/spider/say1.ogg does not exist, cannot add it to event minecraft:mob.spider.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/spider/say2.ogg does not exist, cannot add it to event minecraft:mob.spider.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/spider/say3.ogg does not exist, cannot add it to event minecraft:mob.spider.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/spider/step1.ogg does not exist, cannot add it to event minecraft:mob.spider.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/spider/step2.ogg does not exist, cannot add it to event minecraft:mob.spider.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/spider/step3.ogg does not exist, cannot add it to event minecraft:mob.spider.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/villager/death.ogg does not exist, cannot add it to event minecraft:mob.villager.death
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/villager/haggle1.ogg does not exist, cannot add it to event minecraft:mob.villager.haggle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/villager/haggle2.ogg does not exist, cannot add it to event minecraft:mob.villager.haggle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/villager/haggle3.ogg does not exist, cannot add it to event minecraft:mob.villager.haggle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/villager/hit1.ogg does not exist, cannot add it to event minecraft:mob.villager.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/villager/hit2.ogg does not exist, cannot add it to event minecraft:mob.villager.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/villager/hit3.ogg does not exist, cannot add it to event minecraft:mob.villager.hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/villager/idle1.ogg does not exist, cannot add it to event minecraft:mob.villager.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/villager/idle2.ogg does not exist, cannot add it to event minecraft:mob.villager.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/villager/idle3.ogg does not exist, cannot add it to event minecraft:mob.villager.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/villager/no1.ogg does not exist, cannot add it to event minecraft:mob.villager.no
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/villager/no2.ogg does not exist, cannot add it to event minecraft:mob.villager.no
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/villager/no3.ogg does not exist, cannot add it to event minecraft:mob.villager.no
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/villager/yes1.ogg does not exist, cannot add it to event minecraft:mob.villager.yes
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/villager/yes2.ogg does not exist, cannot add it to event minecraft:mob.villager.yes
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/villager/yes3.ogg does not exist, cannot add it to event minecraft:mob.villager.yes
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wither/death.ogg does not exist, cannot add it to event minecraft:mob.wither.death
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wither/hurt1.ogg does not exist, cannot add it to event minecraft:mob.wither.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wither/hurt2.ogg does not exist, cannot add it to event minecraft:mob.wither.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wither/hurt3.ogg does not exist, cannot add it to event minecraft:mob.wither.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wither/idle1.ogg does not exist, cannot add it to event minecraft:mob.wither.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wither/idle2.ogg does not exist, cannot add it to event minecraft:mob.wither.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wither/idle3.ogg does not exist, cannot add it to event minecraft:mob.wither.idle
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wither/shoot.ogg does not exist, cannot add it to event minecraft:mob.wither.shoot
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wither/spawn.ogg does not exist, cannot add it to event minecraft:mob.wither.spawn
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wolf/bark1.ogg does not exist, cannot add it to event minecraft:mob.wolf.bark
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wolf/bark2.ogg does not exist, cannot add it to event minecraft:mob.wolf.bark
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wolf/bark3.ogg does not exist, cannot add it to event minecraft:mob.wolf.bark
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wolf/death.ogg does not exist, cannot add it to event minecraft:mob.wolf.death
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wolf/growl1.ogg does not exist, cannot add it to event minecraft:mob.wolf.growl
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wolf/growl2.ogg does not exist, cannot add it to event minecraft:mob.wolf.growl
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wolf/growl3.ogg does not exist, cannot add it to event minecraft:mob.wolf.growl
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wolf/howl1.ogg does not exist, cannot add it to event minecraft:mob.wolf.howl
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wolf/howl2.ogg does not exist, cannot add it to event minecraft:mob.wolf.howl
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wolf/hurt1.ogg does not exist, cannot add it to event minecraft:mob.wolf.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wolf/hurt2.ogg does not exist, cannot add it to event minecraft:mob.wolf.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wolf/hurt3.ogg does not exist, cannot add it to event minecraft:mob.wolf.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wolf/panting.ogg does not exist, cannot add it to event minecraft:mob.wolf.panting
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wolf/shake.ogg does not exist, cannot add it to event minecraft:mob.wolf.shake
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wolf/step1.ogg does not exist, cannot add it to event minecraft:mob.wolf.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wolf/step2.ogg does not exist, cannot add it to event minecraft:mob.wolf.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wolf/step3.ogg does not exist, cannot add it to event minecraft:mob.wolf.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/wolf/whine.ogg does not exist, cannot add it to event minecraft:mob.wolf.whine
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombie/death.ogg does not exist, cannot add it to event minecraft:mob.zombie.death
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombie/hurt1.ogg does not exist, cannot add it to event minecraft:mob.zombie.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombie/hurt2.ogg does not exist, cannot add it to event minecraft:mob.zombie.hurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombie/infect.ogg does not exist, cannot add it to event minecraft:mob.zombie.infect
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombie/metal1.ogg does not exist, cannot add it to event minecraft:mob.zombie.metal
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombie/metal2.ogg does not exist, cannot add it to event minecraft:mob.zombie.metal
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombie/metal3.ogg does not exist, cannot add it to event minecraft:mob.zombie.metal
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombie/remedy.ogg does not exist, cannot add it to event minecraft:mob.zombie.remedy
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombie/say1.ogg does not exist, cannot add it to event minecraft:mob.zombie.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombie/say2.ogg does not exist, cannot add it to event minecraft:mob.zombie.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombie/say3.ogg does not exist, cannot add it to event minecraft:mob.zombie.say
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombie/step1.ogg does not exist, cannot add it to event minecraft:mob.zombie.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombie/step2.ogg does not exist, cannot add it to event minecraft:mob.zombie.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombie/step3.ogg does not exist, cannot add it to event minecraft:mob.zombie.step
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombie/unfect.ogg does not exist, cannot add it to event minecraft:mob.zombie.unfect
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombie/wood1.ogg does not exist, cannot add it to event minecraft:mob.zombie.wood
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombie/wood2.ogg does not exist, cannot add it to event minecraft:mob.zombie.wood
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombie/wood3.ogg does not exist, cannot add it to event minecraft:mob.zombie.wood
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombie/woodbreak.ogg does not exist, cannot add it to event minecraft:mob.zombie.woodbreak
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombiepig/zpig1.ogg does not exist, cannot add it to event minecraft:mob.zombiepig.zpig
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombiepig/zpig2.ogg does not exist, cannot add it to event minecraft:mob.zombiepig.zpig
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombiepig/zpig3.ogg does not exist, cannot add it to event minecraft:mob.zombiepig.zpig
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombiepig/zpigangry1.ogg does not exist, cannot add it to event minecraft:mob.zombiepig.zpigangry
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombiepig/zpigangry2.ogg does not exist, cannot add it to event minecraft:mob.zombiepig.zpigangry
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombiepig/zpigangry3.ogg does not exist, cannot add it to event minecraft:mob.zombiepig.zpigangry
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombiepig/zpigdeath.ogg does not exist, cannot add it to event minecraft:mob.zombiepig.zpigdeath
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombiepig/zpighurt1.ogg does not exist, cannot add it to event minecraft:mob.zombiepig.zpighurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/mob/zombiepig/zpighurt2.ogg does not exist, cannot add it to event minecraft:mob.zombiepig.zpighurt
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/note/bass.ogg does not exist, cannot add it to event minecraft:note.bass
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/note/bassattack.ogg does not exist, cannot add it to event minecraft:note.bassattack
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/note/bd.ogg does not exist, cannot add it to event minecraft:note.bd
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/note/harp.ogg does not exist, cannot add it to event minecraft:note.harp
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/note/hat.ogg does not exist, cannot add it to event minecraft:note.hat
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/note/pling.ogg does not exist, cannot add it to event minecraft:note.pling
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/note/snare.ogg does not exist, cannot add it to event minecraft:note.snare
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/portal/portal.ogg does not exist, cannot add it to event minecraft:portal.portal
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/portal/travel.ogg does not exist, cannot add it to event minecraft:portal.travel
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/portal/trigger.ogg does not exist, cannot add it to event minecraft:portal.trigger
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/anvil_break.ogg does not exist, cannot add it to event minecraft:random.anvil_break
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/anvil_land.ogg does not exist, cannot add it to event minecraft:random.anvil_land
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/anvil_use.ogg does not exist, cannot add it to event minecraft:random.anvil_use
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/bow.ogg does not exist, cannot add it to event minecraft:random.bow
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/bowhit1.ogg does not exist, cannot add it to event minecraft:random.bowhit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/bowhit2.ogg does not exist, cannot add it to event minecraft:random.bowhit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/bowhit3.ogg does not exist, cannot add it to event minecraft:random.bowhit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/break.ogg does not exist, cannot add it to event minecraft:random.break
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/burp.ogg does not exist, cannot add it to event minecraft:random.burp
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/chestclosed.ogg does not exist, cannot add it to event minecraft:random.chestclosed
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/chestopen.ogg does not exist, cannot add it to event minecraft:random.chestopen
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/click.ogg does not exist, cannot add it to event minecraft:gui.button.press
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/click.ogg does not exist, cannot add it to event minecraft:random.click
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/door_close.ogg does not exist, cannot add it to event minecraft:random.door_close
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/door_open.ogg does not exist, cannot add it to event minecraft:random.door_open
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/drink.ogg does not exist, cannot add it to event minecraft:random.drink
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/eat1.ogg does not exist, cannot add it to event minecraft:random.eat
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/eat2.ogg does not exist, cannot add it to event minecraft:random.eat
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/eat3.ogg does not exist, cannot add it to event minecraft:random.eat
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/explode1.ogg does not exist, cannot add it to event minecraft:random.explode
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/explode2.ogg does not exist, cannot add it to event minecraft:random.explode
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/explode3.ogg does not exist, cannot add it to event minecraft:random.explode
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/fizz.ogg does not exist, cannot add it to event minecraft:random.fizz
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/fuse.ogg does not exist, cannot add it to event minecraft:game.tnt.primed
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/fuse.ogg does not exist, cannot add it to event minecraft:creeper.primed
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/glass1.ogg does not exist, cannot add it to event minecraft:dig.glass
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/glass2.ogg does not exist, cannot add it to event minecraft:dig.glass
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/glass3.ogg does not exist, cannot add it to event minecraft:dig.glass
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/glass1.ogg does not exist, cannot add it to event minecraft:game.potion.smash
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/glass2.ogg does not exist, cannot add it to event minecraft:game.potion.smash
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/glass3.ogg does not exist, cannot add it to event minecraft:game.potion.smash
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/levelup.ogg does not exist, cannot add it to event minecraft:random.levelup
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/orb.ogg does not exist, cannot add it to event minecraft:random.orb
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/pop.ogg does not exist, cannot add it to event minecraft:random.pop
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/splash.ogg does not exist, cannot add it to event minecraft:random.splash
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/successful_hit.ogg does not exist, cannot add it to event minecraft:random.successful_hit
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/random/wood_click.ogg does not exist, cannot add it to event minecraft:random.wood_click
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/records/11.ogg does not exist, cannot add it to event minecraft:records.11
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/records/13.ogg does not exist, cannot add it to event minecraft:records.13
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/records/blocks.ogg does not exist, cannot add it to event minecraft:records.blocks
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/records/cat.ogg does not exist, cannot add it to event minecraft:records.cat
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/records/chirp.ogg does not exist, cannot add it to event minecraft:records.chirp
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/records/far.ogg does not exist, cannot add it to event minecraft:records.far
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/records/mall.ogg does not exist, cannot add it to event minecraft:records.mall
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/records/mellohi.ogg does not exist, cannot add it to event minecraft:records.mellohi
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/records/stal.ogg does not exist, cannot add it to event minecraft:records.stal
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/records/strad.ogg does not exist, cannot add it to event minecraft:records.strad
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/records/wait.ogg does not exist, cannot add it to event minecraft:records.wait
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/records/ward.ogg does not exist, cannot add it to event minecraft:records.ward
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/cloth1.ogg does not exist, cannot add it to event minecraft:step.cloth
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/cloth2.ogg does not exist, cannot add it to event minecraft:step.cloth
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/cloth3.ogg does not exist, cannot add it to event minecraft:step.cloth
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/grass1.ogg does not exist, cannot add it to event minecraft:step.grass
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/grass2.ogg does not exist, cannot add it to event minecraft:step.grass
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/grass3.ogg does not exist, cannot add it to event minecraft:step.grass
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/gravel1.ogg does not exist, cannot add it to event minecraft:step.gravel
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/gravel2.ogg does not exist, cannot add it to event minecraft:step.gravel
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/gravel3.ogg does not exist, cannot add it to event minecraft:step.gravel
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/ladder1.ogg does not exist, cannot add it to event minecraft:step.ladder
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/ladder2.ogg does not exist, cannot add it to event minecraft:step.ladder
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/ladder3.ogg does not exist, cannot add it to event minecraft:step.ladder
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/sand1.ogg does not exist, cannot add it to event minecraft:step.sand
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/sand2.ogg does not exist, cannot add it to event minecraft:step.sand
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/sand3.ogg does not exist, cannot add it to event minecraft:step.sand
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/snow1.ogg does not exist, cannot add it to event minecraft:step.snow
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/snow2.ogg does not exist, cannot add it to event minecraft:step.snow
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/snow3.ogg does not exist, cannot add it to event minecraft:step.snow
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/stone1.ogg does not exist, cannot add it to event minecraft:step.stone
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/stone2.ogg does not exist, cannot add it to event minecraft:step.stone
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/stone3.ogg does not exist, cannot add it to event minecraft:step.stone
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/wood1.ogg does not exist, cannot add it to event minecraft:step.wood
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/wood2.ogg does not exist, cannot add it to event minecraft:step.wood
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/step/wood3.ogg does not exist, cannot add it to event minecraft:step.wood
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/tile/piston/in.ogg does not exist, cannot add it to event minecraft:tile.piston.in
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/tile/piston/out.ogg does not exist, cannot add it to event minecraft:tile.piston.out
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/menu/menu1.ogg does not exist, cannot add it to event minecraft:music.menu
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/menu/menu2.ogg does not exist, cannot add it to event minecraft:music.menu
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/menu/menu3.ogg does not exist, cannot add it to event minecraft:music.menu
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/game/calm1.ogg does not exist, cannot add it to event minecraft:music.game
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/game/calm2.ogg does not exist, cannot add it to event minecraft:music.game
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/game/calm3.ogg does not exist, cannot add it to event minecraft:music.game
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/game/hal1.ogg does not exist, cannot add it to event minecraft:music.game
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/game/hal2.ogg does not exist, cannot add it to event minecraft:music.game
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/game/hal3.ogg does not exist, cannot add it to event minecraft:music.game
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/game/nuance1.ogg does not exist, cannot add it to event minecraft:music.game
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/game/nuance2.ogg does not exist, cannot add it to event minecraft:music.game
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/game/piano1.ogg does not exist, cannot add it to event minecraft:music.game
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/game/piano2.ogg does not exist, cannot add it to event minecraft:music.game
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/game/piano3.ogg does not exist, cannot add it to event minecraft:music.game
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/game/creative/creative1.ogg does not exist, cannot add it to event minecraft:music.game.creative
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/game/creative/creative2.ogg does not exist, cannot add it to event minecraft:music.game.creative
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/game/creative/creative3.ogg does not exist, cannot add it to event minecraft:music.game.creative
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/game/end/end.ogg does not exist, cannot add it to event minecraft:music.game.end
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/game/end/boss.ogg does not exist, cannot add it to event minecraft:music.game.end.dragon
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/game/end/credits.ogg does not exist, cannot add it to event minecraft:music.game.end.credits
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/game/nether/nether1.ogg does not exist, cannot add it to event minecraft:music.game.nether
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/game/nether/nether2.ogg does not exist, cannot add it to event minecraft:music.game.nether
+[20:44:45] [Client thread/WARN]: File minecraft:sounds/music/game/nether/nether3.ogg does not exist, cannot add it to event minecraft:music.game.nether
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/0_glass_white/glass_pane_white.properties
+Initializing LWJGL OpenAL
+    (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+[LWJGL] Loading library: openal
+	Module: org.lwjgl.openal
+	Extracting: file:/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/build/play/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar!/macos/arm64/org/lwjgl/openal/libopenal.dylib
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/0_glass_white/glass_white.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/10_glass_purple/glass_pane_purple.properties
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/libopenal.dylib
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/10_glass_purple/glass_purple.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/11_glass_blue/glass_blue.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/11_glass_blue/glass_pane_blue.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/12_glass_brown/glass_brown.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/12_glass_brown/glass_pane_brown.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/13_glass_green/glass_green.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/13_glass_green/glass_pane_green.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/14_glass_red/glass_pane_red.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/14_glass_red/glass_red.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/15_glass_black/glass_black.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/15_glass_black/glass_pane_black.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/1_glass_orange/glass_orange.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/1_glass_orange/glass_pane_orange.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/2_glass_magenta/glass_magenta.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/2_glass_magenta/glass_pane_magenta.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/3_glass_light_blue/glass_light_blue.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/3_glass_light_blue/glass_pane_light_blue.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/4_glass_yellow/glass_pane_yellow.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/4_glass_yellow/glass_yellow.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/5_glass_lime/glass_lime.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/5_glass_lime/glass_pane_lime.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/6_glass_pink/glass_pane_pink.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/6_glass_pink/glass_pink.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/7_glass_gray/glass_gray.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/7_glass_gray/glass_pane_gray.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/8_glass_silver/glass_pane_silver.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/8_glass_silver/glass_silver.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/9_glass_cyan/glass_cyan.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/9_glass_cyan/glass_pane_cyan.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/bookshelf.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/glass.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/glasspane.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/sandstone.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] Multipass connected textures: false
+[20:44:45] [Client thread/INFO]: [OptiFine] Loading texture map: textures/blocks
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/0_glass_white/glass_pane_white.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/0_glass_white/glass_white.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/10_glass_purple/glass_pane_purple.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/10_glass_purple/glass_purple.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/11_glass_blue/glass_blue.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/11_glass_blue/glass_pane_blue.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/12_glass_brown/glass_brown.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/12_glass_brown/glass_pane_brown.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/13_glass_green/glass_green.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/13_glass_green/glass_pane_green.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/14_glass_red/glass_pane_red.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/14_glass_red/glass_red.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/15_glass_black/glass_black.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/15_glass_black/glass_pane_black.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/1_glass_orange/glass_orange.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/1_glass_orange/glass_pane_orange.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/2_glass_magenta/glass_magenta.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/2_glass_magenta/glass_pane_magenta.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/3_glass_light_blue/glass_light_blue.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/3_glass_light_blue/glass_pane_light_blue.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/4_glass_yellow/glass_pane_yellow.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/4_glass_yellow/glass_yellow.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/5_glass_lime/glass_lime.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/5_glass_lime/glass_pane_lime.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/6_glass_pink/glass_pane_pink.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/6_glass_pink/glass_pink.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/7_glass_gray/glass_gray.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/7_glass_gray/glass_pane_gray.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/8_glass_silver/glass_pane_silver.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/8_glass_silver/glass_silver.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/9_glass_cyan/glass_cyan.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/9_glass_cyan/glass_pane_cyan.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/bookshelf.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/glass.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/glasspane.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] ConnectedTextures: mcpatcher/ctm/default/sandstone.properties
+[20:44:45] [Client thread/INFO]: [OptiFine] Multipass connected textures: false
+OpenAL initialized.
+
+[20:44:46] [Sound Library Loader/INFO]: Sound engine started
+[20:44:46] [Client thread/INFO]: [OptiFine] Texture size: textures/blocks, 1024x512
+[20:44:46] [Client thread/INFO]: Created: 1024x512 textures/blocks-atlas
+[20:44:46] [Client thread/INFO]: [Shaders] allocateTextureMap 4 1024 512 
+[20:44:46] [Client thread/INFO]: [OptiFine] Loading texture map: textures/items
+[20:44:46] [Client thread/INFO]: [OptiFine] Texture size: textures/items, 256x256
+[20:44:46] [Client thread/INFO]: Created: 256x256 textures/items-atlas
+[20:44:46] [Client thread/INFO]: [Shaders] allocateTextureMap 0 256 256 
+[20:44:46] [Client thread/INFO]: [OptiFine] *** Reloading custom textures ***
+[20:44:46] [Client thread/INFO]: [OptiFine] Loading custom colors: textures/colormap/grass.png
+[20:44:46] [Client thread/INFO]: [OptiFine] Loading custom colors: textures/colormap/foliage.png
+[20:44:52] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:music.menu
+[Shim] save /Users/runner/work/_temp/results/1.7.10-optifine-bsl/01-title.png
+[Shim] picture /Users/runner/work/_temp/results/1.7.10-optifine-bsl/01-title.png ok
+[Shim] click 640 276
+[20:44:59] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:gui.button.press
+[Shim] wait 2
+[Shim] save /Users/runner/work/_temp/results/1.7.10-optifine-bsl/02-worlds.png
+[Shim] picture /Users/runner/work/_temp/results/1.7.10-optifine-bsl/02-worlds.png ok
+[Shim] click 640 286
+[Shim] wait 0.5
+[Shim] click 482 556
+[20:45:03] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:gui.button.press
+Dec 26, 2026 8:45:03 PM io.netty.util.internal.PlatformDependent <clinit>
+INFO: Your platform does not provide complete low-level API for accessing direct buffers reliably. Unless explicitly requested, heap buffer will always be preferred to avoid potential system unstability.
+[20:45:03] [Server thread/INFO]: Starting integrated minecraft server version 1.7.10
+[20:45:03] [Server thread/INFO]: Generating keypair
+[20:45:04] [Server thread/INFO]: [OptiFine] WorldServer.nextTickSet updated
+[20:45:04] [Server thread/INFO]: [OptiFine] WorldServer.nextTickSet updated
+[20:45:04] [Server thread/INFO]: [OptiFine] WorldServer.nextTickSet updated
+[20:45:04] [Server thread/INFO]: Preparing start region for level 0
+[Shim] ingame
+[20:45:05] [Server thread/INFO]: Preparing spawn area: 20%
+[20:45:06] [Server thread/INFO]: Preparing spawn area: 47%
+[20:45:07] [Server thread/INFO]: Preparing spawn area: 77%
+[20:45:07] [Server thread/INFO]: Changing view distance to 8, from 10
+[20:45:08] [Server thread/INFO]: Test[local:E:eecbb233] logged in with entity id 226 at (206.5, 67.0, 234.5)
+[20:45:08] [Server thread/INFO]: Test joined the game
+Grab: true
+[20:45:08] [Client thread/INFO]: [Shaders] Shadow map resolution: 2048
+[20:45:08] [Client thread/INFO]: [Shaders] Shadow map distance: 256.0
+[20:45:08] [Client thread/INFO]: [Shaders] Sun path rotation: -40.0
+[20:45:08] [Client thread/INFO]: [Shaders] AO Level: 1.0
+[20:45:08] [Client thread/WARN]: [Shaders] Invalid draw buffers: 08
+[20:45:08] [Client thread/WARN]: [Shaders] Invalid draw buffers: 08367
+[20:45:08] [Client thread/INFO]: [Shaders] Program loaded: world0/gbuffers_basic
+[20:45:08] [Client thread/INFO]: [Shaders] Shadow map resolution: 2048
+[20:45:08] [Client thread/INFO]: [Shaders] Shadow map distance: 256.0
+[20:45:08] [Client thread/INFO]: [Shaders] Sun path rotation: -40.0
+[20:45:08] [Client thread/INFO]: [Shaders] AO Level: 1.0
+[20:45:08] [Client thread/WARN]: [Shaders] Invalid draw buffers: 08
+[20:45:08] [Client thread/INFO]: [Shaders] Program loaded: world0/gbuffers_textured
+[20:45:08] [Client thread/INFO]: [Shaders] Shadow map resolution: 2048
+[20:45:08] [Client thread/INFO]: [Shaders] Shadow map distance: 256.0
+[20:45:08] [Client thread/INFO]: [Shaders] Sun path rotation: -40.0
+[20:45:08] [Client thread/INFO]: [Shaders] AO Level: 1.0
+[20:45:08] [Client thread/INFO]: [Shaders] Program loaded: world0/gbuffers_skybasic
+[20:45:08] [Client thread/INFO]: [Shaders] Program loaded: world0/gbuffers_skytextured
+[20:45:08] [Client thread/INFO]: [Shaders] Program loaded: world0/gbuffers_clouds
+[20:45:08] [Server thread/INFO]: [OptiFine] (Reflector) Field not present: sv.field_70708_bq
+[20:45:08] [Server thread/INFO]: [OptiFine] (Reflector) Method not present: sw.func_70623_bb
+[20:45:08] [Client thread/INFO]: [Shaders] Program loaded: world0/gbuffers_terrain
+[20:45:08] [Client thread/INFO]: [Shaders] Program loaded: world0/gbuffers_damagedblock
+[20:45:09] [Client thread/INFO]: [Shaders] Program loaded: world0/gbuffers_water
+[20:45:09] [Client thread/INFO]: [Shaders] Program loaded: world0/gbuffers_block
+[20:45:09] [Client thread/INFO]: [Shaders] Program loaded: world0/gbuffers_beaconbeam
+[20:45:09] [Client thread/INFO]: [Shaders] Program loaded: world0/gbuffers_entities
+[20:45:09] [Client thread/INFO]: [Shaders] Program loaded: world0/gbuffers_armor_glint
+[20:45:09] [Client thread/INFO]: [Shaders] Program loaded: world0/gbuffers_spidereyes
+[20:45:09] [Client thread/INFO]: [Shaders] Program loaded: world0/gbuffers_hand
+[20:45:09] [Client thread/INFO]: [Shaders] Program loaded: world0/gbuffers_weather
+[20:45:09] [Client thread/INFO]: [Shaders] colortex5 clear disabled
+[20:45:10] [Client thread/INFO]: [Shaders] Program loaded: world0/composite
+[20:45:10] [Client thread/INFO]: [Shaders] Program loaded: world0/composite1
+[20:45:10] [Client thread/INFO]: [Shaders] Program loaded: world0/composite2
+[20:45:10] [Client thread/INFO]: [Shaders] colortex0 mipmap enabled
+[20:45:10] [Client thread/INFO]: [Shaders] Program loaded: world0/composite3
+[20:45:10] [Client thread/INFO]: [Shaders] colortex0 mipmap enabled
+[20:45:10] [Client thread/INFO]: [Shaders] colortex2 clear disabled
+[20:45:10] [Client thread/INFO]: [Shaders] colortex0 mipmap enabled
+[20:45:10] [Client thread/INFO]: [Shaders] colortex0 format: R11F_G11F_B10F
+[20:45:10] [Client thread/INFO]: [Shaders] colortex1 format: RGB8
+[20:45:10] [Client thread/INFO]: [Shaders] colortex2 format: RGBA16
+[20:45:10] [Client thread/INFO]: [Shaders] colortex3 format: RGB8
+[20:45:10] [Client thread/INFO]: [Shaders] gaux1 format: R8
+[20:45:10] [Client thread/INFO]: [Shaders] gaux2 format: RGB10_A2
+[20:45:10] [Client thread/INFO]: [Shaders] gaux3 format: RGBA16
+[20:45:10] [Client thread/INFO]: [Shaders] gaux4 format: RGBA16
+[20:45:10] [Client thread/INFO]: [Shaders] Hardware shadow filtering enabled.
+[20:45:10] [Client thread/INFO]: [Shaders] Shadow distance render mul: 1.0
+[20:45:10] [Client thread/INFO]: [Shaders] Noise texture enabled
+[20:45:10] [Client thread/INFO]: [Shaders] Noise texture resolution: 512
+[20:45:10] [Client thread/INFO]: [Shaders] Dryness halflife: 5.0
+[20:45:10] [Client thread/INFO]: [Shaders] Wetness halflife: 30.0
+[20:45:10] [Client thread/INFO]: [Shaders] Program loaded: world0/final
+[20:45:10] [Client thread/INFO]: [Shaders] Program loaded: world0/shadow
+[20:45:10] [Client thread/INFO]: [Shaders] Program loaded: world0/deferred
+[20:45:10] [Client thread/INFO]: [Shaders] Program loaded: world0/deferred1
+[20:45:10] [Client thread/INFO]: [Shaders] flipped buffers after deferred: 0, 5, 6
+[20:45:10] [Client thread/INFO]: [Shaders] Program loaded: world0/deferred_last
+[20:45:10] [Client thread/INFO]: [Shaders] flipped buffers after composite: 1, 2, 5
+[20:45:10] [Client thread/INFO]: [Shaders] Program loaded: world0/composite_last
+[20:45:10] [Client thread/INFO]: [Shaders] usedColorBuffers: 8
+[20:45:10] [Client thread/INFO]: [Shaders] usedDepthBuffers: 3
+[20:45:10] [Client thread/INFO]: [Shaders] usedShadowColorBuffers: 1
+[20:45:10] [Client thread/INFO]: [Shaders] usedShadowDepthBuffers: 2
+[20:45:10] [Client thread/INFO]: [Shaders] usedColorAttachs: 8
+[20:45:10] [Client thread/INFO]: [Shaders] usedDrawBuffers: 4
+[20:45:10] [Client thread/INFO]: [Shaders] Framebuffer created.
+[20:45:10] [Client thread/INFO]: [Shaders] Shadow framebuffer created.
+[20:45:10] [Client thread/INFO]: [Shaders] Reset world renderers
+GL error 0x0500: Invalid enum at pre-final
+2026-12-26 20:45:13.003 java[1342:7186] [JRSAppKitAWT markAppIsDaemon]: Process manager already initialized: can't fully enable headless mode.
+[20:45:13] [Client thread/INFO]: [Shaders] Reset model renderers
+GL error 0x0500: Invalid enum at pre-final
+[Shim] wait 25
+[20:45:13] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:dig.grass
+[20:45:13] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:music.game.creative
+GL error 0x0500: Invalid enum at pre-final
+[20:45:16] [Client thread/INFO]: Warning: Clientside chunk ticking took 109 ms
+[Shim] save /Users/runner/work/_temp/results/1.7.10-optifine-bsl/03-spawn.png
+[Shim] picture /Users/runner/work/_temp/results/1.7.10-optifine-bsl/03-spawn.png ok
+[Shim] key 84
+Grab: false
+[Shim] wait 0.4
+[Shim] text /time set 5000
+[Shim] key 257
+Grab: true
+[20:45:39] [Server thread/INFO]: [Test: Set the time to 5000]
+[20:45:39] [Client thread/INFO]: [CHAT] Set the time to 5000
+[Shim] wait 0.4
+[Shim] key 84
+Grab: false
+[Shim] text /gamemode 1
+Grab: true
+[20:45:41] [Server thread/INFO]: [Test: Set own game mode to Creative Mode]
+[20:45:41] [Client thread/INFO]: [CHAT] Your game mode has been updated
+[Shim] text /tp Test ~ ~12 ~
+[20:45:43] [Server thread/INFO]: [Test: Teleported Test to 206.5,79.0,234.5]
+[20:45:43] [Client thread/INFO]: [CHAT] Teleported Test to 206.5,79.0,234.5
+[Shim] text /setblock ~ ~-1 ~ glass
+[20:45:45] [Server thread/INFO]: [Test: Block placed]
+[20:45:45] [Client thread/INFO]: [CHAT] Block placed
+[Shim] text /setblock ~ ~-1 ~5 stone
+[20:45:46] [Server thread/INFO]: [Test: Block placed]
+[20:45:46] [Client thread/INFO]: [CHAT] Block placed
+[Shim] text /setblock ~-2 ~-1 ~5 stone
+[20:45:48] [Server thread/INFO]: [Test: Block placed]
+[20:45:48] [Client thread/INFO]: [CHAT] Block placed
+[Shim] text /summon Cow ~-2 ~ ~5 {NoAI:1b}
+[20:45:50] [Server thread/INFO]: [Test: Object successfully summoned]
+[20:45:50] [Client thread/INFO]: [CHAT] Object successfully summoned
+[Shim] text /summon Sheep ~ ~ ~5 {NoAI:1b,Color:14b}
+[20:45:52] [Server thread/INFO]: [Test: Object successfully summoned]
+[20:45:52] [Client thread/INFO]: [CHAT] Object successfully summoned
+[20:45:52] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.cow.say
+[20:45:52] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.sheep.say
+[Shim] text /setblock ~2 ~ ~5 stained_glass 14
+[Shim] text /setblock ~3 ~ ~6 glowstone
+[Shim] text /setblock ~1 ~1 ~6 enchanting_table
+[Shim] text /setblock ~-1 ~1 ~6 chest
+[20:46:00] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.cow.say
+[20:46:00] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.sheep.step
+[20:46:00] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.cow.step
+[Shim] text /give Test diamond_sword
+[20:46:01] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.sheep.say
+[20:46:01] [Server thread/INFO]: [Test: Given [Diamond Sword] * 1 to Test]
+[20:46:01] [Client thread/INFO]: [CHAT] Given [Diamond Sword] * 1 to Test
+[20:46:01] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:random.pop
+[20:46:01] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.cow.step
+[20:46:02] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.cow.step
+[Shim] text /enchant Test 16 1
+[20:46:03] [Server thread/INFO]: [Test: Enchanting succeeded]
+[20:46:03] [Client thread/INFO]: [CHAT] Enchanting succeeded
+[Shim] save /Users/runner/work/_temp/results/1.7.10-optifine-bsl/04-things.png
+[Shim] picture /Users/runner/work/_temp/results/1.7.10-optifine-bsl/04-things.png ok
+[Shim] time things
+[20:46:09] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.cow.say
+[20:46:09] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.sheep.say
+[20:46:09] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.sheep.step
+[20:46:10] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.sheep.step
+[Shim] TIME things: 23 fps
+[20:46:12] [Server thread/INFO]: Test has just earned the achievement [Taking Inventory]
+[20:46:12] [Client thread/INFO]: [CHAT] Test has just earned the achievement [Taking Inventory]
+[Shim] save /Users/runner/work/_temp/results/1.7.10-optifine-bsl/05-inventory.png
+[Shim] picture /Users/runner/work/_temp/results/1.7.10-optifine-bsl/05-inventory.png ok
+[Shim] save /Users/runner/work/_temp/results/1.7.10-optifine-bsl/06-f3.png
+[Shim] picture /Users/runner/work/_temp/results/1.7.10-optifine-bsl/06-f3.png ok
+[Shim] text /time set 18000
+[20:46:19] [Server thread/INFO]: [Test: Set the time to 18000]
+[20:46:19] [Client thread/INFO]: [CHAT] Set the time to 18000
+[Shim] save /Users/runner/work/_temp/results/1.7.10-optifine-bsl/07-night.png
+[Shim] picture /Users/runner/work/_temp/results/1.7.10-optifine-bsl/07-night.png ok
+[Shim] text /time set 5000
+[20:46:23] [Server thread/INFO]: [Test: Set the time to 5000]
+[20:46:23] [Client thread/INFO]: [CHAT] Set the time to 5000
+[20:46:23] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:dig.grass
+[Shim] text /weather rain
+[20:46:24] [Server thread/INFO]: [Test: Changing to rainy weather]
+[20:46:24] [Client thread/INFO]: [CHAT] Changing to rainy weather
+[20:46:25] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:ambient.weather.rain
+[20:46:25] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:ambient.weather.rain
+[20:46:25] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:ambient.weather.rain
+[20:46:27] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:dig.grass
+[Shim] save /Users/runner/work/_temp/results/1.7.10-optifine-bsl/08-rain.png
+[Shim] picture /Users/runner/work/_temp/results/1.7.10-optifine-bsl/08-rain.png ok
+[Shim] text /weather clear
+[20:46:33] [Server thread/INFO]: [Test: Changing to clear weather]
+[20:46:33] [Client thread/INFO]: [CHAT] Changing to clear weather
+[Shim] text /setblock ~ ~39 ~ glass
+[Shim] text /tp Test ~ ~40 ~
+[20:46:36] [Server thread/INFO]: [Test: Teleported Test to 206.5,107.0,234.5]
+[20:46:36] [Client thread/INFO]: [CHAT] Teleported Test to 206.5,107.0,234.5
+[Shim] save /Users/runner/work/_temp/results/1.7.10-optifine-bsl/09-above.png
+[Shim] picture /Users/runner/work/_temp/results/1.7.10-optifine-bsl/09-above.png ok
+[Shim] time above
+[Shim] TIME above: 33 fps
+[Shim] quit
+[20:46:59] [Client thread/INFO]: Stopping!
+
+SoundSystem shutting down...
+[20:46:59] [Server thread/INFO]: Stopping server
+[20:46:59] [Server thread/INFO]: Saving players
+[20:46:59] [Server thread/INFO]: Saving worlds
+[20:46:59] [Server thread/INFO]: Saving chunks for level 'test'/Overworld
+[20:46:59] [Server thread/INFO]: Saving chunks for level 'test'/Nether
+[20:46:59] [Server thread/INFO]: Saving chunks for level 'test'/The End
+    Author: Paul Lamb, www.paulscode.com
+[Test] bsl-shaders 10.1.10
+[Test] OptiFine_1.7.10_HD_U_E7.jar
+the game ended with 0
