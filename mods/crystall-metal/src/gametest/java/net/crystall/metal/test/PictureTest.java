@@ -181,12 +181,15 @@ public class PictureTest implements FabricClientGameTest {
         }
         String mine = ours, theirs = other;
         run(world, "time set 3500");
+        // As many points as an iPad has: in a small window mostly the blocks' corners are measured
+        context.getInput().resizeWindow(2360, 1640);
+        context.waitTicks(10);
         for (String place : new String[] {"land", "lake"}) {
             if (place.equals("lake")) {
                 run(world, "execute at @e[tag=lake] run tp @p ~0.5 ~ ~-1.5 0 18");
                 context.waitTicks(40);
             }
-            for (int round = 0; round < 4; round++) {
+            for (int round = 0; round < 3; round++) {
                 for (int k = 0; k < 3; k++) {
                     int which = (k + round) % 3;
                     context.runOnClient(client -> {
@@ -210,9 +213,13 @@ public class PictureTest implements FabricClientGameTest {
                     chunks(context, world);
                     context.waitTicks(20);
                     time(context, "race " + place + " " + (which == 0 ? "crystall normal" : which == 1 ? "crystall fast" : "makeup"));
+                    if (round == 0) {
+                        picture(context, "race-" + place + "-" + which);
+                    }
                 }
             }
         }
+        context.getInput().resizeWindow(854, 480);
     }
 
     /** Packs follow the time of day over about a hundred frames. Iris is drawn by the processor in the test, with ten ticks in each frame. */

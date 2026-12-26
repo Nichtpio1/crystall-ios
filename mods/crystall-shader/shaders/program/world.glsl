@@ -45,15 +45,7 @@ vec3 stars(vec3 v, float amount) {
     return c * smoothstep(0.42, 0.0, d) * twinkle * amount * (0.4 + 1.6 * sq(random(cell + 5.0)));
 }
 
-vec3 heaven(vec3 v) {
-    Day day;
-    day.sun = daySun;
-    day.light = dayLight;
-    day.direct = dayDirect;
-    day.ambient = dayAmbient;
-    day.zenith = dayZenith;
-    day.horizon = dayHorizon;
-    day.glow = dayGlow;
+vec3 heaven(Day day, vec3 v) {
     vec3 c = skyAt(day, v);
     float clear = (1.0 - rainStrength) * smoothstep(-0.03, 0.03, v.y);
     // The sun
@@ -82,6 +74,14 @@ vec3 heaven(vec3 v) {
 
 /* RENDERTARGETS: 0,4 */
 void main() {
+    Day day;
+    day.sun = daySun;
+    day.light = dayLight;
+    day.direct = dayDirect;
+    day.ambient = dayAmbient;
+    day.zenith = dayZenith;
+    day.horizon = dayHorizon;
+    day.glow = dayGlow;
     float depth = texture2D(depthtex0, uv).x;
     vec3 p = place(uv, depth);
     vec3 c;
@@ -89,12 +89,12 @@ void main() {
     if (depth >= 1.0) {
         vec3 v = normalize(p);
 #if defined OVERWORLD
-        c = heaven(v);
+        c = heaven(day, v);
 #if CLOUDS > 0
         vec4 cloud = texture2D(colortex3, uv);
         c = c * cloud.a + cloud.rgb;
 #endif
-        if (isEyeInWater > 0) c = throughAir(c, dayFor(daySun, dayLight, rainStrength), v * far, open);
+        if (isEyeInWater > 0) c = throughAir(c, day, v * far, open);
         else c *= max(1.0 - blindness, 0.0);
 #elif defined NETHER
         c = linear(fogColor) * 1.5 + vec3(0.03, 0.006, 0.002);
@@ -111,7 +111,7 @@ void main() {
 #if defined OVERWORLD && defined WATER_CAUSTICS
         if (isEyeInWater == 1) c *= mix(1.0, caustics((p + cameraPosition).xz - (p + cameraPosition).y * dayLight.xz), clamp(luma(dayDirect) * 0.22, 0.0, 0.7) * open);
 #endif
-        c = throughAir(c, dayFor(daySun, dayLight, rainStrength), p, open);
+        c = throughAir(c, day, p, open);
     }
     gl_FragData[0] = vec4(c, 1.0);
     gl_FragData[1] = vec4(c, 1.0);
