@@ -1030,7 +1030,6 @@ static void define(GLenum target, Tex *t, int level, GLenum internal, int w, int
         t->levels = 1;
         t->sampler = nil;
         t->lastMain = 0;
-        static int seen; if (w == 1024 && h == 640 && seen++ < 120) LOG(@"TRACE define picture %u internal %x format %d", t->name, internal, (int)t->f.pf);
     } else if (level >= t->levels && w > 0 && h > 0) {
         t->levels = level + 1;
         t->sampler = nil;
@@ -1120,10 +1119,11 @@ static Attachment *attachmentOf(Fbo *f, GLenum a) {
     return a == GL_STENCIL_ATTACHMENT ? &f->stencil : &f->depth;
 }
 static void attach(GLenum target, GLenum a, Tex *t, int level, int slice) {
+    // OptiFine for 1.7.10 asks for place 0, too. That is nothing in OpenGL
+    if ((a < GL_COLOR_ATTACHMENT0 || a >= GL_COLOR_ATTACHMENT0 + COLORS) && a != GL_DEPTH_ATTACHMENT && a != GL_STENCIL_ATTACHMENT && a != GL_DEPTH_STENCIL_ATTACHMENT) return fail(GL_INVALID_ENUM);
     GLuint n = target == GL_READ_FRAMEBUFFER ? S.readFbo : S.drawFbo;
     Fbo *f = n ? find(fbos, n) : nullptr;
     if (!f) return fail(GL_INVALID_OPERATION);
-    static int seen; if (seen++ < 120) LOG(@"TRACE attach fbo %u place %x picture %u (%d x %d format %d)", n, a, t ? t->name : 0, t ? t->w : 0, t ? t->h : 0, t ? (int)t->f.pf : 0);
     for (int i = 0; i < (a == GL_DEPTH_STENCIL_ATTACHMENT ? 2 : 1); i++) {
         Attachment *p = i ? &f->stencil : attachmentOf(f, a);
         if (t) t->refs++;
