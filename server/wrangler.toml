@@ -1,5 +1,6 @@
 name = "crystall"
 main = "worker.js"
+account_id = "f0b01fb9d13476afe9dc66b17aea4939"
 compatibility_date = "2026-11-01"
 workers_dev = true
 [triggers]
