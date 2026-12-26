@@ -1,0 +1,15 @@
+345 functions, 414 old ones, 210 again under an older name
+== 1.16.5-optifine
+2026-12-26 17:51:00.846 java[1466:7296] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[Shim] TIME things: 57 fps
+[Shim] TIME above: 78 fps
+[Test] makeup-ultra-fast-shaders 9.6b
+[Test] OptiFine_1.16.5_HD_U_G8.jar
+the game ended with 0
+== 1.15.2-optifine
+2026-12-26 17:54:44.952 java[5282:18834] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[Shim] TIME things: 85 fps
+[Shim] TIME above: 111 fps
+[Test] makeup-ultra-fast-shaders 9.6b
+[Test] OptiFine_1.15.2_HD_U_G6.jar
+the game ended with 0
