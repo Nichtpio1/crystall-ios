@@ -1,13 +1,16 @@
 #import "CrystallBackdrop.h"
 #import "CrystallGames.h"
 #import "CrystallReport.h"
+#import "CrystallStartup.h"
 #import "CrystallWatch.h"
 #import "CrystallBuiltInJIT.h"
 #import "CrystallSteamFiles.h"
 #import "LauncherPreferences.h"
 #import "utils.h"
 #import <AVFoundation/AVFoundation.h>
+#import <PhotosUI/PhotosUI.h>
 #import <QuartzCore/QuartzCore.h>
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import <dlfcn.h>
 #import <fcntl.h>
 #import <unistd.h>
@@ -883,9 +886,15 @@ API_AVAILABLE(ios(15.0))
 
 #pragma mark - Every game from the Steam on your PC
 
+@interface CrystallGames ()
++ (void)tell:(UIViewController *)presenter title:(NSString *)title message:(NSString *)message;
+@end
+
 API_AVAILABLE(ios(15.0))
-@interface CrystallSteamPage : CrystallPlainPage
+@interface CrystallSteamPage : CrystallPlainPage <PHPickerViewControllerDelegate, UIDocumentPickerDelegate>
 @property(nonatomic) UISegmentedControl *what;
+@property(nonatomic) UIButton *startupFile, *startupWatch;
+@property(nonatomic) UILabel *startupNote;
 @end
 
 @implementation CrystallSteamPage
@@ -902,9 +911,11 @@ API_AVAILABLE(ios(15.0))
     choice.accessibilityLabel = title;
     [choice setTitleTextAttributes:@{NSForegroundColorAttributeName: UIColor.whiteColor} forState:UIControlStateSelected];
     __weak UISegmentedControl *weakChoice = choice;
+    __weak CrystallSteamPage *weakSelf = self;
     [choice addAction:[UIAction actionWithHandler:^(UIAction *action) {
         NSInteger index = weakChoice.selectedSegmentIndex;
         if (index >= 0 && index < (NSInteger)values.count) [defaults setInteger:values[index].integerValue forKey:key];
+        [weakSelf refreshStartup];
     }] forControlEvents:UIControlEventValueChanged];
     UIStackView *line = [[UIStackView alloc] initWithArrangedSubviews:@[
         [self label:title style:UIFontTextStyleSubheadline weight:UIFontWeightMedium color:UIColor.secondaryLabelColor], choice]];
@@ -974,8 +985,6 @@ API_AVAILABLE(ios(15.0))
                 names:fast ? @[@"30", @"60", @"120"] : @[@"30", @"60"] usual:60],
         [self picture:localize(@"crystall.steam.picture.data", nil) key:@"crystall.stream.mbit" values:@[@10, @20, @30, @50, @80]
                 names:@[@"10", @"20", @"30", @"50", @"80"] usual:30],
-        [self picture:localize(@"crystall.steam.startup", nil) key:@"crystall.stream.startup" values:@[@1, @2]
-                names:@[localize(@"crystall.steam.startup.on", nil), localize(@"crystall.steam.startup.off", nil)] usual:1],
         [self label:localize(@"crystall.steam.picture.note", nil) style:UIFontTextStyleFootnote weight:UIFontWeightRegular color:UIColor.secondaryLabelColor],
     ]];
     UIView *state = [self card:@[
@@ -983,9 +992,113 @@ API_AVAILABLE(ios(15.0))
         [self label:localize(@"crystall.stream.note", nil) style:UIFontTextStyleBody weight:UIFontWeightRegular color:UIColor.labelColor],
         [self label:localize(@"crystall.stream.library", nil) style:UIFontTextStyleFootnote weight:UIFontWeightRegular color:UIColor.secondaryLabelColor],
     ]];
-    UIStackView *page = [self show:@[banner, heading, kind, self.what, play, device, picture, how, controls, state]];
+    UIStackView *page = [self show:@[banner, heading, kind, self.what, play, device, picture, [self startupCard], how, controls, state]];
     [page setCustomSpacing:4 afterView:heading];
     [page setCustomSpacing:24 afterView:device];
+}
+
+#pragma mark The startup animation
+
+- (UIButton *)startupButton:(NSString *)symbol {
+    UIButtonConfiguration *config = [UIButtonConfiguration grayButtonConfiguration];
+    config.image = [UIImage systemImageNamed:symbol];
+    config.imagePadding = 8;
+    config.cornerStyle = UIButtonConfigurationCornerStyleLarge;
+    UIButton *button = [UIButton buttonWithConfiguration:config primaryAction:nil];
+    [button.heightAnchor constraintGreaterThanOrEqualToConstant:44].active = YES;
+    return button;
+}
+
+- (UIView *)startupCard {
+    __weak CrystallSteamPage *weakSelf = self;
+    self.startupFile = [self startupButton:@"photo.on.rectangle"];
+    self.startupFile.showsMenuAsPrimaryAction = YES;
+    self.startupFile.menu = [UIMenu menuWithChildren:@[
+        [UIAction actionWithTitle:localize(@"crystall.background.photos", nil) image:[UIImage systemImageNamed:@"photo"] identifier:nil handler:^(UIAction *action) { [weakSelf pickStartup:YES]; }],
+        [UIAction actionWithTitle:localize(@"crystall.background.files", nil) image:[UIImage systemImageNamed:@"folder"] identifier:nil handler:^(UIAction *action) { [weakSelf pickStartup:NO]; }],
+    ]];
+    self.startupWatch = [self startupButton:@"play.fill"];
+    UIButtonConfiguration *watch = self.startupWatch.configuration;
+    watch.title = localize(@"crystall.steam.startup.watch", nil);
+    self.startupWatch.configuration = watch;
+    [self.startupWatch addAction:[UIAction actionWithHandler:^(UIAction *action) { [CrystallStartup watchOn:weakSelf]; }] forControlEvents:UIControlEventPrimaryActionTriggered];
+    self.startupNote = [self label:@"" style:UIFontTextStyleFootnote weight:UIFontWeightRegular color:UIColor.secondaryLabelColor];
+    UIView *card = [self card:@[
+        [self label:localize(@"crystall.steam.startup", nil) style:UIFontTextStyleHeadline weight:UIFontWeightSemibold color:UIColor.labelColor],
+        [self picture:localize(@"crystall.steam.startup.which", nil) key:@"crystall.stream.startup"
+               values:@[@(CrystallStartupController), @(CrystallStartupCable), @(CrystallStartupOwn), @(CrystallStartupOff)]
+                names:@[localize(@"crystall.steam.startup.controller", nil), localize(@"crystall.steam.startup.cable", nil),
+                        localize(@"crystall.steam.startup.own", nil), localize(@"crystall.steam.startup.off", nil)] usual:CrystallStartupController],
+        self.startupFile, self.startupWatch, self.startupNote,
+    ]];
+    [self refreshStartup];
+    return card;
+}
+
+- (void)refreshStartup {
+    CrystallStartupKind kind = CrystallStartup.chosenKind;
+    BOOL own = kind == CrystallStartupOwn, there = CrystallStartup.hasOwnFile;
+    UIButtonConfiguration *config = self.startupFile.configuration;
+    config.title = localize(there ? @"crystall.steam.startup.change" : @"crystall.steam.startup.choose", nil);
+    self.startupFile.configuration = config;
+    self.startupFile.hidden = !own;
+    self.startupWatch.hidden = kind == CrystallStartupOff || (own && !there);
+    self.startupNote.text = localize(own ? @"crystall.steam.startup.own.note" : @"crystall.steam.startup.note", nil);
+}
+
+- (void)pickStartup:(BOOL)photos {
+    if (photos) {
+        PHPickerConfiguration *config = [PHPickerConfiguration new];
+        config.filter = [PHPickerFilter anyFilterMatchingSubfilters:@[PHPickerFilter.imagesFilter, PHPickerFilter.videosFilter]];
+        config.preferredAssetRepresentationMode = PHPickerConfigurationAssetRepresentationModeCurrent;
+        PHPickerViewController *picker = [[PHPickerViewController alloc] initWithConfiguration:config];
+        picker.delegate = self;
+        [self presentViewController:picker animated:YES completion:nil];
+        return;
+    }
+    NSMutableArray<UTType *> *types = [NSMutableArray arrayWithObjects:UTTypeImage, UTTypeMovie, nil];
+    for (NSString *extension in @[@"mkv", @"webm"]) { // these become MP4
+        UTType *type = [UTType typeWithFilenameExtension:extension];
+        if (type && ![types containsObject:type]) [types addObject:type];
+    }
+    UIDocumentPickerViewController *picker = [[UIDocumentPickerViewController alloc] initForOpeningContentTypes:types asCopy:YES];
+    picker.delegate = self;
+    [self presentViewController:picker animated:YES completion:nil];
+}
+
+- (void)startupBusy:(BOOL)busy {
+    UIButtonConfiguration *config = self.startupFile.configuration;
+    config.showsActivityIndicator = busy;
+    self.startupFile.configuration = config;
+    self.startupFile.enabled = self.startupWatch.enabled = !busy;
+}
+
+- (void)startupReady:(NSString *)problem {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [self startupBusy:NO];
+        [self refreshStartup];
+        if (problem) [CrystallGames tell:self title:localize(@"crystall.steam.startup", nil) message:problem];
+    });
+}
+
+- (void)picker:(PHPickerViewController *)picker didFinishPicking:(NSArray<PHPickerResult *> *)results {
+    [picker dismissViewControllerAnimated:YES completion:nil];
+    NSItemProvider *provider = results.firstObject.itemProvider;
+    if (!provider) return;
+    [self startupBusy:YES];
+    NSString *type = UTTypeImage.identifier;
+    for (UTType *better in @[UTTypeGIF, UTTypeMovie]) if ([provider hasItemConformingToTypeIdentifier:better.identifier]) type = better.identifier;
+    [provider loadFileRepresentationForTypeIdentifier:type completionHandler:^(NSURL *url, NSError *error) {
+        // The file is only there until this returns
+        [self startupReady:url ? [CrystallStartup useFile:url] : localize(@"crystall.steam.startup.failed", nil)];
+    }];
+}
+
+- (void)documentPicker:(UIDocumentPickerViewController *)controller didPickDocumentsAtURLs:(NSArray<NSURL *> *)urls {
+    NSURL *url = urls.firstObject;
+    if (!url) return;
+    [self startupBusy:YES];
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ [self startupReady:[CrystallStartup useFile:url]]; });
 }
 
 @end

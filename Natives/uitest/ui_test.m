@@ -1,6 +1,9 @@
 // Visits every menu of the launcher in Apple's simulator, upright and sideways, so scripts/ui_test.sh can take a picture of
 // each at the size of a phone. Never part of the app. Also says what does not fit: a control outside the screen, a cut-off text.
 #import <UIKit/UIKit.h>
+#import <AVFoundation/AVFoundation.h>
+#import <ImageIO/ImageIO.h>
+#import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 #import <WebKit/WebKit.h>
 #import <objc/runtime.h>
 #import "AppDelegate.h"
@@ -12,6 +15,7 @@
 #import "CrystallLoadingView.h"
 #import "CrystallBenchmark.h"
 #import "CrystallPCPage.h"
+#import "CrystallStartup.h"
 #import "CrystallWatch.h"
 #import "CustomControlsViewController.h"
 #import "FileListViewController.h"
@@ -135,6 +139,120 @@ static UIView *WithTitle(UIView *in, NSString *title) {
     return nil;
 }
 
+#pragma mark The startup of Steam streaming
+
+static UIImage *Plate(int number) {
+    return [[[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(640, 360)] imageWithActions:^(UIGraphicsImageRendererContext *context) {
+        [[UIColor colorWithHue:number / 12.0 saturation:0.6 brightness:0.8 alpha:1] setFill];
+        [context fillRect:CGRectMake(0, 0, 640, 360)];
+        [[NSString stringWithFormat:@"My own %d", number] drawAtPoint:CGPointMake(120, 130) withAttributes:@{NSFontAttributeName: [UIFont boldSystemFontOfSize:80], NSForegroundColorAttributeName: UIColor.whiteColor}];
+    }];
+}
+
+static NSURL *Temporary(NSString *name) {
+    NSURL *file = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:name]];
+    [NSFileManager.defaultManager removeItemAtURL:file error:nil];
+    return file;
+}
+
+static NSURL *MakeGif(void) {
+    NSURL *file = Temporary(@"mine.gif");
+    CGImageDestinationRef gif = CGImageDestinationCreateWithURL((__bridge CFURLRef)file, (__bridge CFStringRef)UTTypeGIF.identifier, 6, NULL);
+    for (int i = 0; i < 6; i++) CGImageDestinationAddImage(gif, Plate(i).CGImage, (__bridge CFDictionaryRef)@{(id)kCGImagePropertyGIFDictionary: @{(id)kCGImagePropertyGIFDelayTime: @0.3}});
+    CGImageDestinationFinalize(gif);
+    CFRelease(gif);
+    return file;
+}
+
+static NSURL *MakeVideo(void) {
+    NSURL *file = Temporary(@"mine.mov");
+    AVAssetWriter *writer = [AVAssetWriter assetWriterWithURL:file fileType:AVFileTypeQuickTimeMovie error:nil];
+    AVAssetWriterInput *input = [AVAssetWriterInput assetWriterInputWithMediaType:AVMediaTypeVideo outputSettings:@{AVVideoCodecKey: AVVideoCodecTypeJPEG, AVVideoWidthKey: @640, AVVideoHeightKey: @360}];
+    AVAssetWriterInputPixelBufferAdaptor *frames = [AVAssetWriterInputPixelBufferAdaptor assetWriterInputPixelBufferAdaptorWithAssetWriterInput:input
+        sourcePixelBufferAttributes:@{(id)kCVPixelBufferPixelFormatTypeKey: @(kCVPixelFormatType_32BGRA), (id)kCVPixelBufferWidthKey: @640, (id)kCVPixelBufferHeightKey: @360}];
+    [writer addInput:input];
+    [writer startWriting];
+    [writer startSessionAtSourceTime:kCMTimeZero];
+    for (int i = 0; i < 50; i++) {
+        for (int w = 0; w < 200 && !input.readyForMoreMediaData; w++) usleep(10000);
+        CVPixelBufferRef buffer = NULL;
+        CVPixelBufferCreate(NULL, 640, 360, kCVPixelFormatType_32BGRA, (__bridge CFDictionaryRef)@{(id)kCVPixelBufferIOSurfacePropertiesKey: @{}}, &buffer);
+        CVPixelBufferLockBaseAddress(buffer, 0);
+        CGColorSpaceRef space = CGColorSpaceCreateDeviceRGB();
+        CGContextRef context = CGBitmapContextCreate(CVPixelBufferGetBaseAddress(buffer), 640, 360, 8, CVPixelBufferGetBytesPerRow(buffer), space, kCGImageAlphaPremultipliedFirst | kCGBitmapByteOrder32Little);
+        CGContextDrawImage(context, CGRectMake(0, 0, 640, 360), Plate(i / 10).CGImage);
+        CGContextRelease(context);
+        CGColorSpaceRelease(space);
+        CVPixelBufferUnlockBaseAddress(buffer, 0);
+        [frames appendPixelBuffer:buffer withPresentationTime:CMTimeMake(i, 10)];
+        CVPixelBufferRelease(buffer);
+    }
+    [input markAsFinished];
+    dispatch_semaphore_t done = dispatch_semaphore_create(0);
+    [writer finishWritingWithCompletionHandler:^{ dispatch_semaphore_signal(done); }];
+    dispatch_semaphore_wait(done, dispatch_time(DISPATCH_TIME_NOW, 20 * NSEC_PER_SEC));
+    if (writer.status != AVAssetWriterStatusCompleted) fprintf(stderr, "UITEST the test cannot make a video: %s\n", writer.error.description.UTF8String);
+    return file;
+}
+
+// Runs the chosen one as the button does, with a picture on the way, and says when it does not go away by itself
+static void WatchStartup(CrystallStartupKind kind, NSString *shot, double wait, double longest) {
+    __block BOOL there = NO;
+    __block UIViewController *page = nil;
+    Main(^{
+        [NSUserDefaults.standardUserDefaults setInteger:kind forKey:@"crystall.stream.startup"];
+        page = Top();
+        [CrystallStartup watchOn:page];
+        there = page.presentedViewController != nil;
+    });
+    if (!there) fprintf(stderr, "UITEST startup %d does not start\n", (int)kind);
+    if (shot) Shot(shot, wait);
+    for (double t = 0; there && t < longest; t += 0.2) {
+        usleep(200000);
+        Main(^{ there = page.presentedViewController != nil; });
+    }
+    if (there) fprintf(stderr, "UITEST startup %d does not end\n", (int)kind);
+    Main(^{ if (page.presentedViewController) [page dismissViewControllerAnimated:NO completion:nil]; });
+    usleep(300000);
+}
+
+static void Startup(void) {
+    __block CrystallStartup *cable = nil;
+    Main(^{
+        [NSUserDefaults.standardUserDefaults setInteger:CrystallStartupCable forKey:@"crystall.stream.startup"];
+        cable = [CrystallStartup chosen];
+        cable.words = @"Connecting to DESKTOP-GAMES…";
+        cable.frame = Top().view.bounds;
+        [Top().view addSubview:cable];
+        [cable play];
+    });
+    sleep(5);
+    const double moments[] = {1.7, 4.4, 5.3, 5.8, 3.6};
+    for (int i = 0; i < 5; i++) {
+        Main(^{
+            cable.backgroundColor = UIColor.clearColor;
+            NSString *still = [NSString stringWithFormat:@"run++; now.linked = %@; now.failed = %@; draw(%f); 1", i < 4 ? @"4.13" : @"undefined", i < 4 ? @"undefined" : @"3.2", moments[i]];
+            for (UIView *v in cable.subviews) if ([v isKindOfClass:WKWebView.class]) [(WKWebView *)v evaluateJavaScript:still completionHandler:^(id result, NSError *error) {
+                if (error) fprintf(stderr, "UITEST cable: %s\n", error.description.UTF8String);
+            }];
+        });
+        Shot([NSString stringWithFormat:@"19-cable-%d", i + 1], 1);
+    }
+    Main(^{ [cable removeFromSuperview]; });
+    WatchStartup(CrystallStartupCable, nil, 0, 25);
+    WatchStartup(CrystallStartupController, nil, 0, 25);
+    NSURL *broken = Temporary(@"broken.mp4");
+    [@"no video" writeToURL:broken atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    NSArray<NSURL *> *mine = @[MakeGif(), MakeVideo()];
+    for (NSURL *file in mine) {
+        NSString *problem = [CrystallStartup useFile:file];
+        if (problem) fprintf(stderr, "UITEST own %s: %s\n", file.lastPathComponent.UTF8String, problem.UTF8String);
+        WatchStartup(CrystallStartupOwn, [@"19-own-" stringByAppendingString:file.pathExtension], 2, 30);
+    }
+    if (![CrystallStartup useFile:broken]) fprintf(stderr, "UITEST a broken video is taken\n");
+    if (!CrystallStartup.hasOwnFile) fprintf(stderr, "UITEST a broken video takes the good one away\n");
+}
+
 static void Visit(BOOL deep) {
     LauncherNavigationController *(^content)(void) = ^{ return (LauncherNavigationController *)[(UISplitViewController *)UIWindow.mainWindow.rootViewController viewControllers].lastObject; };
     LauncherMenuViewController *(^menu)(void) = ^{ return (LauncherMenuViewController *)[(UINavigationController *)[(UISplitViewController *)UIWindow.mainWindow.rootViewController viewControllers].firstObject viewControllers].firstObject; };
@@ -174,6 +292,13 @@ static void Visit(BOOL deep) {
     Main(^{ [CrystallPCPage openFrom:Top()]; });
     Shot(@"17-pc", 1.5);
     Down(@"17-pc", top);
+    Close();
+    // The startup of Steam streaming: the page, the cable at four moments, and a picture of one's own
+    Main(^{ [NSUserDefaults.standardUserDefaults setInteger:CrystallStartupOwn forKey:@"crystall.stream.startup"]; });
+    Present(^{ return [CrystallGames steamPage]; }, YES);
+    Shot(@"19-steam", 2);
+    Down(@"19-steam", top);
+    Startup();
     Close();
     Main(^{ [CrystallBenchmark openFrom:Top()]; });
     Shot(@"18-benchmark", 1.5);

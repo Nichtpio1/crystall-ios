@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Crystall connects</title>
+<style>
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+</style></head><body>
+<canvas id="c"></canvas>
+<script>
+"use strict";
+// The other startup of Steam streaming (Natives/CrystallStartup.m shows it while the PC connects): this device on the left, the
+// other one on the right, one line between them. It waits as long as it takes. Everything is a function of the time.
+// show(g, W, H, t, {linked, failed, device, stand, words}): linked / failed = the moment it happened, or Infinity.
+// In the end the frame opens onto what is behind this page: the stream.
+const Connect = (() => {
+  const clamp = x => Math.min(1, Math.max(0, x)), part = (t, a, b) => clamp((t - a) / (b - a)), mix = (a, b, k) => a + (b - a) * k;
+  const smooth = x => x * x * (3 - 2 * x), out3 = x => 1 - Math.pow(1 - x, 3), inout = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(2 - 2 * x, 3) / 2, both = x => x < .5 ? 8 * x * x * x * x : 1 - 8 * Math.pow(1 - x, 4);
+  const WHITE = '255,255,255', GREY = '150,160,182', BLUE = '58,140,255', VIOLET = '128,84,255';
+  let g;
+  // ---- lines: points, evenly spaced, and the way to each
+  function measured(p) { const far = [0]; for (let i = 1; i < p.length; i++) far.push(far[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return { p, far, long: far[far.length - 1] }; }
+  function spot(l, d) { d = Math.min(l.long, Math.max(0, d)); let a = 0, b = l.far.length - 1; while (b - a > 1) { const m = a + b >> 1; l.far[m] <= d ? a = m : b = m; } const k = (d - l.far[a]) / (l.far[b] - l.far[a] || 1); return [mix(l.p[a][0], l.p[b][0], k), mix(l.p[a][1], l.p[b][1], k)]; }
+  // a rounded frame that starts and ends in the middle of its right (1) or left (-1) side, clockwise
+  function frame(x, y, w, h, r, side) {
+    r = Math.min(r, w / 2, h / 2); const o = [], arc = (cx, cy, a) => { for (let i = 0; i <= 10; i++) { const b = a + i / 10 * Math.PI / 2; o.push([cx + Math.cos(b) * r, cy + Math.sin(b) * r]); } }, R = x + w / 2, L = x - w / 2, T = y - h / 2, B = y + h / 2;
+    if (side > 0) { o.push([R, y]); arc(R - r, B - r, 0); arc(L + r, B - r, Math.PI / 2); arc(L + r, T + r, Math.PI); arc(R - r, T + r, -Math.PI / 2); o.push([R, y]); }
+    else { o.push([L, y]); arc(L + r, T + r, Math.PI); arc(R - r, T + r, -Math.PI / 2); arc(R - r, B - r, 0); arc(L + r, B - r, Math.PI / 2); o.push([L, y]); }
+    return measured(o);
+  }
+  const cable = (a, b, sag) => { const d = b[0] - a[0], o = []; for (let i = 0; i <= 48; i++) { const k = i / 48, u = 1 - k, q = [a, [a[0] + d * .3, a[1] + sag * 1.33], [b[0] - d * .3, b[1] + sag * 1.33], b], f = [u * u * u, 3 * u * u * k, 3 * u * k * k, k * k * k]; o.push([0, 1].map(j => f[0] * q[0][j] + f[1] * q[1][j] + f[2] * q[2][j] + f[3] * q[3][j])); } return measured(o); };
+  // the part of a line between two shares of it; its ends can fade
+  function piece(l, a, b, wide, rgb, alpha, fadeA = 0, fadeB = 0) {
+    a = clamp(a); b = clamp(b); if (b - a < .001 || alpha < .004) return;
+    const run = (x, y, strong) => { if (y - x < .05 || strong < .0015) return; g.strokeStyle = `rgba(${rgb},${strong})`; g.beginPath(); g.moveTo(...spot(l, x)); for (let j = 0; j < l.far.length; j++) if (l.far[j] > x && l.far[j] < y) g.lineTo(...l.p[j]); g.lineTo(...spot(l, y)); if (a === 0 && b === 1 && l.closed && !fadeA) g.closePath(); g.stroke(); };
+    const x = a * l.long, y = b * l.long; g.lineJoin = 'round'; g.lineWidth = wide; g.lineCap = fadeA || fadeB ? 'butt' : 'round';
+    if (!fadeA && !fadeB) return run(x, y, alpha);
+    // each end in thin layers over each other, so that no seams show
+    const mid = mix(x, y, fadeA / (fadeA + fadeB)), side = (end, long) => { const n = Math.max(6, Math.min(32, Math.round(Math.abs(long) / 3))); let had = 0; for (let i = 0; i < n; i++) { const now = alpha * smooth((i + 1) / n), d = (now - had) / Math.max(.0001, 1 - had), at = end + long * i / n; had = now; long > 0 ? run(at, mid + .3, d) : run(mid - .3, at, d); } };
+    side(x, Math.min(mid - x, (y - x) * fadeA)); side(y, -Math.min(y - mid, (y - x) * fadeB));
+  }
+  function light(x, y, rx, ry, rgb, a) { if (a < .003) return; g.save(); g.translate(x, y); g.scale(rx, ry); const f = g.createRadialGradient(0, 0, 0, 0, 0, 1); for (let i = 0; i <= 8; i++) { const d = i / 8; f.addColorStop(d, `rgba(${rgb},${(a * Math.pow(1 - d, 2) * (1 + 2 * d)).toFixed(4)})`); } g.fillStyle = f; g.fillRect(-1, -1, 2, 2); g.restore(); }
+  // Crystall's crystal, flat: the frame of the icon and the heart in it
+  const at = (x, y) => [(x - 512) / 350, (y - 512) / 350], OUTER = [[635,160],[847,498],[750,728],[389,862],[178,525],[273,298]].map(p => at(...p)), KNOT = at(540, 388);
+  function crystal(x, y, s, a, grow) {
+    if (a < .004 || s < .5) return; const p = [[0,-1],[.866,-.5],[.866,.5],[0,1],[-.866,.5],[-.866,-.5]].map(q => [x + q[0] * s, y + q[1] * s]), m = [x, y], put = q => [x + q[0] * s * 1.62, y + q[1] * s * 1.62], fill = (l, c) => { g.fillStyle = c; g.beginPath(); l.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); g.fill(); };
+    g.save(); g.globalAlpha = a; fill([p[5], m, p[3], p[4]], 'rgb(150,160,192)'); fill([m, p[1], p[2], p[3]], 'rgb(98,108,146)'); fill([p[0], p[1], m, p[5]], 'rgb(216,222,240)');
+    g.lineCap = g.lineJoin = 'round'; g.lineWidth = Math.max(1, s * .17); g.strokeStyle = '#fff'; g.beginPath(); OUTER.forEach((q, i) => i ? g.lineTo(...put(q)) : g.moveTo(...put(q))); g.closePath(); for (const i of [0, 2, 4]) { g.moveTo(...put(KNOT)); g.lineTo(...put(OUTER[i])); } g.stroke(); g.restore();
+  }
+  const SIZES = { ipad: [.74, .53, .055], iphone: [.66, .32, .07] };
+  const LAND = .98;   // so long after the answer the two are one
+  const PING = 1.55;  // one knock on the other side
+
+  function show(ctx, W, H, t, o) {
+    g = ctx; const u = Math.min(W * .245, H * .43), cx = W / 2, cy = H * .485, line = u * .034, y = t - (o.linked ?? Infinity), z = t - (o.failed ?? Infinity), on = y >= 0, lost = z >= 0;
+    const landed = y - LAND, thump = landed >= 0 ? Math.exp(-4 * landed) : 0, room = smooth(part(t, 0, .5)) * (lost ? mix(1, .55, smooth(part(z, 0, .8))) : 1);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = '#030408'; g.fillRect(0, 0, W, H);
+    light(cx, -H * .12, W * .95, H * 1.02, '52,74,118', room * (.6 + .3 * thump)); light(cx, H * 1.12, W * .8, H * .44, '46,58,108', room * (.52 + .2 * thump));
+
+    // ---- where everything is
+    const S = SIZES[o.device] || SIZES.ipad, M = [1.06, .62, .045];
+    const pull = inout(part(y, .42, LAND)), back = .055 * Math.sin(Math.PI * part(y, .22, .56)), k = pull;
+    const squash = landed >= 0 ? .06 * Math.exp(-9 * landed) * Math.cos(20 * landed) : 0;
+    const open = part(y, 1.42, 2.12), grow = open < .5 ? 16 * open ** 5 : 1 - Math.pow(2 - 2 * open, 5) / 2;
+    const rx = mix(1.02, 0, k), ry = mix(-.02, 0, k), lx = mix(-1.08, 0, k) - back;
+    // the device takes on the size of the screen while it slides into it
+    const w = mix(S[0], M[0], k), h = mix(S[1], M[1], k), r = mix(S[2], M[2], k);
+    const born = out3(part(t, 0, .7)), rise = (1 - born) * .05;
+    const fx = cx + lx * u, fy = cy + rise * u, fw = mix(w * u * (1 - squash * .5), W + line * 3, grow), fh = mix(h * u * (1 + squash), H + line * 3, grow), fr = mix(r * u, 0, grow), yy = mix(fy, H / 2, grow);
+    const device = frame(fx, yy, fw, fh, fr, 1), screen = frame(cx + rx * u, cy + ry * u, M[0] * u, M[1] * u, M[2] * u, -1);
+    device.closed = screen.closed = true;
+
+    // ---- the line between them: slack while it waits, tight when the answer comes
+    const P = [cx + (lx + w / 2) * u, fy], Q = [cx + (rx - M[0] / 2) * u, cy + ry * u];
+    const tight = out3(part(y, .1, .34)), ring = y > .3 ? .05 * Math.exp(-9 * (y - .3)) * Math.sin(46 * (y - .3)) : 0;
+    const sag = (.3 * (1 + .05 * Math.sin(t * 2.1)) * (1 - tight) + ring) * u, wire = cable(P, Q, sag);
+    const laid = both(part(t, .5, 1.25));
+
+    // ---- the computer's screen, only a guess until it answers
+    const seen = smooth(part(t, .85, 1.35)) * (lost ? mix(1, .35, smooth(part(z, 0, .5))) : 1), near = 1 - smooth(part(y, .8, LAND));
+    const full = out3(part(y, .2, .5)), stand = 1 - smooth(part(y, .46, .74));
+    if (near > 0) {
+      const foot = (rgb, a) => { if (!o.stand || a < .004 || stand <= 0) return; const b = Q[1] + M[1] / 2 * u, x = cx + rx * u, hgt = .13 * u * stand, wd = .19 * u * stand; g.lineCap = 'round'; g.lineWidth = line; g.strokeStyle = `rgba(${rgb},${a})`; g.beginPath(); g.moveTo(x, b + line * .5); g.lineTo(x, b + hgt); g.moveTo(x - wd, b + hgt); g.lineTo(x + wd, b + hgt); g.stroke(); };
+      piece(screen, 0, 1, line, GREY, .3 * seen * near); foot(GREY, .3 * seen * near);
+      if (full > 0) { piece(screen, 0, full / 2, line, WHITE, near); piece(screen, 1 - full / 2, 1, line, WHITE, near); foot(WHITE, near * part(full, .4, .8)); }
+    }
+
+    // ---- knocking: a piece of light runs over, goes around the screen both ways and fades
+    if (!on || y < .25) for (let n = 0; n < 60; n++) {
+      const s = 1.3 + n * PING; if (s > t || s > (o.linked ?? Infinity) || s > (o.failed ?? Infinity) - .1) break; const a = t - s; if (a > 1.6) continue;
+      const quiet = (on ? 1 - part(y, 0, .2) : 1) * (lost ? 1 - part(z, 0, .15) : 1), run = part(a, 0, .62), len = .3 * Math.sin(Math.PI * clamp(run * .96 + .02)), head = smooth(run) * 1.0, rgb = n % 2 ? VIOLET : BLUE;
+      if (run < 1) { piece(wire, head - len, head, line * 3.4, rgb, .13 * quiet, .5, .5); piece(wire, head - len, head, line * 1.05, rgb, quiet, .6, .15); }
+      const e = part(a, .56, 1.35); if (e > 0 && e < 1) { const far = .5 * out3(e), l = .2 * Math.sin(Math.PI * Math.min(1, e + .06)), fade = quiet * (1 - smooth(part(e, .5, 1))); piece(screen, far - l, far, line, rgb, fade, .7, .2); piece(screen, 1 - far, 1 - far + l, line, rgb, fade, .2, .7); }
+    }
+
+    // ---- the line itself
+    if (lost) {
+      // it slips out of the screen and swings under the device
+      const f = part(z, 0, 3), L = .56 * u, swing = 1.12 * Math.exp(-2.1 * z) * Math.cos(5.2 * z), drop = smooth(part(z, 0, .34)), pts = []; for (let i = 0; i <= 24; i++) { const q = i / 24, a = swing * (.35 + .65 * q), hang = [P[0] + Math.sin(a) * L * q + (1 - Math.pow(1 - q, 4)) * .1 * u, P[1] + Math.cos(a) * L * q], w0 = spot(wire, wire.long * q); pts.push([mix(w0[0], hang[0], drop), mix(w0[1], hang[1], drop)]); }
+      piece(measured(pts), 0, 1, line, GREY, mix(.9, .55, f));
+    } else if (laid > 0 && k < 1 && wire.long > 1) {
+      piece(wire, 0, laid, line, on ? WHITE : '176,184,204', on ? mix(.8, 1, tight) : .8);
+      // the answer: white light, much faster
+      const a = part(y, 0, .24); if (a > 0 && a < 1) piece(wire, a * 1.25 - .5, a * 1.25, line * 2.1, WHITE, .9, .8, .15);
+    }
+
+    // ---- the device, drawn by the same line; later it is the frame of the picture
+    const cover = smooth(part(y, 1.1, 1.6)), inside = () => { g.save(); g.beginPath(); device.p.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); g.clip(); };
+    if (on && k > .5) { inside(); g.fillStyle = `rgba(3,4,8,${part(k, .5, .8)})`; g.fillRect(0, 0, W, H); g.restore(); }
+    if (cover > 0) { inside(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = `rgba(0,0,0,${cover})`; g.fillRect(0, 0, W, H); g.restore(); }
+    const mark = smooth(part(t, .5, .95)); crystal(fx, yy - rise * u, u * (mix(S[1] * .174, .135, k) * mix(.7, 1, out3(part(t, .5, 1.05))) + .012 * thump) * (1 + 1.5 * grow), mark * (1 - smooth(part(y, 1.3, 1.62))) * (lost ? mix(1, .5, smooth(part(z, 0, .8))) : 1));
+    const drawn = both(part(t, .05, .85)), edge = 1 - smooth(part(open, .72, .98)), white = lost ? mix(1, .6, smooth(part(z, 0, .8))) : 1;
+    if (drawn > 0) { if (drawn < 1) { piece(device, 0, drawn / 2, line, WHITE, 1); piece(device, 1 - drawn / 2, 1, line, WHITE, 1); } else piece(device, 0, 1, line, WHITE, white * edge); }
+    // when the two are one, colour runs once around the frame
+    if (landed > -.04 && edge > 0) for (const [s, rgb] of [[.02, BLUE], [.52, VIOLET]]) { const e = part(landed, -.04, .74); if (e >= 1) break; const l = .3 * Math.sin(Math.PI * e), head = s + .62 * smooth(e), a = edge * smooth(clamp(5 * Math.min(e, 1 - e))); for (const d of [0, 1]) { piece(device, head - l - d, head - d, line * 3.2, rgb, .13 * a, .5, .5); piece(device, head - l - d, head - d, line * 1.05, rgb, a, .55, .15); } }
+
+    // ---- words
+    const say = (text, a, rgb) => { if (a < .01) return; g.font = `500 ${Math.round(Math.max(u * .115, 15 * o.scale))}px -apple-system, system-ui, sans-serif`; g.textAlign = 'center'; g.fillStyle = `rgba(${rgb},${a})`; g.fillText(text, cx, cy + u * .8, W * .92); };
+    say(o.words, smooth(part(t, 1, 1.5)) * (on ? 1 - part(y, 0, .25) : 1) * (lost ? 1 - part(z, 0, .2) : 1), '190,198,216');
+  }
+  return { show, done: 2.6 };
+})();
+
+// ---- playing: play({device: 'ipad' or 'iphone', stand: the other one is a computer, words}), then linked() or failed(), then stop()
+const canvas = document.getElementById('c'), g = canvas.getContext('2d');
+let run = 0, now = null, began = 0;
+const time = () => (performance.now() - began) / 1000;
+function draw(t) {
+  const k = Math.min(devicePixelRatio || 1, 2), w = Math.max(2, Math.round(innerWidth * k)), h = Math.max(2, Math.round(innerHeight * k)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  Connect.show(g, w, h, t, { ...now, scale: k });
+}
+function play(what) { const mine = ++run; now = { device: 'ipad', stand: true, words: '', ...what }; began = performance.now(); draw(0); requestAnimationFrame(function tick() { if (mine !== run) return; const t = time(); draw(t); if (!(t > (now.linked ?? Infinity) + Connect.done)) requestAnimationFrame(tick); }); }
+function linked() { if (now.linked === undefined) now.linked = Math.max(1.3, time()); return now.linked - time(); }
+function failed() { if (now.linked === undefined) now.failed = Math.max(1.3, time()); return now.failed - time(); }
+function stop() { run++; canvas.width = canvas.width; }
+</script>
+</body></html>

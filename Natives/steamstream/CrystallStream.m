@@ -9,6 +9,7 @@
 #import <ifaddrs.h>
 #import <net/if.h>
 #import <libkern/OSByteOrder.h>
+#import "../CrystallStartup.h"
 #import "../pclink/wire.h"
 #import "pad.h"
 
@@ -801,11 +802,7 @@ typedef NS_ENUM(NSInteger, CSTouch) { CSTouchAutomatic, CSTouchPad, CSTouchMouse
 @property(nonatomic) id<CrystallWire> wire;
 @property(nonatomic) NSString *wireName;
 // Crystall's startup: it covers the stream while the PC connects, and with it Steam's own
-@property(nonatomic) UIView *startup;
-@property(nonatomic) WKWebView *startupPage;
-@property(nonatomic) AVAudioPlayer *startupSound;
-@property(nonatomic) NSInteger startupNumber;
-@property(nonatomic) CFTimeInterval startupBegan;
+@property(nonatomic) CrystallStartup *startup;
 @property(nonatomic) CSTyping *typing;
 @property(nonatomic) UIImageView *arrow;
 @property(nonatomic) BOOL cursorShown;
@@ -1340,89 +1337,26 @@ static BOOL Address(NSString *text, IHS_SocketAddress *address) {
     });
 }
 
-// The page is loaded early, so that it can start at once
+// Loaded early, so that it can start at once. The app has the class, this library only finds it
 - (void)prepareStartup {
-    if ([NSUserDefaults.standardUserDefaults integerForKey:@"crystall.stream.startup"] == 2) return; // 2: off
-    if (UIAccessibilityIsReduceMotionEnabled() || UIAccessibilityIsVoiceOverRunning()) return;
-    NSURL *page = [NSBundle.mainBundle URLForResource:@"stream-startup" withExtension:@"html"];
-    NSURL *sound = [NSBundle.mainBundle URLForResource:@"stream-startup" withExtension:@"wav"];
-    if (!page) return;
-    UIView *cover = [[UIView alloc] initWithFrame:self.view.bounds];
-    cover.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-    cover.backgroundColor = UIColor.blackColor;
-    cover.hidden = YES;
-    WKWebView *web = [[WKWebView alloc] initWithFrame:cover.bounds configuration:[WKWebViewConfiguration new]];
-    web.autoresizingMask = cover.autoresizingMask;
-    web.opaque = NO;
-    web.backgroundColor = web.scrollView.backgroundColor = UIColor.blackColor;
-    web.scrollView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
-    web.userInteractionEnabled = NO;
-    [cover addSubview:web];
-    [cover addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(skipStartup)]];
-    [self.view addSubview:cover];
-    [web loadFileURL:page allowingReadAccessToURL:page];
-    self.startup = cover;
-    self.startupPage = web;
-    if (sound) self.startupSound = [[AVAudioPlayer alloc] initWithContentsOfURL:sound error:nil];
+    self.startup = [NSClassFromString(@"CrystallStartup") chosen];
+    if (!self.startup) return;
+    self.startup.frame = self.view.bounds;
+    [self.view addSubview:self.startup];
+    __weak CrystallStreamController *weakSelf = self;
+    self.startup.leaving = ^{ [weakSelf.sound fadeIn]; };
+    self.startup.tapped = ^{
+        CrystallStreamController *me = weakSelf;
+        if (me && me->connected) [me.startup end];
+    };
 }
 
 - (void)playStartup {
     if (!self.startup) return;
-    NSInteger number = ++self.startupNumber;
-    self.startupBegan = CACurrentMediaTime();
     self.sound.quiet = YES;
-    self.startup.alpha = 0;
-    self.startup.hidden = NO;
-    [UIView animateWithDuration:0.2 animations:^{ self.startup.alpha = 1; }];
-    [self runStartup:number tries:20];
-}
-
-- (void)runStartup:(NSInteger)number tries:(int)tries {
-    if (self.startup.hidden || self.startupNumber != number) return;
-    __weak CrystallStreamController *weakSelf = self;
-    [self.startupPage evaluateJavaScript:@"play(); 1" completionHandler:^(id result, NSError *error) {
-        CrystallStreamController *me = weakSelf;
-        if (!me || me.startup.hidden || me.startupNumber != number) return;
-        if (error) { // the page is still loading, or it is not there: then no startup
-            if (!tries) [me endStartup];
-            else dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 10), dispatch_get_main_queue(), ^{ [weakSelf runStartup:number tries:tries - 1]; });
-            return;
-        }
-        me.startupBegan = CACurrentMediaTime();
-        me.startupSound.currentTime = 0;
-        me.startupSound.volume = 1;
-        [me.startupSound play];
-    }];
-}
-
-// The stream runs behind it. Big Picture begins with Steam's own startup, about five seconds long
-- (void)endStartupSoon {
-    if (!self.startup || self.startup.hidden) return;
-    NSInteger number = self.startupNumber;
-    NSTimeInterval shown = CACurrentMediaTime() - self.startupBegan, wait = MAX([self.game isEqualToString:@"library"] ? 5 : 0.6, 3.3 - shown);
-    __weak CrystallStreamController *weakSelf = self;
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(wait * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        if (weakSelf.startupNumber == number) [weakSelf endStartup];
-    });
-}
-
-- (void)endStartup {
-    if (!self.startup || self.startup.hidden) return;
-    NSInteger number = ++self.startupNumber;
-    [self.sound fadeIn];
-    [self.startupSound setVolume:0 fadeDuration:1.2];
-    [UIView animateWithDuration:0.6 animations:^{ self.startup.alpha = 0; } completion:^(BOOL finished) {
-        if (self.startupNumber != number) return;
-        self.startup.hidden = YES;
-        [self.startupPage evaluateJavaScript:@"stop()" completionHandler:nil];
-    }];
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.3 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
-        if (self.startupNumber == number) [self.startupSound stop];
-    });
-}
-
-- (void)skipStartup {
-    if (connected) [self endStartup];
+    self.startup.computer = !self.wire;
+    self.startup.words = [NSString stringWithFormat:T(@"connecting"), self.wire ? self.wireName : @(host.hostname)];
+    [self.startup play];
 }
 
 - (void)ready:(IHS_SessionInfo)info {
@@ -1469,7 +1403,8 @@ static BOOL Address(NSString *text, IHS_SocketAddress *address) {
     UIApplication.sharedApplication.idleTimerDisabled = YES;
     [self setNeedsUpdateOfHomeIndicatorAutoHidden];
     [self setNeedsUpdateOfScreenEdgesDeferringSystemGestures];
-    [self endStartupSoon];
+    // The stream runs behind it. Big Picture begins with Steam's own startup, about five seconds long
+    [self.startup connected:[self.game isEqualToString:@"library"] ? 5 : 0.6];
     link = [CADisplayLink displayLinkWithTarget:self selector:@selector(tick)];
     [link addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
     if (self.wire) return;
@@ -2053,7 +1988,8 @@ static CGPoint Middle(NSSet<UITouch *> *touches, UIView *view) {
 }
 
 - (void)sessionClosed:(BOOL)played {
-    [self endStartup];
+    if (played || leaving) [self.startup end];
+    else [self.startup failed];
     [AVAudioSession.sharedInstance setCategory:oldCategory withOptions:oldOptions error:nil];
     [self setNeedsUpdateOfHomeIndicatorAutoHidden];
     [self setNeedsUpdateOfScreenEdgesDeferringSystemGestures];
