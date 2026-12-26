@@ -28,11 +28,11 @@ jobs:
     timeout-minutes: 100
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 2
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
         # With +: the names of caches allow no commas
-        part: ["old1.12.2-optifine-bsl", "old1.6.4", "old1.15.2+1.13.2", "old1.8.9-optifine+1.7.10-optifine", "old1.14.4-optifine+1.13.2-optifine", "old1.16.5-iris-complementary+1.17.1-iris-complementary"]
+        part: ${{ fromJSON(startsWith(github.ref_name, 'crystall-metal-mac') && '["mac"]' || startsWith(github.ref_name, 'crystall-metal-vulkan') && '["vulkanpacks"]' || '["v26.3-packs", "v26.4.1", "shaders"]') }}
     permissions:
       contents: write
     steps:
