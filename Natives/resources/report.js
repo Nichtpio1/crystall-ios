@@ -138,7 +138,7 @@
   };
 
   // ---------------- building blocks ----------------
-  var CSS = ".cr{--c:var(--card,#221c2a);--f:var(--field,rgba(127,120,140,.2));--t:var(--label,#f6f2fa);--s:var(--label2,#c5bbd1);--a:var(--accent-fill,#8b46c8);--l:var(--sep,#4a3e58);--good:#57d47c;--mid:#ffb84d;--bad:#ff7d76;color:var(--t);font-size:16px;line-height:1.45;text-align:left}"
+  var CSS = ".cr{--c:var(--card,#221c2a);--f:var(--field,rgba(127,120,140,.2));--t:var(--label,#f6f2fa);--s:var(--label2,#c5bbd1);--a:var(--accent-fill,#8b46c8);--l:var(--sep,#4a3e58);--good:#57d47c;--mid:#ffb84d;--bad:#ff7d76;color:var(--t);font-size:16px;line-height:1.45;text-align:start}"
     + ":root:not(.dark) .cr.app{--good:#1c7a36;--mid:#8f4a00;--bad:#c0271f}@media(prefers-color-scheme:dark){:root:not(.light) .cr.app{--good:#57d47c;--mid:#ffb84d;--bad:#ff7d76}}"
     + ".cr *{box-sizing:border-box}.cr h3{font-size:22px;margin:0 0 6px;line-height:1.2}.cr p{margin:0}.cr .soft{color:var(--s);font-size:15px;max-width:44em}"
     + ".cr label,.cr legend{display:block;font-weight:600;font-size:15px;margin:0 0 7px;padding:0}.cr fieldset{border:0;margin:20px 0 0;padding:0;min-width:0}.cr .f{margin-top:20px}"

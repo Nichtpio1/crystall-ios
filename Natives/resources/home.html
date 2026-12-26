@@ -273,7 +273,7 @@
   }
   /* Arabic runs from right to left: what has a place of its own changes sides */
   [dir=rtl] .bgbtn, [dir=rtl] .ptile.on::after, [dir=rtl] .avatar { right: auto; left: 12px; }
-  [dir=rtl] .hero-info { left: 300px; right: 20px; }
+  @media (min-width: 601px) { [dir=rtl] .hero-info { left: 300px; right: 20px; } }
   [dir=rtl] .hero-actions { right: auto; left: 20px; }
   [dir=rtl] .row + .row::before { left: 0; right: 16px; }
   [dir=rtl] .chev { transform: scaleX(-1); }

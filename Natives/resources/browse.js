@@ -1662,7 +1662,7 @@
       var it = modItem(m), cur = known[m.sha1], row = h("div", "vrow mod" + (m.on ? "" : " off")), vt = h("div", "vt");
       row.appendChild(iconEl(it, "ic"));
       vt.appendChild(h("b", null, it.title));
-      vt.appendChild(h("small", null, (cur ? cur.number : m.file) + (m.next ? " → " + m.next.number : "") + " · " + bytes(m.size)));
+      vt.appendChild(h("small", null, "\u2066" + (cur ? cur.number : m.file) + (m.next ? " → " + m.next.number : "") + " · " + bytes(m.size) + "\u2069"));
       if (it.id) vt.onclick = function () {
         loadProject(it.source, it.id, "mod").then(function (p) { openDetail(p, "versions"); }, function (e) { toast(e.message || String(e), "warn"); });
       };
