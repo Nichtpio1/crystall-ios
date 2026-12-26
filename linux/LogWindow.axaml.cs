@@ -30,6 +30,9 @@ public partial class LogWindow : Window
         if (Clipboard is { } board) await board.SetTextAsync(Log.Text ?? "");
     }
 
+    // The form takes private things out of the log before it is sent
+    void Report(object sender, RoutedEventArgs e) => Files.Open("https://nichtpio1.github.io/crystall-ios/reports.html#new");
+
     async void Save(object sender, RoutedEventArgs e)
     {
         if (await Files.AskSave(this, $"Crystall log {DateTime.Now:yyyy-MM-dd HH-mm}.txt", "Text", "*.txt") is not { } to) return;

@@ -4,10 +4,11 @@
   <DockPanel Margin="16">
     <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="0,0,0,12">
       <ComboBox x:Name="Which" MinWidth="200" SelectedIndex="0" SelectionChanged="Chose" AutomationProperties.Name="Which log"><ComboBoxItem Content="Since Crystall was opened"/><ComboBoxItem Content="The time before"/></ComboBox>
+      <Button DockPanel.Dock="Right" Content="Report…" Padding="14,6" Margin="8,0,0,0" Click="Report" ToolTip.Tip="Save the log first, then add it to the report on the website"/>
       <Button DockPanel.Dock="Right" Content="Save…" Padding="14,6" Click="Save"/>
       <Button DockPanel.Dock="Right" Content="Copy" Padding="14,6" Margin="0,0,8,0" Click="Copy"/>
       <Button DockPanel.Dock="Right" Content="Refresh" Padding="14,6" Margin="0,0,8,0" Click="Again"/>
     </DockPanel>
-    <TextBox x:Name="Log" IsReadOnly="True" FontFamily="monospace" FontSize="12" TextWrapping="NoWrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="10" AutomationProperties.Name="Log"/>
+    <TextBox x:Name="Log" IsReadOnly="True" FontFamily="monospace" FontSize="12" TextWrapping="NoWrap" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto" Padding="10" AutomationProperties.Name="Log"/>
   </DockPanel>
 </Window>
