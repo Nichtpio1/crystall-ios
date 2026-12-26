@@ -14,6 +14,10 @@ Minecraft Legends, Minecraft Dungeons and Minecraft Dungeons II.
   doesn't re-check thousands of files every time, and the rest are checked on all CPU cores at once.
 * **Faster downloads:** more files download at the same time when installing a version.
 * **Minecraft Legends, Dungeons and Dungeons II** in the sidebar (in progress, see below).
+* **Reports:** after a crash Crystall offers to send the log, and [the list](https://nichtpio1.github.io/crystall-ios/reports.html) shows what runs on which device.
+
+**More of Crystall:** [Android](https://github.com/Nichtpio1/Crystall-android), and companion apps for
+[Windows, Mac and Linux](https://nichtpio1.github.io/crystall-ios/#pc-apps) with your worlds, mods and screenshots.
 
 ## Minecraft Legends, Dungeons and Dungeons II (in progress)
 These games were only made for Windows and consoles. Crystall will run their **Windows (Steam) versions**

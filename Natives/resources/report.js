@@ -180,7 +180,7 @@
       results.querySelector("[value=broken]").checked = problems.querySelector("[value=crash]").checked = true;
       results.childNodes[1].textContent = t("happened").replace("{n}", info.game && info.game !== "Crystall" ? info.game : info.game ? "Crystall" : "Minecraft");
     }
-    var which = make("select", { onchange: function () { turn(); } }, [make("option", { value: "", text: t("java") })].concat(GAMES.map(function (g) { return make("option", { value: g, text: g === "Crystall" ? t("itself") : g }); })));
+    var which = make("select", { onchange: function () { turn(); } }, [make("option", { value: "", text: t("java") })].concat(GAMES.filter(function (g) { return g === "Crystall" || !/android|windows|mac|linux/.test(info.platform || ""); }).map(function (g) { return make("option", { value: g, text: g === "Crystall" ? t("itself") : g }); })));
     which.value = info.game || "";
     function isJava() { return !which.value; }
     var game = make("input", { value: gameOf(info.version), placeholder: "1.21.11", autocomplete: "off", autocapitalize: "off", spellcheck: "false", maxlength: 24 });
