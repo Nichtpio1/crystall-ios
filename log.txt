@@ -1,0 +1,25 @@
+-- 50 s, saved at 45.3, clock 100000, sound 1
+ok   saved 
+     30.00 s, 1920x1334, 1 sound, 581810 bytes
+ok   length, wanted 30.0
+ok   sound
+ok   size
+     from second 15.0 to 45.0
+ok   the right seconds
+-- 20 s, saved at 14.5, clock 5, sound 1
+ok   saved 
+     14.47 s, 1920x1334, 1 sound, 225515 bytes
+ok   length, wanted 14.5
+ok   sound
+ok   size
+     from second 0.5 to 14.0
+ok   the right seconds
+-- 44 s, saved at 41.0, clock 777, sound 0
+ok   saved 
+     30.00 s, 1920x1334, 0 sound, 151275 bytes
+ok   length, wanted 30.0
+ok   sound
+ok   size
+     from second 11.0 to 40.0
+ok   the right seconds
+exit 0
