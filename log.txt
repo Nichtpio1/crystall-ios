@@ -1,0 +1,8 @@
+bobby 5.2.11.1+mc1.21.11
+fabric-api 0.141.7+1.21.11
+.bobby/localhost_25565/1527674814055042301/minecraft/overworld/r.-1.-1.mca 53 chunks
+.bobby/localhost_25565/1527674814055042301/minecraft/overworld/r.-1.0.mca 46 chunks
+.bobby/localhost_25565/1527674814055042301/minecraft/overworld/r.0.-1.mca 61 chunks
+.bobby/localhost_25565/1527674814055042301/minecraft/overworld/r.0.0.mca 53 chunks
+KEPT 213 chunks on 1.21.11
+[18:20:49] [Render thread/INFO]: [STDOUT]: [Crystall Servers] kept 213 chunks
