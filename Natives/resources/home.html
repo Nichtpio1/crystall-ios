@@ -43,7 +43,7 @@
   h2 { font-size: 15px; font-weight: 600; color: var(--label2); margin: 0; }
   .head { display: flex; align-items: baseline; gap: 8px; margin: 0 4px 8px 16px; }
   .head .sub { font-size: 13px; color: var(--label3); }
-  .head .more { margin-left: auto; color: var(--accent); font-size: 15px; padding: 2px 6px; border-radius: 8px; }
+  .head .more { margin-inline-start: auto; color: var(--accent); font-size: 15px; padding: 2px 6px; border-radius: 8px; }
   .card { background: var(--card); border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
   button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; text-align: inherit; }
   button:active, .tap:active { opacity: .55; }
@@ -125,12 +125,12 @@
   .ptile.add svg { width: 28px; height: 28px; }
   .srv { width: 190px; }
   .srv .top { display: flex; align-items: center; gap: 10px; }
-  .srv .sig { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--label2); font-variant-numeric: tabular-nums; }
+  .srv .sig { margin-inline-start: auto; font-size: 12px; font-weight: 600; color: var(--label2); font-variant-numeric: tabular-nums; }
   .srv.s-off { opacity: .6; }
   .srv.s-off img { filter: grayscale(1); }
   .srv .who { color: var(--label); font-weight: 600; }
   .srv.s-wait .who { color: var(--label2); font-weight: 400; }
-  .srv .x { display: none; width: 26px; height: 26px; border-radius: 13px; background: #d23c3c; color: #fff; align-items: center; justify-content: center; margin-left: auto; }
+  .srv .x { display: none; width: 26px; height: 26px; border-radius: 13px; background: #d23c3c; color: #fff; align-items: center; justify-content: center; margin-inline-start: auto; }
   .srv .x svg { width: 12px; height: 12px; }
   .editing .srv .x { display: flex; } .editing .srv .sig { display: none; }
 
@@ -146,7 +146,7 @@
   .dot { width: 9px; height: 9px; border-radius: 5px; background: var(--label3); flex: none; }
   .dot.ok { background: var(--green); }
   .avatar { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 7px; image-rendering: pixelated; background: var(--fill); }
-  .stat.acct .sl { padding-right: 34px; }
+  .stat.acct .sl { padding-inline-end: 34px; }
 
   /* ---------- quick install ---------- */
   .quick { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
@@ -212,13 +212,13 @@
   .row { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 10px 16px; position: relative; width: 100%; }
   .row + .row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--sep); transform: scaleY(.5); transform-origin: top; }
   .row .k { flex: 1; min-width: 0; }
-  .row .v { color: var(--label2); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62%; }
+  .row .v { color: var(--label2); text-align: end; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62%; }
   .row .chev { width: 8px; height: 13px; flex: none; color: var(--label3); }
   .ok { color: var(--green) !important; }
 
   .shortcuts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .sc { background: var(--card); border-radius: 16px; padding: 14px 6px 12px; display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; text-align: center; box-shadow: inset 0 0 0 1px var(--line); }
-  .sc.wide { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; gap: 14px; padding: 13px 18px; text-align: left; }
+  .sc.wide { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; gap: 14px; padding: 13px 18px; text-align: start; }
   .sc.wide b { display: block; font-size: 15px; font-weight: 600; } .sc.wide i { font-style: normal; font-weight: 400; color: var(--label2); }
   .devs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .devs .sc.wide { grid-column: auto; }
   .sc svg { flex: none; width: 26px; height: 26px; color: var(--accent); }
@@ -228,14 +228,14 @@
   .tip-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
   .tip-head b { font-size: 15px; }
   .tip-head span { font-size: 13px; color: var(--label2); }
-  .tip-head button { margin-left: auto; color: var(--accent); font-size: 15px; padding: 2px 6px; border-radius: 8px; }
+  .tip-head button { margin-inline-start: auto; color: var(--accent); font-size: 15px; padding: 2px 6px; border-radius: 8px; }
   .tip p { margin: 0; font-size: 15px; color: var(--label); }
 
   /* ---------- what's new ---------- */
   .news .row { align-items: flex-start; }
   .news b { font-weight: 600; }
   .news .d { display: block; color: var(--label2); font-size: 15px; }
-  .tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .3px; color: var(--accent); border: 1px solid currentColor; border-radius: 5px; padding: 0 5px; margin-left: 7px; vertical-align: 2px; line-height: 16px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .3px; color: var(--accent); border: 1px solid currentColor; border-radius: 5px; padding: 0 5px; margin-inline-start: 7px; vertical-align: 2px; line-height: 16px; }
 
   footer { text-align: center; font-size: 13px; color: var(--label2); line-height: 1.5; padding: 0 12px; }
   footer a { color: var(--accent); text-decoration: none; }
@@ -271,6 +271,12 @@
     html.ev .scene::before { animation: bulbs 2.4s steps(1) infinite; }
     @keyframes bulbs { 50% { background-image: var(--string2); } }
   }
+  /* Arabic runs from right to left: what has a place of its own changes sides */
+  [dir=rtl] .bgbtn, [dir=rtl] .ptile.on::after, [dir=rtl] .avatar { right: auto; left: 12px; }
+  [dir=rtl] .hero-info { left: 300px; right: 20px; }
+  [dir=rtl] .hero-actions { right: auto; left: 20px; }
+  [dir=rtl] .row + .row::before { left: 0; right: 16px; }
+  [dir=rtl] .chev { transform: scaleX(-1); }
 </style>
 </head>
 <body>
@@ -457,6 +463,7 @@
         "Settings › General › Loading screen picks the colour of the crystal you see while the game starts."
       ],
       news: [
+        ["Crystall in Arabic", "The whole app is available in Arabic now: Settings, General, Language.", "new"],
         ["The Crystall mod, for fingers", "Its menus are now made for iPhone and iPad: larger buttons, scrolling, dragging items. And Crystall's settings are inside Minecraft: Pause, Crystall.", "beta"],
         ["The Crystall shader", "A shader pack of our own, made for Metal: water with waves and reflections, soft shadows and clouds. It comes with the Crystall mod: Pause, Crystall, Shader. Needs the renderer Crystall Metal. For 1.21.11.", "beta"],
         ["The Crystall mod", "New menus for Minecraft itself: your last world is one tap away, darker inventories, a HUD you arrange yourself, zoom (Z) and full brightness (B). Crystall Metal and Bobby are inside. For 1.21.11 with Fabric: Mods & more, My mods.", "beta"],
@@ -480,6 +487,69 @@
         ["Sodium without Podium", "Crystall turns off Sodium's launcher checks, so you no longer need the Podium mod."],
         ["Smarter Auto renderer", "Minecraft 1.21.6 and newer now start with MobileGlues automatically."],
         ["Faster game start", "Files that were already checked are remembered, so Play starts sooner."]
+      ]
+    },
+    ar: {
+      change: "تغيير", play: "لعب", thisProfile: "هذا الملف الشخصي", version: "الإصدار", loader: "محمّل المودّات",
+      renderer: "محرك الرسم", lastPlayed: "آخر لعب", installed: "الإصدارات المثبتة",
+      profiles: "الملفات الشخصية", seeAll: "عرض الكل", shortcuts: "اختصارات", newProfile: "ملف شخصي جديد", installMod: "المودّات والمزيد",
+      controls: "أزرار اللمس", settings: "الإعدادات", runJar: "تشغيل ملف ‎.jar", report: "إبلاغ", worldViewer: "عارض العوالم", worldViewerSub: "عوالمك والخوادم التي زرتها بشكل ثلاثي الأبعاد، دون بدء Minecraft",
+      devices: "أجهزتك", watch: "اللعب من جهاز آخر", watchSub: "يعرض هنا لعبة من جهاز iPhone أو iPad الآخر",
+      cloud: "العوالم في iCloud", cloudSub: "العوالم نفسها على iPhone وiPad", worlds: "نسخ العوالم", worldsSub: "بين هذا الجهاز وiPhone أو iPad آخر", pc: "كمبيوتري", pcSub: "ربط Crystall لنظام Windows وعرض الأجهزة المقترنة",
+      skins: "المظهر", skinsSub: "شاهد مظهرك ثلاثي الأبعاد واحفظ عدة مظاهر وبدّلها هنا", bench: "اختبار الأداء", benchSub: "اعرف أي الإعدادات وحزم الشيدر أسرع", best: "أفضل الإعدادات", bestSub: "ضبط مناسب لهذا الجهاز", checkUpdate: "البحث عن تحديثات",
+      tip: "نصيحة", next: "التالي", whatsNew: "الجديد",
+      memoryShort: "الذاكرة", mods: "المودّات", account: "الحساب",
+      license: "برنامج حر برخصة GNU GPL v3، مبني على عمل فريقي PojavLauncher وAngelAuraMC.",
+      never: "ليس بعد", today: "اليوم، {t}", yesterday: "أمس، {t}",
+      ofTotal: "من {b} على هذا {d}", jitOn: "يعمل", jitOnSub: "السرعة الكاملة", jitOff: "ليس بعد", jitLater: "يعمل عند بدء اللعبة",
+      none: "بدون (فانيلا)", latest: "أحدث إصدار", latestSnap: "أحدث لقطة تجريبية", auto: "تلقائي", minecraft: "Minecraft {v}",
+      modsIn: "في هذا الملف الشخصي", modsNone: "اضغط لإضافة بعضها", modsVanilla: "ملف شخصي بدون محمّل",
+      signIn: "تسجيل الدخول", accMicrosoft: "حساب Microsoft", accLocal: "حساب محلي", accDemo: "حساب تجريبي",
+      profileCount: "الملفات الشخصية: {n}", profileOne: "ملف شخصي واحد", playedAgo: "آخر لعب {x}",
+      padSelect: "اختيار", padPages: "الصفحات", newTile: "ملف شخصي جديد",
+      servers: "الخوادم", serversEmpty: "اضغط خادمًا لبدء Minecraft والانضمام إليه", serverAdd: "إضافة خادم", serverPlayers: "{n} من {m} متصل", serverOff: "لا يمكن الوصول إليه", serverWait: "جارٍ السؤال…", edit: "تحرير", done: "تم",
+      quickInstall: "تثبيت سريع", packTitle: "حزمة الأداء", packSub: "Sodium وLithium وIris وFabric API بضغطة واحدة", packSubNoApi: "Sodium وLithium وIris بضغطة واحدة",
+      stInstalled: "مثبّت", stInstalling: "جارٍ التثبيت…", stInstallAll: "تثبيت الكل", stInstall: "تثبيت", stUnsupported: "ليس لـ {l}", stNeedsLoader: "يحتاج إلى محمّل مودّات", stRetry: "فشل – حاول مرة أخرى",
+      needsLoader: "تحتاج هذه المودّات إلى محمّل مودّات. ثبّت Fabric لاستخدامها.", getFabric: "تثبيت Fabric", vanillaShort: "فانيلا",
+      playTime: "وقت اللعب", screenshots: "لقطات الشاشة", shotsTotal: "المجموع {n}", hoursMin: "{h} س {m} د", minutes: "{m} د",
+      tips: [
+        "يحتاج Minecraft إلى JIT ليعمل بسرعة مقبولة. إذا كانت اللعبة بطيئة جدًا، فتأكد من أن JIT يعمل فعلًا.",
+        "الخيار «تلقائي» يختار محرك الرسم المناسب لكل إصدار من Minecraft، لذلك نادرًا ما تحتاج إلى تغييره.",
+        "إذا أُغلقت اللعبة وحدها أثناء التحميل، فأعطها ذاكرة أقل قليلًا في الإعدادات. يوقف {D} التطبيقات التي تستخدم الكثير.",
+        "مسافة عرض من 6 إلى 8 قطع (chunks) تبقي اللعبة سلسة على معظم الأجهزة.",
+        "شيء يتعطل أو يتجمد؟ «إبلاغ» يرسله إلينا مع السجل. وعندما يعمل إصدار جيدًا، أخبر الآخرين هناك أيضًا.",
+        "«تشغيل ملف ‎.jar» يبدأ برامج تثبيت المودّات مثل Forge أو OptiFine مباشرة على {d}.",
+        "«المودّات والمزيد» يجد المودّات وحزم الشيدر وحزم الموارد والعوالم على Modrinth وCurseForge ويثبّت معها ما تحتاجه.",
+        "تعمل فأرة أو لوحة مفاتيح أو يد تحكم Bluetooth داخل اللعبة.",
+        "يمكن أن يكون لكل ملف شخصي مجلد لعبة خاص، فلا تختلط مودّات الإصدارات المختلفة.",
+        "في «أزرار اللمس» يمكنك نقل أزرارك وتغيير حجمها وإضافة أزرار جديدة.",
+        "الإعدادات › عام › شاشة التحميل: اختر لون البلورة التي تراها أثناء بدء اللعبة."
+      ],
+      news: [
+        ["Crystall بالعربية", "التطبيق كله متاح الآن بالعربية: الإعدادات › عام › اللغة.", "جديد"],
+        ["مود Crystall للأصابع", "صُنعت قوائمه الآن لأجهزة iPhone وiPad: أزرار أكبر وتمرير وسحب للعناصر. وإعدادات Crystall موجودة داخل Minecraft: الإيقاف المؤقت، ثم Crystall.", "تجريبي"],
+        ["شيدر Crystall", "حزمة شيدر خاصة بنا مصنوعة لـ Metal: ماء بأمواج وانعكاسات، وظلال ناعمة وسحب. تأتي مع مود Crystall: الإيقاف المؤقت، Crystall، ثم Shader. تحتاج إلى محرك الرسم Crystall Metal. للإصدار 1.21.11.", "تجريبي"],
+        ["مود Crystall", "قوائم جديدة لـ Minecraft نفسه: آخر عالم لك على بعد ضغطة، ومخزون داكن، وواجهة HUD ترتبها بنفسك، وتقريب (Z) وإضاءة كاملة (B). يحتوي على Crystall Metal وBobby. للإصدار 1.21.11 مع Fabric: المودّات والمزيد، ثم مودّاتي.", "تجريبي"],
+        ["إطارات كاملة على جهاز ساخن", "يبطئ iOS الشاشة إلى 40 صورة في الثانية عند السخونة. الإعدادات، الفيديو: «إطارات كاملة عند السخونة» يحافظ على السرعة الكاملة.", "تجريبي"],
+        ["Metal للإصدارات القديمة", "يرسم Crystall Metal الآن Minecraft ابتداءً من 1.6. وتعمل حزم الشيدر أيضًا من 1.7.10 إلى 1.16.5 مع OptiFine: الملفات الشخصية، +، ثم OptiFine.", "تجريبي"],
+        ["الخوادم في الرئيسية", "خوادمك مع لاعبيها وسرعة اتصالها؛ اضغط خادمًا لبدء Minecraft والانضمام. مع المود المجاني Bobby يحتفظ Crystall بما رأيته هناك، ويمكنك التحليق فيه لاحقًا في عارض العوالم. لـ Fabric.", "جديد"],
+        ["المظهر", "شاهد مظهرك ثلاثي الأبعاد، واحفظ ما تشاء منها، وخذ مظهرًا من صورة أو من لاعب آخر، وارتدِه من هنا. والعباءات أيضًا.", "جديد"],
+        ["العوالم في iCloud", "العب عالمًا على iPhone وأكمله على iPad. اختر مجلدًا في iCloud Drive مرة واحدة على كل جهاز.", "تجريبي"],
+        ["المقاطع", "حدث شيء رائع؟ احفظ آخر 30 ثانية من القائمة داخل اللعبة. وتشغّلها من هناك أيضًا.", "تجريبي"],
+        ["مودّاتي", "يعرض «المودّات والمزيد» ما هو مثبّت: أوقف المودّات وشغّلها، وحدّثها كلها بضغطة واحدة.", "جديد"],
+        ["اختبار الأداء", "يحلّق Minecraft في عالم ويقيس إعداداتك وحزم الشيدر واحدة تلو الأخرى. ثم تأخذ ما يعجبك أكثر. لـ Fabric من 1.21.6 إلى 1.21.11.", "تجريبي"],
+        ["مظهر لكل مناسبة", "ألعاب نارية في رأس السنة، وقصاصات ملونة في الكرنفال، وقلوب في عيد الحب، وصباح ربيعي في عيد الفصح، وكعكة في عيد ميلاد Minecraft، وشاطئ في الصيف، وبيت مسكون في الهالوين. يأتي كل مظهر مع مناسبته وأيقونة خاصة ثم يختفي. للإيقاف: الإعدادات › عام › مظاهر المناسبات."],
+        ["كل شيء في مكانه", "اللعب من جهاز آخر ونسخ العوالم وكمبيوترك موجودة الآن في الرئيسية ضمن «أجهزتك». وأفضل الإعدادات في الرئيسية وفي الملفات الشخصية. أما الإعدادات ففيها الإعدادات فقط."],
+        ["عارض العوالم", "حلّق في عوالمك بشكل ثلاثي الأبعاد دون بدء Minecraft، والآن من كل الإصدارات، من Classic إلى 26.3: أشعة سينية للخامات، وقص العالم، وإضاءة كاملة، وصور. تجده ضمن الاختصارات.", "تجريبي"],
+        ["الدردشة الصوتية والمزيد", "يستطيع Simple Voice Chat وPlasmo Voice سماعك: يعمل الميكروفون وحده عند تثبيت أحدهما. وتعرض الرئيسية الآن وقت لعبك وآخر لقطاتك؛ اضغط لقطة لعرضها أو مشاركتها."],
+        ["دعم يد التحكم", "تنقّل في التطبيق كله بيد التحكم: A للاختيار، وB للرجوع، وLB وRB لتبديل الصفحات، و☰ لبدء اللعبة. داخل اللعبة تمشي العصي وتنظر بسلاسة، وRT للهجوم وLT للاستخدام، وفي الإعدادات سرعة النظر وسرعة المؤشر والتصويب بإمالة يد التحكم. حقول النص والدردشة تفتح لوحة مفاتيح تكتب عليها بيد التحكم."],
+        ["خلفيتك الخاصة", "اضغط زر الصورة على البانر لوضع صورة أو GIF أو فيديو خلف الرئيسية، من الصور أو الملفات أو من رابط."],
+        ["شاشة تحميل جديدة", "تبني بلورة نفسها أثناء بدء اللعبة. اختر الأبيض أو الجليدي أو الوردي في الإعدادات › عام."],
+        ["رئيسية بتصميم جديد", "بدّل الملف الشخصي بضغطة واحدة، وشاهد الذاكرة وJIT والمودّات وحسابك في لمحة."],
+        ["Minecraft 26.3", "نظام النوافذ الجديد SDL3 في Minecraft مترجم لنظام iOS.", "تجريبي"],
+        ["Sodium بدون Podium", "يوقف Crystall فحوصات المشغّل في Sodium، فلا تحتاج إلى مود Podium بعد الآن."],
+        ["محرك رسم تلقائي أذكى", "يبدأ Minecraft 1.21.6 والأحدث الآن مع MobileGlues تلقائيًا."],
+        ["بدء أسرع للعبة", "يتذكر Crystall الملفات التي فحصها من قبل، فتبدأ اللعبة أسرع."]
       ]
     },
     de: {
@@ -519,6 +589,7 @@
         "Einstellungen › Allgemein › Ladebildschirm wählt die Farbe des Kristalls beim Spielstart."
       ],
       news: [
+        ["Crystall auf Arabisch", "Die ganze App gibt es jetzt auch auf Arabisch: Einstellungen, Allgemein, Sprache.", "neu"],
         ["Die Crystall-Mod, für Finger", "Ihre Menüs sind jetzt für iPhone und iPad gemacht: größere Knöpfe, Scrollen, Items ziehen. Und die Einstellungen von Crystall sind direkt in Minecraft: Pause, Crystall.", "Beta"],
         ["Der Crystall-Shader", "Ein eigenes Shader-Pack, gemacht für Metal: Wasser mit Wellen und Spiegelungen, weiche Schatten und Wolken. Es steckt in der Crystall-Mod: Pause, Crystall, Shader. Braucht den Renderer Crystall Metal. Für 1.21.11.", "Beta"],
         ["Die Crystall-Mod", "Neue Menüs für Minecraft selbst: Deine letzte Welt ist einen Tipp entfernt, dunkle Inventare, ein HUD zum Selbstanordnen, Zoom (Z) und volle Helligkeit (B). Crystall Metal und Bobby sind schon drin. Für 1.21.11 mit Fabric: Mods & mehr, Meine Mods.", "Beta"],
@@ -556,6 +627,8 @@
     tip: 0,
     data: {}
   };
+  // Arabic with the digits 0 to 9, as in the rest of the app
+  function locale() { return state.lang === "ar" ? "ar-u-nu-latn" : state.lang; }
   function t(key) { var L = T[state.lang] || T.en; return L[key] != null ? L[key] : T.en[key]; }
   function fill(s, map) { return String(s).replace(/\{(\w)\}/g, function (_, k) { return map[k] != null ? map[k] : ""; }); }
   function $(id) { return document.getElementById(id); }
@@ -599,7 +672,7 @@
 
   // ---------------- static text ----------------
   function applyText() {
-    document.documentElement.lang = state.lang;
+    document.documentElement.lang = state.lang; document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
     var nodes = document.querySelectorAll("[data-t]");
     for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute("data-t"));
     var news = t("news"), box = $("news");
@@ -661,11 +734,11 @@
   function lastPlayedText(ms) {
     if (!ms) return t("never");
     var d = new Date(ms), now = new Date();
-    var time = d.toLocaleTimeString(state.lang, { hour: "2-digit", minute: "2-digit" });
+    var time = d.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
     var day = 864e5, start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     if (ms >= start) return fill(t("today"), { t: time });
     if (ms >= start - day) return fill(t("yesterday"), { t: time });
-    return d.toLocaleDateString(state.lang, { day: "numeric", month: "short", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" });
+    return d.toLocaleDateString(locale(), { day: "numeric", month: "short", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric" });
   }
   function playTimeText(seconds) {
     if (!seconds) return t("never");
@@ -765,7 +838,7 @@
   }
   function agoText(ms) {
     if (!ms || !window.Intl || !Intl.RelativeTimeFormat) return "";
-    var s = (ms - Date.now()) / 1000, rtf = new Intl.RelativeTimeFormat(state.lang, { numeric: "auto" });
+    var s = (ms - Date.now()) / 1000, rtf = new Intl.RelativeTimeFormat(locale(), { numeric: "auto" });
     var steps = [[60, "second"], [60, "minute"], [24, "hour"], [7, "day"], [4.35, "week"], [12, "month"], [Infinity, "year"]];
     for (var i = 0; i < steps.length; i++) {
       if (Math.abs(s) < steps[i][0]) return rtf.format(Math.round(s), steps[i][1]);
@@ -777,7 +850,7 @@
   function mb(v) {
     if (v < 1024) return v + " MB";
     var gb = Math.round(v / 102.4) / 10;
-    return gb.toLocaleString(state.lang, { maximumFractionDigits: 1 }) + " GB";
+    return gb.toLocaleString(locale(), { maximumFractionDigits: 1 }) + " GB";
   }
 
   function renderProfiles(list) {
@@ -829,7 +902,7 @@
       img.src = s.icon || defaultIcon; img.alt = "";
       if (s.state === "on" && s.ping) sig.textContent = s.ping + " ms";
       name.textContent = s.name;
-      who.textContent = s.state === "on" ? fill(t("serverPlayers"), { n: s.online.toLocaleString(state.lang), m: s.max.toLocaleString(state.lang) }) : t(s.state === "off" ? "serverOff" : "serverWait");
+      who.textContent = s.state === "on" ? fill(t("serverPlayers"), { n: s.online.toLocaleString(locale()), m: s.max.toLocaleString(locale()) }) : t(s.state === "off" ? "serverOff" : "serverWait");
       line.textContent = s.text || s.address;
       if (s.state === "on") on += s.online;
       top.appendChild(img); top.appendChild(sig); top.appendChild(x); d.appendChild(name); d.appendChild(who); d.appendChild(line);

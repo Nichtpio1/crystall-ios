@@ -71,7 +71,7 @@ vec4 mirrored(vec3 from, vec3 v, float noise) {
         float depth = textureLod(depthtex1, s.xy, 0.0).x;
         float behind = s.z - deep(depth);
         if (behind > 0.0 && depth < 1.0) {
-            if (behind > (t - last) * 1.6 + 1.0) continue;
+            if (behind > (t - last) * 1.3 + 0.25) continue;
             // Closer in on the place
             for (int k = 0; k < 4; k++) {
                 float middle = (last + t) * 0.5;

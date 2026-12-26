@@ -22,6 +22,24 @@
       rTitle: "Write a review", stars: "Stars", name: "Name (optional)", nameHint: "Not your real one", rText: "What do you think of Crystall?", rSend: "Send review", rThanks: "Thank you. It appears here after the developer has checked it for spam and insults.",
       star: "{n} of 5 stars"
     },
+    ar: {
+      title: "كيف يعمل؟", sub: "يُضاف بلاغك إلى قائمة عامة ليرى الآخرون ما الذي يعمل. ويساعد أيضًا على إصلاح ما لا يعمل.",
+      works: "يعمل", problems: "فيه مشاكل", broken: "لا يعمل", wrong: "ما المشكلة؟",
+      crash: "يتعطل", freeze: "يتجمد", picture: "الصورة خاطئة", controls: "التحكم", sound: "الصوت", slow: "بطيء جدًا", other: "شيء آخر",
+      text: "ماذا حدث؟", textHint: "مثلًا: يُغلق عندما أفتح عالمي. قبل ذلك ثبّتُّ Sodium.", textGood: "هل تريد إضافة شيء؟ (اختياري)",
+      what_: "اللعبة", java: "Minecraft: Java Edition", itself: "تطبيق Crystall نفسه", happened: "أُغلق {n} وحده. يمكن للسجل أن يوضح السبب. أضف ما كنت تفعله إن أردت.", textLog: "ماذا كنت تفعل؟ (اختياري)", textHintGame: "مثلًا: تُغلق اللعبة عندما أحمّل حملة.",
+      game: "إصدار Minecraft", app: "إصدار Crystall", loader: "محمّل المودّات", renderer: "محرك الرسم", device: "جهازك", model: "الطراز (اختياري)", modelHint: "مثلًا iPad Air 5",
+      extra: "المودّات أو حزمة الشيدر (اختياري)", choose: "اختر", vanilla: "بدون", auto: "تلقائي",
+      log: "إرسال السجل معه", logWeb: "ملف السجل (اختياري)", logSee: "عرض السجل", logNone: "لا يوجد سجل بعد. ابدأ اللعبة مرة وسيكون هنا.",
+      logWhy: "يبيّن السجل ما الذي حدث. لا يقرؤه إلا مطوّر Crystall ويُحذف بعد 90 يومًا. تُزال منه الأسماء والعناوين وبيانات تسجيل الدخول قبل الإرسال.",
+      what: "يظهر الإصدار ونوع الجهاز والنتيجة فورًا. أما نصك والطراز فيظهران بعد أن يقرأهما المطوّر.",
+      send: "إرسال البلاغ", sending: "جارٍ الإرسال…", thanks: "شكرًا، وصل البلاغ.", again: "كتابة بلاغ آخر", close: "إغلاق",
+      fixed: "تم إصلاح ما أبلغت عنه", fixedWhat: "كتبت عن {g}: «{p}». تم إصلاح ذلك في Crystall {v}.", fixedTry: "جرّبه مرة أخرى من فضلك. هل يعمل الآن؟", fixedGet: "لديك {a}. حدّث Crystall ثم جرّبه مرة أخرى.",
+      fixedYes: "يعمل", fixedNo: "ليس بعد", fixedGood: "رائع، شكرًا! يقول بلاغك الآن إنه يعمل.", fixedBad: "شكرًا، سننظر فيه مرة أخرى. أكثر ما يساعد بلاغ جديد مع السجل.",
+      offline: "خادم البلاغات لا يجيب. حاول لاحقًا من فضلك.", share: "مشاركة السجل بدلًا من ذلك",
+      rTitle: "كتابة تقييم", stars: "النجوم", name: "الاسم (اختياري)", nameHint: "ليس اسمك الحقيقي", rText: "ما رأيك في Crystall؟", rSend: "إرسال التقييم", rThanks: "شكرًا لك. يظهر هنا بعد أن يتأكد المطوّر من خلوّه من الإزعاج والإهانات.",
+      star: "{n} من 5 نجوم"
+    },
     de: {
       title: "Wie läuft es?", sub: "Dein Bericht kommt in eine öffentliche Liste, damit andere sehen, was läuft. Und er hilft, Fehler zu beheben.",
       works: "Läuft", problems: "Hat Probleme", broken: "Läuft nicht", wrong: "Was stimmt nicht?",
@@ -152,6 +170,7 @@
   function start(host, info) {
     if (!document.getElementById("cr-css")) { var s = make("style", { id: "cr-css", text: CSS }); document.head.appendChild(s); }
     var L = T[(info.lang || "en").slice(0, 2)] || T.en, box = make("div", { cls: "cr" + (info.inApp ? " app" : "") });
+    if (L === T.ar) box.dir = "rtl";
     host.textContent = "";
     host.appendChild(box);
     return { box: box, t: function (k) { return L[k] || T.en[k] || k; } };

@@ -794,6 +794,11 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     margv[++margc] = [NSString stringWithFormat:@"-Duser.dir=%@", gameDir].UTF8String;
     margv[++margc] = [NSString stringWithFormat:@"-Duser.home=%s", getenv("AME_HOME")].UTF8String;
     margv[++margc] = [NSString stringWithFormat:@"-Duser.timezone=%@", NSTimeZone.localTimeZone.name].UTF8String;
+    // In these languages Java writes numbers with digits of their own. Shaders and many mods cannot read those
+    if ([@[@"ar", @"fa", @"ur", @"ps", @"ckb", @"bn", @"mr", @"ne", @"my"] containsObject:[NSLocale.preferredLanguages.firstObject componentsSeparatedByString:@"-"].firstObject ?: @""]) {
+        margv[++margc] = "-Duser.language=en";
+        margv[++margc] = "-Duser.country=US";
+    }
     margv[++margc] = [NSString stringWithFormat:@"-DUIScreen.maximumFramesPerSecond=%d", (int)UIScreen.mainScreen.maximumFramesPerSecond].UTF8String;
     margv[++margc] = "-Dorg.lwjgl.glfw.checkThread0=false";
     NSMutableArray<NSString *> *added = [NSMutableArray new];

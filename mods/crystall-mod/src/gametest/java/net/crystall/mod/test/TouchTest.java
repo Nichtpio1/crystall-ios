@@ -188,7 +188,7 @@ final class TouchTest {
             context.waitTick();
             context.getInput().setCursorPos((from[0] + (to[0] - from[0]) * i / steps) * scale, (from[1] + (to[1] - from[1]) * i / steps) * scale);
         }
-        context.waitTick();
+        // At once: after a rest a list would not roll on, and a tick is long in the test
         context.getInput().releaseMouse(0);
         context.waitTicks(2);
     }

@@ -71,6 +71,55 @@
       retry: "Try again", updateTo: "Update available: {v}", installedVersion: "Installed: {v}",
       openFolder: "Open folder", video: "Video", required: "Requires: {l}"
     },
+    ar: {
+      title: "المودّات والمزيد", installTo: "التثبيت في",
+      t_mine: "مودّاتي", search_mine: "البحث في مودّاتي", modCount: "المودّات: {k}", offCount: "متوقفة: {k}", checking: "جارٍ البحث عن تحديثات…", canUpdate: "تحديثات جاهزة: {k}", upToDate: "كل شيء محدّث",
+      allOff: "إيقاف الكل", allOn: "تشغيل الكل", updateAll: "تحديث الكل ({k})", updating: "جارٍ تحديث {i} من {k}: {n}", updatedMods: "المودّات المحدّثة: {k}.", notUpdated: "لم تُحدَّث: {l}",
+      offTitle: "إيقاف {n}؟", offText: "هذه لا تعمل بدونه: {l}", offAlso: "إيقاف {k}", alsoOn: "تم تشغيل هذه أيضًا لأنها مطلوبة: {l}",
+      noMods: "لا توجد مودّات بعد", noModsText: "تظهر هنا المودّات التي تثبّتها. يمكنك إيقافها وتحديثها وإزالتها.", findMods: "البحث عن مودّات", turnOff: "إيقاف", turnOn: "تشغيل",
+      t_mod: "المودّات", t_resourcepack: "حزم الموارد", t_shader: "الشيدر", t_datapack: "حزم البيانات", t_world: "العوالم", t_modpack: "حزم المودّات",
+      search_mod: "البحث عن مودّات", search_resourcepack: "البحث عن حزم موارد", search_shader: "البحث عن حزم شيدر",
+      search_datapack: "البحث عن حزم بيانات", search_world: "البحث عن عوالم", search_modpack: "البحث عن حزم مودّات",
+      s_relevance: "الصلة", s_downloads: "التنزيلات", s_updated: "آخر تحديث", s_newest: "الأحدث",
+      compat: "لـ {p}", compatAny: "كل الإصدارات",
+      by: "من {a}", install: "تثبيت", installed: "مثبّت", update: "تحديث", website: "الموقع", remove: "إزالة",
+      working: "جارٍ التحضير", downloads: "{n} تنزيل", followers: "{n} متابع", updatedAgo: "آخر تحديث {d}",
+      back: "رجوع", about: "الوصف", versions: "الإصدارات", gallery: "الصور",
+      onlyCompat: "إصدارات {p} فقط", allVersions: "كل الإصدارات", showAll: "عرض الكل",
+      noVersions: "لا توجد إصدارات لـ {p}.", noVersionsAll: "لا توجد إصدارات قابلة للتنزيل.",
+      noResults: "لا توجد نتائج", noResultsText: "جرّب بحثًا آخر، أو أوقف «{c}» لرؤية كل الإصدارات.",
+      noResultsPlain: "جرّب بحثًا آخر.",
+      noWorldsMr: "لا توجد عوالم على Modrinth", noWorldsMrText: "العوالم موجودة على CurseForge.", toCurseForge: "الانتقال إلى CurseForge",
+      cfKeyTitle: "يحتاج CurseForge إلى مفتاح API",
+      cfKeyText: "لا يسمح CurseForge للتطبيقات باستخدام فهرسه إلا بمفتاح شخصي. وهو مجاني ويبقى على هذا الجهاز.",
+      cfKeyStep1: "سجّل الدخول على console.curseforge.com.", cfKeyStep2: "افتح «API Keys» وانسخ مفتاحك.", cfKeyStep3: "الصقه هنا.",
+      cfKeySave: "حفظ", cfKeyOpen: "فتح console.curseforge.com", cfKeyBad: "لم يقبل CurseForge هذا المفتاح.",
+      cfKeyChecking: "جارٍ الفحص…", cfKeyChange: "تغيير مفتاح CurseForge", cfKeyRemove: "إزالة المفتاح", cfKeySaved: "تم حفظ مفتاح CurseForge",
+      data: "البيانات من {s}",
+      wrongLoader: "مودّات في {p} مصنوعة لمحمّل آخر ولا تعمل ({k}): {l}", swap: "جلب إصدارات {l}",
+      swapping: "جارٍ جلب الإصدارات الصحيحة… {i} من {k}", swapped: "المودّات المستبدلة: {k}.", swapLeft: "لم تُستبدل: {l}",
+      crystallMod: "مود Crystall", crystallModText: "قوائم جديدة وواجهة HUD وتقريب وإضاءة كاملة لـ Minecraft. يحتوي على Crystall Metal وBobby.",
+      crystallModOn: "سيبدأ مع {p} في المرة القادمة التي تلعب فيها.", crystallModOff: "سيعمل {p} بدونه.",
+      vanillaMods: "لا يوجد محمّل مودّات في {p}. تحتاج المودّات إلى ملف شخصي مع Fabric أو Quilt أو Forge أو NeoForge.",
+      shaderHint: "تحتاج حزم الشيدر إلى Iris ‏(Fabric) أو Oculus ‏(Forge) في الملف الشخصي.", findIris: "البحث عن Iris", shaderOptiFine: "تحتاج حزم الشيدر لـ Minecraft {v} إلى OptiFine. نزّله من صفحته، وسينشئ Crystall ملفًا شخصيًا منه.", getOptiFine: "الحصول على OptiFine",
+      datapackInfo: "تُضاف حزم البيانات إلى أحد عوالم الملف الشخصي.",
+      worldInfo: "تُحفظ العوالم في مجلد saves الخاص بالملف الشخصي.",
+      modpackInfo: "تحصل كل حزمة مودّات على ملف شخصي جديد. حزم Fabric وQuilt مدعومة.",
+      cfModpacks: "لا يمكن تثبيت حزم مودّات CurseForge بعد. استخدم Modrinth أو افتح الموقع.",
+      installedIn: "تم تثبيت «{n}» في {p}.", plusDeps: "وثُبّتت أيضًا المودّات المطلوبة: {k}.",
+      depsMissing: "تعذّر جلب هذه المودّات المطلوبة: {l}",
+      noCompatible: "لا يوجد إصدار من هذا لـ {p}.",
+      blocked: "لا يسمح المؤلف بالتنزيل إلا من موقع CurseForge.",
+      modpackLoader: "يمكن تثبيت حزم مودّات Fabric وQuilt فقط.",
+      modpackStarted: "جارٍ تثبيت «{n}» كملف شخصي جديد…",
+      pickWorld: "إلى أي عالم تُضاف؟", noWorlds: "لا توجد عوالم في هذا الملف الشخصي بعد. العب مرة وأنشئ عالمًا.",
+      removeTitle: "إزالة «{n}»؟", removeFile: "سيُحذف {f} من الملف الشخصي.", removeWorld: "سيُحذف العالم «{f}» نهائيًا.",
+      removed: "تمت إزالة «{n}».", cancel: "إلغاء", ok: "حسنًا",
+      noProfile: "أنشئ ملفًا شخصيًا أولًا.", pickProfile: "التثبيت في",
+      errNetwork: "لا يمكن الوصول إلى {s}.", errServer: "أجاب {s} بالخطأ {c}.", errNotFound: "غير موجود.",
+      retry: "المحاولة مرة أخرى", updateTo: "يتوفر تحديث: {v}", installedVersion: "المثبّت: {v}",
+      openFolder: "فتح المجلد", video: "فيديو", required: "يحتاج إلى: {l}"
+    },
     de: {
       title: "Mods & mehr", installTo: "Installieren in",
       t_mine: "Meine Mods", search_mine: "Meine Mods suchen", modCount: "{k} Mods", offCount: "{k} aus", checking: "Suche nach Updates…", canUpdate: "{k} Update(s) bereit", upToDate: "Alles ist aktuell",
@@ -152,6 +201,7 @@
 
   // ---------------- small helpers ----------------
   function $(id) { return document.getElementById(id); }
+  function locale() { return S.lang === "ar" ? "ar-u-nu-latn" : S.lang; }
   function t(key, map) {
     var L = T[S.lang] || T.en;
     var s = L[key] != null ? L[key] : T.en[key];
@@ -176,7 +226,7 @@
   function load(k, d) { try { var v = localStorage.getItem("crystall.browse." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
   function compact(n) {
     n = +n || 0;
-    try { return new Intl.NumberFormat(S.lang, { notation: "compact", maximumFractionDigits: 1 }).format(n); }
+    try { return new Intl.NumberFormat(locale(), { notation: "compact", maximumFractionDigits: 1 }).format(n); }
     catch (e) { return n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? Math.round(n / 1e3) + "K" : String(n); }
   }
   function ago(ms) {
@@ -186,21 +236,21 @@
     for (var i = 0; i < units.length; i++) {
       if (a >= units[i][1] || i === units.length - 1) {
         var v = Math.round(s / units[i][1]);
-        try { return new Intl.RelativeTimeFormat(S.lang, { numeric: "auto" }).format(v, units[i][0]); }
-        catch (e) { return new Date(ms).toLocaleDateString(S.lang); }
+        try { return new Intl.RelativeTimeFormat(locale(), { numeric: "auto" }).format(v, units[i][0]); }
+        catch (e) { return new Date(ms).toLocaleDateString(locale()); }
       }
     }
     return "";
   }
   function day(ms) {
     if (!ms) return "";
-    try { return new Date(ms).toLocaleDateString(S.lang, { day: "numeric", month: "short", year: "numeric" }); }
+    try { return new Date(ms).toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" }); }
     catch (e) { return new Date(ms).toDateString(); }
   }
   function bytes(n) {
     n = +n || 0;
     if (n < 1024 * 1024) return Math.max(1, Math.round(n / 1024)) + " KB";
-    return (n / 1048576).toLocaleString(S.lang, { maximumFractionDigits: 1 }) + " MB";
+    return (n / 1048576).toLocaleString(locale(), { maximumFractionDigits: 1 }) + " MB";
   }
   function httpsUrl(u) {
     if (typeof u !== "string" || !u) return "";
@@ -1645,7 +1695,7 @@
 
   // ---------------- top bar ----------------
   function applyText() {
-    document.documentElement.lang = S.lang;
+    document.documentElement.lang = S.lang; document.documentElement.dir = S.lang === "ar" ? "rtl" : "ltr";
     document.title = t("title");
     var nodes = document.querySelectorAll("[data-t]");
     for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute("data-t"));

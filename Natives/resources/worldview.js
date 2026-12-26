@@ -11,6 +11,13 @@ var TEXT = {
     view: "View", detail: "Full detail", distance: "Distance", speed: "Flying speed", chunks: "chunks", building: "building", saved: "Photo saved", notSaved: "Photo not saved. Allow Photos for Crystall in Settings", overworld: "Overworld", nether: "Nether", end: "End", all: "All",
     hint: "Left: fly · Right: look around · Tap a block to see what it is", hintKeys: "WASD to fly, drag to look, Space and Shift for up and down, click a block", xray: "X-ray: only ores, chests and spawners",
     servers: "Servers you visited", serversHint: "Play on a server, leave, and look at everything you saw there from above. Only what you were close enough to see is kept.", keep: "Keep the servers I visit", keeping: "Installing", kept: "On for {p}", keepFor: "Adds the free mod Bobby to {p}.", keepNo: "This works with Fabric from Minecraft 1.16 on. Choose such a profile on Home first; {p} has no Fabric.", keepFail: "That did not work: {e}", forget: "Delete", forgetSure: "Tap again to delete", yours: "Your worlds" },
+  ar: { title: "عارض العوالم", choose: "حلّق في عوالمك دون بدء Minecraft.", none: "لا توجد عوالم بعد", noneHint: "أنشئ عالمًا في Minecraft وسيظهر هنا.",
+    loading: "جارٍ قراءة مكعبات اللعبة", opening: "جارٍ فتح العالم", failed: "لا يمكن عرض هذا العالم", noJar: "مكعبات Minecraft ورسوماتها غير موجودة. اتصل بالإنترنت وسجّل الدخول بحساب Microsoft في Crystall، أو ابدأ أي إصدار من Minecraft ابتداءً من 1.13 مرة واحدة.",
+    fetching: "جارٍ تحميل رسومات Minecraft، هذه المرة فقط (نحو 30 MB)", back: "رجوع", time: "وقت اليوم", morning: "الصباح", evening: "المساء", night: "الليل", runs: "ترك الوقت يمر", bright: "إضاءة كاملة",
+    slice: "قص العالم", sliceHint: "إخفاء كل ما فوق ارتفاع معيّن.", height: "حتى الارتفاع", caves: "إظهار الكهوف", whole: "العالم كله", places: "الانتقال إلى", player: "حيث توقفت", spawn: "نقطة بداية العالم",
+    view: "العرض", detail: "كل التفاصيل", distance: "المسافة", speed: "سرعة الطيران", chunks: "قطعة", building: "قيد البناء", saved: "تم حفظ الصورة", notSaved: "لم تُحفظ الصورة. اسمح لـ Crystall بالوصول إلى الصور في الإعدادات", overworld: "العالم العلوي", nether: "Nether", end: "النهاية", all: "الكل",
+    hint: "اليسار: طيران · اليمين: النظر حولك · اضغط مكعبًا لمعرفة ما هو", hintKeys: "WASD للطيران، واسحب للنظر، وSpace وShift للأعلى والأسفل، وانقر مكعبًا", xray: "أشعة سينية: الخامات والصناديق والمولّدات فقط",
+    servers: "الخوادم التي زرتها", serversHint: "العب على خادم ثم اخرج، وشاهد من الأعلى كل ما رأيته هناك. يُحفظ فقط ما كنت قريبًا بما يكفي لرؤيته.", keep: "الاحتفاظ بالخوادم التي أزورها", keeping: "جارٍ التثبيت", kept: "مفعّل لـ {p}", keepFor: "يضيف المود المجاني Bobby إلى {p}.", keepNo: "يعمل هذا مع Fabric ابتداءً من Minecraft 1.16. اختر ملفًا شخصيًا كهذا في الرئيسية أولًا؛ لا يوجد Fabric في {p}.", keepFail: "لم ينجح ذلك: {e}", forget: "حذف", forgetSure: "اضغط مرة أخرى للحذف", yours: "عوالمك" },
   de: { title: "Welt-Ansicht", choose: "Flieg durch deine Welten, ohne Minecraft zu starten.", none: "Noch keine Welten", noneHint: "Erstelle in Minecraft eine Welt, dann erscheint sie hier.",
     loading: "Lese die Blöcke des Spiels", opening: "Öffne die Welt", failed: "Diese Welt lässt sich nicht anzeigen", noJar: "Die Blöcke und Texturen von Minecraft fehlen. Verbinde dich mit dem Internet und melde dich in Crystall mit deinem Microsoft-Konto an, oder starte einmal eine Minecraft-Version ab 1.13.",
     fetching: "Lade die Texturen von Minecraft, nur dieses eine Mal (etwa 30 MB)", back: "Zurück", time: "Tageszeit", morning: "Morgen", evening: "Abend", night: "Nacht", runs: "Zeit laufen", bright: "Ganz hell",
@@ -1163,7 +1170,7 @@ function cards(list) {
   list.forEach(function (w) {
     var card = el("button", "world"), pic = el(w.icon || w.pic ? "img" : "i", "pic"), t = el("div");
     if (w.icon || w.pic) pic.src = w.pic || api("file", { w: w.id, p: "icon.png" });
-    t.appendChild(el("b", "", w.name)); t.appendChild(el("span", "", new Date(w.date).toLocaleDateString(T === TEXT.de ? "de" : "en", { day: "numeric", month: "short", year: "numeric" }))); if (w.group) t.appendChild(el("span", "", w.group));
+    t.appendChild(el("b", "", w.name)); t.appendChild(el("span", "", new Date(w.date).toLocaleDateString(T === TEXT.de ? "de" : T === TEXT.ar ? "ar-u-nu-latn" : "en", { day: "numeric", month: "short", year: "numeric" }))); if (w.group) t.appendChild(el("span", "", w.group));
     card.appendChild(pic); card.appendChild(t); card.onclick = function () { open(w); }; grid.appendChild(card);
     if (w.server) { server(w, card, t); return; }
     // Its real name and version, from level.dat
@@ -1294,7 +1301,7 @@ function begin() {
   if (!gl) { cover_(T.failed, "WebGL 2", false, T.back); return; }
   try { var kept = JSON.parse(localStorage.getItem("worldview") || "{}"); ["near", "far", "speed"].forEach(function (k) { if (typeof kept[k] === "number") opt[k] = kept[k]; }); setBright(kept.bright === true); } catch (e) { /* defaults */ }
   json(api("worlds", { lang: new URLSearchParams(location.search).get("lang") || "en" })).then(function (r) {
-    T = TEXT[(r.lang || "en").slice(0, 2)] || TEXT.en; worlds = r.worlds; keep = r.keep || null;
+    T = TEXT[(r.lang || "en").slice(0, 2)] || TEXT.en; worlds = r.worlds; keep = r.keep || null; if (T === TEXT.ar) document.documentElement.lang = "ar";
     document.querySelectorAll("[data-t]").forEach(function (e) { e.textContent = T[e.dataset.t]; });
     setupGL();
     return startWorkers();

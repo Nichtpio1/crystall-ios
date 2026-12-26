@@ -6,6 +6,9 @@ var TEXT = {
   en: { skins: "My skins", capes: "Capes", wide: "Classic", slim: "Slim", wear: "Wear", worn: "You wear this", wearing: "Changing…", remove: "Delete", sure: "Really delete?", now: "Now", picture: "From a picture", player: "From a player", find: "Get", name: "Player's name",
     turn: "Drag to turn", none: "No cape", loading: "Asking Mojang for your skin", bad: "That is not a skin. A skin is a PNG with 64 × 64 pixels.", noPlayer: "There is no player with that name.",
     done: "Done. Others see it when you join the next time.", capeDone: "Cape changed.", signIn: "Sign in with your Microsoft account to wear skins.", failed: "That did not work: {e}", often: "Mojang wants you to wait a moment before the next change.", saved: "Saved" },
+  ar: { skins: "مظاهري", capes: "العباءات", wide: "كلاسيكي", slim: "نحيف", wear: "ارتداء", worn: "ترتدي هذا", wearing: "جارٍ التغيير…", remove: "حذف", sure: "حذف فعلًا؟", now: "الآن", picture: "من صورة", player: "من لاعب", find: "جلب", name: "اسم اللاعب",
+    turn: "اسحب للتدوير", none: "بدون عباءة", loading: "جارٍ سؤال Mojang عن مظهرك", bad: "هذا ليس مظهرًا. المظهر صورة PNG بحجم 64 × 64 بكسل.", noPlayer: "لا يوجد لاعب بهذا الاسم.",
+    done: "تم. يراه الآخرون عندما تنضم في المرة القادمة.", capeDone: "تم تغيير العباءة.", signIn: "سجّل الدخول بحساب Microsoft لارتداء المظاهر.", failed: "لم ينجح ذلك: {e}", often: "تطلب Mojang الانتظار لحظة قبل التغيير التالي.", saved: "محفوظ" },
   de: { skins: "Meine Skins", capes: "Umhänge", wide: "Klassisch", slim: "Schmal", wear: "Anziehen", worn: "Den trägst du", wearing: "Wird geändert…", remove: "Löschen", sure: "Wirklich löschen?", now: "Jetzt", picture: "Aus einem Bild", player: "Von einem Spieler", find: "Holen", name: "Name des Spielers",
     turn: "Ziehen zum Drehen", none: "Kein Umhang", loading: "Frage Mojang nach deinem Skin", bad: "Das ist kein Skin. Ein Skin ist ein PNG mit 64 × 64 Pixeln.", noPlayer: "Einen Spieler mit diesem Namen gibt es nicht.",
     done: "Fertig. Andere sehen ihn, wenn du das nächste Mal beitrittst.", capeDone: "Umhang geändert.", signIn: "Melde dich mit deinem Microsoft-Konto an, um Skins zu tragen.", failed: "Das hat nicht geklappt: {e}", often: "Mojang möchte, dass du kurz wartest, bevor du wieder wechselst.", saved: "Gesichert" }
@@ -235,7 +238,7 @@ $("find").onclick = find;
 $("name").onkeydown = function (e) { if (e.key === "Enter") find(); };
 
 app("state").then(function (r) {
-  T = TEXT[(r.lang || "en").slice(0, 2)] || TEXT.en; document.documentElement.lang = r.lang || "en";
+  T = TEXT[(r.lang || "en").slice(0, 2)] || TEXT.en; document.documentElement.lang = r.lang || "en"; document.documentElement.dir = T === TEXT.ar ? "rtl" : "ltr";
   document.querySelectorAll("[data-t]").forEach(function (e) { e.textContent = T[e.dataset.t]; });
   $("wide").textContent = T.wide; $("slim").textContent = T.slim; $("find").textContent = T.find; $("name").placeholder = T.name;
   $("who").textContent = r.name || ""; $("who").appendChild(el("small", "", T.turn));

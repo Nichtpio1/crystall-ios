@@ -299,6 +299,7 @@ static Fbo *fboOf(GLuint n) {
 }
 static Vao *zeroVao;  // only the old OpenGL has one without a name
 static Vao *vaoNow() { return S.vao ? find(vaos, S.vao) : zeroVao; }
+static Buf *looseIndex;  // the index buffer while there is no vertex array: Minecraft 1.21.5 and newer fills its first ones that way
 
 #include "old.h"
 
@@ -475,7 +476,7 @@ static GLuint *boundBuffer(GLenum target) {
     }
 }
 static Buf *bufferAt(GLenum target) {
-    if (target == GL_ELEMENT_ARRAY_BUFFER) return vaoNow() ? vaoNow()->index : nullptr;
+    if (target == GL_ELEMENT_ARRAY_BUFFER) return vaoNow() ? vaoNow()->index : looseIndex;
     GLuint *n = boundBuffer(target);
     return n && *n ? find(bufs, *n) : nullptr;
 }
@@ -486,6 +487,7 @@ void glDeleteBuffers(GLsizei n, const GLuint *names) {
         Buf *b = names[i] ? find(bufs, names[i]) : nullptr;
         if (!b) continue;
         for (GLuint *p : {&S.array, &S.uniform, &S.copyRead, &S.copyWrite, &S.pack, &S.unpack, &S.texture, &S.indirect}) if (*p == names[i]) *p = 0;
+        if (looseIndex == b) looseIndex = nullptr;
         for (auto &v : vaos) {
             if (v.second->index == b) v.second->index = nullptr;
             for (auto &a : v.second->a) if (a.buf == b) a.buf = nullptr, v.second->dirty = true;
@@ -506,7 +508,7 @@ void glDeleteBuffers(GLsizei n, const GLuint *names) {
 GLboolean glIsBuffer(GLuint n) { return n && find(bufs, n); }
 void glBindBuffer(GLenum target, GLuint n) {
     if (n && !find(bufs, n)) { bufs[n] = new Buf; nextName = std::max(nextName, n + 1); }
-    if (target == GL_ELEMENT_ARRAY_BUFFER) { if (vaoNow()) vaoNow()->index = n ? find(bufs, n) : nullptr; return; }
+    if (target == GL_ELEMENT_ARRAY_BUFFER) { (vaoNow() ? vaoNow()->index : looseIndex) = n ? find(bufs, n) : nullptr; return; }
     if (GLuint *p = boundBuffer(target)) *p = n;
 }
 void glBufferData(GLenum target, GLsizeiptr size, const void *data, GLenum) {

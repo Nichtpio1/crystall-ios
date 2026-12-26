@@ -66,7 +66,7 @@
   .seg button { height: 30px; padding: 0 14px; border-radius: 7px; font-size: 14px; font-weight: 600; color: var(--label2); }
   .seg button.on { background: var(--seg-on); color: var(--label); box-shadow: 0 1px 3px rgba(0, 0, 0, .14); }
   .seg button:active { opacity: 1; }
-  .target { margin-left: auto; display: flex; align-items: center; gap: 9px; min-width: 0; max-width: 46%; padding: 4px 10px 4px 4px; border-radius: 12px; background: var(--fill); text-align: left; }
+  .target { margin-inline-start: auto; display: flex; align-items: center; gap: 9px; min-width: 0; max-width: 46%; padding: 4px 10px 4px 4px; border-radius: 12px; background: var(--fill); text-align: start; }
   .target img { width: 30px; height: 30px; border-radius: 7px; flex: none; image-rendering: pixelated; background: var(--fill); object-fit: cover; }
   .target span { min-width: 0; display: flex; flex-direction: column; }
   .target b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -148,7 +148,7 @@
   .keycard { max-width: 560px; margin: 24px auto; padding: 20px 22px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
   .keycard h3 { margin: 0 0 8px; font-size: 19px; }
   .keycard p { margin: 0 0 10px; font-size: 15px; color: var(--label2); }
-  .keycard ol { margin: 0 0 14px; padding-left: 22px; font-size: 15px; }
+  .keycard ol { margin: 0 0 14px; padding-inline-start: 22px; font-size: 15px; }
   .keycard li { margin: 3px 0; }
   .keyrow { display: flex; gap: 8px; }
   .keyrow input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 0; outline: 0; border-radius: 10px; background: var(--fill); font: 15px ui-monospace, "SF Mono", Menlo, monospace; -webkit-user-select: text; user-select: text; }
@@ -189,7 +189,7 @@
   .prose a { color: var(--accent); text-decoration: none; }
   .prose img { max-width: 100%; height: auto; border-radius: 6px; vertical-align: middle; }
   .prose a img { border-radius: 4px; }
-  .prose ul, .prose ol { padding-left: 24px; margin: 10px 0; }
+  .prose ul, .prose ol { padding-inline-start: 24px; margin: 10px 0; }
   .prose li { margin: 3px 0; }
   .prose blockquote { margin: 12px 0; padding: 2px 14px; border-left: 3px solid var(--fill2); color: var(--label2); }
   .prose code { font: 14px ui-monospace, "SF Mono", Menlo, monospace; background: var(--fill); border-radius: 5px; padding: 1px 5px; }
@@ -197,7 +197,7 @@
   .prose pre code { background: none; padding: 0; }
   .prose hr { border: 0; height: 1px; background: var(--sep); margin: 18px 0; }
   .prose table { border-collapse: collapse; margin: 12px 0; display: block; overflow-x: auto; max-width: 100%; }
-  .prose th, .prose td { border: 1px solid var(--sep); padding: 6px 10px; text-align: left; }
+  .prose th, .prose td { border: 1px solid var(--sep); padding: 6px 10px; text-align: start; }
   .prose th { background: var(--fill); }
   .prose details { background: var(--fill); border-radius: 10px; padding: 8px 12px; margin: 10px 0; }
   .prose summary { font-weight: 600; cursor: pointer; }
@@ -212,7 +212,7 @@
   .vrow .vt { flex: 1; min-width: 0; }
   .vrow b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .vrow small { display: block; font-size: 13px; color: var(--label2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
-  .kind { font-size: 11px; font-weight: 700; letter-spacing: .3px; border-radius: 5px; padding: 1px 5px; margin-right: 6px; text-transform: uppercase; vertical-align: 1px; }
+  .kind { font-size: 11px; font-weight: 700; letter-spacing: .3px; border-radius: 5px; padding: 1px 5px; margin-inline-end: 6px; text-transform: uppercase; vertical-align: 1px; }
   .kind.release { color: var(--green); background: rgba(52, 199, 89, .14); }
   .kind.beta { color: var(--orange); background: rgba(255, 149, 0, .14); }
   .kind.alpha { color: var(--red); background: rgba(255, 59, 48, .13); }
@@ -239,7 +239,7 @@
   .switch:active { opacity: 1; }
 
   .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
-  .gallery button { display: block; border-radius: 12px; overflow: hidden; background: var(--card); text-align: left; }
+  .gallery button { display: block; border-radius: 12px; overflow: hidden; background: var(--card); text-align: start; }
   .gallery img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--fill); }
   .gallery span { display: block; padding: 7px 10px 9px; font-size: 13px; color: var(--label2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lightbox { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, .9); display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -252,7 +252,7 @@
   .scard h3 { margin: 0; padding: 16px 18px 6px; font-size: 17px; text-align: center; }
   .scard .stext { padding: 0 18px 4px; text-align: center; font-size: 14px; color: var(--label2); margin: 0; }
   .slist { overflow-y: auto; padding: 6px 0; }
-  .srow { display: flex; align-items: center; gap: 11px; width: 100%; padding: 9px 18px; text-align: left; }
+  .srow { display: flex; align-items: center; gap: 11px; width: 100%; padding: 9px 18px; text-align: start; }
   .srow img { width: 34px; height: 34px; border-radius: 8px; object-fit: cover; image-rendering: pixelated; background: var(--fill); flex: none; }
   .srow span { flex: 1; min-width: 0; }
   .srow b { display: block; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -289,6 +289,8 @@
   html.ev .item { background-image: var(--cap); background-repeat: repeat-x; background-position: 0 -4px; }
   html.ev .item:nth-child(2n) { background-position-x: -70px; }
   html.ev .item:nth-child(3n) { background-position-x: -115px; }
+  [dir=rtl] .vrow + .vrow::before { left: 0; right: 16px; }
+  [dir=rtl] .switch.on i { transform: translateX(-20px); }
 </style>
 </head>
 <body>

@@ -318,7 +318,8 @@ static void CGLoadImage(NSString *url, void (^done)(UIImage *image)) {
 // The game's store data (Steam's appdetails: description, screenshots, header picture) in the iPad's language;
 // done on the main thread, nil when there is none
 static void CGLoadStore(NSString *appID, void (^done)(NSDictionary *store)) {
-    NSString *language = [NSLocale.preferredLanguages.firstObject hasPrefix:@"de"] ? @"german" : @"english";
+    NSString *code = currentLanguageCode();
+    NSString *language = [code hasPrefix:@"de"] ? @"german" : [code hasPrefix:@"ar"] ? @"arabic" : @"english";
     NSString *url = [NSString stringWithFormat:@"https://store.steampowered.com/api/appdetails?appids=%@&l=%@", appID, language];
     CGFetch(url, 3 * 24 * 3600, ^(NSData *data) {
         id json = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;

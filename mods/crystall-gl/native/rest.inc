@@ -193,7 +193,7 @@ static int numbers(GLenum what, double *o) {
         case GL_COPY_WRITE_BUFFER_BINDING: return one(S.copyWrite);
         case GL_PIXEL_PACK_BUFFER_BINDING: return one(S.pack);
         case GL_PIXEL_UNPACK_BUFFER_BINDING: return one(S.unpack);
-        case GL_ELEMENT_ARRAY_BUFFER_BINDING: { Buf *b = vaoNow() ? vaoNow()->index : nullptr; for (auto &k : bufs) if (b && k.second == b) return one(k.first); return one(0); }
+        case GL_ELEMENT_ARRAY_BUFFER_BINDING: { Buf *b = vaoNow() ? vaoNow()->index : looseIndex; for (auto &k : bufs) if (b && k.second == b) return one(k.first); return one(0); }
         case GL_VERTEX_ARRAY_BINDING: return one(S.vao);
         case GL_DRAW_FRAMEBUFFER_BINDING: return one(S.drawFbo);
         case GL_READ_FRAMEBUFFER_BINDING: return one(S.readFbo);
