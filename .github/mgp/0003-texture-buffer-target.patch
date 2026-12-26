@@ -1,0 +1,117 @@
+diff --git a/src/main/cpp/gl/buffer.cpp b/src/main/cpp/gl/buffer.cpp
+index 4fbddc1..878c4e1 100644
+--- a/src/main/cpp/gl/buffer.cpp
++++ b/src/main/cpp/gl/buffer.cpp
+@@ -336,6 +336,7 @@ GLboolean glIsBuffer(GLuint buffer) {
+ 
+ void glBindBuffer(GLenum target, GLuint buffer) {
+     LOG()
++    target = crystall_buffer_target(target);
+     LOG_D("glBindBuffer, target = %s, buffer = %d", glEnumToString(target), buffer)
+     set_bound_buffer_by_target(target, buffer);
+     // save ibo binding to vao
+@@ -692,6 +693,7 @@ void glTexBufferRange(GLenum target, GLenum internalformat, GLuint buffer, GLint
+ 
+ void glBufferData(GLenum target, GLsizeiptr size, const void* data, GLenum usage) {
+     LOG()
++    target = crystall_buffer_target(target);
+     LOG_D("glBufferData, target = %s, size = %d, data = 0x%x, usage = %s", glEnumToString(target), size, data,
+           glEnumToString(usage))
+     GLES.glBufferData(target, size, data, usage);
+@@ -701,6 +703,7 @@ void glBufferData(GLenum target, GLsizeiptr size, const void* data, GLenum usage
+ 
+ void* glMapBuffer(GLenum target, GLenum access) {
+     LOG()
++    target = crystall_buffer_target(target);
+     LOG_D("glMapBuffer, target = %s, access = %s", glEnumToString(target), glEnumToString(access))
+     if (g_gles_caps.GL_OES_mapbuffer) {
+         return GLES.glMapBufferOES(target, access);
+@@ -748,6 +751,7 @@ extern "C"
+ 
+ void* glMapBufferRange(GLenum target, GLintptr offset, GLsizeiptr length, GLbitfield access) {
+     LOG()
++    target = crystall_buffer_target(target);
+     if (global_settings.buffer_coherent_as_flush) access &= ~GL_MAP_FLUSH_EXPLICIT_BIT;
+     //    access |= GL_MAP_UNSYNCHRONIZED_BIT;
+     return GLES.glMapBufferRange(target, offset, length, access);
+@@ -755,6 +759,7 @@ void* glMapBufferRange(GLenum target, GLintptr offset, GLsizeiptr length, GLbitf
+ 
+ GLboolean glUnmapBuffer(GLenum target) {
+     LOG()
++    target = crystall_buffer_target(target);
+     LOG_D("%s(%s)", __func__, glEnumToString(target));
+     if (g_gles_caps.GL_OES_mapbuffer) return GLES.glUnmapBuffer(target);
+ 
+@@ -765,6 +770,7 @@ GLboolean glUnmapBuffer(GLenum target) {
+ 
+ void glBufferStorage(GLenum target, GLsizeiptr size, const void* data, GLbitfield flags) {
+     LOG()
++    target = crystall_buffer_target(target);
+     if (GLES.glBufferStorageEXT) {
+         if (global_settings.buffer_coherent_as_flush && ((flags & GL_MAP_PERSISTENT_BIT) != 0 ||
+             (flags & GL_DYNAMIC_STORAGE_BIT) != 0))
+@@ -776,6 +782,7 @@ void glBufferStorage(GLenum target, GLsizeiptr size, const void* data, GLbitfiel
+ 
+ void glFlushMappedBufferRange(GLenum target, GLintptr offset, GLsizeiptr length) {
+     LOG()
++    target = crystall_buffer_target(target);
+     if (!global_settings.buffer_coherent_as_flush) GLES.glFlushMappedBufferRange(target, offset, length);
+ }
+ 
+diff --git a/src/main/cpp/gl/gl_native.cpp b/src/main/cpp/gl/gl_native.cpp
+index e45f66a..ccf2a5e 100644
+--- a/src/main/cpp/gl/gl_native.cpp
++++ b/src/main/cpp/gl/gl_native.cpp
+@@ -25,7 +25,7 @@ NATIVE_FUNCTION_HEAD(void, glBlendEquationSeparate, GLenum modeRGB, GLenum modeA
+ NATIVE_FUNCTION_HEAD(void, glBlendFunc, GLenum sfactor, GLenum dfactor) NATIVE_FUNCTION_END_NO_RETURN(void, glBlendFunc, sfactor,dfactor)
+ NATIVE_FUNCTION_HEAD(void, glBlendFuncSeparate, GLenum sfactorRGB, GLenum dfactorRGB, GLenum sfactorAlpha, GLenum dfactorAlpha) NATIVE_FUNCTION_END_NO_RETURN(void, glBlendFuncSeparate, sfactorRGB,dfactorRGB,sfactorAlpha,dfactorAlpha)
+ //NATIVE_FUNCTION_HEAD(void, glBufferData, GLenum target, GLsizeiptr size, const void *data, GLenum usage) NATIVE_FUNCTION_END_NO_RETURN(void, glBufferData, target,size,data,usage)
+-NATIVE_FUNCTION_HEAD(void, glBufferSubData, GLenum target, GLintptr offset, GLsizeiptr size, const void *data) NATIVE_FUNCTION_END_NO_RETURN(void, glBufferSubData, target,offset,size,data)
++NATIVE_FUNCTION_HEAD(void, glBufferSubData, GLenum target, GLintptr offset, GLsizeiptr size, const void *data) NATIVE_FUNCTION_END_NO_RETURN(void, glBufferSubData, crystall_buffer_target(target),offset,size,data)
+ //NATIVE_FUNCTION_HEAD(GLenum, glCheckFramebufferStatus, GLenum target) NATIVE_FUNCTION_END(GLenum, glCheckFramebufferStatus, target)
+ //NATIVE_FUNCTION_HEAD(void, glClear, GLbitfield mask) NATIVE_FUNCTION_END_NO_RETURN(void, glClear, mask)
+ NATIVE_FUNCTION_HEAD(void, glClearColor, GLfloat red, GLfloat green, GLfloat blue, GLfloat alpha) NATIVE_FUNCTION_END_NO_RETURN(void, glClearColor, red,green,blue,alpha)
+@@ -71,7 +71,7 @@ NATIVE_FUNCTION_HEAD(void, glGetActiveUniform, GLuint program, GLuint index, GLs
+ NATIVE_FUNCTION_HEAD(void, glGetAttachedShaders, GLuint program, GLsizei maxCount, GLsizei *count, GLuint *shaders) NATIVE_FUNCTION_END_NO_RETURN(void, glGetAttachedShaders, program,maxCount,count,shaders)
+ NATIVE_FUNCTION_HEAD(GLint, glGetAttribLocation, GLuint program, const GLchar *name) NATIVE_FUNCTION_END(GLint, glGetAttribLocation, program,name)
+ NATIVE_FUNCTION_HEAD(void, glGetBooleanv, GLenum pname, GLboolean *data) NATIVE_FUNCTION_END_NO_RETURN(void, glGetBooleanv, pname,data)
+-NATIVE_FUNCTION_HEAD(void, glGetBufferParameteriv, GLenum target, GLenum pname, GLint *params) NATIVE_FUNCTION_END_NO_RETURN(void, glGetBufferParameteriv, target,pname,params)
++NATIVE_FUNCTION_HEAD(void, glGetBufferParameteriv, GLenum target, GLenum pname, GLint *params) NATIVE_FUNCTION_END_NO_RETURN(void, glGetBufferParameteriv, crystall_buffer_target(target),pname,params)
+ //NATIVE_FUNCTION_HEAD(GLenum, glGetError) NATIVE_FUNCTION_END(GLenum, glGetError)
+ NATIVE_FUNCTION_HEAD(void, glGetFloatv, GLenum pname, GLfloat *data) NATIVE_FUNCTION_END_NO_RETURN(void, glGetFloatv, pname,data)
+ NATIVE_FUNCTION_HEAD(void, glGetFramebufferAttachmentParameteriv, GLenum target, GLenum attachment, GLenum pname, GLint *params) NATIVE_FUNCTION_END_NO_RETURN(void, glGetFramebufferAttachmentParameteriv, target,attachment,pname,params)
+@@ -168,7 +168,7 @@ NATIVE_FUNCTION_HEAD(void, glEndQuery, GLenum target) NATIVE_FUNCTION_END_NO_RET
+ NATIVE_FUNCTION_HEAD(void, glGetQueryiv, GLenum target, GLenum pname, GLint *params) NATIVE_FUNCTION_END_NO_RETURN(void, glGetQueryiv, target,pname,params)
+ NATIVE_FUNCTION_HEAD(void, glGetQueryObjectuiv, GLuint id, GLenum pname, GLuint *params) NATIVE_FUNCTION_END_NO_RETURN(void, glGetQueryObjectuiv, id,pname,params)
+ //NATIVE_FUNCTION_HEAD(GLboolean, glUnmapBuffer, GLenum target) NATIVE_FUNCTION_END(GLboolean, glUnmapBuffer, target)
+-NATIVE_FUNCTION_HEAD(void, glGetBufferPointerv, GLenum target, GLenum pname, void **params) NATIVE_FUNCTION_END_NO_RETURN(void, glGetBufferPointerv, target,pname,params)
++NATIVE_FUNCTION_HEAD(void, glGetBufferPointerv, GLenum target, GLenum pname, void **params) NATIVE_FUNCTION_END_NO_RETURN(void, glGetBufferPointerv, crystall_buffer_target(target),pname,params)
+ //NATIVE_FUNCTION_HEAD(void, glDrawBuffers, GLsizei n, const GLenum *bufs) NATIVE_FUNCTION_END_NO_RETURN(void, glDrawBuffers, n,bufs)
+ NATIVE_FUNCTION_HEAD(void, glUniformMatrix2x3fv, GLint location, GLsizei count, GLboolean transpose, const GLfloat *value) NATIVE_FUNCTION_END_NO_RETURN(void, glUniformMatrix2x3fv, location,count,transpose,value)
+ NATIVE_FUNCTION_HEAD(void, glUniformMatrix3x2fv, GLint location, GLsizei count, GLboolean transpose, const GLfloat *value) NATIVE_FUNCTION_END_NO_RETURN(void, glUniformMatrix3x2fv, location,count,transpose,value)
+@@ -212,7 +212,7 @@ NATIVE_FUNCTION_HEAD(void, glClearBufferiv, GLenum buffer, GLint drawbuffer, con
+ NATIVE_FUNCTION_HEAD(void, glClearBufferuiv, GLenum buffer, GLint drawbuffer, const GLuint *value) NATIVE_FUNCTION_END_NO_RETURN(void, glClearBufferuiv, buffer,drawbuffer,value)
+ NATIVE_FUNCTION_HEAD(void, glClearBufferfv, GLenum buffer, GLint drawbuffer, const GLfloat *value) NATIVE_FUNCTION_END_NO_RETURN(void, glClearBufferfv, buffer,drawbuffer,value)
+ NATIVE_FUNCTION_HEAD(void, glClearBufferfi, GLenum buffer, GLint drawbuffer, GLfloat depth, GLint stencil) NATIVE_FUNCTION_END_NO_RETURN(void, glClearBufferfi, buffer,drawbuffer,depth,stencil)
+-NATIVE_FUNCTION_HEAD(void, glCopyBufferSubData, GLenum readTarget, GLenum writeTarget, GLintptr readOffset, GLintptr writeOffset, GLsizeiptr size) NATIVE_FUNCTION_END_NO_RETURN(void, glCopyBufferSubData, readTarget,writeTarget,readOffset,writeOffset,size)
++NATIVE_FUNCTION_HEAD(void, glCopyBufferSubData, GLenum readTarget, GLenum writeTarget, GLintptr readOffset, GLintptr writeOffset, GLsizeiptr size) NATIVE_FUNCTION_END_NO_RETURN(void, glCopyBufferSubData, crystall_buffer_target(readTarget),crystall_buffer_target(writeTarget),readOffset,writeOffset,size)
+ NATIVE_FUNCTION_HEAD(void, glGetUniformIndices, GLuint program, GLsizei uniformCount, const GLchar *const*uniformNames, GLuint *uniformIndices) NATIVE_FUNCTION_END_NO_RETURN(void, glGetUniformIndices, program,uniformCount,uniformNames,uniformIndices)
+ NATIVE_FUNCTION_HEAD(void, glGetActiveUniformsiv, GLuint program, GLsizei uniformCount, const GLuint *uniformIndices, GLenum pname, GLint *params) NATIVE_FUNCTION_END_NO_RETURN(void, glGetActiveUniformsiv, program,uniformCount,uniformIndices,pname,params)
+ NATIVE_FUNCTION_HEAD(GLuint, glGetUniformBlockIndex, GLuint program, const GLchar *uniformBlockName) NATIVE_FUNCTION_END(GLuint, glGetUniformBlockIndex, program,uniformBlockName)
+diff --git a/src/main/cpp/gl/mg.h b/src/main/cpp/gl/mg.h
+index c94098c..a0218d4 100644
+--- a/src/main/cpp/gl/mg.h
++++ b/src/main/cpp/gl/mg.h
+@@ -60,6 +60,12 @@ struct hardware_s {
+ typedef struct hardware_s *hardware_t;
+ extern hardware_t hardware;
+ 
++// Crystall: Minecraft 26.4 binds, fills and maps its texel buffers (the clouds) through GL_TEXTURE_BUFFER. OpenGL ES
++// before 3.2 has no such target, so mapping gave nothing and the game stopped. The copy target does the same work.
++static inline GLenum crystall_buffer_target(GLenum target) {
++    return target == GL_TEXTURE_BUFFER && hardware && hardware->emulate_texture_buffer ? GL_COPY_WRITE_BUFFER : target;
++}
++
+ struct gl_state_s {
+     GLsizei proxy_width;
+     GLsizei proxy_height;
