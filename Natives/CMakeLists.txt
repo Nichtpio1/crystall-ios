@@ -242,6 +242,7 @@ target_link_libraries(Crystall
   "-framework CoreFoundation"
   "-framework CoreGraphics"
   "-framework CoreImage"
+  "-framework CoreMedia"
   "-framework CoreMotion"
   "-framework GameController"
   "-framework ImageIO"
