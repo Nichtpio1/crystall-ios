@@ -5,7 +5,8 @@ on:
     paths: ['website/**', 'Natives/resources/report.js', '.github/workflows/website.yml']
   # The site offers Crystall for Windows and Mac: it goes online once both can be downloaded
   workflow_run:
-    workflows: ['Crystall for Windows', 'Crystall for Mac', 'Crystall for Linux']
+    # Build Crystall: a new version is in the source then
+    workflows: ['Crystall for Windows', 'Crystall for Mac', 'Crystall for Linux', 'Build Crystall']
     types: [completed]
     branches: ['main']
   # The download numbers
@@ -44,6 +45,8 @@ jobs:
         with: { ref: main }
       # The form for reports is the same as in the app
       - run: cp Natives/resources/report.js website/
+      # The source for SideStore and AltStore, with its picture
+      - run: python3 -m json.tool source.json > /dev/null && cp source.json branding/crystall-icon.png website/
       - run: python3 .github/downloads.py test && python3 .github/downloads.py website
         env:
           GH_TOKEN: ${{ github.token }}
