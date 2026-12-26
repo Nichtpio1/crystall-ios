@@ -14,7 +14,10 @@
 #import "CrystallJavaDownloader.h"
 #import "CrystallLoadingView.h"
 #import "CrystallBenchmark.h"
+#import "CrystallCloud.h"
 #import "CrystallPCPage.h"
+#import "CrystallSkins.h"
+#import "CrystallWorldViewer.h"
 #import "CrystallStartup.h"
 #import "CrystallWatch.h"
 #import "CustomControlsViewController.h"
@@ -253,6 +256,70 @@ static void Startup(void) {
     if (!CrystallStartup.hasOwnFile) fprintf(stderr, "UITEST a broken video takes the good one away\n");
 }
 
+// Worlds in iCloud with an ordinary folder in its place, and one simulator that plays both devices
+static void Cloud(void) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    NSUserDefaults *defaults = NSUserDefaults.standardUserDefaults;
+    NSString *folder = [out stringByAppendingPathComponent:@"Drive"], *inside = [folder stringByAppendingPathComponent:@"Crystall Worlds"];
+    NSString *saves = [@(getenv("GAME_DIR")) stringByAppendingPathComponent:@"saves"].stringByStandardizingPath, *world = [saves stringByAppendingPathComponent:@"Cloud world"];
+    NSString *file = [world stringByAppendingPathComponent:@"region/r.0.0.mca"], *number = @"0A0A0A0A-1111-2222-3333-444444444444", *home = [@(getenv("AME_HOME")) stringByAppendingString:@"/"];
+    void (^put)(NSString *) = ^(NSString *text) {
+        [fm createDirectoryAtPath:file.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
+        [text writeToFile:file atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        [@"level" writeToFile:[world stringByAppendingPathComponent:@"level.dat"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    };
+    NSString *(^has)(void) = ^{ return [NSString stringWithContentsOfFile:file encoding:NSUTF8StringEncoding error:nil]; };
+    NSDictionary *(^link)(void) = ^{ return (NSDictionary *)[defaults dictionaryForKey:@"crystall.cloud.worlds"][number]; };
+    NSArray *(^zips)(void) = ^{ return [[fm contentsOfDirectoryAtPath:inside error:nil] filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF ENDSWITH '.zip'"]]; };
+    void (^expect)(BOOL, NSString *) = ^(BOOL ok, NSString *what) { fprintf(stderr, "UITEST cloud %s %s: %s, %s, %s\n", ok ? "ok" : "FAILED", what.UTF8String, has().UTF8String, link().description.UTF8String, zips().description.UTF8String); };
+    void (^sync)(void) = ^{ Main(^{ [CrystallCloud sync]; }); sleep(3); };
+    [fm removeItemAtPath:folder error:nil];
+    [fm removeItemAtPath:world error:nil];
+    [fm createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
+    [defaults setObject:[[NSURL fileURLWithPath:folder isDirectory:YES] bookmarkDataWithOptions:0 includingResourceValuesForKeys:nil relativeToURL:nil error:nil] forKey:@"crystall.cloud.folder"];
+    put(@"one");
+    NSString *path = [world hasPrefix:home] ? [world substringFromIndex:home.length] : world;
+    [defaults setObject:@{number: @{@"path": path, @"rev": @0, @"stamp": @""}} forKey:@"crystall.cloud.worlds"];
+    Main(^{ [CrystallCloud openFrom:Top()]; });
+    sleep(3);
+    expect(zips().count == 1 && [link()[@"rev"] intValue] == 1, @"put");
+    Shot(@"13-cloud", 1);
+    NSDictionary *first = link();
+    // The other device: nothing here yet, one tap brings it
+    [fm removeItemAtPath:world error:nil];
+    [defaults setObject:@{} forKey:@"crystall.cloud.worlds"];
+    sync();
+    Shot(@"13-cloud-there", 1);
+    Main(^{
+        UITableViewController *page = (id)[(UINavigationController *)Top() topViewController];
+        if ([page.tableView numberOfSections] == 3) [page tableView:page.tableView didSelectRowAtIndexPath:[NSIndexPath indexPathForRow:0 inSection:2]];
+    });
+    sleep(3);
+    expect([has() isEqual:@"one"] && [link()[@"rev"] intValue] == 1, @"take");
+    sleep(1);
+    put(@"two!");
+    sync();
+    expect(zips().count == 1 && [link()[@"rev"] intValue] == 2, @"put again");
+    // Back on the first one, which has not played since
+    put(@"one");
+    NSMutableDictionary *old = first.mutableCopy;
+    Main(^{ [CrystallCloud sync]; });
+    sleep(1);
+    sleep(2); // that was the third version, from here
+    expect(zips().count == 1 && [link()[@"rev"] intValue] == 3, @"put a third time");
+    put(@"played here too");
+    old[@"rev"] = @2;
+    [defaults setObject:@{number: old} forKey:@"crystall.cloud.worlds"];
+    sync();
+    NSUInteger both = [[fm contentsOfDirectoryAtPath:saves error:nil] filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF BEGINSWITH 'Cloud world'"]].count;
+    expect(both == 2 && [has() isEqual:@"one"] && [link()[@"rev"] intValue] == 3, @"both played");
+    Shot(@"13-cloud-both", 1);
+    Close();
+    for (NSString *one in [fm contentsOfDirectoryAtPath:saves error:nil]) if ([one hasPrefix:@"Cloud world"]) [fm removeItemAtPath:[saves stringByAppendingPathComponent:one] error:nil];
+    [defaults removeObjectForKey:@"crystall.cloud.worlds"];
+    [defaults removeObjectForKey:@"crystall.cloud.folder"];
+}
+
 static void Visit(BOOL deep) {
     LauncherNavigationController *(^content)(void) = ^{ return (LauncherNavigationController *)[(UISplitViewController *)UIWindow.mainWindow.rootViewController viewControllers].lastObject; };
     LauncherMenuViewController *(^menu)(void) = ^{ return (LauncherMenuViewController *)[(UINavigationController *)[(UISplitViewController *)UIWindow.mainWindow.rootViewController viewControllers].firstObject viewControllers].firstObject; };
@@ -282,6 +349,13 @@ static void Visit(BOOL deep) {
         });
         Down(name, page);
     }
+    Main(^{ [CrystallSkins openFrom:Top()]; });
+    Shot(@"12-skins", 5);
+    Close();
+    Main(^{ [CrystallCloud openFrom:Top()]; });
+    Shot(@"13-cloud-start", 1.5);
+    Close();
+    Cloud();
     // What Home opens for other devices
     Main(^{ [CrystallWatch openFrom:Top()]; });
     Shot(@"15-watch", 1.5);
