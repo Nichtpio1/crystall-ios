@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "id": "bobby",
+  "version": "5.2.11.1+mc1.21.11",
+  "name": "Bobby",
+  "description": "Allows for render distances greater than the server\u0027s view-distance setting.",
+  "authors": [
+    "johni0702"
+  ],
+  "contact": {
+    "homepage": "https://modrinth.com/mod/bobby",
+    "sources": "https://github.com/johni0702/bobby",
+    "issues": "https://github.com/johni0702/bobby/issues"
+  },
+  "license": "LGPL-3.0-or-later",
+  "icon": "assets/bobby/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "de.johni0702.minecraft.bobby.Bobby"
+    ],
+    "modmenu": [
+      "de.johni0702.minecraft.bobby.BobbyModMenuApiImpl"
+    ],
+    "sodium:config_api_user": [
+      "de.johni0702.minecraft.bobby.SodiumConfigEntrypoint"
+    ]
+  },
+  "mixins": [
+    "bobby.mixins.json",
+    "bobby-sodium06-compat.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": "\u003e\u003d0.16.9",
+    "minecraft": "~1.21.9"
+  },
+  "suggests": {
+    "cloth-config2": "^20.0.149",
+    "modmenu": "^17.0.0-alpha.1"
+  },
+  "breaks": {
+    "sodium": "\u003c0.6.0"
+  },
+  "custom": {},
+  "jars": [
+    {
+      "file": "META-INF/jars/config-1.4.2.jar"
+    },
+    {
+      "file": "META-INF/jars/configurate-core-4.1.2.jar"
+    },
+    {
+      "file": "META-INF/jars/configurate-hocon-4.1.2.jar"
+    },
+    {
+      "file": "META-INF/jars/fabric-api-base-1.0.5+4ebb5c0853.jar"
+    },
+    {
+      "file": "META-INF/jars/fabric-command-api-v2-2.4.6+4ebb5c0853.jar"
+    },
+
+Welcome to Gradle 9.2.1!
+
+Here are the highlights of this release:
+ - Windows ARM support
+ - Improved publishing APIs
+ - Better guidance for dependency verification failures
+
+For more details see https://docs.gradle.org/9.2.1/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :
+Fabric Loom: 1.14.10
+
+Cannot remap modifiers because it does not exists in any of the targets [] or their parents.
+
+> Task :compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :processResources
+> Task :classes
+> Task :jar
+> Task :processIncludeJars
+> Task :remapJar
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run-1798324167654.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1m 22s
+5 actionable tasks: 5 executed
