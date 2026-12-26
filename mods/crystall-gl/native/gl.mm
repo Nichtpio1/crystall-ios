@@ -1195,6 +1195,14 @@ void glRenderbufferStorageMultisample(GLenum a, GLsizei, GLenum internal, GLsize
 
 // ---------------------------------------------------------------- render passes
 
+// OptiFine for 1.7.10 hangs a colour picture in as the depth: OpenGL leaves it out, Metal would end the game
+static bool deep(const Attachment &a) {
+    if (!a.t) return false;
+    if (a.t->f.kind == 'd' || a.t->f.kind == 's') return true;
+    static int told;
+    if (told++ < 3) LOG(@"picture %u (%d x %d, format %d) is no depth picture", a.t->name, a.t->w, a.t->h, (int)a.t->f.pf);
+    return false;
+}
 static void targetsNow(Pass &p) {
     Fbo *f = fboOf(S.drawFbo);
     p = {};
@@ -1214,7 +1222,7 @@ static void targetsNow(Pass &p) {
         p.fcolor[i] = a.t->f.pf;
         p.opaque[i] = a.t->f.opaque;
     }
-    if (fits(f->depth)) p.depth = f->depth, p.fdepth = f->depth.t->f.pf;
+    if (deep(f->depth) && fits(f->depth)) p.depth = f->depth, p.fdepth = f->depth.t->f.pf;
     if (f->stencil.t && f->stencil.t->f.kind == 's' && fits(f->stencil)) p.stencil = f->stencil, p.fstencil = f->stencil.t->f.pf;
 }
 static bool sameTargets(const Attachment *color, const Attachment &depth, const Attachment &stencil, const Pass &p) {
@@ -1258,7 +1266,7 @@ static void flushPend() {
         p.opaque[i] = p.color[i].t->f.opaque;
         p.w = std::max(1, p.color[i].t->w >> p.color[i].level), p.h = std::max(1, p.color[i].t->h >> p.color[i].level);
     }
-    if (pend.depth.t && metal(pend.depth.t)) p.depth = pend.depth, p.fdepth = p.depth.t->f.pf;
+    if (deep(pend.depth) && metal(pend.depth.t)) p.depth = pend.depth, p.fdepth = p.depth.t->f.pf;
     if (pend.stencil.t && metal(pend.stencil.t)) p.stencil = pend.stencil, p.fstencil = p.stencil.t->f.pf;
     startPass(p, pend.bits);
 }
