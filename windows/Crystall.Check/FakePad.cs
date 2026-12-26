@@ -279,7 +279,7 @@ public sealed class FakePad
             else File.Move(Path.Combine(part, name), Path.Combine(folder, name), true);
             Json(link, new JsonObject { ["path"] = name, ["size"] = 0 });
         }
-        catch (PadException e) { link.Send(Kind.Error, Encoding.UTF8.GetBytes(e.Message)); }
+        catch (PadException e) { Directory.Delete(part, true); link.Send(Kind.Error, Encoding.UTF8.GetBytes(e.Message)); }
         finally { if (Directory.Exists(part)) Directory.Delete(part, true); }
         try { link.Receive(out _); } catch (IOException) { }
     }

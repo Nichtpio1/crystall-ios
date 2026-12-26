@@ -1,0 +1,20 @@
+<p:PadPage x:Class="Crystall.Pages.GetPage" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:Crystall" xmlns:p="clr-namespace:Crystall.Pages"><DockPanel Margin="24,16,0,0">
+<TextBlock DockPanel.Dock="Top" Text="Get mods and packs" Classes="Title"/>
+<TextBlock x:Name="Off" DockPanel.Dock="Top" Classes="Quiet" Text="Connect your device to put mods, resource packs and shader packs on it."/>
+<StackPanel x:Name="Top" DockPanel.Dock="Top" Margin="0,0,28,0">
+  <DockPanel>
+    <ComboBox x:Name="Version" MinWidth="210" DisplayMemberBinding="{Binding Name}" SelectionChanged="Chose" AutomationProperties.Name="Version"/>
+    <ComboBox x:Name="KindBox" MinWidth="150" Margin="8,0,0,0" SelectedIndex="0" SelectionChanged="Chose" AutomationProperties.Name="Kind"><ComboBoxItem Content="Mods" Tag="mods"/><ComboBoxItem Content="Resource packs" Tag="resourcepacks"/><ComboBoxItem Content="Shader packs" Tag="shaderpacks"/></ComboBox>
+    <TextBox x:Name="Words" Margin="8,0,0,0" Padding="10,6" Watermark="Search Modrinth" TextChanged="Typed" AutomationProperties.Name="Search Modrinth"/>
+  </DockPanel>
+  <TextBlock x:Name="Note" Classes="Quiet" FontSize="13" Margin="0,12,0,12"/>
+  <ProgressBar x:Name="Bar" Maximum="1" Height="4" Margin="0,0,0,12" IsVisible="False"/>
+</StackPanel>
+<ScrollViewer x:Name="Scroll" VerticalScrollBarVisibility="Auto" Focusable="False"><ItemsControl x:Name="List" Focusable="False" Margin="0,0,28,28"><ItemsControl.ItemTemplate><DataTemplate>
+  <Border Classes="Row"><DockPanel>
+    <Button DockPanel.Dock="Right" Content="Send to device" Padding="14,6" Margin="14,0,0,0" VerticalAlignment="Center" Tag="{Binding}" Click="Get" AutomationProperties.Name="{Binding GetName}"/>
+    <Border Width="48" Height="48" CornerRadius="7" Background="#3A3044" Margin="0,0,14,0" VerticalAlignment="Top"><Grid><c:Glyph Kind="package" Size="18" Foreground="{StaticResource AccentText}" HorizontalAlignment="Center"/><c:WebImage Address="{Binding Icon}" Width="48" Height="48"/></Grid></Border>
+    <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Title}" Classes="Strong"/><TextBlock Text="{Binding About}" Classes="Quiet" FontSize="13" MaxHeight="36" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding More}" Classes="Quiet" FontSize="12"/></StackPanel>
+  </DockPanel></Border>
+</DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
+</DockPanel></p:PadPage>

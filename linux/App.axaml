@@ -1,0 +1,32 @@
+<Application x:Class="Crystall.App" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:Crystall" Name="Crystall" RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <SolidColorBrush x:Key="Back" Color="#141216"/>
+    <SolidColorBrush x:Key="Card" Color="#232027"/>
+    <SolidColorBrush x:Key="CardOver" Color="#2C2931"/>
+    <SolidColorBrush x:Key="Edge" Color="#12FFFFFF"/>
+    <SolidColorBrush x:Key="Text1" Color="#F4F2F6"/>
+    <SolidColorBrush x:Key="Text2" Color="#A8A3AE"/>
+    <SolidColorBrush x:Key="Accent" Color="#8B46C8"/>
+    <SolidColorBrush x:Key="AccentText" Color="#C99AF2"/>
+    <SolidColorBrush x:Key="Good" Color="#30D158"/>
+    <SolidColorBrush x:Key="Bad" Color="#FF6961"/>
+    <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme><FluentTheme.Palettes><ColorPaletteResources x:Key="Dark" Accent="#8B46C8" RegionColor="#141216"/></FluentTheme.Palettes></FluentTheme>
+    <Style Selector="Window"><Setter Property="Background" Value="{StaticResource Back}"/><Setter Property="Foreground" Value="{StaticResource Text1}"/><Setter Property="FontSize" Value="14"/></Style>
+    <Style Selector="TextBlock.Title"><Setter Property="FontSize" Value="26"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,0,0,18"/></Style>
+    <Style Selector="TextBlock.Part"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,24,0,10"/></Style>
+    <Style Selector="TextBlock.Quiet"><Setter Property="Foreground" Value="{StaticResource Text2}"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
+    <Style Selector="TextBlock.Strong"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
+    <Style Selector="Border.Box"><Setter Property="Background" Value="{StaticResource Card}"/><Setter Property="CornerRadius" Value="8"/><Setter Property="ClipToBounds" Value="True"/></Style>
+    <Style Selector="Border.Row"><Setter Property="Background" Value="{StaticResource Card}"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="16,12"/><Setter Property="Margin" Value="0,0,0,4"/></Style>
+    <Style Selector="Button"><Setter Property="VerticalAlignment" Value="Center"/></Style>
+    <!-- A flat button for rows, pictures and the sidebar -->
+    <Style Selector="Button.Plain"><Setter Property="Background" Value="Transparent"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="HorizontalAlignment" Value="Stretch"/><Setter Property="CornerRadius" Value="7"/><Setter Property="Padding" Value="0"/></Style>
+    <Style Selector="Button.Plain:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{StaticResource CardOver}"/></Style>
+    <Style Selector="ToggleSwitch"><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="0,-6"/><Setter Property="MinWidth" Value="0"/></Style>
+    <Style Selector="ComboBox"><Setter Property="VerticalAlignment" Value="Center"/></Style>
+    <Style Selector="ProgressBar"><Setter Property="MinHeight" Value="3"/><Setter Property="Foreground" Value="#A468DC"/></Style>
+  </Application.Styles>
+</Application>

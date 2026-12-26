@@ -20,10 +20,10 @@ public sealed record Update(string Version, string Sha256, long Size)
 
     /// <summary>Gets the installer; it is only there afterwards if it is exactly the one that was announced.</summary>
     public Task GetAsync(HttpClient web, string to, IProgress<double>? progress = null, CancellationToken cancel = default) =>
-        Web.GetAsync(web, Place + "Crystall-Setup.exe", to, Size, Convert.FromHexString(Sha256), HashAlgorithmName.SHA256, progress, cancel);
+        Download.GetAsync(web, Place + "Crystall-Setup.exe", to, Size, Convert.FromHexString(Sha256), HashAlgorithmName.SHA256, progress, cancel);
 }
 
-static class Web
+public static class Download
 {
     /// <summary>Downloads a file and keeps it only if its checksum is right.</summary>
     public static async Task GetAsync(HttpClient web, string from, string to, long size, byte[] hash, HashAlgorithmName kind, IProgress<double>? progress, CancellationToken cancel)

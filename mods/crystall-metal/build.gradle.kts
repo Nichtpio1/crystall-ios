@@ -71,9 +71,15 @@ tasks.withType<JavaCompile>().configureEach {
 }
 
 tasks.processResources {
+    // The mod for Macs brings its engine along (mac.sh)
+    providers.gradleProperty("macLib").orNull?.let { from(it) { into("crystall") } }
     inputs.property("version", project.version)
     filesMatching("fabric.mod.json") {
         expand(mapOf("version" to project.version))
+        // gradle -Pandroid=true: the same mod for Crystall for Android, where the engine in vulkan/ draws
+        if (providers.gradleProperty("android").isPresent) {
+            filter { it.replace("Crystall Metal", "Crystall Vulkan").replace("Apple's Metal", "Vulkan").replace("crystall-ios", "Crystall-android") }
+        }
     }
 }
 

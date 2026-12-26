@@ -15,7 +15,7 @@ on:
       - '.github/workflows/website.yml'
       - '.github/downloads.py'
       - '.github/workflows/zero-jvm.yml'
-      # The apps for Mac and Windows too (mac.yml, pc.yml)
+      # The apps for Mac, Windows and Linux too (mac.yml, pc.yml, linux.yml)
       - 'mac/**'
       - '.github/workflows/mac.yml'
       - 'release-notes/mac.md'

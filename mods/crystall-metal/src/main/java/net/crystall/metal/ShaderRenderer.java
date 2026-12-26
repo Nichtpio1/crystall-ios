@@ -229,7 +229,7 @@ public final class ShaderRenderer {
         String broken = r.broken();
         if (broken != null) {
             r.delete();
-            throw new IllegalStateException("it needs something Crystall Metal can't do yet (" + broken + ")");
+            throw new IllegalStateException("it needs something Crystall " + CM.API + " can't do yet (" + broken + ")");
         }
         active = r;
     }

@@ -9,7 +9,15 @@ OLDER=
 case "$2" in *-1.21.*) OLDER="${2#*-}" ;; esac
 cd "$(dirname "$0")"
 uname -a
-if [ "$PART" = opengl ] || [ "$PART" = iris ]; then
+LIB="$PWD/build/native/libcrystallmetal.dylib"
+if [ "$PART" = vulkan ] || [ "$PART" = vulkanpacks ]; then
+  # Crystall Vulkan, the engine for Android, drawn by the CPU (lavapipe) and watched by Vulkan's own checks
+  bash vulkan/linux.sh "$PWD/build/native"
+  LIB="$PWD/build/native/libcrystallvulkan.so"
+elif [ "$PART" = mac ]; then
+  sw_vers
+  bash mac.sh "$R" "$HOME/metal-tools"
+elif [ "$PART" = opengl ] || [ "$PART" = iris ]; then
   sudo apt-get update -q >/dev/null
   sudo apt-get install -y -q --no-install-recommends xvfb xauth libgl1-mesa-dri libglx-mesa0 imagemagick >/dev/null
 else
@@ -25,7 +33,6 @@ clang++ -std=c++17 -O2 -fobjc-arc -Wall -Wno-unguarded-availability-new -dynamic
   -lspirv-cross-c -lspirv-cross-msl -lspirv-cross-hlsl -lspirv-cross-cpp -lspirv-cross-reflect -lspirv-cross-glsl -lspirv-cross-util -lspirv-cross-core \
   -framework Foundation -framework Metal -framework QuartzCore -framework AppKit
 fi
-LIB="$PWD/build/native/libcrystallmetal.dylib"
 VERSION=
 if [ -n "$OLDER" ]; then
   python3 older.py "$PWD/build/older" "$OLDER"
@@ -42,7 +49,7 @@ DISPLAY_RUN=
 LIMIT=540
 # A command that hangs is stopped after some seconds
 bounded() { perl -e 'alarm shift; exec @ARGV' "$@"; }
-if [ "$PART" = opengl ] || [ "$PART" = iris ]; then
+if [ "$PART" = opengl ] || [ "$PART" = iris ] || [ "$PART" = vulkan ] || [ "$PART" = vulkanpacks ]; then
   DISPLAY_RUN="xvfb-run -a"
   # Drawn by the CPU: only the pictures count
   export CRYSTALL_NO_TIMES=1
@@ -57,7 +64,7 @@ picture() {
 play() {
   # The same message about Metal is kept three times, not once per frame
   ( set -o pipefail; $DISPLAY_RUN gradle runPictures --console=plain -PmetalLib="$2" -PrunDir="run-$1" -Ptimes="$R/times-$1.txt" $VERSION $3 2>&1 \
-    | awk '/World loading finished/ {next} {k = $0; gsub(/0x[0-9a-f]+|[0-9]+/, "#", k)} !/MTL|Metal|validat/ || ++seen[k] <= 3 {print; fflush()}' > "$R/game-$1.txt" ) &
+    | awk '/World loading finished/ {next} {k = $0; gsub(/0x[0-9a-f]+|[0-9]+/, "#", k)} !/MTL|Metal|validat|Validation|VUID|Crystall Vulkan/ || ++seen[k] <= 3 {print; fflush()}' > "$R/game-$1.txt" ) &
   local p=$! t=0 profiled=
   while kill -0 $p 2>/dev/null; do
     sleep 5; t=$((t + 5))
@@ -93,10 +100,44 @@ set +e
 E=0
 # Metal's own checks: every mistake is written to the log, and the game goes on
 # Not where the speed is measured: the checks cost time
+case "$PART" in vulkan*) export VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation CRYSTALL_VULKAN_CACHE=/tmp ;; esac
 [ "$PART" = shaders ] && export MTL_DEBUG_LAYER=1 MTL_DEBUG_LAYER_ERROR_MODE=nslog MTL_DEBUG_LAYER_WARNING_MODE=ignore
 case "$PART" in
 metal) play metal "$LIB" || E=1 ;;
 opengl) play opengl off || E=1 ;;
+mac)
+# As a player has it: the mod with its engine inside, in a normal window that changes its size, then in full screen
+mkdir -p "$R/window" run
+soon() { bounded 15 "$@"; }
+for look in window full; do
+  printf 'onboardAccessibility:false\ntutorialStep:none\nfullscreen:%s\nsoundCategory_master:0.0\n' $([ $look = full ] && echo true || echo false) > run/options.txt
+  gradle runClient --console=plain -PmacLib="$PWD/build/native-mac" > "$R/game-$look.txt" 2>&1 & G=$!
+  for i in $(seq 60); do sleep 3; grep -q "Drawing with Metal" "$R/game-$look.txt" && break; kill -0 $G 2>/dev/null || break; done
+  sleep 25
+  soon osascript -e 'tell application "System Events" to set frontmost of (first process whose name is "java") to true'
+  sleep 2; soon screencapture -x "$R/window/$look-1.png"
+  if [ $look = window ]; then
+    soon osascript -e 'tell application "System Events" to tell (first process whose name is "java") to set size of window 1 to {620, 640}'
+    sleep 4; soon screencapture -x "$R/window/$look-2.png"
+  fi
+  grep -q "Drawing with Metal" "$R/game-$look.txt" && pgrep -f devlaunchinjector.Main >/dev/null || E=1
+  pkill -f devlaunchinjector.Main; wait $G
+done
+for f in "$R"/window/*.png; do picture "$f" "${f%.png}.jpg"; rm "$f"; done
+cp run/crash-reports/* "$R/" 2>/dev/null
+# And the scenes
+play metal "$PWD/build/native-mac/libcrystallmetal.dylib" || E=1 ;;
+vulkan)
+play vulkan "$LIB" || E=1
+# The mod for Crystall for Android
+mkdir -p "$R/android"
+for v in 1.21.11 1.21.10 1.21.8; do
+  S=
+  [ $v = 1.21.11 ] || { python3 older.py "$PWD/build/older-$v" $v; S="-Pmc=$v -Psources=$PWD/build/older-$v"; }
+  rm -f build/libs/*.jar
+  gradle remapJar -q --console=plain -Pandroid=true $S > "$R/android-$v.txt" 2>&1 && cp "$(ls build/libs/crystall-metal*.jar | grep -v sources | head -1)" "$R/android/crystall-metal$([ $v = 1.21.11 ] || echo -$v).jar" || E=1
+done
+ls -l "$R/android" ;;
 compare)
 # This version and an older one (OLD, a commit), in turns on the same computer: other computers have other speeds
 export CRYSTALL_COMPARE=1
@@ -125,7 +166,7 @@ done
 cd "$HERE"
 for f in "$R"/times-*.txt; do echo "== $(basename $f .txt)"; cat $f; done > "$R/compare.txt"
 ;;
-shaders|iris)
+shaders|iris|vulkanpacks)
 # Shader packs come straight from where their authors publish them and are not kept
 mkdir -p run-shaders/shaderpacks
 for slug in ${PACKS:-makeup-ultra-fast-shaders bsl-shaders complementary-reimagined complementary-unbound photon-shader bliss-shader solas-shader}; do
@@ -133,7 +174,11 @@ for slug in ${PACKS:-makeup-ultra-fast-shaders bsl-shaders complementary-reimagi
   echo "$slug: $url"
   curl -sL -A crystall-test "$url" -o "run-shaders/shaderpacks/$slug.zip" || true
 done
-if [ "$PART" = shaders ]; then
+if [ "$PART" = vulkanpacks ]; then
+  LIMIT=3000
+  mkdir -p run-vulkanpacks; mv run-shaders/shaderpacks run-vulkanpacks/
+  play vulkanpacks "$LIB" -Ppacks=true || E=1
+elif [ "$PART" = shaders ]; then
   play shaders "$LIB" -Ppacks=true || E=1
 else
   # Iris itself, for pictures to compare with. The Metal mod stays out of the way.

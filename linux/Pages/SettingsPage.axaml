@@ -1,0 +1,38 @@
+<p:PadPage x:Class="Crystall.Pages.SettingsPage" xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:Crystall" xmlns:p="clr-namespace:Crystall.Pages"><ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="24,16,28,28">
+<TextBlock Text="Settings" Classes="Title"/>
+<TextBlock Text="Your devices" Classes="Part" Margin="0,0,0,10"/>
+<ItemsControl x:Name="Pads" Focusable="False"><ItemsControl.ItemTemplate><DataTemplate>
+  <Border Classes="Row"><DockPanel>
+    <Button DockPanel.Dock="Right" Content="Remove" Padding="14,6" Tag="{Binding}" Click="Forget"/>
+    <Button DockPanel.Dock="Right" Content="Use" Padding="14,6" Margin="0,0,8,0" Tag="{Binding}" Click="Use"/>
+    <StackPanel><TextBlock Text="{Binding Name}" Classes="Strong"/><TextBlock Text="{Binding Address}" Classes="Quiet" FontSize="13"/></StackPanel>
+  </DockPanel></Border>
+</DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+<Button x:Name="AddButton" Content="Connect another device" Padding="16,6" Margin="0,8,0,0" HorizontalAlignment="Left" Click="AddPad"/>
+<ContentControl x:Name="Pairing" Focusable="False" Margin="0,10,0,0"/>
+<StackPanel x:Name="PcPart" IsVisible="False">
+  <TextBlock x:Name="PcHead" Classes="Part"/>
+  <TextBlock x:Name="PcNote" Classes="Quiet" FontSize="13" Margin="0,0,0,10"/>
+  <ItemsControl x:Name="Pcs" Focusable="False"><ItemsControl.ItemTemplate><DataTemplate>
+    <Border Classes="Row"><DockPanel>
+      <Button DockPanel.Dock="Right" Content="{Binding BlockText}" Padding="14,6" Tag="{Binding}" Click="Block" IsVisible="{Binding BlockShown}"/>
+      <Button DockPanel.Dock="Right" Content="Remove" Padding="14,6" Margin="0,0,8,0" Tag="{Binding}" Click="RemovePc" IsVisible="{Binding RemoveShown}"/>
+      <StackPanel><TextBlock Text="{Binding Name}" Classes="Strong"/><TextBlock Text="{Binding About}" Classes="Quiet" FontSize="13"/></StackPanel>
+    </DockPanel></Border>
+  </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+  <Border x:Name="DayRow" Classes="Row"><DockPanel><ToggleSwitch x:Name="DayBox" DockPanel.Dock="Right" OnContent="" OffContent="" AutomationProperties.Name="Pairings last 1 day" IsCheckedChanged="DayChanged"/><StackPanel><TextBlock Text="Pairings last 1 day" Classes="Strong"/><TextBlock Text="A PC needs a new code after a day. Off: it stays paired until you remove it." Classes="Quiet" FontSize="13"/></StackPanel></DockPanel></Border>
+</StackPanel>
+<TextBlock Text="On this PC" Classes="Part"/>
+<Border Classes="Row"><DockPanel><ToggleSwitch x:Name="BackupBox" DockPanel.Dock="Right" OnContent="" OffContent="" AutomationProperties.Name="Back up worlds by itself" IsCheckedChanged="Switched"/><StackPanel><TextBlock Text="Back up worlds by itself" Classes="Strong"/><TextBlock Text="Copies every world you played to this PC, once a day and while no game runs. The newest 7 copies of each world stay." Classes="Quiet" FontSize="13"/></StackPanel></DockPanel></Border>
+<Border Classes="Row"><DockPanel><ToggleSwitch x:Name="TrayBox" DockPanel.Dock="Right" OnContent="" OffContent="" AutomationProperties.Name="Keep running when I close the window" IsCheckedChanged="Switched"/><StackPanel><TextBlock Text="Keep running when I close the window" Classes="Strong"/><TextBlock Text="Backups go on. Some desktops show an icon beside the clock; opening Crystall again brings the window back." Classes="Quiet" FontSize="13"/></StackPanel></DockPanel></Border>
+<Border Classes="Row"><DockPanel><ToggleSwitch x:Name="MenuBox" DockPanel.Dock="Right" OnContent="" OffContent="" AutomationProperties.Name="Show in the app menu" IsCheckedChanged="Switched"/><StackPanel><TextBlock Text="Show in the app menu" Classes="Strong"/><TextBlock Text="Puts Crystall among your other programs. Move the AppImage to a place where it can stay first." Classes="Quiet" FontSize="13"/></StackPanel></DockPanel></Border>
+<Border Classes="Row"><DockPanel><ToggleSwitch x:Name="StartBox" DockPanel.Dock="Right" OnContent="" OffContent="" AutomationProperties.Name="Open at login" IsCheckedChanged="Switched"/><StackPanel><TextBlock Text="Open at login" Classes="Strong"/><TextBlock Text="Crystall starts in the background when you sign in." Classes="Quiet" FontSize="13"/></StackPanel></DockPanel></Border>
+<TextBlock Text="Folders" Classes="Part"/>
+<Border Classes="Row"><DockPanel><Button DockPanel.Dock="Right" Content="Change…" Padding="14,6" Tag="Pictures" Click="Change"/><StackPanel><TextBlock Text="Screenshots" Classes="Strong"/><TextBlock x:Name="PicturesText" Classes="Quiet" FontSize="13"/></StackPanel></DockPanel></Border>
+<Border Classes="Row"><DockPanel><Button DockPanel.Dock="Right" Content="Change…" Padding="14,6" Tag="Clips" Click="Change"/><StackPanel><TextBlock Text="Clips" Classes="Strong"/><TextBlock x:Name="ClipsText" Classes="Quiet" FontSize="13"/></StackPanel></DockPanel></Border>
+<Border Classes="Row"><DockPanel><Button DockPanel.Dock="Right" Content="Change…" Padding="14,6" Tag="Backups" Click="Change"/><StackPanel><TextBlock Text="World backups" Classes="Strong"/><TextBlock x:Name="BackupsText" Classes="Quiet" FontSize="13"/></StackPanel></DockPanel></Border>
+<TextBlock Text="About" Classes="Part"/>
+<Border Classes="Row"><DockPanel><Button DockPanel.Dock="Right" Content="Look now" Padding="14,6" Click="LookForUpdate"/><StackPanel><TextBlock Text="Updates" Classes="Strong"/><TextBlock x:Name="UpdateText" Classes="Quiet" FontSize="13"/></StackPanel></DockPanel></Border>
+<Border Classes="Row"><DockPanel><Button DockPanel.Dock="Right" Content="Open" Padding="14,6" Click="OpenLog" AutomationProperties.Name="Open the log"/><StackPanel><TextBlock Text="Log of the device" Classes="Strong"/><TextBlock Text="What Crystall and the game wrote down, for when something does not work." Classes="Quiet" FontSize="13"/></StackPanel></DockPanel></Border>
+<Border Classes="Row"><StackPanel><TextBlock x:Name="VersionText" Classes="Strong"/><TextBlock Classes="Quiet" FontSize="13" Text="Free software under the GPL 3. The connection to your device is encrypted and stays in your own network. Not affiliated with Mojang, Microsoft or Valve."/></StackPanel></Border>
+</StackPanel></ScrollViewer></p:PadPage>

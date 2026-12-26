@@ -33,7 +33,7 @@ abstract class RenderSystemMixin {
         }
         MetalDevice device = MetalDevice.create(window, sources);
         if (device == null) {
-            throw new IllegalStateException("Metal could not be started");
+            throw new IllegalStateException(CM.API + " could not be started");
         }
         DEVICE = device;
         apiDescription = device.getImplementationInformation();

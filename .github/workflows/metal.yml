@@ -1,4 +1,5 @@
 name: Test Crystall Metal
+# GitHub does not always have a free Mac: then the test has to be started again
 
 # Builds the Metal engine (mods/crystall-metal) and plays real Minecraft with it on a Mac. The pictures,
 # the frame times and the log go to the branches crystall-metal-results-metal, -opengl and -shaders.
@@ -23,14 +24,15 @@ jobs:
     name: Pictures (${{ matrix.part }})
     # The Macs of GitHub have Metal but no OpenGL. Only the ones with Apple
     # silicon: the Intel ones stand still a while after Minecraft starts to draw. Two kinds, as either may be all in use
-    runs-on: ${{ (matrix.part == 'opengl' || matrix.part == 'iris' || startsWith(matrix.part, 'gl') || startsWith(matrix.part, 'dry') || startsWith(matrix.part, 'port')) && 'ubuntu-24.04' || contains(matrix.part, 'packs') && 'macos-15' || 'macos-15' }}
+    runs-on: ${{ (matrix.part == 'opengl' || matrix.part == 'iris' || startsWith(matrix.part, 'gl') || startsWith(matrix.part, 'vulkan') || startsWith(matrix.part, 'dry') || startsWith(matrix.part, 'port')) && 'ubuntu-24.04' || contains(matrix.part, 'packs') && 'macos-15' || 'macos-15' }}
     timeout-minutes: 100
     strategy:
       fail-fast: false
       max-parallel: 2
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
-        part: [v26.3-packs, v26.4.1, shaders]  # with +: the names of caches allow no commas
+        # With +: the names of caches allow no commas
+        part: ${{ fromJSON(startsWith(github.ref_name, 'crystall-metal-mac') && '["mac"]' || startsWith(github.ref_name, 'crystall-metal-vulkan') && '["vulkanpacks"]' || '["v26.3-packs", "v26.4.1", "shaders"]') }}
     permissions:
       contents: write
     steps:
@@ -55,15 +57,15 @@ jobs:
         if: ${{ runner.os == 'macOS' }}
         with:
           path: ~/metal-tools
-          key: metal-tools-${{ runner.arch }}-2026.5-2
+          key: ${{ matrix.part == 'mac' && 'mac' || 'metal' }}-tools-${{ runner.arch }}-2026.5-2
       - if: ${{ runner.os == 'macOS' && steps.tools.outputs.cache-hit != 'true' }}
-        run: bash mods/crystall-metal/test-tools.sh "$HOME/metal-tools"
+        run: bash mods/crystall-metal/${{ matrix.part == 'mac' && 'mac.sh tools' || 'test-tools.sh' }} "$HOME/metal-tools"
       - uses: actions/cache/save@v4
         if: ${{ runner.os == 'macOS' && steps.tools.outputs.cache-hit != 'true' }}
         continue-on-error: true
         with:
           path: ~/metal-tools
-          key: metal-tools-${{ runner.arch }}-2026.5-2
+          key: ${{ matrix.part == 'mac' && 'mac' || 'metal' }}-tools-${{ runner.arch }}-2026.5-2
       - name: Build and play
         env:
           HOMEBREW_NO_AUTO_UPDATE: 1
@@ -99,6 +101,25 @@ jobs:
           git add -A
           git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Results of ${GITHUB_SHA::8}"
           git push -q origin HEAD:crystall-metal-results-${{ matrix.part }}
+      # The app for Mac loads it from here (mac/Sources/Metal.swift)
+      - name: Publish the mod for Macs
+        if: ${{ matrix.part == 'mac' && github.ref_name == 'crystall-metal-mac-release' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          head -1 "$RUNNER_TEMP/results/state.txt" | grep -q ok
+          cd "$RUNNER_TEMP/results/mac"
+          python3 - > metal.json <<'E'
+          import glob, hashlib, json, os
+          print(json.dumps({"files": {f[len("Crystall-Metal-Mac-"):-4]: {"name": f, "sha256": hashlib.sha256(open(f, "rb").read()).hexdigest(), "size": os.path.getsize(f)} for f in sorted(glob.glob("Crystall-Metal-Mac-*.jar"))}}))
+          E
+          cat metal.json
+          N="$GITHUB_WORKSPACE/release-notes/metal-mac.md"
+          gh release view metal-mac >/dev/null 2>&1 || gh release create metal-mac --prerelease --target "$GITHUB_SHA" --title "Crystall Metal for Mac (beta)" --notes-file "$N"
+          gh release edit metal-mac --prerelease --title "Crystall Metal for Mac (beta)" --notes-file "$N"
+          gh release upload metal-mac *.jar --clobber
+          gh release upload metal-mac metal.json --clobber
       - name: State
         run: |
           head -1 "$RUNNER_TEMP/results/state.txt" | grep -q ok || echo "::warning title=Crystall Metal test::The ${{ matrix.part }} part does not pass yet. This is only the test of the new mod, not a build of the app."
