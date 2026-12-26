@@ -1,11 +1,16 @@
 #!/bin/sh
 # Installs or updates Crystall for Linux, for you only and without sudo:
 #   curl -L https://nichtpio1.github.io/crystall-ios/linux | sh
+# or, without curl (Debian often has none):
+#   wget -O- https://nichtpio1.github.io/crystall-ios/linux | sh
 # To remove it, delete the three files named below.
 
 main() {
   set -eu
   say() { printf '%s\n' "$*"; }
+  get() { # <file> <address>
+    if command -v curl > /dev/null; then curl -fL --progress-bar -o "$1" "$2"; else wget -O "$1" "$2"; fi
+  }
 
   [ "$(uname -s)" = Linux ] || { say "This is for Linux. Every version: https://nichtpio1.github.io/crystall-ios"; exit 1; }
   case "$(uname -m)" in
@@ -22,12 +27,12 @@ main() {
 
   say "Downloading Crystall..."
   trap 'rm -f "$app.new"' EXIT
-  curl -fL --progress-bar -o "$app.new" "https://github.com/Nichtpio1/crystall-ios/releases/download/linux/Crystall-$kind.AppImage"
+  get "$app.new" "https://github.com/Nichtpio1/crystall-ios/releases/download/linux/Crystall-$kind.AppImage"
   chmod +x "$app.new"
   mv -f "$app.new" "$app"
 
   # Among the other programs. The picture is not worth stopping for
-  curl -fsL -o "$icon" https://nichtpio1.github.io/crystall-ios/crystall-icon.png || true
+  get "$icon" https://nichtpio1.github.io/crystall-ios/crystall-icon.png 2> /dev/null || rm -f "$icon"
   path=$(printf '%s' "$app" | sed 's/[\\"`$]/\\&/g; s/%/%%/g')
   cat > "$menu" <<ENTRY
 [Desktop Entry]
