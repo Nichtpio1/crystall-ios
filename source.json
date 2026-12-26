@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b118",
-          "buildVersion": "118",
-          "date": "2026-12-26T00:33:29Z",
-          "localizedDescription": "- New on Home: \"Report\". Say how a Minecraft version runs, or that it crashes or freezes. Version, renderer, device and the log of the last game are filled in for you.\n- Names, addresses and sign-in data are taken out of the log before it is sent. You can look at it first, or leave it out.\n- The reports become a public list on the website that shows which versions run on which device.\n\nThe server for the reports is being set up. Until it is online, the button shares the log of your last game, as \"Send logs\" did before.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b118/Crystall.ipa",
-          "size": 321478405,
+          "version": "1.0b119",
+          "buildVersion": "119",
+          "date": "2026-12-26T01:13:00Z",
+          "localizedDescription": "- When Minecraft crashes, there is now a \"Report\" button above the log. Version, renderer, device and the log are filled in; you can send it without typing anything.\n- When Crystall or a game closes by itself, Crystall asks the next time you open it whether you want to report it. It does not ask when you closed it yourself.\n- The same for Minecraft Legends, Minecraft Dungeons and Minecraft Dungeons II: a \"Report how it runs\" button on their pages, a question after a crash, and their own place in the public list.\n- You can report Crystall itself, too.\n\nNew and only tested on a computer so far: tell us on Discord if it asks when it should not.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b119/Crystall.ipa",
+          "size": 321491488,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b118",
-      "versionDate": "2026-12-26T00:33:29Z",
-      "versionDescription": "- New on Home: \"Report\". Say how a Minecraft version runs, or that it crashes or freezes. Version, renderer, device and the log of the last game are filled in for you.\n- Names, addresses and sign-in data are taken out of the log before it is sent. You can look at it first, or leave it out.\n- The reports become a public list on the website that shows which versions run on which device.\n\nThe server for the reports is being set up. Until it is online, the button shares the log of your last game, as \"Send logs\" did before.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b118/Crystall.ipa",
-      "size": 321478405,
+      "version": "1.0b119",
+      "versionDate": "2026-12-26T01:13:00Z",
+      "versionDescription": "- When Minecraft crashes, there is now a \"Report\" button above the log. Version, renderer, device and the log are filled in; you can send it without typing anything.\n- When Crystall or a game closes by itself, Crystall asks the next time you open it whether you want to report it. It does not ask when you closed it yourself.\n- The same for Minecraft Legends, Minecraft Dungeons and Minecraft Dungeons II: a \"Report how it runs\" button on their pages, a question after a crash, and their own place in the public list.\n- You can report Crystall itself, too.\n\nNew and only tested on a computer so far: tell us on Discord if it asks when it should not.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b119/Crystall.ipa",
+      "size": 321491488,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
