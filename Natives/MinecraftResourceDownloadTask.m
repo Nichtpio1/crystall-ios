@@ -18,6 +18,7 @@
 @property NSMutableDictionary<NSString *, NSString *> *verifiedCache;
 @property NSString *verifiedCachePath;
 @property BOOL verifiedCacheDirty;
+- (BOOL)isMinecraftClientJarPath:(NSString *)path;
 @end
 
 @implementation MinecraftResourceDownloadTask
