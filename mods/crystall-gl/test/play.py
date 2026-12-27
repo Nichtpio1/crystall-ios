@@ -148,7 +148,7 @@ def old_classes():
     os.makedirs(out, exist_ok=True)
     libs = os.path.join(root, "libs", "lwjgl")
     # For Java 8, which Minecraft before 1.6 is started with
-    subprocess.run([os.path.join(os.environ["JAVA_HOME"], "bin", "javac"), "-nowarn", "-implicit:none", "--release", "8", "-d", out, "-cp", os.pathsep.join(os.path.join(libs, n) for n in os.listdir(libs)),
+    subprocess.run([os.path.join(os.environ["JAVA_HOME"], "bin", "javac"), "-nowarn", "-implicit:none", "--release", "8", "-d", out, "-cp", os.pathsep.join(os.path.join(d, n) for d in (libs, os.path.join(root, "libs", "caciocavallo")) for n in os.listdir(d)),
                     *[os.path.join(root, "src", "lwjgl", "org", "lwjgl", n + ".java") for n in ("opengl/ARBVertexShader", "opengl/ARBOcclusionQuery", "input/InfdevMouse")]], check=True)
     return out
 
