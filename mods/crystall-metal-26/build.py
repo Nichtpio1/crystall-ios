@@ -115,13 +115,30 @@ def parents(b):
     return [text[classes[c]].decode().replace("/", ".") for c in struct.unpack(">%dH" % (n + 1), b[i + 4:i + 6] + b[i + 8:i + 8 + n * 2]) if c]
 
 
+# The faster world (net.crystall.metal.fast) is only for 1.21.11
+WITH_SIDES = """                    Faces faces = (Object) b instanceof Faces.Holder h && Fast.world() && Fast.faces ? h.crystall$faces() : null;
+                    if (faces == null) {
+                        pass.drawIndexed(0, 0, b.getIndexCount(), 1);
+                    } else {
+                        faces.draw(lit, (start, count) -> pass.drawIndexed(0, start * 6, count * 6, 1));
+                    }
+"""
+SLOW = [("import net.crystall.metal.fast.Faces;\nimport net.crystall.metal.fast.Fast;\n", ""), ("        int lit = Faces.lit(this.frame.toLight());\n", ""),
+    (WITH_SIDES, "                    pass.drawIndexed(0, 0, b.getIndexCount(), 1);\n")]
+
+
 def packs(version, classes):
     """The sources of the shader pack code for this version: {file: text}"""
     out = {}
     for f in ["ShaderRenderer.java", "Shaders.java"] + ["shaders/" + os.path.basename(p) for p in glob.glob(os.path.join(SHARED, "shaders", "*.java"))] + ["gui/PackScreen.java", "gui/ShadersScreen.java"]:
         name = os.path.basename(f)[:-5]
         parts = os.path.join(HERE, "packs", name + ".parts")
-        out[f] = names.translate(name, read(os.path.join(SHARED, f)), choose(read(parts), version) if os.path.exists(parts) else "", classes)
+        text = read(os.path.join(SHARED, f)).replace("\r\n", "\n")
+        if name == "ShaderRenderer":
+            for old, new in SLOW:
+                assert text.count(old) == 1, old
+                text = text.replace(old, new)
+        out[f] = names.translate(name, text, choose(read(parts), version) if os.path.exists(parts) else "", classes)
         out[f] = re.sub(r"\bmc\.(PrimitiveTopology|IndexType)\b", lambda m: classes[m.group(1)], out[f])
         if version <= "26.2":
             out[f] = out[f].replace("com.mojang.blaze3d.Blaze3D.openPath(", "Util.getPlatform().openPath(")

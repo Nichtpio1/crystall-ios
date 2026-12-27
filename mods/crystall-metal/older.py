@@ -21,6 +21,24 @@ def change(path, *changes):
 def add(path, text):
     open(os.path.join(out, path), "w", encoding="utf-8", newline="\n").write(text)
 
+# The faster world (net.crystall.metal.fast) is only for 1.21.11
+WITH_SIDES = """                    Faces faces = (Object) b instanceof Faces.Holder h && Fast.world() && Fast.faces ? h.crystall$faces() : null;
+                    if (faces == null) {
+                        pass.drawIndexed(0, 0, b.getIndexCount(), 1);
+                    } else {
+                        faces.draw(lit, (start, count) -> pass.drawIndexed(0, start * 6, count * 6, 1));
+                    }
+"""
+SLOW = [("import net.crystall.metal.fast.Faces;\nimport net.crystall.metal.fast.Fast;\n", ""), ("        int lit = Faces.lit(this.frame.toLight());\n", ""),
+    (WITH_SIDES, "                    pass.drawIndexed(0, 0, b.getIndexCount(), 1);\n")]
+change(MAIN + "ShaderRenderer.java", *SLOW)
+shutil.rmtree(os.path.join(out, MAIN + "fast"))
+os.remove(os.path.join(out, "src/main/resources/crystall-fast.mixins.json"))
+change("src/main/resources/fabric.mod.json", ('    "crystall-metal.mixins.json",\n    "crystall-fast.mixins.json"\n', '    "crystall-metal.mixins.json"\n'))
+os.remove(os.path.join(out, "src/gametest/java/net/crystall/metal/test/BenchTest.java"))
+change("src/gametest/resources/fabric.mod.json", ('PictureTest",\n      "net.crystall.metal.test.BenchTest"', 'PictureTest"'))
+change("src/gametest/java/net/crystall/metal/test/Picture.java", ("try (var scope = client.worldRenderer.startDrawingGizmos()) {", "{"))
+
 # Samplers are no objects yet: every texture has its own way of being read
 add(MAIN + "GpuSampler.java", """package net.crystall.metal;
 

@@ -45,6 +45,8 @@ loom {
             property("fabric.client.gametest.disableNetworkSynchronizer")
             property("crystall.metal.lib", providers.gradleProperty("metalLib").getOrElse("off"))
             property("crystall.test.packs", providers.gradleProperty("packs").getOrElse("false"))
+            property("crystall.bench", providers.gradleProperty("bench").getOrElse("false"))
+            property("crystall.bench.far", providers.gradleProperty("far").getOrElse("12"))
             property("crystall.test.times", providers.gradleProperty("times").getOrElse("times.txt"))
             programArgs("--width", providers.gradleProperty("w").getOrElse("1280"), "--height", providers.gradleProperty("h").getOrElse("720"))
             runDir(providers.gradleProperty("runDir").getOrElse("run"))
@@ -74,6 +76,8 @@ tasks.processResources {
     // The mod for Macs brings its engine along (mac.sh)
     providers.gradleProperty("macLib").orNull?.let { from(it) { into("crystall") } }
     inputs.property("version", project.version)
+    // Else Gradle takes the files of the other kind for finished
+    inputs.property("kind", listOf("nested", "android").filter { providers.gradleProperty(it).isPresent }.joinToString())
     filesMatching("fabric.mod.json") {
         expand(mapOf("version" to project.version))
         // gradle -Pnested=true: for the inside of the Crystall mod, which also has to start next to Sodium (MetalPlugin)

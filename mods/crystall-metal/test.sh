@@ -104,6 +104,14 @@ case "$PART" in vulkan*) export VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation C
 [ "$PART" = shaders ] && export MTL_DEBUG_LAYER=1 MTL_DEBUG_LAYER_ERROR_MODE=nslog MTL_DEBUG_LAYER_WARNING_MODE=ignore
 case "$PART" in
 metal) play metal "$LIB" || E=1 ;;
+bench)
+# With and without the parts of net.crystall.metal.fast, in turns
+LIMIT=900
+play bench "$LIB" "-Pbench=true -Pfar=12 -Pw=1920 -Ph=1080" || E=1 ;;
+crystall)
+mkdir -p run-crystall/shaderpacks
+python3 ../crystall-shader/make.py zip run-crystall/shaderpacks/crystall.zip
+play crystall "$LIB" -Ppacks=true || E=1 ;;
 opengl) play opengl off || E=1 ;;
 mac)
 # As a player has it: the mod with its engine inside, in a normal window that changes its size, then in full screen

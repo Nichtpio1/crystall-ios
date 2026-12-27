@@ -42,9 +42,11 @@ vec4 clouds(Day day, vec3 eye, vec3 v, float noise, float rain, int steps) {
 #if CLOUDS == 0
     return vec4(0.0, 0.0, 0.0, 1.0);
 #else
-    float a = (CLOUD_HEIGHT - eye.y) / v.y, b = (CLOUD_HEIGHT + CLOUD_THICK - eye.y) / v.y;
+    // A look straight ahead stays at its height: from between the clouds it goes through them like every other one
+    float slope = v.y < 0.0 ? min(v.y, -0.0005) : max(v.y, 0.0005);
+    float a = (CLOUD_HEIGHT - eye.y) / slope, b = (CLOUD_HEIGHT + CLOUD_THICK - eye.y) / slope;
     float start = max(min(a, b), 0.0), end = max(a, b);
-    if (end <= 0.0 || abs(v.y) < 0.010 || start > 9000.0) return vec4(0.0, 0.0, 0.0, 1.0);
+    if (end <= 0.0 || start > 9000.0) return vec4(0.0, 0.0, 0.0, 1.0);
     float towards = dot(v, day.light);
     // Edges against the sun shine
     float phase = 0.70 + 0.45 * sq(sq(max(towards, 0.0))) + 1.7 * pow(max(towards, 0.0), 36.0);
@@ -60,18 +62,27 @@ vec4 clouds(Day day, vec3 eye, vec3 v, float noise, float rain, int steps) {
     float full = smoothstep(0.0, 0.5, d) * away;
     return vec4((sunlit * exp(-thick * 1.9) + mix(above, below, thick)) * full, 1.0 - full);
 #else
-    end = min(end, start + CLOUD_THICK * 3.5);
+    // Among the clouds the near ones count: short steps first, then longer ones, and the last fade away
+    bool among = start <= 0.0;
+    end = min(end, among ? 1000.0 : start + CLOUD_THICK * 3.5);
     // A flat look goes a long way through the clouds: more steps there, or the far ones turn into dots
     int count = int(float(steps) * (1.0 + 0.7 * (1.0 - smoothstep(0.08, 0.5, abs(v.y)))));
     float stride = (end - start) / float(count);
     // What is smaller than a step would only flicker
-    float detail = clamp(11.0 / stride, 0.0, 1.0);
+    float detail = clamp(11.0 / stride, 0.0, 1.0), t = 0.0, even = stride;
     float left = 1.0;
     vec3 sum = vec3(0.0);
     for (int i = 0; i < count; i++) {
-        vec3 p = eye + v * (start + (float(i) + noise) * stride);
+        t = (float(i) + noise) * even;
+        if (among) {
+            float part = t / end;
+            t *= part;
+            stride = even * max(2.0 * part, 0.1);
+        }
+        vec3 p = eye + v * (start + t);
         float h = (p.y - CLOUD_HEIGHT) / CLOUD_THICK;
         float d = cloudAt(p, h, cover, true, detail);
+        if (among) d *= 1.0 - smoothstep(450.0, 1000.0, t);
         if (d > 0.0) {
             // What lies between here and the sun
             float over = 0.0;
