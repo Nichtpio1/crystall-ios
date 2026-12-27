@@ -130,6 +130,16 @@ uniform sampler2D noisetex;
 #endif
 void main() {
     vec4 c = texture2D(tex, uv) * tint;
+#ifdef RAIN
+    // Some mods and resource packs fill the whole picture of the rain: layer over layer that is a wall of fog. Then the
+    // drops are drawn here: thin streaks, each column with its own length and place
+    float filled = min(min(texture2D(tex, vec2(0.11, 0.07)).a, texture2D(tex, vec2(0.37, 0.29)).a), min(texture2D(tex, vec2(0.62, 0.58)).a, texture2D(tex, vec2(0.86, 0.83)).a));
+    if (filled > 0.3) {
+        float column = floor(uv.x * 16.0), chance = fract(sin(column * 12.9898 + 4.1) * 43758.5453);
+        float along = fract(uv.y * 1.5 + chance * 7.0), across = abs(fract(uv.x * 16.0) - 0.5);
+        c = vec4(0.60, 0.68, 0.82, 0.9 * step(0.45, chance) * step(across, 0.22) * smoothstep(0.0, 0.10, along) * smoothstep(0.42, 0.30, along)) * vec4(1.0, 1.0, 1.0, tint.a);
+    }
+#endif
 #ifdef ENTITY
     c.rgb = mix(c.rgb, entityColor.rgb, entityColor.a);
 #endif

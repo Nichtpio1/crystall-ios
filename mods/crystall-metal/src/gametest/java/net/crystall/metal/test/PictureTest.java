@@ -341,7 +341,8 @@ public class PictureTest implements FabricClientGameTest {
         context.runOnClient(client -> view[0] = client.options.getViewDistance().getValue());
         run(world, "weather clear", "time set 12500", "tp @p 156398 200 224127 0 15");
         context.waitTicks(300);
-        run(world, "execute at @p positioned over motion_blocking run tp @p ~ ~12 ~ 0 12");
+        // Leaves to stand over, as in the report
+        run(world, "tp @p 156398 120 224127 0 25", "fill 156380 114 224115 156416 114 224160 jungle_leaves[persistent=true]", "fill 156394 115 224136 156396 117 224138 jungle_leaves[persistent=true]");
         settle(context, 200);
         picture(context, name + "-far-place");
         context.runOnClient(client -> client.options.getViewDistance().setValue(3));
@@ -355,6 +356,16 @@ public class PictureTest implements FabricClientGameTest {
         run(world, "weather rain");
         context.waitTicks(200);
         picture(context, name + "-far-place-short-rain");
+        // A rain picture without any gaps, as a mod or a resource pack may bring it
+        context.runOnClient(client -> {
+            var rain = client.getTextureManager().getTexture(net.minecraft.util.Identifier.ofVanilla("textures/environment/rain.png")).getGlTexture();
+            try (var image = new net.minecraft.client.texture.NativeImage(rain.getWidth(0), rain.getHeight(0), false)) {
+                image.fillRect(0, 0, image.getWidth(), image.getHeight(), 0xFFB08CC8);
+                com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder().writeToTexture(rain, image);
+            }
+        });
+        context.waitTicks(20);
+        picture(context, name + "-far-place-filled-rain");
         context.runOnClient(client -> client.options.getViewDistance().setValue(view[0]));
         run(world, "weather clear", "effect clear @p night_vision", "tp @p @e[tag=back,limit=1]", "kill @e[tag=back]");
         context.waitTicks(100);
