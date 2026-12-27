@@ -176,6 +176,17 @@ public class PictureTest implements FabricClientGameTest {
             run(world, "execute at @e[tag=lake] run tp @p ~0.5 ~40 ~-1.5 90 -6");
             settle(context, 60);
             picture(context, name + "-sky-far");
+            // Snow instead of the ice, blocks on the right and layers on the left: in the morning and the evening
+            String at = "execute at @e[tag=lake] run ";
+            run(world, "time set 1200", at + "fill ~-14 ~-1 ~-46 ~14 ~-1 ~-14 snow_block", at + "fill ~-14 ~ ~-46 ~-1 ~ ~-14 snow replace air",
+                at + "tp @p ~0.5 ~1 ~-11 180 16");
+            settle(context, 80);
+            picture(context, name + "-snow");
+            run(world, "time set 12300");
+            settle(context, 40);
+            picture(context, name + "-snow-evening");
+            run(world, at + "fill ~-14 ~ ~-46 ~-1 ~ ~-14 air replace snow", at + "fill ~-14 ~-1 ~-46 ~-5 ~-1 ~-14 ice", at + "fill ~-4 ~-1 ~-46 ~1 ~-1 ~-14 blue_ice",
+                at + "fill ~2 ~-1 ~-46 ~6 ~-1 ~-14 polished_andesite", at + "fill ~7 ~-1 ~-46 ~10 ~-1 ~-14 gold_block", at + "fill ~11 ~-1 ~-46 ~14 ~-1 ~-14 grass_block");
             run(world, "tp @p @e[tag=back,limit=1]", "execute at @p run tp @p ~ ~ ~ 30 20", "kill @e[tag=back]");
             run(world, "time set 13000");
             settle(context, 40);

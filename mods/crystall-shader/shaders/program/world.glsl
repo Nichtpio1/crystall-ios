@@ -57,8 +57,10 @@ vec3 shining(vec3 c, vec2 it, vec3 p, Day day) {
     vec3 mirror = vec3(0.04, 0.025, 0.07);
 #endif
 #if WATER_REFLECTION > 0
-    vec4 m = mirrored(p + n * 0.03, r, dither(gl_FragCoord.xy));
-    mirror = mix(mirror, m.rgb, m.a);
+    if (share > 0.11) {
+        vec4 m = mirrored(p + n * 0.03, r, dither(gl_FragCoord.xy));
+        mirror = mix(mirror, m.rgb, m.a);
+    }
 #endif
     return mix(c, mirror, share);
 }

@@ -11,7 +11,7 @@ const float shadowDistance = 96.0; // How far shadows reach, in blocks [48.0 64.
 #define WATER_CLEAR 1.0 // How far one sees into the water [0.4 0.7 1.0 1.5 2.5]
 #define WATER_CAUSTICS // Light dancing on the ground under water
 #define WATER_DROPS // Drops on the view after diving, and in the rain
-#define SHINY_BLOCKS // Ice, polished stone and metal mirror the world
+#define SHINY_BLOCKS // Ice, snow, polished stone and metal mirror the world
 #define RAIN_PUDDLES // Wet ground and puddles in the rain
 
 #define CLOUDS 2 // 0: none, 1: flat, 2: with depth [0 1 2]
