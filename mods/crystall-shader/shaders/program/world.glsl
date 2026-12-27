@@ -40,7 +40,10 @@ vec3 shining(vec3 c, vec2 it, vec3 p, Day day) {
     vec3 world = p + cameraPosition, v = normalize(p);
     // Nothing is quite even
     vec2 at = side < 1.5 ? world.xz : side < 3.5 ? world.zy : world.xy;
+    // Snow has this much to itself (solid.glsl). It is grainy, so what it mirrors is soft
+    bool grainy = abs(much * 41.0 - 21.0) < 0.5;
     vec2 b = (textureLod(noisetex, at * 0.037, 0.0).ba - 0.5) * 0.05;
+    if (grainy) b += (textureLod(noisetex, at * 0.23 + 0.5, 0.0).ba - 0.5) * 0.09;
 #if defined OVERWORLD && defined RAIN_PUDDLES
     if (side < 0.5 && rainfall > 0.02 && dot(p, p) < 900.0) b += rings(at) * rainfall * it.y * 0.5;
 #endif
@@ -50,7 +53,9 @@ vec3 shining(vec3 c, vec2 it, vec3 p, Day day) {
     if (share < 0.012) return c;
     vec3 r = reflect(v, bent);
 #if defined OVERWORLD
-    vec3 mirror = cloudsFlat(day, world, r, skyAt(day, r), rainStrength) * it.y;
+    vec3 sky = skyAt(day, r), mirror = cloudsFlat(day, world, r, sky, rainStrength);
+    if (grainy) mirror = mix(sky, mirror, 0.4); // clouds only as a hint
+    mirror *= it.y;
 #elif defined NETHER
     vec3 mirror = linear(fogColor);
 #else
