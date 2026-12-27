@@ -1,14 +1,15 @@
 345 functions, 414 old ones, 210 again under an older name
 == 1.16.5_look
-2026-12-27 17:59:30.302 java[1630:8065] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
-2026-12-27 18:00:45.416 java[1630:8065] [CrystallGL] the Crystall shader (OVERWORLD): ready, 0.6 s
-[Shim] TIME things: 74 fps
-[Shim] TIME above: 56 fps
-2026-12-27 18:02:29.871 java[1630:8065] [CrystallGL] the Crystall shader (END): ready, 0.6 s
+2026-12-27 18:16:20.009 java[1494:7457] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+2026-12-27 18:17:25.442 java[1494:7457] [CrystallGL] the Crystall shader (OVERWORLD): ready, 0.6 s
+[Shim] TIME things: 72 fps
+[Shim] TIME above: 69 fps
+2026-12-27 18:18:53.613 java[1494:7457] [CrystallGL] the Crystall shader (NETHER): ready, 0.5 s
+2026-12-27 18:19:09.897 java[1494:7457] [CrystallGL] the Crystall shader (END): ready, 0.7 s
 the game ended with 0
 == b1.7.3_look
 [Test] the game runs on the first thread
-2026-12-27 18:02:57.157 java[4623:18168] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
-2026-12-27 18:03:33.696 java[4623:18168] [CrystallGL] the Crystall shader (OVERWORLD): ready, 0.4 s
-[Shim] TIME things: 40 fps
+2026-12-27 18:19:43.941 java[4326:17205] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+2026-12-27 18:20:22.222 java[4326:17205] [CrystallGL] the Crystall shader (OVERWORLD): ready, 0.6 s
+[Shim] TIME things: 43 fps
 the game ended with 0
