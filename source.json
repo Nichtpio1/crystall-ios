@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b132",
-          "buildVersion": "132",
-          "date": "2026-12-27T01:23:12Z",
-          "localizedDescription": "The Crystall shader, made new. It is part of the Crystall mod for 1.21.11: Pause, Crystall, Shader (renderer Crystall Metal).\n\n- **Water:** new waves, a clearer colour, foam at the edge, and reflections that follow the waves.\n- **Ice reflects now,** and so do packed and blue ice, polished stone and metal blocks.\n- **Drops on the view** when your head comes out of the water, and when you look up into the rain.\n- **Rain:** puddles, wet ground, rings on the water, and sometimes a rainbow afterwards.\n- **Clouds with real shape,** also from above and at sunset.\n- **Speed:** the parts that cover the whole screen read memory less often than before, about 30 instead of 36 times per pixel. Water, reflections and drops need more than before.\n\nDrops, shiny blocks and puddles can be turned off in the shader's settings.\n\nTested with Minecraft on a Mac, not yet on an iPhone or iPad. Please tell us how many FPS you get with it.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b132/Crystall.ipa",
-          "size": 323241974,
+          "version": "1.0b133",
+          "buildVersion": "133",
+          "date": "2026-12-27T02:11:45Z",
+          "localizedDescription": "**More RAM works with Apple's sign-in again (error 503).** Since November Apple answers 503, or refuses the device, when an app signs in the way Crystall did. Other apps like SideStore have the same problem.\n\n- Crystall now signs in the way Apple accepts, tries the servers that still work first, and makes a new device identity by itself if Apple refuses the old one. Apple may ask for the verification code once more.\n- If Apple still answers 503, Crystall says so in plain words instead of showing a web page.\n\nHow to use it: Settings, More RAM, sign in with the Apple ID SideStore uses, then refresh Crystall in SideStore. Large games such as Minecraft Dungeons need it most.\n\nChecked with Apple's server without an account, not yet with a real sign-in. Please tell us if it works for you.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b133/Crystall.ipa",
+          "size": 323243519,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b132",
-      "versionDate": "2026-12-27T01:23:12Z",
-      "versionDescription": "The Crystall shader, made new. It is part of the Crystall mod for 1.21.11: Pause, Crystall, Shader (renderer Crystall Metal).\n\n- **Water:** new waves, a clearer colour, foam at the edge, and reflections that follow the waves.\n- **Ice reflects now,** and so do packed and blue ice, polished stone and metal blocks.\n- **Drops on the view** when your head comes out of the water, and when you look up into the rain.\n- **Rain:** puddles, wet ground, rings on the water, and sometimes a rainbow afterwards.\n- **Clouds with real shape,** also from above and at sunset.\n- **Speed:** the parts that cover the whole screen read memory less often than before, about 30 instead of 36 times per pixel. Water, reflections and drops need more than before.\n\nDrops, shiny blocks and puddles can be turned off in the shader's settings.\n\nTested with Minecraft on a Mac, not yet on an iPhone or iPad. Please tell us how many FPS you get with it.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b132/Crystall.ipa",
-      "size": 323241974,
+      "version": "1.0b133",
+      "versionDate": "2026-12-27T02:11:45Z",
+      "versionDescription": "**More RAM works with Apple's sign-in again (error 503).** Since November Apple answers 503, or refuses the device, when an app signs in the way Crystall did. Other apps like SideStore have the same problem.\n\n- Crystall now signs in the way Apple accepts, tries the servers that still work first, and makes a new device identity by itself if Apple refuses the old one. Apple may ask for the verification code once more.\n- If Apple still answers 503, Crystall says so in plain words instead of showing a web page.\n\nHow to use it: Settings, More RAM, sign in with the Apple ID SideStore uses, then refresh Crystall in SideStore. Large games such as Minecraft Dungeons need it most.\n\nChecked with Apple's server without an account, not yet with a real sign-in. Please tell us if it works for you.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b133/Crystall.ipa",
+      "size": 323243519,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
