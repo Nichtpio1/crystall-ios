@@ -1,0 +1,17 @@
+0 new {'start': 10.99, 'land': 31.56, 'tick': 13.44, 'pauses': 1.07, 'longest': 36.66}
+0 old {'start': 10.92, 'land': 31.17, 'tick': 12.76, 'pauses': 1.08, 'longest': 37.61}
+1 old {'start': 10.65, 'land': 33.53, 'tick': 13.13, 'pauses': 1.3, 'longest': 38.96}
+1 new {'start': 10.53, 'land': 33.16, 'tick': 13.35, 'pauses': 1.07, 'longest': 30.74}
+2 new {'start': 10.43, 'land': 32.63, 'tick': 12.49, 'pauses': 1.09, 'longest': 38.54}
+2 old {'start': 10.55, 'land': 32.69, 'tick': 11.85, 'pauses': 1.12, 'longest': 34.41}
+3 old {'start': 10.88, 'land': 32.09, 'tick': 13.26, 'pauses': 1.11, 'longest': 36.02}
+3 new {'start': 10.51, 'land': 33.26, 'tick': 13.6, 'pauses': 1.17, 'longest': 32.21}
+4 new {'start': 10.36, 'land': 30.92, 'tick': 12.9, 'pauses': 1.09, 'longest': 32.25}
+4 old {'start': 10.39, 'land': 30.72, 'tick': 12.82, 'pauses': 1.19, 'longest': 42.84}
+5 old {'start': 10.8, 'land': 31.09, 'tick': 13.54, 'pauses': 1.08, 'longest': 36.5}
+5 new {'start': 10.54, 'land': 31.18, 'tick': 12.99, 'pauses': 1.07, 'longest': 30.59}
+plaing1    start    now    10.65  with it    10.51  gain   +1.2 %  (rounds +0 +1 +1 +2 +4)
+plaing1    land     now    32.09  with it    32.63  gain   -0.3 %  (rounds -4 -1 -0 +0 +1)
+plaing1    tick     now    13.13  with it    12.99  gain   -1.6 %  (rounds -5 -3 -2 -1 +4)
+plaing1    pauses   now     1.12  with it     1.09  gain   +3.0 %  (rounds -5 +1 +3 +9 +21)
+plaing1    longest  now    36.50  with it    32.21  gain  +19.3 %  (rounds -11 +12 +19 +27 +33)
