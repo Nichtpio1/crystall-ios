@@ -1,0 +1,13 @@
+345 functions, 414 old ones, 210 again under an older name
+== 1.5.2
+[Test] the game runs on the first thread
+2026-12-27 02:04:13.060 java[6587:19842] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+the game ended with 9
+== 1.4.7
+[Test] the game runs on the first thread
+2026-12-27 02:11:15.791 java[16463:46175] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+the game ended with 9
+== 1.2.5
+[Test] the game runs on the first thread
+2026-12-27 02:18:20.035 java[26030:67267] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+the game ended with 9
