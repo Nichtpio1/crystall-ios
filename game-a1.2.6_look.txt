@@ -44,8 +44,8 @@ CacioComponentPeer::setZOrder: NOT YET IMPLEMENTED
 [LWJGL] MemoryUtil allocator: StdlibAllocator
 	Loaded from system paths: /usr/lib/libobjc.A.dylib
 [LWJGL] Initial mode: 1024 x 640 x 24 @60Hz
-2026-12-27 17:19:41.990 java[2707:11661] Metal API Validation Enabled
-2026-12-27 17:19:42.026 java[2707:11661] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+2026-12-27 17:27:39.271 java[2915:12963] Metal API Validation Enabled
+2026-12-27 17:27:39.402 java[2915:12963] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
 [LWJGL] Closure Registry: ConcurrentHashMap
 LWJGLX: ready-handle context created
 LWJGLX: GL caps init
@@ -87,10 +87,11 @@ Loading texture http://www.minecraft.net/skin/Player524.png
 Player count: 1
 Grab: true
 [Shim] wait 30
+2026-12-27 17:28:15.798 java[2915:12963] [CrystallGL] the Crystall shader (OVERWORLD): ready, 0.6 s
 [Shim] save /Users/runner/work/_temp/results/a1.2.6_look/03-spawn.png
 [Shim] picture /Users/runner/work/_temp/results/a1.2.6_look/03-spawn.png ok
 [Shim] time things
-[Shim] TIME things: 86 fps
+[Shim] TIME things: 41 fps
 [Shim] key 69
 [Shim] save /Users/runner/work/_temp/results/a1.2.6_look/04-inventory.png
 [Shim] picture /Users/runner/work/_temp/results/a1.2.6_look/04-inventory.png ok

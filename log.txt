@@ -1,11 +1,13 @@
 345 functions, 414 old ones, 210 again under an older name
 == b1.7.3_look
 [Test] the game runs on the first thread
-2026-12-27 17:18:08.854 java[1386:7069] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
-[Shim] TIME things: 66 fps
+2026-12-27 17:25:53.444 java[1521:7942] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+2026-12-27 17:26:36.304 java[1521:7942] [CrystallGL] the Crystall shader (OVERWORLD): ready, 0.6 s
+[Shim] TIME things: 32 fps
 the game ended with 0
 == a1.2.6_look
 [Test] the game runs on the first thread
-2026-12-27 17:19:42.026 java[2707:11661] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
-[Shim] TIME things: 86 fps
+2026-12-27 17:27:39.402 java[2915:12963] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+2026-12-27 17:28:15.798 java[2915:12963] [CrystallGL] the Crystall shader (OVERWORLD): ready, 0.6 s
+[Shim] TIME things: 41 fps
 the game ended with 0
