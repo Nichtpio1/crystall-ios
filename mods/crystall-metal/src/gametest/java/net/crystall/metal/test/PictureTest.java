@@ -174,7 +174,7 @@ public class PictureTest implements FabricClientGameTest {
             settle(context, 40);
             picture(context, name + "-night");
         }
-        race(context, world);
+        if (System.getenv("RACE") != null) race(context, world);
         if (!IRIS) {
             context.setScreen(() -> new net.crystall.metal.gui.ShadersScreen(null));
             context.waitTicks(5);

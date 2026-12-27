@@ -134,6 +134,19 @@ void main() {
     if (c.a < 0.1) discard;
 #endif
     vec3 paint = linear(c.rgb);
+#ifdef RAIN
+    // Drops have no colour of their own. Snow is brighter and stays
+    paint = max(paint, vec3(0.52, 0.56, 0.61));
+#elif defined PARTICLES
+    // The same for drops that splash
+    if (c.r < c.b * 0.36 && c.g < c.b * 0.52 && lamp.x < 0.9) {
+        paint = vec3(0.46, 0.56, 0.64);
+        c.a *= 0.6;
+    }
+#elif defined TERRAIN && defined SHINES
+    // Old ice is a very strong blue
+    if (shiny > 0.9) paint = mix(paint, vec3(luma(paint)), 0.38) * 1.12;
+#endif
 
 #ifdef SHINES
     float shine = shiny;
@@ -184,7 +197,7 @@ void main() {
     day.glow = dayGlow;
     lit = throughAir(lit, day, spot, inDaylight());
 #ifdef RAIN
-    c.a *= 0.45;
+    c.a *= 0.34;
 #endif
 #endif
     gl_FragData[0] = vec4(lit, c.a);

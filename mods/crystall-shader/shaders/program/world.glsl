@@ -136,7 +136,10 @@ void main() {
 #if defined OVERWORLD
         c = heaven(day, v);
 #if CLOUDS > 0
-        vec4 cloud = texture2D(colortex3, uv);
+        // Four looks between the pixels add up 4 x 4 of them, and with that the noise is gone (tiled)
+        vec2 size = vec2(textureSize(colortex3, 0)), at = floor(uv * size + 0.5);
+        vec4 cloud = 0.25 * (textureLod(colortex3, (at + vec2(1.0, 1.0)) / size, 0.0) + textureLod(colortex3, (at + vec2(-1.0, 1.0)) / size, 0.0)
+            + textureLod(colortex3, (at + vec2(1.0, -1.0)) / size, 0.0) + textureLod(colortex3, (at - 1.0) / size, 0.0));
         c = c * cloud.a + cloud.rgb;
 #endif
         if (isEyeInWater > 0) c = throughAir(c, day, v * far, open);

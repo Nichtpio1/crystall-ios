@@ -50,6 +50,16 @@ float dither(vec2 pixel) {
     return fract(52.9829189 * fract(dot(pixel, vec2(0.06711056, 0.00583715))));
 }
 
+// The same sixteen numbers in every square of 4 x 4: whoever adds up such a square has no noise left
+float tiled(vec2 pixel) {
+    vec2 a = floor(pixel), b = floor(a * 0.5);
+    float n = fract(b.x * 0.5 + b.y * b.y * 0.75) * 0.25 + fract(a.x * 0.5 + a.y * a.y * 0.75) + 0.03125;
+#ifdef TAA
+    n += 0.0625 * fract(0.618034 * float(frameCounter % 32));
+#endif
+    return n;
+}
+
 // With TAA every frame looks half a pixel further
 vec2 jitter() {
 #ifdef TAA
