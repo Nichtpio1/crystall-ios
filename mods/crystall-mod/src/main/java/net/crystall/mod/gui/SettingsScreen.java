@@ -8,6 +8,7 @@ import net.crystall.mod.Config;
 import net.crystall.mod.Crystall;
 import net.crystall.mod.Paint;
 import net.crystall.mod.Shader;
+import net.crystall.mod.Speed;
 import net.crystall.mod.Touch;
 import net.crystall.mod.Words;
 import net.minecraft.client.gui.Click;
@@ -152,6 +153,12 @@ public final class SettingsScreen extends Screen implements Touch.Scrolls {
         app("free_fps", "video.free_fps");
         app("full_rate", "video.full_rate");
         app("resolution", "video.resolution", 5, true, " %");
+        if (Speed.possible()) {
+            int[] sizes = {100, 0, 85, 75, 67, 50};
+            rows.add(new Rows.Toggle("fast.world", Speed::world, Speed::world));
+            rows.add(new Rows.Pick("fast.scale", Arrays.stream(sizes).mapToObj(s -> s == 100 ? Words.of("off") : s == 0 ? Words.of("auto") : s + " %").toArray(String[]::new),
+                () -> Math.max(0, Arrays.stream(sizes).boxed().toList().indexOf(Speed.scale())), to -> Speed.scale(sizes[to])));
+        }
         rows.add(slide("distance", o.getViewDistance(), 2, 32, 1, true, v -> Words.of("chunks", v)));
         rows.add(slide("simulation", o.getSimulationDistance(), 5, 32, 1, true, v -> Words.of("chunks", v)));
         rows.add(new Rows.Toggle("vsync", o.getEnableVsync()::getValue, to -> {

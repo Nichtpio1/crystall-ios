@@ -85,6 +85,10 @@ public final class Words {
         put("full_rate.more", "iOS slows the screen down to 40 when warm.", "iOS bremst den Bildschirm sonst auf 40.", "يبطئ iOS الشاشة إلى 40 عندما يسخن الجهاز.");
         put("resolution", "Resolution", "Auflösung", "الدقة");
         put("resolution.more", "Lower is faster, but less sharp.", "Weniger ist schneller, aber unschärfer.", "الأقل أسرع لكنه أقل وضوحا.");
+        put("fast.world", "Faster world", "Schnellere Welt", "عالم أسرع");
+        put("fast.world.more", "Leaves out what you cannot see.", "Lässt weg, was man nicht sieht.", "يتجاهل ما لا يمكنك رؤيته.");
+        put("fast.scale", "Upscaling", "Hochskalieren", "رفع الدقة");
+        put("fast.scale.more", "Draws the world smaller and enlarges it. Menus stay sharp.", "Zeichnet die Welt kleiner und vergrößert sie. Menüs bleiben scharf.", "يرسم العالم أصغر ثم يكبّره. تبقى القوائم واضحة.");
         put("distance", "Render distance", "Sichtweite", "مسافة الرؤية");
         put("simulation", "Simulation distance", "Simulationsweite", "مسافة المحاكاة");
         put("chunks", "%s chunks", "%s Chunks", "%s تشنك");

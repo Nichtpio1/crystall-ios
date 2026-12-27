@@ -28,9 +28,9 @@ public final class Fast {
         }
         world = Boolean.parseBoolean(VALUES.getProperty("world", "true"));
         try {
-            scale = Math.clamp(Integer.parseInt(VALUES.getProperty("scale", "0")), 0, 100);
+            scale = Math.clamp(Integer.parseInt(VALUES.getProperty("scale", "100")), 0, 100);
         } catch (NumberFormatException e) {
-            scale = 0;
+            scale = 100;
         }
     }
 
