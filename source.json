@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b131",
-          "buildVersion": "131",
-          "date": "2026-12-27T00:37:38Z",
-          "localizedDescription": "- **Minecraft Dungeons: a fix for the crash at the start.** The Microsoft copy closed after a few seconds with \"Windows error 0xC0000005\", on every iPhone and iPad. The game rewrites parts of its own code while it starts, and the engine did not notice that and ran the old code. Thanks for the log!\n- **Minecraft 26.4 and 26.4.1 no longer crash when a world opens.** With the \"Auto\" renderer and MobileGlues the game asked for a kind of graphics memory that iOS does not have. Crystall Metal draws these versions now by itself, unless a mod such as Sodium needs OpenGL. Found through a report from the app, thank you!\n- **Item icons no longer disappear on Minecraft 26.4 and 26.4.1 with Crystall Metal.** Every new icon wiped all the others. Thanks to EJ for the report on Discord!\n- **Minecraft 1.16.5 and older: help when Java 8 crashes.** Crystall said \"more memory than iOS allows\", which was wrong: a part of Java 8 fails on some devices. Crystall now recognizes it and leaves that part out from the next start on.\n- **The Crystall mod in Arabic.** Its menus inside Minecraft follow the app's language now.\n- **The Crystall shader does less work** for the same picture.\n\nThe Dungeons fix is tested with the engine's own code on a Mac, not yet with the game on an iPhone or iPad. If it still closes, please send the new log.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b131/Crystall.ipa",
-          "size": 323234844,
+          "version": "1.0b132",
+          "buildVersion": "132",
+          "date": "2026-12-27T01:23:12Z",
+          "localizedDescription": "The Crystall shader, made new. It is part of the Crystall mod for 1.21.11: Pause, Crystall, Shader (renderer Crystall Metal).\n\n- **Water:** new waves, a clearer colour, foam at the edge, and reflections that follow the waves.\n- **Ice reflects now,** and so do packed and blue ice, polished stone and metal blocks.\n- **Drops on the view** when your head comes out of the water, and when you look up into the rain.\n- **Rain:** puddles, wet ground, rings on the water, and sometimes a rainbow afterwards.\n- **Clouds with real shape,** also from above and at sunset.\n- **Speed:** the parts that cover the whole screen read memory less often than before, about 30 instead of 36 times per pixel. Water, reflections and drops need more than before.\n\nDrops, shiny blocks and puddles can be turned off in the shader's settings.\n\nTested with Minecraft on a Mac, not yet on an iPhone or iPad. Please tell us how many FPS you get with it.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b132/Crystall.ipa",
+          "size": 323241974,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b131",
-      "versionDate": "2026-12-27T00:37:38Z",
-      "versionDescription": "- **Minecraft Dungeons: a fix for the crash at the start.** The Microsoft copy closed after a few seconds with \"Windows error 0xC0000005\", on every iPhone and iPad. The game rewrites parts of its own code while it starts, and the engine did not notice that and ran the old code. Thanks for the log!\n- **Minecraft 26.4 and 26.4.1 no longer crash when a world opens.** With the \"Auto\" renderer and MobileGlues the game asked for a kind of graphics memory that iOS does not have. Crystall Metal draws these versions now by itself, unless a mod such as Sodium needs OpenGL. Found through a report from the app, thank you!\n- **Item icons no longer disappear on Minecraft 26.4 and 26.4.1 with Crystall Metal.** Every new icon wiped all the others. Thanks to EJ for the report on Discord!\n- **Minecraft 1.16.5 and older: help when Java 8 crashes.** Crystall said \"more memory than iOS allows\", which was wrong: a part of Java 8 fails on some devices. Crystall now recognizes it and leaves that part out from the next start on.\n- **The Crystall mod in Arabic.** Its menus inside Minecraft follow the app's language now.\n- **The Crystall shader does less work** for the same picture.\n\nThe Dungeons fix is tested with the engine's own code on a Mac, not yet with the game on an iPhone or iPad. If it still closes, please send the new log.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b131/Crystall.ipa",
-      "size": 323234844,
+      "version": "1.0b132",
+      "versionDate": "2026-12-27T01:23:12Z",
+      "versionDescription": "The Crystall shader, made new. It is part of the Crystall mod for 1.21.11: Pause, Crystall, Shader (renderer Crystall Metal).\n\n- **Water:** new waves, a clearer colour, foam at the edge, and reflections that follow the waves.\n- **Ice reflects now,** and so do packed and blue ice, polished stone and metal blocks.\n- **Drops on the view** when your head comes out of the water, and when you look up into the rain.\n- **Rain:** puddles, wet ground, rings on the water, and sometimes a rainbow afterwards.\n- **Clouds with real shape,** also from above and at sunset.\n- **Speed:** the parts that cover the whole screen read memory less often than before, about 30 instead of 36 times per pixel. Water, reflections and drops need more than before.\n\nDrops, shiny blocks and puddles can be turned off in the shader's settings.\n\nTested with Minecraft on a Mac, not yet on an iPhone or iPad. Please tell us how many FPS you get with it.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b132/Crystall.ipa",
+      "size": 323241974,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
