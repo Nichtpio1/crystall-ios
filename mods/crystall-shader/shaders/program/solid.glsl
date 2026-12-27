@@ -19,7 +19,11 @@ pass vec3 normal;
 pass vec3 spot;     // seen from the camera
 pass vec3 direct;   // light of sun or moon on this side
 pass vec3 around;   // light of the sky on this side
-flat pass float glows;
+flat pass float glows; // under 0: plants
+#if !defined LATE && (defined SHINY_BLOCKS || defined RAIN_PUDDLES)
+#define SHINES
+flat pass float shiny;
+#endif
 #ifdef OVERWORLD
 pass vec3 mapSpot;  // the same in the shadow map
 pass vec3 mapSide;
@@ -44,10 +48,18 @@ void main() {
     spot = (gbufferModelViewInverse * view).xyz;
     glows = 0.0;
     float leafy = 0.0;
+#ifdef SHINES
+    shiny = 0.0;
+#if defined TERRAIN && defined SHINY_BLOCKS
+    int smoothness = int(mc_Entity.x + 0.5) - 10010;
+    shiny = smoothness == 1 ? 0.95 : smoothness == 3 ? 0.42 : smoothness == 4 ? 0.60 : 0.0;
+#endif
+#endif
 #ifdef TERRAIN
     int kind = int(mc_Entity.x + 0.5);
     glows = kind == 10005 ? 1.0 : kind == 10006 ? 2.0 : kind == 10007 ? 0.45 : 0.0;
     leafy = kind == 10002 || kind == 10003 ? 1.0 : kind == 10004 ? 0.75 : 0.0;
+    if (leafy > 0.0) glows = -1.0;
     vec3 blown = wind(spot + cameraPosition, kind, gl_MultiTexCoord0.y < mc_midTexCoord.y, lamp.y);
     if (blown != vec3(0.0)) {
         spot += blown;
@@ -69,6 +81,8 @@ void main() {
     side = 0.6;
 #endif
     direct = day.direct * side * smoothstep(0.0, 0.35, lamp.y);
+    // Leaves against the sun are bright
+    if (leafy > 0.0) direct *= 1.0 + 0.9 * sq(sq(max(dot(normalize(spot), day.light), 0.0)));
     float up = leafy == 1.0 ? 1.0 : normal.y * 0.5 + 0.5;
     around = mix(day.horizon * 0.34 + day.ambient * 0.20, day.ambient, up) * lamp.y * lamp.y * (0.25 + 0.75 * lamp.y);
     // What the ground throws back
@@ -102,8 +116,15 @@ void main() {
 uniform sampler2D tex;
 uniform vec4 entityColor;
 uniform int heldBlockLightValue, heldBlockLightValue2;
+#if defined SHINES && defined TERRAIN && defined OVERWORLD && defined RAIN_PUDDLES
+#define PUDDLES
+uniform sampler2D noisetex;
+#endif
 
 /* RENDERTARGETS: 0 */
+#ifdef SHINES
+/* RENDERTARGETS: 0,6 */
+#endif
 void main() {
     vec4 c = texture2D(tex, uv) * tint;
 #ifdef ENTITY
@@ -113,7 +134,36 @@ void main() {
     if (c.a < 0.1) discard;
 #endif
     vec3 paint = linear(c.rgb);
+#ifdef RAIN
+    // Drops have no colour of their own. Snow is brighter and stays
+    paint = max(paint, vec3(0.52, 0.56, 0.61));
+#elif defined PARTICLES
+    // The same for drops that splash
+    if (c.r < c.b * 0.36 && c.g < c.b * 0.52 && lamp.x < 0.9) {
+        paint = vec3(0.46, 0.56, 0.64);
+        c.a *= 0.6;
+    }
+#elif defined TERRAIN && defined SHINES
+    // Old ice is a very strong blue
+    if (shiny > 0.9) paint = mix(paint, vec3(luma(paint)), 0.38) * 1.12;
+#endif
 
+#ifdef SHINES
+    float shine = shiny;
+#ifdef PUDDLES
+    if (puddles > 0.01 && lamp.y > 0.75 && glows == 0.0) {
+        float wet = puddles * smoothstep(0.75, 0.95, lamp.y);
+        if (normal.y > 0.9) {
+            vec2 at = (spot + cameraPosition).xz;
+            float pool = smoothstep(0.50, 0.64, textureLod(noisetex, at * 0.0131, 0.0).r * 0.62 + textureLod(noisetex, at * 0.0533 + 0.3, 0.0).r * 0.38) * wet;
+            paint *= 1.0 - 0.28 * wet - 0.22 * pool;
+            shine = max(shine, 0.10 * wet + 0.80 * pool);
+        } else {
+            paint *= 1.0 - 0.18 * wet;
+        }
+    }
+#endif
+#endif
     vec3 light = around;
 #if defined OVERWORLD
     if (direct.r + direct.b > 0.0005) {
@@ -147,9 +197,13 @@ void main() {
     day.glow = dayGlow;
     lit = throughAir(lit, day, spot, inDaylight());
 #ifdef RAIN
-    c.a *= 0.45;
+    c.a *= 0.34;
 #endif
 #endif
     gl_FragData[0] = vec4(lit, c.a);
+#ifdef SHINES
+    float facing = abs(normal.y) > 0.7 ? (normal.y > 0.0 ? 0.0 : 1.0) : abs(normal.x) > 0.7 ? (normal.x > 0.0 ? 2.0 : 3.0) : normal.z > 0.0 ? 4.0 : 5.0;
+    gl_FragData[1] = vec4(shine > 0.02 ? (1.0 + facing + 6.0 * floor(shine * 41.0 + 0.5)) / 255.0 : 0.0, lamp.y * lamp.y, 0.0, 1.0);
+#endif
 }
 #endif

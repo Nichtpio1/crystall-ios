@@ -17,34 +17,45 @@ void main() {
 #ifdef FSH
 in vec2 uv;
 flat in vec3 rayColor, rayLight;
-uniform sampler2D colortex0, colortex1, colortex2, depthtex0, depthtex1;
+uniform sampler2D colortex0, colortex1, colortex7, depthtex0, noisetex;
 uniform float centerDepthSmooth;
 uniform mat4 gbufferPreviousModelView, gbufferPreviousProjection;
 uniform vec3 previousCameraPosition;
 #include "/lib/tone.glsl"
+#ifdef WATER_DROPS
+#include "/lib/drops.glsl"
+#endif
 #ifdef TAA
 #define SCENE colortex1
 #else
 #define SCENE colortex0
 #endif
 
-const bool colortex2MipmapEnabled = true;
-
-// Smooth also where the picture is very small
-vec4 soft(float lod) {
-    vec2 o = exp2(lod) * 4.0 / screen * 0.5;
-    return (textureLod(colortex2, uv + o, lod) + textureLod(colortex2, uv - o, lod)
-        + textureLod(colortex2, uv + vec2(o.x, -o.y), lod) + textureLod(colortex2, uv + vec2(-o.x, o.y), lod)) * 0.25;
-}
-
 float far_(float depth) { return gbufferProjection[3].z / (depth * 2.0 - 1.0 + gbufferProjection[2].z); }
 
 void main() {
     vec2 px = 1.0 / screen;
-    vec3 c = texture2D(SCENE, uv).rgb;
+    vec2 at = uv;
+    float shade = 1.0;
+#ifdef WATER_DROPS
+    float much = isEyeInWater == 0 ? dripping : 0.0;
+#ifdef OVERWORLD
+    if (rainfall > 0.05 && isEyeInWater == 0) much = max(much, rainfall * 0.42 * inDaylight() * smoothstep(0.05, 0.75, gbufferModelViewInverse[2].y * -1.0));
+#endif
+    if (much > 0.015) {
+        vec2 p = vec2(uv.x * viewWidth / viewHeight, uv.y);
+        vec4 d = dropsAt(p, much);
+        // The first moment all of the water runs off
+        float sheet = smoothstep(0.55, 1.0, dripping);
+        if (sheet > 0.0) d.xy += (textureLod(noisetex, p * vec2(0.55, 0.22) + vec2(0.0, frameTimeCounter * 0.35), 0.0).ba - 0.5) * 0.075 * sheet;
+        at = clamp(uv + d.xy * vec2(viewHeight / viewWidth, 1.0), 0.001, 0.999);
+        shade = d.w;
+    }
+#endif
+    vec3 c = textureLod(SCENE, at, 0.0).rgb;
 #if SHARPEN > 0 && defined TAA
-    vec3 near = textureLod(SCENE, uv + vec2(px.x, 0.0), 0.0).rgb + textureLod(SCENE, uv - vec2(px.x, 0.0), 0.0).rgb
-        + textureLod(SCENE, uv + vec2(0.0, px.y), 0.0).rgb + textureLod(SCENE, uv - vec2(0.0, px.y), 0.0).rgb;
+    vec3 near = textureLod(SCENE, at + vec2(px.x, 0.0), 0.0).rgb + textureLod(SCENE, at - vec2(px.x, 0.0), 0.0).rgb
+        + textureLod(SCENE, at + vec2(0.0, px.y), 0.0).rgb + textureLod(SCENE, at - vec2(0.0, px.y), 0.0).rgb;
     float here = luma(c), around = luma(near) * 0.25;
     c *= clamp(1.0 + (here - around) / max(max(here, around), 0.002) * (SHARPEN == 1 ? 0.30 : 0.55), 0.75, 1.3);
 #endif
@@ -79,15 +90,10 @@ void main() {
     }
 #endif
 #if defined BLOOM || defined GODRAYS && defined SHADOWS && defined OVERWORLD
-#ifdef GODRAYS
-    vec4 small = soft(1.0);
-#else
-    vec4 small = textureLod(colortex2, uv, 1.0);
-#endif
+    vec4 small = textureLod(colortex7, uv, 0.0);
 #endif
 #ifdef BLOOM
-    vec3 glow = small.rgb * 0.42 + soft(3.0).rgb * 0.34 + soft(5.0).rgb * 0.24;
-    c = mix(c, glow, 0.055 + 0.05 * rainStrength + (isEyeInWater == 1 ? 0.12 : 0.0));
+    c = mix(c, small.rgb, 0.055 + 0.05 * rainStrength + (isEyeInWater == 1 ? 0.12 : 0.0));
 #endif
 #if defined GODRAYS && defined SHADOWS && defined OVERWORLD
     vec3 v = normalize(place(uv, 1.0));
@@ -96,6 +102,7 @@ void main() {
     float air = (0.010 + 0.050 * sq(s) * s + 0.10 * pow(s, 24.0)) * (1.0 - 0.72 * smoothstep(0.15, 0.65, abs(rayLight.y)));
     c += rayColor * small.a * air * (isEyeInWater == 1 ? vec3(0.25, 0.95, 1.0) * 1.6 : vec3(1.0)) * FOG;
 #endif
+    c *= shade;
     // Eyes get used to the dark
     c *= mix(1.75, 1.0, inDaylight());
     c = tone(c);

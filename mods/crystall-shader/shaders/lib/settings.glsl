@@ -10,9 +10,12 @@ const float shadowDistance = 96.0; // How far shadows reach, in blocks [48.0 64.
 #define WATER_WAVES 1.0 // Height of the waves [0.0 0.5 0.75 1.0 1.25 1.5 2.0]
 #define WATER_CLEAR 1.0 // How far one sees into the water [0.4 0.7 1.0 1.5 2.5]
 #define WATER_CAUSTICS // Light dancing on the ground under water
+#define WATER_DROPS // Drops on the view after diving, and in the rain
+#define SHINY_BLOCKS // Ice, polished stone and metal mirror the world
+#define RAIN_PUDDLES // Wet ground and puddles in the rain
 
 #define CLOUDS 2 // 0: none, 1: flat, 2: with depth [0 1 2]
-#define CLOUD_HEIGHT 200.0 // [140.0 170.0 200.0 230.0 260.0]
+#define CLOUD_HEIGHT 230.0 // [140.0 170.0 200.0 230.0 260.0]
 #define GODRAYS // Rays of light in the air
 #define BLOOM // Bright things glow a little
 #define AO // Darker corners
@@ -23,6 +26,6 @@ const float shadowDistance = 96.0; // How far shadows reach, in blocks [48.0 64.
 //#define MOTION_BLUR // Fast turns get blurry
 
 #define BRIGHTNESS 1.0 // [0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.35 1.5]
-#define SATURATION 1.05 // [0.0 0.5 0.8 0.9 1.0 1.05 1.1 1.2 1.35]
+#define SATURATION 1.1 // [0.0 0.5 0.8 0.9 1.0 1.05 1.1 1.2 1.35]
 #define FOG 1.0 // Haze in the distance [0.0 0.5 1.0 1.5 2.0]
 #define SHARPEN 1 // [0 1 2]

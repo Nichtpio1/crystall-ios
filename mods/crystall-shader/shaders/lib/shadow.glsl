@@ -25,9 +25,9 @@ vec3 shadowFrom(vec3 p, vec3 s, vec3 side, float noise) {
     if (away > 1.0) return vec3(1.0);
     float bend = shadowBend(s.xy);
     // Against stripes: a little away from the surface, more where the map is coarse
-    vec3 at = bendShadow(s + side * (0.035 + 0.28 * bend * 1024.0 / float(shadowMapResolution))) * 0.5 + 0.5;
+    vec3 at = bendShadow(s + side * (0.040 + 0.46 * bend * 1024.0 / float(shadowMapResolution))) * 0.5 + 0.5;
     if (at.x <= 0.0 || at.y <= 0.0 || at.x >= 1.0 || at.y >= 1.0) return vec3(1.0);
-    at.z -= 0.00012;
+    at.z -= 0.00018;
     float lit;
 #if SHADOW_SOFT == 0
     lit = shadow2D(shadowtex1, at).x;

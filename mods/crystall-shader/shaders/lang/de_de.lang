@@ -36,3 +36,6 @@ option.TAA=Glatte Kanten
 option.SHARPEN=Schärfer
 option.DEPTH_BLUR=Unscharfer Hintergrund
 option.MOTION_BLUR=Bewegungsunschärfe
+option.WATER_DROPS=Tropfen auf der Sicht
+option.SHINY_BLOCKS=Spiegelnde Blöcke
+option.RAIN_PUDDLES=Pfützen im Regen

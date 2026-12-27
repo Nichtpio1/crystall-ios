@@ -1,23 +1,39 @@
-// Clouds. The shape is ready in the noise texture (red: heaps, green: their edges), so one look costs one or two reads.
+// Clouds: heaps with a flat base, round tops and frayed edges. Their shape is ready in the noise texture (red: heaps,
+// green: small balls, both evenly spread), so a look into empty air costs one read and only a look into a cloud costs more.
 // Needs: uniform sampler2D noisetex
 
-const float CLOUD_THICK = 70.0;
+const float CLOUD_THICK = 120.0;
+const int CLOUD_STEPS = 12;
 
-float cloudHeap(vec2 at, float rain) {
-    vec2 wind = vec2(frameTimeCounter * 1.6, frameTimeCounter * 0.5);
-    float n = textureLod(noisetex, (at + wind) * 0.00042, 0.0).r;
-    float large = textureLod(noisetex, (at + wind * 0.7) * 0.00009 + 0.37, 0.0).r;
-    return n * 0.72 + large * 0.42 - mix(0.57, 0.40, rain);
+vec2 cloudWind() { return vec2(frameTimeCounter * 1.7, frameTimeCounter * 0.6); }
+
+// How much of the sky is covered around a place: some hours are clear, others are not
+float cloudWeather(vec2 at, float rain) {
+    float w = textureLod(noisetex, (at + cloudWind() * 0.8) * 0.000083 + 0.37, 0.0).r;
+    return mix(0.30 + 0.34 * w, 0.90, rain);
 }
 
-float cloudAt(vec3 p, float rain, bool fine) {
-    float h = (p.y - CLOUD_HEIGHT) / CLOUD_THICK;
-    if (h <= 0.0 || h >= 1.0) return 0.0;
-    float d = cloudHeap(p.xz, rain);
-    // Flat below, round above
-    d -= h * h * 0.30 + sq(max(0.16 - h, 0.0) * 3.2);
-    if (fine && d > -0.02) d -= (textureLod(noisetex, p.xz * 0.0031 + vec2(p.y * 0.0043, frameTimeCounter * 0.0007), 0.0).g) * 0.17;
-    return clamp(d * 5.5, 0.0, 1.0);
+// Over 0 where a cloud stands, 1 in its middle
+float cloudHeap(vec2 at, float cover) {
+    float n = textureLod(noisetex, (at + cloudWind()) * 0.00079, 0.0).r;
+    return (n - 1.0 + cover) / cover;
+}
+
+// h: 0 at the base, 1 at the highest top
+float cloudAt(vec3 p, float h, float cover, bool fine) {
+    float heap = cloudHeap(p.xz, cover);
+    // The middle of a heap grows highest
+    float d = heap * 1.25 - h * h * 1.05 - h * 0.12;
+    // The base hangs lower in some places than in others
+    if (fine && h < 0.34) h -= 0.26 * textureLod(noisetex, (p.xz + cloudWind()) * 0.0041, 0.0).g * smoothstep(0.34, 0.12, h);
+    d = min(d, h * 7.0 + 0.55 * step(0.34, h));
+    if (!fine || d <= 0.0) return clamp(d * 1.6, 0.0, 1.0);
+    // Balls on balls. Two looks that lean against each other, or one would see the slant
+    vec2 at = p.xz + cloudWind() * 1.15;
+    float balls = textureLod(noisetex, at * 0.0023 + p.y * vec2(0.0019, 0.0011), 0.0).g + textureLod(noisetex, at.yx * 0.0031 - p.y * vec2(0.0023, 0.0027), 0.0).g;
+    d -= (2.0 - balls) * (0.20 + 0.16 * h);
+    if (d > 0.0 && d < 0.35) d -= (1.0 - textureLod(noisetex, at * 0.0117 + p.y * vec2(0.0071, -0.0093), 0.0).g) * 0.16;
+    return clamp(d * 3.2, 0.0, 1.0);
 }
 
 // rgb: light of the clouds, a: how much of the sky behind is left
@@ -27,31 +43,43 @@ vec4 clouds(Day day, vec3 eye, vec3 v, float noise, float rain, int steps) {
 #else
     float a = (CLOUD_HEIGHT - eye.y) / v.y, b = (CLOUD_HEIGHT + CLOUD_THICK - eye.y) / v.y;
     float start = max(min(a, b), 0.0), end = max(a, b);
-    if (end <= 0.0 || abs(v.y) < 0.012 || start > 5200.0) return vec4(0.0, 0.0, 0.0, 1.0);
+    if (end <= 0.0 || abs(v.y) < 0.010 || start > 9000.0) return vec4(0.0, 0.0, 0.0, 1.0);
     float towards = dot(v, day.light);
     // Edges against the sun shine
-    float phase = 0.62 + 0.55 * sq(sq(max(towards, 0.0))) + 1.5 * pow(max(towards, 0.0), 40.0);
-    vec3 sunlit = day.direct * phase * 0.62, shade = day.ambient * 0.78 + day.horizon * 0.10;
-    float away = exp(-start * 0.00042);
+    float phase = 0.70 + 0.45 * sq(sq(max(towards, 0.0))) + 1.7 * pow(max(towards, 0.0), 36.0);
+    vec3 sunlit = day.direct * phase * 0.92;
+    vec3 below = day.ambient * 0.30 + day.horizon * 0.07, above = day.ambient * 0.62 + day.horizon * 0.08;
+    float away = exp(-start * 0.00030);
+    vec3 middle = eye + v * (start + 60.0);
+    float cover = cloudWeather(middle.xz, rain);
 #if CLOUDS == 1
     vec3 p = eye + v * start;
-    float d = clamp(cloudHeap(p.xz, rain) * 5.0 - textureLod(noisetex, p.xz * 0.0031, 0.0).g * 0.6, 0.0, 1.0);
-    float thick = clamp(cloudHeap(p.xz + day.light.xz * 70.0, rain) * 4.0, 0.0, 1.0);
-    float cover = smoothstep(0.0, 0.7, d) * away;
-    return vec4((sunlit * exp(-thick * 1.9) + shade) * cover, 1.0 - cover);
+    float d = cloudHeap(p.xz, cover) * 1.5 - (1.0 - textureLod(noisetex, p.xz * 0.0031, 0.0).g) * 0.5;
+    float thick = clamp(cloudHeap(p.xz + day.light.xz * 60.0, cover), 0.0, 1.0);
+    float full = smoothstep(0.0, 0.5, d) * away;
+    return vec4((sunlit * exp(-thick * 1.9) + mix(above, below, thick)) * full, 1.0 - full);
 #else
-    end = min(end, start + CLOUD_THICK * 5.0);
+    end = min(end, start + CLOUD_THICK * 6.0);
     float stride = (end - start) / float(steps);
     float left = 1.0;
     vec3 sum = vec3(0.0);
     for (int i = 0; i < steps; i++) {
         vec3 p = eye + v * (start + (float(i) + noise) * stride);
-        float d = cloudAt(p, rain, true);
+        float h = (p.y - CLOUD_HEIGHT) / CLOUD_THICK;
+        float d = cloudAt(p, h, cover, true);
         if (d > 0.0) {
-            float h = (p.y - CLOUD_HEIGHT) / CLOUD_THICK;
-            float over = cloudAt(p + day.light * 16.0, rain, false) + 0.8 * cloudAt(p + day.light * 40.0, rain, false);
-            float through = exp(-d * stride * 0.075);
-            vec3 c = sunlit * (0.80 * exp(-over * 2.1) + 0.20 * exp(-over * 0.5)) * (0.72 + 0.28 * h) + shade * (0.55 + 0.45 * h);
+            // What lies between here and the sun
+            float over = 0.0;
+            vec3 q = p + day.light * 11.0;
+            over += cloudAt(q, (q.y - CLOUD_HEIGHT) / CLOUD_THICK, cover, true) * 14.0;
+            q = p + day.light * 34.0;
+            over += cloudAt(q, (q.y - CLOUD_HEIGHT) / CLOUD_THICK, cover, false) * 34.0;
+            float through = exp(-d * stride * 0.070);
+            // Light that is thrown about inside reaches further than the straight one
+            float sun = 0.80 * exp(-over * 0.075) + 0.20 * exp(-over * 0.016);
+            // Under a thick heap it is darker than under a thin one, and in a hollow darker than on a ball
+            float roof = clamp(cloudHeap(p.xz, cover) * 1.3 - h, 0.0, 1.0);
+            vec3 c = sunlit * sun * (0.55 + 0.45 * clamp(d * 2.0 + h, 0.0, 1.0)) + mix(above, below * (1.0 - 0.38 * roof), clamp(roof * 1.5, 0.0, 1.0)) * (0.80 + 0.20 * d);
             sum += c * left * (1.0 - through);
             left *= through;
             if (left < 0.03) break;
@@ -63,13 +91,14 @@ vec4 clouds(Day day, vec3 eye, vec3 v, float noise, float rain, int steps) {
 #endif
 }
 
-// For reflections: one layer, one read
+// For mirrors: one layer, two reads
 vec3 cloudsFlat(Day day, vec3 eye, vec3 v, vec3 sky, float rain) {
 #if CLOUDS > 0
     if (v.y > 0.03) {
-        float t = (CLOUD_HEIGHT + 20.0 - eye.y) / v.y;
-        float cover = smoothstep(0.02, 0.24, cloudHeap(eye.xz + v.xz * t, rain)) * exp(-t * 0.00042);
-        return mix(sky, day.direct * 0.40 + day.ambient * 0.72, cover * 0.9);
+        float t = max(CLOUD_HEIGHT + 20.0 - eye.y, 1.0) / v.y;
+        vec2 at = eye.xz + v.xz * t;
+        float full = smoothstep(0.10, 0.55, cloudHeap(at, cloudWeather(at, rain))) * exp(-t * 0.00030);
+        return mix(sky, day.direct * 0.42 + day.ambient * 0.62, full * 0.92);
     }
 #endif
     return sky;

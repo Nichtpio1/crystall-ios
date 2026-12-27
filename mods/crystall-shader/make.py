@@ -37,6 +37,7 @@ PROGRAMS = {
     "deferred1": ("world", []),
     "composite": ("steady", []),
     "composite1": ("bright", []),
+    "composite2": ("glow", []),
     "final": ("last", []),
 }
 
@@ -181,7 +182,7 @@ def flat(path, changes, depth=0):
 
 
 def check():
-    off = {k: False for k in ("SHADOWS", "WATER_CAUSTICS", "GODRAYS", "BLOOM", "AO", "TAA", "WAVING_PLANTS", "WAVING_LEAVES")}
+    off = {k: False for k in ("SHADOWS", "WATER_CAUSTICS", "GODRAYS", "BLOOM", "AO", "TAA", "WAVING_PLANTS", "WAVING_LEAVES", "WATER_DROPS", "SHINY_BLOCKS", "RAIN_PUDDLES")}
     sets = [{}, {**off, "CLOUDS": 0, "WATER_REFLECTION": 0, "SHADOW_SOFT": 0, "SHARPEN": 0}, {"CLOUDS": 1, "WATER_REFLECTION": 1, "SHADOW_SOFT": 2, "COLORED_SHADOWS": True, "DEPTH_BLUR": True, "MOTION_BLUR": True}, {"TAA": False}]
     bad = count = 0
     with tempfile.TemporaryDirectory() as t:

@@ -43,10 +43,13 @@ void main() {
 #if defined OVERWORLD && CLOUDS > 0
     float most = max(max(textureLod(depthtex0, uv + px * vec2(2.0, 2.0), 0.0).x, textureLod(depthtex0, uv + px * vec2(-2.0, 2.0), 0.0).x),
         max(textureLod(depthtex0, uv + px * vec2(2.0, -2.0), 0.0).x, textureLod(depthtex0, uv + px * vec2(-2.0, -2.0), 0.0).x));
+    // The sky next to it looks at this one, too (world.glsl)
+    if (most < 1.0) most = max(max(textureLod(depthtex0, uv + px * vec2(4.0, 4.0), 0.0).x, textureLod(depthtex0, uv + px * vec2(-4.0, 4.0), 0.0).x),
+        max(textureLod(depthtex0, uv + px * vec2(4.0, -4.0), 0.0).x, textureLod(depthtex0, uv + px * vec2(-4.0, -4.0), 0.0).x));
     if (max(most, depth) >= 1.0 && isEyeInWater < 2) {
         vec3 v = normalize(place(uv, 1.0));
         Day day = dayFor(normalize(toWorld(sunPosition)), normalize(toWorld(shadowLightPosition)), rainStrength);
-        cloud = clouds(day, cameraPosition, v, noise, rainStrength, 10);
+        cloud = clouds(day, cameraPosition, v, tiled(gl_FragCoord.xy), rainStrength, CLOUD_STEPS);
     }
 #endif
 #ifdef AO

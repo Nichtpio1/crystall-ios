@@ -7,12 +7,15 @@ const int colortex2Format = RGBA16F;
 const int colortex3Format = RGBA16F;
 const int colortex4Format = R11F_G11F_B10F;
 const int colortex5Format = R8;
+const int colortex6Format = RG8;
+const int colortex7Format = RGBA16F;
 */
 const bool colortex1Clear = false;
 const bool colortex2Clear = false;
 const bool colortex3Clear = false;
 const bool colortex4Clear = false;
 const bool colortex5Clear = false;
+const bool colortex7Clear = false;
 const bool shadowHardwareFiltering = true;
 const float sunPathRotation = -35.0;
 const float shadowIntervalSize = 4.0;
@@ -21,13 +24,14 @@ const float ambientOcclusionLevel = 1.0;
 const float eyeBrightnessHalflife = 6.0;
 const float centerDepthHalflife = 1.0;
 const float wetnessHalflife = 60.0;
-const float drynessHalflife = 60.0;
+const float drynessHalflife = 1200.0;
 
 uniform mat4 gbufferModelView, gbufferModelViewInverse, gbufferProjection, gbufferProjectionInverse;
 uniform vec3 cameraPosition, sunPosition, shadowLightPosition, fogColor, skyColor;
-uniform float viewWidth, viewHeight, frameTimeCounter, rainStrength, far, nightVision, blindness, screenBrightness;
+uniform float viewWidth, viewHeight, frameTimeCounter, rainStrength, wetness, far, nightVision, blindness, screenBrightness;
 uniform int frameCounter, isEyeInWater, moonPhase, worldTime;
 uniform ivec2 eyeBrightnessSmooth;
+uniform float dripping, rainfall, puddles; // shaders.properties
 
 #define screen vec2(viewWidth, viewHeight)
 
@@ -44,6 +48,16 @@ float dither(vec2 pixel) {
     pixel += 5.588238 * float(frameCounter % 32);
 #endif
     return fract(52.9829189 * fract(dot(pixel, vec2(0.06711056, 0.00583715))));
+}
+
+// The same sixteen numbers in every square of 4 x 4: whoever adds up such a square has no noise left
+float tiled(vec2 pixel) {
+    vec2 a = floor(pixel), b = floor(a * 0.5);
+    float n = fract(b.x * 0.5 + b.y * b.y * 0.75) * 0.25 + fract(a.x * 0.5 + a.y * a.y * 0.75) + 0.03125;
+#ifdef TAA
+    n += 0.0625 * fract(0.618034 * float(frameCounter % 32));
+#endif
+    return n;
 }
 
 // With TAA every frame looks half a pixel further
