@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b133",
-          "buildVersion": "133",
-          "date": "2026-12-27T02:11:45Z",
-          "localizedDescription": "**More RAM works with Apple's sign-in again (error 503).** Since November Apple answers 503, or refuses the device, when an app signs in the way Crystall did. Other apps like SideStore have the same problem.\n\n- Crystall now signs in the way Apple accepts, tries the servers that still work first, and makes a new device identity by itself if Apple refuses the old one. Apple may ask for the verification code once more.\n- If Apple still answers 503, Crystall says so in plain words instead of showing a web page.\n\nHow to use it: Settings, More RAM, sign in with the Apple ID SideStore uses, then refresh Crystall in SideStore. Large games such as Minecraft Dungeons need it most.\n\nChecked with Apple's server without an account, not yet with a real sign-in. Please tell us if it works for you.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b133/Crystall.ipa",
-          "size": 323243519,
+          "version": "1.0b134",
+          "buildVersion": "134",
+          "date": "2026-12-27T05:07:57Z",
+          "localizedDescription": "**Crystall Metal from Alpha on.** Crystall Metal now also draws Alpha, Beta and Minecraft 1.0 to 1.5, not just 1.6 and newer. Choose it as the renderer. No shader packs on these versions.\n\nTried on a Mac with a1.2.6, b1.7.3, 1.0, 1.2.5, 1.4.7 and 1.5.2, not yet on an iPad or iPhone.\n\n**Voice chat crash.** A player's report showed Minecraft 1.21.11 closing inside a sound library that Simple Voice Chat brings along. If that happens to you, Crystall switches the mod to its other sound code at the next start (without noise suppression). To go back, set `use_natives=true` in `config/voicechat/voicechat-client.properties`. Not yet tried on a device.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b134/Crystall.ipa",
+          "size": 323246154,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b133",
-      "versionDate": "2026-12-27T02:11:45Z",
-      "versionDescription": "**More RAM works with Apple's sign-in again (error 503).** Since November Apple answers 503, or refuses the device, when an app signs in the way Crystall did. Other apps like SideStore have the same problem.\n\n- Crystall now signs in the way Apple accepts, tries the servers that still work first, and makes a new device identity by itself if Apple refuses the old one. Apple may ask for the verification code once more.\n- If Apple still answers 503, Crystall says so in plain words instead of showing a web page.\n\nHow to use it: Settings, More RAM, sign in with the Apple ID SideStore uses, then refresh Crystall in SideStore. Large games such as Minecraft Dungeons need it most.\n\nChecked with Apple's server without an account, not yet with a real sign-in. Please tell us if it works for you.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b133/Crystall.ipa",
-      "size": 323243519,
+      "version": "1.0b134",
+      "versionDate": "2026-12-27T05:07:57Z",
+      "versionDescription": "**Crystall Metal from Alpha on.** Crystall Metal now also draws Alpha, Beta and Minecraft 1.0 to 1.5, not just 1.6 and newer. Choose it as the renderer. No shader packs on these versions.\n\nTried on a Mac with a1.2.6, b1.7.3, 1.0, 1.2.5, 1.4.7 and 1.5.2, not yet on an iPad or iPhone.\n\n**Voice chat crash.** A player's report showed Minecraft 1.21.11 closing inside a sound library that Simple Voice Chat brings along. If that happens to you, Crystall switches the mod to its other sound code at the next start (without noise suppression). To go back, set `use_natives=true` in `config/voicechat/voicechat-client.properties`. Not yet tried on a device.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b134/Crystall.ipa",
+      "size": 323246154,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
