@@ -1,0 +1,5 @@
+java25     start    now     9.95  with it     9.69  gain   +3.6 %  (rounds +1 +3 +4 +4 +4)
+java25     land     now    30.90  with it    30.67  gain   +1.0 %  (rounds -2 +0 +1 +6 +7)
+java25     tick     now     8.90  with it     8.57  gain   +4.3 %  (rounds +2 +3 +4 +4 +6)
+java25     pauses   now     1.08  with it     1.05  gain   +6.8 %  (rounds -15 +3 +7 +8 +8)
+java25     longest  now    42.65  with it    45.67  gain  -24.3 %  (rounds -36 -25 -24 -5 +6)
