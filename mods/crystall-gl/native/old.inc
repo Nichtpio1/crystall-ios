@@ -774,29 +774,29 @@ static struct Pick {
     bool overflow = false, hit = false;
     float low = 1, high = 0;  // how near and how far what the names were drawn with lies
     std::vector<GLuint> names;
-} &P = *new Pick;
+} &choice = *new Pick;
 
 // The names are about to change: what was hit under the ones of now goes into the game's buffer
 static void pickWrite() {
-    if (!P.hit) return;
-    auto put = [](GLuint v) { if (P.into && P.used < P.size) P.into[P.used++] = v; else P.overflow = true; };
-    put((GLuint)P.names.size());
-    put((GLuint)(P.low * 4294967295.0)), put((GLuint)(P.high * 4294967295.0));
-    for (GLuint n : P.names) put(n);
-    P.hits++, P.hit = false, P.low = 1, P.high = 0;
+    if (!choice.hit) return;
+    auto put = [](GLuint v) { if (choice.into && choice.used < choice.size) choice.into[choice.used++] = v; else choice.overflow = true; };
+    put((GLuint)choice.names.size());
+    put((GLuint)(choice.low * 4294967295.0)), put((GLuint)(choice.high * 4294967295.0));
+    for (GLuint n : choice.names) put(n);
+    choice.hits++, choice.hit = false, choice.low = 1, choice.high = 0;
 }
-API void glSelectBuffer(GLsizei size, GLuint *into) { P.into = into, P.size = size; }
+API void glSelectBuffer(GLsizei size, GLuint *into) { choice.into = into, choice.size = size; }
 API GLint glRenderMode(GLenum mode) {
     GLint result = 0;
-    if (selecting) pickWrite(), result = P.overflow ? -1 : P.hits;
+    if (selecting) pickWrite(), result = choice.overflow ? -1 : choice.hits;
     selecting = mode == 0x1C02;  // GL_SELECT
-    P.used = P.hits = 0, P.overflow = P.hit = false, P.low = 1, P.high = 0, P.names.clear();
+    choice.used = choice.hits = 0, choice.overflow = choice.hit = false, choice.low = 1, choice.high = 0, choice.names.clear();
     return result;
 }
-API void glInitNames() { REC(glInitNames()) if (selecting) pickWrite(), P.names.clear(); }
-API void glPushName(GLuint n) { REC(glPushName(n)) if (selecting) pickWrite(), P.names.push_back(n); }
-API void glPopName() { REC(glPopName()) if (selecting) { pickWrite(); if (!P.names.empty()) P.names.pop_back(); else fail(0x504); } }
-API void glLoadName(GLuint n) { REC(glLoadName(n)) if (selecting) { pickWrite(); if (!P.names.empty()) P.names.back() = n; else fail(0x502); } }
+API void glInitNames() { REC(glInitNames()) if (selecting) pickWrite(), choice.names.clear(); }
+API void glPushName(GLuint n) { REC(glPushName(n)) if (selecting) pickWrite(), choice.names.push_back(n); }
+API void glPopName() { REC(glPopName()) if (selecting) { pickWrite(); if (!choice.names.empty()) choice.names.pop_back(); else fail(0x504); } }
+API void glLoadName(GLuint n) { REC(glLoadName(n)) if (selecting) { pickWrite(); if (!choice.names.empty()) choice.names.back() = n; else fail(0x502); } }
 
 // One shape in the space of the screen, cut at the six sides of what is seen: is anything of it left?
 static void pickShape(const float (*corner)[4], int n) {
@@ -821,7 +821,7 @@ static void pickShape(const float (*corner)[4], int n) {
     }
     for (int i = 0; i < n; i++) {
         float z = a[i][3] > 0 ? std::max(0.f, std::min(1.f, a[i][2] / a[i][3] * 0.5f + 0.5f)) : 0;
-        P.low = std::min(P.low, z), P.high = std::max(P.high, z), P.hit = true;
+        choice.low = std::min(choice.low, z), choice.high = std::max(choice.high, z), choice.hit = true;
     }
 }
 
