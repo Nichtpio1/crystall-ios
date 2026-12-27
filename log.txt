@@ -1,4 +1,4 @@
-Darwin sat12-bq151-40590302-deff-453a-863a-ad0f802cd1d1-DA2D5148C2CA.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+Darwin iad20-gt1021-e732cb7a-3bf3-4582-b6c4-146bde17ceba-DA22AEE29B2B.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
 ProductName:		macOS
 ProductVersion:		15.8.3
 BuildVersion:		24H241
@@ -12,15 +12,8 @@ libspirv-cross-hlsl.a
 libspirv-cross-msl.a
 libspirv-cross-reflect.a
 libspirv-cross-util.a
-scale: no picture after 120 s
 scale ended with 0
-ground  100 %    6.30 ms =  159 fps, against 100 %   +0.0 % (half of the turns: +0.0 to +0.0)
-ground   85 %    6.00 ms =  167 fps, against 100 %   +9.5 % (half of the turns: +3.4 to +15.5)
-ground   75 %    5.82 ms =  172 fps, against 100 %  +13.3 % (half of the turns: +5.3 to +20.0)
-ground   67 %    6.27 ms =  159 fps, against 100 %   +6.9 % (half of the turns: -13.8 to +15.7)
-ground   50 %    5.39 ms =  186 fps, against 100 %  +13.7 % (half of the turns: +5.2 to +30.5)
-water   100 %    6.26 ms =  160 fps, against 100 %   +0.0 % (half of the turns: +0.0 to +0.0)
-water    85 %    6.00 ms =  167 fps, against 100 %   +3.6 % (half of the turns: -7.0 to +7.4)
-water    75 %    5.44 ms =  184 fps, against 100 %  +12.5 % (half of the turns: +4.7 to +21.0)
-water    67 %    5.53 ms =  181 fps, against 100 %  +10.6 % (half of the turns: -3.0 to +15.2)
-water    50 %    5.73 ms =  175 fps, against 100 %  +12.7 % (half of the turns: +3.7 to +21.3)
+ground  100 %   22.10 ms =   45 fps, against 100 %   +0.0 % (half of the turns: +0.0 to +0.0)
+ground   75 %   22.72 ms =   44 fps, against 100 %   -2.7 % (half of the turns: -2.7 to -2.7)
+water   100 %   29.01 ms =   34 fps, against 100 %   +0.0 % (half of the turns: +0.0 to +0.0)
+water    75 %   19.60 ms =   51 fps, against 100 %  +48.0 % (half of the turns: +48.0 to +48.0)
