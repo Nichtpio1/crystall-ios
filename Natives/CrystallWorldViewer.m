@@ -313,7 +313,7 @@ static NSDictionary *CWDictionary(NSData *data) {
     if (![path hasPrefix:@"/api/"]) {
         // Only these three, never the rest of the app
         NSString *name = path.lastPathComponent;
-        if (![@[@"worldview.html", @"worldview.js", @"worldview-worker.js"] containsObject:name]) return nil;
+        if (![@[@"worldview.html", @"worldview.js", @"worldview-worker.js", @"worldmake.js"] containsObject:name]) return nil;
         *type = [name hasSuffix:@".html"] ? @"text/html" : @"text/javascript";
         return [NSData dataWithContentsOfURL:[NSBundle.mainBundle.bundleURL URLByAppendingPathComponent:name]];
     }
@@ -508,6 +508,8 @@ static NSDictionary *CWDictionary(NSData *data) {
         [self keepServers];
     } else if ([action isEqual:@"forgetServer"] && [body[@"world"] isKindOfClass:NSString.class]) {
         [self forgetServer:body[@"world"]];
+    } else if ([action isEqual:@"makeWorld"]) {
+        [self makeWorld:body];
     } else if ([action isEqual:@"photo"] && [body[@"data"] isKindOfClass:NSString.class]) {
         NSData *data = [[NSData alloc] initWithBase64EncodedString:body[@"data"] options:0];
         UIImage *image = data ? [UIImage imageWithData:data] : nil;
@@ -543,6 +545,55 @@ static BOOL fetchingBobby;
         NSString *text = [[NSString alloc] initWithData:[NSJSONSerialization dataWithJSONObject:state options:0 error:nil] encoding:NSUTF8StringEncoding];
         [self.web evaluateJavaScript:[NSString stringWithFormat:@"worldview.keeps(%@)", text] completionHandler:nil];
     }];
+}
+
+// A world in the saves of the profile that was on the server: the page's level.dat, and the kept region files as they are
+- (void)makeWorld:(NSDictionary *)body {
+    NSString *number = [body[@"world"] isKindOfClass:NSString.class] ? body[@"world"] : @"";
+    NSDictionary *world = [self.files worldFrom:@{@"w": number}];
+    NSData *level = [body[@"level"] isKindOfClass:NSString.class] ? [[NSData alloc] initWithBase64EncodedString:body[@"level"] options:0] : nil;
+    NSString *name = [body[@"name"] isKindOfClass:NSString.class] ? body[@"name"] : @"";
+    NSArray *dims = [body[@"dims"] isKindOfClass:NSArray.class] ? body[@"dims"] : @[];
+    // <game folder>/.bobby/<server>/<number>
+    NSString *game = [[world[@"path"] stringByDeletingLastPathComponent] stringByDeletingLastPathComponent].stringByDeletingLastPathComponent;
+    NSString *profile = [PLProfiles.current.profiles[world[@"group"] ?: @""] objectForKey:@"name"] ?: world[@"group"] ?: @"";
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        NSFileManager *fm = NSFileManager.defaultManager;
+        NSError *error = nil;
+        NSString *safe = [[name componentsSeparatedByCharactersInSet:[NSCharacterSet characterSetWithCharactersInString:@"/\\:*?\"<>|."]] componentsJoinedByString:@"_"];
+        if (!safe.length) safe = @"Server";
+        NSString *saves = [game stringByAppendingPathComponent:@"saves"], *folder = safe;
+        for (int n = 2; [fm fileExistsAtPath:[saves stringByAppendingPathComponent:folder]]; n++) folder = [NSString stringWithFormat:@"%@ %d", safe, n];
+        // Put together under a name the game does not look at, so that half a world is never opened
+        NSString *made = [saves stringByAppendingPathComponent:folder], *half = [game stringByAppendingPathComponent:@".crystall-world"];
+        [fm removeItemAtPath:half error:nil];
+        BOOL good = world[@"server"] && level.length && [fm createDirectoryAtPath:half withIntermediateDirectories:YES attributes:nil error:&error];
+        NSUInteger copied = 0;
+        for (NSDictionary *dim in dims) {
+            if (!good || ![dim isKindOfClass:NSDictionary.class]) break;
+            NSString *from = [dim[@"from"] isKindOfClass:NSString.class] ? dim[@"from"] : @"..", *to = dim[@"to"];
+            if ([from.pathComponents containsObject:@".."] || ![@[@"", @"DIM-1", @"DIM1"] containsObject:to]) continue;
+            NSString *source = CWRegions(world, from), *target = [[half stringByAppendingPathComponent:to] stringByAppendingPathComponent:@"region"];
+            if (!source) continue;
+            good = [fm createDirectoryAtPath:target withIntermediateDirectories:YES attributes:nil error:&error];
+            for (NSString *file in [fm contentsOfDirectoryAtPath:source error:nil]) {
+                if (!good || ![file hasSuffix:@".mca"]) continue;
+                good = [fm copyItemAtPath:[source stringByAppendingPathComponent:file] toPath:[target stringByAppendingPathComponent:file] error:&error];
+                copied++;
+            }
+        }
+        good = good && copied && [level writeToFile:[half stringByAppendingPathComponent:@"level.dat"] options:NSDataWritingAtomic error:&error]
+            && [fm createDirectoryAtPath:saves withIntermediateDirectories:YES attributes:nil error:&error] && [fm moveItemAtPath:half toPath:made error:&error];
+        if (!good) {
+            NSLog(@"[WorldViewer] No world of %@: %@", world[@"server"], error.localizedDescription);
+            [fm removeItemAtPath:half error:nil];
+        }
+        NSArray *answer = @[good ? @YES : @NO, good ? folder : error.localizedDescription ?: @"-", profile];
+        NSString *text = [[NSString alloc] initWithData:[NSJSONSerialization dataWithJSONObject:answer options:0 error:nil] encoding:NSUTF8StringEncoding];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self.web evaluateJavaScript:[NSString stringWithFormat:@"worldview.made.apply(null, %@)", text] completionHandler:nil];
+        });
+    });
 }
 
 // Deletes what was kept of a server

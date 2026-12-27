@@ -9,21 +9,21 @@ var TEXT = {
     fetching: "Loading Minecraft's textures, only this once (about 30 MB)", back: "Back", time: "Time of day", morning: "Morning", evening: "Evening", night: "Night", runs: "Let time run", bright: "Full bright",
     slice: "Slice the world", sliceHint: "Take everything above a height away.", height: "Up to height", caves: "Show caves", whole: "Whole world", places: "Fly to", player: "Where you left off", spawn: "World spawn",
     view: "View", detail: "Full detail", distance: "Distance", speed: "Flying speed", chunks: "chunks", building: "building", saved: "Photo saved", notSaved: "Photo not saved. Allow Photos for Crystall in Settings", overworld: "Overworld", nether: "Nether", end: "End", all: "All",
-    hint: "Left: fly · Right: look around · Tap a block to see what it is", hintKeys: "WASD to fly, drag to look, Space and Shift for up and down, click a block", xray: "X-ray: only ores, chests and spawners", map: "Map", mapHint: "Tap a place to fly there", mapNone: "Nothing is saved there",
+    hint: "Left: fly · Right: look around · Tap a block to see what it is", hintKeys: "WASD to fly, drag to look, Space and Shift for up and down, click a block", xray: "X-ray: only ores, chests and spawners", map: "Map", mapHint: "Tap a place to fly there", mapNone: "Nothing is saved there", playHere: "Play here", playWhat: "Makes a world of your own out of everything that was kept here, with you standing where you are now. Chests are empty and there are no creatures.", playMake: "Make the world", playBusy: "Making the world", playDone: "“{w}” is in {p}. Start it on Home and open Singleplayer.", playFail: "That did not work: {e}",
     servers: "Servers you visited", serversHint: "Play on a server, leave, and look at everything you saw there from above. Only what you were close enough to see is kept.", keep: "Keep the servers I visit", keeping: "Installing", kept: "On for {p}", keepFor: "Adds the free mod Bobby to {p}.", keepNo: "This works with Fabric from Minecraft 1.16 on. Choose such a profile on Home first; {p} has no Fabric.", keepFail: "That did not work: {e}", forget: "Delete", forgetSure: "Tap again to delete", yours: "Your worlds" },
   ar: { title: "عارض العوالم", choose: "حلّق في عوالمك دون بدء Minecraft.", none: "لا توجد عوالم بعد", noneHint: "أنشئ عالمًا في Minecraft وسيظهر هنا.",
     loading: "جارٍ قراءة مكعبات اللعبة", opening: "جارٍ فتح العالم", failed: "لا يمكن عرض هذا العالم", noJar: "مكعبات Minecraft ورسوماتها غير موجودة. اتصل بالإنترنت وسجّل الدخول بحساب Microsoft في Crystall، أو ابدأ أي إصدار من Minecraft ابتداءً من 1.13 مرة واحدة.",
     fetching: "جارٍ تحميل رسومات Minecraft، هذه المرة فقط (نحو 30 MB)", back: "رجوع", time: "وقت اليوم", morning: "الصباح", evening: "المساء", night: "الليل", runs: "ترك الوقت يمر", bright: "إضاءة كاملة",
     slice: "قص العالم", sliceHint: "إخفاء كل ما فوق ارتفاع معيّن.", height: "حتى الارتفاع", caves: "إظهار الكهوف", whole: "العالم كله", places: "الانتقال إلى", player: "حيث توقفت", spawn: "نقطة بداية العالم",
     view: "العرض", detail: "كل التفاصيل", distance: "المسافة", speed: "سرعة الطيران", chunks: "قطعة", building: "قيد البناء", saved: "تم حفظ الصورة", notSaved: "لم تُحفظ الصورة. اسمح لـ Crystall بالوصول إلى الصور في الإعدادات", overworld: "العالم العلوي", nether: "Nether", end: "النهاية", all: "الكل",
-    hint: "اليسار: طيران · اليمين: النظر حولك · اضغط مكعبًا لمعرفة ما هو", hintKeys: "WASD للطيران، واسحب للنظر، وSpace وShift للأعلى والأسفل، وانقر مكعبًا", xray: "أشعة سينية: الخامات والصناديق والمولّدات فقط", map: "الخريطة", mapHint: "اضغط على مكان لتطير إليه", mapNone: "لا يوجد شيء محفوظ هناك",
+    hint: "اليسار: طيران · اليمين: النظر حولك · اضغط مكعبًا لمعرفة ما هو", hintKeys: "WASD للطيران، واسحب للنظر، وSpace وShift للأعلى والأسفل، وانقر مكعبًا", xray: "أشعة سينية: الخامات والصناديق والمولّدات فقط", map: "الخريطة", mapHint: "اضغط على مكان لتطير إليه", mapNone: "لا يوجد شيء محفوظ هناك", playHere: "العب هنا", playWhat: "ينشئ عالمًا خاصًا بك من كل ما حُفظ هنا، وتقف فيه حيث أنت الآن. الصناديق فارغة ولا توجد مخلوقات.", playMake: "أنشئ العالم", playBusy: "جارٍ إنشاء العالم", playDone: "«{w}» موجود في {p}. شغّله من الرئيسية وافتح اللعب الفردي.", playFail: "لم ينجح ذلك: {e}",
     servers: "الخوادم التي زرتها", serversHint: "العب على خادم ثم اخرج، وشاهد من الأعلى كل ما رأيته هناك. يُحفظ فقط ما كنت قريبًا بما يكفي لرؤيته.", keep: "الاحتفاظ بالخوادم التي أزورها", keeping: "جارٍ التثبيت", kept: "مفعّل لـ {p}", keepFor: "يضيف المود المجاني Bobby إلى {p}.", keepNo: "يعمل هذا مع Fabric ابتداءً من Minecraft 1.16. اختر ملفًا شخصيًا كهذا في الرئيسية أولًا؛ لا يوجد Fabric في {p}.", keepFail: "لم ينجح ذلك: {e}", forget: "حذف", forgetSure: "اضغط مرة أخرى للحذف", yours: "عوالمك" },
   de: { title: "Welt-Ansicht", choose: "Flieg durch deine Welten, ohne Minecraft zu starten.", none: "Noch keine Welten", noneHint: "Erstelle in Minecraft eine Welt, dann erscheint sie hier.",
     loading: "Lese die Blöcke des Spiels", opening: "Öffne die Welt", failed: "Diese Welt lässt sich nicht anzeigen", noJar: "Die Blöcke und Texturen von Minecraft fehlen. Verbinde dich mit dem Internet und melde dich in Crystall mit deinem Microsoft-Konto an, oder starte einmal eine Minecraft-Version ab 1.13.",
     fetching: "Lade die Texturen von Minecraft, nur dieses eine Mal (etwa 30 MB)", back: "Zurück", time: "Tageszeit", morning: "Morgen", evening: "Abend", night: "Nacht", runs: "Zeit laufen", bright: "Ganz hell",
     slice: "Welt aufschneiden", sliceHint: "Nimmt alles über einer Höhe weg.", height: "Bis Höhe", caves: "Höhlen zeigen", whole: "Ganze Welt", places: "Flieg zu", player: "Wo du aufgehört hast", spawn: "Weltspawn",
     view: "Ansicht", detail: "Volle Details", distance: "Sichtweite", speed: "Fluggeschwindigkeit", chunks: "Chunks", building: "baue", saved: "Foto gesichert", notSaved: "Foto nicht gesichert. Erlaube Crystall in den Einstellungen Fotos", overworld: "Oberwelt", nether: "Nether", end: "Ende", all: "Alles",
-    hint: "Links: fliegen · Rechts: umsehen · Tippe auf einen Block, um zu sehen, was es ist", hintKeys: "WASD zum Fliegen, ziehen zum Umsehen, Leertaste und Shift für hoch und runter, Block anklicken", xray: "Röntgen: nur Erze, Truhen und Spawner", map: "Karte", mapHint: "Tippe auf eine Stelle, um hinzufliegen", mapNone: "Dort ist nichts gespeichert",
+    hint: "Links: fliegen · Rechts: umsehen · Tippe auf einen Block, um zu sehen, was es ist", hintKeys: "WASD zum Fliegen, ziehen zum Umsehen, Leertaste und Shift für hoch und runter, Block anklicken", xray: "Röntgen: nur Erze, Truhen und Spawner", map: "Karte", mapHint: "Tippe auf eine Stelle, um hinzufliegen", mapNone: "Dort ist nichts gespeichert", playHere: "Hier spielen", playWhat: "Macht aus allem, was hier behalten wurde, eine eigene Welt, in der du genau hier stehst. Truhen sind leer und es gibt keine Kreaturen.", playMake: "Welt erstellen", playBusy: "Welt wird erstellt", playDone: "„{w}“ liegt in {p}. Starte es auf der Startseite und öffne Einzelspieler.", playFail: "Das hat nicht geklappt: {e}",
     servers: "Besuchte Server", serversHint: "Spiel auf einem Server, geh wieder runter und sieh dir alles, was du dort gesehen hast, von oben an. Behalten wird nur, was nah genug war.", keep: "Besuchte Server behalten", keeping: "Wird installiert", kept: "An für {p}", keepFor: "Fügt {p} den kostenlosen Mod Bobby hinzu.", keepNo: "Das geht mit Fabric ab Minecraft 1.16. Wähle zuerst auf der Startseite so ein Profil; {p} hat kein Fabric.", keepFail: "Das hat nicht geklappt: {e}", forget: "Löschen", forgetSure: "Zum Löschen nochmal tippen", yours: "Deine Welten" }
 };
 var T = TEXT.en;
@@ -1064,8 +1064,8 @@ function readPad(dt) {
 }
 
 /* ---------- buttons ---------- */
-function closePanels(but) { ["Time", "Cut", "Places", "Set"].forEach(function (n) { if (n !== but) { $("p" + n).hidden = true; if (n !== "Cut" || opt.cut > 900) $("b" + n).classList.remove("on"); } }); }
-["Time", "Cut", "Places", "Set"].forEach(function (n) { $("b" + n).onclick = function () { closePanels(n); var p = $("p" + n); p.hidden = !p.hidden; $("b" + n).classList.toggle("on", !p.hidden || (n === "Cut" && opt.cut < 900)); }; });
+function closePanels(but) { ["Time", "Cut", "Places", "Set", "Play"].forEach(function (n) { if (n !== but) { $("p" + n).hidden = true; if (n !== "Cut" || opt.cut > 900) $("b" + n).classList.remove("on"); } }); }
+["Time", "Cut", "Places", "Set", "Play"].forEach(function (n) { $("b" + n).onclick = function () { closePanels(n); if (n === "Play") playText(T.playWhat); var p = $("p" + n); p.hidden = !p.hidden; $("b" + n).classList.toggle("on", !p.hidden || (n === "Cut" && opt.cut < 900)); }; });
 function say(text, sub) { $("infoName").textContent = text; $("infoSub").textContent = sub || ""; $("info").hidden = false; picked = null; clearTimeout(say.t); say.t = setTimeout(function () { if (!picked) $("info").hidden = true; }, 4500); }
 function showTime() {
   var m = Math.floor(((time / 1000 + 6) % 24) * 60);
@@ -1259,6 +1259,26 @@ $("mapIn").onclick = function () { mapZoom(innerWidth / 2, innerHeight / 2, 1.8)
 $("mapOut").onclick = function () { mapZoom(innerWidth / 2, innerHeight / 2, 1 / 1.8); };
 $("mapHere").onclick = function () { map.x = cam.x; map.z = cam.z; map.s = Math.max(map.s, 0.8); };
 
+/* ---------- play here: a world of one's own out of what was kept of a server ---------- */
+var making = false;
+function playText(text) { if (making) return; $("playText").textContent = text; $("playMake").hidden = text !== T.playWhat; }
+$("playMake").onclick = function () {
+  if (making || !world || !world.server || !dim) return;
+  // Where one is now: that dimension with the others of the game beside it. One of the server's own becomes the overworld
+  var to = function (d) { return d.kind === 1 ? "DIM-1" : d.kind === 2 ? "DIM1" : ""; }, taken = {}, dims = [];
+  [dim].concat(world.dims.filter(function (d) { return d !== dim && d.kind < 3; })).forEach(function (d) {
+    var at = to(d); if (!taken[at] && d.set.size) { taken[at] = true; dims.push({ from: d.path, to: at }); }
+  });
+  var level = worldLevel({ name: world.name, dimension: to(dim), kept: { nether: !!taken["DIM-1"], end: !!taken["DIM1"] }, time: Date.now(),
+    at: { x: cam.x, y: cam.y - 1.62, z: cam.z, yaw: cam.yaw * 180 / Math.PI, pitch: cam.pitch * 180 / Math.PI } });
+  playText(T.playBusy); making = true;
+  if (!native("makeWorld", { world: world.id, name: world.name, dims: dims, level: btoa(String.fromCharCode.apply(null, level)) })) made(false, "Crystall");
+};
+function made(ok, text, profile) {
+  making = false;
+  playText(ok ? T.playDone.replace("{w}", text).replace("{p}", profile) : T.playFail.replace("{e}", text));
+}
+
 /* ---------- opening ---------- */
 function progress(k) { var i = document.querySelector("#cover .track i"); if (i) i.style.width = Math.round(k * 100) + "%"; }
 function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
@@ -1409,7 +1429,7 @@ function open(w) {
 }
 function fail(why) { dim = null; $("ui").hidden = true; cover_(T.failed, why === "noJar" ? T.noJar : String(why || ""), false, T.back); }
 function openDim(d) {
-  clearWorld(); dim = d; $("bMap").hidden = !!d.level; dirty = true; deep = 0; below = false; opt.autoCaves = false; opt.caves = false; before = null; $("bTop").classList.remove("on"); flight = null; stopFilm();
+  clearWorld(); dim = d; $("bMap").hidden = !!d.level; $("bPlay").hidden = !world.server; dirty = true; deep = 0; below = false; opt.autoCaves = false; opt.caves = false; before = null; $("bTop").classList.remove("on"); flight = null; stopFilm();
   world.dims.forEach(function (o) { o.button.classList.toggle("on", o === d); });
   workers.forEach(function (w) { w.postMessage({ type: "dim", sky: d.kind === 0 || d.kind === 3 }); });
   var c = $("cut"); c.min = d.kind === 0 ? -60 : 1; c.max = d.kind === 0 ? 321 : d.kind === 1 ? 128 : 257;
@@ -1441,7 +1461,7 @@ function begin() {
   }).catch(function (e) { console.error(e); fail(e.message); });
 }
 canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); location.reload(); });
-window.worldview = { bench: function (n) {
+window.worldview = { made: made, bench: function (n) {
   var b = new Uint8Array(4), t = performance.now();
   for (var i = 0; i < n; i++) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.DEPTH_BUFFER_BIT); view = matrices(canvas.width, canvas.height); scene(view, light(), false); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); }
   return [(performance.now() - t) / n, canvas.width, canvas.height, stats.draws, stats.quads];

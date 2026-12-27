@@ -114,6 +114,7 @@
     <button id="bXray"><svg viewBox="0 0 24 24"><path d="M12 3l8 6-8 12L4 9z"/><path d="M4 9h16M9 9l3 12 3-12-3-6z"/></svg></button>
     <button id="bCut"><svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4-8 4z"/><path d="M4 12.5l8 4 8-4M4 17l8 4 8-4"/></svg></button>
     <button id="bMap"><svg viewBox="0 0 24 24"><path d="M3.5 6.5l5.6-2.6 5.8 2.6 5.6-2.6v13.6l-5.6 2.6-5.8-2.6-5.6 2.6z"/><path d="M9.1 4v13.4M14.9 6.6V20"/></svg></button>
+    <button id="bPlay" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.4l5.6 3.6-5.6 3.6z"/></svg></button>
     <button id="bTop"><svg viewBox="0 0 24 24"><path d="M12 3v11M7.5 9.5L12 14l4.5-4.5"/><rect x="4" y="17" width="16" height="4" rx="1.5"/></svg></button>
     <button id="bFilm"><svg viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="2.6"/><path d="M15.5 10.6l5.5-3v8.8l-5.5-3"/></svg></button>
     <button id="bPlaces"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.3A7 7 0 005 9.700C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.800" r="2.500"/></svg></button>
@@ -126,6 +127,7 @@
   <div class="panel glass" id="pCut" hidden><h3 data-t="slice"></h3><p data-t="sliceHint"></p><input type="range" id="cut"><label><b data-t="height"></b><span id="cutText"></span></label>
     <div class="quick"><button id="bCaves" data-t="caves"></button><button id="bWhole" data-t="whole"></button></div></div>
   <div class="panel glass" id="pPlaces" hidden><h3 data-t="places"></h3><div class="quick"><button id="goPlayer" data-t="player"></button><button id="goSpawn" data-t="spawn"></button></div></div>
+  <div class="panel glass" id="pPlay" hidden><h3 data-t="playHere"></h3><p id="playText"></p><div class="quick"><button id="playMake" data-t="playMake"></button></div></div>
   <div class="panel glass" id="pSet" hidden><h3 data-t="view"></h3>
     <label><b data-t="detail"></b><span id="nearText"></span></label><input type="range" id="near" min="4" max="20">
     <label><b data-t="distance"></b><span id="farText"></span></label><input type="range" id="far" min="0" max="96" step="8">
@@ -149,6 +151,7 @@
 </div>
 <div id="cover"></div>
 <div id="flash"></div>
+<script src="worldmake.js"></script>
 <script src="worldview.js"></script>
 </body>
 </html>
