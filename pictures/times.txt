@@ -1,0 +1,3 @@
+title: 60 fps
+day: 4175 fps
+far: 4629 fps
