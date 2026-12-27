@@ -12,6 +12,7 @@
     "sources": "https://github.com/Nichtpio1/crystall-ios"
   },
   "license": "GPL-3.0-or-later",
+  "icon": "assets/crystall/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [
