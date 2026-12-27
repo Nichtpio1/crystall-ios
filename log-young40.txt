@@ -1,0 +1,17 @@
+0 new {'start': 11.02, 'land': 32.91, 'tick': 12.76, 'pauses': 1.02, 'longest': 48.51}
+0 old {'start': 10.47, 'land': 30.59, 'tick': 12.04, 'pauses': 1.14, 'longest': 36.49}
+1 old {'start': 10.86, 'land': 31.3, 'tick': 12.84, 'pauses': 1.02, 'longest': 54.52}
+1 new {'start': 10.48, 'land': 31.56, 'tick': 12.27, 'pauses': 1.06, 'longest': 47.16}
+2 new {'start': 10.68, 'land': 33.47, 'tick': 13.5, 'pauses': 1.14, 'longest': 37.3}
+2 old {'start': 10.75, 'land': 31.86, 'tick': 11.22, 'pauses': 1.17, 'longest': 39.17}
+3 old {'start': 10.43, 'land': 32.46, 'tick': 11.23, 'pauses': 1.18, 'longest': 34.41}
+3 new {'start': 10.47, 'land': 32.4, 'tick': 13.16, 'pauses': 1.07, 'longest': 37.45}
+4 new {'start': 10.43, 'land': 31.52, 'tick': 14.43, 'pauses': 1.11, 'longest': 45.52}
+4 old {'start': 11.19, 'land': 33.43, 'tick': 12.98, 'pauses': 1.06, 'longest': 53.58}
+5 old {'start': 10.8, 'land': 31.03, 'tick': 12.24, 'pauses': 1.07, 'longest': 51.0}
+5 new {'start': 10.62, 'land': 32.53, 'tick': 11.24, 'pauses': 1.01, 'longest': 39.89}
+young40    start    now    10.80  with it    10.48  gain   +1.7 %  (rounds -0 +1 +2 +4 +7)
+young40    land     now    31.86  with it    32.40  gain   -0.8 %  (rounds -5 -5 -1 +0 +6)
+young40    tick     now    12.24  with it    13.16  gain  -10.0 %  (rounds -17 -15 -10 +5 +9)
+young40    pauses   now     1.07  with it     1.07  gain   +2.2 %  (rounds -4 -3 +2 +6 +11)
+young40    longest  now    51.00  with it    39.89  gain  +15.6 %  (rounds -8 +5 +16 +18 +28)

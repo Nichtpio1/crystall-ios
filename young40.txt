@@ -1,0 +1,5 @@
+young40    start    now    10.80  with it    10.48  gain   +1.7 %  (rounds -0 +1 +2 +4 +7)
+young40    land     now    31.86  with it    32.40  gain   -0.8 %  (rounds -5 -5 -1 +0 +6)
+young40    tick     now    12.24  with it    13.16  gain  -10.0 %  (rounds -17 -15 -10 +5 +9)
+young40    pauses   now     1.07  with it     1.07  gain   +2.2 %  (rounds -4 -3 +2 +6 +11)
+young40    longest  now    51.00  with it    39.89  gain  +15.6 %  (rounds -8 +5 +16 +18 +28)
