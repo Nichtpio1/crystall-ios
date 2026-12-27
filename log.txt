@@ -1,4 +1,4 @@
-Darwin sjc22-bt152-340fe74e-3c4e-4817-81b9-df9b6794771b-E2EB4AD0FC07.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+Darwin iad20-gt1024-2330851e-952f-4117-99b2-1f6caf38a96b-0E997718BA79.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
 ProductName:		macOS
 ProductVersion:		15.8.3
 BuildVersion:		24H241
@@ -12,7 +12,8 @@ libspirv-cross-hlsl.a
 libspirv-cross-msl.a
 libspirv-cross-reflect.a
 libspirv-cross-util.a
-native/crystall_metal.mm:1327:32: error: reference to non-const type 'id<MTLRenderPipelineState>' with no explicit ownership
- 1327 |     id<MTLRenderPipelineState> &pipe = pipes[to->tex->pf];
-      |                                ^
-1 error generated.
+the iOS engine builds
+metal ended with 0
+title: 548 fps, median 1.32 ms, slowest 1% 6.88 ms, graphics chip 0.80 ms
+day: 370 fps, median 2.45 ms, slowest 1% 9.10 ms, graphics chip 2.26 ms
+rain: 272 fps, median 2.99 ms, slowest 1% 18.66 ms, graphics chip 3.09 ms
