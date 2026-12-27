@@ -1,4 +1,11 @@
 345 functions, 414 old ones, 210 again under an older name
-native/pack.inc:14:158: error: redefinition of enumerator 'P_ALL'
-native/pack.inc:16:5: error: excess elements in array initializer
-2 errors generated.
+== b1.7.3_look
+[Test] the game runs on the first thread
+2026-12-27 17:18:08.854 java[1386:7069] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[Shim] TIME things: 66 fps
+the game ended with 0
+== a1.2.6_look
+[Test] the game runs on the first thread
+2026-12-27 17:19:42.026 java[2707:11661] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[Shim] TIME things: 86 fps
+the game ended with 0
