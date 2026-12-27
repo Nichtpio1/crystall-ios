@@ -27,25 +27,25 @@ net.fabricmc.loader.impl.launch.knot.KnotClient
 26.2 javac 0 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-made build/agent.jar 202439
+made build/agent.jar 203405
 26.2 javac 0 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-made build/mods/Crystall-Metal-Mac-26.2.jar 245066
-made build/agent.jar 202439
+made build/mods/Crystall-Metal-Mac-26.2.jar 246032
+made build/agent.jar 203405
 title: 60 fps
-day: 1180 fps
-far: 2664 fps
+day: 5701 fps
+far: 5843 fps
 pack bsl-shaders is on
-bsl-shaders-day: 1884 fps
+bsl-shaders-day: 3869 fps
 pack complementary-reimagined is on
-complementary-reimagined-day: 747 fps
+complementary-reimagined-day: 1390 fps
 pack complementary-unbound is on
-complementary-unbound-day: 746 fps
+complementary-unbound-day: 1281 fps
 pack makeup-ultra-fast-shaders is on
-makeup-ultra-fast-shaders-day: 1880 fps
+makeup-ultra-fast-shaders-day: 3952 fps
 pack solas-shader is on
-solas-shader-day: 1844 fps
+solas-shader-day: 3858 fps
 [Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in bsl-shaders.zip
@@ -104,31 +104,32 @@ solas-shader-day: 1844 fps
 [Dry] NOT BOUND: texture normals of final
 [Dry] NOT BOUND: texture specular of final
 [Dry] NOT BOUND: texture gtexture of final
-[Dry] NOT BOUND: texture colortex0 of gbuffers_terrain for solid_terrain in complementary-reimagined.zip
-[Dry] NOT BOUND: texture colortex3 of gbuffers_terrain for solid_terrain in complementary-reimagined.zip
-[21:47:31] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day: 1880 fps
-[21:47:36] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-far
-[21:47:38] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-sky
-[21:47:41] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-hand
-[21:47:44] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-night
-[21:47:45] [Render thread/INFO]: Shader pack solas-shader.zip: 14 programs, buffers [0, 1, 3, 6, 7] then [0, 1, 3, 6, 7], 9 passes
-[21:47:45] [Render thread/INFO]: Loaded solas-shader.zip in 495 ms
+[Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of shadow for solid_terrain in complementary-reimagined.zip
+cut: write error: Broken pipe
+[23:25:40] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day: 3952 fps
+[23:25:45] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-far
+[23:25:47] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-sky
+[23:25:50] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-hand
+[23:25:53] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-night
+[23:25:54] [Render thread/INFO]: Shader pack solas-shader.zip: 14 programs, buffers [0, 1, 3, 6, 7] then [0, 1, 3, 6, 7], 9 passes
+[23:25:54] [Render thread/INFO]: Loaded solas-shader.zip in 284 ms
 [Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in solas-shader.zip
 [Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in solas-shader.zip
 [Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in solas-shader.zip
-[21:48:04] [Driver/INFO]: [STDOUT]: [Driver] pack solas-shader is on
-[21:48:07] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-day
-[21:48:12] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 14 of 125: CM.submit < Recorder.flush < Recorder.passEnded < MetalEncoder.submitRenderPass
-[21:48:12] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 13 of 125: ShaderRenderer.drawShadows < ShaderRenderer.begin < Hooks.begin < LevelRenderer.render
-[21:48:12] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 7 of 125: JNI.invokeV < GLFW.glfwPollEvents < RenderSystem.pollEvents < Minecraft.run
-[21:48:12] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 6 of 125: CM.submit < Recorder.flush < Recorder.commit < Recorder.endFrame
-[21:48:12] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day: 1844 fps
-[21:48:16] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-far
-[21:48:19] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-sky
-[21:48:21] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-hand
-[21:48:25] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-night
-[21:48:33] [Driver/INFO]: [STDOUT]: [Driver] picture after
-[21:48:33] [Driver/INFO]: [STDOUT]: [Driver] finished
+[23:26:13] [Driver/INFO]: [STDOUT]: [Driver] pack solas-shader is on
+[23:26:16] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-day
+[23:26:21] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 17 of 125: JNI.invokeV < GLFW.glfwPollEvents < RenderSystem.pollEvents < Minecraft.run
+[23:26:21] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 14 of 125: ShaderRenderer.drawShadows < ShaderRenderer.begin < Hooks.begin < LevelRenderer.render
+[23:26:21] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 13 of 125: CM.submit < Recorder.flush < Recorder.passEnded < MetalEncoder.submitRenderPass
+[23:26:21] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 11 of 125: BufferBuilder.addVertex < ModelPart$Cube.compile < ModelPart.compile < ModelPart.render
+[23:26:21] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day: 3858 fps
+[23:26:26] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-far
+[23:26:28] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-sky
+[23:26:30] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-hand
+[23:26:34] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-night
+[23:26:42] [Driver/INFO]: [STDOUT]: [Driver] picture after
+[23:26:42] [Driver/INFO]: [STDOUT]: [Driver] finished
 with fabric-api-0.161.2+26.2.jar
 bsl-shaders https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
 complementary-reimagined https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
