@@ -1,0 +1,17 @@
+0 new {'start': 11.41, 'land': 31.35, 'tick': 10.24, 'pauses': 1.16, 'longest': 41.53}
+0 old {'start': 10.78, 'land': 30.58, 'tick': 10.71, 'pauses': 1.12, 'longest': 37.83}
+1 old {'start': 10.32, 'land': 32.53, 'tick': 9.65, 'pauses': 1.14, 'longest': 38.5}
+1 new {'start': 10.26, 'land': 29.98, 'tick': 9.14, 'pauses': 1.11, 'longest': 46.99}
+2 new {'start': 10.31, 'land': 29.56, 'tick': 9.88, 'pauses': 1.18, 'longest': 36.88}
+2 old {'start': 10.67, 'land': 30.99, 'tick': 11.17, 'pauses': 1.09, 'longest': 50.06}
+3 old {'start': 10.8, 'land': 30.58, 'tick': 11.66, 'pauses': 1.1, 'longest': 31.25}
+3 new {'start': 10.5, 'land': 30.0, 'tick': 9.82, 'pauses': 1.16, 'longest': 41.0}
+4 new {'start': 10.49, 'land': 31.96, 'tick': 10.22, 'pauses': 1.09, 'longest': 46.47}
+4 old {'start': 10.67, 'land': 32.31, 'tick': 11.29, 'pauses': 1.05, 'longest': 63.55}
+5 old {'start': 10.74, 'land': 31.35, 'tick': 11.38, 'pauses': 1.16, 'longest': 26.79}
+5 new {'start': 10.35, 'land': 31.58, 'tick': 9.62, 'pauses': 1.29, 'longest': 55.38}
+java25     start    now    10.67  with it    10.35  gain   +2.8 %  (rounds +1 +2 +3 +3 +4)
+java25     land     now    31.35  with it    30.00  gain   +1.9 %  (rounds -1 +1 +2 +5 +9)
+java25     tick     now    11.29  with it     9.82  gain  +13.1 %  (rounds +6 +10 +13 +18 +19)
+java25     pauses   now     1.10  with it     1.16  gain   -5.5 %  (rounds -10 -7 -5 -3 +3)
+java25     longest  now    38.50  with it    46.47  gain  -18.1 %  (rounds -52 -24 -18 +36 +37)
