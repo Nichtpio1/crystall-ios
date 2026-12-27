@@ -55,10 +55,11 @@ public sealed class GameFiles(HttpClient web, string root)
 
     // ---- getting a version ready ----
 
-    /// <summary>Gets whatever is missing. <paramref name="whole"/>: also reads every file that is there and gets broken ones again.</summary>
-    public async Task<ReadyGame> GetAsync(string minecraft, string? fabric, bool whole, IProgress<Step>? progress = null, CancellationToken cancel = default)
+    /// <summary>What a version consists of.</summary>
+    sealed record Plan(JsonObject About, string Id, List<Need> Needs, List<Need> Path, List<Need> Natives, Need Client, string? Logging, string AssetsId, JsonObject Index, List<(string Name, string Hash, long Size)> Objects, string Component, string Java, List<string> Runnable);
+
+    async Task<Plan> PlanAsync(string minecraft, string? fabric, CancellationToken cancel)
     {
-        progress?.Report(new("Looking what is needed", 0));
         JsonObject about = await AboutAsync(minecraft, fabric, cancel).ConfigureAwait(false);
         string id = Text(about, "id");
 
@@ -79,7 +80,7 @@ public sealed class GameFiles(HttpClient web, string root)
             logging = Text(log, "argument").Replace("${path}", to);
         }
 
-        string assets = In("assets"), assetsId = Text(about["assetIndex"], "id");
+        string assetsId = Text(about["assetIndex"], "id");
         JsonObject index = await CheckedAsync(Text(about["assetIndex"], "url"), In("assets", "indexes", Safe(assetsId) + ".json"), Text(about["assetIndex"], "sha1"), cancel).ConfigureAwait(false);
         List<(string Name, string Hash, long Size)> objects = [.. index["objects"]!.AsObject().Select(o => (o.Key, Text(o.Value, "hash"), Size(o.Value)))];
         foreach (var (_, hash, size) in objects.DistinctBy(o => o.Hash))
@@ -91,6 +92,14 @@ public sealed class GameFiles(HttpClient web, string root)
         string component = Text(about["javaVersion"], "component") is { Length: > 0 } named ? named : "jre-legacy";
         (string java, List<Need> javaNeeds, List<string> runnable) = await JavaAsync(Safe(component), cancel).ConfigureAwait(false);
         needs.AddRange(javaNeeds);
+        return new(about, id, needs, path, natives, client, logging, assetsId, index, objects, component, java, runnable);
+    }
+
+    /// <summary>Gets whatever is missing. <paramref name="whole"/>: also reads every file that is there and gets broken ones again.</summary>
+    public async Task<ReadyGame> GetAsync(string minecraft, string? fabric, bool whole, IProgress<Step>? progress = null, CancellationToken cancel = default)
+    {
+        progress?.Report(new("Looking what is needed", 0));
+        var (about, id, needs, path, natives, client, logging, assetsId, index, objects, _, java, runnable) = await PlanAsync(minecraft, fabric, cancel).ConfigureAwait(false);
 
         await FetchAsync(needs, whole, id, progress, cancel).ConfigureAwait(false);
         if (!OperatingSystem.IsWindows()) foreach (string one in runnable) File.SetUnixFileMode(one, File.GetUnixFileMode(one) | UnixFileMode.UserExecute);
@@ -115,7 +124,37 @@ public sealed class GameFiles(HttpClient web, string root)
             about["crystallAssetsInGame"] = Yes(index, "map_to_resources");
         }
         progress?.Report(new("Ready", 1));
-        return new(about, java, nativesFolder, [.. path.Select(p => p.Path).Distinct(), client.Path], assets, assetsId, logging);
+        return new(about, java, nativesFolder, [.. path.Select(p => p.Path).Distinct(), client.Path], In("assets"), assetsId, logging);
+    }
+
+    /// <summary>Removes what none of these versions needs, and tells how many bytes that were. If one cannot be looked at, nothing is removed.</summary>
+    public async Task<long> CleanAsync(IEnumerable<(string Minecraft, string? Fabric)> used, CancellationToken cancel = default)
+    {
+        HashSet<string> files = new(StringComparer.OrdinalIgnoreCase), versions = [], assets = [], javas = [];
+        foreach (var (minecraft, fabric) in used.Distinct())
+        {
+            Plan plan = await PlanAsync(minecraft, fabric, cancel).ConfigureAwait(false);
+            files.UnionWith(plan.Needs.Select(n => Path.GetFullPath(n.Path)));
+            versions.UnionWith([minecraft, plan.Id]);
+            assets.Add(plan.AssetsId);
+            javas.Add(plan.Component);
+        }
+        return await Task.Run(() =>
+        {
+            long freed = 0;
+            void Remove(string file) { freed += new FileInfo(file).Length; File.Delete(file); }
+            void RemoveFolder(string folder) { foreach (string file in Directory.GetFiles(folder, "*", SearchOption.AllDirectories)) Remove(file); Directory.Delete(folder, true); }
+            foreach (string part in new[] { In("libraries"), In("assets", "objects"), In("assets", "log_configs") })
+            {
+                if (!Directory.Exists(part)) continue;
+                foreach (string file in Directory.GetFiles(part, "*", SearchOption.AllDirectories)) if (!files.Contains(Path.GetFullPath(file))) Remove(file);
+                foreach (string folder in Directory.GetDirectories(part, "*", SearchOption.AllDirectories).OrderByDescending(f => f.Length)) if (!Directory.EnumerateFileSystemEntries(folder).Any()) Directory.Delete(folder);
+            }
+            foreach (var (where, keep) in new[] { (In("versions"), versions), (In("java"), javas), (In("assets", "virtual"), assets) })
+                if (Directory.Exists(where)) foreach (string folder in Directory.GetDirectories(where)) if (!keep.Contains(Path.GetFileName(folder))) RemoveFolder(folder);
+            if (Directory.Exists(In("assets", "indexes"))) foreach (string file in Directory.GetFiles(In("assets", "indexes"))) if (!assets.Contains(Path.GetFileNameWithoutExtension(file))) Remove(file);
+            return freed;
+        }, cancel).ConfigureAwait(false);
     }
 
     /// <summary>The version's own description, with Fabric's put over it.</summary>
@@ -304,8 +343,12 @@ public sealed class GameFiles(HttpClient web, string root)
         }).ConfigureAwait(false);
     }
 
-    async Task OneAsync(Need need, Action<long> got, CancellationToken cancel)
+    async Task OneAsync(Need need, Action<long> got, CancellationToken stop)
     {
+        // One that stands still for half a minute is started again
+        using var idle = CancellationTokenSource.CreateLinkedTokenSource(stop);
+        idle.CancelAfter(30_000);
+        CancellationToken cancel = idle.Token;
         if (!Uri.TryCreate(need.Url, UriKind.Absolute, out Uri? from) || from.Scheme != "https" || !Trusted.Contains(from.Host)) throw new LauncherException("A file comes from a place that is not Mojang's or Fabric's: " + need.Url);
         Directory.CreateDirectory(Path.GetDirectoryName(need.Path)!);
         string part = need.Path + ".part";
@@ -326,6 +369,7 @@ public sealed class GameFiles(HttpClient web, string root)
                     check.AppendData(buffer, 0, n);
                     await file.WriteAsync(buffer.AsMemory(0, n), cancel).ConfigureAwait(false);
                     got(n);
+                    idle.CancelAfter(30_000);
                 }
             }
             if (!Convert.ToHexString(check.GetHashAndReset()).Equals(right, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException(Path.GetFileName(need.Path) + " did not arrive in one piece. Try again.");
