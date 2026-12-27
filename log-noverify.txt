@@ -1,0 +1,27 @@
+0 new {'start': 10.31, 'land': 33.72, 'tick': 11.84, 'pauses': 1.18, 'longest': 37.39}
+0 old {'start': 10.31, 'land': 32.47, 'tick': 11.86, 'pauses': 1.16, 'longest': 32.05}
+1 old {'start': 10.48, 'land': 31.21, 'tick': 12.99, 'pauses': 1.22, 'longest': 26.18}
+1 new {'start': 10.08, 'land': 33.37, 'tick': 12.56, 'pauses': 1.27, 'longest': 36.21}
+2 new {'start': 10.3, 'land': 30.96, 'tick': 13.31, 'pauses': 1.16, 'longest': 43.15}
+2 old {'start': 10.57, 'land': 31.13, 'tick': 13.73, 'pauses': 1.36, 'longest': 37.05}
+3 old {'start': 10.63, 'land': 31.73, 'tick': 13.3, 'pauses': 1.23, 'longest': 46.73}
+3 new {'start': 10.16, 'land': 32.87, 'tick': 12.38, 'pauses': 1.15, 'longest': 27.57}
+4 new {'start': 10.15, 'land': 32.98, 'tick': 12.98, 'pauses': 1.23, 'longest': 34.69}
+4 old {'start': 10.73, 'land': 31.39, 'tick': 12.52, 'pauses': 1.13, 'longest': 41.1}
+5 old {'start': 10.53, 'land': 32.01, 'tick': 13.2, 'pauses': 1.14, 'longest': 36.44}
+5 new {'start': 10.16, 'land': 33.0, 'tick': 13.34, 'pauses': 1.12, 'longest': 42.62}
+6 new {'start': 10.04, 'land': 32.8, 'tick': 12.72, 'pauses': 1.18, 'longest': 40.6}
+6 old {'start': 10.58, 'land': 31.14, 'tick': 12.45, 'pauses': 1.18, 'longest': 25.36}
+7 old {'start': 10.66, 'land': 31.59, 'tick': 13.07, 'pauses': 1.07, 'longest': 51.3}
+7 new {'start': 10.33, 'land': 32.74, 'tick': 13.17, 'pauses': 1.07, 'longest': 54.85}
+8 new {'start': 10.4, 'land': 31.44, 'tick': 13.44, 'pauses': 1.13, 'longest': 45.15}
+8 old {'start': 11.02, 'land': 32.73, 'tick': 13.04, 'pauses': 1.12, 'longest': 29.17}
+9 old {'start': 11.13, 'land': 32.91, 'tick': 13.26, 'pauses': 1.21, 'longest': 40.48}
+9 new {'start': 10.29, 'land': 30.99, 'tick': 14.37, 'pauses': 1.15, 'longest': 38.86}
+10 new {'start': 10.59, 'land': 33.18, 'tick': 13.67, 'pauses': 1.23, 'longest': 41.78}
+10 old {'start': 10.94, 'land': 33.44, 'tick': 13.72, 'pauses': 1.3, 'longest': 42.34}
+noverify   start    now    10.65  with it    10.23  gain   +4.3 %  (rounds +3 +3 +3 +4 +4 +5 +5 +6 +6 +8)
+noverify   land     now    31.66  with it    32.83  gain   -3.2 %  (rounds -6 -5 -5 -4 -3 -3 +1 +1 +4 +6)
+noverify   tick     now    13.13  with it    13.24  gain   -0.9 %  (rounds -8 -4 -3 -2 -1 -1 +0 +3 +3 +7)
+noverify   pauses   now     1.20  with it     1.16  gain   +1.0 %  (rounds -8 -4 -1 -0 +0 +2 +6 +6 +7 +18)
+noverify   longest  now    38.76  with it    41.19  gain  -10.3 %  (rounds -38 -35 -28 -15 -14 -6 +1 +4 +18 +70)
