@@ -47,6 +47,24 @@ abstract class WorldRendererMixin {
         }
     }
 
+    // ---- the picture with the shine around things, which almost never has anything in it
+
+    @Unique
+    private boolean crystall$outlined;
+
+    @ModifyExpressionValue(method = "render", at = @At(value = "FIELD", target = "Lnet/minecraft/client/render/state/WorldRenderState;hasOutline:Z"))
+    private boolean crystall$outlined(boolean has) {
+        return this.crystall$outlined = has;
+    }
+
+    /** Laying an empty picture over the finished one costs as much as a full one. Nobody looks at it, so it is not even wiped */
+    @Inject(method = "drawEntityOutlinesFramebuffer", at = @At("HEAD"), cancellable = true)
+    private void crystall$nothingShines(CallbackInfo info) {
+        if (Fast.world() && Fast.outline && !this.crystall$outlined) {
+            info.cancel();
+        }
+    }
+
     // ---- things in pieces of the world that are hidden behind others
 
     @Inject(method = "fillEntityRenderStates", at = @At("HEAD"))

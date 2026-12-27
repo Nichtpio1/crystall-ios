@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Builds crystall-metal-agent.jar: the Metal backend for Minecraft 26.1 and later, with the agent that adds it.
 
-build.py <out.jar> <java home> <libraries folder> <version>=<client.jar>...
+build.py <out.jar> <java home> <libraries folder> [--fabric <engine or -> <folder>] <version>=<client.jar>...
+--fabric: also a mod for each version, for Macs, with the engine in it (fabric/)
 
 The sources are written once. "import mc.X" finds the class X in the Minecraft jar at hand (Mojang moves them between
 versions), and //#if 26.3 ... //#else ... //#end separates what really differs (26.3: that version or later, 26.2: it and 26.1, 26.1: only it,
@@ -9,7 +10,7 @@ packs: the versions with shader packs).
 The code for shader packs is the one of crystall-metal: names.py translates it, packs/*.parts replaces what is different.
 26.1 is made from crystall-metal alone, see older.py.
 """
-import glob, os, re, shutil, struct, subprocess, sys, tempfile, zipfile
+import glob, json, os, re, shutil, struct, subprocess, sys, tempfile, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -147,13 +148,51 @@ def packs(version, classes):
     return out
 
 
+def fabric(work, javac, java, cp, version, jar, made, agent, engine, folder):
+    """The same as a mod: the classes of the backend as they are, and the agent's changes made by a mixin plugin"""
+    w = os.path.join(work, "fabric-" + version)
+    os.makedirs(w)
+    there = set(zipfile.ZipFile(jar).namelist())
+    targets = subprocess.run([os.path.join(java, "bin", "java"), "-cp", agent, "net.crystall.metal.agent.MetalAgent", version], check=True, capture_output=True, text=True).stdout.split()
+    targets += [n[:-6] for n in there if n.endswith("/vulkan/VulkanBackend.class")]
+    lost = [t for t in targets if t + ".class" not in there]
+    assert not lost, lost
+    source = os.path.join(w, "Places.java")
+    open(source, "w", encoding="utf-8").write("package net.crystall.metal.mixin;\n\n@org.spongepowered.asm.mixin.Mixin(targets = {%s})\nabstract class Places {\n}\n"
+                                              % ", ".join('"%s"' % t.replace("/", ".") for t in targets))
+    for release, sources in (("21", [source]), ("25", glob.glob(os.path.join(HERE, "fabric", "*.java")))):
+        subprocess.run([javac, "--release", release, "-encoding", "UTF-8", "-nowarn", "-proc:none", "-d", w, "-cp", os.pathsep.join([agent] + cp)] + sources, check=True)
+    files = {name.replace(".", "/") + ".class": data for name, data in made.items()}
+    for base in (w, agent):
+        for p in glob.glob(base + "/net/**/*.class", recursive=True):
+            files[os.path.relpath(p, base).replace(os.sep, "/")] = open(p, "rb").read()
+    files["crystall/%s/known.txt" % version] = known(jar)
+    number = re.search(r'^version = "([^"]+)"', read(os.path.join(HERE, "..", "crystall-metal", "build.gradle.kts")), flags=re.M).group(1)
+    mod = json.loads(read(os.path.join(HERE, "fabric", "fabric.mod.json")))
+    mod["version"], mod["depends"]["minecraft"] = number, "~" + version
+    files["fabric.mod.json"] = json.dumps(mod, indent=2).encode()
+    files["crystall-metal.mixins.json"] = read(os.path.join(HERE, "fabric", "crystall-metal.mixins.json")).encode()
+    files["assets/crystall-metal/icon.png"] = open(os.path.join(SHARED, *[".."] * 4, "resources", "assets", "crystall-metal", "icon.png"), "rb").read()
+    if engine != "-":
+        files["crystall/libcrystallmetal.dylib"] = open(engine, "rb").read()
+    os.makedirs(folder, exist_ok=True)
+    out = os.path.join(folder, "Crystall-Metal-Mac-%s.jar" % version)
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        for name in sorted(files):
+            z.writestr(name, files[name])
+    print("made", out, os.path.getsize(out))
+
+
 def main():
-    out, java, libs, jars = sys.argv[1], sys.argv[2], sys.argv[3], dict(a.split("=", 1) for a in sys.argv[4:])
+    rest, mods = sys.argv[4:], None
+    if rest[0] == "--fabric":
+        mods, rest = rest[1:3], rest[3:]
+    out, java, libs, jars = sys.argv[1], sys.argv[2], sys.argv[3], dict(a.split("=", 1) for a in rest)
     javac = os.path.join(java, "bin", "javac")
     work = tempfile.mkdtemp()
-    want = re.compile(r"(joml|jspecify|fastutil|slf4j-api|logging-\d|lwjgl|tracy|datafixer|guava|authlib|brigadier)")
+    want = re.compile(r"(joml|jspecify|fastutil|slf4j-api|logging-\d|lwjgl|tracy|datafixer|guava|authlib|brigadier|sponge-mixin|asm-)")
     libraries = [p for p in glob.glob(os.path.join(libs, "**", "*.jar"), recursive=True) if want.search(os.path.basename(p)) and "natives" not in p]
-    entries = []
+    entries, all = [], {}
     try:
         for version, jar in jars.items():
             w = os.path.join(work, version)
@@ -206,6 +245,7 @@ def main():
                 sys.exit(1)
             made = {os.path.relpath(p, cls).replace(os.sep, "/")[:-6].replace("/", "."): open(p, "rb").read()
                     for p in sorted(glob.glob(cls + "/net/crystall/metal/**/*.class", recursive=True))}
+            all[version] = made
             # A class can only be added when the ones it is made from are there
             order = []
 
@@ -221,6 +261,8 @@ def main():
             entries.append(("crystall/%s/classes.txt" % version, "\n".join(order).encode()))
         cls = os.path.join(work, "agent")
         subprocess.run([javac, "--release", "25", "-encoding", "UTF-8", "-d", cls] + glob.glob(os.path.join(HERE, "agent/net/crystall/metal/agent/*.java")), check=True)
+        for version in all if mods else ():
+            fabric(work, javac, java, libraries, version, jars[version], all[version], cls, *mods)
         for p in glob.glob(cls + "/net/crystall/metal/agent/*.class"):
             entries.append(("net/crystall/metal/agent/" + os.path.basename(p), open(p, "rb").read()))
         with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
@@ -232,4 +274,5 @@ def main():
         shutil.rmtree(work, ignore_errors=True)
 
 
-main()
+if __name__ == "__main__":
+    main()

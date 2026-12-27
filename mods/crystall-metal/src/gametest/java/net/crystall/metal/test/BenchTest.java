@@ -4,6 +4,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.Arrays;
+import net.crystall.metal.Shaders;
 import net.crystall.metal.fast.Faces;
 import net.crystall.metal.fast.Fast;
 import net.crystall.metal.fast.FastDraw;
@@ -42,6 +43,10 @@ public class BenchTest implements FabricClientGameTest {
                 c.player.sendAbilitiesUpdate();
             });
             ready(context);
+            if (Shaders.packs().contains("crystall.zip")) {
+                shader(context, world);
+                return;
+            }
             scene(context, "ground");
             run(world, "execute at @p run tp @p ~ ~45 ~ 30 25");
             ready(context);
@@ -99,6 +104,73 @@ public class BenchTest implements FabricClientGameTest {
             out.append(String.format("%-7s %-12s %6.2f ms = %4.0f fps, against old %+5.1f %% (half of the turns: %+.1f to %+.1f)  %s%n", name, parts[p], sorted[turns / 2], 1000 / sorted[turns / 2], gain[turns / 2], gain[turns / 4], gain[turns * 3 / 4], more[p]));
         }
         choose(context, 4);
+        System.out.println("[Bench]\n" + out);
+        try {
+            Files.writeString(OUT, out, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
+    }
+
+    /** The Crystall shader with a smaller and smaller world: how it looks, calm and in motion, and how fast it is */
+    private static void shader(ClientGameTestContext context, TestSingleplayerContext world) {
+        int[] sizes = {100, 85, 75, 67, 50};
+        run(world, "time set 3500", "item replace entity @p weapon.mainhand with diamond_sword");
+        context.runOnClient(c -> Shaders.select("crystall.zip"));
+        context.waitTicks(100);
+        StringBuilder out = new StringBuilder();
+        for (String view : new String[]{"ground", "water"}) {
+            if (view.equals("water")) {
+                run(world, "execute at @p run fill ~-20 ~-3 ~-2 ~12 ~-3 ~40 water", "execute at @p run fill ~-20 ~-4 ~-2 ~12 ~-4 ~40 sand");
+                context.waitTicks(60);
+            }
+            int turns = 9;
+            double[][] times = new double[sizes.length][turns];
+            String[] more = new String[sizes.length];
+            for (int turn = 0; turn < turns; turn++) {
+                for (int i = 0; i < sizes.length; i++) {
+                    int p = turn % 2 == 0 ? i : sizes.length - 1 - i, t = turn;
+                    context.runOnClient(c -> Fast.scale(sizes[p]));
+                    context.waitTicks(turn == 0 ? 40 : 3);
+                    if (turn == 0) {
+                        context.takeScreenshot(view + "-" + sizes[p]);
+                        context.runOnClient(c -> {
+                            float yaw = c.player.getYaw();
+                            for (int n = 0; n < 24; n++) {
+                                c.player.setYaw(yaw + n * 0.4F);
+                                c.player.lastYaw = yaw + n * 0.4F;
+                                Picture.draw(c);
+                            }
+                        });
+                        context.takeScreenshot(view + "-moving-" + sizes[p]);
+                        context.runOnClient(c -> {
+                            c.player.setYaw(c.player.getYaw() - 23 * 0.4F);
+                            c.player.lastYaw = c.player.getYaw();
+                        });
+                    }
+                    context.runOnClient(c -> times[p][t] = median(c, 0.35, more, p));
+                }
+            }
+            for (int p = 0; p < sizes.length; p++) {
+                double[] gain = new double[turns], sorted = times[p].clone();
+                for (int t = 0; t < turns; t++) {
+                    gain[t] = 100 * (times[0][t] / times[p][t] - 1);
+                }
+                Arrays.sort(gain);
+                Arrays.sort(sorted);
+                out.append(String.format("%-7s %3d %%  %6.2f ms = %4.0f fps, against 100 %% %+6.1f %% (half of the turns: %+.1f to %+.1f)%n", view, sizes[p], sorted[turns / 2], 1000 / sorted[turns / 2], gain[turns / 2], gain[turns / 4], gain[turns * 3 / 4]));
+            }
+        }
+        // Things that glow still have their line around them, with the shader and without
+        run(world, "execute at @p rotated ~ 0 run summon cow ^ ^1 ^6 {NoAI:1b,NoGravity:1b,Glowing:1b}");
+        context.waitTicks(30);
+        context.takeScreenshot("glowing");
+        context.runOnClient(c -> Shaders.select(null));
+        context.waitTicks(40);
+        context.takeScreenshot("glowing-plain");
+        run(world, "kill @e[type=cow]");
+        context.waitTicks(40);
+        context.takeScreenshot("glowing-gone");
         System.out.println("[Bench]\n" + out);
         try {
             Files.writeString(OUT, out, StandardOpenOption.CREATE, StandardOpenOption.APPEND);

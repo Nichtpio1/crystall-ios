@@ -84,7 +84,7 @@ void main() {
     vec3 fire = vec3(1.0, 0.56, 0.27) * lamp.x * lamp.x * lamp.x;
 
     if (what != 1.0) {
-        vec4 c = texture2D(tex, uv) * tint;
+        vec4 c = texture2D(tex, uv, FINER) * tint;
         if (c.a < 0.02) discard;
         vec3 lit = linear(c.rgb) * (soft * (0.7 + 0.3 * normal.y) + sunShare * max(abs(dot(normal, day.light)), 0.25) + fire + 0.005 + nightVision * 0.3);
         vec3 n = normal;

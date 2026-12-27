@@ -7,9 +7,13 @@ float shadowBend(vec2 p) { return length(p) * SHADOW_BEND + (1.0 - SHADOW_BEND);
 
 vec3 bendShadow(vec3 p) { return vec3(p.xy / shadowBend(p.xy), p.z * 0.25); }
 
-// A place, and a direction, as the shadow map sees them. Both stay straight between the corners of a triangle.
-vec3 inShadowMap(vec3 p) { return (shadowProjection * (shadowModelView * vec4(p, 1.0))).xyz; }
-vec3 alongShadowMap(vec3 n) { return mat3(shadowProjection) * (mat3(shadowModelView) * n); }
+// A place, and a direction, as the shadow map sees them. The light comes from far away: its projection only makes things
+// smaller and moves them. Calculated for every pixel, because every number a corner hands over costs more on Apple's chips.
+vec3 inShadowMap(vec3 p) {
+    return mat3(shadowModelView) * p * vec3(shadowProjection[0].x, shadowProjection[1].y, shadowProjection[2].z)
+        + shadowModelView[3].xyz * vec3(shadowProjection[0].x, shadowProjection[1].y, shadowProjection[2].z) + shadowProjection[3].xyz;
+}
+vec3 alongShadowMap(vec3 n) { return mat3(shadowModelView) * n * vec3(shadowProjection[0].x, shadowProjection[1].y, shadowProjection[2].z); }
 
 #ifdef FSH
 #ifdef SHADOWS

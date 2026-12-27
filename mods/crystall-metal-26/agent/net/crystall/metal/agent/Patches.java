@@ -28,7 +28,7 @@ import java.util.stream.Stream;
 final class Patches {
     private static final ClassDesc HOOKS = ClassDesc.of("net.crystall.metal.Hooks");
 
-    private enum Place {
+    enum Place {
         /** First thing in the method; gets the arguments its own type names, or "this" */
         START,
         /** The same, and the method ends there when the answer is yes */
@@ -40,7 +40,7 @@ final class Patches {
     }
 
     /** @param start how the method's descriptor starts @param call for BEFORE and AFTER: the end of the class name and the method */
-    private record Patch(String owner, String method, String start, Place place, String call, String hook, String type) {
+    record Patch(String owner, String method, String start, Place place, String call, String hook, String type) {
         String name() {
             return this.owner.substring(this.owner.lastIndexOf('/') + 1) + "." + this.method + (this.call.isEmpty() ? "" : " (" + this.call + ")");
         }
@@ -97,6 +97,14 @@ final class Patches {
     private Patches() {
     }
 
+    static Set<String> owners(String version) {
+        return supports(version) ? Stream.concat(BOTH.stream(), OWN.get(version).stream()).map(Patch::owner).collect(Collectors.toCollection(TreeSet::new)) : Set.of();
+    }
+
+    static List<Patch> of(String owner, String version) {
+        return Stream.concat(BOTH.stream(), OWN.get(version).stream()).filter(p -> p.owner.equals(owner)).toList();
+    }
+
     static boolean supports(String version) {
         return OWN.containsKey(version);
     }
@@ -133,7 +141,7 @@ final class Patches {
         ClassFile file = ClassFile.of(ClassFile.ClassHierarchyResolverOption.of(
             ClassHierarchyResolver.ofResourceParsing(loader).orElse(ClassHierarchyResolver.defaultResolver())
         ));
-        List<Patch> here = Stream.concat(BOTH.stream(), OWN.get(version).stream()).filter(p -> p.owner.equals(name)).toList();
+        List<Patch> here = of(name, version);
         Set<Patch> done = new java.util.HashSet<>();
         byte[] result = file.transformClass(file.parse(code), (builder, element) -> {
             if (element instanceof MethodModel m && m.code().isPresent()) {

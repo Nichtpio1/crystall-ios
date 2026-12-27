@@ -108,6 +108,12 @@ bench)
 # With and without the parts of net.crystall.metal.fast, in turns
 LIMIT=900
 play bench "$LIB" "-Pbench=true -Pfar=12 -Pw=1920 -Ph=1080" || E=1 ;;
+scale)
+# The Crystall shader in a world drawn smaller, in turns
+LIMIT=900
+mkdir -p run-scale/shaderpacks
+python3 ../crystall-shader/make.py zip run-scale/shaderpacks/crystall.zip
+play scale "$LIB" "-Pbench=true -Pfar=10 -Pw=1920 -Ph=1080" || E=1 ;;
 crystall)
 mkdir -p run-crystall/shaderpacks
 python3 ../crystall-shader/make.py zip run-crystall/shaderpacks/crystall.zip

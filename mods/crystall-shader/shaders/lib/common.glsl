@@ -34,6 +34,16 @@ uniform ivec2 eyeBrightnessSmooth;
 uniform float dripping, rainfall, puddles; // shaders.properties
 
 #define screen vec2(viewWidth, viewHeight)
+// The size of the finished picture. In Crystall the world can be smaller than that
+#ifdef CRYSTALL_LARGE
+uniform vec2 crystallLarge;
+#define finished crystallLarge
+// Textures as sharp as if the world had the full size
+#define FINER log2(viewWidth / crystallLarge.x)
+#else
+#define finished screen
+#define FINER 0.0
+#endif
 
 float sq(float x) { return x * x; }
 vec3 sq(vec3 x) { return x * x; }
@@ -63,6 +73,10 @@ float tiled(vec2 pixel) {
 // With TAA every frame looks half a pixel further
 vec2 jitter() {
 #ifdef TAA
+#ifdef CRYSTALL_LARGE
+    // Fewer pixels have to look at more places
+    if (crystallLarge.x > viewWidth + 0.5) return (fract(float(frameCounter % 32) * vec2(0.7548777, 0.5698403) + 0.5) * 2.0 - 1.0) / screen;
+#endif
     int i = frameCounter % 8;
     vec2 j = i < 4
         ? (i < 2 ? (i == 0 ? vec2(0.0, -0.1667) : vec2(-0.25, 0.1667)) : (i == 2 ? vec2(0.25, -0.3889) : vec2(-0.375, -0.0556)))

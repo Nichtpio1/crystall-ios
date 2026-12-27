@@ -154,12 +154,17 @@ public final class ShaderRenderer {
     private int[] shadowTargets = new int[0];
     /** Which depth stands for "without translucent things": the same one when there are none */
     private int shadowSolid;
-    private boolean usesDepth1, usesDepth2, usesShadow1;
+    private boolean usesDepth1, usesDepth2, usesShadow1, usesCenter;
     private final long[] shadowPipelines = new long[BlockRenderLayer.values().length];
     private @Nullable MetalBuffer sections;
     private long[] sectionPositions = new long[0];
 
     private int width, height;
+    /** The picture on the screen, when the world is drawn smaller than it (Upscale). The pack may put it together in full size. */
+    public static @Nullable Framebuffer larger;
+    /** Buffers in the size of that picture: "crystall.large=colortex1" in shaders.properties */
+    private int[] large = new int[0];
+    private int largeWidth, largeHeight;
     private MetalTextureRef depth1, depth2;
     private final MetalBuffer uniforms;
     private final int uniformSlot;
@@ -328,6 +333,12 @@ public final class ShaderRenderer {
                 }
             }
         }
+        // Every buffer the glass is drawn into is read from memory and written back. A pack can say which ones it needs
+        String needed = this.pack.properties.get("crystall.translucent");
+        if (needed != null) {
+            translucent.clear();
+            Arrays.stream(needed.strip().split("\\s+")).mapToInt(ShaderRenderer::color).filter(n -> n >= 0).forEach(translucent::add);
+        }
         this.opaqueSet = limit(opaque, first);
         this.translucentSet = limit(translucent, first);
         for (int n : this.opaqueSet) {
@@ -357,16 +368,19 @@ public final class ShaderRenderer {
                 p.flips.keySet().forEach(b -> this.colors[b].single = false);
             }
         }
+        this.usesCenter = this.pack.properties.values().stream().anyMatch(v -> v.contains("centerDepthSmooth"));
         for (Map.Entry<String, Code> e : this.codes.entrySet()) {
             if (e.getValue() == null) {
                 continue;
             }
+            this.usesCenter |= readsCenter(e.getValue().vertex) || readsCenter(e.getValue().fragment);
             String text = e.getValue().vertex.code() + e.getValue().fragment.code();
             this.usesShadow1 |= text.contains("shadowtex1");
             this.usesDepth2 |= text.contains("depthtex2");
             this.usesDepth1 |= text.contains("depthtex1") || e.getKey().startsWith("gbuffers_") && (text.contains("depthtex0") || text.contains("gdepthtex"));
         }
         this.eachCompute(c -> {
+            this.usesCenter |= readsCenter(c.source);
             this.usesShadow1 |= c.source.code().contains("shadowtex1");
             this.usesDepth2 |= c.source.code().contains("depthtex2");
             this.usesDepth1 |= c.source.code().contains("depthtex1");
@@ -398,6 +412,9 @@ public final class ShaderRenderer {
         this.flatNormal = single(0xFFFF7F7F);
         this.black = single(0);
         this.loadCustomTextures();
+        // Only what the passes at the end write, and only when they are on
+        this.large = Arrays.stream(this.pack.properties.getOrDefault("crystall.large", "").strip().split("\\s+")).mapToInt(ShaderRenderer::color)
+            .filter(n -> n >= 0 && index(this.opaqueSet, n) < 0 && index(this.translucentSet, n) < 0 && this.composite.stream().anyMatch(p -> p.targets != null && index(p.targets, n) >= 0)).toArray();
         if (this.shadows) {
             this.createShadows();
         }
@@ -416,6 +433,13 @@ public final class ShaderRenderer {
         this.last.whole = covers(this.last) && this.last.result.outputs.contains(0) ? 1 : 0;
         CM.LOGGER.info("Shader pack {}: {} programs, buffers {} then {}, {} passes", pack.name, gbuffers.size(), Arrays.toString(this.opaqueSet),
             Arrays.toString(this.translucentSet), this.prepare.size() + this.deferred.size() + this.composite.size() + 1);
+    }
+
+    /** Whether it does more than declare it */
+    private static boolean readsCenter(Transformer.Source s) {
+        String t = s.code();
+        int at = t.indexOf("centerDepthSmooth");
+        return at >= 0 && t.indexOf("centerDepthSmooth", at + 1) >= 0;
     }
 
     private static int[] limit(Set<Integer> s, boolean first) {
@@ -898,12 +922,19 @@ public final class ShaderRenderer {
         }
     }
 
-    private void resize(int w, int h) {
-        if (this.width == w && this.height == h) {
+    /** Whether the pack makes the full size out of a smaller world by itself, better than enlarging the finished picture */
+    public static boolean enlarges() {
+        return active != null && active.large.length > 0;
+    }
+
+    private void resize(int w, int h, int lw, int lh) {
+        if (this.width == w && this.height == h && this.largeWidth == lw && this.largeHeight == lh) {
             return;
         }
         this.width = w;
         this.height = h;
+        this.largeWidth = lw;
+        this.largeHeight = lh;
         this.deleteBuffers();
         for (int n = 0; n < COLORS; n++) {
             Buffer b = this.colors[n];
@@ -919,6 +950,10 @@ public final class ShaderRenderer {
                     bw = Math.max(1, (int) (p[0].contains(".") ? Double.parseDouble(p[0]) * w : Integer.parseInt(p[0])));
                     bh = Math.max(1, (int) (p[1].contains(".") ? Double.parseDouble(p[1]) * h : Integer.parseInt(p[1])));
                 }
+            }
+            if (index(this.large, n) >= 0) {
+                bw = lw;
+                bh = lh;
             }
             int mips = b.mips && !whole(b.format) ? 32 - Integer.numberOfLeadingZeros(Math.max(bw, bh)) : 1;
             int usage = GpuTexture.USAGE_RENDER_ATTACHMENT | (b.image ? MetalTextureRef.WRITTEN : 0);
@@ -1000,10 +1035,12 @@ public final class ShaderRenderer {
         }
         FOG_COLOR.set(in.fogColor());
         Framebuffer main = MinecraftClient.getInstance().getFramebuffer();
-        r.resize(main.textureWidth, main.textureHeight);
+        Framebuffer whole = r.large.length > 0 && larger != null ? larger : main;
+        r.resize(main.textureWidth, main.textureHeight, whole.textureWidth, whole.textureHeight);
         float center = MemoryUtil.memGetFloat(CM.contents(r.depthReadback.pointer));
         r.block.begin();
         boolean shadow = r.frame.fill(in, r.width, r.height, center, r.shadows && chunks != null);
+        r.block.set("crystallLarge", r.largeWidth, r.largeHeight);
         r.writeUniforms();
         if (shadow) {
             phase = Phase.SHADOW;
@@ -1070,10 +1107,13 @@ public final class ShaderRenderer {
         r.compute(r.last, "composite", ((MetalTextureView) main.getDepthAttachmentView()).pointer);
         op(Recorder.BEGIN_MULTI, 1 | r.last.whole << 8, 16);
         l(0);
-        l(((MetalTextureView) main.getColorAttachmentView()).pointer);
+        l(((MetalTextureView) (r.large.length > 0 && larger != null ? larger : main).getColorAttachmentView()).pointer);
         r.bind("composite", new int[0], ((MetalTextureView) main.getDepthAttachmentView()).pointer, r.last.mipmaps);
         drawFull(r.last.pipeline);
         Recorder.passEnded();
+        if (!r.usesCenter) {
+            return;
+        }
         // The distance in the middle of the picture, for focus effects; a few frames old when it is read
         op(Recorder.TEXTURE_TO_BUFFER, 0, 40);
         l(((MetalTexture) main.getDepthAttachment()).pointer);

@@ -33,6 +33,7 @@ public final class UniformBlock {
         ivec3 cameraPositionInt, previousCameraPositionInt, currentDate, currentTime;
         vec4 lightningBoltPosition, spriteBounds;
         ivec4 blendFunc;
+        vec2 crystallLarge;
         ivec2 eyeBrightness, eyeBrightnessSmooth, atlasSize, terrainTextureSize, currentYearTime;
         float frameTime, frameTimeCounter, sunAngle, shadowAngle, rainStrength, wetness, thunderStrength, aspectRatio, viewWidth, viewHeight, near, far;
         float eyeAltitude, nightVision, blindness, darknessFactor, darknessLightFactor, screenBrightness, centerDepthSmooth, playerMood, constantMood;

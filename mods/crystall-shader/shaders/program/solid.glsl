@@ -15,7 +15,7 @@
 pass vec2 uv;
 pass vec2 lamp;     // x: torches, y: sky
 pass vec4 tint;
-pass vec3 normal;
+flat pass vec3 normal;
 pass vec3 spot;     // seen from the camera
 pass vec3 direct;   // light of sun or moon on this side
 pass vec3 around;   // light of the sky on this side
@@ -24,10 +24,6 @@ flat pass float glows; // under 0: plants
 #define SHINES
 flat pass float shiny;
 flat pass float snowy;
-#endif
-#ifdef OVERWORLD
-pass vec3 mapSpot;  // the same in the shadow map
-pass vec3 mapSide;
 #endif
 #ifdef LATE
 flat pass vec3 daySun, dayLight, dayDirect, dayAmbient, dayZenith, dayHorizon, dayGlow;
@@ -69,11 +65,7 @@ void main() {
         view = gbufferModelView * vec4(spot, 1.0);
     }
 #endif
-#ifdef HAND
-    gl_Position = gl_ProjectionMatrix * view;
-#else
     gl_Position = project(view);
-#endif
 
     Day day = dayFor(normalize(toWorld(sunPosition)), normalize(toWorld(shadowLightPosition)), rainStrength);
 #if defined OVERWORLD
@@ -99,10 +91,6 @@ void main() {
 #endif
     around += vec3(0.0038, 0.0044, 0.0058) * (1.0 + screenBrightness * 3.5);
     around += nightVision * vec3(0.30, 0.34, 0.38);
-#if defined OVERWORLD
-    mapSpot = inShadowMap(spot);
-    mapSide = alongShadowMap(leafy > 0.0 ? vec3(0.0, 0.4, 0.0) : normal);
-#endif
 #ifdef LATE
     daySun = day.sun;
     dayLight = day.light;
@@ -129,7 +117,7 @@ uniform sampler2D noisetex;
 /* RENDERTARGETS: 0,6 */
 #endif
 void main() {
-    vec4 c = texture2D(tex, uv) * tint;
+    vec4 c = texture2D(tex, uv, FINER) * tint;
 #ifdef RAIN
     // Some mods and resource packs fill the whole picture of the rain: layer over layer that is a wall of fog. Then the
     // drops are drawn here: thin streaks, each column with its own length and place
@@ -181,7 +169,7 @@ void main() {
     vec3 sunlit = vec3(0.0);
 #if defined OVERWORLD
     if (direct.r + direct.b > 0.0005) {
-        sunlit = direct * shadowFrom(spot, mapSpot, mapSide, dither(gl_FragCoord.xy));
+        sunlit = direct * shadowAt(spot, glows < 0.0 ? vec3(0.0, 0.4, 0.0) : normal, dither(gl_FragCoord.xy));
         light += sunlit;
     }
 #endif

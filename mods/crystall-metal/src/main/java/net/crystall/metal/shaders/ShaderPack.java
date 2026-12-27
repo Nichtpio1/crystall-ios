@@ -281,6 +281,7 @@ public final class ShaderPack implements Closeable {
         p.define("IS_IRIS", "");
         p.define("IRIS_VERSION", "11005");
         p.define("IS_CRYSTALL", "");
+        p.define("CRYSTALL_LARGE", "");
         String[] stages = {"NONE", "SKY", "SUNSET", "CUSTOM_SKY", "SUN", "MOON", "STARS", "VOID", "TERRAIN_SOLID", "TERRAIN_CUTOUT_MIPPED", "TERRAIN_CUTOUT",
             "ENTITIES", "BLOCK_ENTITIES", "DESTROY", "OUTLINE", "DEBUG", "HAND_SOLID", "TERRAIN_TRANSLUCENT", "TRIPWIRE", "PARTICLES", "CLOUDS", "RAIN_SNOW",
             "WORLD_BORDER", "HAND_TRANSLUCENT"};

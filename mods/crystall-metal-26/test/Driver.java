@@ -22,13 +22,22 @@ public final class Driver {
     private static final StringBuilder TIMES = new StringBuilder();
 
     public static void premain(String args, Instrumentation i) {
+        // Touching Minecraft's classes too early would start them in the wrong order
+        start(() -> java.util.Arrays.stream(i.getAllLoadedClasses()).anyMatch(c -> c.getName().equals("net.minecraft.client.gui.screens.TitleScreen")));
+    }
+
+    /** As a mod: Minecraft is being made when it gets here */
+    public static void fabric() {
+        start(() -> true);
+    }
+
+    private static void start(java.util.function.BooleanSupplier ready) {
         Thread t = new Thread(() -> {
             int code = 0;
             try {
-                // Touching Minecraft's classes too early would start them in the wrong order
-                while (java.util.Arrays.stream(i.getAllLoadedClasses()).noneMatch(c -> c.getName().equals("net.minecraft.client.gui.screens.TitleScreen"))) {
+                do {
                     Thread.sleep(1000);
-                }
+                } while (!ready.getAsBoolean());
                 play();
                 System.out.println("[Driver] finished");
             } catch (Throwable e) {

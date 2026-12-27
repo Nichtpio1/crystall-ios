@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b141",
-          "buildVersion": "141",
-          "date": "2026-12-27T20:43:01Z",
-          "localizedDescription": "## Minecraft that closed at the start, inside LiveContainer or with StikDebug\n\n- If StikDebug lets go of Crystall before Minecraft starts, Crystall now asks StikDebug again and waits for it. Before, the game closed or a message told you to start over. This is mostly for Crystall inside LiveContainer: its built-in JIT cannot run in there.\n- If that does not work either, the message now says what to do in LiveContainer.\n- Pressing Play a second time no longer mistakes Crystall's own JIT script for a foreign one.\n- Reports say when Crystall runs inside LiveContainer.\n\nThis is a beta. The fix has not been tried on a real iPhone or iPad yet.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b141/Crystall.ipa",
-          "size": 323582877,
+          "version": "1.0b142",
+          "buildVersion": "142",
+          "date": "2026-12-27T21:41:02Z",
+          "localizedDescription": "## A clean night sky, and a faster world in 1.21.11\n\n- **Crystall shader:** the dark line across the night sky is gone, and the stars are round points again instead of streaks. You saw both when you were high up.\n- **Crystall mod for 1.21.11:** the world is drawn in a new way. In turns against the old way on a Mac it gave about 5 to 12 % more FPS in the middle, with big swings between the turns. Both new settings are in the mod's settings: \"Faster world\" and \"Upscaling\" (draws the world smaller and enlarges it, for devices that are held back by their graphics chip).\n- The Crystall mod and Crystall Metal have the Crystall icon in the list of mods.\n- The messages about a hot iPad or iPhone at the start of Minecraft are gone.\n- Crystall Metal now also has [its own repository](https://github.com/Nichtpio1/crystall-metal) with everything needed to build it.\n\nThis is a beta. It was played on a Mac, not yet on an iPhone or iPad.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b142/Crystall.ipa",
+          "size": 323768725,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b141",
-      "versionDate": "2026-12-27T20:43:01Z",
-      "versionDescription": "## Minecraft that closed at the start, inside LiveContainer or with StikDebug\n\n- If StikDebug lets go of Crystall before Minecraft starts, Crystall now asks StikDebug again and waits for it. Before, the game closed or a message told you to start over. This is mostly for Crystall inside LiveContainer: its built-in JIT cannot run in there.\n- If that does not work either, the message now says what to do in LiveContainer.\n- Pressing Play a second time no longer mistakes Crystall's own JIT script for a foreign one.\n- Reports say when Crystall runs inside LiveContainer.\n\nThis is a beta. The fix has not been tried on a real iPhone or iPad yet.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b141/Crystall.ipa",
-      "size": 323582877,
+      "version": "1.0b142",
+      "versionDate": "2026-12-27T21:41:02Z",
+      "versionDescription": "## A clean night sky, and a faster world in 1.21.11\n\n- **Crystall shader:** the dark line across the night sky is gone, and the stars are round points again instead of streaks. You saw both when you were high up.\n- **Crystall mod for 1.21.11:** the world is drawn in a new way. In turns against the old way on a Mac it gave about 5 to 12 % more FPS in the middle, with big swings between the turns. Both new settings are in the mod's settings: \"Faster world\" and \"Upscaling\" (draws the world smaller and enlarges it, for devices that are held back by their graphics chip).\n- The Crystall mod and Crystall Metal have the Crystall icon in the list of mods.\n- The messages about a hot iPad or iPhone at the start of Minecraft are gone.\n- Crystall Metal now also has [its own repository](https://github.com/Nichtpio1/crystall-metal) with everything needed to build it.\n\nThis is a beta. It was played on a Mac, not yet on an iPhone or iPad.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b142/Crystall.ipa",
+      "size": 323768725,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
