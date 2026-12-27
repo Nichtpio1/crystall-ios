@@ -10,6 +10,7 @@
 #import "LauncherPreferences.h"
 #import "PLProfiles.h"
 #import "utils.h"
+#import "worldfix.h"
 
 // Implemented in CrystallShortcuts.m
 @interface CrystallShortcuts (WorldViewer)
@@ -577,8 +578,10 @@ static BOOL fetchingBobby;
             if (!source) continue;
             good = [fm createDirectoryAtPath:target withIntermediateDirectories:YES attributes:nil error:&error];
             for (NSString *file in [fm contentsOfDirectoryAtPath:source error:nil]) {
-                if (!good || ![file hasSuffix:@".mca"]) continue;
-                good = [fm copyItemAtPath:[source stringByAppendingPathComponent:file] toPath:[target stringByAppendingPathComponent:file] error:&error];
+                if (!good || !([file hasSuffix:@".mca"] || [file hasSuffix:@".mcc"])) continue;
+                NSString *old = [source stringByAppendingPathComponent:file], *new = [target stringByAppendingPathComponent:file];
+                if ([file hasSuffix:@".mcc"]) good = [fm copyItemAtPath:old toPath:new error:&error];
+                else good = crystall_world_region(old.fileSystemRepresentation, new.fileSystemRepresentation) >= 0;
                 copied++;
             }
         }

@@ -597,6 +597,22 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     // The next step asks the debugger. CS_DEBUGGED stays set after it let go (a JIT helper that iOS stopped), and then
     // the question would close Crystall without a word
     for (int i = 0; requiresTXMWorkaround && i < 30 && !JIT26IsLikelyDebuggerKeepAttached(); i++) usleep(100 * 1000);
+    // Crystall's own helper can simply be started again (it waits for the old one to end first)
+    if (requiresTXMWorkaround && !JIT26IsLikelyDebuggerKeepAttached() && CrystallBuiltInJIT.shouldUse && !NSThread.isMainThread) {
+        NSLog(@"[JavaLauncher] The JIT helper is gone: starting it again");
+        __block BOOL failed = NO;
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [CrystallBuiltInJIT enableJITOrElse:^(NSString *reason) {
+                NSLog(@"[JavaLauncher] The JIT helper did not start again: %@", reason);
+                failed = YES;
+            }];
+        });
+        for (int i = 0; i < 600 && !failed && !JIT26IsLikelyDebuggerKeepAttached(); i++) usleep(100 * 1000);
+        if (JIT26IsLikelyDebuggerKeepAttached()) {
+            NSLog(@"[JavaLauncher] The JIT helper is back");
+            sleep(1); // its script gets ready
+        }
+    }
     if (requiresTXMWorkaround && !JIT26IsLikelyDebuggerKeepAttached()) {
         NSLog(@"[JavaLauncher] JIT was on, but the debugger is gone: not starting Java");
         UIKit_returnToSplitView();

@@ -193,6 +193,7 @@ add_executable(Crystall
   CrystallServers.m
   CrystallSkins.m
   CrystallWorldViewer.m
+  worldfix.c
   CrystallLoadingView.m
   CustomControlsViewController.m
   CustomControlsViewController+UndoManager.m
@@ -300,6 +301,9 @@ if(EXISTS "${CRYSTALL_FFMPEG_OK}")
     "${CRYSTALL_FFMPEG_DIR}/lib/libavutil.a"
     "-lz")
 endif()
+
+# worldfix.c
+target_link_libraries(Crystall PUBLIC "-lz")
 
 set_target_properties(Crystall PROPERTIES
   MACOSX_BUNDLE TRUE

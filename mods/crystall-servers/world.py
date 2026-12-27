@@ -120,7 +120,7 @@ def make(folder, regions, at):
     shutil.rmtree(folder, ignore_errors=True)
     os.makedirs(folder + "/region")
     for file in glob.glob(regions + "/r.*.mca"):
-        shutil.copy(file, folder + "/region")
+        subprocess.run([home + "/worldfix", file, folder + "/region/" + os.path.basename(file)], check=True)
     opt = {"name": "Crystall test", "at": {"x": at[0] + 0.5, "y": at[1] + 3, "z": at[2] + 0.5, "yaw": 45, "pitch": 30}, "dimension": "",
            "kept": {"nether": False, "end": False}, "time": int(time.time() * 1000)}
     subprocess.run(["node", "-e", "const m=require(process.argv[1]);require('fs').writeFileSync(process.argv[2],m.worldLevel(JSON.parse(process.argv[3])))",
@@ -130,6 +130,8 @@ def make(folder, regions, at):
 
 def main():
     os.makedirs(results, exist_ok=True)
+    os.makedirs(home, exist_ok=True)
+    subprocess.run(["gcc", "-O2", "-Wall", "-fsanitize=address,undefined", "-DWORLDFIX_MAIN", "-o", home + "/worldfix", source + "/../../Natives/worldfix.c", "-lz"], check=True)
     regions = glob.glob(bobby + "/*/*/minecraft/overworld")[0]
     spots = [s for s in (top(c) for c in chunks(regions)) if s]
     spots = spots[::max(1, len(spots) // 8)][:8]
