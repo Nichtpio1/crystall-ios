@@ -432,6 +432,7 @@
 "preference.profile.title.loader_version" = "Loader version";
 "preference.profile.title.version" = "Version";
 "crystall.jit.gone" = "The JIT helper let go of Crystall before Minecraft could start. Close Crystall completely (swipe it away), open it again and press Play.";
+"crystall.jit.other_script" = "JIT was switched on by another app (such as StikDebug or SideStore) with an old script that Minecraft cannot use. Close Crystall completely (swipe it away), open it yourself and press Play: Crystall then switches JIT on with the right script.";
 "preference.profile.title.crystall_shader" = "Crystall shader (with Crystall Metal, up to 1.16)";
 "preference.profile.crystall_shader.off" = "Off";
 "preference.profile.crystall_shader.on" = "On";

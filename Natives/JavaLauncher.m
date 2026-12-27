@@ -571,6 +571,33 @@ static BOOL usesDownloadedJava(id launchTarget, int minVersion) {
     return home && ![home hasPrefix:NSBundle.mainBundle.bundlePath];
 }
 
+// Crystall's own JIT helper once more (it waits for the old one to end first). Whether a debugger is attached afterwards
+static BOOL startJITHelperAgain(void) {
+    if (!CrystallBuiltInJIT.shouldUse || NSThread.isMainThread) return NO;
+    NSLog(@"[JavaLauncher] No JIT helper is attached: starting Crystall's own");
+    __block BOOL failed = NO;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        [CrystallBuiltInJIT enableJITOrElse:^(NSString *reason) {
+            NSLog(@"[JavaLauncher] The JIT helper did not start: %@", reason);
+            failed = YES;
+        }];
+    });
+    for (int i = 0; i < 600 && !failed && !JIT26IsLikelyDebuggerKeepAttached(); i++) usleep(100 * 1000);
+    if (!JIT26IsLikelyDebuggerKeepAttached()) return NO;
+    NSLog(@"[JavaLauncher] The JIT helper is there");
+    sleep(1); // its script gets ready
+    return YES;
+}
+
+// Whether the attached debugger runs the script Java needs
+static BOOL debuggerHasOurScript(void) {
+    void *answer = JIT26CreateRegionLegacy(getpagesize());
+    if ((uint32_t)(uintptr_t)answer == 0x690000E0) return YES;
+    NSLog(@"[JavaLauncher] The attached debugger has another JIT script (answer %p)", answer);
+    munmap(answer, getpagesize());
+    return NO;
+}
+
 int launchJVM(NSString *username, id launchTarget, int width, int height, int minVersion) {
     NSLog(@"[JavaLauncher] Beginning JVM launch");
 
@@ -597,22 +624,7 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     // The next step asks the debugger. CS_DEBUGGED stays set after it let go (a JIT helper that iOS stopped), and then
     // the question would close Crystall without a word
     for (int i = 0; requiresTXMWorkaround && i < 30 && !JIT26IsLikelyDebuggerKeepAttached(); i++) usleep(100 * 1000);
-    // Crystall's own helper can simply be started again (it waits for the old one to end first)
-    if (requiresTXMWorkaround && !JIT26IsLikelyDebuggerKeepAttached() && CrystallBuiltInJIT.shouldUse && !NSThread.isMainThread) {
-        NSLog(@"[JavaLauncher] The JIT helper is gone: starting it again");
-        __block BOOL failed = NO;
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [CrystallBuiltInJIT enableJITOrElse:^(NSString *reason) {
-                NSLog(@"[JavaLauncher] The JIT helper did not start again: %@", reason);
-                failed = YES;
-            }];
-        });
-        for (int i = 0; i < 600 && !failed && !JIT26IsLikelyDebuggerKeepAttached(); i++) usleep(100 * 1000);
-        if (JIT26IsLikelyDebuggerKeepAttached()) {
-            NSLog(@"[JavaLauncher] The JIT helper is back");
-            sleep(1); // its script gets ready
-        }
-    }
+    if (requiresTXMWorkaround && !JIT26IsLikelyDebuggerKeepAttached()) startJITHelperAgain();
     if (requiresTXMWorkaround && !JIT26IsLikelyDebuggerKeepAttached()) {
         NSLog(@"[JavaLauncher] JIT was on, but the debugger is gone: not starting Java");
         UIKit_returnToSplitView();
@@ -621,11 +633,14 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
         return 1;
     }
     if (requiresTXMWorkaround) {
-        static void *result;
-        if(!result) result = JIT26CreateRegionLegacy(getpagesize());
-        if ((uint32_t)result != 0x690000E0) {
-            munmap(result, getpagesize());
-            // we can't continue since legacy script only allows calling breakpoint once
+        BOOL ourScript = debuggerHasOurScript();
+        if (!ourScript) {
+            // Another app switched JIT on, with an old script. That one lets go after a single question, and then
+            // Crystall's own helper can do it properly
+            for (int i = 0; i < 50 && JIT26IsLikelyDebuggerKeepAttached(); i++) usleep(100 * 1000);
+            ourScript = !JIT26IsLikelyDebuggerKeepAttached() && startJITHelperAgain() && debuggerHasOurScript();
+        }
+        if (!ourScript) {
             NSString *inBundleScriptPath = [NSBundle.mainBundle pathForResource:@"UniversalJIT26" ofType:@"js"];
             NSString *lcAppInfoPath = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"LCAppInfo.plist"];
             NSMutableDictionary *lcAppInfo = [NSMutableDictionary dictionaryWithContentsOfFile:lcAppInfoPath];
@@ -639,7 +654,8 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
                 }
             }
             [NSFileManager.defaultManager copyItemAtPath:inBundleScriptPath toPath:[NSString stringWithFormat:@"%s/UniversalJIT26.js", getenv("AME_HOME")] error:nil];
-            showDialog(localize(@"Error", nil), @"Support for legacy script has been removed. Please switch to Universal JIT script. To import it, long-press on Crystall when enabling JIT in StikDebug and tap \"Assign Script\", then go to Crystall's Documents directory and pick it.");
+            UIKit_returnToSplitView();
+            showDialog(localize(@"Error", nil), localize(@"crystall.jit.other_script", nil));
             [PLLogOutputView handleExitCode:1];
             return 1;
         }
