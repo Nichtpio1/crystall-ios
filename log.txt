@@ -1,16 +1,19 @@
 345 functions, 414 old ones, 210 again under an older name
 == rd-132328_look
 [Test] Thread-0 runs on the first thread
-2026-12-27 13:07:28.359 java[1490:7473] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
-the game ended with 9
+2026-12-27 19:54:50.220 java[1569:7813] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+2026-12-27 19:54:52.737 java[1569:7813] [CrystallGL] the Crystall shader (OVERWORLD): ready, 0.6 s
+[Shim] TIME things: 83 fps
+the game ended with 0
 == c0.30_01c_look
 [Test] the game runs on the first thread
-2026-12-27 13:14:36.526 java[8603:29834] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
-[CrystallGL] glInterleavedArrays is missing
-[Test] the game runs on the first thread
-the game ended with 9
+2026-12-27 19:56:22.150 java[2664:12077] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+2026-12-27 19:56:24.771 java[2664:12077] [CrystallGL] the Crystall shader (OVERWORLD): ready, 0.5 s
+[Shim] TIME things: 161 fps
+the game ended with 0
 == inf-20100618_look
 [Test] the game runs on the first thread
-2026-12-27 13:21:40.908 java[18103:51316] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
-[Shim] TIME things: 81 fps
+2026-12-27 19:57:51.548 java[4064:17115] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+2026-12-27 19:58:25.058 java[4064:17115] [CrystallGL] the Crystall shader (OVERWORLD): ready, 0.4 s
+[Shim] TIME things: 31 fps
 the game ended with 0

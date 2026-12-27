@@ -1,7 +1,9 @@
 /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/natives-inf-20100618/libglfw_real.dylib: replacing existing signature
-Dec 27, 2026 1:21:40 PM net.minecraft.launchwrapper.LogWrapper log
+Note: /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../../../JavaApp/src/launcher/net/kdt/pojavlaunch/PojavClassLoader.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Dec 27, 2026 7:57:50 PM net.minecraft.launchwrapper.LogWrapper log
 INFO: Using tweak class name net.minecraft.launchwrapper.AlphaVanillaTweaker
-Dec 27, 2026 1:21:40 PM net.minecraft.launchwrapper.LogWrapper log
+Dec 27, 2026 7:57:50 PM net.minecraft.launchwrapper.LogWrapper log
 INFO: Launching wrapped minecraft
 AlphaVanillaTweakInjector.class.getClassLoader() = sun.misc.Launcher$AppClassLoader@18b4aac2
 Found likely Minecraft candidate: private net.minecraft.client.d net.minecraft.client.MinecraftApplet.b
@@ -58,8 +60,8 @@ CacioComponentPeer::setZOrder: NOT YET IMPLEMENTED
 [LWJGL] MemoryUtil allocator: StdlibAllocator
 	Loaded from system paths: /usr/lib/libobjc.A.dylib
 [LWJGL] Initial mode: 1024 x 640 x 24 @60Hz
-2026-12-27 13:21:40.888 java[18103:51316] Metal API Validation Enabled
-2026-12-27 13:21:40.908 java[18103:51316] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+2026-12-27 19:57:51.508 java[4064:17115] Metal API Validation Enabled
+2026-12-27 19:57:51.548 java[4064:17115] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
 [LWJGL] Closure Registry: ConcurrentHashMap
 LWJGLX: ready-handle context created
 LWJGLX: GL caps init
@@ -116,7 +118,7 @@ java.lang.IndexOutOfBoundsException: Index: 0, Size: 0
 	at net.minecraft.client.d.l(Unknown Source)
 	at net.minecraft.client.d.run(Unknown Source)
 	at java.lang.Thread.run(Thread.java:750)
-	at crystalltest.Start.start(Start.java:62)
+	at crystalltest.Start.start(Start.java:68)
 	at net.minecraft.client.MinecraftApplet.a(Unknown Source)
 	at net.minecraft.client.b.addNotify(Unknown Source)
 	at java.awt.Container.addImpl(Container.java:1124)
@@ -131,11 +133,12 @@ java.lang.IndexOutOfBoundsException: Index: 0, Size: 0
 	at net.minecraft.launchwrapper.Launch.launch(Launch.java:57)
 	at net.minecraft.launchwrapper.Launch.main(Launch.java:18)
 Grab: true
+2026-12-27 19:58:25.058 java[4064:17115] [CrystallGL] the Crystall shader (OVERWORLD): ready, 0.4 s
 [Shim] save /Users/runner/work/_temp/results/inf-20100618_look/03-world.png
 [Shim] picture /Users/runner/work/_temp/results/inf-20100618_look/03-world.png ok
 [Shim] click 640 320
 [Shim] time things
-[Shim] TIME things: 81 fps
+[Shim] TIME things: 31 fps
 [Shim] save /Users/runner/work/_temp/results/inf-20100618_look/04-playing.png
 [Shim] picture /Users/runner/work/_temp/results/inf-20100618_look/04-playing.png ok
 [Shim] hold 87
