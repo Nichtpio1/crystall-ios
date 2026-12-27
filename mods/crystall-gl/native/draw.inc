@@ -224,7 +224,9 @@ static id<MTLRenderPipelineState> build(Prog *p, const PipeKey &k) {
 
 static id<MTLDepthStencilState> depthState() {
     bool stencil = S.stencilOn && P.stencil.t, depth = S.depthTest && P.depth.t;
-    uint64_t key = (depth ? S.depthFunc - GL_NEVER : 7) | (uint64_t)(depth && S.depthMask) << 3 | (uint64_t)stencil << 4;
+    // The same animal once more, but by another shader: never quite the same place
+    GLenum func = packPhase && S.depthFunc == GL_EQUAL ? GL_LEQUAL : S.depthFunc;
+    uint64_t key = (depth ? func - GL_NEVER : 7) | (uint64_t)(depth && S.depthMask) << 3 | (uint64_t)stencil << 4;
     if (stencil) for (int i = 0; i < 2; i++) for (uint64_t v : {(uint64_t)S.st[i].func, (uint64_t)S.st[i].sfail, (uint64_t)S.st[i].dfail, (uint64_t)S.st[i].pass, (uint64_t)S.st[i].read & 255, (uint64_t)S.st[i].write & 255}) key = key * 1099511628211ull + v;
     static std::unordered_map<uint64_t, id<MTLDepthStencilState>> &all = *new std::unordered_map<uint64_t, id<MTLDepthStencilState>>;
     static uint64_t lastKey = ~0ull;
@@ -234,7 +236,7 @@ static id<MTLDepthStencilState> depthState() {
     id<MTLDepthStencilState> __strong &s = all[key];
     if (!s) {
         MTLDepthStencilDescriptor *d = [MTLDepthStencilDescriptor new];
-        d.depthCompareFunction = depth ? compare(S.depthFunc) : MTLCompareFunctionAlways;
+        d.depthCompareFunction = depth ? compare(func) : MTLCompareFunctionAlways;
         d.depthWriteEnabled = depth && S.depthMask;
         if (stencil) {
             auto op = [](GLenum o) {
@@ -345,7 +347,8 @@ static bool prepare(int shape) {
     Prog *p = drawProg ?: find(progs, S.prog);
     Vao *v = drawVao ?: vaoNow();
     if (!p || !p->linked || !v) return false;
-    if (look) lookBeforeDraw();
+    if (packSkip) return false;
+    if (look && !pack) lookBeforeDraw();
     readyTextures(p);
     if (!beginPass()) return false;
     int r[4];
@@ -366,7 +369,7 @@ static bool prepare(int shape) {
     if (S.blendOn) for (int i = 0; i < 2; i++) k.op[i] = operation(S.op[i]);
     k.logic = S.logicOn && S.logic == GL_OR_REVERSE && apple;
     k.shape = shape;
-    if (p->g.alphaTest && O.alphaOn && O.alphaFunc != GL_ALWAYS) k.alpha = (uint8_t)(O.alphaFunc - GL_NEVER + 1);
+    if (p->g.alphaTest && O.alphaOn && O.alphaFunc != GL_ALWAYS && !p->pack) k.alpha = (uint8_t)(O.alphaFunc - GL_NEVER + 1);
     id<MTLRenderPipelineState> pipe = nil;
     if (p->last < p->pipes.size() && !memcmp(&p->pipes[p->last].first, &k, sizeof k)) pipe = p->pipes[p->last].second;
     else {

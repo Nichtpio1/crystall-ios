@@ -132,7 +132,8 @@ def ancient(version, info, paths, game, number):
     cacio = os.path.join(HERE, "..", "..", "..", "JavaApp", "libs", "caciocavallo")
     boot = os.pathsep.join(os.path.join(cacio, n) for n in sorted(os.listdir(cacio)) if n.endswith(".jar"))
     return [os.path.join(java8, "bin", "java"), "-Xbootclasspath/p:" + boot, "-javaagent:" + jar, "-Djava.awt.headless=false", "-Djava.util.Arrays.useLegacyMergeSort=true", "-Dcacio.managed.screensize=1024x640",
-            "-Dawt.toolkit=net.java.openjdk.cacio.ctc.CTCToolkit", "-Djava.awt.graphicsenv=net.java.openjdk.cacio.ctc.CTCGraphicsEnvironment"], [jar, *paths]
+            "-Dawt.toolkit=net.java.openjdk.cacio.ctc.CTCToolkit", "-Djava.awt.graphicsenv=net.java.openjdk.cacio.ctc.CTCGraphicsEnvironment",
+            *(["-Djava.awt.headless=true"] if version.startswith("rd-") else [])], [jar, *paths]
 
 
 def online(url):

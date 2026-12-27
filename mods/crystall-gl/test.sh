@@ -7,7 +7,8 @@ bash ../crystall-metal/test-tools.sh "$HOME/metal-tools"
 B="$HOME/metal-tools"
 mkdir -p build
 python3 stubs.py ../../Natives/external/mesa/GL/glcorearb.h build/stubs.cpp || exit 1
-F="-std=c++17 -O2 -mmacosx-version-min=13.0 -arch $(uname -m) -I$B/include -I../../Natives/external/mesa -Inative -Wno-unguarded-availability-new"
+python3 pack.py ../crystall-shader/shaders build/pack_text.inc || exit 1
+F="-std=c++17 -O2 -mmacosx-version-min=13.0 -arch $(uname -m) -I$B/include -I../../Natives/external/mesa -Inative -Ibuild -Wno-unguarded-availability-new"
 clang++ $F -Wall -fobjc-arc -ferror-limit=200 -c native/gl.mm -o build/gl.o 2> "$R/compile.txt" & A=$!
 clang++ $F -Wall -ferror-limit=200 -c native/glsl.cpp -o build/glsl.o 2> "$R/compile-glsl.txt" & C=$!
 clang++ $F -c build/stubs.cpp -o build/stubs.o 2> "$R/compile-stubs.txt" & D=$!
