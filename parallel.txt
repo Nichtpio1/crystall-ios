@@ -1,0 +1,5 @@
+parallel   start    now    10.43  with it    10.13  gain   +3.0 %  (rounds -0 +3 +3 +3 +6)
+parallel   land     now    31.36  with it    30.05  gain   +3.9 %  (rounds -4 +4 +4 +5 +7)
+parallel   tick     now    10.83  with it    10.48  gain  -11.0 %  (rounds -16 -15 -11 +9 +31)
+parallel   pauses   now     1.21  with it     1.14  gain   +1.5 %  (rounds -7 -3 +2 +6 +7)
+parallel   longest  now    36.36  with it   217.13  gain  -83.3 %  (rounds -85 -84 -83 -83 -82)
