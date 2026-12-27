@@ -1573,7 +1573,7 @@ public final class ShaderRenderer {
                     } else {
                         pass.setIndexBuffer(b.getIndexBuffer(), b.getIndexType());
                     }
-                    Faces faces = b instanceof Faces.Holder h && Fast.world() && Fast.faces ? h.crystall$faces() : null;
+                    Faces faces = (Object) b instanceof Faces.Holder h && Fast.world() && Fast.faces ? h.crystall$faces() : null;
                     if (faces == null) {
                         pass.drawIndexed(0, 0, b.getIndexCount(), 1);
                     } else {

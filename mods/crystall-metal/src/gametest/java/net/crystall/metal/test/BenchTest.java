@@ -1,10 +1,10 @@
 package net.crystall.metal.test;
 
-import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.Arrays;
+import net.crystall.metal.fast.Faces;
 import net.crystall.metal.fast.Fast;
 import net.crystall.metal.fast.FastDraw;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -47,28 +47,28 @@ public class BenchTest implements FabricClientGameTest {
             ready(context);
             scene(context, "high");
             // Animals in a cave below the feet, which nobody sees
-            run(world, "execute at @p run tp @p ~ ~-45 ~ 30 5");
+            run(world, "execute positioned 8 0 8 positioned over motion_blocking run tp @p ~ ~3 ~ 30 5");
             context.waitTicks(10);
             for (int i = 0; i < 300; i++) {
-                run(world, "execute at @p rotated ~ 0 run summon cow ^" + (i % 20 - 10) + " 20 ^" + (12 + i / 20) + " {NoAI:1b,NoGravity:1b,Invulnerable:1b}");
+                run(world, "execute at @p rotated ~ 0 run summon cow ^" + (i % 20 - 10) + " ^-20 ^" + (12 + i / 20) + " {NoAI:1b,NoGravity:1b,Invulnerable:1b}");
             }
             ready(context);
             scene(context, "cows");
-            run(world, "kill @e[type=cow]", "execute at @p run fill ~-3 ~-8 ~-3 ~3 ~2 ~3 water");
-            ready(context);
-            scene(context, "water");
         }
     }
 
+    /** Until no more of the world comes and all of it is built */
     private static void ready(ClientGameTestContext context) {
-        for (int i = 0, calm = 0; i < 90 && calm < 3; i++) {
+        for (int i = 0, calm = 0, before = 0; i < 120 && calm < 4; i++) {
             context.waitTicks(20);
-            calm = context.computeOnClient(c -> c.worldRenderer.isTerrainRenderComplete()) ? calm + 1 : 0;
+            int now = context.computeOnClient(c -> c.worldRenderer.isTerrainRenderComplete() ? c.world.getChunkManager().getLoadedChunkCount() : -1);
+            calm = now == before && now > 0 ? calm + 1 : 0;
+            before = now;
         }
     }
 
     private static void scene(ClientGameTestContext context, String name) {
-        String[] parts = {"old", "faces+lists", "all", "all, 75 %"};
+        String[] parts = {"old", "lists", "sides, 24", "sides, 128", "all", "all, 75 %"};
         double[][] times = new double[parts.length][3];
         String[] more = new String[parts.length];
         for (int turn = 0; turn < 3; turn++) {
@@ -78,7 +78,7 @@ public class BenchTest implements FabricClientGameTest {
                 int t = turn, part = p;
                 context.runOnClient(c -> {
                     FastDraw.squares = FastDraw.drawn = FastDraw.calls = FastDraw.foggy = FastDraw.hidden = 0;
-                    times[part][t] = median(c, t == 0 ? 2.5 : 1.5, more, part);
+                    times[part][t] = median(c, 1.0, more, part);
                 });
                 if (turn == 0) {
                     context.takeScreenshot(name + "-" + p);
@@ -90,7 +90,7 @@ public class BenchTest implements FabricClientGameTest {
             Arrays.sort(times[p]);
             out.append(String.format("%-7s %-12s %6.2f ms = %4.0f fps  %s%n", name, parts[p], times[p][1], 1000 / times[p][1], more[p]));
         }
-        choose(context, 2);
+        choose(context, 4);
         System.out.println("[Bench]\n" + out);
         try {
             Files.writeString(OUT, out, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
@@ -102,36 +102,32 @@ public class BenchTest implements FabricClientGameTest {
     private static void choose(ClientGameTestContext context, int part) {
         context.runOnClient(c -> {
             Fast.world(part > 0);
-            Fast.entities = Fast.fog = part > 1;
-            Fast.scale(part == 3 ? 75 : 100);
+            Fast.faces = part > 1;
+            Faces.gap = part == 2 ? 24 : 128;
+            Fast.entities = Fast.fog = part > 3;
+            Fast.scale(part == 5 ? 75 : 100);
         });
     }
 
     private static double median(MinecraftClient client, double seconds, String[] more, int part) {
-        try {
-            Method render = MinecraftClient.class.getDeclaredMethod("render", boolean.class);
-            render.setAccessible(true);
             long[] all = new long[20000];
             int n = 0;
             long start = System.nanoTime();
             while (System.nanoTime() - start < 400_000_000L) {
-                render.invoke(client, false);
+                Picture.draw(client);
             }
             FastDraw.squares = FastDraw.drawn = FastDraw.calls = FastDraw.foggy = FastDraw.hidden = 0;
             start = System.nanoTime();
             for (long a = start; n < all.length && a - start < seconds * 1e9; n++) {
-                render.invoke(client, false);
+                Picture.draw(client);
                 long b = System.nanoTime();
                 all[n] = b - a;
                 a = b;
             }
-            more[part] = String.format("squares %d of %d, %d calls, %d pieces in fog, %d things hidden", FastDraw.drawn / n, FastDraw.squares / n, FastDraw.calls / n, FastDraw.foggy / n, FastDraw.hidden / n);
+            more[part] = String.format("graphics chip %.2f ms, squares %d of %d, %d calls, %d pieces in fog, %d things hidden", net.crystall.metal.MetalDevice.gpuMillis(), FastDraw.drawn / n, FastDraw.squares / n, FastDraw.calls / n, FastDraw.foggy / n, FastDraw.hidden / n);
             long[] t = Arrays.copyOf(all, n);
             Arrays.sort(t);
             return t[n / 2] / 1e6;
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException(e);
-        }
     }
 
     private static void run(TestSingleplayerContext world, String... commands) {

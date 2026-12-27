@@ -151,14 +151,24 @@ public class PictureTest implements FabricClientGameTest {
             run(world, "time set 18000");
             settle(context, 40);
             picture(context, name + "-night");
+            // Among the clouds
+            run(world, "execute at @p run summon marker ~ ~ ~ {Tags:[\"back\"]}", "execute at @p run tp @p ~ 275 ~ 90 0");
+            settle(context, 40);
+            picture(context, name + "-among-night");
+            run(world, "time set 5000", "execute at @p run tp @p ~ 275 ~ 60 -15");
+            settle(context, 40);
+            picture(context, name + "-among-day");
+            run(world, "tp @p @e[tag=back,limit=1]", "execute at @p run tp @p ~ ~ ~ 30 20", "kill @e[tag=back]");
         }
         if (!IRIS) {
             context.setScreen(() -> new net.crystall.metal.gui.ShadersScreen(null));
             context.waitTicks(5);
             context.takeScreenshot("menu");
-            context.setScreen(() -> net.crystall.metal.gui.PackScreen.open(null, "bsl-shaders.zip"));
-            context.waitTicks(5);
-            context.takeScreenshot("menu-pack");
+            if (Arrays.asList(Shaders.packs().toArray()).contains("bsl-shaders.zip")) {
+                context.setScreen(() -> net.crystall.metal.gui.PackScreen.open(null, "bsl-shaders.zip"));
+                context.waitTicks(5);
+                context.takeScreenshot("menu-pack");
+            }
             context.setScreen(() -> null);
         }
         context.runOnClient(client -> select(null));
@@ -259,12 +269,10 @@ public class PictureTest implements FabricClientGameTest {
         String line;
         try {
             line = context.computeOnClient(client -> {
-                Method render = MinecraftClient.class.getDeclaredMethod("render", boolean.class);
-                render.setAccessible(true);
                 // Two seconds to get going, then six seconds are measured
                 long start = System.nanoTime();
                 while (System.nanoTime() - start < 2_000_000_000L) {
-                    render.invoke(client, false);
+                    Picture.draw(client);
                 }
                 Method g = null;
                 if (!"off".equals(System.getProperty("crystall.metal.lib", "off"))) {
@@ -276,7 +284,7 @@ public class PictureTest implements FabricClientGameTest {
                 int n = 0;
                 start = System.nanoTime();
                 for (long a = start; n < all.length && a - start < 6_000_000_000L; n++) {
-                    render.invoke(client, false);
+                    Picture.draw(client);
                     if (g != null) {
                         gpuSum += (long) g.invoke(null);
                     }

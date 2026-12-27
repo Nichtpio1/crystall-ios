@@ -66,7 +66,7 @@ abstract class WorldRendererMixin {
     @Unique
     private boolean crystall$seen(Entity entity) {
         // Names and outlines show through walls, ropes and beams reach further than their owner
-        if (entity.ignoreCameraFrustum || entity.shouldRenderName() || entity instanceof net.minecraft.entity.player.PlayerEntity
+        if (entity.shouldRenderName() || entity instanceof net.minecraft.entity.player.PlayerEntity
             || entity instanceof Leashable l && l.isLeashed() || entity instanceof net.minecraft.entity.mob.GuardianEntity || this.client.hasOutline(entity)) {
             return true;
         }

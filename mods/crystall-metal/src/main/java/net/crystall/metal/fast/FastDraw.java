@@ -7,12 +7,15 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.BitSet;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
+import java.util.function.BiConsumer;
+import net.crystall.metal.MetalDevice;
 import net.crystall.metal.ShaderRenderer;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
@@ -70,6 +73,10 @@ public final class FastDraw {
 
     private static @Nullable MappableRingBuffer uniforms;
     private static final GpuBufferSlice[][] SLICES = new GpuBufferSlice[RING][];
+    @SuppressWarnings("unchecked")
+    private static final BiConsumer<Object, RenderPass.UniformUploader>[][] PLACES = new BiConsumer[RING][];
+    private static final ArrayList<RenderPass.RenderObject<Object>> CALLS = new ArrayList<>();
+    private static final List<String> OWN = List.of("ChunkSection");
     private static final Matrix4f VIEW = new Matrix4f();
     private static int ring, room, most;
     private static @Nullable SectionRenderState state;
@@ -170,6 +177,10 @@ public final class FastDraw {
             GpuBufferSlice[] all = new GpuBufferSlice[room];
             Arrays.setAll(all, i -> buffer.slice((long) i * step, BYTES));
             SLICES[ring] = all;
+            @SuppressWarnings("unchecked")
+            BiConsumer<Object, RenderPass.UniformUploader>[] places = new BiConsumer[room];
+            Arrays.setAll(places, i -> (nothing, to) -> to.upload("ChunkSection", all[i]));
+            PLACES[ring] = places;
         }
     }
 
@@ -185,6 +196,7 @@ public final class FastDraw {
         boolean wires = SharedConstants.HOTKEYS && client.wireFrame;
         Framebuffer to = group.getFramebuffer();
         GpuBufferSlice[] slices = SLICES[ring];
+        boolean metal = RenderSystem.getDevice() instanceof MetalDevice;
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
             () -> "Section layers for " + group.getName(), to.getColorAttachmentView(), OptionalInt.empty(), to.getDepthAttachmentView(), OptionalDouble.empty()
         )) {
@@ -203,6 +215,13 @@ public final class FastDraw {
                 pass.setPipeline(wires ? RenderPipelines.WIREFRAME : layer.getPipeline());
                 pass.bindTexture("Sampler0", atlas, sampler);
                 boolean back = layer == BlockRenderLayer.TRANSLUCENT;
+                if (!metal) {
+                    // OpenGL sets up everything anew for a single call, for a list only once
+                    collect(list, back);
+                    pass.drawMultipleIndexed(CALLS, indices, type, OWN, null);
+                    CALLS.clear();
+                    continue;
+                }
                 for (int i = 0, n = list.count; i < n; i++) {
                     int k = back ? n - 1 - i : i;
                     Buffers b = list.buffers[k];
@@ -222,6 +241,28 @@ public final class FastDraw {
                         faces.draw(list.sides[k], draw);
                     }
                 }
+            }
+        }
+    }
+
+    private static void collect(Layer list, boolean back) {
+        BiConsumer<Object, RenderPass.UniformUploader>[] places = PLACES[ring];
+        for (int i = 0, n = list.count; i < n; i++) {
+            int k = back ? n - 1 - i : i;
+            Buffers b = list.buffers[k];
+            var place = places[list.slot[k]];
+            int all = b.getIndexCount() / 6;
+            squares += all;
+            Faces.Draw draw = (first, count) -> {
+                drawn += count;
+                calls++;
+                CALLS.add(new RenderPass.RenderObject<>(0, b.getVertexBuffer(), b.getIndexBuffer(), b.getIndexBuffer() == null ? null : b.getIndexType(), first * 6, count * 6, place));
+            };
+            Faces faces = list.sides[k] == -1 ? null : ((Faces.Holder) (Object) b).crystall$faces();
+            if (faces == null) {
+                draw.squares(0, all);
+            } else {
+                faces.draw(list.sides[k], draw);
             }
         }
     }

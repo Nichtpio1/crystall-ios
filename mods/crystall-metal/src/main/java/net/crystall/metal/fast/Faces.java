@@ -19,7 +19,7 @@ public final class Faces {
     /** Walking shakes the view a little, and shader packs move leaves in the wind */
     private static final float ROOM = 0.5F;
     /** Fewer squares than this in between are drawn as well, that is cheaper than one more call */
-    private static final int GAP = 24;
+    public static int gap = 24;
 
     private final int[] start;
     /** From where on the squares of a side can be seen, in blocks from the corner of the piece */
@@ -122,7 +122,7 @@ public final class Faces {
             if (a == b || (sides >> s & 1) == 0) {
                 continue;
             }
-            if (from >= 0 && a - to > GAP) {
+            if (from >= 0 && a - to > gap) {
                 draw.squares(from, to - from);
                 from = a;
             } else if (from < 0) {

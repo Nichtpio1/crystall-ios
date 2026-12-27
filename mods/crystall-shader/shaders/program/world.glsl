@@ -84,7 +84,13 @@ vec3 stars(vec3 v, float amount) {
     float r = random(cell);
     if (r < 0.985) return vec3(0.0);
     vec3 middle = normalize((cell + 0.25 + 0.5 * vec3(random(cell + 7.0), random(cell + 13.0), random(cell + 29.0))));
-    float d = distance(normalize(v), middle) * 90.0;
+    // Round on the screen: a wide view would pull the ones at its edges into streaks
+    vec3 ahead = -gbufferModelViewInverse[2].xyz, off = normalize(v) - middle;
+    float c0 = clamp(dot(middle, ahead), 0.25, 1.0);
+    vec3 outwards = middle * c0 - ahead;
+    outwards /= max(length(outwards), 0.0001);
+    float far1 = dot(off, outwards);
+    float d = length(vec2(far1 / (c0 * c0), length(off - outwards * far1) / c0)) * 90.0;
     float twinkle = 0.75 + 0.25 * sin(frameTimeCounter * (1.0 + r * 3.0) + r * 5000.0);
     vec3 c = mix(vec3(0.75, 0.85, 1.25), vec3(1.2, 0.95, 0.75), random(cell + 3.0));
     return c * smoothstep(0.42, 0.0, d) * twinkle * amount * (0.4 + 1.6 * sq(random(cell + 5.0)));
