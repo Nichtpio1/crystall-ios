@@ -42,7 +42,7 @@ void main() {
     float fall = (1.0 - much) * 0.85;
 #ifdef OVERWORLD
     if (rainfall > 0.05 && isEyeInWater == 0) {
-        float wet = rainfall * 0.36 * inDaylight() * smoothstep(0.05, 0.75, gbufferModelViewInverse[2].y * -1.0);
+        float wet = rainfall * 0.62 * inDaylight() * smoothstep(0.05, 0.75, gbufferModelViewInverse[2].y * -1.0);
         if (wet > much) {
             much = wet;
             fall = frameTimeCounter * 0.07;
