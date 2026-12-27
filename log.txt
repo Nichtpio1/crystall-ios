@@ -1,0 +1,73 @@
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.2.jar
+net.fabricmc.loader.impl.launch.knot.KnotClient
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.2.jar
+net.fabricmc.loader.impl.launch.knot.KnotClient
+/home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.2.jar
+net.fabricmc.loader.impl.launch.knot.KnotClient
+26.2 javac 0 Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+made build/agent.jar 202393
+26.2 javac 0 Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+made build/mods/Crystall-Metal-Mac-26.2.jar 241737
+made build/agent.jar 202393
+title: 59 fps
+day: 3208 fps
+far: 3700 fps
+pack bsl-shaders IS NOT ON
+pack complementary-reimagined IS NOT ON
+pack complementary-unbound IS NOT ON
+pack makeup-ultra-fast-shaders IS NOT ON
+pack solas-shader IS NOT ON
+01e0: 0b b9 01 1a 01 00 b9 01 1d 01 00 3a 0f 19 0f b9
+01f0: 00 a5 01 00 99 00 5e 19 0f b9 00 a9 01 00 c0 00
+0200: 0f 3a 10 19 10 b9 01 20 01 00 c0 00 6c 3a 11 19
+0210: 10 b9 01 23 01 00 c0 01 25 b8 02 26 b6 01 29 3a
+0220: 12 19 12 c6 00 2c 19 11 b2 01 2d a6 00 15 19 05
+0230: 19 12 19 04 19 11 b6 01 33 2d b6 01 37 b5 01 3b
+0240: 19 05 b4 01 3f 19 11 19 12 b9 01 42 03 00 57 a7
+0250: fd b0 b8 01 45 19 05 19 08 b6 01 49 b5 01 4d 19
+0260: 05 b0) is different in this Minecraft
+[21:38:30] [Render thread/INFO]: [System] [CHAT] Crystall Metal can't use shader packs in this version of Minecraft yet
+[21:38:50] [Driver/INFO]: [STDOUT]: [Driver] pack bsl-shaders IS NOT ON
+[21:38:50] [Render thread/ERROR]: No shader packs: net/minecraft/client/renderer/chunk/SectionCompiler (java.lang.IllegalArgumentException: Detected branch target out of bytecode range at bytecode offset 222 of method compile(SectionPos,RenderSectionRegion,VertexSorting,SectionBufferBuilderPack)
+0260: 05 b0) is different in this Minecraft
+[21:38:50] [Render thread/INFO]: [System] [CHAT] Crystall Metal can't use shader packs in this version of Minecraft yet
+[21:39:10] [Driver/INFO]: [STDOUT]: [Driver] pack complementary-reimagined IS NOT ON
+[21:39:10] [Render thread/ERROR]: No shader packs: net/minecraft/client/renderer/chunk/SectionCompiler (java.lang.IllegalArgumentException: Detected branch target out of bytecode range at bytecode offset 222 of method compile(SectionPos,RenderSectionRegion,VertexSorting,SectionBufferBuilderPack)
+0260: 05 b0) is different in this Minecraft
+[21:39:10] [Render thread/INFO]: [System] [CHAT] Crystall Metal can't use shader packs in this version of Minecraft yet
+[21:39:30] [Driver/INFO]: [STDOUT]: [Driver] pack complementary-unbound IS NOT ON
+[21:39:50] [Driver/INFO]: [STDOUT]: [Driver] pack makeup-ultra-fast-shaders IS NOT ON
+[21:40:10] [Driver/INFO]: [STDOUT]: [Driver] pack solas-shader IS NOT ON
+[21:40:19] [Driver/INFO]: [STDOUT]: [Driver] picture after
+[21:40:19] [Driver/INFO]: [STDOUT]: [Driver] finished
+with fabric-api-0.161.2+26.2.jar
+bsl-shaders https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
+complementary-reimagined https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
+complementary-unbound https://cdn.modrinth.com/data/R6NEzAwj/versions/6R8q1g3h/ComplementaryUnbound_r5.10.1.zip
+makeup-ultra-fast-shaders https://cdn.modrinth.com/data/izsIPI7a/versions/lmC9ppNR/MakeUp-UltraFast-9.6b.zip
+solas-shader https://cdn.modrinth.com/data/EpQFjzrQ/versions/wRYuBRyE/Solas%20Shader%20V3.10.zip
+the game ended with 0
