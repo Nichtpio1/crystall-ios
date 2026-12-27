@@ -6,6 +6,15 @@
 
 static bool compat;
 
+// Crystall's own look (look.inc): on or off, where the water lies in the picture of all blocks (0 unknown, 1 as from
+// Infdev to 1.4, 2 as in Classic), and what the shaders of old.inc hear of the time and the daylight
+static bool look;
+static int lookAtlas;
+static float lookNumbers[4] = {0, 1, 0, 0};
+static void lookBeforeDraw();
+static void lookBeforeClear();
+static void lookPictureDone();
+
 enum { COMPILE = 0x1300, COMPILE_AND_EXECUTE = 0x1301, QUADS = 7, QUAD_STRIP = 8, POLYGON = 9, OLD_UNITS = 8, LIGHTS = 8 };
 // The places of the old attributes, where other drivers have them too
 enum { AT_VERTEX = 0, AT_LINE = 1, AT_NORMAL = 2, AT_COLOR = 3, AT_COLOR2 = 4, AT_FOG = 5, AT_TEX = 8 };

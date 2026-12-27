@@ -219,8 +219,10 @@ def main():
     version, out = sys.argv[1], os.path.abspath(sys.argv[2])
     # 1.12.2-optifine-bsl: with OptiFine and this shader pack
     # "rd-132211" and "inf-20100618" carry their line themselves
+    looks = version.endswith("_look")
+    version = version.removesuffix("_look")
     first = version.startswith(("rd-", "c0.", "inf-"))
-    full, (version, *more) = version, [version] if first else version.split("-")
+    full, (version, *more) = version + ("_look" if looks else ""), [version] if first else version.split("-")
     pack = PACKS[more[-1]] if more else ""
     os.makedirs(out, exist_ok=True)
     info, paths = mojang["get"](version)
@@ -297,6 +299,10 @@ def main():
     os.chmod(fake, 0o755)
     if number < (1, 17):
         os.environ["CRYSTALL_GL_OLD"] = "1"  # as Crystall does it
+        os.environ.pop("CRYSTALL_GL_LOOK", None)
+        if looks:
+            os.environ["CRYSTALL_GL_LOOK"] = "1"
+            os.environ["CRYSTALL_GL_ATLAS"] = "2" if version.startswith(("rd-", "c0.")) else "1" if number < (1, 5) else "0"
     env = dict(os.environ, REAL_GLFW=glfw, SCRIPT=run, PATH=tools + os.pathsep + os.environ["PATH"])
     if number < (1, 6):
         env["SCREEN"] = "1024x640"  # these take the screen's size for the window's, and the test Mac's window is lower than its screen

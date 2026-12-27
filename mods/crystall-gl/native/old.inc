@@ -411,7 +411,7 @@ static bool hasClient(const Vao *v) {
 // ---- the shaders that OpenGL had built in
 
 struct UnitKey { uint16_t on, mode, rgb, alpha, srcRgb[3], srcAlpha[3], opRgb[3], opAlpha[3], scale[2], gen[4]; };
-struct FixKey { UnitKey u[OLD_UNITS]; uint16_t alpha, fog, fogDistance, light, lights, colorMaterial, normalize, line, point, ints, uints; };
+struct FixKey { UnitKey u[OLD_UNITS]; uint16_t alpha, fog, fogDistance, light, lights, colorMaterial, normalize, line, point, ints, uints, look; };
 
 static std::string str(int i) { return std::to_string(i); }
 
@@ -438,7 +438,7 @@ static Prog *makeFixed(const FixKey &k) {
     std::string f = "#version 330 core\nin vec4 v_color;\nout vec4 cm_result;\n";
     std::string vm, fm = "    vec4 c = v_color;\n";
     uint32_t on = 0;
-    bool eye = k.light || k.fog, normal = k.light;
+    bool eye = k.light || k.fog || k.look == 2, normal = k.light;
     for (int u = 0; u < OLD_UNITS; u++) if (k.u[u].on) {
         on |= 1u << u;
         for (int g : k.u[u].gen) eye |= g == 0x2400 || g == 0x2402, normal |= g == 0x2402;
@@ -500,6 +500,48 @@ static Prog *makeFixed(const FixKey &k) {
             default: fm += "    c *= " + t + ";\n";
         }
     }
+    // Before the alpha test and the fog: far water fades like everything else
+    std::string move;
+    if (k.look) v += "uniform vec4 cm_Look;\n";
+    if (k.look == 1) {
+        // The upper ends of plants sway: flowers, saplings, mushrooms, grass, reeds and wheat in the picture of all blocks
+        move = "    {\n        vec2 at = cm_tex0.xy * 16.0;\n        vec2 t = floor(at + 0.001);\n"
+               "        bool top = fract(at.y + 0.001) < 0.02 && at.x >= 0.0 && at.x <= 16.0 && at.y >= 0.0 && at.y < 15.5;\n"
+               "        bool plant = t.y == 0.0 && (t.x == 12.0 || t.x == 13.0 || t.x == 15.0) || t.y == 1.0 && (t.x == 12.0 || t.x == 13.0)\n"
+               "            || t.y == 2.0 && t.x == 7.0 || t.y == 3.0 && (t.x == 7.0 || t.x == 8.0) || t.y == 4.0 && t.x == 9.0 || t.y == 5.0 && t.x >= 8.0;\n"
+               "        if (top && plant) {\n"
+               "            pos.x += 0.07 * sin(cm_Look.x * 1.8 + pos.x * 0.7853982 + pos.z * 1.1780972);\n"
+               "            pos.z += 0.05 * sin(cm_Look.x * 1.3 + pos.z * 0.7853982 + pos.x * 0.3926991);\n        }\n    }\n";
+    }
+    if (k.look == 2) {
+        std::string water = lookAtlas == 2 ? "at.x >= 14.0 && at.x <= 15.0 && at.y >= 0.0 && at.y <= 1.0" : "at.x >= 13.0 && at.x <= 16.0 && at.y >= 12.0 && at.y <= 14.0";
+        std::string varyings = "vec3 v_eye;\n#v vec3 v_obj;\n#v vec3 v_up;\n#v vec3 v_east;\n#v vec3 v_north;\n#v vec3 v_sun;\n#v vec2 v_uv;\n#v vec2 v_time;\n";
+        for (const char *way : {"out ", "in "}) {
+            std::string s = way + varyings;
+            for (size_t at; (at = s.find("#v ")) != std::string::npos;) s.replace(at, 3, way);
+            (*way == 'o' ? v : f) += s;
+        }
+        move = "    {\n        vec2 at = cm_tex0.xy * 16.0;\n        if (" + water + " && fract(pos.y) > 0.01 && fract(pos.y) < 0.99)\n"
+               "            pos.y += 0.03 * (sin(cm_Look.x * 1.7 + pos.x * 0.7853982 + pos.z * 0.3926991) + sin(cm_Look.x * 2.3 + pos.z * 1.5707963));\n    }\n";
+        vm += "    v_eye = e.xyz;\n    v_obj = pos.xyz;\n    v_uv = cm_tex0.xy;\n    v_time = cm_Look.xy;\n    v_east = normalize(cm_ModelViewMatrix[0].xyz);\n"
+              "    v_up = normalize(cm_ModelViewMatrix[1].xyz);\n    v_north = normalize(cm_ModelViewMatrix[2].xyz);\n"
+              "    v_sun = normalize(mat3(cm_ModelViewMatrix) * vec3(0.46, 0.78, 0.42));\n";
+        std::string horizon = k.fog ? "cm_FogColor.rgb" : "vec3(0.70, 0.82, 1.0)";
+        fm += "    {\n        vec3 flatness = normalize(cross(dFdx(v_eye), dFdy(v_eye)));\n        vec2 at = v_uv * 16.0;\n"
+              "        if (" + water + " && c.b > c.r * 1.3 && abs(dot(flatness, v_up)) > 0.75) {\n"
+              "            vec2 w = v_obj.xz;\n            float t = v_time.x;\n"
+              "            vec2 slope = 0.050 * cos(dot(w, vec2(1.1780972, 0.3926991)) + t * 1.9) * vec2(0.95, 0.32)\n"
+              "                       + 0.045 * cos(dot(w, vec2(0.3926991, -0.7853982)) + t * 1.4) * vec2(0.45, -0.89)\n"
+              "                       + 0.032 * cos(dot(w, vec2(1.9634954, 1.1780972)) + t * 2.8) * vec2(0.86, 0.51)\n"
+              "                       + 0.022 * cos(dot(w, vec2(-0.7853982, 2.7488936)) + t * 3.3) * vec2(-0.27, 0.96);\n"
+              "            vec3 n = normalize(v_up - slope.x * v_east - slope.y * v_north);\n            vec3 to = normalize(-v_eye);\n"
+              "            float mirror = pow(1.0 - clamp(abs(dot(n, to)), 0.0, 1.0), 4.0);\n            vec3 r = reflect(-to, n);\n"
+              "            vec3 horizon = " + horizon + ";\n            vec3 sky = mix(horizon, horizon * vec3(0.45, 0.62, 0.95), clamp(dot(r, v_up) * 1.6, 0.0, 1.0));\n"
+              "            float open = clamp(v_color.r * 1.25, 0.0, 1.0);\n"
+              "            float glint = pow(max(dot(r, v_sun), 0.0), 120.0) * 1.5 * v_time.y * open;\n"
+              "            c.rgb = mix(c.rgb * vec3(0.62, 0.82, 1.0), sky * open, clamp(0.10 + mirror, 0.0, 0.82)) + glint * vec3(1.0, 0.92, 0.70);\n"
+              "            c.a = clamp(mix(c.a, 0.96, mirror) + glint, 0.0, 1.0);\n        }\n    }\n";
+    }
     if (k.alpha) {
         static const char *const no[] = {"true", "c.a >= cm_AlphaRef", "c.a != cm_AlphaRef", "c.a > cm_AlphaRef", "c.a <= cm_AlphaRef", "c.a == cm_AlphaRef", "c.a < cm_AlphaRef"};
         f += "uniform float cm_AlphaRef;\n";
@@ -515,7 +557,7 @@ static Prog *makeFixed(const FixKey &k) {
               "    float len = length(way);\n    way = len > 0.0 ? way / len : vec2(1.0, 0.0);\n    gl_Position.xy += vec2(-way.y, way.x) * cm_line.w * cm_View.z / cm_View.xy * gl_Position.w;\n";
     }
     if (k.point) v += "uniform vec4 cm_View;\n", vm += "    gl_PointSize = cm_View.w;\n";
-    v += "void main() {\n    vec4 pos = cm_vertex;\n    gl_Position = cm_ModelViewProjectionMatrix * pos;\n" + vm + "}\n";
+    v += "void main() {\n    vec4 pos = cm_vertex;\n" + move + "    gl_Position = cm_ModelViewProjectionMatrix * pos;\n" + vm + "}\n";
     f += "void main() {\n" + fm + "    cm_result = c;\n}\n";
     Prog *p = new Prog;
     p->vs = v, p->fs = f;
@@ -554,6 +596,12 @@ static Prog *fixedFor(const Vao *m, bool line, bool point) {
         for (int i = 0; i < LIGHTS; i++) k.lights |= O.lightOn[i] << i;
     }
     k.line = line, k.point = point;
+    // The blocks of the world, for swaying plants and moving water: unlit, in the view, with the square picture of all blocks
+    if (lookAtlas && !line && !point && !O.lighting && S.depthTest && k.u[0].on && topOf(1).m[11] < -0.5f) {
+        auto b = S.tex[0].find(GL_TEXTURE_2D);
+        Tex *t = b == S.tex[0].end() || !b->second ? nullptr : find(texs, b->second);
+        if (t && t->w == t->h && t->w % 256 == 0) k.look = S.blendOn & 1 ? 2 : 1;
+    }
     // A shader wants to know whether it gets whole numbers
     for (int i = 0; i < ATTRIBUTES; i++) if (m->a[i].on && whole(m->a[i].type, m->a[i].norm)) (isSigned(m->a[i].type) ? k.ints : k.uints) |= 1 << i;
     if (lastProg && !memcmp(&k, &last, sizeof k)) return lastProg;
@@ -567,7 +615,7 @@ static Prog *fixedFor(const Vao *m, bool line, bool point) {
 // The numbers behind gl_ModelViewMatrix and the others, for the shaders above and for old ones of the game
 static const char *const BUILTIN[] = {"cm_ModelViewProjectionMatrix", "cm_ModelViewMatrix", "cm_ProjectionMatrix", "cm_NormalMatrix", "cm_ModelViewMatrixInverse", "cm_ProjectionMatrixInverse",
     "cm_ModelViewProjectionMatrixInverse", "cm_ModelViewMatrixTranspose", "cm_ProjectionMatrixTranspose", "cm_TextureMatrix", "cm_AlphaRef", "cm_FogColor", "cm_FogRange", "cm_Fog.color", "cm_Fog.density",
-    "cm_Fog.start", "cm_Fog.end", "cm_Fog.scale", "cm_SceneAmbient", "cm_MatAmbient", "cm_MatDiffuse", "cm_MatEmission", "cm_View", "cm_LightModel.ambient"};
+    "cm_Fog.start", "cm_Fog.end", "cm_Fog.scale", "cm_SceneAmbient", "cm_MatAmbient", "cm_MatDiffuse", "cm_MatEmission", "cm_View", "cm_LightModel.ambient", "cm_Look"};
 static void giveNumbers(Prog *p) {
     if (!p->looked) {
         p->looked = true;
@@ -631,6 +679,7 @@ static void giveNumbers(Prog *p) {
         case 20: vec(b.place, O.matDiffuse, 4); break;
         case 21: vec(b.place, O.matEmission, 4); break;
         case 22: vec(b.place, view, 4); break;
+        case 24: vec(b.place, lookNumbers, 4); break;
         case 100: mat(b.place, topOf(2 + b.i)); break;
         case 101: vec(b.place, O.env[b.i].color, 4); break;
         case 102: vec(b.place, O.gen[b.i / 10].object[b.i % 10], 4); break;
