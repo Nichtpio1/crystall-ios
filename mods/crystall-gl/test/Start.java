@@ -44,8 +44,20 @@ public class Start {
         thread.run();
     }
 
+    // Classic's game thread has no name of its own, only its class says what it is
+    private static boolean classic(Thread thread) {
+        try {
+            Field target = Thread.class.getDeclaredField("target");
+            target.setAccessible(true);
+            Object run = target.get(thread);
+            return run != null && thread.getName().startsWith("Thread-") && run.getClass().getName().startsWith("com.mojang.minecraft.");
+        } catch (ReflectiveOperationException e) {
+            return false;
+        }
+    }
+
     public static void start(Thread thread) {
-        if (thread.getName().equals("Minecraft main thread")) {
+        if (thread.getName().equals("Minecraft main thread") || classic(thread)) {
             System.out.println("[Test] the game runs on the first thread");
             thread.run();
         } else thread.start();

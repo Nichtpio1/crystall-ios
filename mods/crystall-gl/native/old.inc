@@ -764,6 +764,90 @@ static bool wideLines(GLenum mode, const Vao *v, int64_t first, int count) {
 
 static void recordDraw(GLenum mode, const Vao *v, int64_t count, const std::function<int64_t(int64_t)> &at);
 
+// ---- picking: glRenderMode(GL_SELECT). Nothing is drawn, what lies in view is noted with the names that are on the stack.
+// Minecraft before Alpha finds the block that one looks at this way.
+
+static bool selecting;
+static struct Pick {
+    GLuint *into = nullptr;
+    int size = 0, used = 0, hits = 0;
+    bool overflow = false, hit = false;
+    float low = 1, high = 0;  // how near and how far what the names were drawn with lies
+    std::vector<GLuint> names;
+} &P = *new Pick;
+
+// The names are about to change: what was hit under the ones of now goes into the game's buffer
+static void pickWrite() {
+    if (!P.hit) return;
+    auto put = [](GLuint v) { if (P.into && P.used < P.size) P.into[P.used++] = v; else P.overflow = true; };
+    put((GLuint)P.names.size());
+    put((GLuint)(P.low * 4294967295.0)), put((GLuint)(P.high * 4294967295.0));
+    for (GLuint n : P.names) put(n);
+    P.hits++, P.hit = false, P.low = 1, P.high = 0;
+}
+API void glSelectBuffer(GLsizei size, GLuint *into) { P.into = into, P.size = size; }
+API GLint glRenderMode(GLenum mode) {
+    GLint result = 0;
+    if (selecting) pickWrite(), result = P.overflow ? -1 : P.hits;
+    selecting = mode == 0x1C02;  // GL_SELECT
+    P.used = P.hits = 0, P.overflow = P.hit = false, P.low = 1, P.high = 0, P.names.clear();
+    return result;
+}
+API void glInitNames() { REC(glInitNames()) if (selecting) pickWrite(), P.names.clear(); }
+API void glPushName(GLuint n) { REC(glPushName(n)) if (selecting) pickWrite(), P.names.push_back(n); }
+API void glPopName() { REC(glPopName()) if (selecting) { pickWrite(); if (!P.names.empty()) P.names.pop_back(); else fail(0x504); } }
+API void glLoadName(GLuint n) { REC(glLoadName(n)) if (selecting) { pickWrite(); if (!P.names.empty()) P.names.back() = n; else fail(0x502); } }
+
+// One shape in the space of the screen, cut at the six sides of what is seen: is anything of it left?
+static void pickShape(const float (*corner)[4], int n) {
+    float a[16][4], b[16][4];
+    n = std::min(n, 8);
+    memcpy(a, corner, n * sizeof a[0]);
+    for (int side = 0; side < 6 && n; side++) {
+        int axis = side / 2, m = 0;
+        float sign = side & 1 ? -1.f : 1.f;
+        for (int i = 0; i < n; i++) {
+            const float *p = a[i], *q = a[(i + 1) % n];
+            float dp = p[3] + sign * p[axis], dq = q[3] + sign * q[axis];
+            if (dp >= 0) memcpy(b[m++], p, sizeof b[0]);
+            if ((dp >= 0) != (dq >= 0)) {
+                float t = dp / (dp - dq);
+                for (int k = 0; k < 4; k++) b[m][k] = p[k] + (q[k] - p[k]) * t;
+                m++;
+            }
+        }
+        n = m;
+        memcpy(a, b, n * sizeof a[0]);
+    }
+    for (int i = 0; i < n; i++) {
+        float z = a[i][3] > 0 ? std::max(0.f, std::min(1.f, a[i][2] / a[i][3] * 0.5f + 0.5f)) : 0;
+        P.low = std::min(P.low, z), P.high = std::max(P.high, z), P.hit = true;
+    }
+}
+
+static void pickArrays(GLenum mode, const Vao *v, GLint first, GLsizei count) {
+    const Attribute &at = v->a[AT_VERTEX];
+    if (!at.on) return;
+    int one = at.type == GL_DOUBLE ? 8 : at.type == GL_SHORT ? 2 : 4, stride = at.stride ? at.stride : at.size * one;
+    const uint8_t *from = at.buf ? at.buf->p + at.off : (const uint8_t *)at.off;
+    if (!from) return;
+    Mat all = mul(topOf(1), topOf(0));
+    auto corner = [&](int i, float out[4]) {
+        const uint8_t *p = from + (size_t)(first + i) * stride;
+        float in[4] = {0, 0, 0, 1};
+        for (int k = 0; k < at.size && k < 4; k++)
+            in[k] = at.type == GL_DOUBLE ? (float)((const double *)p)[k] : at.type == GL_SHORT ? (float)((const int16_t *)p)[k]
+                  : at.type == GL_INT ? (float)((const int32_t *)p)[k] : ((const float *)p)[k];
+        for (int r = 0; r < 4; r++) out[r] = all.m[r] * in[0] + all.m[4 + r] * in[1] + all.m[8 + r] * in[2] + all.m[12 + r] * in[3];
+    };
+    float c[4][4];
+    if (mode == QUADS) for (int i = 0; i + 3 < count; i += 4) { for (int k = 0; k < 4; k++) corner(i + k, c[k]); pickShape(c, 4); }
+    else if (mode == GL_TRIANGLES) for (int i = 0; i + 2 < count; i += 3) { for (int k = 0; k < 3; k++) corner(i + k, c[k]); pickShape(c, 3); }
+    else if (mode == GL_TRIANGLE_STRIP || mode == QUAD_STRIP) for (int i = 0; i + 2 < count; i++) { for (int k = 0; k < 3; k++) corner(i + k, c[k]); pickShape(c, 3); }
+    else if (mode == GL_TRIANGLE_FAN || mode == POLYGON) for (int i = 1; i + 1 < count; i++) { corner(0, c[0]), corner(i, c[1]), corner(i + 1, c[2]); pickShape(c, 3); }
+    else for (int i = 0; i < count; i++) { corner(i, c[0]); pickShape(c, 1); }
+}
+
 static bool oldArrays(GLenum mode, GLint first, GLsizei count) {
     if (!compat || drawVao) return false;
     Vao *v = vaoNow();
@@ -772,6 +856,7 @@ static bool oldArrays(GLenum mode, GLint first, GLsizei count) {
         recordDraw(mode, v, count, [=](int64_t i) { return first + i; });
         if (recording == COMPILE) return true;
     }
+    if (selecting) { pickArrays(mode, v, first, count); return true; }
     if (wideLines(mode, v, first, count)) return true;
     static Vao &m = *new Vao;
     if (!gather(v, first, count, m)) return true;
@@ -784,6 +869,7 @@ static bool oldElements(GLenum mode, GLsizei count, GLenum type, uint64_t off, G
     if (!compat || drawVao) return false;
     Vao *v = vaoNow();
     if (!v || count < 1) return true;
+    if (selecting && !recording) return true;
     Buf *b = v->index;
     static Vao &m = *new Vao;
     if (!recording && b && !hasClient(v)) {
