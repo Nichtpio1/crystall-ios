@@ -16,6 +16,10 @@ uniform sampler2D noisetex, depthtex0;
 #include "/lib/clouds.glsl"
 
 #ifdef AO
+// The middle of the pixel of the whole picture. In half the size every look falls between two pixels: which one it takes
+// would change from row to row, and flat ground got dark lines
+vec2 onPixel(vec2 at) { return (floor(at * screen - 0.25) + 0.5) / screen; }
+
 // How much of the half ball over a place is covered by what is near
 float corners(vec3 p, vec3 n, float noise) {
     float r = clamp(0.62 / -(mat3(gbufferModelView) * p).z, 0.004, 0.12);
@@ -24,7 +28,7 @@ float corners(vec3 p, vec3 n, float noise) {
     for (int i = 0; i < 5; i++) {
         float turn = (noise + float(i) * 0.4) * 6.2832;
         float wide = (float(i) + 0.35 + noise * 0.6) / 5.6;
-        vec2 at = uv + vec2(cos(turn), sin(turn)) * size * wide;
+        vec2 at = onPixel(uv + vec2(cos(turn), sin(turn)) * size * wide);
         vec3 d = place(at, textureLod(depthtex0, at, 0.0).x) - p;
         float l = dot(d, d);
         sum += max(dot(n, d) / sqrt(l + 0.0004) - 0.12, 0.0) * clamp(1.4 - l * 1.1, 0.0, 1.0);
@@ -53,14 +57,16 @@ void main() {
     }
 #endif
 #ifdef AO
+    vec2 at = onPixel(uv);
+    depth = textureLod(depthtex0, at, 0.0).x;
     if (depth < 1.0 && depth > 0.56) {
-        vec3 p = place(uv, depth);
+        vec3 p = place(at, depth);
         if (dot(p, p) < 2500.0) {
             // The normal out of the neighbours, from the side that belongs to the same thing
-            vec3 r = place(uv + vec2(px.x * 2.0, 0.0), textureLod(depthtex0, uv + vec2(px.x * 2.0, 0.0), 0.0).x) - p;
-            vec3 l = p - place(uv - vec2(px.x * 2.0, 0.0), textureLod(depthtex0, uv - vec2(px.x * 2.0, 0.0), 0.0).x);
-            vec3 u = place(uv + vec2(0.0, px.y * 2.0), textureLod(depthtex0, uv + vec2(0.0, px.y * 2.0), 0.0).x) - p;
-            vec3 b = p - place(uv - vec2(0.0, px.y * 2.0), textureLod(depthtex0, uv - vec2(0.0, px.y * 2.0), 0.0).x);
+            vec3 r = place(at + vec2(px.x * 2.0, 0.0), textureLod(depthtex0, at + vec2(px.x * 2.0, 0.0), 0.0).x) - p;
+            vec3 l = p - place(at - vec2(px.x * 2.0, 0.0), textureLod(depthtex0, at - vec2(px.x * 2.0, 0.0), 0.0).x);
+            vec3 u = place(at + vec2(0.0, px.y * 2.0), textureLod(depthtex0, at + vec2(0.0, px.y * 2.0), 0.0).x) - p;
+            vec3 b = p - place(at - vec2(0.0, px.y * 2.0), textureLod(depthtex0, at - vec2(0.0, px.y * 2.0), 0.0).x);
             vec3 n = normalize(cross(dot(r, r) < dot(l, l) ? r : l, dot(u, u) < dot(b, b) ? u : b));
             corner = mix(corners(p, n, noise), 1.0, smoothstep(400.0, 2500.0, dot(p, p)));
         }
