@@ -1,4 +1,4 @@
-Darwin sjc22-bt144-51dfec3e-0620-447b-a003-5c2ea1b14c40-CAFE2701CF0B.local 25.6.0 Darwin Kernel Version 25.6.0: Mon Oct 12 00:39:04 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_VMAPPLE arm64
+Darwin sat12-bq164-a6367432-c1da-40bc-99d6-e80cb34d877f-C6B4FEBD06A3.local 25.6.0 Darwin Kernel Version 25.6.0: Mon Oct 12 00:39:04 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_VMAPPLE arm64
 ProductName:		macOS
 ProductVersion:		26.7.3
 BuildVersion:		25G342
@@ -14,5 +14,5 @@ libspirv-cross-reflect.a
 libspirv-cross-util.a
 makeup-ultra-fast-shaders: https://cdn.modrinth.com/data/izsIPI7a/versions/lmC9ppNR/MakeUp-UltraFast-9.6b.zip
 shaders ended with 0
-title: 193 fps, median 2.99 ms, slowest 1% 27.48 ms, graphics chip 1.45 ms
-crystall day: 229 fps, median 2.57 ms, slowest 1% 23.31 ms, graphics chip 1.66 ms
+title: 207 fps, median 2.56 ms, slowest 1% 30.85 ms, graphics chip 1.36 ms
+crystall day: 390 fps, median 1.94 ms, slowest 1% 13.60 ms, graphics chip 1.61 ms
