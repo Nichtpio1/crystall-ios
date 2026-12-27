@@ -25,40 +25,40 @@ net.fabricmc.loader.impl.launch.knot.KnotClient
 /home/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.4.1.jar
 net.fabricmc.loader.impl.launch.knot.KnotClient
 26.4 javac 0 
-made build/agent.jar 60920
+made build/agent.jar 60966
 26.4 javac 0 
-made build/mods/Crystall-Metal-Mac-26.4.jar 101440
-made build/agent.jar 60920
+made build/mods/Crystall-Metal-Mac-26.4.jar 104769
+made build/agent.jar 60966
 title: 60 fps
-day: 4175 fps
-far: 4629 fps
-[21:38:16] [Driver/INFO]: [STDOUT]: [Driver] picture night
-[21:38:16] [Server thread/INFO]: System chat: Set Test's game mode to Creative Mode
-[21:38:16] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
-[21:38:16] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
-[21:38:16] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to Test
-[21:38:16] [Server thread/INFO]: System chat: Gave 12 [Grass Block] to Test
-[21:38:16] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
-[21:38:16] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
-[21:38:19] [Driver/INFO]: [STDOUT]: [Driver] picture hand
-[21:38:19] [Server thread/INFO]: System chat: Gave 34 [Apple] to Test
-[21:38:19] [Render thread/INFO]: [System] [CHAT] [Server: Gave 34 [Apple] to Test]
-[21:38:19] [Server thread/INFO]: System chat: Gave 7 [Torch] to Test
-[21:38:19] [Render thread/INFO]: [System] [CHAT] [Server: Gave 7 [Torch] to Test]
-[21:38:19] [Server thread/INFO]: System chat: Gave 8 [Oak Planks] to Test
-[21:38:19] [Render thread/INFO]: [System] [CHAT] [Server: Gave 8 [Oak Planks] to Test]
-[21:38:19] [Render thread/INFO]: Loaded 13 advancements
-[21:38:20] [Server thread/INFO]: System chat: Gave 1 [Compass] to Test
-[21:38:20] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Compass] to Test]
-[21:38:20] [Render thread/INFO]: Loaded 14 advancements
-[21:38:20] [Server thread/INFO]: System chat: Gave 2 [Chest] to Test
-[21:38:20] [Render thread/INFO]: [System] [CHAT] [Server: Gave 2 [Chest] to Test]
-[21:38:21] [Server thread/INFO]: System chat: Test has made the advancement [Isn't It Iron Pick?]
-[21:38:21] [Server thread/INFO]: System chat: Gave 1 [Iron Pickaxe] to Test
-[21:38:21] [Render thread/INFO]: [System] [CHAT] Test has made the advancement [Isn't It Iron Pick?]
-[21:38:21] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Iron Pickaxe] to Test]
-[21:38:23] [Driver/INFO]: [STDOUT]: [Driver] picture icons
-[21:38:25] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
-[21:38:25] [Driver/INFO]: [STDOUT]: [Driver] finished
+day: 2953 fps
+far: 1360 fps
+[21:44:31] [Driver/INFO]: [STDOUT]: [Driver] picture night
+[21:44:31] [Server thread/INFO]: System chat: Set Test's game mode to Creative Mode
+[21:44:31] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[21:44:31] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
+[21:44:31] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to Test
+[21:44:31] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
+[21:44:32] [Server thread/INFO]: System chat: Gave 12 [Grass Block] to Test
+[21:44:32] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
+[21:44:34] [Driver/INFO]: [STDOUT]: [Driver] picture hand
+[21:44:34] [Server thread/INFO]: System chat: Gave 34 [Apple] to Test
+[21:44:34] [Render thread/INFO]: [System] [CHAT] [Server: Gave 34 [Apple] to Test]
+[21:44:35] [Server thread/INFO]: System chat: Gave 7 [Torch] to Test
+[21:44:35] [Render thread/INFO]: [System] [CHAT] [Server: Gave 7 [Torch] to Test]
+[21:44:35] [Server thread/INFO]: System chat: Gave 8 [Oak Planks] to Test
+[21:44:35] [Render thread/INFO]: [System] [CHAT] [Server: Gave 8 [Oak Planks] to Test]
+[21:44:35] [Render thread/INFO]: Loaded 13 advancements
+[21:44:35] [Server thread/INFO]: System chat: Gave 1 [Compass] to Test
+[21:44:35] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Compass] to Test]
+[21:44:35] [Render thread/INFO]: Loaded 14 advancements
+[21:44:36] [Server thread/INFO]: System chat: Gave 2 [Chest] to Test
+[21:44:36] [Render thread/INFO]: [System] [CHAT] [Server: Gave 2 [Chest] to Test]
+[21:44:36] [Server thread/INFO]: System chat: Test has made the advancement [Isn't It Iron Pick?]
+[21:44:36] [Server thread/INFO]: System chat: Gave 1 [Iron Pickaxe] to Test
+[21:44:36] [Render thread/INFO]: [System] [CHAT] Test has made the advancement [Isn't It Iron Pick?]
+[21:44:36] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Iron Pickaxe] to Test]
+[21:44:38] [Driver/INFO]: [STDOUT]: [Driver] picture icons
+[21:44:40] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
+[21:44:40] [Driver/INFO]: [STDOUT]: [Driver] finished
 with fabric-api-0.170.1+26.4.1.jar
 the game ended with 0
