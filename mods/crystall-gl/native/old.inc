@@ -1052,7 +1052,7 @@ API void glNewList(GLuint n, GLenum mode) {
     if (recording || !n) return fail(GL_INVALID_OPERATION);
     listNow = new List;
     listName = n;
-    given = 0;
+    given = 0, listTex = nullptr;
     batch.count = 0, batch.bytes.clear();
     memcpy(nowBefore, O.now, sizeof nowBefore);
     recording = mode;
