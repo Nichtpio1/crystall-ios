@@ -1324,7 +1324,7 @@ static void upscale(View *from, View *to) {
     to->tex->clearPending = false;
     if (metalFX(from, to)) return;
     static std::map<MTLPixelFormat, id<MTLRenderPipelineState>> &pipes = *new std::map<MTLPixelFormat, id<MTLRenderPipelineState>>;
-    id<MTLRenderPipelineState> &pipe = pipes[to->tex->pf];
+    __strong id<MTLRenderPipelineState> &pipe = pipes[to->tex->pf];
     if (!pipe) {
         MTLRenderPipelineDescriptor *d = [MTLRenderPipelineDescriptor new];
         d.vertexFunction = [builtins newFunctionWithName:@"cm_full"];

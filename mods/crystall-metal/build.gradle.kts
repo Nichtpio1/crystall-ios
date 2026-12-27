@@ -76,6 +76,8 @@ tasks.processResources {
     // The mod for Macs brings its engine along (mac.sh)
     providers.gradleProperty("macLib").orNull?.let { from(it) { into("crystall") } }
     inputs.property("version", project.version)
+    // Else Gradle takes the files of the other kind for finished
+    inputs.property("kind", listOf("nested", "android").filter { providers.gradleProperty(it).isPresent }.joinToString())
     filesMatching("fabric.mod.json") {
         expand(mapOf("version" to project.version))
         // gradle -Pnested=true: for the inside of the Crystall mod, which also has to start next to Sodium (MetalPlugin)
