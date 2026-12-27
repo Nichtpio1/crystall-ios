@@ -1,5 +1,6 @@
 #!/bin/bash
 # The mod for Macs, with the engine for Apple's chips and Intel inside: mac.sh <folder for the jars> <folder that keeps the shader tools>
+# In place of the first folder: tools or engine, for only those
 set -e
 R="$1"; T="$2"
 cd "$(dirname "$0")"
@@ -28,14 +29,23 @@ lipo -info "$T/lib/libshaderc_combined.a"
 mkdir -p build/native-mac
 clang++ $ARCHS -mmacosx-version-min=13.0 -std=c++17 -O2 -fobjc-arc -fvisibility=hidden -Wall -Wno-unguarded-availability-new -dynamiclib \
   -I"$T/include" -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/darwin" native/crystall_metal.mm native/translate.cpp "$T"/cross/*.o \
-  -o build/native-mac/libcrystallmetal.dylib "$T/lib/libshaderc_combined.a" -Wl,-dead_strip -install_name @rpath/libcrystallmetal.dylib \
+  -o build/native-mac/libcrystallmetal.dylib "$T/lib/libshaderc_combined.a" -Wl,-dead_strip -Wl,-exported_symbol,'_Java_net_crystall_metal_*' -install_name @rpath/libcrystallmetal.dylib \
   -framework Foundation -framework Metal -framework QuartzCore -framework AppKit -framework CoreGraphics
 strip -x build/native-mac/libcrystallmetal.dylib
 codesign --force --sign - build/native-mac/libcrystallmetal.dylib
 otool -L build/native-mac/libcrystallmetal.dylib; lipo -info build/native-mac/libcrystallmetal.dylib; ls -l build/native-mac
 # It has to run on a Mac that has nothing but macOS
 otool -L build/native-mac/libcrystallmetal.dylib | grep -vE '^\S|/usr/lib/|/System/|@rpath/libcrystallmetal' && { echo "it needs something of this Mac"; exit 1; }
+[ "$R" = engine ] && exit 0
 mkdir -p "$R/mac"
+# Minecraft 26.x comes without other names for its classes and needs Java 25
+(
+  cd ../crystall-metal-26
+  J25="${JAVA_HOME_25_ARM64:-${JAVA_HOME_25_X64:-$JAVA_HOME}}"; P=build/play; export FABRIC=1
+  for v in 26.1.2 26.2 26.3 26.4.1; do python3 test/play.py get $v; done
+  python3 build.py build/agent.jar "$J25" $P/libraries --fabric "$OLDPWD/build/native-mac/libcrystallmetal.dylib" "$R/mac" \
+    26.1=$P/versions/26.1.2.jar 26.2=$P/versions/26.2.jar 26.3=$P/versions/26.3.jar 26.4=$P/versions/26.4.1.jar
+)
 for v in 1.21.11 1.21.10 1.21.8; do
   S=
   [ $v = 1.21.11 ] || { python3 older.py "$PWD/build/older-$v" $v; S="-Pmc=$v -Psources=$PWD/build/older-$v"; }

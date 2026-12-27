@@ -44,30 +44,49 @@ public final class MetalAgent implements ClassFileTransformer {
         }
         try {
             String version = this.version(loader);
-            if (version.isEmpty() || GAME.equals(name) && !version.equals("26.1")) {
-                return null;
+            byte[] changed = version.isEmpty() ? null : change(name, code, loader, version);
+            if (changed != null && name.equals(chooser(version))) {
+                this.define(module, loader, domain, version);
+                System.out.println("[Crystall Metal] Metal takes the place of OpenGL (backend for " + version + ")");
             }
-            if (name.endsWith("/vulkan/VulkanBackend")) {
-                return Patches.noVulkan(code);
-            }
-            if (!name.equals(version.equals("26.1") ? GAME : LIST)) {
-                return Patches.supports(version) ? Patches.apply(name, code, loader, version) : null;
-            }
-            byte[] changed = rename(code);
-            this.define(module, loader, domain, version);
-            System.out.println("[Crystall Metal] Metal takes the place of OpenGL (backend for " + version + ")");
             return changed;
         } catch (Throwable e) {
-            if (name.endsWith("/vulkan/VulkanBackend")) {
-                System.err.println("[Crystall Metal] Minecraft tries Vulkan too: " + e);
-            } else if (!LIST.equals(name) && !GAME.equals(name)) {
-                Patches.missing(name + " (" + e + ")");
-            } else {
-                System.err.println("[Crystall Metal] Could not start, OpenGL stays: " + e);
-            }
-            e.printStackTrace();
+            failed(name, e);
             return null;
         }
+    }
+
+    /** The class that chooses the graphics */
+    static String chooser(String version) {
+        return version.equals("26.1") ? GAME : LIST;
+    }
+
+    /** What becomes of one of Minecraft's classes; null: it stays as it is */
+    static byte[] change(String name, byte[] code, ClassLoader loader, String version) throws IOException {
+        if (name.endsWith("/vulkan/VulkanBackend")) {
+            return Patches.noVulkan(code);
+        }
+        if (name.equals(chooser(version))) {
+            return rename(code);
+        }
+        return Patches.supports(version) && Patches.wants(name) ? Patches.apply(name, code, loader, version) : null;
+    }
+
+    static void failed(String name, Throwable e) {
+        if (name.endsWith("/vulkan/VulkanBackend")) {
+            System.err.println("[Crystall Metal] Minecraft tries Vulkan too: " + e);
+        } else if (!LIST.equals(name) && !GAME.equals(name)) {
+            Patches.missing(name + " (" + e + ")");
+        } else {
+            System.err.println("[Crystall Metal] Could not start, OpenGL stays: " + e);
+        }
+        e.printStackTrace();
+    }
+
+    /** For build.py: the classes that are changed in a version, one in each line */
+    public static void main(String[] args) {
+        System.out.println(chooser(args[0]));
+        Patches.owners(args[0]).forEach(System.out::println);
     }
 
     private String version;
@@ -76,29 +95,33 @@ public final class MetalAgent implements ClassFileTransformer {
     private synchronized String version(ClassLoader loader) throws IOException {
         if (this.version == null) {
             this.version = "";
-            String found;
-            try (InputStream in = loader.getResourceAsStream(LIST + ".class")) {
-                found = in == null ? null : version(in.readAllBytes(), loader);
-            }
-            if (found == null) {
-                try (InputStream in = loader.getResourceAsStream(GAME + ".class")) {
-                    if (in != null && new String(in.readAllBytes(), StandardCharsets.ISO_8859_1).contains("com/mojang/blaze3d/opengl/GlBackend")) {
-                        found = "26.1";
-                    }
-                }
-            }
-            if (found == null) {
-                System.err.println("[Crystall Metal] This Minecraft chooses its graphics in an unknown way, OpenGL stays");
-                return "";
-            }
-            String unknown = unknown(loader, found);
-            if (unknown != null) {
-                System.err.println("[Crystall Metal] This Minecraft is newer than the Metal backend (" + unknown + "), OpenGL stays");
-                return "";
-            }
-            this.version = found;
+            this.version = fitting(loader);
         }
         return this.version;
+    }
+
+    static String fitting(ClassLoader loader) throws IOException {
+        String found;
+        try (InputStream in = loader.getResourceAsStream(LIST + ".class")) {
+            found = in == null ? null : version(in.readAllBytes(), loader);
+        }
+        if (found == null) {
+            try (InputStream in = loader.getResourceAsStream(GAME + ".class")) {
+                if (in != null && new String(in.readAllBytes(), StandardCharsets.ISO_8859_1).contains("com/mojang/blaze3d/opengl/GlBackend")) {
+                    found = "26.1";
+                }
+            }
+        }
+        if (found == null) {
+            System.err.println("[Crystall Metal] This Minecraft chooses its graphics in an unknown way, OpenGL stays");
+            return "";
+        }
+        String unknown = unknown(loader, found);
+        if (unknown != null) {
+            System.err.println("[Crystall Metal] This Minecraft is newer than the Metal backend (" + unknown + "), OpenGL stays");
+            return "";
+        }
+        return found;
     }
 
     /** Which build of the backend fits */
@@ -110,6 +133,9 @@ public final class MetalAgent implements ClassFileTransformer {
     /** Something a backend has to do here that ours was not built for, or null. "known.txt": class, then its method types. */
     private static String unknown(ClassLoader loader, String version) throws IOException {
         try (InputStream list = MetalAgent.class.getResourceAsStream("/crystall/" + version + "/known.txt")) {
+            if (list == null) {
+                return "made for another version, this is " + version;
+            }
             for (String line : new String(list.readAllBytes(), StandardCharsets.UTF_8).lines().toList()) {
                 String[] words = line.split(" ");
                 try (InputStream in = loader.getResourceAsStream(words[0] + ".class")) {

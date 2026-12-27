@@ -2,9 +2,10 @@
 """Only for the test build: starts plain Minecraft (from Mojang's servers, no mod loader) with the agent.
 
 play.py <version> <results folder> <agent.jar or off> <libcrystallmetal.dylib>
-play.py get <version> <folder>: only fetches the client and its libraries
+play.py get <version>: only fetches the client and its libraries
+With FABRIC=1 it is the mod for Macs, with Fabric and Fabric API; "off" as engine takes the one in the mod
 """
-import concurrent.futures, glob, hashlib, json, os, platform, subprocess, sys, urllib.request, zipfile
+import concurrent.futures, glob, hashlib, json, os, platform, shutil, subprocess, sys, urllib.request, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORK = os.path.join(HERE, "..", "build", "play")
@@ -56,6 +57,20 @@ def get(version):
     return info, paths
 
 
+def fabric(version):
+    """The class that starts Fabric, and its libraries"""
+    def ask(url):
+        return json.loads(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "crystall-test"}), timeout=60).read())
+    base = "https://meta.fabricmc.net/v2/versions/loader/" + version
+    profile = ask("%s/%s/profile/json" % (base, ask(base)[0]["loader"]["version"]))
+    paths = []
+    for lib in profile["libraries"]:
+        group, name, v = lib["name"].split(":")
+        path = "%s/%s/%s/%s-%s.jar" % (group.replace(".", "/"), name, v, name, v)
+        paths.append(fetch(lib["url"].rstrip("/") + "/" + path.replace("+", "%2B"), os.path.join(WORK, "libraries", path), lib.get("sha1")))
+    return profile["mainClass"], paths
+
+
 def assets(info):
     index = json.load(open(fetch(info["assetIndex"]["url"], os.path.join(WORK, "assets", "indexes", info["assetIndex"]["id"] + ".json"))))
     wanted = {o["hash"] for n, o in index["objects"].items() if "/sounds/" not in n and not (n.startswith("minecraft/lang/"))}
@@ -66,6 +81,8 @@ def assets(info):
 def main():
     if sys.argv[1] == "get":
         print(get(sys.argv[2])[1][0])
+        if os.environ.get("FABRIC"):
+            print(fabric(sys.argv[2])[0])
         return
     version, out, agent, engine = sys.argv[1], os.path.abspath(sys.argv[2]), sys.argv[3], sys.argv[4]
     os.makedirs(out, exist_ok=True)
@@ -83,13 +100,26 @@ def main():
     open(os.path.join(cls + "-source", "Driver.java"), "w", encoding="utf-8").write(source)
     subprocess.run([os.path.join(java, "javac"), "-nowarn", "-proc:none", "-d", cls, "-cp", os.pathsep.join(paths), os.path.join(cls + "-source", "Driver.java")], check=True)
     driver = os.path.join(WORK, "driver-%s.jar" % version)
+    mod = os.environ.get("FABRIC") and agent != "off"
     with zipfile.ZipFile(driver, "w") as z:
         z.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\nPremain-Class: Driver\n\n")
+        if mod:
+            z.writestr("fabric.mod.json", json.dumps({"schemaVersion": 1, "id": "crystall-driver", "version": "1", "entrypoints": {"client": ["Driver::fabric"]}}))
         for f in glob.glob(cls + "/*.class"):
             z.write(f, os.path.basename(f))
     game = os.path.join(WORK, "run-" + version)
     os.makedirs(game, exist_ok=True)
     packs = os.environ.get("PACKS")
+    if mod:
+        main, more = fabric(version)
+        os.makedirs(os.path.join(game, "mods"), exist_ok=True)
+        for f in (agent, driver):
+            shutil.copy(f, os.path.join(game, "mods"))
+        # Most players have it, and it changes how Minecraft draws
+        q = urllib.request.Request('https://api.modrinth.com/v2/project/fabric-api/version?loaders=["fabric"]&game_versions=["%s"]'.replace('"', "%%22") % version, headers={"User-Agent": "crystall-test"})
+        for f in [f for v in json.load(urllib.request.urlopen(q, timeout=60))[:1] for f in v["files"] if f["primary"]]:
+            print("with", f["filename"])
+            shutil.copy(fetch(f["url"].replace("+", "%2B"), os.path.join(WORK, "libraries", f["filename"]), f["hashes"]["sha1"]), os.path.join(game, "mods"))
     if packs:
         # Straight from where their authors publish them, not kept
         os.makedirs(os.path.join(game, "shaderpacks"), exist_ok=True)
@@ -105,14 +135,19 @@ def main():
     args = [os.path.join(java, "java"), "-Xmx3G", "--enable-native-access=ALL-UNNAMED", "-Ddriver.out=" + out]
     if MAC:
         args.append("-XstartOnFirstThread")
-    if agent != "off":
+    if mod:
+        args += ["-Dcrystall.metal.check=true"] + ([] if engine == "off" else ["-Dcrystall.metal.lib=" + os.path.abspath(engine), "-Dcrystall.metal.dry=true"])
+        # Each library once, as launchers do it: those of Fabric first
+        paths = more + [p for p in paths if os.path.basename(os.path.dirname(os.path.dirname(p))) not in {os.path.basename(os.path.dirname(os.path.dirname(m))) for m in more}]
+        info["mainClass"] = main
+    elif agent != "off":
         args += ["-javaagent:" + os.path.abspath(agent), "-Dcrystall.metal.lib=" + os.path.abspath(engine), "-Dcrystall.metal.check=true"]
         # Minecraft and the engine use one shaderc in Crystall. Two different ones in a process mix up their C++ and crash
         if MAC:
             args.append("-Dorg.lwjgl.shaderc.libname=" + os.path.expanduser("~/metal-tools/lib/libshaderc_shared.dylib"))
         else:
             args.append("-Dcrystall.metal.dry=true")
-    args += ["-javaagent:" + driver, "-cp", os.pathsep.join(paths), info["mainClass"], "--username", "Test", "--version", version, "--gameDir", game,
+    args += ([] if mod else ["-javaagent:" + driver]) + ["-cp", os.pathsep.join(paths), info["mainClass"], "--username", "Test", "--version", version, "--gameDir", game,
              "--assetsDir", os.path.join(WORK, "assets"), "--assetIndex", info["assetIndex"]["id"], "--uuid", "00000000000000000000000000000001",
              "--accessToken", "0", "--versionType", "release", "--width", "1280", "--height", "720"]
     try:

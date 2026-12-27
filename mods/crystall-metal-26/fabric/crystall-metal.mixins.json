@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "net.crystall.metal.mixin",
+  "plugin": "net.crystall.metal.agent.FabricPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["Places"]
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "crystall-metal",
+  "version": "set by build.py",
+  "name": "Crystall Metal",
+  "description": "Draws Minecraft directly with Apple's Metal, without OpenGL in between.",
+  "authors": [
+    "Nichtpino1"
+  ],
+  "contact": {
+    "sources": "https://github.com/Nichtpio1/crystall-metal"
+  },
+  "license": "GPL-3.0-or-later",
+  "icon": "assets/crystall-metal/icon.png",
+  "environment": "client",
+  "mixins": [
+    "crystall-metal.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "minecraft": "set by build.py",
+    "java": ">=25"
+  },
+  "breaks": {
+    "sodium": "*",
+    "iris": "*",
+    "vulkanmod": "*",
+    "nvidium": "*"
+  }
+}

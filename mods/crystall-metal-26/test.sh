@@ -1,15 +1,30 @@
 #!/bin/bash
 # Used by .github/workflows/metal.yml: plays plain Minecraft with the Metal agent and takes pictures.
 # test.sh <folder for the results> <version> metal|opengl|dry
+# With FABRIC=1: the mod for Macs in Minecraft with Fabric, on a Mac with the engine that players get
 # dry: on Linux, with an engine that translates and checks everything but draws nothing (test/dry)
 set -e
 R="$1"
 V="$2"
 cd "$(dirname "$0")"
+ENGINE=build/libcrystallmetal.dylib
 ALL="26.1.2 26.2 26.3 26.4.1"
 # Shader packs: only the version that is played, so that one does not hold up the others
 if [ "$3" = dry ] || [ "$4" = packs ]; then ALL="$V"; fi
-if [ "$3" = metal ]; then
+J() { for v in $ALL; do echo $(echo $v | cut -d. -f1,2)=build/play/versions/$v.jar; done; }
+MOD="Crystall-Metal-Mac-$(echo $V | cut -d. -f1,2).jar"
+if [ "$3" = metal ] && [ -n "$FABRIC" ]; then
+  ALL="$V"
+  (cd ../crystall-metal && bash mac.sh engine "$HOME/metal-tools")
+  mkdir -p build
+  python3 test/play.py get $V
+  python3 build.py build/agent.jar "$JAVA_HOME" build/play/libraries --fabric ../crystall-metal/build/native-mac/libcrystallmetal.dylib build/mods $(J)
+  export MTL_DEBUG_LAYER=1 MTL_DEBUG_LAYER_ERROR_MODE=nslog MTL_DEBUG_LAYER_WARNING_MODE=ignore
+  AGENT=build/mods/$MOD
+  ENGINE=off
+  RUN=
+  [ "$4" = packs ] && export PACKS="bsl-shaders complementary-reimagined complementary-unbound makeup-ultra-fast-shaders bliss-shader photon-shader"
+elif [ "$3" = metal ]; then
   bash ../crystall-metal/test-tools.sh "$HOME/metal-tools"
   B="$HOME/metal-tools"
   mkdir -p build
@@ -45,9 +60,14 @@ else
   for v in $ALL "$V"; do python3 test/play.py get $v; done
   P=build/play
   python3 build.py build/agent.jar "$JAVA_HOME" $P/libraries $(for v in $ALL; do echo $(echo $v | cut -d. -f1,2)=$P/versions/$v.jar; done)
+  if [ "$3" = dry ] && [ -n "$FABRIC" ]; then
+    python3 build.py build/agent.jar "$JAVA_HOME" $P/libraries --fabric - build/mods $(J)
+    AGENT=build/mods/$MOD
+  fi
   RUN=screen
   screen() { xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" "$@"; }
 fi
+case "$V" in 26.4*) unset PACKS ;; esac  # not there yet
 mkdir -p "$R/pictures"
 set +e
 # The job's own time limit throws everything away: after 24 minutes the game says where it is, and the pictures so far are kept
@@ -58,7 +78,7 @@ set +e
   [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" >/dev/null 2>&1
   sleep 5
   kill -9 "$J" ) & LIMIT=$!
-$RUN python3 test/play.py "$V" "$R/pictures" $AGENT build/libcrystallmetal.dylib > "$R/game.txt" 2>&1
+$RUN python3 test/play.py "$V" "$R/pictures" $AGENT $ENGINE > "$R/game.txt" 2>&1
 E=$?
 kill $LIMIT 2>/dev/null
 awk '{k = $0; gsub(/0x[0-9a-f]+|[0-9]+/, "#", k)} ++seen[k] <= 3' "$R/game.txt" > "$R/short.txt"; mv "$R/short.txt" "$R/game.txt"

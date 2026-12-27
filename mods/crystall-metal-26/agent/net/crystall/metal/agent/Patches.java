@@ -97,6 +97,10 @@ final class Patches {
     private Patches() {
     }
 
+    static Set<String> owners(String version) {
+        return supports(version) ? Stream.concat(BOTH.stream(), OWN.get(version).stream()).map(Patch::owner).collect(Collectors.toCollection(TreeSet::new)) : Set.of();
+    }
+
     static boolean supports(String version) {
         return OWN.containsKey(version);
     }
