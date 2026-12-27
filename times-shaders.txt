@@ -1,21 +1,25 @@
-title: 268 fps, median 1.76 ms, slowest 1% 30.67 ms, graphics chip 1.11 ms
-crystall day: 579 fps, median 0.93 ms, slowest 1% 7.14 ms, graphics chip 0.96 ms
-makeup-ultra-fast day: 387 fps, median 1.26 ms, slowest 1% 10.64 ms, graphics chip 1.17 ms
-race land crystall normal: 296 fps, median 1.91 ms, slowest 1% 12.60 ms, graphics chip 1.64 ms
-race land crystall fast: 430 fps, median 1.61 ms, slowest 1% 10.56 ms, graphics chip 1.54 ms
-race land makeup: 537 fps, median 1.21 ms, slowest 1% 6.82 ms, graphics chip 1.19 ms
-race land crystall fast: 540 fps, median 1.19 ms, slowest 1% 6.66 ms, graphics chip 1.22 ms
-race land makeup: 411 fps, median 1.32 ms, slowest 1% 11.90 ms, graphics chip 1.36 ms
-race land crystall normal: 464 fps, median 1.57 ms, slowest 1% 10.15 ms, graphics chip 1.57 ms
-race land makeup: 522 fps, median 1.35 ms, slowest 1% 7.36 ms, graphics chip 1.36 ms
-race land crystall normal: 545 fps, median 1.17 ms, slowest 1% 6.67 ms, graphics chip 1.18 ms
-race land crystall fast: 553 fps, median 0.98 ms, slowest 1% 7.03 ms, graphics chip 1.05 ms
-race lake crystall normal: 558 fps, median 0.97 ms, slowest 1% 7.19 ms, graphics chip 1.03 ms
-race lake crystall fast: 564 fps, median 0.97 ms, slowest 1% 6.88 ms, graphics chip 1.03 ms
-race lake makeup: 463 fps, median 1.38 ms, slowest 1% 10.82 ms, graphics chip 1.38 ms
-race lake crystall fast: 528 fps, median 1.41 ms, slowest 1% 7.03 ms, graphics chip 1.40 ms
-race lake makeup: 569 fps, median 0.92 ms, slowest 1% 7.07 ms, graphics chip 0.99 ms
-race lake crystall normal: 565 fps, median 0.91 ms, slowest 1% 6.68 ms, graphics chip 0.99 ms
-race lake makeup: 548 fps, median 0.99 ms, slowest 1% 6.89 ms, graphics chip 1.08 ms
-race lake crystall normal: 500 fps, median 1.25 ms, slowest 1% 10.22 ms, graphics chip 1.25 ms
-race lake crystall fast: 497 fps, median 1.36 ms, slowest 1% 7.65 ms, graphics chip 1.38 ms
+title: 174 fps, median 3.08 ms, slowest 1% 30.07 ms, graphics chip 1.71 ms
+crystall day: 250 fps, median 2.54 ms, slowest 1% 19.49 ms, graphics chip 1.71 ms
+race land crystall normal: 349 fps, median 2.22 ms, slowest 1% 14.24 ms, graphics chip 1.99 ms
+race land crystall fast: 304 fps, median 2.26 ms, slowest 1% 16.70 ms, graphics chip 1.99 ms
+race land makeup: 404 fps, median 2.02 ms, slowest 1% 10.30 ms, graphics chip 1.93 ms
+race land crystall small: 373 fps, median 1.89 ms, slowest 1% 11.85 ms, graphics chip 1.81 ms
+race land crystall fast: 337 fps, median 2.18 ms, slowest 1% 15.02 ms, graphics chip 1.99 ms
+race land makeup: 433 fps, median 1.97 ms, slowest 1% 9.88 ms, graphics chip 1.74 ms
+race land crystall small: 457 fps, median 2.07 ms, slowest 1% 7.30 ms, graphics chip 1.36 ms
+race land crystall normal: 434 fps, median 2.06 ms, slowest 1% 8.31 ms, graphics chip 1.67 ms
+race land makeup: 396 fps, median 1.99 ms, slowest 1% 11.10 ms, graphics chip 1.77 ms
+race land crystall small: 451 fps, median 2.01 ms, slowest 1% 10.23 ms, graphics chip 1.32 ms
+race land crystall normal: 443 fps, median 2.04 ms, slowest 1% 8.70 ms, graphics chip 1.61 ms
+race land crystall fast: 477 fps, median 1.77 ms, slowest 1% 7.56 ms, graphics chip 1.47 ms
+race lake crystall normal: 318 fps, median 2.41 ms, slowest 1% 13.61 ms, graphics chip 2.20 ms
+race lake crystall fast: 419 fps, median 2.02 ms, slowest 1% 9.12 ms, graphics chip 1.72 ms
+race lake makeup: 459 fps, median 1.81 ms, slowest 1% 8.02 ms, graphics chip 1.50 ms
+race lake crystall small: 426 fps, median 2.04 ms, slowest 1% 8.93 ms, graphics chip 1.55 ms
+race lake crystall fast: 353 fps, median 2.21 ms, slowest 1% 14.74 ms, graphics chip 1.99 ms
+race lake makeup: 406 fps, median 2.02 ms, slowest 1% 8.99 ms, graphics chip 1.90 ms
+race lake crystall small: 409 fps, median 2.15 ms, slowest 1% 9.10 ms, graphics chip 1.61 ms
+race lake crystall normal: 429 fps, median 1.96 ms, slowest 1% 9.29 ms, graphics chip 1.68 ms
+race lake makeup: 467 fps, median 1.76 ms, slowest 1% 7.37 ms, graphics chip 1.49 ms
+race lake crystall small: 317 fps, median 2.17 ms, slowest 1% 16.36 ms, graphics chip 1.93 ms
+race lake crystall normal: 452 fps, median 1.75 ms, slowest 1% 9.24 ms, graphics chip 1.53 ms
