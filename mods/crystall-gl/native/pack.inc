@@ -11,8 +11,8 @@
 
 #include "pack_text.inc"
 
-enum { P_TERRAIN, P_WATER, P_ENTITY, P_ENTITY_LATE, P_DUST, P_PARTICLES, P_WEATHER, P_HAND, P_SHADOW, P_HEAVEN, P_WORLD, P_STEADY, P_BRIGHT, P_GLOW, P_LAST, P_ALL };
-static const struct { const char *file, *defines; } PACK_PROGRAMS[P_ALL] = {
+enum { P_TERRAIN, P_WATER, P_ENTITY, P_ENTITY_LATE, P_DUST, P_PARTICLES, P_WEATHER, P_HAND, P_SHADOW, P_HEAVEN, P_WORLD, P_STEADY, P_BRIGHT, P_GLOW, P_LAST, P_COUNT };
+static const struct { const char *file, *defines; } PACK_PROGRAMS[P_COUNT] = {
     {"solid", "TERRAIN"}, {"water", ""}, {"solid", "ENTITY"}, {"solid", "ENTITY,LATE"}, {"solid", "PARTICLES"}, {"solid", "PARTICLES,LATE"}, {"solid", "PARTICLES,RAIN,LATE"}, {"solid", "ENTITY,HAND"},
     {"shadow", ""}, {"heaven", ""}, {"world", ""}, {"steady", ""}, {"bright", ""}, {"glow", ""}, {"last", ""}};
 static const char *const PACK_WORLDS[3] = {"OVERWORLD", "NETHER", "END"};
@@ -45,7 +45,7 @@ static const PackNumber PACK_NUMBERS[] = {
 enum { U_NOISE = 8, U_COLOR = 9, U_DEPTH0 = 17, U_DEPTH1 = 18, U_SHADOW = 19 };
 
 struct PackProgram { Prog *p = nullptr; uint64_t given = 0; std::vector<std::pair<int, const PackNumber *>> numbers; };
-static PackProgram packPrograms[3][P_ALL];
+static PackProgram packPrograms[3][P_COUNT];
 static std::unordered_map<const Prog *, PackProgram *> &packOf = *new std::unordered_map<const Prog *, PackProgram *>;
 
 static std::string packText(const std::string &name, int deep = 0) {
@@ -408,7 +408,7 @@ static bool packReady(int world) {
     if (good[world]) return good[world] > 0;
     double start = CFAbsoluteTimeGetCurrent();
     good[world] = 1;
-    for (int i = 0; i < P_ALL; i++) if (!(world && i == P_SHADOW) && !packProgram(world, i)) good[world] = -1;
+    for (int i = 0; i < P_COUNT; i++) if (!(world && i == P_SHADOW) && !packProgram(world, i)) good[world] = -1;
     LOG(@"the Crystall shader (%s): %s, %.1f s", PACK_WORLDS[world], good[world] > 0 ? "ready" : "failed", CFAbsoluteTimeGetCurrent() - start);
     if (good[world] < 0) pack = false;
     return good[world] > 0;
