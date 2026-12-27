@@ -1,2 +1,2 @@
-title: 461 fps, median 1.29 ms, slowest 1% 10.21 ms, graphics chip 0.85 ms
-crystall day: 204 fps, median 4.43 ms, slowest 1% 14.24 ms, graphics chip 4.68 ms
+title: 475 fps, median 1.51 ms, slowest 1% 9.33 ms, graphics chip 0.77 ms
+crystall day: 205 fps, median 4.34 ms, slowest 1% 16.44 ms, graphics chip 4.68 ms
