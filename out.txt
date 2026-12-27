@@ -1,0 +1,14 @@
+0 chunks finished
+0 chunks finished
+0 chunks finished
+0 chunks finished
+0 chunks finished
+0 chunks finished
+0 chunks finished
+0 chunks finished
+kept chunks checked: [(-72, 80, -120, 'minecraft:grass_block'), (-88, 97, -56, 'minecraft:grass_block'), (-8, 106, -8, 'minecraft:leaf_litter'), (-40, 88, 56, 'minecraft:grass_block'), (88, 150, -120, 'minecraft:stone'), (40, 118, -56, 'minecraft:grass_block'), (72, 122, -8, 'minecraft:oak_leaves'), (104, 122, 40, 'minecraft:leaf_litter')]
+level.dat 1531 bytes
+SERVER: 8 of 8 kept blocks are there, the rest of the world is empty
+level.dat 1531 bytes
+GAME: [14:41:26] [Server thread/INFO]: Tester[local:E:893642b3] logged in with entity id 1 at (88.5, 153.0, -119.5)
+chosen: (88.5, 153.0, -119.5)
