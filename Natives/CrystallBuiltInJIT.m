@@ -154,6 +154,15 @@ typedef NSData *(*CBJPairingRun)(NSString *name, void (^ready)(void), void (^pin
     return ![getPrefObject(@"debug.jit_method") isEqual:@"stikdebug"] && self.helperInstalled && self.hasPairingFile;
 }
 
++ (NSURL *)stikDebugURL {
+    NSString *script = @"";
+    if (DeviceHasJITFlags(JIT_FLAG_FORCE_MIRRORED | JIT_FLAG_HAS_TXM)) {
+        NSData *data = [NSData dataWithContentsOfFile:[NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"UniversalJIT26.js"]];
+        script = [@"&script-data=" stringByAppendingString:[data base64EncodedStringWithOptions:0] ?: @""];
+    }
+    return [NSURL URLWithString:[NSString stringWithFormat:@"stikjit://enable-jit?bundle-id=%@&pid=%d%@", NSBundle.mainBundle.bundleIdentifier, getpid(), script]];
+}
+
 #pragma mark Talking to the helper
 
 // completion(ok, message, log) runs once, on the main queue

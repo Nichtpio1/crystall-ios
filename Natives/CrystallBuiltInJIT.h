@@ -17,6 +17,8 @@
 // code), which needs neither StikDebug nor built-in JIT, only much slower. The Java 21 home to use, or nil when the
 // setting is off or this build has no Zero VM.
 + (NSString *)noJITJavaHome;
+// Opens StikDebug, which then enables JIT for this run of Crystall with the script Java needs
++ (NSURL *)stikDebugURL;
 
 // Asks the helper to enable JIT for Crystall. failed(reason) runs on the main queue if it could not
 // (the caller then falls back to StikDebug); on success nothing is called: Crystall notices JIT itself.

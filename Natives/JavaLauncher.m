@@ -571,17 +571,29 @@ static BOOL usesDownloadedJava(id launchTarget, int minVersion) {
     return home && ![home hasPrefix:NSBundle.mainBundle.bundlePath];
 }
 
-// Crystall's own JIT helper once more (it waits for the old one to end first). Whether a debugger is attached afterwards
+// A JIT helper once more: Crystall's own (it waits for the old one to end first), or StikDebug where that one cannot run
+// (inside LiveContainer) or is not wanted. Whether a debugger is attached afterwards
 static BOOL startJITHelperAgain(void) {
-    if (!CrystallBuiltInJIT.shouldUse || NSThread.isMainThread) return NO;
-    NSLog(@"[JavaLauncher] No JIT helper is attached: starting Crystall's own");
+    if (NSThread.isMainThread) return NO;
     __block BOOL failed = NO;
-    dispatch_async(dispatch_get_main_queue(), ^{
-        [CrystallBuiltInJIT enableJITOrElse:^(NSString *reason) {
-            NSLog(@"[JavaLauncher] The JIT helper did not start: %@", reason);
-            failed = YES;
-        }];
-    });
+    if (CrystallBuiltInJIT.shouldUse) {
+        NSLog(@"[JavaLauncher] No JIT helper is attached: starting Crystall's own");
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [CrystallBuiltInJIT enableJITOrElse:^(NSString *reason) {
+                NSLog(@"[JavaLauncher] The JIT helper did not start: %@", reason);
+                failed = YES;
+            }];
+        });
+    } else {
+        NSLog(@"[JavaLauncher] No JIT helper is attached: asking StikDebug again");
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [UIApplication.sharedApplication openURL:CrystallBuiltInJIT.stikDebugURL options:@{} completionHandler:^(BOOL opened) {
+                if (opened) return;
+                NSLog(@"[JavaLauncher] StikDebug could not be opened");
+                failed = YES;
+            }];
+        });
+    }
     for (int i = 0; i < 600 && !failed && !JIT26IsLikelyDebuggerKeepAttached(); i++) usleep(100 * 1000);
     if (!JIT26IsLikelyDebuggerKeepAttached()) return NO;
     NSLog(@"[JavaLauncher] The JIT helper is there");
@@ -591,8 +603,15 @@ static BOOL startJITHelperAgain(void) {
 
 // Whether the attached debugger runs the script Java needs
 static BOOL debuggerHasOurScript(void) {
+    // Once it has the extension (below), the same question asks for memory instead: a second start must not take that
+    // answer for another script. A debugger that is attached is the parent process
+    static pid_t ours;
+    if (ours && ours == getppid()) return YES;
     void *answer = JIT26CreateRegionLegacy(getpagesize());
-    if ((uint32_t)(uintptr_t)answer == 0x690000E0) return YES;
+    if ((uint32_t)(uintptr_t)answer == 0x690000E0) {
+        ours = getppid();
+        return YES;
+    }
     NSLog(@"[JavaLauncher] The attached debugger has another JIT script (answer %p)", answer);
     munmap(answer, getpagesize());
     return NO;
@@ -628,7 +647,7 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     if (requiresTXMWorkaround && !JIT26IsLikelyDebuggerKeepAttached()) {
         NSLog(@"[JavaLauncher] JIT was on, but the debugger is gone: not starting Java");
         UIKit_returnToSplitView();
-        showDialog(localize(@"Error", nil), localize(@"crystall.jit.gone", nil));
+        showDialog(localize(@"Error", nil), localize(getenv("LC_HOME_PATH") ? @"crystall.jit.gone.container" : @"crystall.jit.gone", nil));
         [PLLogOutputView handleExitCode:1];
         return 1;
     }

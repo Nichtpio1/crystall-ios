@@ -109,7 +109,10 @@ static NSString *Log(NSString *path) {
             NSDictionary *auth = BaseAuthenticator.current.authData;
             for (NSString *key in @[@"username", @"xboxGamertag"]) if ([auth[key] isKindOfClass:NSString.class]) [names addObject:auth[key]];
             BOOL pad = UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad;
-            id jit = getPrefObject(@"debug.jit_method"), renderer = [PLProfiles resolveKeyForCurrentProfile:@"renderer"];
+            id jit = getPrefObject(@"debug.jit_method");
+            // In there Crystall's own helper cannot run, whatever the setting says
+            if (getenv("LC_HOME_PATH")) jit = [NSString stringWithFormat:@"%@ in LiveContainer", [jit isEqual:@"nojit"] ? jit : @"stikdebug"];
+            id renderer = [PLProfiles resolveKeyForCurrentProfile:@"renderer"];
             NSMutableDictionary *info = [@{
                 @"platform": pad ? @"ipad" : @"iphone",
                 @"device": machine,
