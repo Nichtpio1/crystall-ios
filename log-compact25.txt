@@ -1,0 +1,17 @@
+0 new {'start': 11.11, 'land': 31.86, 'tick': 12.56, 'pauses': 1.02, 'longest': 49.59}
+0 old {'start': 10.47, 'land': 31.76, 'tick': 11.88, 'pauses': 1.28, 'longest': 36.58}
+1 old {'start': 10.62, 'land': 32.18, 'tick': 12.06, 'pauses': 1.27, 'longest': 39.89}
+1 new {'start': 10.38, 'land': 30.54, 'tick': 11.36, 'pauses': 1.21, 'longest': 46.74}
+2 new {'start': 10.45, 'land': 30.21, 'tick': 11.83, 'pauses': 1.05, 'longest': 41.72}
+2 old {'start': 10.57, 'land': 30.36, 'tick': 12.53, 'pauses': 1.08, 'longest': 48.21}
+3 old {'start': 10.84, 'land': 30.74, 'tick': 13.39, 'pauses': 1.08, 'longest': 48.93}
+3 new {'start': 10.78, 'land': 30.58, 'tick': 11.09, 'pauses': 1.3, 'longest': 40.9}
+4 new {'start': 10.76, 'land': 32.62, 'tick': 10.55, 'pauses': 1.21, 'longest': 39.73}
+4 old {'start': 10.41, 'land': 30.51, 'tick': 10.67, 'pauses': 1.26, 'longest': 51.25}
+5 old {'start': 10.28, 'land': 32.18, 'tick': 11.39, 'pauses': 1.19, 'longest': 40.81}
+5 new {'start': 10.38, 'land': 30.78, 'tick': 11.5, 'pauses': 1.13, 'longest': 41.97}
+compact25  start    now    10.57  with it    10.45  gain   +0.6 %  (rounds -3 -1 +1 +1 +2)
+compact25  land     now    30.74  with it    30.58  gain   +0.5 %  (rounds -6 +1 +1 +5 +5)
+compact25  tick     now    12.06  with it    11.36  gain   +5.9 %  (rounds -1 +1 +6 +6 +21)
+compact25  pauses   now     1.19  with it     1.21  gain   +4.0 %  (rounds -17 +3 +4 +5 +6)
+compact25  longest  now    48.21  with it    41.72  gain  +15.6 %  (rounds -15 -3 +16 +20 +29)
