@@ -3,6 +3,7 @@
 //   Crystall.Check pad <host> <port>        against Crystall's own code (Natives/pclink), run on a Mac by scripts/pclink_test.sh
 //   Crystall.Check files <folder>          only makes the files the checks expect
 //   Crystall.Check fake <port> <folder> [h264]   only the made-up iPad, to look at the app with
+//   Crystall.Check minecraft <folder> <version[+fabric]…>   gets Minecraft from Mojang and starts its demo
 using System.IO.Compression;
 using System.Net;
 using Crystall.Check;
@@ -15,11 +16,13 @@ if (args is ["fake", var fakePort, var fakeRoot, ..])
     Thread.Sleep(Timeout.Infinite);
 }
 
+if (args is ["minecraft", var gameRoot, .. var wanted]) return await MinecraftCheck.RunAsync(gameRoot, wanted);
 if (args is ["files", var folder]) { FakePad.MakeFiles(folder); return 0; }
 
 int bad = 0;
 void Check(bool ok, string what) { Console.WriteLine((ok ? "ok      " : "FAILED  ") + what); if (!ok) bad++; }
 
+MinecraftCheck.Small(Check);
 string temp = Directory.CreateTempSubdirectory("crystall-check").FullName;
 bool real = args is ["pad", _, _];
 string host = real ? args[1] : "127.0.0.1", root = real ? Environment.GetEnvironmentVariable("PAD_ROOT")! : Path.Combine(temp, "pad");

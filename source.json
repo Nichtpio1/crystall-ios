@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b140",
-          "buildVersion": "140",
-          "date": "2026-12-27T20:14:22Z",
-          "localizedDescription": "**More than 60 FPS:** Crystall Metal used to wait for the screen after every picture, so on a 60 Hz screen the game never went over 60 FPS. There is a new switch for it in the settings under \"Video and Audio Settings\": \"No FPS limit from the screen\". Also set Max Framerate to Unlimited in Minecraft. Your screen still shows only as many pictures as before, and your device gets warmer, so it is off at first. With VSync off in Minecraft the limit is gone too.\n\n**The switch \"Maximum framerate\"** only does something on screens with 120 Hz. On all other devices it was grey, now it is no longer shown there.\n\n**The oldest versions with Crystall Metal:**\n- Classic (c0.0.11a to c0.30) fills the whole screen instead of a small corner, and its text is text again instead of blue blocks.\n- The very first versions (rd-132211 to rd-161348) should show the world instead of only blue.\n\n**The Crystall shader:** no more dark stripes on snow in the distance.\n\nNot yet tried on an iPhone or iPad.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b140/Crystall.ipa",
-          "size": 323581709,
+          "version": "1.0b141",
+          "buildVersion": "141",
+          "date": "2026-12-27T20:43:01Z",
+          "localizedDescription": "## Minecraft that closed at the start, inside LiveContainer or with StikDebug\n\n- If StikDebug lets go of Crystall before Minecraft starts, Crystall now asks StikDebug again and waits for it. Before, the game closed or a message told you to start over. This is mostly for Crystall inside LiveContainer: its built-in JIT cannot run in there.\n- If that does not work either, the message now says what to do in LiveContainer.\n- Pressing Play a second time no longer mistakes Crystall's own JIT script for a foreign one.\n- Reports say when Crystall runs inside LiveContainer.\n\nThis is a beta. The fix has not been tried on a real iPhone or iPad yet.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b141/Crystall.ipa",
+          "size": 323582877,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b140",
-      "versionDate": "2026-12-27T20:14:22Z",
-      "versionDescription": "**More than 60 FPS:** Crystall Metal used to wait for the screen after every picture, so on a 60 Hz screen the game never went over 60 FPS. There is a new switch for it in the settings under \"Video and Audio Settings\": \"No FPS limit from the screen\". Also set Max Framerate to Unlimited in Minecraft. Your screen still shows only as many pictures as before, and your device gets warmer, so it is off at first. With VSync off in Minecraft the limit is gone too.\n\n**The switch \"Maximum framerate\"** only does something on screens with 120 Hz. On all other devices it was grey, now it is no longer shown there.\n\n**The oldest versions with Crystall Metal:**\n- Classic (c0.0.11a to c0.30) fills the whole screen instead of a small corner, and its text is text again instead of blue blocks.\n- The very first versions (rd-132211 to rd-161348) should show the world instead of only blue.\n\n**The Crystall shader:** no more dark stripes on snow in the distance.\n\nNot yet tried on an iPhone or iPad.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b140/Crystall.ipa",
-      "size": 323581709,
+      "version": "1.0b141",
+      "versionDate": "2026-12-27T20:43:01Z",
+      "versionDescription": "## Minecraft that closed at the start, inside LiveContainer or with StikDebug\n\n- If StikDebug lets go of Crystall before Minecraft starts, Crystall now asks StikDebug again and waits for it. Before, the game closed or a message told you to start over. This is mostly for Crystall inside LiveContainer: its built-in JIT cannot run in there.\n- If that does not work either, the message now says what to do in LiveContainer.\n- Pressing Play a second time no longer mistakes Crystall's own JIT script for a foreign one.\n- Reports say when Crystall runs inside LiveContainer.\n\nThis is a beta. The fix has not been tried on a real iPhone or iPad yet.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b141/Crystall.ipa",
+      "size": 323582877,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
