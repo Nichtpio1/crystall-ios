@@ -41,7 +41,8 @@ static PLProfiles* current;
 
     NSDictionary *valueDefaults = @{
         @"javaVersion": @"0",
-        @"gameDir": @"."
+        @"gameDir": @".",
+        @"crystallShader": @"off"
     };
     if (valueDefaults[key]) {
         return valueDefaults[key];

@@ -9,21 +9,21 @@ var TEXT = {
     fetching: "Loading Minecraft's textures, only this once (about 30 MB)", back: "Back", time: "Time of day", morning: "Morning", evening: "Evening", night: "Night", runs: "Let time run", bright: "Full bright",
     slice: "Slice the world", sliceHint: "Take everything above a height away.", height: "Up to height", caves: "Show caves", whole: "Whole world", places: "Fly to", player: "Where you left off", spawn: "World spawn",
     view: "View", detail: "Full detail", distance: "Distance", speed: "Flying speed", chunks: "chunks", building: "building", saved: "Photo saved", notSaved: "Photo not saved. Allow Photos for Crystall in Settings", overworld: "Overworld", nether: "Nether", end: "End", all: "All",
-    hint: "Left: fly · Right: look around · Tap a block to see what it is", hintKeys: "WASD to fly, drag to look, Space and Shift for up and down, click a block", xray: "X-ray: only ores, chests and spawners",
+    hint: "Left: fly · Right: look around · Tap a block to see what it is", hintKeys: "WASD to fly, drag to look, Space and Shift for up and down, click a block", xray: "X-ray: only ores, chests and spawners", map: "Map", mapHint: "Tap a place to fly there", mapNone: "Nothing is saved there",
     servers: "Servers you visited", serversHint: "Play on a server, leave, and look at everything you saw there from above. Only what you were close enough to see is kept.", keep: "Keep the servers I visit", keeping: "Installing", kept: "On for {p}", keepFor: "Adds the free mod Bobby to {p}.", keepNo: "This works with Fabric from Minecraft 1.16 on. Choose such a profile on Home first; {p} has no Fabric.", keepFail: "That did not work: {e}", forget: "Delete", forgetSure: "Tap again to delete", yours: "Your worlds" },
   ar: { title: "عارض العوالم", choose: "حلّق في عوالمك دون بدء Minecraft.", none: "لا توجد عوالم بعد", noneHint: "أنشئ عالمًا في Minecraft وسيظهر هنا.",
     loading: "جارٍ قراءة مكعبات اللعبة", opening: "جارٍ فتح العالم", failed: "لا يمكن عرض هذا العالم", noJar: "مكعبات Minecraft ورسوماتها غير موجودة. اتصل بالإنترنت وسجّل الدخول بحساب Microsoft في Crystall، أو ابدأ أي إصدار من Minecraft ابتداءً من 1.13 مرة واحدة.",
     fetching: "جارٍ تحميل رسومات Minecraft، هذه المرة فقط (نحو 30 MB)", back: "رجوع", time: "وقت اليوم", morning: "الصباح", evening: "المساء", night: "الليل", runs: "ترك الوقت يمر", bright: "إضاءة كاملة",
     slice: "قص العالم", sliceHint: "إخفاء كل ما فوق ارتفاع معيّن.", height: "حتى الارتفاع", caves: "إظهار الكهوف", whole: "العالم كله", places: "الانتقال إلى", player: "حيث توقفت", spawn: "نقطة بداية العالم",
     view: "العرض", detail: "كل التفاصيل", distance: "المسافة", speed: "سرعة الطيران", chunks: "قطعة", building: "قيد البناء", saved: "تم حفظ الصورة", notSaved: "لم تُحفظ الصورة. اسمح لـ Crystall بالوصول إلى الصور في الإعدادات", overworld: "العالم العلوي", nether: "Nether", end: "النهاية", all: "الكل",
-    hint: "اليسار: طيران · اليمين: النظر حولك · اضغط مكعبًا لمعرفة ما هو", hintKeys: "WASD للطيران، واسحب للنظر، وSpace وShift للأعلى والأسفل، وانقر مكعبًا", xray: "أشعة سينية: الخامات والصناديق والمولّدات فقط",
+    hint: "اليسار: طيران · اليمين: النظر حولك · اضغط مكعبًا لمعرفة ما هو", hintKeys: "WASD للطيران، واسحب للنظر، وSpace وShift للأعلى والأسفل، وانقر مكعبًا", xray: "أشعة سينية: الخامات والصناديق والمولّدات فقط", map: "الخريطة", mapHint: "اضغط على مكان لتطير إليه", mapNone: "لا يوجد شيء محفوظ هناك",
     servers: "الخوادم التي زرتها", serversHint: "العب على خادم ثم اخرج، وشاهد من الأعلى كل ما رأيته هناك. يُحفظ فقط ما كنت قريبًا بما يكفي لرؤيته.", keep: "الاحتفاظ بالخوادم التي أزورها", keeping: "جارٍ التثبيت", kept: "مفعّل لـ {p}", keepFor: "يضيف المود المجاني Bobby إلى {p}.", keepNo: "يعمل هذا مع Fabric ابتداءً من Minecraft 1.16. اختر ملفًا شخصيًا كهذا في الرئيسية أولًا؛ لا يوجد Fabric في {p}.", keepFail: "لم ينجح ذلك: {e}", forget: "حذف", forgetSure: "اضغط مرة أخرى للحذف", yours: "عوالمك" },
   de: { title: "Welt-Ansicht", choose: "Flieg durch deine Welten, ohne Minecraft zu starten.", none: "Noch keine Welten", noneHint: "Erstelle in Minecraft eine Welt, dann erscheint sie hier.",
     loading: "Lese die Blöcke des Spiels", opening: "Öffne die Welt", failed: "Diese Welt lässt sich nicht anzeigen", noJar: "Die Blöcke und Texturen von Minecraft fehlen. Verbinde dich mit dem Internet und melde dich in Crystall mit deinem Microsoft-Konto an, oder starte einmal eine Minecraft-Version ab 1.13.",
     fetching: "Lade die Texturen von Minecraft, nur dieses eine Mal (etwa 30 MB)", back: "Zurück", time: "Tageszeit", morning: "Morgen", evening: "Abend", night: "Nacht", runs: "Zeit laufen", bright: "Ganz hell",
     slice: "Welt aufschneiden", sliceHint: "Nimmt alles über einer Höhe weg.", height: "Bis Höhe", caves: "Höhlen zeigen", whole: "Ganze Welt", places: "Flieg zu", player: "Wo du aufgehört hast", spawn: "Weltspawn",
     view: "Ansicht", detail: "Volle Details", distance: "Sichtweite", speed: "Fluggeschwindigkeit", chunks: "Chunks", building: "baue", saved: "Foto gesichert", notSaved: "Foto nicht gesichert. Erlaube Crystall in den Einstellungen Fotos", overworld: "Oberwelt", nether: "Nether", end: "Ende", all: "Alles",
-    hint: "Links: fliegen · Rechts: umsehen · Tippe auf einen Block, um zu sehen, was es ist", hintKeys: "WASD zum Fliegen, ziehen zum Umsehen, Leertaste und Shift für hoch und runter, Block anklicken", xray: "Röntgen: nur Erze, Truhen und Spawner",
+    hint: "Links: fliegen · Rechts: umsehen · Tippe auf einen Block, um zu sehen, was es ist", hintKeys: "WASD zum Fliegen, ziehen zum Umsehen, Leertaste und Shift für hoch und runter, Block anklicken", xray: "Röntgen: nur Erze, Truhen und Spawner", map: "Karte", mapHint: "Tippe auf eine Stelle, um hinzufliegen", mapNone: "Dort ist nichts gespeichert",
     servers: "Besuchte Server", serversHint: "Spiel auf einem Server, geh wieder runter und sieh dir alles, was du dort gesehen hast, von oben an. Behalten wird nur, was nah genug war.", keep: "Besuchte Server behalten", keeping: "Wird installiert", kept: "An für {p}", keepFor: "Fügt {p} den kostenlosen Mod Bobby hinzu.", keepNo: "Das geht mit Fabric ab Minecraft 1.16. Wähle zuerst auf der Startseite so ein Profil; {p} hat kein Fabric.", keepFail: "Das hat nicht geklappt: {e}", forget: "Löschen", forgetSure: "Zum Löschen nochmal tippen", yours: "Deine Welten" }
 };
 var T = TEXT.en;
@@ -492,7 +492,7 @@ function onWorker(e) {
   else if (m.type === "unzipped") w.unzipped(m.files);
   else if (m.type === "mesh") { w.busy--; takeMesh(m); pump(); }
   else if (m.type === "far") { w.busy--; takeFar(m); if (w.busy < 2) pump(); }
-  else if (m.type === "answer" || m.type === "nbt") { var f = asks[m.id]; delete asks[m.id]; if (f) f(m); }
+  else if (m.type === "answer" || m.type === "nbt" || m.type === "map") { var f = asks[m.id]; delete asks[m.id]; if (f) f(m); }
   else if (m.type === "error") {
     console.error("worker", m.of, m.cx, m.cz, m.message);
     if (m.of === "mesh" || m.of === "far") { w.busy--; var c = (m.of === "mesh" ? near : farChunks).get(m.cx + "," + m.cz); if (c) { c.asked = 0; c.gen = m.gen; if (c.want === c.gen) built++; } }
@@ -500,7 +500,7 @@ function onWorker(e) {
     else if (asks[m.id]) { asks[m.id](null); delete asks[m.id]; }
   }
 }
-function ask(w, msg) { return new Promise(function (ok) { msg.id = ++askId; asks[askId] = ok; w.postMessage(msg); }); }
+function ask(w, msg, give) { return new Promise(function (ok) { msg.id = ++askId; asks[askId] = ok; w.postMessage(msg, give || []); }); }
 // Neighbours go to the same worker, so chunks are read as rarely as possible
 function ownerOf(cx, cz) { return workers[((((cx >> 2) * 7 + (cz >> 2) * 3) % workers.length) + workers.length) % workers.length]; }
 
@@ -625,7 +625,7 @@ function pump() {
       if (w.sent.has(k)) continue;
       var p = packed(c.cx + dx, c.cz + dz);
       if (p === undefined) wait = true; else need.push([k, p]);
-      if (!dx && !dz && p === null) { c.none = true; c.gen = c.want; wait = false; need = null; }
+      if (!dx && !dz && p === null) { c.none = true; c.gen = c.want; built++; wait = false; need = null; }
       if (!need) break;
     }
     if (!need) { setCover(c, 0); continue; }
@@ -728,7 +728,7 @@ function rebuild() { gen++; dirty = true; }
 function clearWorld() {
   near.forEach(freeNear); near.clear(); farChunks.clear();
   tiles.forEach(function (t) { if (t.buf) { gl.deleteBuffer(t.buf); } }); tiles.clear();
-  regions.clear(); regionBytes = 0; cover.fill(0); coverDirty = true; order = []; farOrder = []; gen++; picked = null; anyChunk = false; $("info").hidden = true;
+  closeMap(); regions.clear(); regionBytes = 0; cover.fill(0); coverDirty = true; order = []; farOrder = []; gen++; picked = null; anyChunk = false; $("info").hidden = true;
   workers.forEach(function (w) { w.sent.clear(); });
 }
 
@@ -885,6 +885,7 @@ function frame(now) {
   if (dt < 0.1) { if (dt > 0.024) slow++; else quick++; }
   if (slow + quick > 90) { if (slow > 45 && scale > 0.8) scale *= 0.87; else if (slow > 70 && opt.near > 5) { opt.near--; dirty = true; showSettings(); } else if (slow < 4 && scale < 2) scale = Math.min(2, scale * 1.06); slow = quick = 0; }
   if (timeRuns) { time = (time + dt * 200) % 24000; if (frameNo % 12 === 0) showTime(); }
+  if (map) { mapPad(dt); if (map) { drawMap(); return; } }
   move(dt); if (!dim) return;
   pump(); buildTiles(now); animate(now); resize();
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
@@ -1008,7 +1009,7 @@ function lift(e) {
 canvas.addEventListener("pointerup", lift); canvas.addEventListener("pointercancel", lift);
 canvas.addEventListener("wheel", function (e) { e.preventDefault(); opt.speed = clamp(opt.speed - Math.sign(e.deltaY) * 4, 0, 100); showSettings(); }, { passive: false });
 document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
-addEventListener("keydown", function (e) { keys[e.code] = true; if (e.code === "Space" && dim) e.preventDefault(); if (e.code === "KeyB" && dim && !e.repeat) $("bBright").onclick(); if (e.code === "KeyH") document.body.classList.toggle("clean"); if (e.code === "Escape") goBack(); });
+addEventListener("keydown", function (e) { keys[e.code] = true; if (e.code === "Space" && dim) e.preventDefault(); if (e.code === "KeyB" && dim && !e.repeat) $("bBright").onclick(); if (e.code === "KeyM" && dim && !e.repeat) { if (map) closeMap(); else openMap(); } if (e.code === "KeyH") document.body.classList.toggle("clean"); if (e.code === "Escape") goBack(); });
 addEventListener("keyup", function (e) { keys[e.code] = false; });
 addEventListener("blur", function () { keys = {}; stick.x = stick.y = 0; upHeld = 0; });
 [["bUp", 1], ["bDown", -1]].forEach(function (b) {
@@ -1057,6 +1058,7 @@ function readPad(dt) {
   if (hit(3)) document.body.classList.toggle("clean");
   if (hit(4) || hit(5)) { opt.speed = clamp(opt.speed + (b(5) > 0.5 ? 10 : -10), 0, 100); showSettings(); }
   if (hit(12)) $("bTop").click(); if (hit(13)) $("bFilm").click(); if (hit(14)) $("bXray").click(); if (hit(15)) $("bPhoto").click();
+  if (hit(10) || hit(11)) openMap();
   if (hit(8) || hit(9)) { was[8] = was[9] = true; goBack(); return; }
   for (var i = 0; i < 16; i++) was[i] = b(i) > 0.5;
 }
@@ -1129,6 +1131,133 @@ function status() {
   $("load").textContent = left > 0 && anyChunk ? T.building + " " + left : "";
   if (anyChunk || (order.length === 0 && wanted === built)) $("cover").classList.add("gone");
 }
+
+/* ---------- the map: everything that is saved of this dimension, from above ---------- */
+// On a server one only keeps what one was near, in places far apart: here they all are, and a tap goes there
+var map = null, mapTouch = {};
+function regionPath(d, k) { return (d.path ? d.path + "/" : "") + "region/" + d.files[k]; }
+function openMap() {
+  if (!dim || dim.level || !world) return;
+  closePanels(); if (film) stopFilm(); stick.x = stick.y = 0; $("stick").classList.remove("on"); upHeld = 0; keys = {}; touches = {}; mapTouch = {};
+  if (!dim.map) {
+    var cx = cam.x / 512 - 0.5, cz = cam.z / 512 - 0.5;
+    dim.map = { tiles: new Map(), running: 0, queue: Array.from(dim.set).sort(function (a, b) { a = a.split(","); b = b.split(","); return Math.hypot(a[0] - cx, a[1] - cz) - Math.hypot(b[0] - cx, b[1] - cz); }) };
+  }
+  // All of it on the screen
+  var lo = [1e9, 1e9], hi = [-1e9, -1e9];
+  dim.set.forEach(function (k) { k.split(",").forEach(function (v, i) { lo[i] = Math.min(lo[i], +v); hi[i] = Math.max(hi[i], +v + 1); }); });
+  map = { x: (lo[0] + hi[0]) * 256, z: (lo[1] + hi[1]) * 256, s: clamp(Math.min(innerWidth / ((hi[0] - lo[0]) * 512), innerHeight / ((hi[1] - lo[1]) * 512)) * 0.86, 0.004, 1.5) };
+  if (hi[0] - lo[0] <= 2 && hi[1] - lo[1] <= 2) { map.x = cam.x; map.z = cam.z; }
+  map.least = Math.min(map.s / 2, 0.1);
+  $("map").hidden = false; $("ui").hidden = true; $("cover").classList.add("gone");
+  loadMap(dim);
+}
+function closeMap() {
+  if (!map) return;
+  map = null; mapTouch = {}; $("map").hidden = true; $("ui").hidden = false; dirty = true;
+}
+// Region files one after the other: grey squares for what is saved at once, its colours as a worker gets to it
+function loadMap(d) {
+  var m = d.map, w = world;
+  while (m.running < Math.max(1, workers.length - 1) && m.queue.length) (function (k, worker) {
+    m.running++;
+    bytes(api("file", { w: w.id, p: regionPath(d, k) })).then(function (b) {
+      var c = document.createElement("canvas"); c.width = c.height = 128;
+      var x = c.getContext("2d"), v = new DataView(b), tile = { c: c, h: null, saved: new Uint8Array(1024) };
+      x.fillStyle = "#5b5668";
+      for (var i = 0; i < 1024 && b.byteLength >= 4096; i++) if (v.getUint32(i * 4)) { tile.saved[i] = 1; x.fillRect((i & 31) * 4, (i >> 5) * 4, 4, 4); }
+      m.tiles.set(k, tile);
+      return ask(worker, { type: "map", bytes: b, cut: d.kind === 1 ? 100 : 9999 }, [b]).then(function (r) {
+        if (!r) return;
+        x.putImageData(new ImageData(new Uint8ClampedArray(r.px.buffer), 128, 128), 0, 0);
+        tile.h = r.h; tile.saved = r.has;
+      });
+    }).catch(function (e) { console.error("map", k, e); }).then(function () {
+      m.running--;
+      if (map && d === dim) loadMap(d);
+    });
+  })(m.queue.shift(), workers[m.running % workers.length]);
+}
+function drawMap() {
+  var c = $("mapView"), dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  var x = c.getContext("2d"), s = map.s * dpr, ox = w / 2 - map.x * s, oz = h / 2 - map.z * s, size = 512 * s;
+  x.fillStyle = "#0d0a14"; x.fillRect(0, 0, w, h); x.imageSmoothingEnabled = false;
+  dim.set.forEach(function (k) {
+    var p = k.split(","), px = ox + p[0] * size, pz = oz + p[1] * size, t = dim.map.tiles.get(k);
+    if (px > w || pz > h || px + size < 0 || pz + size < 0) return;
+    if (t) x.drawImage(t.c, Math.floor(px), Math.floor(pz), Math.ceil(size), Math.ceil(size));
+    else { x.fillStyle = "rgba(255,255,255,.07)"; x.fillRect(px, pz, Math.max(2 * dpr, size), Math.max(2 * dpr, size)); }
+  });
+  function dot(p, color) {
+    if (!p || p.dim !== dim.key) return;
+    x.beginPath(); x.arc(ox + p.x * s, oz + p.z * s, 6 * dpr, 0, 7); x.fillStyle = color; x.fill(); x.lineWidth = 2 * dpr; x.strokeStyle = "#fff"; x.stroke();
+  }
+  dot(places.spawn, "#73d9ff"); dot(places.player, "#c99af2");
+  // Where the camera is, and where it looks
+  x.save(); x.translate(ox + cam.x * s, oz + cam.z * s); x.rotate(Math.atan2(Math.cos(cam.yaw), -Math.sin(cam.yaw)));
+  x.beginPath(); x.moveTo(12 * dpr, 0); x.lineTo(-8 * dpr, -8 * dpr); x.lineTo(-4 * dpr, 0); x.lineTo(-8 * dpr, 8 * dpr); x.closePath();
+  x.fillStyle = "#fff"; x.strokeStyle = "rgba(0,0,0,.6)"; x.lineWidth = 3 * dpr; x.stroke(); x.fill(); x.restore();
+  $("mapAt").textContent = Math.round(map.x) + ", " + Math.round(map.z);
+}
+function mapZoom(px, py, k) {
+  var wx = map.x + (px - innerWidth / 2) / map.s, wz = map.z + (py - innerHeight / 2) / map.s;
+  map.s = clamp(map.s * k, map.least, 8);
+  map.x = wx - (px - innerWidth / 2) / map.s; map.z = wz - (py - innerHeight / 2) / map.s;
+}
+function mapGo(px, py) {
+  var x = map.x + (px - innerWidth / 2) / map.s, z = map.z + (py - innerHeight / 2) / map.s;
+  var rx = Math.floor(x / 512), rz = Math.floor(z / 512), t = dim.map.tiles.get(rx + "," + rz), near = Math.max(1, Math.round(14 / map.s / 16)), found = null;
+  // The saved chunk under the finger, or one right beside it
+  var cx = Math.floor(x / 16), cz = Math.floor(z / 16), R = Math.min(near, 12);
+  for (var r = 0; r <= R && !found; r++) for (var dz = -r; dz <= r && !found; dz++) for (var dx = -r; dx <= r; dx++) {
+    var a = cx + dx, b = cz + dz; t = dim.map.tiles.get((a >> 5) + "," + (b >> 5));
+    if (t && t.saved[(b & 31) << 5 | (a & 31)]) { found = [a, b, t]; break; }
+  }
+  if (!found) { $("mapSay").textContent = T.mapNone; clearTimeout(mapGo.t); mapGo.t = setTimeout(function () { $("mapSay").textContent = T.mapHint; }, 2000); return; }
+  if (found[0] !== cx || found[1] !== cz) { x = found[0] * 16 + 8; z = found[1] * 16 + 8; }
+  var h = found[2].h, y = h ? h[(Math.floor(z / 4) & 127) * 128 + (Math.floor(x / 4) & 127)] : -32768;
+  closeMap(); flight = null; stopFilm(); stand({ x: x, y: y > -32768 ? y : 70, z: z });
+}
+var mapCanvas = $("mapView");
+mapCanvas.addEventListener("pointerdown", function (e) {
+  mapCanvas.setPointerCapture(e.pointerId);
+  mapTouch[e.pointerId] = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.timeStamp, far: 0, two: Object.keys(mapTouch).length > 0 };
+  if (Object.keys(mapTouch).length > 1) Object.keys(mapTouch).forEach(function (k) { mapTouch[k].two = true; });
+});
+mapCanvas.addEventListener("pointermove", function (e) {
+  var t = mapTouch[e.pointerId]; if (!t || !map) return;
+  var other = Object.keys(mapTouch).filter(function (k) { return +k !== e.pointerId; }).map(function (k) { return mapTouch[k]; })[0];
+  t.far = Math.max(t.far, Math.hypot(e.clientX - t.sx, e.clientY - t.sy));
+  if (other) {
+    var was = Math.hypot(t.x - other.x, t.y - other.y), is = Math.hypot(e.clientX - other.x, e.clientY - other.y);
+    map.x -= (e.clientX - t.x) / 2 / map.s; map.z -= (e.clientY - t.y) / 2 / map.s;
+    if (was > 10 && is > 10) mapZoom((e.clientX + other.x) / 2, (e.clientY + other.y) / 2, is / was);
+  } else { map.x -= (e.clientX - t.x) / map.s; map.z -= (e.clientY - t.y) / map.s; }
+  t.x = e.clientX; t.y = e.clientY;
+});
+function mapLift(e) {
+  var t = mapTouch[e.pointerId]; if (!t) return;
+  delete mapTouch[e.pointerId];
+  if (map && e.type === "pointerup" && !t.two && t.far < 8 && e.timeStamp - t.t < 400) mapGo(e.clientX, e.clientY);
+}
+mapCanvas.addEventListener("pointerup", mapLift); mapCanvas.addEventListener("pointercancel", mapLift);
+mapCanvas.addEventListener("wheel", function (e) { e.preventDefault(); if (map) mapZoom(e.clientX, e.clientY, Math.pow(1.2, -Math.sign(e.deltaY))); }, { passive: false });
+// A controller: left stick moves the map, triggers zoom, A goes to the middle, B closes
+function mapPad(dt) {
+  var g = gamepad(); if (!g) return;
+  function ax(i) { var v = g.axes[i] || 0; return Math.abs(v) < 0.14 ? 0 : v; }
+  function b(i) { return g.buttons[i] ? g.buttons[i].value : 0; }
+  map.x += ax(0) * 500 * dt / map.s; map.z += ax(1) * 500 * dt / map.s;
+  var zoom = b(7) - b(6); if (zoom) mapZoom(innerWidth / 2, innerHeight / 2, Math.pow(3, zoom * dt));
+  var go = b(0) > 0.5 && !was[0], back = (b(1) > 0.5 && !was[1]) || (b(8) > 0.5 && !was[8]);
+  for (var i = 0; i < 16; i++) was[i] = b(i) > 0.5;
+  if (go) mapGo(innerWidth / 2, innerHeight / 2); else if (back) closeMap();
+}
+$("bMap").onclick = openMap; $("bMapBack").onclick = closeMap;
+$("mapIn").onclick = function () { mapZoom(innerWidth / 2, innerHeight / 2, 1.8); };
+$("mapOut").onclick = function () { mapZoom(innerWidth / 2, innerHeight / 2, 1 / 1.8); };
+$("mapHere").onclick = function () { map.x = cam.x; map.z = cam.z; map.s = Math.max(map.s, 0.8); };
 
 /* ---------- opening ---------- */
 function progress(k) { var i = document.querySelector("#cover .track i"); if (i) i.style.width = Math.round(k * 100) + "%"; }
@@ -1229,7 +1358,7 @@ function lastSeen(w) {
     }).catch(function () { return at; });
   }).catch(function () { return null; });
 }
-function goBack() { if (world && !single) { clearWorld(); chooser(); } else native("close"); }
+function goBack() { if (map) closeMap(); else if (world && !single) { clearWorld(); chooser(); } else native("close"); }
 $("bBack").onclick = goBack;
 var DIMS = { "": ["minecraft:overworld", 0], "DIM-1": ["minecraft:the_nether", 1], "DIM1": ["minecraft:the_end", 2] };
 function describe(d) {
@@ -1280,7 +1409,7 @@ function open(w) {
 }
 function fail(why) { dim = null; $("ui").hidden = true; cover_(T.failed, why === "noJar" ? T.noJar : String(why || ""), false, T.back); }
 function openDim(d) {
-  clearWorld(); dim = d; dirty = true; deep = 0; below = false; opt.autoCaves = false; opt.caves = false; before = null; $("bTop").classList.remove("on"); flight = null; stopFilm();
+  clearWorld(); dim = d; $("bMap").hidden = !!d.level; dirty = true; deep = 0; below = false; opt.autoCaves = false; opt.caves = false; before = null; $("bTop").classList.remove("on"); flight = null; stopFilm();
   world.dims.forEach(function (o) { o.button.classList.toggle("on", o === d); });
   workers.forEach(function (w) { w.postMessage({ type: "dim", sky: d.kind === 0 || d.kind === 3 }); });
   var c = $("cut"); c.min = d.kind === 0 ? -60 : 1; c.max = d.kind === 0 ? 321 : d.kind === 1 ? 128 : 257;

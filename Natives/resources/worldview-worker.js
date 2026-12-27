@@ -1275,8 +1275,9 @@ template = function (q, wave, cube, glow) { var id = plainTemplate(q, wave, cube
 /* ---------- far away: one coloured column per cell ---------- */
 var FAR_TINT = { 1: "grass", 2: "foliage", 3: "water", 4: "dry" };
 function mul(c, t) { return ((c >> 16 & 255) * (t >> 16 & 255) / 255) << 16 | ((c >> 8 & 255) * (t >> 8 & 255) / 255) << 8 | ((c & 255) * (t & 255) / 255); }
-function far(c, cell, cut) {
-  var n = 16 / cell, out = [], x, z, y, i, j, k, top = Math.min(c.max * 16 + 15, cut - 1), bottom = c.min * 16;
+// What one sees of a chunk from above, column by column
+function columns(c, top, bottom) {
+  var x, z, y;
   // The ground (H) and, above it, the treetops (from E up to K), each with a colour for its top and its sides
   var H = new Int16Array(256), C = new Uint32Array(256), D = new Uint32Array(256), K = new Int16Array(256).fill(-999), E = new Int16Array(256), KC = new Uint32Array(256);
   tintNear = [null, null, null, null, c, null, null, null, null];
@@ -1311,6 +1312,42 @@ function far(c, cell, cut) {
     }
     H[p] = h; C[p] = col; D[p] = side;
   }
+  return { H: H, C: C, D: D, K: K, E: E, KC: KC };
+}
+/* ---------- the map: a region file from above, a quarter chunk per dot ---------- */
+function mapOf(bytes, cut) {
+  var has = new Uint8Array(1024), px = new Uint8Array(128 * 128 * 4), hs = new Int16Array(128 * 128).fill(-32768), v = new DataView(bytes), all = new Uint8Array(bytes), i, x, z, k;
+  for (i = 0; i < 1024 && bytes.byteLength >= 8192; i++) {
+    var loc = v.getUint32(i * 4), at = (loc >>> 8) * 4096;
+    if (!loc || at + 5 > all.length) continue;
+    var n = v.getUint32(at), kind = all[at + 4], c = null, bad = true, ox = (i & 31) * 4, oz = (i >> 5) * 4;
+    if (!(kind & 128) && n > 1 && at + 4 + n <= all.length) try { c = decode(all.slice(at + 5, at + 4 + n), kind); bad = false; } catch (e) { c = null; }
+    var cl = c && columns(c, Math.min(c.max * 16 + 15, cut - 1), c.min * 16);
+    for (z = 0; z < 4; z++) for (x = 0; x < 4; x++) {
+      var r = 0, g = 0, b = 0, h = 0, seen = 0, o = (oz + z) * 128 + ox + x;
+      for (k = 0; cl && k < 16; k++) {
+        var p = (z * 4 + (k >> 2)) << 4 | (x * 4 + (k & 3)), leaf = cl.K[p] > -900, top = leaf ? cl.K[p] : cl.H[p], col = leaf ? cl.KC[p] : cl.C[p];
+        if (top <= c.min * 16) continue;
+        r += col >> 16 & 255; g += col >> 8 & 255; b += col & 255; h += top; seen++;
+      }
+      // A chunk that is saved but can't be read stays grey
+      if (seen) { px[o * 4] = r / seen; px[o * 4 + 1] = g / seen; px[o * 4 + 2] = b / seen; hs[o] = h / seen; }
+      else if (bad) { px[o * 4] = 91; px[o * 4 + 1] = 86; px[o * 4 + 2] = 104; }
+      else continue;
+      px[o * 4 + 3] = 255; has[i] = 1;
+    }
+  }
+  // Slopes as on the game's own maps: brighter where it rises towards the south, darker where it falls
+  for (i = 128; i < 128 * 128; i++) {
+    if (hs[i] === -32768 || hs[i - 128] === -32768 || hs[i] === hs[i - 128]) continue;
+    var f = hs[i] > hs[i - 128] ? 1.16 : 0.82;
+    for (k = 0; k < 3; k++) px[i * 4 + k] = Math.min(255, px[i * 4 + k] * f);
+  }
+  return { px: px, h: hs, has: has };
+}
+function far(c, cell, cut) {
+  var n = 16 / cell, out = [], x, z, y, i, j, k, p, top = Math.min(c.max * 16 + 15, cut - 1), bottom = c.min * 16;
+  var cl = columns(c, top, bottom), H = cl.H, C = cl.C, D = cl.D, K = cl.K, E = cl.E, KC = cl.KC;
   var ch = new Int16Array(n * n), cc = new Uint32Array(n * n), cs = new Uint32Array(n * n), kt = new Int16Array(n * n).fill(-999), kb = new Int16Array(n * n), kc = new Uint32Array(n * n), m = cell * cell;
   for (j = 0; j < n; j++) for (i = 0; i < n; i++) {
     var hs = [], r = 0, g = 0, bl = 0, r2 = 0, g2 = 0, b2 = 0, r3 = 0, g3 = 0, b3 = 0, leaves = 0, hi = 0, lo = 0;
@@ -1390,6 +1427,10 @@ onmessage = function (event) {
       var fr = fc ? far(fc, m.cell, m.cut) : { quads: new Uint32Array(0), base: 0, lo: 0, hi: 0 };
       fr.type = "far"; fr.cx = m.cx; fr.cz = m.cz; fr.gen = m.gen;
       postMessage(fr, [fr.quads.buffer]);
+    } else if (m.type === "map") {
+      var mp = mapOf(m.bytes, m.cut);
+      mp.type = "map"; mp.id = m.id;
+      postMessage(mp, [mp.px.buffer, mp.h.buffer, mp.has.buffer]);
     } else if (m.type === "ask") {
       var ch = chunks.get((m.x >> 4) + "," + (m.z >> 4)), sec = ch && ch.sec[m.y >> 4], answer = { type: "answer", id: m.id, name: null };
       if (sec) {

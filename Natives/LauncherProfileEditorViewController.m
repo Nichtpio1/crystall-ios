@@ -117,6 +117,13 @@
               @"pickKeys": rendererKeys,
               @"pickList": rendererList
             },
+            @{@"key": @"crystallShader",
+              @"icon": @"sun.max",
+              @"title": @"preference.profile.title.crystall_shader",
+              @"type": self.typePickField,
+              @"pickKeys": @[@"(default)", @"on"],
+              @"pickList": @[localize(@"preference.profile.crystall_shader.off", nil), localize(@"preference.profile.crystall_shader.on", nil)]
+            },
             // Control settings
             @{@"key": @"defaultTouchCtrl",
               @"icon": @"hand.tap",

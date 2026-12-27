@@ -365,7 +365,7 @@
 "login.warn.message.ios19_jitdead" = "Aufgrund von Änderungen in iOS, die das Aktivieren von JIT verhindern, kann Crystall in seinem aktuellen Zustand nicht funktionieren.\n\nMit OK wird die App geschlossen.";
 "Profiles" = "Profile";
 "preference.title.renderer.release.mg" = "MobileGlues";
-"preference.title.renderer.debug.metal" = "Crystall Metal (ab Alpha) – ohne OpenGL, BETA";
+"preference.title.renderer.debug.metal" = "Crystall Metal (alle Versionen) – ohne OpenGL, BETA";
 "preference.title.renderer.debug.mg" = "MobileGlues (1.17+) – stellt OpenGL 4.0 bereit, EXPERIMENTELL";
 "preference.title.performance_hud" = "Leistungsanzeige einblenden";
 "preference.detail.performance_hud" = "Zeigt, wenn verfügbar, die Leistungsüberwachung als Overlay an.";
@@ -486,6 +486,10 @@
 "preference.profile.title.loader_vendor" = "Loader-Anbieter";
 "preference.profile.title.loader_version" = "Loader-Version";
 "preference.profile.title.version" = "Version";
+"crystall.jit.gone" = "Der JIT-Helfer hat Crystall losgelassen, bevor Minecraft starten konnte. Schließe Crystall ganz (wegwischen), öffne es neu und drücke auf Spielen.";
+"preference.profile.title.crystall_shader" = "Crystall-Shader (mit Crystall Metal, bis 1.16)";
+"preference.profile.crystall_shader.off" = "Aus";
+"preference.profile.crystall_shader.on" = "An";
 "preference.profile.title.version_type" = "Versionstyp";
 "preference.profile.title.default_touch_control" = "Touch-Steuerung";
 "preference.profile.title.default_gamepad_control" = "Controller-Steuerung";

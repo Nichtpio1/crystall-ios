@@ -215,9 +215,10 @@ static NSString *metalFile(NSString *name) {
     return [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:[@"metal" stringByAppendingPathComponent:name]];
 }
 
-// Alpha and Beta ("a1.2.6", "b1.7.3") came before 1.0. Tried: a1.2.6, b1.7.3, 1.0, 1.2.5, 1.4.7, 1.5.2, 1.6.4 and later
-static BOOL isAlphaOrBeta(NSString *version) {
-    return [version hasPrefix:@"a1."] || [version hasPrefix:@"b1."];
+// What came before 1.0: Classic and the versions before it ("rd-132211", "c0.30_01c"), Infdev, Alpha and Beta
+static BOOL isBeforeRelease(NSString *version) {
+    for (NSString *start in @[@"rd-", @"c0.", @"inf-", @"a1.", @"b1."]) if ([version hasPrefix:start]) return YES;
+    return NO;
 }
 
 static MetalWay metalWay(id launchTarget) {
@@ -231,14 +232,14 @@ static MetalWay metalWay(id launchTarget) {
     NSString *mod = metalModFor(version);
     if (mod && [mainClass isKindOfClass:NSString.class] && [mainClass containsString:@"fabricmc"] && [files fileExistsAtPath:metalFile(mod)]) return MetalWayMod;
     BOOL library = [files fileExistsAtPath:[NSBundle.mainBundle.privateFrameworksPath stringByAppendingPathComponent:@ RENDERER_NAME_CRYSTALL_GL]];
-    return library && (isAlphaOrBeta(version) || (major == 1 && minor >= 0 && minor <= 21)) ? MetalWayLibrary : MetalWayNone;
+    return library && (isBeforeRelease(version) || (major == 1 && minor >= 0 && minor <= 21)) ? MetalWayLibrary : MetalWayNone;
 }
 
 // Minecraft before 1.17 draws with what OpenGL had built in; the library has to offer that too (mods/crystall-gl/native/old.h)
 static BOOL drawsTheOldWay(id launchTarget) {
     NSString *version = [launchTarget isKindOfClass:NSDictionary.class] ? launchTarget[@"inheritsFrom"] ?: launchTarget[@"id"] : nil;
     NSArray<NSString *> *numbers = [version isKindOfClass:NSString.class] ? [version componentsSeparatedByString:@"."] : @[];
-    if (numbers.count > 1 && isAlphaOrBeta(version)) return YES;
+    if ([version isKindOfClass:NSString.class] && isBeforeRelease(version)) return YES;
     return numbers.count > 1 && numbers[0].intValue == 1 && numbers[1].intValue < 17;
 }
 
@@ -593,6 +594,16 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
         NSLog(@"[JavaLauncher] This Java was downloaded: staying attached to StikDebug so that it can load.");
         jit26AlwaysAttached = YES;
     }
+    // The next step asks the debugger. CS_DEBUGGED stays set after it let go (a JIT helper that iOS stopped), and then
+    // the question would close Crystall without a word
+    for (int i = 0; requiresTXMWorkaround && i < 30 && !JIT26IsLikelyDebuggerKeepAttached(); i++) usleep(100 * 1000);
+    if (requiresTXMWorkaround && !JIT26IsLikelyDebuggerKeepAttached()) {
+        NSLog(@"[JavaLauncher] JIT was on, but the debugger is gone: not starting Java");
+        UIKit_returnToSplitView();
+        showDialog(localize(@"Error", nil), localize(@"crystall.jit.gone", nil));
+        [PLLogOutputView handleExitCode:1];
+        return 1;
+    }
     if (requiresTXMWorkaround) {
         static void *result;
         if(!result) result = JIT26CreateRegionLegacy(getpagesize());
@@ -664,6 +675,19 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
             NSLog(@"[JavaLauncher] Crystall Metal draws this version's OpenGL");
             if (drawsTheOldWay(launchTarget)) setenv("CRYSTALL_GL_OLD", "1", 1);
             else unsetenv("CRYSTALL_GL_OLD");
+            // Crystall's own shader for these (mods/crystall-gl/native/look.inc), switched on in the profile
+            if (drawsTheOldWay(launchTarget) && [[PLProfiles resolveKeyForCurrentProfile:@"crystallShader"] isEqual:@"on"]) {
+                NSString *version = launchTarget[@"inheritsFrom"] ?: launchTarget[@"id"];
+                NSArray<NSString *> *numbers = [version componentsSeparatedByString:@"."];
+                // Where the water is in the one picture of all blocks: before 1.5, and elsewhere in Classic
+                BOOL classic = [version hasPrefix:@"rd-"] || [version hasPrefix:@"c0."];
+                BOOL fixed = isBeforeRelease(version) || (numbers.count > 1 && numbers[1].intValue < 5);
+                setenv("CRYSTALL_GL_LOOK", "1", 1);
+                setenv("CRYSTALL_GL_ATLAS", classic ? "2" : fixed ? "1" : "0", 1);
+                NSLog(@"[JavaLauncher] With the Crystall shader");
+            } else {
+                unsetenv("CRYSTALL_GL_LOOK");
+            }
         } else if ([profileRenderer isEqualToString:@ RENDERER_NAME_METAL]) {
             NSLog(@"[JavaLauncher] Crystall Metal is chosen, MobileGlues stands by");
         } else if (profileRenderer && ![renderer isEqualToString:profileRenderer]) {
@@ -860,6 +884,9 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     if (added.count) margv[++margc] = [NSString stringWithFormat:@"-Dfabric.addMods=%@", [added componentsJoinedByString:@":"]].UTF8String;
     // Crystall's mod always brings Crystall Metal along: it only draws when it is the chosen renderer
     if (crystallMod && ![[PLProfiles resolveKeyForCurrentProfile:@"renderer"] isEqual:@ RENDERER_NAME_METAL]) margv[++margc] = "-Dcrystall.metal.lib=off";
+    // Infdev, Alpha and Beta sort what they draw in a way that Java 7 and newer may stop the game for
+    id played = [launchTarget isKindOfClass:NSDictionary.class] ? launchTarget[@"inheritsFrom"] ?: launchTarget[@"id"] : nil;
+    if ([played isKindOfClass:NSString.class] && isBeforeRelease(played)) margv[++margc] = "-Djava.util.Arrays.useLegacyMergeSort=true";
     margv[++margc] = "-Dorg.lwjgl.system.allocator=system";
     //margv[++margc] = "-Dorg.lwjgl.util.NoChecks=true";
     margv[++margc] = "-Dlog4j2.formatMsgNoLookups=true";

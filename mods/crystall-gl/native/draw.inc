@@ -345,6 +345,7 @@ static bool prepare(int shape) {
     Prog *p = drawProg ?: find(progs, S.prog);
     Vao *v = drawVao ?: vaoNow();
     if (!p || !p->linked || !v) return false;
+    if (look) lookBeforeDraw();
     readyTextures(p);
     if (!beginPass()) return false;
     int r[4];

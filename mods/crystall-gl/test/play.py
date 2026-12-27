@@ -95,6 +95,46 @@ def script_old(number, out):
     return s
 
 
+def script_ancient(version, out):
+    """Before 1.6: hardly any commands, and before 1.3 none. Look at what is there"""
+    slots = version.startswith("a") or version.startswith(("b1.0", "b1.1", "b1.2"))  # five buttons, not a list
+    s = ["focus", "wait 25", "save %s/01-title.png" % out, "click 640 276", "wait 3", "save %s/02-worlds.png" % out]
+    s += ["click 640 126"] if slots else ["click 640 286", "wait 0.5", "click 482 556"]
+    s += ["ingame", "wait 30", "save %s/03-spawn.png" % out, "time things", "key 69", "wait 2", "save %s/04-inventory.png" % out, "key 256", "wait 1",
+          "key 292", "wait 2", "save %s/05-f3.png" % out, "key 292", "wait 1", "key 294", "wait 2", "save %s/06-behind.png" % out, "key 256", "wait 2",
+          "save %s/07-menu.png" % out, "quit"]
+    return s
+
+
+def script_first(out):
+    """Before Alpha: Infdev has a title screen with five worlds, Classic and before start in a world"""
+    s = ["focus", "wait 25", "save %s/01-start.png" % out]
+    s += ["click 640 276", "wait 3", "save %s/02-clicked.png" % out, "click 640 126", "wait 30", "save %s/03-world.png" % out]
+    s += ["click 640 320", "wait 3", "time things", "save %s/04-playing.png" % out, "hold 87", "wait 2", "release 87", "hold 32", "wait 0.3", "release 32",
+          "save %s/05-walked.png" % out, "key 292", "wait 2", "save %s/06-f3.png" % out, "key 292", "key 69", "wait 2", "save %s/07-inventory.png" % out,
+          "key 256", "wait 3", "save %s/08-escape.png" % out, "quit"]
+    return s
+
+
+def ancient(version, info, paths, game, number):
+    """The command for Minecraft before 1.6, as Crystall starts it: Java 8, with AWT that draws into memory"""
+    java8 = next(os.environ[n] for n in ("JAVA_HOME_8_ARM64", "JAVA_HOME_8_arm64", "JAVA_HOME_8_X64") if os.environ.get(n))
+    tool = os.path.join(WORK, "start")
+    os.makedirs(tool, exist_ok=True)
+    asm = next((p for p in paths if "asm-all" in p), None)
+    if not asm:  # rd-20090515 names none
+        asm = mojang["fetch"]("https://libraries.minecraft.net/org/ow2/asm/asm-all/4.1/asm-all-4.1.jar", os.path.join(WORK, "libraries", "asm-all-4.1.jar"))
+        paths = [*paths, asm]
+    subprocess.run([os.path.join(java8, "bin", "javac"), "-nowarn", "-d", tool, "-cp", asm, os.path.join(HERE, "Start.java")], check=True)
+    jar = os.path.join(tool, "start.jar")
+    open(os.path.join(tool, "manifest"), "w").write("Premain-Class: crystalltest.Start\nCan-Retransform-Classes: true\n")
+    subprocess.run([os.path.join(java8, "bin", "jar"), "cfm", jar, os.path.join(tool, "manifest"), "-C", tool, "crystalltest"], check=True)
+    cacio = os.path.join(HERE, "..", "..", "..", "JavaApp", "libs", "caciocavallo")
+    boot = os.pathsep.join(os.path.join(cacio, n) for n in sorted(os.listdir(cacio)) if n.endswith(".jar"))
+    return [os.path.join(java8, "bin", "java"), "-Xbootclasspath/p:" + boot, "-javaagent:" + jar, "-Djava.awt.headless=false", "-Djava.util.Arrays.useLegacyMergeSort=true", "-Dcacio.managed.screensize=1024x640",
+            "-Dawt.toolkit=net.java.openjdk.cacio.ctc.CTCToolkit", "-Djava.awt.graphicsenv=net.java.openjdk.cacio.ctc.CTCGraphicsEnvironment"], [jar, *paths]
+
+
 def online(url):
     import urllib.request
     return json.loads(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "crystall-test"}), timeout=60).read())
@@ -120,8 +160,9 @@ def old_classes():
     out, root = os.path.join(WORK, "old-classes"), os.path.join(HERE, "..", "..", "..", "JavaApp")
     os.makedirs(out, exist_ok=True)
     libs = os.path.join(root, "libs", "lwjgl")
-    subprocess.run([os.path.join(os.environ["JAVA_HOME"], "bin", "javac"), "-nowarn", "-implicit:none", "-d", out, "-cp", os.pathsep.join(os.path.join(libs, n) for n in os.listdir(libs)),
-                    *[os.path.join(root, "src", "lwjgl", "org", "lwjgl", "opengl", n + ".java") for n in ("ARBVertexShader", "ARBOcclusionQuery")]], check=True)
+    # For Java 8, which Minecraft before 1.6 is started with
+    subprocess.run([os.path.join(os.environ["JAVA_HOME"], "bin", "javac"), "-nowarn", "-implicit:none", "--release", "8", "-d", out, "-cp", os.pathsep.join(os.path.join(d, n) for d in (libs, os.path.join(root, "libs", "caciocavallo")) for n in os.listdir(d)),
+                    *[os.path.join(root, "src", "lwjgl", "org", "lwjgl", n + ".java") for n in ("opengl/ARBVertexShader", "opengl/ARBOcclusionQuery", "input/InfdevMouse")]], check=True)
     return out
 
 
@@ -177,11 +218,16 @@ def fabric(version, game, pack):
 def main():
     version, out = sys.argv[1], os.path.abspath(sys.argv[2])
     # 1.12.2-optifine-bsl: with OptiFine and this shader pack
-    full, (version, *more) = version, version.split("-")
+    # "rd-132211" and "inf-20100618" carry their line themselves
+    looks = version.endswith("_look")
+    version = version.removesuffix("_look")
+    first = version.startswith(("rd-", "c0.", "inf-"))
+    full, (version, *more) = version + ("_look" if looks else ""), [version] if first else version.split("-")
     pack = PACKS[more[-1]] if more else ""
     os.makedirs(out, exist_ok=True)
     info, paths = mojang["get"](version)
-    number = tuple(int(x) for x in version.split("."))
+    # Alpha and Beta ("a1.2.6", "b1.7.3") come before every number
+    number = (0,) if first or version[0] in "ab" else tuple(int(x) for x in version.split("."))
     if number < (1, 13):
         # LWJGL 2: the same classes in front of LWJGL 3 as in Crystall
         _, newer = mojang["get"]("1.20.6")
@@ -196,7 +242,7 @@ def main():
     mojang["assets"](info)
     game = os.path.join(WORK, "run-" + full)
     # A world of a version that is newer than the game would not open
-    world(os.path.join(game, "saves", "test"), 0 if number < (1, 9) else 169 if number < (1, 10) else 922 if number < (1, 12) else 1343 if number < (1, 13) else 1631 if number < (1, 14) else 1976 if number < (1, 15) else 2230)
+    world(os.path.join(game, "saves", "World1" if number < (1, 3) else "test"), 0 if number < (1, 9) else 169 if number < (1, 10) else 922 if number < (1, 12) else 1343 if number < (1, 13) else 1631 if number < (1, 14) else 1976 if number < (1, 15) else 2230)
     open(os.path.join(game, "options.txt"), "w").write(
         "onboardAccessibility:false\ntutorialStep:none\nmaxFps:260\nenableVsync:false\nrenderDistance:8\nsimulationDistance:6\npauseOnLostFocus:false\nguiScale:2\n"
         "skipMultiplayerWarning:true\nnarrator:0\nautoJump:false\n")
@@ -209,7 +255,8 @@ def main():
         paths = more + [p for p in paths if "/org/ow2/asm/" not in p]  # Fabric brings its own ASM and takes no second
     new = number >= (1, 20)
     run = os.path.join(WORK, version + ".txt")
-    open(run, "w").write("\n".join(script(new, out, (1, 16) <= number < (1, 17), 14 if number >= (1, 17) else 40) if number >= (1, 13) else script_old(number, out)) + "\n")
+    steps = script_first(out) if first else script_ancient(version, out) if number < (1, 6) else script(new, out, (1, 16) <= number < (1, 17), 14 if number >= (1, 17) else 40) if number >= (1, 13) else script_old(number, out)
+    open(run, "w").write("\n".join(steps) + "\n")
     # GLFW of the game, next to ours
     natives = os.path.join(WORK, "natives-" + version)
     os.makedirs(natives, exist_ok=True)
@@ -235,6 +282,15 @@ def main():
              "--height", "640", "--userType", "legacy", "--userProperties", "{}"]
     if new:
         args += ["--quickPlaySingleplayer", "test"]
+    if number < (1, 6):
+        start, classpath = ancient(version, info, paths, game, number)
+        args = [*start, *old[1:], "-Xmx1G", "-XstartOnFirstThread", "-Dorg.lwjgl.glfw.libname=" + shim, "-Dorg.lwjgl.opengl.libname=" + os.path.join(BUILD, "libcrystallgl.dylib"),
+                "-cp", os.pathsep.join(classpath), "crystalltest.Start", game]
+        if first:
+            # As Crystall starts them: the main class and the arguments of Mojang's own file, LaunchWrapper included
+            values = {"auth_player_name": "Test", "auth_session": "-", "game_directory": game, "game_assets": os.path.join(game, "resources")}
+            words = [re.sub(r"\$\{(\w+)\}", lambda m: values.get(m.group(1), ""), w) for w in info.get("minecraftArguments", "").split()]
+            args[args.index("crystalltest.Start"):] = [main_class, *words]
     # Message windows of the game would wait for a click for ever: their text goes to the log instead
     tools = os.path.join(WORK, "tools")
     os.makedirs(tools, exist_ok=True)
@@ -243,7 +299,13 @@ def main():
     os.chmod(fake, 0o755)
     if number < (1, 17):
         os.environ["CRYSTALL_GL_OLD"] = "1"  # as Crystall does it
+        os.environ.pop("CRYSTALL_GL_LOOK", None)
+        if looks:
+            os.environ["CRYSTALL_GL_LOOK"] = "1"
+            os.environ["CRYSTALL_GL_ATLAS"] = "2" if version.startswith(("rd-", "c0.")) else "1" if number < (1, 5) else "0"
     env = dict(os.environ, REAL_GLFW=glfw, SCRIPT=run, PATH=tools + os.pathsep + os.environ["PATH"])
+    if number < (1, 6):
+        env["SCREEN"] = "1024x640"  # these take the screen's size for the window's, and the test Mac's window is lower than its screen
     process = subprocess.Popen(args, cwd=game, env=env)
     try:
         code = process.wait(int(os.environ.get("LIMIT", "420")))

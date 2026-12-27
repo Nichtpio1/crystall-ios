@@ -4,6 +4,7 @@
 #import <AppKit/AppKit.h>
 #import <QuartzCore/CAMetalLayer.h>
 #include <dlfcn.h>
+#include <unistd.h>
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -58,6 +59,15 @@ OUT GLFWwindow *glfwCreateWindow(int w, int h, const char *title, void *monitor,
     l.contentsScale = v.window.backingScaleFactor;
     if (!CrystallGLAttach((__bridge void *)l)) fprintf(stderr, "[Shim] no Metal\n");
     return n;
+}
+// The screen as the test says it (SCREEN=1024x640): Minecraft before 1.6 makes its picture that large
+struct VideoMode { int width, height, red, green, blue, rate; };
+OUT const VideoMode *glfwGetVideoMode(void *monitor) {
+    REAL(glfwGetVideoMode, const VideoMode *(*)(void *));
+    static VideoMode mode;
+    mode = *glfwGetVideoMode_(monitor);
+    if (const char *screen = getenv("SCREEN")) sscanf(screen, "%dx%d", &mode.width, &mode.height);
+    return &mode;
 }
 OUT void glfwWindowHint(int, int) {}
 OUT void glfwWindowHintString(int, const char *) {}
@@ -177,6 +187,8 @@ static void step() {
     } else if (what == "quit") {
         REAL(glfwSetWindowShouldClose, void (*)(GLFWwindow *, int));
         glfwSetWindowShouldClose_(window, 1);
+        // Before 1.6 the game thinks it is an applet and never asks whether its window should close
+        if (getenv("SCREEN")) fflush(nullptr), _exit(0);
     }
     if (done) at++, since = 0, until = now() + 0.15;
 }

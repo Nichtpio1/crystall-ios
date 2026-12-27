@@ -1427,7 +1427,11 @@ static void clear(GLbitfield bits, const float *color, float depth, int stencil)
     A.first = true;
 }
 
-void glClear(GLbitfield bits) { REC(glClear(bits)) clear(bits, S.clearColor, S.clearDepth, S.clearStencil); }
+void glClear(GLbitfield bits) {
+    REC(glClear(bits))
+    if (look && (bits & GL_DEPTH_BUFFER_BIT) && !(bits & GL_COLOR_BUFFER_BIT)) lookBeforeClear();
+    clear(bits, S.clearColor, S.clearDepth, S.clearStencil);
+}
 void glClearColor(GLfloat r, GLfloat g, GLfloat b, GLfloat a) { S.clearColor[0] = r, S.clearColor[1] = g, S.clearColor[2] = b, S.clearColor[3] = a; }
 void glClearDepth(GLdouble d) { S.clearDepth = (float)std::max(0.0, std::min(1.0, d)); }
 void glClearDepthf(GLfloat d) { glClearDepth(d); }
@@ -1599,4 +1603,5 @@ void glGetTexImage(GLenum target, GLint level, GLenum format, GLenum type, void 
 #include "program.inc"
 #include "draw.inc"
 #include "old.inc"
+#include "look.inc"
 #include "rest.inc"

@@ -365,7 +365,7 @@
 "crystall.shortcut.copy_link" = "نسخ الرابط";
 "preference.language.restart" = "بعض الشاشات لا تنتقل إلى اللغة الجديدة إلا بعد إعادة تشغيل Crystall.";
 "preference.title.renderer.release.mg" = "MobileGlues";
-"preference.title.renderer.debug.metal" = "Crystall Metal (من Alpha وما بعده) - بدون OpenGL، تجريبي";
+"preference.title.renderer.debug.metal" = "Crystall Metal (كل الإصدارات) - بدون OpenGL، تجريبي";
 "preference.title.renderer.debug.mg" = "MobileGlues (1.17+) - يوفر OpenGL 4.0، تجريبي";
 "preference.title.full_rate" = "إطارات كاملة عند السخونة";
 "preference.detail.full_rate" = "عندما يسخن جهازك يبطئ iOS الشاشة إلى 40 صورة في الثانية، وMinecraft معها. لا يفعل iOS ذلك أثناء تسجيل الشاشة. لذلك يجعله Crystall يسجّل ثم يتخلص من كل الصور: لا فيديو، ولا يُحفظ أو يُرسل أي شيء. يسألك iOS عند بدء اللعبة. قد يسخن الجهاز أكثر.";
@@ -488,6 +488,10 @@
 "preference.profile.title.loader_vendor" = "مزوّد المحمّل";
 "preference.profile.title.loader_version" = "إصدار المحمّل";
 "preference.profile.title.version" = "الإصدار";
+"crystall.jit.gone" = "توقف مساعد JIT عن العمل مع Crystall قبل أن يبدأ Minecraft. أغلق Crystall تمامًا (اسحبه بعيدًا)، ثم افتحه من جديد واضغط على العب.";
+"preference.profile.title.crystall_shader" = "شيدر Crystall (مع Crystall Metal، حتى 1.16)";
+"preference.profile.crystall_shader.off" = "متوقف";
+"preference.profile.crystall_shader.on" = "يعمل";
 "preference.profile.title.version_type" = "نوع الإصدار";
 "preference.profile.title.default_touch_control" = "أزرار اللمس";
 "preference.profile.title.default_gamepad_control" = "أزرار يد التحكم";
