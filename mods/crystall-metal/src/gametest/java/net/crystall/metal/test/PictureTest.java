@@ -118,11 +118,9 @@ public class PictureTest implements FabricClientGameTest {
         for (String pack : IRIS ? irisPacks() : Shaders.packs()) {
             String name = pack.replaceAll("-shaders?|\\.zip", "").toLowerCase();
             if (!name.startsWith("crystall")) {
-                if (name.startsWith("makeup")) {
-                    night(context, world, pack, name);
-                }
                 continue;  // only for the race
             }
+            night(context, world, pack, name);
             run(world, "time set 3500");
             context.runOnClient(client -> select(pack));
             context.waitTicks(10);
@@ -338,7 +336,28 @@ public class PictureTest implements FabricClientGameTest {
         run(world, "weather rain", "time set 12500", "execute at @e[tag=lake] run tp @p ~0.5 ~3 ~4 0 -2");
         context.waitTicks(200);
         picture(context, name + "-night-vision-rain");
+        // Far from the middle of the world with little view distance, as on a big server
+        int[] view = new int[1];
+        context.runOnClient(client -> view[0] = client.options.getViewDistance().getValue());
+        run(world, "weather clear", "time set 12500", "tp @p 156398 200 224127 0 15");
+        context.waitTicks(300);
+        run(world, "execute at @p positioned over motion_blocking run tp @p ~ ~12 ~ 0 12");
+        settle(context, 200);
+        picture(context, name + "-far-place");
+        context.runOnClient(client -> client.options.getViewDistance().setValue(3));
+        settle(context, 100);
+        picture(context, name + "-far-place-short");
+        for (int step = 1; step <= 12; step++) {
+            run(world, "execute at @p run tp @p ~0.4 ~ ~0.7 " + step * 3 + " 12");
+            context.waitTick();
+        }
+        context.takeScreenshot(name + "-far-place-short-moving");
+        run(world, "weather rain");
+        context.waitTicks(200);
+        picture(context, name + "-far-place-short-rain");
+        context.runOnClient(client -> client.options.getViewDistance().setValue(view[0]));
         run(world, "weather clear", "effect clear @p night_vision", "tp @p @e[tag=back,limit=1]", "kill @e[tag=back]");
+        context.waitTicks(100);
     }
 
     private static void picture(ClientGameTestContext context, String name) {
