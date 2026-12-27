@@ -1,0 +1,66 @@
+Architectures in the fat file: /Users/runner/metal-tools/lib/libshaderc_combined.a are: x86_64 arm64 
+build/native-mac/libcrystallmetal.dylib: replacing existing signature
+build/native-mac/libcrystallmetal.dylib (architecture x86_64):
+	@rpath/libcrystallmetal.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 3502.1.255)
+	/System/Library/Frameworks/Metal.framework/Versions/A/Metal (compatibility version 1.0.0, current version 368.12.0)
+	/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore (compatibility version 1.2.0, current version 1.11.0)
+	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2575.60.5)
+	/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics (compatibility version 64.0.0, current version 1889.5.3)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 1900.180.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)
+	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 3502.1.255)
+build/native-mac/libcrystallmetal.dylib (architecture arm64):
+	@rpath/libcrystallmetal.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 3502.1.255)
+	/System/Library/Frameworks/Metal.framework/Versions/A/Metal (compatibility version 1.0.0, current version 368.12.0)
+	/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore (compatibility version 1.2.0, current version 1.11.0)
+	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2575.60.5)
+	/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics (compatibility version 64.0.0, current version 1889.5.3)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 1900.180.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)
+	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 3502.1.255)
+Architectures in the fat file: build/native-mac/libcrystallmetal.dylib are: x86_64 arm64 
+total 28512
+-rwxr-xr-x  1 runner  staff  14598144 Dec 27 23:25 libcrystallmetal.dylib
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.4.1.jar
+net.fabricmc.loader.impl.launch.knot.KnotClient
+26.4 javac 0 
+made build/mods/Crystall-Metal-Mac-26.4.jar 5513080
+made build/agent.jar 60966
+mods/crystall-metal-26/test.sh: line 84:  1321 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
+title: 23 fps
+day: 172 fps
+far: 199 fps
+[23:27:22] [Driver/INFO]: [STDOUT]: [Driver] picture night
+[23:27:22] [Server thread/INFO]: System chat: Set Test's game mode to Creative Mode
+[23:27:22] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[23:27:22] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
+[23:27:22] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to Test
+[23:27:22] [Server thread/INFO]: System chat: Gave 12 [Grass Block] to Test
+[23:27:22] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
+[23:27:22] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
+[23:27:25] [Driver/INFO]: [STDOUT]: [Driver] picture hand
+[23:27:25] [Server thread/INFO]: System chat: Gave 34 [Apple] to Test
+[23:27:25] [Render thread/INFO]: [System] [CHAT] [Server: Gave 34 [Apple] to Test]
+[23:27:25] [Server thread/INFO]: System chat: Gave 7 [Torch] to Test
+[23:27:25] [Render thread/INFO]: [System] [CHAT] [Server: Gave 7 [Torch] to Test]
+[23:27:26] [Server thread/INFO]: System chat: Gave 8 [Oak Planks] to Test
+[23:27:26] [Render thread/INFO]: [System] [CHAT] [Server: Gave 8 [Oak Planks] to Test]
+[23:27:26] [Render thread/INFO]: Loaded 13 advancements
+[23:27:26] [Server thread/INFO]: System chat: Gave 1 [Compass] to Test
+[23:27:26] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Compass] to Test]
+[23:27:26] [Render thread/INFO]: Loaded 14 advancements
+[23:27:27] [Server thread/INFO]: System chat: Gave 2 [Chest] to Test
+[23:27:27] [Render thread/INFO]: [System] [CHAT] [Server: Gave 2 [Chest] to Test]
+[23:27:27] [Server thread/INFO]: System chat: Test has made the advancement [Isn't It Iron Pick?]
+[23:27:27] [Server thread/INFO]: System chat: Gave 1 [Iron Pickaxe] to Test
+[23:27:27] [Render thread/INFO]: [System] [CHAT] Test has made the advancement [Isn't It Iron Pick?]
+[23:27:27] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Iron Pickaxe] to Test]
+[23:27:29] [Driver/INFO]: [STDOUT]: [Driver] picture icons
+[23:27:32] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
+[23:27:32] [Driver/INFO]: [STDOUT]: [Driver] finished
+with fabric-api-0.170.1+26.4.1.jar
+the game ended with 0
