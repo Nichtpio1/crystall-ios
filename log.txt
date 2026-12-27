@@ -1,23 +1,9 @@
-Darwin sjc22-be113-3da3013e-a7e0-473f-8567-071b12eb4094-362BEF6A2C9E.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+Darwin sjc22-bt152-340fe74e-3c4e-4817-81b9-df9b6794771b-E2EB4AD0FC07.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
 ProductName:		macOS
 ProductVersion:		15.8.3
 BuildVersion:		24H241
-[32m==>[0m [1mDownloading bottle manifests[0m
-✔︎ Bottle Manifest shaderc (2026.5)
-[32m==>[0m [1mFetching downloads for: [32mshaderc[39m[0m
-✔︎ Bottle shaderc (2026.5)
-[34m==>[0m [1mPouring shaderc--2026.5.arm64_sequoia.bottle.tar.gz[0m
-🍺  /opt/homebrew/Cellar/shaderc/2026.5: 21 files, 31.4MB
-[32m==>[0m [1mDownloading bottle manifests[0m
-✔︎ Bottle Manifest spirv-cross (1.4.363.0)
-[32m==>[0m [1mFetching downloads for: [32mspirv-cross[39m[0m
-✔︎ Bottle spirv-cross (1.4.363.0)
-[34m==>[0m [1mPouring spirv-cross--1.4.363.0.arm64_sequoia.bottle.tar.gz[0m
-🍺  /opt/homebrew/Cellar/spirv-cross/1.4.363.0: 61 files, 10.8MB
-libshaderc_combined.a
 libshaderc_shared.1.dylib
 libshaderc_shared.dylib
-libshaderc.a
 libspirv-cross-c.a
 libspirv-cross-core.a
 libspirv-cross-cpp.a
@@ -26,18 +12,7 @@ libspirv-cross-hlsl.a
 libspirv-cross-msl.a
 libspirv-cross-reflect.a
 libspirv-cross-util.a
-ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-c.a[2](spirv_cross_c.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
-ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-msl.a[2](spirv_msl.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
-ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-hlsl.a[2](spirv_hlsl.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
-ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-cpp.a[2](spirv_cpp.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
-ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-reflect.a[2](spirv_reflect.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
-ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-glsl.a[2](spirv_glsl.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
-ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[2](spirv_cross.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
-ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[3](spirv_parser.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
-ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[4](spirv_cross_parsed_ir.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
-ld: warning: object file (/opt/homebrew/Cellar/spirv-cross/1.4.363.0/lib/libspirv-cross-core.a[5](spirv_cfg.cpp.o)) was built for newer 'macOS' version (15.0) than being linked (13.0)
-the iOS engine builds
-metal ended with 0
-title: 234 fps, median 2.05 ms, slowest 1% 30.71 ms, graphics chip 2.24 ms
-day: 330 fps, median 1.43 ms, slowest 1% 18.11 ms, graphics chip 0.00 ms
-rain: 454 fps, median 1.43 ms, slowest 1% 10.77 ms, graphics chip 2.66 ms
+native/crystall_metal.mm:1327:32: error: reference to non-const type 'id<MTLRenderPipelineState>' with no explicit ownership
+ 1327 |     id<MTLRenderPipelineState> &pipe = pipes[to->tex->pf];
+      |                                ^
+1 error generated.
