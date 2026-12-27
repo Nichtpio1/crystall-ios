@@ -1,0 +1,17 @@
+345 functions, 414 old ones, 210 again under an older name
+== rd-132211
+[Test] Thread-0 runs on the first thread
+2026-12-27 19:43:14.844 java[1538:7695] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[Shim] TIME things: 440 fps
+the game ended with 0
+== rd-132328_look
+[Test] Thread-0 runs on the first thread
+2026-12-27 19:44:45.038 java[2485:11124] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+2026-12-27 19:44:46.044 java[2485:11124] [CrystallGL] the Crystall shader (OVERWORLD): ready, 0.5 s
+[Shim] TIME things: 102 fps
+the game ended with 0
+== rd-20090515
+[Test] Thread-0 runs on the first thread
+2026-12-27 19:46:16.227 java[3909:16429] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[Shim] TIME things: 345 fps
+the game ended with 0
