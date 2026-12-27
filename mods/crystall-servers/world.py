@@ -219,6 +219,9 @@ def main():
                 joined += 1
             if joined > 30 or c.poll() is not None:
                 break
+            # From 26.1 on the game asks whether to make a backup first: "I Know What I'm Doing!"
+            if number >= (26,) and not joined and i % 10 == 9:
+                subprocess.run(["xdotool", "mousemove", "585", "292", "click", "1"], env=env)
             if i % 20 == 19:
                 subprocess.run(["import", "-window", "root", results + "/waiting-%d.png" % (i * 2)], env=env)
         subprocess.run(["import", "-window", "root", results + "/world.png"], env=env)
