@@ -160,6 +160,11 @@ public final class ShaderRenderer {
     private long[] sectionPositions = new long[0];
 
     private int width, height;
+    /** The picture on the screen, when the world is drawn smaller than it (Upscale). The pack may put it together in full size. */
+    public static @Nullable Framebuffer larger;
+    /** Buffers in the size of that picture: "crystall.large=colortex1" in shaders.properties */
+    private int[] large = new int[0];
+    private int largeWidth, largeHeight;
     private MetalTextureRef depth1, depth2;
     private final MetalBuffer uniforms;
     private final int uniformSlot;
@@ -398,6 +403,9 @@ public final class ShaderRenderer {
         this.flatNormal = single(0xFFFF7F7F);
         this.black = single(0);
         this.loadCustomTextures();
+        // Only what the passes at the end write, and only when they are on
+        this.large = Arrays.stream(this.pack.properties.getOrDefault("crystall.large", "").strip().split("\\s+")).mapToInt(ShaderRenderer::color)
+            .filter(n -> n >= 0 && index(this.opaqueSet, n) < 0 && index(this.translucentSet, n) < 0 && this.composite.stream().anyMatch(p -> p.targets != null && index(p.targets, n) >= 0)).toArray();
         if (this.shadows) {
             this.createShadows();
         }
@@ -898,12 +906,19 @@ public final class ShaderRenderer {
         }
     }
 
-    private void resize(int w, int h) {
-        if (this.width == w && this.height == h) {
+    /** Whether the pack makes the full size out of a smaller world by itself, better than enlarging the finished picture */
+    public static boolean enlarges() {
+        return active != null && active.large.length > 0;
+    }
+
+    private void resize(int w, int h, int lw, int lh) {
+        if (this.width == w && this.height == h && this.largeWidth == lw && this.largeHeight == lh) {
             return;
         }
         this.width = w;
         this.height = h;
+        this.largeWidth = lw;
+        this.largeHeight = lh;
         this.deleteBuffers();
         for (int n = 0; n < COLORS; n++) {
             Buffer b = this.colors[n];
@@ -919,6 +934,10 @@ public final class ShaderRenderer {
                     bw = Math.max(1, (int) (p[0].contains(".") ? Double.parseDouble(p[0]) * w : Integer.parseInt(p[0])));
                     bh = Math.max(1, (int) (p[1].contains(".") ? Double.parseDouble(p[1]) * h : Integer.parseInt(p[1])));
                 }
+            }
+            if (index(this.large, n) >= 0) {
+                bw = lw;
+                bh = lh;
             }
             int mips = b.mips && !whole(b.format) ? 32 - Integer.numberOfLeadingZeros(Math.max(bw, bh)) : 1;
             int usage = GpuTexture.USAGE_RENDER_ATTACHMENT | (b.image ? MetalTextureRef.WRITTEN : 0);
@@ -1000,10 +1019,12 @@ public final class ShaderRenderer {
         }
         FOG_COLOR.set(in.fogColor());
         Framebuffer main = MinecraftClient.getInstance().getFramebuffer();
-        r.resize(main.textureWidth, main.textureHeight);
+        Framebuffer whole = r.large.length > 0 && larger != null ? larger : main;
+        r.resize(main.textureWidth, main.textureHeight, whole.textureWidth, whole.textureHeight);
         float center = MemoryUtil.memGetFloat(CM.contents(r.depthReadback.pointer));
         r.block.begin();
         boolean shadow = r.frame.fill(in, r.width, r.height, center, r.shadows && chunks != null);
+        r.block.set("crystallLarge", r.largeWidth, r.largeHeight);
         r.writeUniforms();
         if (shadow) {
             phase = Phase.SHADOW;
@@ -1070,7 +1091,7 @@ public final class ShaderRenderer {
         r.compute(r.last, "composite", ((MetalTextureView) main.getDepthAttachmentView()).pointer);
         op(Recorder.BEGIN_MULTI, 1 | r.last.whole << 8, 16);
         l(0);
-        l(((MetalTextureView) main.getColorAttachmentView()).pointer);
+        l(((MetalTextureView) (r.large.length > 0 && larger != null ? larger : main).getColorAttachmentView()).pointer);
         r.bind("composite", new int[0], ((MetalTextureView) main.getDepthAttachmentView()).pointer, r.last.mipmaps);
         drawFull(r.last.pipeline);
         Recorder.passEnded();

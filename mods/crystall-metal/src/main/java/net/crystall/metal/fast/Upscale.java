@@ -9,6 +9,7 @@ import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.OptionalInt;
 import net.crystall.metal.MetalDevice;
+import net.crystall.metal.ShaderRenderer;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.SimpleFramebuffer;
@@ -102,6 +103,7 @@ public final class Upscale {
                 small.delete();
                 small = null;
             }
+            ShaderRenderer.larger = null;
             return;
         }
         int w = Math.max(2, (main.textureWidth * percent + 50) / 100 & ~1), h = Math.max(2, (main.textureHeight * percent + 50) / 100 & ~1);
@@ -113,6 +115,7 @@ public final class Upscale {
         var encoder = RenderSystem.getDevice().createCommandEncoder();
         encoder.clearColorAndDepthTextures(small.getColorAttachment(), 0, small.getDepthAttachment(), 1);
         large = main;
+        ShaderRenderer.larger = main;
         ((Client) client).crystall$framebuffer(small);
     }
 
@@ -123,6 +126,10 @@ public final class Upscale {
         Framebuffer to = large;
         large = null;
         ((Client) client).crystall$framebuffer(to);
+        ShaderRenderer.larger = null;
+        if (ShaderRenderer.enlarges()) {
+            return; // it is there already
+        }
         if (RenderSystem.getDevice() instanceof MetalDevice metal && metal.upscale(small.getColorAttachmentView(), to.getColorAttachmentView())) {
             return;
         }

@@ -15,11 +15,7 @@ void main() {
 #ifdef GLINT
     // The same position as the armour under it
     vec4 view = gl_ModelViewMatrix * gl_Vertex;
-#ifdef HAND
-    gl_Position = gl_ProjectionMatrix * view;
-#else
     gl_Position = project(view);
-#endif
 #else
     gl_Position = project(gl_ModelViewMatrix * gl_Vertex);
 #endif

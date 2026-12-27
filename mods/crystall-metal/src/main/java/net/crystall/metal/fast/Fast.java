@@ -28,9 +28,9 @@ public final class Fast {
         }
         world = Boolean.parseBoolean(VALUES.getProperty("world", "true"));
         try {
-            scale = Math.clamp(Integer.parseInt(VALUES.getProperty("scale", "100")), 0, 100);
+            scale = Math.clamp(Integer.parseInt(VALUES.getProperty("scale", "-1")), -1, 100);
         } catch (NumberFormatException e) {
-            scale = 100;
+            scale = -1;
         }
     }
 
@@ -51,9 +51,12 @@ public final class Fast {
         save("world", "" + on);
     }
 
-    /** The size the world is drawn in, in percent. 0: as large as the graphics chip can do */
+    /**
+     * The size the world is drawn in, in percent. 0: as large as the graphics chip can do. Who never chose one gets the whole
+     * size, but three quarters with a shader pack that puts the full size together out of several frames.
+     */
     public static int scale() {
-        return scale;
+        return scale >= 0 ? scale : net.crystall.metal.ShaderRenderer.enlarges() ? 75 : 100;
     }
 
     public static void scale(int percent) {

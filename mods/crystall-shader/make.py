@@ -183,7 +183,7 @@ def flat(path, changes, depth=0):
 
 def check():
     off = {k: False for k in ("SHADOWS", "WATER_CAUSTICS", "GODRAYS", "BLOOM", "AO", "TAA", "WAVING_PLANTS", "WAVING_LEAVES", "WATER_DROPS", "SHINY_BLOCKS", "RAIN_PUDDLES")}
-    sets = [{}, {**off, "CLOUDS": 0, "WATER_REFLECTION": 0, "SHADOW_SOFT": 0, "SHARPEN": 0}, {"CLOUDS": 1, "WATER_REFLECTION": 1, "SHADOW_SOFT": 2, "COLORED_SHADOWS": True, "DEPTH_BLUR": True, "MOTION_BLUR": True}, {"TAA": False}]
+    sets = [{}, {**off, "CLOUDS": 0, "WATER_REFLECTION": 0, "SHADOW_SOFT": 0, "SHARPEN": 0}, {"CLOUDS": 1, "WATER_REFLECTION": 1, "SHADOW_SOFT": 2, "COLORED_SHADOWS": True, "DEPTH_BLUR": True, "MOTION_BLUR": True}, {"TAA": False}, {"CRYSTALL_LARGE": ""}]
     bad = count = 0
     with tempfile.TemporaryDirectory() as t:
         files = {}
@@ -193,7 +193,7 @@ def check():
                     for end, kind in ((".vsh", "vert"), (".fsh", "frag")):
                         if os.path.exists(os.path.join(OUT, d, p + end)):
                             f = os.path.join(t, "%d_%s_%s.%s" % (n, d, p, kind))
-                            open(f, "w").write("\n".join(flat(d + "/" + p + end, s)))
+                            open(f, "w").write("\n".join(flat(d + "/" + p + end, s)).replace("\n", "\n#define CRYSTALL_LARGE\n" if "CRYSTALL_LARGE" in s else "\n", 1))
                             files[f] = 1
         names = sorted(files)
         for i in range(0, len(names), 60):

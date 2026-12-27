@@ -69,11 +69,7 @@ void main() {
         view = gbufferModelView * vec4(spot, 1.0);
     }
 #endif
-#ifdef HAND
-    gl_Position = gl_ProjectionMatrix * view;
-#else
     gl_Position = project(view);
-#endif
 
     Day day = dayFor(normalize(toWorld(sunPosition)), normalize(toWorld(shadowLightPosition)), rainStrength);
 #if defined OVERWORLD
@@ -129,7 +125,7 @@ uniform sampler2D noisetex;
 /* RENDERTARGETS: 0,6 */
 #endif
 void main() {
-    vec4 c = texture2D(tex, uv) * tint;
+    vec4 c = texture2D(tex, uv, FINER) * tint;
 #ifdef RAIN
     // Some mods and resource packs fill the whole picture of the rain: layer over layer that is a wall of fog. Then the
     // drops are drawn here: thin streaks, each column with its own length and place

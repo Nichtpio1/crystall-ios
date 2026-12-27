@@ -34,7 +34,7 @@ uniform vec3 previousCameraPosition;
 float far_(float depth) { return gbufferProjection[3].z / (depth * 2.0 - 1.0 + gbufferProjection[2].z); }
 
 void main() {
-    vec2 px = 1.0 / screen;
+    vec2 px = 1.0 / finished;
     vec2 at = uv;
 #ifdef WATER_DROPS
     float much = isEyeInWater == 0 ? dripping : 0.0;
