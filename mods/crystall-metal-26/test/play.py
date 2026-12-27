@@ -132,7 +132,7 @@ def main():
             print(slug, url)
     open(os.path.join(game, "options.txt"), "w").write(
         "onboardAccessibility:false\ntutorialStep:none\nmaxFps:260\nenableVsync:false\nrenderDistance:8\npauseOnLostFocus:false\nguiScale:2\nskipMultiplayerWarning:true\nnarrator:0\n")
-    args = [os.path.join(java, "java"), "-Xmx3G", "--enable-native-access=ALL-UNNAMED", "-Ddriver.out=" + out]
+    args = [os.path.join(java, "java"), "-Xmx3G", "--enable-native-access=ALL-UNNAMED", "-Ddriver.out=" + out, "-Ddriver.hurry=" + ("true" if os.environ.get("HURRY") else "false")]
     if MAC:
         args.append("-XstartOnFirstThread")
     if mod:

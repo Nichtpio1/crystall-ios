@@ -110,6 +110,18 @@ public final class Driver {
         f.get(60, TimeUnit.SECONDS);
     }
 
+    /** Daylight on the platform, as the server knows it and as the game shows it: a mod that only draws can't change the first */
+    private static void light(String name) throws Exception {
+        for (int[] p : new int[][]{{-10, -10}, {10, -10}, {0, 10}}) {
+            var at = new net.minecraft.core.BlockPos(p[0], 151, p[1]);
+            var server = mc.getSingleplayerServer();
+            CompletableFuture<Integer> f = new CompletableFuture<>();
+            server.execute(() -> f.complete(server.overworld().getBrightness(net.minecraft.world.level.LightLayer.SKY, at)));
+            System.out.println("[Driver] " + name + " daylight at " + at.toShortString() + ": server " + f.get(60, TimeUnit.SECONDS) + ", game "
+                + game(() -> mc.level.getBrightness(net.minecraft.world.level.LightLayer.SKY, at)));
+        }
+    }
+
     private static void speed(String name) throws Exception {
         long sum = 0;
         Thread main = game(Thread::currentThread);
@@ -237,8 +249,12 @@ public final class Driver {
             "summon item_frame 3 152 5 {Facing:2b,Invulnerable:1b,Item:{id:\"minecraft:compass\",count:1}}", "tp @a 0 152.5 -4 0 12"
         }) {
             command(c);
+            if (c.startsWith("forceload") && !Boolean.getBoolean("driver.hurry")) {
+                Thread.sleep(8000); // the light of new pieces of the world comes last
+            }
         }
         Thread.sleep(15000);
+        light("day");
         command("time set 6000");
         Thread.sleep(500);
         picture("day");
