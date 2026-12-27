@@ -118,6 +118,9 @@ public class PictureTest implements FabricClientGameTest {
         for (String pack : IRIS ? irisPacks() : Shaders.packs()) {
             String name = pack.replaceAll("-shaders?|\\.zip", "").toLowerCase();
             if (!name.startsWith("crystall")) {
+                if (name.startsWith("makeup")) {
+                    night(context, world, pack, name);
+                }
                 continue;  // only for the race
             }
             run(world, "time set 3500");
@@ -315,6 +318,27 @@ public class PictureTest implements FabricClientGameTest {
                 }
             });
         }
+    }
+
+    /** A player's report: with night vision the sky above trees turns into stripes. Look over the leaves, turn, look again. */
+    private static void night(ClientGameTestContext context, TestSingleplayerContext world, String pack, String name) {
+        context.runOnClient(client -> select(pack));
+        context.waitTicks(10);
+        run(world, "execute at @p run summon marker ~ ~ ~ {Tags:[\"back\"]}", "effect give @p night_vision 1000000 1", "weather clear");
+        for (String time : new String[] {"3500", "12500", "18000"}) {
+            run(world, "time set " + time, "execute at @e[tag=lake] run tp @p ~0.5 ~3 ~4 0 -2");
+            settle(context, 60);
+            picture(context, name + "-night-vision-" + time);
+            for (int yaw = 4; yaw <= 40; yaw += 4) {
+                run(world, "execute at @e[tag=lake] run tp @p ~0.5 ~3 ~4 " + yaw + " -2");
+                context.waitTick();
+            }
+            context.takeScreenshot(name + "-night-vision-" + time + "-turned");
+        }
+        run(world, "weather rain", "time set 12500", "execute at @e[tag=lake] run tp @p ~0.5 ~3 ~4 0 -2");
+        context.waitTicks(200);
+        picture(context, name + "-night-vision-rain");
+        run(world, "weather clear", "effect clear @p night_vision", "tp @p @e[tag=back,limit=1]", "kill @e[tag=back]");
     }
 
     private static void picture(ClientGameTestContext context, String name) {
