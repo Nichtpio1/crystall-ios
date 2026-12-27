@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b134",
-          "buildVersion": "134",
-          "date": "2026-12-27T05:07:57Z",
-          "localizedDescription": "**Crystall Metal from Alpha on.** Crystall Metal now also draws Alpha, Beta and Minecraft 1.0 to 1.5, not just 1.6 and newer. Choose it as the renderer. No shader packs on these versions.\n\nTried on a Mac with a1.2.6, b1.7.3, 1.0, 1.2.5, 1.4.7 and 1.5.2, not yet on an iPad or iPhone.\n\n**Voice chat crash.** A player's report showed Minecraft 1.21.11 closing inside a sound library that Simple Voice Chat brings along. If that happens to you, Crystall switches the mod to its other sound code at the next start (without noise suppression). To go back, set `use_natives=true` in `config/voicechat/voicechat-client.properties`. Not yet tried on a device.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b134/Crystall.ipa",
-          "size": 323246154,
+          "version": "1.0b135",
+          "buildVersion": "135",
+          "date": "2026-12-27T13:51:55Z",
+          "localizedDescription": "**A map in World Viewer.** The new map button shows everything that is saved of a world or a server you visited, from above, also places far apart. Tap one to fly there. World Viewer also no longer stays on \"Opening the world\" when you stand where nothing is saved.\n\n**Crystall Metal for the first versions.** rd-, Classic and Infdev versions can now use it too, including the block you look at. Only Infdev is checked so far; tell us how rd- and Classic run. Some of these versions closed at the start with a sorting error; fixed.\n\n**Crystall shader for old Minecraft.** In a profile with Minecraft before 1.17 and Crystall Metal you can switch on \"Crystall shader\": shadows, soft corners and glow. Moving water and plants up to 1.4.\n\n**Crystall shader on 1.21.11:** snow and snow blocks now reflect, with a sheen in the sun. Softer drops on the screen after diving and calmer clouds.\n\n**Minecraft Dungeons (Microsoft copy):** a try at fixing the crash with Windows error 0xC0000005. The leftover \"Play in MeloNX\" card is gone.\n\n**Clearer message** instead of a sudden close when the app that enables JIT has already let go before the game starts.\n\nNot yet tried on an iPad or iPhone: the map (tried on a computer), the old versions and their shader (Alpha to 1.12 and Infdev tried on a Mac), and the Dungeons and JIT changes.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b135/Crystall.ipa",
+          "size": 323251795,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b134",
-      "versionDate": "2026-12-27T05:07:57Z",
-      "versionDescription": "**Crystall Metal from Alpha on.** Crystall Metal now also draws Alpha, Beta and Minecraft 1.0 to 1.5, not just 1.6 and newer. Choose it as the renderer. No shader packs on these versions.\n\nTried on a Mac with a1.2.6, b1.7.3, 1.0, 1.2.5, 1.4.7 and 1.5.2, not yet on an iPad or iPhone.\n\n**Voice chat crash.** A player's report showed Minecraft 1.21.11 closing inside a sound library that Simple Voice Chat brings along. If that happens to you, Crystall switches the mod to its other sound code at the next start (without noise suppression). To go back, set `use_natives=true` in `config/voicechat/voicechat-client.properties`. Not yet tried on a device.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b134/Crystall.ipa",
-      "size": 323246154,
+      "version": "1.0b135",
+      "versionDate": "2026-12-27T13:51:55Z",
+      "versionDescription": "**A map in World Viewer.** The new map button shows everything that is saved of a world or a server you visited, from above, also places far apart. Tap one to fly there. World Viewer also no longer stays on \"Opening the world\" when you stand where nothing is saved.\n\n**Crystall Metal for the first versions.** rd-, Classic and Infdev versions can now use it too, including the block you look at. Only Infdev is checked so far; tell us how rd- and Classic run. Some of these versions closed at the start with a sorting error; fixed.\n\n**Crystall shader for old Minecraft.** In a profile with Minecraft before 1.17 and Crystall Metal you can switch on \"Crystall shader\": shadows, soft corners and glow. Moving water and plants up to 1.4.\n\n**Crystall shader on 1.21.11:** snow and snow blocks now reflect, with a sheen in the sun. Softer drops on the screen after diving and calmer clouds.\n\n**Minecraft Dungeons (Microsoft copy):** a try at fixing the crash with Windows error 0xC0000005. The leftover \"Play in MeloNX\" card is gone.\n\n**Clearer message** instead of a sudden close when the app that enables JIT has already let go before the game starts.\n\nNot yet tried on an iPad or iPhone: the map (tried on a computer), the old versions and their shader (Alpha to 1.12 and Infdev tried on a Mac), and the Dungeons and JIT changes.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b135/Crystall.ipa",
+      "size": 323251795,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
