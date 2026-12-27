@@ -1,0 +1,120 @@
+In file included from native/gl.mm:1605:
+native/old.inc:777:4: error: redefinition of 'P' with a different type: 'struct Pick &' vs 'struct Pass'
+  777 | } &P = *new Pick;
+      |    ^
+native/gl.mm:318:3: note: previous definition is here
+  318 | } P;
+      |   ^
+In file included from native/gl.mm:1605:
+native/old.inc:781:12: error: no member named 'hit' in 'Pass'
+  781 |     if (!P.hit) return;
+      |          ~ ^
+native/old.inc:782:37: error: no member named 'into' in 'Pass'
+  782 |     auto put = [](GLuint v) { if (P.into && P.used < P.size) P.into[P.used++] = v; else P.overflow = true; };
+      |                                   ~ ^
+native/old.inc:782:47: error: no member named 'used' in 'Pass'
+  782 |     auto put = [](GLuint v) { if (P.into && P.used < P.size) P.into[P.used++] = v; else P.overflow = true; };
+      |                                             ~ ^
+native/old.inc:782:56: error: no member named 'size' in 'Pass'
+  782 |     auto put = [](GLuint v) { if (P.into && P.used < P.size) P.into[P.used++] = v; else P.overflow = true; };
+      |                                                      ~ ^
+native/old.inc:782:64: error: no member named 'into' in 'Pass'
+  782 |     auto put = [](GLuint v) { if (P.into && P.used < P.size) P.into[P.used++] = v; else P.overflow = true; };
+      |                                                              ~ ^
+native/old.inc:782:71: error: no member named 'used' in 'Pass'
+  782 |     auto put = [](GLuint v) { if (P.into && P.used < P.size) P.into[P.used++] = v; else P.overflow = true; };
+      |                                                                     ~ ^
+native/old.inc:782:91: error: no member named 'overflow' in 'Pass'
+  782 |     auto put = [](GLuint v) { if (P.into && P.used < P.size) P.into[P.used++] = v; else P.overflow = true; };
+      |                                                                                         ~ ^
+native/old.inc:783:19: error: no member named 'names' in 'Pass'
+  783 |     put((GLuint)P.names.size());
+      |                 ~ ^
+native/old.inc:784:20: error: no member named 'low' in 'Pass'
+  784 |     put((GLuint)(P.low * 4294967295.0)), put((GLuint)(P.high * 4294967295.0));
+      |                  ~ ^
+native/old.inc:784:57: error: no member named 'high' in 'Pass'
+  784 |     put((GLuint)(P.low * 4294967295.0)), put((GLuint)(P.high * 4294967295.0));
+      |                                                       ~ ^
+native/old.inc:785:23: error: no member named 'names' in 'Pass'
+  785 |     for (GLuint n : P.names) put(n);
+      |                     ~ ^
+native/old.inc:786:7: error: no member named 'hits' in 'Pass'
+  786 |     P.hits++, P.hit = false, P.low = 1, P.high = 0;
+      |     ~ ^
+native/old.inc:786:17: error: no member named 'hit' in 'Pass'
+  786 |     P.hits++, P.hit = false, P.low = 1, P.high = 0;
+      |               ~ ^
+native/old.inc:786:32: error: no member named 'low' in 'Pass'
+  786 |     P.hits++, P.hit = false, P.low = 1, P.high = 0;
+      |                              ~ ^
+native/old.inc:786:43: error: no member named 'high' in 'Pass'
+  786 |     P.hits++, P.hit = false, P.low = 1, P.high = 0;
+      |                                         ~ ^
+native/old.inc:788:57: error: no member named 'into' in 'Pass'
+  788 | API void glSelectBuffer(GLsizei size, GLuint *into) { P.into = into, P.size = size; }
+      |                                                       ~ ^
+native/old.inc:788:72: error: no member named 'size' in 'Pass'
+  788 | API void glSelectBuffer(GLsizei size, GLuint *into) { P.into = into, P.size = size; }
+      |                                                                      ~ ^
+native/old.inc:791:44: error: no member named 'overflow' in 'Pass'
+  791 |     if (selecting) pickWrite(), result = P.overflow ? -1 : P.hits;
+      |                                          ~ ^
+native/old.inc:791:62: error: no member named 'hits' in 'Pass'
+  791 |     if (selecting) pickWrite(), result = P.overflow ? -1 : P.hits;
+      |                                                            ~ ^
+native/old.inc:793:7: error: no member named 'used' in 'Pass'
+  793 |     P.used = P.hits = 0, P.overflow = P.hit = false, P.low = 1, P.high = 0, P.names.clear();
+      |     ~ ^
+native/old.inc:793:16: error: no member named 'hits' in 'Pass'
+  793 |     P.used = P.hits = 0, P.overflow = P.hit = false, P.low = 1, P.high = 0, P.names.clear();
+      |              ~ ^
+native/old.inc:793:28: error: no member named 'overflow' in 'Pass'
+  793 |     P.used = P.hits = 0, P.overflow = P.hit = false, P.low = 1, P.high = 0, P.names.clear();
+      |                          ~ ^
+native/old.inc:793:41: error: no member named 'hit' in 'Pass'
+  793 |     P.used = P.hits = 0, P.overflow = P.hit = false, P.low = 1, P.high = 0, P.names.clear();
+      |                                       ~ ^
+native/old.inc:793:56: error: no member named 'low' in 'Pass'
+  793 |     P.used = P.hits = 0, P.overflow = P.hit = false, P.low = 1, P.high = 0, P.names.clear();
+      |                                                      ~ ^
+native/old.inc:793:67: error: no member named 'high' in 'Pass'
+  793 |     P.used = P.hits = 0, P.overflow = P.hit = false, P.low = 1, P.high = 0, P.names.clear();
+      |                                                                 ~ ^
+native/old.inc:793:79: error: no member named 'names' in 'Pass'
+  793 |     P.used = P.hits = 0, P.overflow = P.hit = false, P.low = 1, P.high = 0, P.names.clear();
+      |                                                                             ~ ^
+native/old.inc:796:75: error: no member named 'names' in 'Pass'
+  796 | API void glInitNames() { REC(glInitNames()) if (selecting) pickWrite(), P.names.clear(); }
+      |                                                                         ~ ^
+native/old.inc:797:82: error: no member named 'names' in 'Pass'
+  797 | API void glPushName(GLuint n) { REC(glPushName(n)) if (selecting) pickWrite(), P.names.push_back(n); }
+      |                                                                                ~ ^
+native/old.inc:798:78: error: no member named 'names' in 'Pass'
+  798 | API void glPopName() { REC(glPopName()) if (selecting) { pickWrite(); if (!P.names.empty()) P.names.pop_back(); else fail(0x504); } }
+      |                                                                            ~ ^
+native/old.inc:798:95: error: no member named 'names' in 'Pass'
+  798 | API void glPopName() { REC(glPopName()) if (selecting) { pickWrite(); if (!P.names.empty()) P.names.pop_back(); else fail(0x504); } }
+      |                                                                                             ~ ^
+native/old.inc:799:89: error: no member named 'names' in 'Pass'
+  799 | API void glLoadName(GLuint n) { REC(glLoadName(n)) if (selecting) { pickWrite(); if (!P.names.empty()) P.names.back() = n; else fail(0x502); } }
+      |                                                                                       ~ ^
+native/old.inc:799:106: error: no member named 'names' in 'Pass'
+  799 | API void glLoadName(GLuint n) { REC(glLoadName(n)) if (selecting) { pickWrite(); if (!P.names.empty()) P.names.back() = n; else fail(0x502); } }
+      |                                                                                                        ~ ^
+native/old.inc:824:11: error: no member named 'low' in 'Pass'
+  824 |         P.low = std::min(P.low, z), P.high = std::max(P.high, z), P.hit = true;
+      |         ~ ^
+native/old.inc:824:28: error: no member named 'low' in 'Pass'
+  824 |         P.low = std::min(P.low, z), P.high = std::max(P.high, z), P.hit = true;
+      |                          ~ ^
+native/old.inc:824:39: error: no member named 'high' in 'Pass'
+  824 |         P.low = std::min(P.low, z), P.high = std::max(P.high, z), P.hit = true;
+      |                                     ~ ^
+native/old.inc:824:57: error: no member named 'high' in 'Pass'
+  824 |         P.low = std::min(P.low, z), P.high = std::max(P.high, z), P.hit = true;
+      |                                                       ~ ^
+native/old.inc:824:69: error: no member named 'hit' in 'Pass'
+  824 |         P.low = std::min(P.low, z), P.high = std::max(P.high, z), P.hit = true;
+      |                                                                   ~ ^
+38 errors generated.

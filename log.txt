@@ -1,16 +1,40 @@
 345 functions, 414 old ones, 210 again under an older name
-== rd-132328_look
-[Test] Thread-0 runs on the first thread
-2026-12-27 11:51:39.416 java[7306:20750] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
-[CrystallGL] glSelectBuffer is missing
-[CrystallGL] glRenderMode is missing
-[CrystallGL] glInitNames is missing
-[CrystallGL] glPushName is missing
-[CrystallGL] glPopName is missing
-the game ended with 0
-== c0.30_01c_look
-the game ended with 9
-== inf-20100618_look
-[Test] the game runs on the first thread
-2026-12-27 11:58:54.041 java[18012:48695] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
-the game ended with 9
+native/old.inc:777:4: error: redefinition of 'P' with a different type: 'struct Pick &' vs 'struct Pass'
+native/old.inc:781:12: error: no member named 'hit' in 'Pass'
+native/old.inc:782:37: error: no member named 'into' in 'Pass'
+native/old.inc:782:47: error: no member named 'used' in 'Pass'
+native/old.inc:782:56: error: no member named 'size' in 'Pass'
+native/old.inc:782:64: error: no member named 'into' in 'Pass'
+native/old.inc:782:71: error: no member named 'used' in 'Pass'
+native/old.inc:782:91: error: no member named 'overflow' in 'Pass'
+native/old.inc:783:19: error: no member named 'names' in 'Pass'
+native/old.inc:784:20: error: no member named 'low' in 'Pass'
+native/old.inc:784:57: error: no member named 'high' in 'Pass'
+native/old.inc:785:23: error: no member named 'names' in 'Pass'
+native/old.inc:786:7: error: no member named 'hits' in 'Pass'
+native/old.inc:786:17: error: no member named 'hit' in 'Pass'
+native/old.inc:786:32: error: no member named 'low' in 'Pass'
+native/old.inc:786:43: error: no member named 'high' in 'Pass'
+native/old.inc:788:57: error: no member named 'into' in 'Pass'
+native/old.inc:788:72: error: no member named 'size' in 'Pass'
+native/old.inc:791:44: error: no member named 'overflow' in 'Pass'
+native/old.inc:791:62: error: no member named 'hits' in 'Pass'
+native/old.inc:793:7: error: no member named 'used' in 'Pass'
+native/old.inc:793:16: error: no member named 'hits' in 'Pass'
+native/old.inc:793:28: error: no member named 'overflow' in 'Pass'
+native/old.inc:793:41: error: no member named 'hit' in 'Pass'
+native/old.inc:793:56: error: no member named 'low' in 'Pass'
+native/old.inc:793:67: error: no member named 'high' in 'Pass'
+native/old.inc:793:79: error: no member named 'names' in 'Pass'
+native/old.inc:796:75: error: no member named 'names' in 'Pass'
+native/old.inc:797:82: error: no member named 'names' in 'Pass'
+native/old.inc:798:78: error: no member named 'names' in 'Pass'
+native/old.inc:798:95: error: no member named 'names' in 'Pass'
+native/old.inc:799:89: error: no member named 'names' in 'Pass'
+native/old.inc:799:106: error: no member named 'names' in 'Pass'
+native/old.inc:824:11: error: no member named 'low' in 'Pass'
+native/old.inc:824:28: error: no member named 'low' in 'Pass'
+native/old.inc:824:39: error: no member named 'high' in 'Pass'
+native/old.inc:824:57: error: no member named 'high' in 'Pass'
+native/old.inc:824:69: error: no member named 'hit' in 'Pass'
+38 errors generated.
