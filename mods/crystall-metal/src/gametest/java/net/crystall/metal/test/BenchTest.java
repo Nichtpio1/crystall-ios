@@ -69,16 +69,19 @@ public class BenchTest implements FabricClientGameTest {
 
     private static void scene(ClientGameTestContext context, String name) {
         String[] parts = {"old", "lists", "sides, 24", "sides, 128", "all", "all, 75 %"};
-        double[][] times = new double[parts.length][3];
+        // Many short turns: other programs on the test computer then disturb all of them alike
+        int turns = 15;
+        double[][] times = new double[parts.length][turns];
         String[] more = new String[parts.length];
-        for (int turn = 0; turn < 3; turn++) {
-            for (int p = 0; p < parts.length; p++) {
+        for (int turn = 0; turn < turns; turn++) {
+            for (int i = 0; i < parts.length; i++) {
+                int p = turn % 2 == 0 ? i : parts.length - 1 - i;
                 choose(context, p);
                 context.waitTicks(3);
                 int t = turn, part = p;
                 context.runOnClient(c -> {
                     FastDraw.squares = FastDraw.drawn = FastDraw.calls = FastDraw.foggy = FastDraw.hidden = 0;
-                    times[part][t] = median(c, 1.0, more, part);
+                    times[part][t] = median(c, 0.35, more, part);
                 });
                 if (turn == 0) {
                     context.takeScreenshot(name + "-" + p);
@@ -87,8 +90,13 @@ public class BenchTest implements FabricClientGameTest {
         }
         StringBuilder out = new StringBuilder();
         for (int p = 0; p < parts.length; p++) {
-            Arrays.sort(times[p]);
-            out.append(String.format("%-7s %-12s %6.2f ms = %4.0f fps  %s%n", name, parts[p], times[p][1], 1000 / times[p][1], more[p]));
+            double[] gain = new double[turns], sorted = times[p].clone();
+            for (int t = 0; t < turns; t++) {
+                gain[t] = 100 * (times[0][t] / times[p][t] - 1);
+            }
+            Arrays.sort(gain);
+            Arrays.sort(sorted);
+            out.append(String.format("%-7s %-12s %6.2f ms = %4.0f fps, against old %+5.1f %% (half of the turns: %+.1f to %+.1f)  %s%n", name, parts[p], sorted[turns / 2], 1000 / sorted[turns / 2], gain[turns / 2], gain[turns / 4], gain[turns * 3 / 4], more[p]));
         }
         choose(context, 4);
         System.out.println("[Bench]\n" + out);
@@ -113,7 +121,7 @@ public class BenchTest implements FabricClientGameTest {
             long[] all = new long[20000];
             int n = 0;
             long start = System.nanoTime();
-            while (System.nanoTime() - start < 400_000_000L) {
+            while (System.nanoTime() - start < 150_000_000L) {
                 Picture.draw(client);
             }
             FastDraw.squares = FastDraw.drawn = FastDraw.calls = FastDraw.foggy = FastDraw.hidden = 0;
