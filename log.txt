@@ -1,0 +1,4 @@
+345 functions, 414 old ones, 210 again under an older name
+native/pack.inc:14:158: error: redefinition of enumerator 'P_ALL'
+native/pack.inc:16:5: error: excess elements in array initializer
+2 errors generated.

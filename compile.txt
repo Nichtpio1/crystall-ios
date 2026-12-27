@@ -1,0 +1,12 @@
+In file included from native/gl.mm:1626:
+native/pack.inc:14:158: error: redefinition of enumerator 'P_ALL'
+   14 | enum { P_TERRAIN, P_WATER, P_ENTITY, P_ENTITY_LATE, P_DUST, P_PARTICLES, P_WEATHER, P_HAND, P_SHADOW, P_HEAVEN, P_WORLD, P_STEADY, P_BRIGHT, P_GLOW, P_LAST, P_ALL };
+      |                                                                                                                                                              ^
+/Applications/Xcode_16.4.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/wait.h:80:2: note: previous definition is here
+   80 |         P_ALL,
+      |         ^
+In file included from native/gl.mm:1626:
+native/pack.inc:16:5: error: excess elements in array initializer
+   16 |     {"solid", "TERRAIN"}, {"water", ""}, {"solid", "ENTITY"}, {"solid", "ENTITY,LATE"}, {"solid", "PARTICLES"}, {"solid", "PARTICLES,LATE"}, {"solid", "PARTICLES,RAIN,LATE"}, {"solid", "ENTITY,HAND"},
+      |     ^~~~~~~~~~~~~~~~~~~~
+2 errors generated.
