@@ -1,0 +1,88 @@
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/natives-rd-160052/libglfw_real.dylib: replacing existing signature
+Note: /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../../../JavaApp/src/launcher/net/kdt/pojavlaunch/PojavClassLoader.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+[Test] Thread-0 runs on the first thread
+[LWJGL] Version: 3.3.3-snapshot+SNAPSHOT
+	 OS: Mac OS X v15.8.3
+	JRE: macOS aarch64 1.8.0_514
+	JVM: OpenJDK 64-Bit Server VM v25.514-b01 by Azul Systems, Inc.
+[LWJGL] Loading JNI library: lwjgl
+	Module: org.lwjgl
+	Extracting: file:/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/build/play/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar!/macos/arm64/org/lwjgl/liblwjgl.dylib
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/liblwjgl.dylib
+[LWJGL] Loading library: /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/natives-rd-160052/libshim.dylib
+	Module: org.lwjgl.glfw
+	Success
+[LWJGL] Loading library: objc
+	Module: org.lwjgl
+	libobjc.dylib not found in org.lwjgl.librarypath=/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64
+[LWJGL] MemoryUtil allocator: StdlibAllocator
+	Loaded from system paths: /usr/lib/libobjc.A.dylib
+[LWJGL] Initial mode: 1024 x 640 x 24 @60Hz
+LWJGLX: switch fullscreen to true
+2026-12-27 19:38:18.379 java[1619:8048] Metal API Validation Enabled
+2026-12-27 19:38:18.678 java[1619:8048] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[LWJGL] Closure Registry: ConcurrentHashMap
+LWJGLX: ready-handle context created
+LWJGLX: GL caps init
+[LWJGL] Loading JNI library: lwjgl_opengl
+	Module: org.lwjgl.opengl
+	Extracting: file:/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/build/play/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar!/macos/arm64/org/lwjgl/opengl/liblwjgl_opengl.dylib
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/liblwjgl_opengl.dylib
+[LWJGL] Loading library: /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/libcrystallgl.dylib
+	Module: org.lwjgl.opengl
+	Success
+Grab: false
+java.io.FileNotFoundException: level.dat (No such file or directory)
+	at java.io.FileInputStream.open0(Native Method)
+	at java.io.FileInputStream.open(FileInputStream.java:195)
+	at java.io.FileInputStream.<init>(FileInputStream.java:138)
+	at com.mojang.rubydung.level.Level.load(Level.java:79)
+	at com.mojang.rubydung.level.Level.<init>(Level.java:29)
+	at com.mojang.rubydung.RubyDung.init(RubyDung.java:98)
+	at com.mojang.rubydung.RubyDung.run(RubyDung.java:126)
+	at java.lang.Thread.run(Thread.java:750)
+	at crystalltest.Start.run(Start.java:48)
+	at com.mojang.rubydung.RubyDung.main(RubyDung.java:477)
+Grab: true
+/terrain.png -> 1
+2026-12-27 19:38:19.298 java[1619:8048] [JRSAppKitAWT markAppIsDaemon]: Process manager already initialized: can't fully enable headless mode.
+/char.png -> 2
+[Shim] focus
+1 fps, 16
+[Shim] wait 25
+1 fps, 16
+118 fps, 1888
+[Shim] save /Users/runner/work/_temp/results/rd-160052/01-start.png
+[Shim] picture /Users/runner/work/_temp/results/rd-160052/01-start.png ok
+[Shim] click 640 276
+[Shim] wait 3
+[Shim] save /Users/runner/work/_temp/results/rd-160052/02-clicked.png
+[Shim] picture /Users/runner/work/_temp/results/rd-160052/02-clicked.png ok
+[Shim] click 640 126
+[Shim] wait 30
+[Shim] save /Users/runner/work/_temp/results/rd-160052/03-world.png
+[Shim] picture /Users/runner/work/_temp/results/rd-160052/03-world.png ok
+[Shim] click 640 320
+[Shim] time things
+[Shim] TIME things: 435 fps
+[Shim] save /Users/runner/work/_temp/results/rd-160052/04-playing.png
+[Shim] picture /Users/runner/work/_temp/results/rd-160052/04-playing.png ok
+[Shim] hold 87
+[Shim] release 87
+[Shim] hold 32
+[Shim] wait 0.3
+[Shim] release 32
+[Shim] save /Users/runner/work/_temp/results/rd-160052/05-walked.png
+[Shim] picture /Users/runner/work/_temp/results/rd-160052/05-walked.png ok
+[Shim] key 292
+[Shim] save /Users/runner/work/_temp/results/rd-160052/06-f3.png
+[Shim] picture /Users/runner/work/_temp/results/rd-160052/06-f3.png ok
+[Shim] key 292
+[Shim] key 69
+[Shim] save /Users/runner/work/_temp/results/rd-160052/07-inventory.png
+[Shim] picture /Users/runner/work/_temp/results/rd-160052/07-inventory.png ok
+[Shim] save /Users/runner/work/_temp/results/rd-160052/08-escape.png
+[Shim] picture /Users/runner/work/_temp/results/rd-160052/08-escape.png ok
+[Shim] quit
+the game ended with 0
