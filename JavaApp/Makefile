@@ -16,7 +16,8 @@ JCFLAGS := -cp "$(subst $() $(),:,$(wildcard $(SOURCEDIR)/*/):$(wildcard libs/*/
 all: $(TARGETS)
 	
 # Sometimes the CI produces empty class file resulting in broken jar, so we check and abort here
-check_empty_classes:
+# After the classes, not next to them: a file that is being copied is empty for a moment
+check_empty_classes: $(CLASSES)
 	@set -e
 	@echo "Checking for empty class files"
 	$(eval EMPTY_CLASSES := $(shell find $(OUTPUTDIR) -name '*.class' -size 0))
@@ -67,4 +68,4 @@ clean:
 	rm -rf $(OUTPUTDIR)
 
 .SUFFIXES: .java
-.PHONY: all clean
+.PHONY: all clean check_empty_classes
