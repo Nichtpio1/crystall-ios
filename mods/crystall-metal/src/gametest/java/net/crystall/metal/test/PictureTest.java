@@ -27,6 +27,9 @@ public class PictureTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
+        if (Boolean.getBoolean("crystall.bench")) {
+            return;
+        }
         context.runOnClient(client -> {
             client.options.getMaxFps().setValue(260);
             client.options.getEnableVsync().setValue(false);

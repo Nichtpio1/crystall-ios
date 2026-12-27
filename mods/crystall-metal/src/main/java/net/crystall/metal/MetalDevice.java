@@ -4,6 +4,7 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
@@ -50,6 +51,22 @@ public final class MetalDevice implements GpuDevice {
     /** Minecraft swaps the window's buffers here. */
     public static void endFrame() {
         Recorder.endFrame();
+    }
+
+    /** How long the graphics chip took for the newest finished picture; 0 when nobody knows (OpenGL) */
+    public static double gpuMillis() {
+        return RenderSystem.getDevice() instanceof MetalDevice ? CM.gpuTime() / 1e6 : 0;
+    }
+
+    /** Draws one picture into a larger one. false when this device leaves it to the caller */
+    public boolean upscale(GpuTextureView from, GpuTextureView to) {
+        if (CM.VULKAN) {
+            return false;
+        }
+        Recorder.op(Recorder.UPSCALE, 0, 16);
+        Recorder.l(((MetalTextureView) from).pointer);
+        Recorder.l(((MetalTextureView) to).pointer);
+        return true;
     }
 
     public static void setVsync(boolean on) {

@@ -13,7 +13,8 @@
   "license": "GPL-3.0-or-later",
   "environment": "client",
   "mixins": [
-    "crystall-metal.mixins.json"
+    "crystall-metal.mixins.json",
+    "crystall-fast.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.16.0",

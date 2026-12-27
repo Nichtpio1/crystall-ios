@@ -6,7 +6,8 @@
   "environment": "client",
   "entrypoints": {
     "fabric-client-gametest": [
-      "net.crystall.metal.test.PictureTest"
+      "net.crystall.metal.test.PictureTest",
+      "net.crystall.metal.test.BenchTest"
     ]
   },
   "mixins": [

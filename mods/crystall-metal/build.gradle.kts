@@ -45,6 +45,8 @@ loom {
             property("fabric.client.gametest.disableNetworkSynchronizer")
             property("crystall.metal.lib", providers.gradleProperty("metalLib").getOrElse("off"))
             property("crystall.test.packs", providers.gradleProperty("packs").getOrElse("false"))
+            property("crystall.bench", providers.gradleProperty("bench").getOrElse("false"))
+            property("crystall.bench.far", providers.gradleProperty("far").getOrElse("12"))
             property("crystall.test.times", providers.gradleProperty("times").getOrElse("times.txt"))
             programArgs("--width", providers.gradleProperty("w").getOrElse("1280"), "--height", providers.gradleProperty("h").getOrElse("720"))
             runDir(providers.gradleProperty("runDir").getOrElse("run"))

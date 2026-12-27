@@ -25,6 +25,8 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.crystall.metal.shaders.BlockIds;
+import net.crystall.metal.fast.Faces;
+import net.crystall.metal.fast.Fast;
 import net.crystall.metal.shaders.Frame;
 import net.crystall.metal.shaders.RawTexture;
 import net.crystall.metal.shaders.ShaderPack;
@@ -1534,6 +1536,7 @@ public final class ShaderRenderer {
         }
         boolean translucent = water && !"false".equals(this.pack.properties.get("shadowTranslucent"));
         this.shadowSolid = translucent && this.usesShadow1 ? 1 : 0;
+        int lit = Faces.lit(this.frame.toLight());
         for (int half = 0; half < 2; half++) {
             if (half == 1) {
                 if (!translucent) {
@@ -1570,7 +1573,12 @@ public final class ShaderRenderer {
                     } else {
                         pass.setIndexBuffer(b.getIndexBuffer(), b.getIndexType());
                     }
-                    pass.drawIndexed(0, 0, b.getIndexCount(), 1);
+                    Faces faces = b instanceof Faces.Holder h && Fast.world() && Fast.faces ? h.crystall$faces() : null;
+                    if (faces == null) {
+                        pass.drawIndexed(0, 0, b.getIndexCount(), 1);
+                    } else {
+                        faces.draw(lit, (start, count) -> pass.drawIndexed(0, start * 6, count * 6, 1));
+                    }
                 }
             }
             pass.close();

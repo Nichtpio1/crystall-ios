@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.crystall.metal.fast.mixin",
+  "plugin": "net.crystall.metal.fast.FastPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BuffersMixin",
+    "BuiltBufferMixin",
+    "ChunkRenderDataMixin",
+    "FogRendererMixin",
+    "GameRendererMixin",
+    "MinecraftClientMixin",
+    "SectionBuilderMixin",
+    "SectionRenderStateMixin",
+    "StorageAccess",
+    "WorldRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

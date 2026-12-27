@@ -92,6 +92,11 @@ public final class Frame {
     }
 
     /** Whether a chunk section around a point (seen from the camera) can throw a shadow into the map */
+    /** The direction from the world to the sun or the moon, as the shadow map sees it */
+    public Vector3f toLight() {
+        return new Vector3f(this.shadowView.m02(), this.shadowView.m12(), this.shadowView.m22());
+    }
+
     public boolean inShadow(double x, double y, double z) {
         float r = this.shadowDistance + 14;
         if (this.renderMultiplier > 0) {

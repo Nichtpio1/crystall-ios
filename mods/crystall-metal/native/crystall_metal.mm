@@ -12,6 +12,9 @@
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 #import <QuartzCore/CAMetalLayer.h>
+#if __has_include(<MetalFX/MetalFX.h>)
+#import <MetalFX/MetalFX.h>
+#endif
 #include <dlfcn.h>
 #include <TargetConditionals.h>
 #if TARGET_OS_OSX
@@ -554,7 +557,7 @@ enum Op {
     OP_MIPS, OP_CLEAR_FLOAT,
     // Minecraft 26.2 and later
     OP_BEGIN_PASS, OP_VERTICES_AT, OP_DRAWI_FULL, OP_DRAW_FULL, OP_DRAWI_INDIRECT, OP_DRAW_INDIRECT, OP_PUSH, OP_CLEAR_AREA, OP_VIEWPORT,
-    OP_DISPATCH
+    OP_DISPATCH, OP_UPSCALE
 };
 enum Kind { K_BUF = 1, K_TEX, K_VIEW, K_SAMP, K_PIPE, K_MEMORY };
 
@@ -1233,6 +1236,89 @@ static void present(View *v) {
 #endif
 }
 
+// ---- the world was drawn smaller (Upscale.java) and becomes as large as the screen
+
+#if __has_include(<MetalFX/MetalFX.h>)
+// MetalFX is Apple's own, on iOS 16 and macOS 13. The library also has to start where it does not exist, so it is
+// looked for by name and never linked
+static id<MTLFXSpatialScaler> scaler API_AVAILABLE(ios(16.0), macos(13.0));
+
+static bool metalFX(View *from, View *to) {
+    if (@available(iOS 16.0, macOS 13.0, *)) {
+        static Class kind;
+        static bool looked, broken;
+        if (!looked) {
+            looked = true;
+            dlopen("/System/Library/Frameworks/MetalFX.framework/MetalFX", RTLD_LAZY);
+            kind = NSClassFromString(@"MTLFXSpatialScalerDescriptor");
+            if (kind && ![kind supportsDevice:dev]) kind = nil;
+            LOG(@"MetalFX is %@", kind ? @"there" : @"not there");
+        }
+        if (!kind || broken) return false;
+        id<MTLTexture> a = from->t, b = to->t;
+        if (a.width > b.width || a.height > b.height) return false;
+        if (!scaler || scaler.inputWidth != a.width || scaler.inputHeight != a.height || scaler.outputWidth != b.width || scaler.outputHeight != b.height) {
+            // The old one may still be at work for a frame before this one
+            if (scaler) garbage.push_back({cur, K_MEMORY, nullptr, (id<MTLBuffer>)(id)scaler, 0});
+            MTLFXSpatialScalerDescriptor *d = [kind new];
+            d.colorTextureFormat = a.pixelFormat;
+            d.outputTextureFormat = b.pixelFormat;
+            d.inputWidth = a.width;
+            d.inputHeight = a.height;
+            d.outputWidth = b.width;
+            d.outputHeight = b.height;
+            d.colorProcessingMode = MTLFXSpatialScalerColorProcessingModePerceptual;
+            scaler = [d newSpatialScalerWithDevice:dev];
+            if (!scaler || (scaler.colorTextureUsage & ~a.usage) || (scaler.outputTextureUsage & ~b.usage)) {
+                LOG(@"MetalFX does not work with these pictures");
+                scaler = nil;
+                broken = true;
+                return false;
+            }
+        }
+        scaler.colorTexture = a;
+        scaler.outputTexture = b;
+        [scaler encodeToCommandBuffer:mainCommands()];
+        return true;
+    }
+    return false;
+}
+#else
+static bool metalFX(View *, View *) { return false; }
+#endif
+
+static void upscale(View *from, View *to) {
+    flushClear(from->tex);
+    endRender(false);  // the depth of the small picture is not looked at any more
+    endBlit();
+    from->tex->lastUse = to->tex->lastUse = cur;
+    to->tex->clearPending = false;
+    if (metalFX(from, to)) return;
+    static std::map<MTLPixelFormat, id<MTLRenderPipelineState>> &pipes = *new std::map<MTLPixelFormat, id<MTLRenderPipelineState>>;
+    id<MTLRenderPipelineState> &pipe = pipes[to->tex->pf];
+    if (!pipe) {
+        MTLRenderPipelineDescriptor *d = [MTLRenderPipelineDescriptor new];
+        d.vertexFunction = [builtins newFunctionWithName:@"cm_full"];
+        d.fragmentFunction = [builtins newFunctionWithName:@"cm_larger"];
+        d.colorAttachments[0].pixelFormat = to->tex->pf;
+        NSError *err = nil;
+        pipe = [dev newRenderPipelineStateWithDescriptor:d error:&err];
+        if (!pipe) LOG(@"upscale pipeline: %@", err);
+    }
+    if (!pipe) return;
+    MTLRenderPassDescriptor *d = [MTLRenderPassDescriptor renderPassDescriptor];
+    d.colorAttachments[0].texture = to->t;
+    d.colorAttachments[0].loadAction = MTLLoadActionDontCare;
+    d.colorAttachments[0].storeAction = MTLStoreActionStore;
+    id<MTLRenderCommandEncoder> e = [mainCommands() renderCommandEncoderWithDescriptor:d];
+    float z[4] = {0, 0, 0, 0};
+    [e setRenderPipelineState:pipe];
+    [e setVertexBytes:z length:16 atIndex:0];
+    [e setFragmentTexture:from->t atIndex:0];
+    [e drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+    [e endEncoding];
+}
+
 static void release(Garbage &g) {
     switch (g.kind) {
         case K_BUF: {
@@ -1678,6 +1764,11 @@ static void run(const uint8_t *data, size_t len) {
                 src->lastUse = dst->lastUse = cur;
                 break;
             }
+            case OP_UPSCALE: {
+                View *from = r.o<View>();
+                upscale(from, r.o<View>());
+                break;
+            }
             case OP_PRESENT: present(r.o<View>()); break;
             case OP_DELETE: garbage.push_back({cur, a, r.o<void>(), nil, 0}); break;
             case OP_COMMIT: commit(r.l()); break;
@@ -1739,6 +1830,19 @@ static NSString *const BUILTIN_SOURCE = @"#include <metal_stdlib>\n"
 "fragment float4 cm_present(V in [[stage_in]], texture2d<float> t [[texture(0)]]) {\n"
 "    constexpr sampler s(filter::linear);\n"
 "    return float4(t.sample(s, in.uv).rgb, 1);\n"
+"}\n"
+// Catmull-Rom with five looks at the picture instead of sixteen, kept between the neighbours (as in Upscale.java)
+"fragment float4 cm_larger(V in [[stage_in]], texture2d<float> t [[texture(0)]]) {\n"
+"    constexpr sampler s(filter::linear, address::clamp_to_edge);\n"
+"    float2 size = float2(t.get_width(), t.get_height()), one = 1 / size, at = in.uv * size, mid = floor(at - .5) + .5, f = at - mid;\n"
+"    float2 w0 = f * (-.5 + f * (1 - .5 * f)), w1 = 1 + f * f * (-2.5 + 1.5 * f), w2 = f * (.5 + f * (2 - 1.5 * f)), w3 = f * f * (-.5 + .5 * f), w12 = w1 + w2;\n"
+"    float2 p0 = (mid - 1) * one, p3 = (mid + 2) * one, p12 = (mid + w2 / w12) * one;\n"
+"    float a = w12.x * w12.y, b = w12.x * w0.y, d = w12.x * w3.y, e = w0.x * w12.y, g = w3.x * w12.y;\n"
+"    float3 sum = (t.sample(s, p12).rgb * a + t.sample(s, float2(p12.x, p0.y)).rgb * b + t.sample(s, float2(p12.x, p3.y)).rgb * d\n"
+"        + t.sample(s, float2(p0.x, p12.y)).rgb * e + t.sample(s, float2(p3.x, p12.y)).rgb * g) / (a + b + d + e + g);\n"
+"    float3 n0 = t.sample(s, mid * one).rgb, n1 = t.sample(s, (mid + float2(1, 0)) * one).rgb;\n"
+"    float3 n2 = t.sample(s, (mid + float2(0, 1)) * one).rgb, n3 = t.sample(s, (mid + 1) * one).rgb;\n"
+"    return float4(clamp(sum, min(min(n0, n1), min(n2, n3)), max(max(n0, n1), max(n2, n3))), 1);\n"
 "}\n";
 
 #if TARGET_OS_OSX
