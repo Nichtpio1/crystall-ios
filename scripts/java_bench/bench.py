@@ -16,7 +16,7 @@ def young(n): return [a.replace("NewSizePercent=20", "NewSizePercent=%d" % n) fo
 ALL = {
     "same": (base, base),
     "smallclass": (base, (J21, G1 + [CCP, XMS])),
-    "noverify": (base, (J21, G1 + [FAT, XMS, "-XX:-BytecodeVerificationRemote"])),
+    "noverify": (base, (J21, G1 + [FAT, XMS, "-XX:+UnlockDiagnosticVMOptions", "-XX:-BytecodeVerificationRemote"])),
     "huge": (base, (J21, G1 + [FAT, XMS, "-XX:-DontCompileHugeMethods"])),
     "nodes": (base, (J21, G1 + [FAT, XMS] + C2)),
     "plaing1": (base, (J21, ["-XX:+UseG1GC", FAT, XMS])),

@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: [same, smallclass, noverify, huge, nodes, plaing1, young40, xms, parallel, java25, small25, compact25]
+        v: [same, noverify, java25]
     permissions:
       contents: write
     steps:
@@ -27,7 +27,7 @@ jobs:
           distribution: temurin
       - run: |
           mkdir -p out
-          python3 scripts/java_bench/bench.py ${{ matrix.v }} "$PWD/out" 5 > log.txt 2>&1 || true
+          python3 scripts/java_bench/bench.py ${{ matrix.v }} "$PWD/out" 10 > log.txt 2>&1 || true
           tail -c 6000 log.txt | tee "out/log-${{ matrix.v }}.txt"
       - run: |
           cd out
