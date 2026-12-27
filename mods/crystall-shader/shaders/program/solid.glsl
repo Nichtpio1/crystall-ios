@@ -137,7 +137,7 @@ void main() {
     if (filled > 0.3) {
         float column = floor(uv.x * 16.0), chance = fract(sin(column * 12.9898 + 4.1) * 43758.5453);
         float along = fract(uv.y * 1.5 + chance * 7.0), across = abs(fract(uv.x * 16.0) - 0.5);
-        c = vec4(0.60, 0.68, 0.82, 0.9 * step(0.45, chance) * step(across, 0.22) * smoothstep(0.0, 0.10, along) * smoothstep(0.42, 0.30, along)) * vec4(1.0, 1.0, 1.0, tint.a);
+        c = vec4(0.60, 0.68, 0.82, 0.8 * step(0.74, chance) * step(across, 0.16) * smoothstep(0.0, 0.08, along) * smoothstep(0.26, 0.18, along)) * vec4(1.0, 1.0, 1.0, tint.a);
     }
 #endif
 #ifdef ENTITY
