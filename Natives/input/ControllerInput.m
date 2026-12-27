@@ -490,6 +490,7 @@ static void FarStick(int16_t x, int16_t y, float dead, float *outX, float *outY)
     [vc controllerSetKeyboardShown:NO];
     static NSMutableString *typed;
     typed = [NSMutableString new];
+    CallbackBridge_setTyping(YES);
     CrystallPadKeyboard *keyboard = [CrystallPadKeyboard showIn:vc.rootView ?: vc.view];
     keyboard.placeholder = localize(@"crystall.controller.type_here", nil);
     keyboard.insert = ^(NSString *text) {
@@ -521,6 +522,7 @@ static void FarStick(int16_t x, int16_t y, float dead, float *outX, float *outY)
         return typed;
     };
     keyboard.closed = ^{
+        CallbackBridge_setTyping(NO);
         keyboardShownByPad = NO;
     };
     [keyboard refreshText];

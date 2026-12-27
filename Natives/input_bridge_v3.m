@@ -536,8 +536,45 @@ void CallbackBridge_nativeSendCursorPos(char event, CGFloat x, CGFloat y) {
     }
 }
 
+static char currMods;
+
+// Ctrl for sprinting, or Shift for sneaking, can still be held (a switch among the controls, a controller) when the chat
+// opens. With it the delete key takes a whole word at a time, so while somebody types they count as let go
+static const int typingKeys[] = {GLFW_KEY_LEFT_SHIFT, GLFW_KEY_RIGHT_SHIFT, GLFW_KEY_LEFT_CONTROL, GLFW_KEY_RIGHT_CONTROL,
+    GLFW_KEY_LEFT_ALT, GLFW_KEY_RIGHT_ALT, GLFW_KEY_LEFT_SUPER, GLFW_KEY_RIGHT_SUPER};
+static BOOL typing, typingHeld[8];
+static char typingMods;
+
+void CallbackBridge_setTyping(BOOL on) {
+    if (on == typing || !keyDownBuffer) return;
+    typing = on;
+    for (int i = 0; i < 8; i++) {
+        jbyte *down = &keyDownBuffer[typingKeys[i] - 31];
+        if (on) {
+            typingHeld[i] = *down != 0;
+            *down = 0;
+        } else if (typingHeld[i]) {
+            *down = 1;
+        }
+    }
+    const char keys = GLFW_MOD_SHIFT | GLFW_MOD_CONTROL | GLFW_MOD_ALT;
+    if (on) {
+        typingMods = currMods & keys;
+        currMods &= ~keys;
+    } else {
+        currMods |= typingMods;
+    }
+}
+
+// Let go while typing: then it is not held afterwards either
+static void typingReleased(int key) {
+    for (int i = 0; i < 8; i++) if (typingKeys[i] == key) typingHeld[i] = NO;
+    if (key == GLFW_KEY_LEFT_SHIFT || key == GLFW_KEY_RIGHT_SHIFT) typingMods &= ~GLFW_MOD_SHIFT;
+    if (key == GLFW_KEY_LEFT_CONTROL || key == GLFW_KEY_RIGHT_CONTROL) typingMods &= ~GLFW_MOD_CONTROL;
+    if (key == GLFW_KEY_LEFT_ALT || key == GLFW_KEY_RIGHT_ALT) typingMods &= ~GLFW_MOD_ALT;
+}
+
 char getKeyModifiers(int key, int action) {
-    static char currMods;
     char mod;
     switch (key) {
         case GLFW_KEY_LEFT_SHIFT:
@@ -572,6 +609,7 @@ char getKeyModifiers(int key, int action) {
 void CallbackBridge_nativeSendKey(int key, int scancode, int action, int mods) {
     if (GLFW_invoke_Key && isInputReady) {
         keyDownBuffer[MAX(0, key-31)]=(jbyte)action;
+        if (typing && !action) typingReleased(key);
         // Remembered also when a real keyboard says it by itself: the next click has to carry it (shift-click)
         char held = getKeyModifiers(key, action);
         if (mods == 0) mods = held;

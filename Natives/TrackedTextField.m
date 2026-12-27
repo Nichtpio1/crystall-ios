@@ -15,9 +15,22 @@ extern bool isUseStackQueueCall;
 @interface TrackedTextField()
 @property(nonatomic) int lastTextPos;
 @property(nonatomic) CGFloat lastPointX;
+@property(nonatomic) BOOL deleting;
 @end
 
 @implementation TrackedTextField
+
+- (BOOL)becomeFirstResponder {
+    BOOL typing = [super becomeFirstResponder];
+    if (typing) CallbackBridge_setTyping(YES);
+    return typing;
+}
+
+- (BOOL)resignFirstResponder {
+    BOOL ended = [super resignFirstResponder];
+    if (ended) CallbackBridge_setTyping(NO);
+    return ended;
+}
 
 - (void)sendMultiBackspaces:(int)times {
     for (int i = 0; i < times; i++) {
@@ -89,8 +102,10 @@ extern bool isUseStackQueueCall;
 
 - (void)deleteBackward {
     if (self.text.length > 1) {
-        // Keep the first character (a space)
+        // Keep the first character (a space). iOS may do this by replacing text, which must not delete in the game as well
+        self.deleting = YES;
         [super deleteBackward];
+        self.deleting = NO;
     } else {
         self.text = @" ";
     }
@@ -106,6 +121,7 @@ extern bool isUseStackQueueCall;
 
 // Old name: insertText
 - (NSRange)insertFilteredText:(NSString *)text {
+    if (self.deleting) return [super insertFilteredText:text];
     int cursorPos = [super offsetFromPosition:self.beginningOfDocument toPosition:self.selectedTextRange.start];
 
     int off = self.lastTextPos - cursorPos;
@@ -126,6 +142,7 @@ extern bool isUseStackQueueCall;
 
 - (id)replaceRangeWithTextWithoutClosingTyping:(UITextRange *)range replacementText:(NSString *)text
 {
+    if (self.deleting) return [super replaceRangeWithTextWithoutClosingTyping:range replacementText:text];
     int oldLength = [super offsetFromPosition:range.start toPosition:range.end];
 
     // Delete the range of needs for autocompletion
@@ -139,6 +156,10 @@ extern bool isUseStackQueueCall;
 }
 
 - (void)setAttributedMarkedText:(NSAttributedString *)markedText selectedRange:(NSRange)selectedRange {
+    if (self.deleting) {
+        [super setAttributedMarkedText:markedText selectedRange:selectedRange];
+        return;
+    }
     // Delete the marked range
     NSInteger markedLength = [self offsetFromPosition:self.markedTextRange.start toPosition:self.markedTextRange.end];
     [self sendMultiBackspaces:markedLength];

@@ -193,6 +193,7 @@ add_executable(Crystall
   CrystallServers.m
   CrystallSkins.m
   CrystallWorldViewer.m
+  CrystallKeyboardLanguage.m
   worldfix.c
   CrystallLoadingView.m
   CustomControlsViewController.m
