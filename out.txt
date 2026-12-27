@@ -1,0 +1,4 @@
+225 chunks finished
+kept chunks checked: [(56, 64, -360, 'minecraft:grass'), (264, 67, -344, 'minecraft:grass_block'), (232, 63, -312, 'minecraft:grass_block'), (200, 63, -280, 'minecraft:grass_block'), (168, 83, -248, 'minecraft:oak_leaves'), (136, 72, -216, 'minecraft:grass_block'), (104, 69, -184, 'minecraft:grass_block'), (72, 84, -152, 'minecraft:grass_block')]
+level.dat 1531 bytes
+SERVER: 8 of 8 kept blocks are there, the rest of the world is empty
