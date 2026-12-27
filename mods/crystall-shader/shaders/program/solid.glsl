@@ -54,7 +54,7 @@ void main() {
     snowy = 0.0;
 #if defined TERRAIN && defined SHINY_BLOCKS
     int smoothness = int(mc_Entity.x + 0.5) - 10010;
-    shiny = smoothness == 1 ? 0.95 : smoothness == 3 ? 0.42 : smoothness == 4 ? 0.60 : smoothness == 5 ? 0.62 : 0.0;
+    shiny = smoothness == 1 ? 0.95 : smoothness == 3 ? 0.42 : smoothness == 4 ? 0.60 : smoothness == 5 ? 0.51 : 0.0;
     snowy = smoothness == 5 ? 1.0 : 0.0;
 #endif
 #endif
