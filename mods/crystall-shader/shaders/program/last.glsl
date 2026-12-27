@@ -36,20 +36,22 @@ float far_(float depth) { return gbufferProjection[3].z / (depth * 2.0 - 1.0 + g
 void main() {
     vec2 px = 1.0 / screen;
     vec2 at = uv;
-    float shade = 1.0;
 #ifdef WATER_DROPS
     float much = isEyeInWater == 0 ? dripping : 0.0;
+    // What runs off moves down as it gets less
+    float fall = (1.0 - much) * 0.85;
 #ifdef OVERWORLD
-    if (rainfall > 0.05 && isEyeInWater == 0) much = max(much, rainfall * 0.42 * inDaylight() * smoothstep(0.05, 0.75, gbufferModelViewInverse[2].y * -1.0));
+    if (rainfall > 0.05 && isEyeInWater == 0) {
+        float wet = rainfall * 0.36 * inDaylight() * smoothstep(0.05, 0.75, gbufferModelViewInverse[2].y * -1.0);
+        if (wet > much) {
+            much = wet;
+            fall = frameTimeCounter * 0.07;
+        }
+    }
 #endif
     if (much > 0.015) {
-        vec2 p = vec2(uv.x * viewWidth / viewHeight, uv.y);
-        vec4 d = dropsAt(p, much);
-        // The first moment all of the water runs off
-        float sheet = smoothstep(0.55, 1.0, dripping);
-        if (sheet > 0.0) d.xy += (textureLod(noisetex, p * vec2(0.55, 0.22) + vec2(0.0, frameTimeCounter * 0.35), 0.0).ba - 0.5) * 0.075 * sheet;
-        at = clamp(uv + d.xy * vec2(viewHeight / viewWidth, 1.0), 0.001, 0.999);
-        shade = d.w;
+        vec2 d = bent(vec2(uv.x * viewWidth / viewHeight, uv.y), much, fall);
+        at = clamp(uv + d * vec2(viewHeight / viewWidth, 1.0), 0.001, 0.999);
     }
 #endif
     vec3 c = textureLod(SCENE, at, 0.0).rgb;
@@ -102,7 +104,6 @@ void main() {
     float air = (0.010 + 0.050 * sq(s) * s + 0.10 * pow(s, 24.0)) * (1.0 - 0.72 * smoothstep(0.15, 0.65, abs(rayLight.y)));
     c += rayColor * small.a * air * (isEyeInWater == 1 ? vec3(0.25, 0.95, 1.0) * 1.6 : vec3(1.0)) * FOG;
 #endif
-    c *= shade;
     // Eyes get used to the dark
     c *= mix(1.75, 1.0, inDaylight());
     c = tone(c);

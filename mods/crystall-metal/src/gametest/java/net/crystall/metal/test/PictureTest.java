@@ -166,6 +166,16 @@ public class PictureTest implements FabricClientGameTest {
             run(world, "weather clear", "time set 1200", "execute at @e[tag=lake] run tp @p ~0.5 ~ ~4.5 90 -8");
             context.waitTicks(170);
             picture(context, name + "-rainbow");
+            // The clouds: up, halfway up in the evening, and far away from high above the ground
+            run(world, "time set 1200", "execute at @e[tag=lake] run tp @p ~0.5 ~ ~-1.5 0 -70");
+            settle(context, 60);
+            picture(context, name + "-sky-up");
+            run(world, "time set 12400", "execute at @e[tag=lake] run tp @p ~0.5 ~ ~-1.5 -90 -30");
+            settle(context, 40);
+            picture(context, name + "-sky-evening");
+            run(world, "execute at @e[tag=lake] run tp @p ~0.5 ~40 ~-1.5 90 -6");
+            settle(context, 60);
+            picture(context, name + "-sky-far");
             run(world, "tp @p @e[tag=back,limit=1]", "execute at @p run tp @p ~ ~ ~ 30 20", "kill @e[tag=back]");
             run(world, "time set 13000");
             settle(context, 40);
