@@ -32,7 +32,6 @@ import net.minecraft.client.render.chunk.ChunkBuilder;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
-import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
@@ -77,7 +76,8 @@ public final class FastDraw {
     private static final BiConsumer<Object, RenderPass.UniformUploader>[][] PLACES = new BiConsumer[RING][];
     private static final ArrayList<RenderPass.RenderObject<Object>> CALLS = new ArrayList<>();
     private static final List<String> OWN = List.of("ChunkSection");
-    private static final Matrix4f VIEW = new Matrix4f();
+    /** As numbers: Matrix4f.getToAddress does not work with Java on Apple's chips */
+    private static final float[] VIEW = new float[16];
     private static int ring, room, most;
     private static @Nullable SectionRenderState state;
     private static @Nullable GpuTextureView atlas;
@@ -101,7 +101,7 @@ public final class FastDraw {
         int wide = atlas.getWidth(0), high = atlas.getHeight(0);
         int align = RenderSystem.getDevice().getUniformOffsetAlignment(), step = (BYTES + align - 1) / align * align;
         makeRoom(chunks.size(), step);
-        VIEW.set(view);
+        view.get(VIEW);
         // Packs have their own fog, or none
         boolean fog = Fast.fog && !ShaderRenderer.isActive() && fogEnd < fogEndFlat;
         double far = (double) fogEnd * fogEnd;
@@ -130,7 +130,9 @@ public final class FastDraw {
                     if (first) {
                         first = false;
                         long p = to + (long) slot * step;
-                        VIEW.getToAddress(p);
+                        for (int f = 0; f < 16; f++) {
+                            MemoryUtil.memPutFloat(p + f * 4L, VIEW[f]);
+                        }
                         MemoryUtil.memPutFloat(p + 64, chunk.method_76298(now));
                         MemoryUtil.memPutInt(p + 72, wide);
                         MemoryUtil.memPutInt(p + 76, high);

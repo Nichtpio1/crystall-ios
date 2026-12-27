@@ -1184,7 +1184,7 @@ static uint64_t nanos(id<MTLCommandBuffer> b) {
 
 // iOS hands out only as many pictures as the screen shows. Whoever asks for the next one too early waits, and the game with
 // them. Without a limit (VSync off, or the switch in Crystall's settings) a picture that would have to wait is not shown.
-static std::atomic<int> underway{0};  // given to the screen, not on it yet
+[[maybe_unused]] static std::atomic<int> underway{0};  // given to the screen, not on it yet
 static std::atomic<bool> vsyncOn{true};
 static bool showsThis() {
 #if TARGET_OS_IPHONE
