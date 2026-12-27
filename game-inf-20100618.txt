@@ -1,0 +1,159 @@
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/natives-inf-20100618/libglfw_real.dylib: replacing existing signature
+Dec 27, 2026 3:57:20 PM net.minecraft.launchwrapper.LogWrapper log
+INFO: Using tweak class name net.minecraft.launchwrapper.AlphaVanillaTweaker
+Dec 27, 2026 3:57:21 PM net.minecraft.launchwrapper.LogWrapper log
+INFO: Launching wrapped minecraft
+AlphaVanillaTweakInjector.class.getClassLoader() = sun.misc.Launcher$AppClassLoader@18b4aac2
+Found likely Minecraft candidate: private net.minecraft.client.d net.minecraft.client.MinecraftApplet.b
+Found File, changing to /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/run-inf-20100618
+java.lang.NullPointerException
+	at net.java.openjdk.cacio.ctc.CTCScreen.<clinit>(CTCScreen.java:142)
+	at net.java.openjdk.cacio.ctc.CTCToolkit.getPlatformWindowFactory(CTCToolkit.java:58)
+	at sun.awt.peer.cacio.CacioToolkit.<init>(CacioToolkit.java:115)
+	at net.java.openjdk.cacio.ctc.CTCToolkit.<init>(CTCToolkit.java:46)
+	at sun.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+	at sun.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:62)
+	at sun.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+	at java.lang.reflect.Constructor.newInstance(Constructor.java:423)
+	at java.lang.Class.newInstance(Class.java:442)
+	at java.awt.Toolkit$2.run(Toolkit.java:869)
+	at java.awt.Toolkit$2.run(Toolkit.java:851)
+	at java.security.AccessController.doPrivileged(Native Method)
+	at java.awt.Toolkit.getDefaultToolkit(Toolkit.java:850)
+	at java.awt.Window.getToolkit(Window.java:1358)
+	at java.awt.Window.init(Window.java:506)
+	at java.awt.Window.<init>(Window.java:537)
+	at java.awt.Frame.<init>(Frame.java:420)
+	at java.awt.Frame.<init>(Frame.java:385)
+	at net.minecraft.launchwrapper.injector.AlphaVanillaTweakInjector.startMinecraft(AlphaVanillaTweakInjector.java:75)
+	at net.minecraft.launchwrapper.injector.AlphaVanillaTweakInjector.main(AlphaVanillaTweakInjector.java:59)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at net.minecraft.launchwrapper.Launch.launch(Launch.java:57)
+	at net.minecraft.launchwrapper.Launch.main(Launch.java:18)
+CacioComponentPeer::setZOrder: NOT YET IMPLEMENTED
+CacioComponentPeer::setZOrder: NOT YET IMPLEMENTED
+Client asked for parameter: fullscreen
+43
+Client asked for parameter: mppass
+Client asked for parameter: loadmap_user
+Client asked for parameter: server
+CacioComponentPeer::setZOrder: NOT YET IMPLEMENTED
+[Test] the game runs on the first thread
+[LWJGL] Version: 3.3.3-snapshot+SNAPSHOT
+	 OS: Mac OS X v15.8.3
+	JRE: macOS aarch64 1.8.0_514
+	JVM: OpenJDK 64-Bit Server VM v25.514-b01 by Azul Systems, Inc.
+[LWJGL] Loading JNI library: lwjgl
+	Module: org.lwjgl
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/liblwjgl.dylib
+[LWJGL] Loading library: /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/natives-inf-20100618/libshim.dylib
+	Module: org.lwjgl.glfw
+	Success
+[LWJGL] Loading library: objc
+	Module: org.lwjgl
+	libobjc.dylib not found in org.lwjgl.librarypath=/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64
+[LWJGL] MemoryUtil allocator: StdlibAllocator
+	Loaded from system paths: /usr/lib/libobjc.A.dylib
+[LWJGL] Initial mode: 1024 x 640 x 24 @60Hz
+2026-12-27 15:57:21.965 java[17395:48742] Metal API Validation Enabled
+2026-12-27 15:57:22.012 java[17395:48742] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[LWJGL] Closure Registry: ConcurrentHashMap
+LWJGLX: ready-handle context created
+LWJGLX: GL caps init
+[LWJGL] Loading JNI library: lwjgl_opengl
+	Module: org.lwjgl.opengl
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/liblwjgl_opengl.dylib
+[LWJGL] Loading library: /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/libcrystallgl.dylib
+	Module: org.lwjgl.opengl
+	Success
+Grab: false
+LWJGL version: 3.3.3-snapshot+SNAPSHOT
+GL RENDERER: Metal, Apple Paravirtual device
+GL VENDOR: Crystall
+GL VERSION: 3.3 Crystall Metal
+OpenGL 3.0: true
+OpenGL 3.1: true
+OpenGL 3.2: true
+ARB_compatibility: false
+PROFILE MASK: 10
+CORE PROFILE: false
+COMPATIBILITY PROFILE: true
+
+Starting up SoundSystem...
+Initializing LWJGL OpenAL
+    (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+[LWJGL] Loading library: openal
+	Module: org.lwjgl.openal
+	Extracting: file:/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/build/play/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar!/macos/arm64/org/lwjgl/openal/libopenal.dylib
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/libopenal.dylib
+OpenAL initialized.
+
+[Shim] focus
+[Shim] wait 25
+[Shim] save /Users/runner/work/_temp/results/inf-20100618/01-start.png
+[Shim] picture /Users/runner/work/_temp/results/inf-20100618/01-start.png ok
+[Shim] click 640 276
+[Shim] wait 3
+[Shim] save /Users/runner/work/_temp/results/inf-20100618/02-clicked.png
+[Shim] picture /Users/runner/work/_temp/results/inf-20100618/02-clicked.png ok
+[Shim] click 640 126
+[Shim] wait 30
+java.lang.IndexOutOfBoundsException: Index: 0, Size: 0
+	at java.util.ArrayList.rangeCheck(ArrayList.java:659)
+	at java.util.ArrayList.get(ArrayList.java:435)
+	at com.a.a.f.a(Unknown Source)
+	at net.minecraft.a.c.b.e(Unknown Source)
+	at net.minecraft.a.a.g.a(Unknown Source)
+	at net.minecraft.client.d.a(Unknown Source)
+	at net.minecraft.client.d.a(Unknown Source)
+	at net.minecraft.client.c.j.a(Unknown Source)
+	at net.minecraft.client.c.j.a(Unknown Source)
+	at net.minecraft.client.c.i.a(Unknown Source)
+	at net.minecraft.client.c.i.e(Unknown Source)
+	at net.minecraft.client.d.l(Unknown Source)
+	at net.minecraft.client.d.run(Unknown Source)
+	at java.lang.Thread.run(Thread.java:750)
+	at crystalltest.Start.start(Start.java:62)
+	at net.minecraft.client.MinecraftApplet.a(Unknown Source)
+	at net.minecraft.client.b.addNotify(Unknown Source)
+	at java.awt.Container.addImpl(Container.java:1124)
+	at java.awt.Container.add(Container.java:975)
+	at net.minecraft.client.MinecraftApplet.init(Unknown Source)
+	at net.minecraft.launchwrapper.injector.AlphaVanillaTweakInjector.startMinecraft(AlphaVanillaTweakInjector.java:148)
+	at net.minecraft.launchwrapper.injector.AlphaVanillaTweakInjector.main(AlphaVanillaTweakInjector.java:59)
+	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.lang.reflect.Method.invoke(Method.java:498)
+	at net.minecraft.launchwrapper.Launch.launch(Launch.java:57)
+	at net.minecraft.launchwrapper.Launch.main(Launch.java:18)
+Grab: true
+[Shim] save /Users/runner/work/_temp/results/inf-20100618/03-world.png
+[Shim] picture /Users/runner/work/_temp/results/inf-20100618/03-world.png ok
+[Shim] click 640 320
+[Shim] time things
+[Shim] TIME things: 81 fps
+[Shim] save /Users/runner/work/_temp/results/inf-20100618/04-playing.png
+[Shim] picture /Users/runner/work/_temp/results/inf-20100618/04-playing.png ok
+[Shim] hold 87
+[Shim] release 87
+[Shim] hold 32
+[Shim] wait 0.3
+[Shim] release 32
+[Shim] save /Users/runner/work/_temp/results/inf-20100618/05-walked.png
+[Shim] picture /Users/runner/work/_temp/results/inf-20100618/05-walked.png ok
+[Shim] key 292
+[Shim] save /Users/runner/work/_temp/results/inf-20100618/06-f3.png
+[Shim] picture /Users/runner/work/_temp/results/inf-20100618/06-f3.png ok
+[Shim] key 292
+[Shim] key 69
+[Shim] save /Users/runner/work/_temp/results/inf-20100618/07-inventory.png
+[Shim] picture /Users/runner/work/_temp/results/inf-20100618/07-inventory.png ok
+Grab: false
+[Shim] save /Users/runner/work/_temp/results/inf-20100618/08-escape.png
+[Shim] picture /Users/runner/work/_temp/results/inf-20100618/08-escape.png ok
+[Shim] quit
+the game ended with 0
