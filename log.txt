@@ -27,25 +27,25 @@ net.fabricmc.loader.impl.launch.knot.KnotClient
 26.3 javac 0 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-made build/agent.jar 204431
+made build/agent.jar 205386
 26.3 javac 0 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-made build/mods/Crystall-Metal-Mac-26.3.jar 247060
-made build/agent.jar 204431
-title: 60 fps
-day: 4353 fps
-far: 5092 fps
+made build/mods/Crystall-Metal-Mac-26.3.jar 248015
+made build/agent.jar 205386
+title: 59 fps
+day: 3397 fps
+far: 3874 fps
 pack bsl-shaders is on
-bsl-shaders-day: 2686 fps
+bsl-shaders-day: 2099 fps
 pack complementary-reimagined is on
-complementary-reimagined-day: 1038 fps
+complementary-reimagined-day: 844 fps
 pack complementary-unbound is on
-complementary-unbound-day: 943 fps
+complementary-unbound-day: 792 fps
 pack makeup-ultra-fast-shaders is on
-makeup-ultra-fast-shaders-day: 2773 fps
+makeup-ultra-fast-shaders-day: 2378 fps
 pack solas-shader is on
-solas-shader-day: 2553 fps
+solas-shader-day: 2073 fps
 [Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer TerrainUniform of shadow for solid_terrain in bsl-shaders.zip
 [Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in bsl-shaders.zip
@@ -107,29 +107,29 @@ solas-shader-day: 2553 fps
 [Dry] NOT BOUND: texture specular of final
 [Dry] NOT BOUND: texture gtexture of final
 cut: write error: Broken pipe
-[21:47:03] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-hand
-[21:47:07] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-night
-[21:47:07] [Render thread/INFO]: Shader pack solas-shader.zip: 14 programs, buffers [0, 1, 3, 6, 7] then [0, 1, 3, 6, 7], 9 passes
-[21:47:07] [Render thread/INFO]: Loaded solas-shader.zip in 441 ms
+[23:26:40] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-hand
+[23:26:44] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-night
+[23:26:45] [Render thread/INFO]: Shader pack solas-shader.zip: 14 programs, buffers [0, 1, 3, 6, 7] then [0, 1, 3, 6, 7], 9 passes
+[23:26:45] [Render thread/INFO]: Loaded solas-shader.zip in 569 ms
 [Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in solas-shader.zip
 [Dry] NOT BOUND: buffer TerrainUniform of shadow for solid_terrain in solas-shader.zip
 [Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in solas-shader.zip
 [Dry] NOT BOUND: buffer TerrainUniform of shadow for cutout_terrain in solas-shader.zip
 [Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in solas-shader.zip
 [Dry] NOT BOUND: buffer TerrainUniform of shadow for translucent_terrain in solas-shader.zip
-[21:47:27] [Driver/INFO]: [STDOUT]: [Driver] pack solas-shader is on
-[21:47:29] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-day
-[21:47:34] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 19 of 125: CM.submit < Recorder.flush < Recorder.passEnded < Hooks.translucent
-[21:47:34] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 17 of 125: ShaderRenderer.drawShadows < ShaderRenderer.begin < Hooks.begin < LevelRenderer.render
-[21:47:34] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 8 of 125: BufferBuilder.addVertex < ModelPart$Cube.compile < ModelPart.compile < ModelPart.render
-[21:47:34] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 5 of 125: JNI.invokePZ < SDLEvents.nSDL_PollEvent < SDLEvents.SDL_PollEvent < SDLEventHandler.pollEvents
-[21:47:34] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day: 2553 fps
-[21:47:39] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-far
-[21:47:41] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-sky
-[21:47:44] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-hand
-[21:47:47] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-night
-[21:47:56] [Driver/INFO]: [STDOUT]: [Driver] picture after
-[21:47:56] [Driver/INFO]: [STDOUT]: [Driver] finished
+[23:27:04] [Driver/INFO]: [STDOUT]: [Driver] pack solas-shader is on
+[23:27:07] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-day
+[23:27:12] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 15 of 125: CM.submit < Recorder.flush < Recorder.passEnded < Hooks.translucent
+[23:27:12] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 13 of 125: ShaderRenderer.drawShadows < ShaderRenderer.begin < Hooks.begin < LevelRenderer.render
+[23:27:12] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 9 of 125: LevelRenderer.extractSectionDrawGroups < LevelRenderer.prepareChunkRenders < LevelRenderer.render < GameRenderer.renderLevel
+[23:27:12] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 5 of 125: CM.submit < Recorder.flush < Recorder.commit < Recorder.endFrame
+[23:27:12] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day: 2073 fps
+[23:27:16] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-far
+[23:27:18] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-sky
+[23:27:21] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-hand
+[23:27:25] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-night
+[23:27:33] [Driver/INFO]: [STDOUT]: [Driver] picture after
+[23:27:33] [Driver/INFO]: [STDOUT]: [Driver] finished
 with fabric-api-0.170.0+26.3.jar
 bsl-shaders https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
 complementary-reimagined https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
