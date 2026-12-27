@@ -1,4 +1,4 @@
-Darwin sat12-bq161-47f0ec5d-d40b-437c-bd7a-af8826a3e7dc-B283140121E4.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+Darwin sat12-dp151-9f3a5754-a499-40a7-9ca7-e4c98d8b18ae-E26B90209473.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
 ProductName:		macOS
 ProductVersion:		15.8.3
 BuildVersion:		24H241
@@ -12,9 +12,23 @@ libspirv-cross-hlsl.a
 libspirv-cross-msl.a
 libspirv-cross-reflect.a
 libspirv-cross-util.a
-native/crystall_metal.mm:1187:25: warning: unused variable 'underway' [-Wunused-variable]
- 1187 | static std::atomic<int> underway{0};  // given to the screen, not on it yet
-      |                         ^~~~~~~~
-1 warning generated.
 bench: no picture after 120 s
-bench ended with 1
+bench ended with 0
+ground  old            4.23 ms =  236 fps  graphics chip 4.77 ms, squares 0 of 0, 0 calls, 0 pieces in fog, 0 things hidden
+ground  lists          3.57 ms =  280 fps  graphics chip 3.50 ms, squares 306333 of 306333, 823 calls, 0 pieces in fog, 0 things hidden
+ground  sides, 24      3.38 ms =  296 fps  graphics chip 16.09 ms, squares 166706 of 306333, 1290 calls, 0 pieces in fog, 0 things hidden
+ground  sides, 128     3.76 ms =  266 fps  graphics chip 4.61 ms, squares 185932 of 306333, 999 calls, 0 pieces in fog, 0 things hidden
+ground  all            4.79 ms =  209 fps  graphics chip 11.32 ms, squares 185932 of 306333, 999 calls, 0 pieces in fog, 0 things hidden
+ground  all, 75 %      4.87 ms =  205 fps  graphics chip 3.52 ms, squares 185932 of 306333, 999 calls, 0 pieces in fog, 0 things hidden
+high    old            4.48 ms =  223 fps  graphics chip 4.28 ms, squares 0 of 0, 0 calls, 0 pieces in fog, 0 things hidden
+high    lists          3.90 ms =  256 fps  graphics chip 4.80 ms, squares 315679 of 315679, 857 calls, 0 pieces in fog, 0 things hidden
+high    sides, 24      3.89 ms =  257 fps  graphics chip 3.93 ms, squares 173700 of 315679, 1336 calls, 0 pieces in fog, 0 things hidden
+high    sides, 128     4.43 ms =  226 fps  graphics chip 4.80 ms, squares 193820 of 315679, 1034 calls, 0 pieces in fog, 0 things hidden
+high    all            3.92 ms =  255 fps  graphics chip 3.64 ms, squares 193820 of 315679, 1034 calls, 0 pieces in fog, 0 things hidden
+high    all, 75 %      4.83 ms =  207 fps  graphics chip 7.60 ms, squares 193820 of 315679, 1034 calls, 0 pieces in fog, 0 things hidden
+cows    old            4.48 ms =  223 fps  graphics chip 4.49 ms, squares 0 of 0, 0 calls, 0 pieces in fog, 0 things hidden
+cows    lists          4.05 ms =  247 fps  graphics chip 5.96 ms, squares 319313 of 319313, 862 calls, 0 pieces in fog, 0 things hidden
+cows    sides, 24      5.17 ms =  193 fps  graphics chip 4.16 ms, squares 175376 of 319313, 1344 calls, 0 pieces in fog, 0 things hidden
+cows    sides, 128     5.19 ms =  193 fps  graphics chip 2.96 ms, squares 195472 of 319313, 1042 calls, 0 pieces in fog, 0 things hidden
+cows    all            4.16 ms =  240 fps  graphics chip 3.78 ms, squares 195472 of 319313, 1042 calls, 0 pieces in fog, 25 things hidden
+cows    all, 75 %      5.95 ms =  168 fps  graphics chip 6.29 ms, squares 195472 of 319313, 1042 calls, 0 pieces in fog, 25 things hidden
