@@ -1,0 +1,5 @@
+small25    start    now    10.32  with it    10.34  gain   -0.2 %  (rounds -1 -0 -0 +1 +1)
+small25    land     now    29.92  with it    29.53  gain   +1.6 %  (rounds -3 +1 +2 +2 +3)
+small25    tick     now    12.27  with it    11.54  gain   +2.3 %  (rounds -18 -2 +2 +6 +23)
+small25    pauses   now     1.09  with it     1.15  gain   -4.7 %  (rounds -12 -12 -5 +13 +16)
+small25    longest  now    40.90  with it    46.78  gain  -12.6 %  (rounds -27 -13 -13 -6 +3)
