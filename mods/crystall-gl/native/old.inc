@@ -969,7 +969,11 @@ static void squaresAgain() {
     size_t s = batch.stride;
     for (int i = 0; i < batch.count; i += 6) {
         const uint8_t *p = &batch.bytes[i * s];
-        if (memcmp(p, p + 3 * s, s) || memcmp(p + 2 * s, p + 4 * s, s)) return;
+        // The game forgets the normals of the two corners it adds: they hold anything
+        for (int k = 0; k < ATTRIBUTES; k++) if (const Attribute &a = batch.a[k]; a.on && k != AT_NORMAL) {
+            int n = bytesOf(a);
+            if (memcmp(p + a.off, p + 3 * s + a.off, n) || memcmp(p + 2 * s + a.off, p + 4 * s + a.off, n)) return;
+        }
     }
     for (int i = 0; i < batch.count / 6; i++) {
         memmove(&batch.bytes[i * 4 * s], &batch.bytes[i * 6 * s], 3 * s);

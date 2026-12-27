@@ -237,7 +237,13 @@ static bool packExtra(Vao *m, int count, const Tex *atlas, bool see) {
                     if (kind == 10005 || kind == 10006) x = 1;
                     scale = 1 / std::max(0.02f, bright * shade);
                 }
-                for (int j = 0; j < 3; j++) e.color[j] = byteOf(tint[k][j] * scale);
+                float paint[3] = {tint[k][0] * scale, tint[k][1] * scale, tint[k][2] * scale};
+                // The leaves of old versions are as green as a pen. Newer ones are calmer, and light makes it stronger still
+                if (kind == 10004 && paint[0] < paint[1] * 0.60f && paint[2] < paint[1] * 0.40f) {
+                    static const float calm[3] = {0.62f, 0.88f, 0.30f};
+                    for (int j = 0; j < 3; j++) paint[j] = paint[j] * 0.35f + calm[j] * paint[1] * 0.65f;
+                }
+                for (int j = 0; j < 3; j++) e.color[j] = byteOf(paint[j]);
                 // Water without a color of its own gets the one newer versions give it
                 if (kind == 10001 && tint[k][2] < tint[k][0] * 1.3f) e.color[0] = 63, e.color[1] = 118, e.color[2] = 228;
                 e.color[3] = byteOf(tint[k][3]);
@@ -734,6 +740,18 @@ static void packEyeLight(float sky) {
     N.eyeLight[1] = (int)lrintf(now);
 }
 
+// The same two corners in draws that are not kept (see squaresAgain() of old.inc): they get the normal of the first one
+static void packNormals(Vao *m, GLenum mode, int count) {
+    Attribute &n = m->a[AT_NORMAL], &p = m->a[AT_VERTEX];
+    if (packSolid || mode != GL_TRIANGLES || count < 6 || count % 6 || !n.on || !n.buf || !p.on || !p.buf || !n.buf->p) return;
+    for (int i = 0; i < count; i += 6) {
+        const uint8_t *v = p.buf->p + p.off + (int64_t)i * p.stride;
+        uint8_t *q = n.buf->p + n.off + (int64_t)i * n.stride;
+        if (memcmp(v, v + 3 * p.stride, bytesOf(p)) || memcmp(v + 2 * p.stride, v + 4 * p.stride, bytesOf(p))) return;
+        memcpy(q + 3 * n.stride, q, bytesOf(n)), memcpy(q + 4 * n.stride, q, bytesOf(n));
+    }
+}
+
 // The program for a draw of the game, null: the built-in one of old.inc (packFixed says how it writes its colors)
 static Prog *packChoose(Vao *m, GLenum mode, int count, bool line, bool point) {
     packSkip = false, packFixed = 0;
@@ -757,6 +775,7 @@ static Prog *packChoose(Vao *m, GLenum mode, int count, bool line, bool point) {
         if (!packBegin(m->a[AT_VERTEX].buf)) return nullptr;
     }
     auto program = [&](int which) { return packProgram(packWorld, which); };
+    packNormals(m, mode, count);
     packFixed = 3;
     if (packPhase == 3) {
         if (line || point || shapeOf(mode) != 2) return nullptr;

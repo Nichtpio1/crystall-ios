@@ -25,7 +25,7 @@ jobs:
     name: Pictures (${{ matrix.part }})
     # The Macs of GitHub have Metal but no OpenGL. Only the ones with Apple
     # silicon: the Intel ones stand still a while after Minecraft starts to draw. Two kinds, as either may be all in use
-    runs-on: ${{ (matrix.part == 'opengl' || matrix.part == 'iris' || startsWith(matrix.part, 'gl') || startsWith(matrix.part, 'vulkan') || startsWith(matrix.part, 'dry') || startsWith(matrix.part, 'port')) && 'ubuntu-24.04' || contains(matrix.part, '1.12.2_look') && 'macos-14' || 'macos-15' }}
+    runs-on: ${{ (matrix.part == 'opengl' || matrix.part == 'iris' || startsWith(matrix.part, 'gl') || startsWith(matrix.part, 'vulkan') || startsWith(matrix.part, 'dry') || startsWith(matrix.part, 'port')) && 'ubuntu-24.04' || contains(matrix.part, '1.12.2_look') && 'macos-15' || 'macos-15' }}
     timeout-minutes: 100
     strategy:
       fail-fast: false
@@ -33,7 +33,7 @@ jobs:
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
         # With +: the names of caches allow no commas
-        part: ${{ fromJSON(startsWith(github.ref_name, 'crystall-metal-mac') && '["mac"]' || startsWith(github.ref_name, 'crystall-metal-ancient') && '["oldrd-132211+rd-132328+rd-20090515+rd-160052+rd-161348", "oldc0.0.11a+c0.0.13a+c0.0.13a_03+c0.30_01c+inf-20100618"]' || startsWith(github.ref_name, 'crystall-metal-look') && '["oldb1.7.3_look+a1.2.6_look", "old1.12.2_look+1.7.10_look"]' || startsWith(github.ref_name, 'crystall-metal-vulkan') && '["vulkanpacks"]' || startsWith(github.ref_name, 'crystall-metal-items') && '["v26.4.1"]' || startsWith(github.ref_name, 'crystall-metal-shader') && '["shaders"]' || '["v26.3-packs", "v26.4.1", "shaders"]') }}
+        part: ${{ fromJSON(startsWith(github.ref_name, 'crystall-metal-mac') && '["mac"]' || startsWith(github.ref_name, 'crystall-metal-ancient') && '["oldrd-132211+rd-132328+rd-20090515+rd-160052+rd-161348", "oldc0.0.11a+c0.0.13a+c0.0.13a_03+c0.30_01c+inf-20100618"]' || startsWith(github.ref_name, 'crystall-metal-look') && '["old1.12.2_look+1.7.10_look", "old1.16.5_look+b1.7.3_look"]' || startsWith(github.ref_name, 'crystall-metal-vulkan') && '["vulkanpacks"]' || startsWith(github.ref_name, 'crystall-metal-items') && '["v26.4.1"]' || startsWith(github.ref_name, 'crystall-metal-shader') && '["shaders"]' || '["v26.3-packs", "v26.4.1", "shaders"]') }}
     permissions:
       contents: write
     steps:
