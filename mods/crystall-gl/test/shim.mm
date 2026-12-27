@@ -4,6 +4,7 @@
 #import <AppKit/AppKit.h>
 #import <QuartzCore/CAMetalLayer.h>
 #include <dlfcn.h>
+#include <unistd.h>
 #include <fstream>
 #include <sstream>
 #include <string>
@@ -186,6 +187,8 @@ static void step() {
     } else if (what == "quit") {
         REAL(glfwSetWindowShouldClose, void (*)(GLFWwindow *, int));
         glfwSetWindowShouldClose_(window, 1);
+        // Before 1.6 the game thinks it is an applet and never asks whether its window should close
+        if (getenv("SCREEN")) fflush(nullptr), _exit(0);
     }
     if (done) at++, since = 0, until = now() + 0.15;
 }

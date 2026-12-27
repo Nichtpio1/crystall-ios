@@ -99,7 +99,7 @@ def script_ancient(version, out):
     """Before 1.6: hardly any commands, and before 1.3 none. Look at what is there"""
     slots = version.startswith("a") or version.startswith(("b1.0", "b1.1", "b1.2"))  # five buttons, not a list
     s = ["focus", "wait 25", "save %s/01-title.png" % out, "click 640 276", "wait 3", "save %s/02-worlds.png" % out]
-    s += ["click 640 126"] if slots else ["click 640 136", "wait 0.5", "click 482 556"]
+    s += ["click 640 126"] if slots else ["click 640 286", "wait 0.5", "click 482 556"]
     s += ["ingame", "wait 30", "save %s/03-spawn.png" % out, "time things", "key 69", "wait 2", "save %s/04-inventory.png" % out, "key 256", "wait 1",
           "key 292", "wait 2", "save %s/05-f3.png" % out, "key 292", "wait 1", "key 294", "wait 2", "save %s/06-behind.png" % out, "key 256", "wait 2",
           "save %s/07-menu.png" % out, "quit"]
