@@ -154,7 +154,7 @@ public final class ShaderRenderer {
     private int[] shadowTargets = new int[0];
     /** Which depth stands for "without translucent things": the same one when there are none */
     private int shadowSolid;
-    private boolean usesDepth1, usesDepth2, usesShadow1;
+    private boolean usesDepth1, usesDepth2, usesShadow1, usesCenter;
     private final long[] shadowPipelines = new long[BlockRenderLayer.values().length];
     private @Nullable MetalBuffer sections;
     private long[] sectionPositions = new long[0];
@@ -333,6 +333,12 @@ public final class ShaderRenderer {
                 }
             }
         }
+        // Every buffer the glass is drawn into is read from memory and written back. A pack can say which ones it needs
+        String needed = this.pack.properties.get("crystall.translucent");
+        if (needed != null) {
+            translucent.clear();
+            Arrays.stream(needed.strip().split("\\s+")).mapToInt(ShaderRenderer::color).filter(n -> n >= 0).forEach(translucent::add);
+        }
         this.opaqueSet = limit(opaque, first);
         this.translucentSet = limit(translucent, first);
         for (int n : this.opaqueSet) {
@@ -362,16 +368,19 @@ public final class ShaderRenderer {
                 p.flips.keySet().forEach(b -> this.colors[b].single = false);
             }
         }
+        this.usesCenter = this.pack.properties.values().stream().anyMatch(v -> v.contains("centerDepthSmooth"));
         for (Map.Entry<String, Code> e : this.codes.entrySet()) {
             if (e.getValue() == null) {
                 continue;
             }
+            this.usesCenter |= readsCenter(e.getValue().vertex) || readsCenter(e.getValue().fragment);
             String text = e.getValue().vertex.code() + e.getValue().fragment.code();
             this.usesShadow1 |= text.contains("shadowtex1");
             this.usesDepth2 |= text.contains("depthtex2");
             this.usesDepth1 |= text.contains("depthtex1") || e.getKey().startsWith("gbuffers_") && (text.contains("depthtex0") || text.contains("gdepthtex"));
         }
         this.eachCompute(c -> {
+            this.usesCenter |= readsCenter(c.source);
             this.usesShadow1 |= c.source.code().contains("shadowtex1");
             this.usesDepth2 |= c.source.code().contains("depthtex2");
             this.usesDepth1 |= c.source.code().contains("depthtex1");
@@ -424,6 +433,13 @@ public final class ShaderRenderer {
         this.last.whole = covers(this.last) && this.last.result.outputs.contains(0) ? 1 : 0;
         CM.LOGGER.info("Shader pack {}: {} programs, buffers {} then {}, {} passes", pack.name, gbuffers.size(), Arrays.toString(this.opaqueSet),
             Arrays.toString(this.translucentSet), this.prepare.size() + this.deferred.size() + this.composite.size() + 1);
+    }
+
+    /** Whether it does more than declare it */
+    private static boolean readsCenter(Transformer.Source s) {
+        String t = s.code();
+        int at = t.indexOf("centerDepthSmooth");
+        return at >= 0 && t.indexOf("centerDepthSmooth", at + 1) >= 0;
     }
 
     private static int[] limit(Set<Integer> s, boolean first) {
@@ -1095,6 +1111,9 @@ public final class ShaderRenderer {
         r.bind("composite", new int[0], ((MetalTextureView) main.getDepthAttachmentView()).pointer, r.last.mipmaps);
         drawFull(r.last.pipeline);
         Recorder.passEnded();
+        if (!r.usesCenter) {
+            return;
+        }
         // The distance in the middle of the picture, for focus effects; a few frames old when it is read
         op(Recorder.TEXTURE_TO_BUFFER, 0, 40);
         l(((MetalTexture) main.getDepthAttachment()).pointer);

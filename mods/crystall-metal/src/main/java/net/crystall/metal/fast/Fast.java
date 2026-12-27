@@ -14,7 +14,7 @@ public final class Fast {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("crystall-fast.properties");
     private static final Properties VALUES = new Properties();
     /** The parts one by one, for the tests */
-    public static boolean faces = true, lists = true, entities = true, fog = true;
+    public static boolean faces = true, lists = true, entities = true, fog = true, outline = true;
     private static boolean world;
     private static int scale;
 
