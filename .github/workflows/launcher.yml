@@ -1,0 +1,44 @@
+name: Test the launcher of Crystall for PC
+# Gets real versions of Minecraft from Mojang and starts their demo, on Linux and on Windows with a drawing made by the processor
+
+on:
+  push:
+    branches: ['crystall-pc*']
+
+jobs:
+  play:
+    name: ${{ matrix.on }} ${{ matrix.versions }}
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [windows-latest, ubuntu-24.04]
+        versions: ['1.21.11+fabric 26.4.1', '1.8.9 1.12.2 1.16.5+fabric', 'b1.7.3 1.6.4 1.18.2']
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Drawing without a graphics card
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo apt-get update -q && sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 mesa-vulkan-drivers x11-xserver-utils >/dev/null
+          else
+            curl -fsSL -o m.7z https://github.com/pal1000/mesa-dist-win/releases/download/25.3.0/mesa3d-25.3.0-release-msvc.7z || curl -fsSL -o m.7z https://github.com/pal1000/mesa-dist-win/releases/download/25.0.0/mesa3d-25.0.0-release-msvc.7z
+            7z x -omesa m.7z >/dev/null
+            cp mesa/x64/opengl32.dll mesa/x64/libgallium_wgl.dll /c/Windows/System32/ || echo "the system's own stays"
+          fi
+      - name: Play
+        env:
+          GALLIUM_DRIVER: llvmpipe
+          MESA_DLLS: ${{ github.workspace }}/mesa/x64
+        run: |
+          R="dotnet run -c Release --project windows/Crystall.Check -- minecraft game ${{ matrix.versions }}"
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a -s "-screen 0 1280x720x24" $R; else $R; fi 2>&1 | tee out.txt
+          for l in game/instances/*/log.txt; do echo "::group::$l"; tail -40 "$l"; echo "::endgroup::"; done
+          grep -h '^FAILED\|^ok' out.txt | while read -r l; do echo "::notice title=${{ matrix.on }}::$l"; done
+          grep -q '^ok' out.txt && ! grep -q '^FAILED' out.txt
