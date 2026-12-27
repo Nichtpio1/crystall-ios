@@ -1,4 +1,18 @@
 345 functions, 414 old ones, 210 again under an older name
 == 1.0
+[Test] the game runs on the first thread
+2026-12-27 02:50:09.725 java[1555:7777] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[Shim] NOT IN THE GAME
+[Shim] TIME things: 157 fps
+the game ended with 9
 == b1.7.3
+[Test] the game runs on the first thread
+2026-12-27 02:57:16.966 java[6898:23846] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[Shim] NOT IN THE GAME
+[Shim] TIME things: 284 fps
+the game ended with 9
 == a1.2.6
+[Test] the game runs on the first thread
+2026-12-27 03:04:25.667 java[12526:37730] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[Shim] TIME things: 62 fps
+the game ended with 9
