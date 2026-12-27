@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b136",
-          "buildVersion": "136",
-          "date": "2026-12-27T14:49:36Z",
-          "localizedDescription": "**Play here.** Walk through a server you visited in World Viewer, go to a place and tap \"Play\". Crystall makes a world of your own out of everything that was saved there and puts you at that spot. Everything you never saw is empty. You are in creative mode and can fly. The world is then in your list of worlds.\n\n**JIT helper gone before the game starts** (\"The app that enables JIT is gone\"): Crystall now starts its own helper again by itself instead of giving up. Reported from an iPhone 17e. This is for the built-in JIT only.\n\n**Crystall shader:** a try at the thick pink fog a player saw on a server. It looks like rain drawn as solid sheets, so when the picture of the rain has no gaps, the shader now draws its own drops.\n\nTried with the real game on a computer: worlds made from servers with 1.16.5, 1.18.2, 1.20.1 and 1.21.11. Not yet tried on an iPad or iPhone: everything above. If something does not work, please send a report.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b136/Crystall.ipa",
-          "size": 323264151,
+          "version": "1.0b137",
+          "buildVersion": "137",
+          "date": "2026-12-27T16:23:02Z",
+          "localizedDescription": "**Typing in the chat:** the delete key took whole words instead of one letter when Ctrl (sprinting) still counted as held. While you type, held Ctrl, Shift and Alt now count as let go. This goes for the keyboard on the screen and for the controller keyboard.\n\n**The right keyboard:** Crystall opened the English keyboard when Crystall itself is set to English, even on an iPad in another language. It now opens the keyboard of your iPad's or iPhone's language. If you switch with the globe key, Crystall remembers that one.\n\n**Crystall shader:** the rain it draws by itself (new in 1.0b136) is now as light as the game's.\n\nNot yet tried on an iPad or iPhone: the two keyboard changes. The rain was tried on a Mac.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b137/Crystall.ipa",
+          "size": 323270362,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b136",
-      "versionDate": "2026-12-27T14:49:36Z",
-      "versionDescription": "**Play here.** Walk through a server you visited in World Viewer, go to a place and tap \"Play\". Crystall makes a world of your own out of everything that was saved there and puts you at that spot. Everything you never saw is empty. You are in creative mode and can fly. The world is then in your list of worlds.\n\n**JIT helper gone before the game starts** (\"The app that enables JIT is gone\"): Crystall now starts its own helper again by itself instead of giving up. Reported from an iPhone 17e. This is for the built-in JIT only.\n\n**Crystall shader:** a try at the thick pink fog a player saw on a server. It looks like rain drawn as solid sheets, so when the picture of the rain has no gaps, the shader now draws its own drops.\n\nTried with the real game on a computer: worlds made from servers with 1.16.5, 1.18.2, 1.20.1 and 1.21.11. Not yet tried on an iPad or iPhone: everything above. If something does not work, please send a report.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b136/Crystall.ipa",
-      "size": 323264151,
+      "version": "1.0b137",
+      "versionDate": "2026-12-27T16:23:02Z",
+      "versionDescription": "**Typing in the chat:** the delete key took whole words instead of one letter when Ctrl (sprinting) still counted as held. While you type, held Ctrl, Shift and Alt now count as let go. This goes for the keyboard on the screen and for the controller keyboard.\n\n**The right keyboard:** Crystall opened the English keyboard when Crystall itself is set to English, even on an iPad in another language. It now opens the keyboard of your iPad's or iPhone's language. If you switch with the globe key, Crystall remembers that one.\n\n**Crystall shader:** the rain it draws by itself (new in 1.0b136) is now as light as the game's.\n\nNot yet tried on an iPad or iPhone: the two keyboard changes. The rain was tried on a Mac.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b137/Crystall.ipa",
+      "size": 323270362,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
