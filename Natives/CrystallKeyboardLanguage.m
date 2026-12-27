@@ -37,6 +37,8 @@ static void useWantedMode(Class class) {
     class_replaceMethod(class, name, imp_implementationWithBlock(^UITextInputMode *(id field) {
         return wantedMode() ?: before(field, name);
     }), method_getTypeEncoding(method));
+    // iOS only asks a field for its language when the field has a name for what is typed there. Empty: nothing is kept for it
+    class_replaceMethod(class, @selector(textInputContextIdentifier), imp_implementationWithBlock(^NSString *(id field) { return @""; }), "@@:");
 }
 
 @interface CrystallKeyboardLanguage : NSObject
