@@ -1,0 +1,15 @@
+title: 13 fps
+day: 100 fps
+far: 98 fps
+pack bliss-shader is on
+bliss-shader-day: 39 fps
+pack bsl-shaders is on
+bsl-shaders-day: 54 fps
+pack complementary-reimagined is on
+complementary-reimagined-day: 63 fps
+pack complementary-unbound is on
+complementary-unbound-day: 58 fps
+pack makeup-ultra-fast-shaders is on
+makeup-ultra-fast-shaders-day: 67 fps
+pack photon-shader is on
+photon-shader-day: 45 fps

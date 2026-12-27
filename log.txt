@@ -1,0 +1,80 @@
+Architectures in the fat file: /Users/runner/metal-tools/lib/libshaderc_combined.a are: x86_64 arm64 
+build/native-mac/libcrystallmetal.dylib: replacing existing signature
+build/native-mac/libcrystallmetal.dylib (architecture x86_64):
+	@rpath/libcrystallmetal.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 3502.1.255)
+	/System/Library/Frameworks/Metal.framework/Versions/A/Metal (compatibility version 1.0.0, current version 368.12.0)
+	/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore (compatibility version 1.2.0, current version 1.11.0)
+	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2575.60.5)
+	/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics (compatibility version 64.0.0, current version 1889.5.3)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 1900.180.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)
+	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 3502.1.255)
+build/native-mac/libcrystallmetal.dylib (architecture arm64):
+	@rpath/libcrystallmetal.dylib (compatibility version 0.0.0, current version 0.0.0)
+	/System/Library/Frameworks/Foundation.framework/Versions/C/Foundation (compatibility version 300.0.0, current version 3502.1.255)
+	/System/Library/Frameworks/Metal.framework/Versions/A/Metal (compatibility version 1.0.0, current version 368.12.0)
+	/System/Library/Frameworks/QuartzCore.framework/Versions/A/QuartzCore (compatibility version 1.2.0, current version 1.11.0)
+	/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit (compatibility version 45.0.0, current version 2575.60.5)
+	/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics (compatibility version 64.0.0, current version 1889.5.3)
+	/usr/lib/libobjc.A.dylib (compatibility version 1.0.0, current version 228.0.0)
+	/usr/lib/libc++.1.dylib (compatibility version 1.0.0, current version 1900.180.0)
+	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)
+	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 3502.1.255)
+Architectures in the fat file: build/native-mac/libcrystallmetal.dylib are: x86_64 arm64 
+total 28512
+-rwxr-xr-x  1 runner  staff  14598144 Dec 27 22:34 libcrystallmetal.dylib
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.1.2.jar
+net.fabricmc.loader.impl.launch.knot.KnotClient
+26.1 javac 0 Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+made build/mods/Crystall-Metal-Mac-26.1.jar 5645200
+made build/agent.jar 194194
+mods/crystall-metal-26/test.sh: line 84:  8071 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
+title: 13 fps
+day: 100 fps
+far: 98 fps
+pack bliss-shader is on
+bliss-shader-day: 39 fps
+pack bsl-shaders is on
+bsl-shaders-day: 54 fps
+pack complementary-reimagined is on
+complementary-reimagined-day: 63 fps
+pack complementary-unbound is on
+complementary-unbound-day: 58 fps
+pack makeup-ultra-fast-shaders is on
+makeup-ultra-fast-shaders-day: 67 fps
+pack photon-shader is on
+photon-shader-day: 45 fps
+[22:41:21] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day busy 2 of 125: LevelRenderer.prepareChunkRenders < LevelRenderer.extractLevel < GameRenderer.extract < Minecraft.renderFrame
+[22:41:21] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day busy 2 of 125: BufferBuilder.addVertex < ModelPart$Cube.compile < ModelPart.compile < ModelPart.render
+[22:41:21] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day: 67 fps
+[22:41:26] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-far
+[22:41:28] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-sky
+[22:41:31] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-hand
+[22:41:35] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-night
+[22:41:37] [Render thread/INFO]: Shader pack photon-shader.zip: 24 programs, buffers [0, 1, 2, 3, 13] then [0, 1, 2, 3, 13], 27 passes
+[22:41:40] [Render thread/INFO]: Loaded photon-shader.zip in 4747 ms
+[22:41:55] [Driver/INFO]: [STDOUT]: [Driver] pack photon-shader is on
+[22:41:58] [Driver/INFO]: [STDOUT]: [Driver] picture photon-shader-day
+[22:42:14] [Driver/INFO]: [STDOUT]: [Driver] photon-shader-day busy 107 of 125: CM.await < Recorder.await < MetalEncoder$1.awaitCompletion < MappableRingBuffer.currentBuffer
+[22:42:14] [Driver/INFO]: [STDOUT]: [Driver] photon-shader-day busy 2 of 125: ClientLevel.doAnimateTick < ClientLevel.animateTick < Minecraft.tick < Minecraft.runTick
+[22:42:14] [Driver/INFO]: [STDOUT]: [Driver] photon-shader-day busy 1 of 125: MetalEncoder.clear < MetalEncoder.clearColorAndDepthTextures < CommandEncoder.clearColorAndDepthTextures < LevelRenderer.lambda$renderLevel$0
+[22:42:14] [Driver/INFO]: [STDOUT]: [Driver] photon-shader-day busy 1 of 125: ItemFeatureRenderer.renderItem < ItemFeatureRenderer.renderSolid < FeatureRenderDispatcher.renderSolidFeatures < LevelRenderer.lambda$addMainPass$0
+[22:42:14] [Driver/INFO]: [STDOUT]: [Driver] photon-shader-day: 45 fps
+[22:42:19] [Driver/INFO]: [STDOUT]: [Driver] picture photon-shader-far
+[22:42:22] [Driver/INFO]: [STDOUT]: [Driver] picture photon-shader-sky
+[22:42:24] [Driver/INFO]: [STDOUT]: [Driver] picture photon-shader-hand
+[22:42:28] [Driver/INFO]: [STDOUT]: [Driver] picture photon-shader-night
+[22:42:37] [Driver/INFO]: [STDOUT]: [Driver] picture after
+[22:42:37] [Driver/INFO]: [STDOUT]: [Driver] finished
+with fabric-api-0.155.5+26.1.2.jar
+bsl-shaders https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
+complementary-reimagined https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
+complementary-unbound https://cdn.modrinth.com/data/R6NEzAwj/versions/6R8q1g3h/ComplementaryUnbound_r5.10.1.zip
+makeup-ultra-fast-shaders https://cdn.modrinth.com/data/izsIPI7a/versions/lmC9ppNR/MakeUp-UltraFast-9.6b.zip
+bliss-shader https://cdn.modrinth.com/data/ZvMtQlho/versions/kC2Y8q1P/Bliss_v2.1.2_%28Chocapic13_Shaders_edit%29.zip
+photon-shader https://cdn.modrinth.com/data/lLqFfGNs/versions/BnGklH5y/photon_v1.4.zip
+the game ended with 0
