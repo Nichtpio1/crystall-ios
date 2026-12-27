@@ -266,6 +266,11 @@
                   return whenNotInGame() && (UIScreen.mainScreen.maximumFramesPerSecond > 60);
               }
             },
+            @{@"key": @"free_fps",
+              @"hasDetail": @YES,
+              @"icon": @"speedometer",
+              @"type": self.typeSwitch
+            },
             @{@"key": @"full_rate",
               @"hasDetail": @YES,
               @"icon": @"flame",
@@ -604,6 +609,12 @@
             }
         ]
     ];
+    if (UIScreen.mainScreen.maximumFramesPerSecond <= 60) {
+        // It chooses between 60 and 120, and this screen has no 120
+        NSMutableArray *sections = self.prefContents.mutableCopy;
+        for (NSUInteger i = 0; i < sections.count; i++) sections[i] = [sections[i] filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"key != 'max_framerate'"]];
+        self.prefContents = sections;
+    }
 
     [super viewDidLoad];
     if (self.navigationController == nil) {

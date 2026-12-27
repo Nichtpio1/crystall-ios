@@ -1182,12 +1182,40 @@ static uint64_t nanos(id<MTLCommandBuffer> b) {
     return t > 0 ? (uint64_t)(t * 1e9) : 0;
 }
 
+// iOS hands out only as many pictures as the screen shows. Whoever asks for the next one too early waits, and the game with
+// them. Without a limit (VSync off, or the switch in Crystall's settings) a picture that would have to wait is not shown.
+static std::atomic<int> underway{0};  // given to the screen, not on it yet
+static std::atomic<bool> vsyncOn{true};
+static bool showsThis() {
+#if TARGET_OS_IPHONE
+    static int *app = (int *)dlsym(RTLD_DEFAULT, "CrystallFreeFPS");
+    if (vsyncOn.load() && !(app && *app)) return true;
+    static double shown;
+    double now = CACurrentMediaTime();
+    // iOS may forget to tell about a picture: never stand still because of that
+    if (now - shown > 0.1) underway.store(0);
+    if (underway.load() >= 2) return false;
+    shown = now;
+#endif
+    return true;
+}
+
+static void willShow(id<CAMetalDrawable> drawable) {
+#if TARGET_OS_IPHONE
+    underway++;
+    [drawable addPresentedHandler:^(id<MTLDrawable>) {
+        int n = underway.load();
+        while (n > 0 && !underway.compare_exchange_weak(n, n - 1)) {}
+    }];
+#endif
+}
+
 static void present(View *v) {
     flushClear(v->tex);
     // Minecraft clears the depth at the start of every frame: nobody needs it after the picture is done
     endRender(!(enc && es.depth && es.n == 1 && es.color[0] == v->tex && es.level == 0));
     endBlit();
-    if (!layer) return;
+    if (!layer || !showsThis()) return;
     // Getting the next picture of the screen can take a while. Then the graphics chip draws the frame meanwhile.
     static double waited = 0;
     if (cbMain && waited > 0.0003) {
@@ -1202,6 +1230,7 @@ static void present(View *v) {
     id<CAMetalDrawable> drawable = [layer nextDrawable];
     waited = CACurrentMediaTime() - before;
     if (!drawable) return;
+    willShow(drawable);
     static id<MTLRenderPipelineState> pipe;
     if (!pipe) {
         MTLRenderPipelineDescriptor *d = [MTLRenderPipelineDescriptor new];
@@ -2221,6 +2250,7 @@ JFN(jboolean, await)(JNIEnv *, jclass, jlong serial, jlong nanos) {
 JFN(jlong, gpuTime)(JNIEnv *, jclass) { return (jlong)gpuNanos.load(); }
 
 JFN(void, vsync)(JNIEnv *, jclass, jboolean on) {
+    vsyncOn.store(on);
 #if TARGET_OS_OSX
     layer.displaySyncEnabled = on;
 #endif

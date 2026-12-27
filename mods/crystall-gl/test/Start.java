@@ -15,6 +15,10 @@ public class Start {
     public static void premain(String args, Instrumentation instrumentation) {
         instrumentation.addTransformer(new ClassFileTransformer() {
             public byte[] transform(ClassLoader loader, String name, Class<?> was, ProtectionDomain domain, byte[] bytes) {
+                // The size of the window, as in the app
+                boolean classic = "net/minecraft/launchwrapper/injector/AlphaVanillaTweakInjector".equals(name);
+                if (classic) return net.kdt.pojavlaunch.PojavClassLoader.resized(bytes, 854, 480, 1024, 640);
+                if (name != null && name.endsWith("/RubyDung")) net.kdt.pojavlaunch.PojavClassLoader.resized(bytes, 1024, 768, 1024, 640);
                 if (name == null || name.indexOf('/') >= 0 && !name.startsWith("net/minecraft/") && !name.startsWith("com/mojang/")) return null;
                 // Before Alpha the game's thread has no name: there every thread that a main method starts is it
                 final boolean old = name.startsWith("com/mojang/");
@@ -45,12 +49,14 @@ public class Start {
     }
 
     // Classic's game thread has no name of its own, only its class says what it is
+    private static boolean taken;
     private static boolean classic(Thread thread) {
+        if (taken) return false; // Classic 0.30 has more threads like that one
         try {
             Field target = Thread.class.getDeclaredField("target");
             target.setAccessible(true);
             Object run = target.get(thread);
-            return run != null && thread.getName().startsWith("Thread-") && run.getClass().getName().startsWith("com.mojang.minecraft.");
+            return taken = run != null && thread.getName().startsWith("Thread-") && run.getClass().getName().startsWith("com.mojang.minecraft.");
         } catch (ReflectiveOperationException e) {
             return false;
         }

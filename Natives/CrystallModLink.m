@@ -24,6 +24,7 @@ static NSDictionary<NSString *, NSArray<NSNumber *> *> *CMLRanges(void) {
         all = @{
             @"video.resolution": @[@25, @150],
             @"video.full_rate": @[],
+            @"video.free_fps": @[],
             @"video.performance_hud": @[],
             @"video.silence_other_audio": @[],
             @"control.mouse_speed": @[@25, @300],

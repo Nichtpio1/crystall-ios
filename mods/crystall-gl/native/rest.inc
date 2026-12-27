@@ -39,7 +39,8 @@ void glPolygonMode(GLenum, GLenum m) { S.fill = m; }
 void glPolygonOffset(GLfloat slope, GLfloat units) { REC(glPolygonOffset(slope, units)) S.biasSlope = slope, S.biasUnits = units; }
 void glLogicOp(GLenum o) { S.logic = o; }
 void glScissor(GLint x, GLint y, GLsizei w, GLsizei h) { S.scissor[0] = x, S.scissor[1] = y, S.scissor[2] = w, S.scissor[3] = h; }
-void glViewport(GLint x, GLint y, GLsizei w, GLsizei h) { S.viewport[0] = x, S.viewport[1] = y, S.viewport[2] = w, S.viewport[3] = h; }
+static bool viewportAsked;
+void glViewport(GLint x, GLint y, GLsizei w, GLsizei h) { viewportAsked = true; S.viewport[0] = x, S.viewport[1] = y, S.viewport[2] = w, S.viewport[3] = h; }
 static void sides(GLenum face, int &a, int &b) { a = face == GL_BACK, b = face != GL_FRONT; }
 void glStencilFuncSeparate(GLenum face, GLenum f, GLint ref, GLuint mask) { int a, b; sides(face, a, b); for (int i = a; i <= b; i++) S.st[i].func = f, S.st[i].ref = ref, S.st[i].read = mask; }
 void glStencilFunc(GLenum f, GLint ref, GLuint mask) { glStencilFuncSeparate(GL_FRONT_AND_BACK, f, ref, mask); }
@@ -77,14 +78,15 @@ GLenum glGetError() { GLenum e = lastError; lastError = 0; return e; }
 void glGenQueries(GLsizei n, GLuint *out) { for (int i = 0; i < n; i++) queries[out[i] = nextName++] = {}; }
 void glDeleteQueries(GLsizei n, const GLuint *names) { for (int i = 0; i < n; i++) queries.erase(names[i]); }
 GLboolean glIsQuery(GLuint n) { return queries.count(n) > 0; }
-void glBeginQuery(GLenum, GLuint n) { queries[n].serial = cur; }
+void glBeginQuery(GLenum what, GLuint n) { queries[n].serial = cur, queries[n].seen = what != GL_TIME_ELAPSED; }
 void glEndQuery(GLenum) {}
 void glQueryCounter(GLuint n, GLenum) { queries[n].serial = cur; }
 void glGetQueryiv(GLenum, GLenum what, GLint *out) { *out = what == GL_QUERY_COUNTER_BITS ? 64 : 0; }
 static uint64_t answer(GLuint n, GLenum what) {
     // There is one time for the whole picture, not for parts of it
     if (what == GL_QUERY_RESULT_AVAILABLE) return completed.load() >= queries[n].serial;
-    return gpuNanos.load();
+    // Alpha asks whether a chunk can be seen, and leaves it out when the answer is 0
+    return queries[n].seen ? 1 : gpuNanos.load();
 }
 void glGetQueryObjectiv(GLuint n, GLenum what, GLint *out) { *out = (GLint)std::min<uint64_t>(answer(n, what), 0x7fffffff); }
 void glGetQueryObjectuiv(GLuint n, GLenum what, GLuint *out) { *out = (GLuint)std::min<uint64_t>(answer(n, what), 0xffffffffu); }
@@ -270,6 +272,8 @@ static void backSize() {
     if (backColor->w == w && backColor->h == h) return;
     define(GL_TEXTURE_2D, backColor, 0, GL_RGBA8, w, h, 1, 0, 0);
     define(GL_TEXTURE_2D, backDepth, 0, GL_DEPTH_COMPONENT24, w, h, 1, 0, 0);
+    // The very first versions never say where to draw: then it is the whole window, also when that gets its size later
+    if (!viewportAsked) S.viewport[2] = S.scissor[2] = w, S.viewport[3] = S.scissor[3] = h;
 }
 
 static id<MTLTexture> emptyTexture(MTLTextureType type) {
@@ -336,7 +340,35 @@ API void CrystallGLCurrent(int on) {
 }
 // While the app is in the background nothing may be shown, the picture is only calculated
 API void CrystallGLAway(int now) { away.store(now); }
-API void CrystallGLInterval(int) {}
+// iOS hands out only as many pictures as the screen shows. Whoever asks for the next one too early waits, and the game with
+// them. Without a limit (VSync off, or the switch in Crystall's settings) a picture that would have to wait is not shown.
+static std::atomic<int> underway{0};  // given to the screen, not on it yet
+static std::atomic<int> interval{1};
+static bool showsThis() {
+#if TARGET_OS_IPHONE
+    static int *app = (int *)dlsym(RTLD_DEFAULT, "CrystallFreeFPS");
+    if (interval.load() && !(app && *app)) return true;
+    static double shown;
+    double now = CACurrentMediaTime();
+    // iOS may forget to tell about a picture: never stand still because of that
+    if (now - shown > 0.1) underway.store(0);
+    if (underway.load() >= 2) return false;
+    shown = now;
+#endif
+    return true;
+}
+
+static void willShow(id<CAMetalDrawable> drawable) {
+#if TARGET_OS_IPHONE
+    underway++;
+    [drawable addPresentedHandler:^(id<MTLDrawable>) {
+        int n = underway.load();
+        while (n > 0 && !underway.compare_exchange_weak(n, n - 1)) {}
+    }];
+#endif
+}
+
+API void CrystallGLInterval(int n) { interval.store(n); }
 
 API void CrystallGLSwap(void) {
     if (!dev || !layer) return;
@@ -347,8 +379,9 @@ API void CrystallGLSwap(void) {
     if (cur > 3) waitFor(cur - 3);
     id<CAMetalDrawable> drawable = nil;
     id<MTLTexture> from = metal(backColor);
-    if (!away.load() && from) drawable = [layer nextDrawable];
+    if (!away.load() && from && showsThis()) drawable = [layer nextDrawable];
     if (drawable) {
+        willShow(drawable);
         endRender();
         endBlit();
         static id<MTLRenderPipelineState> pipe;
