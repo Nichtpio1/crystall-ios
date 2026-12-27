@@ -384,7 +384,7 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         return;
     }
 
-    // A word first when the iPad is hot or in Low Power Mode (once per app run)
+    // A word first in Low Power Mode (once per app run)
     static BOOL confirmed;
     if (!confirmed) {
         __weak LauncherNavigationController *weakNav = self;

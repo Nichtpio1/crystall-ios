@@ -63,17 +63,13 @@ static BOOL warnedBeforePlay;
 #pragma mark - Before playing
 
 + (void)confirmPlayFrom:(UIViewController *)presenter play:(void (^)(void))play {
-    NSProcessInfo *info = NSProcessInfo.processInfo;
-    BOOL hot = info.thermalState >= NSProcessInfoThermalStateSerious;
-    BOOL lowPower = info.lowPowerModeEnabled;
-    if (warnedBeforePlay || (!hot && !lowPower) || !presenter) {
+    if (warnedBeforePlay || !NSProcessInfo.processInfo.lowPowerModeEnabled || !presenter) {
         play();
         return;
     }
     warnedBeforePlay = YES;
-    NSString *message = hot ? localize(@"crystall.device.hot_message", nil) : localize(@"crystall.device.low_power_message", nil);
-    UIAlertController *alert = [UIAlertController alertControllerWithTitle:localize(hot ? @"crystall.device.hot_title" : @"crystall.device.low_power_title", nil)
-        message:message preferredStyle:UIAlertControllerStyleAlert];
+    UIAlertController *alert = [UIAlertController alertControllerWithTitle:localize(@"crystall.device.low_power_title", nil)
+        message:localize(@"crystall.device.low_power_message", nil) preferredStyle:UIAlertControllerStyleAlert];
     [alert addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil]];
     UIAlertAction *go = [UIAlertAction actionWithTitle:localize(@"crystall.device.play_anyway", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
         play();
@@ -114,16 +110,6 @@ static BOOL warnedBeforePlay;
     [NSNotificationCenter.defaultCenter addObserverForName:UIDeviceBatteryStateDidChangeNotification object:nil
         queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) { checkBattery(); }];
     checkBattery();
-
-    __block NSProcessInfoThermalState lastThermal = NSProcessInfo.processInfo.thermalState;
-    [NSNotificationCenter.defaultCenter addObserverForName:NSProcessInfoThermalStateDidChangeNotification object:nil
-        queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) {
-        NSProcessInfoThermalState now = NSProcessInfo.processInfo.thermalState;
-        if (now >= NSProcessInfoThermalStateSerious && lastThermal < NSProcessInfoThermalStateSerious) {
-            [ControllerInput showToast:localize(@"crystall.device.hot_ingame", nil) in:weakSurface seconds:6];
-        }
-        lastThermal = now;
-    }];
 }
 
 @end

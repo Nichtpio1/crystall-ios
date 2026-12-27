@@ -586,13 +586,10 @@
 "crystall.quick.checksum" = "الملف الذي تم تنزيله تالف، حاول مرة أخرى";
 "crystall.keys.settings" = "الإعدادات";
 "crystall.keys.sidebar" = "إظهار الشريط الجانبي أو إخفاؤه";
-"crystall.device.hot_title" = "جهازك ساخن";
-"crystall.device.hot_message" = "يبطئ النظام الجهاز الساخن، لذلك سيعمل Minecraft أبطأ. دعه يبرد، أو قلّل مسافة العرض في اللعبة.";
 "crystall.device.low_power_title" = "وضع الطاقة المنخفضة مفعّل";
 "crystall.device.low_power_message" = "وضع الطاقة المنخفضة يبطئ جهازك، لذلك سيعمل Minecraft أبطأ. يمكنك إيقافه من مركز التحكم.";
 "crystall.device.play_anyway" = "اللعب على أي حال";
 "crystall.device.battery_low" = "البطارية عند %d%% – اشحن الجهاز قريبًا";
-"crystall.device.hot_ingame" = "جهازك يسخن – قلّل مسافة العرض لتبقى اللعبة سلسة";
 "crystall.drop.hint" = "أفلت هنا المودّات (‎.jar) أو حزم الموارد أو حزم الشيدر (‎.zip) لإضافتها إلى الملف الشخصي المختار";
 "crystall.drop.unknown" = "لا يستطيع Crystall إضافة %@: أفلت ملف ‎.jar أو ‎.zip";
 "crystall.drop.zip_question" = "أين توضع هذه الحزمة؟";
