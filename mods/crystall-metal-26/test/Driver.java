@@ -252,6 +252,13 @@ public final class Driver {
         command("tp @a 0 151 -2 0 8");
         Thread.sleep(2000);
         picture("hand");
+        // One icon after the other: a new one must not wipe those that are there
+        for (String item : new String[]{"apple 34", "torch 7", "oak_planks 8", "compass", "chest 2", "iron_pickaxe"}) {
+            command("give @a " + item);
+            Thread.sleep(400);
+        }
+        Thread.sleep(1000);
+        picture("icons");
         game(() -> {
             mc.gui.setScreen(new InventoryScreen(mc.player));
             return 0;
