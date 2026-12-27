@@ -347,7 +347,6 @@ static void disableForgeEarlyWindow(NSString *gameDir, NSDictionary *launchTarge
 // is told to do the same work in Java instead (no noise suppression then). Once for every such crash: whoever sets
 // use_natives=true again in its settings file keeps it until it crashes again
 static void quietVoiceChat(NSString *gameDir) {
-    NSFileManager *fm = NSFileManager.defaultManager;
     // Java leaves its report where Crystall stands, which need not be the folder of this profile
     NSString *reports = fm.currentDirectoryPath;
     NSString *marker = [gameDir stringByAppendingPathComponent:@".crystall-voice-crash"];
