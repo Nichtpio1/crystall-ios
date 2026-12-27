@@ -1,0 +1,5 @@
+smallclass start    now    10.70  with it    10.89  gain   -1.5 %  (rounds -3 -2 -2 +1 +2)
+smallclass land     now    30.84  with it    30.26  gain   +1.9 %  (rounds -5 +1 +2 +2 +3)
+smallclass tick     now    11.32  with it    10.78  gain   +2.7 %  (rounds -1 +2 +3 +3 +8)
+smallclass pauses   now     1.16  with it     1.13  gain   +6.3 %  (rounds -5 +4 +6 +7 +9)
+smallclass longest  now    36.70  with it    38.54  gain   -8.2 %  (rounds -14 -11 -8 +3 +39)
