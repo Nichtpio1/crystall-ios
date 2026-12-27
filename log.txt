@@ -1,0 +1,20 @@
+Darwin sjc22-bm208-412cbe47-42ae-41e8-b665-ae282f689d2d-126056768A9B.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+libshaderc_shared.1.dylib
+libshaderc_shared.dylib
+libspirv-cross-c.a
+libspirv-cross-core.a
+libspirv-cross-cpp.a
+libspirv-cross-glsl.a
+libspirv-cross-hlsl.a
+libspirv-cross-msl.a
+libspirv-cross-reflect.a
+libspirv-cross-util.a
+scale: no picture after 120 s
+scale ended with 0
+ground  100 %   26.43 ms =   38 fps, against 100 %   +0.0 % (half of the turns: +0.0 to +0.0)
+ground   75 %   22.18 ms =   45 fps, against 100 %  +19.2 % (half of the turns: +19.2 to +19.2)
+water   100 %   25.13 ms =   40 fps, against 100 %   +0.0 % (half of the turns: +0.0 to +0.0)
+water    75 %   21.73 ms =   46 fps, against 100 %  +15.6 % (half of the turns: +15.6 to +15.6)
