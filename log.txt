@@ -27,43 +27,109 @@ net.fabricmc.loader.impl.launch.knot.KnotClient
 26.3 javac 0 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-made build/agent.jar 204385
+made build/agent.jar 204431
 26.3 javac 0 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-made build/mods/Crystall-Metal-Mac-26.3.jar 243731
-made build/agent.jar 204385
+made build/mods/Crystall-Metal-Mac-26.3.jar 247060
+made build/agent.jar 204431
 title: 60 fps
-day: 4383 fps
-far: 5525 fps
-pack bsl-shaders IS NOT ON
-pack complementary-reimagined IS NOT ON
-pack complementary-unbound IS NOT ON
-pack makeup-ultra-fast-shaders IS NOT ON
-pack solas-shader IS NOT ON
-01e0: 0b b9 01 1a 01 00 b9 01 1d 01 00 3a 0f 19 0f b9
-01f0: 00 a5 01 00 99 00 5e 19 0f b9 00 a9 01 00 c0 00
-0200: 0f 3a 10 19 10 b9 01 20 01 00 c0 00 6c 3a 11 19
-0210: 10 b9 01 23 01 00 c0 01 25 b8 02 26 b6 01 29 3a
-0220: 12 19 12 c6 00 2c 19 11 b2 01 2d a6 00 15 19 05
-0230: 19 12 19 04 19 11 b6 01 33 2d b6 01 37 b5 01 3b
-0240: 19 05 b4 01 3f 19 11 19 12 b9 01 42 03 00 57 a7
-0250: fd b0 b8 01 45 19 05 19 08 b6 01 49 b5 01 4d 19
-0260: 05 b0) is different in this Minecraft
-[21:38:31] [Render thread/INFO]: [System] [CHAT] Crystall Metal can't use shader packs in this version of Minecraft yet
-[21:38:51] [Driver/INFO]: [STDOUT]: [Driver] pack bsl-shaders IS NOT ON
-[21:38:51] [Render thread/ERROR]: No shader packs: net/minecraft/client/renderer/chunk/SectionCompiler (java.lang.IllegalArgumentException: Detected branch target out of bytecode range at bytecode offset 222 of method compile(SectionPos,RenderSectionRegion,VertexSorting,SectionBufferBuilderPack)
-0260: 05 b0) is different in this Minecraft
-[21:38:51] [Render thread/INFO]: [System] [CHAT] Crystall Metal can't use shader packs in this version of Minecraft yet
-[21:39:11] [Driver/INFO]: [STDOUT]: [Driver] pack complementary-reimagined IS NOT ON
-[21:39:11] [Render thread/ERROR]: No shader packs: net/minecraft/client/renderer/chunk/SectionCompiler (java.lang.IllegalArgumentException: Detected branch target out of bytecode range at bytecode offset 222 of method compile(SectionPos,RenderSectionRegion,VertexSorting,SectionBufferBuilderPack)
-0260: 05 b0) is different in this Minecraft
-[21:39:11] [Render thread/INFO]: [System] [CHAT] Crystall Metal can't use shader packs in this version of Minecraft yet
-[21:39:31] [Driver/INFO]: [STDOUT]: [Driver] pack complementary-unbound IS NOT ON
-[21:39:51] [Driver/INFO]: [STDOUT]: [Driver] pack makeup-ultra-fast-shaders IS NOT ON
-[21:40:11] [Driver/INFO]: [STDOUT]: [Driver] pack solas-shader IS NOT ON
-[21:40:19] [Driver/INFO]: [STDOUT]: [Driver] picture after
-[21:40:19] [Driver/INFO]: [STDOUT]: [Driver] finished
+day: 4353 fps
+far: 5092 fps
+pack bsl-shaders is on
+bsl-shaders-day: 2686 fps
+pack complementary-reimagined is on
+complementary-reimagined-day: 1038 fps
+pack complementary-unbound is on
+complementary-unbound-day: 943 fps
+pack makeup-ultra-fast-shaders is on
+makeup-ultra-fast-shaders-day: 2773 fps
+pack solas-shader is on
+solas-shader-day: 2553 fps
+[Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in bsl-shaders.zip
+[Dry] NOT BOUND: buffer TerrainUniform of shadow for solid_terrain in bsl-shaders.zip
+[Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in bsl-shaders.zip
+[Dry] NOT BOUND: buffer TerrainUniform of shadow for cutout_terrain in bsl-shaders.zip
+[Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in bsl-shaders.zip
+[Dry] NOT BOUND: buffer TerrainUniform of shadow for translucent_terrain in bsl-shaders.zip
+[Dry] NOT BOUND: texture colortex0 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex1 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex2 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex0 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture depthtex1 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture normals of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture specular of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor0 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture shadowcolor1 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex1 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture cm_hw_shadowtex0 of shadow for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_skybasic for sky in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_skybasic for sky in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_skybasic for sky in complementary-reimagined.zip
+[Dry] NOT BOUND: texture gtexture of gbuffers_skybasic for sky in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_skytextured for celestial in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_skytextured for celestial in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_skytextured for celestial in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_skybasic for stars in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_skybasic for stars in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_skybasic for stars in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex0 of gbuffers_textured for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex3 of gbuffers_textured for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex4 of gbuffers_textured for opaque_particle in complementary-reimagined.zip
+[Dry] NOT BOUND: texture colortex8 of deferred1
+[Dry] NOT BOUND: texture colortex12 of deferred1
+[Dry] NOT BOUND: texture colortex14 of deferred1
+[Dry] NOT BOUND: texture normals of deferred1
+[Dry] NOT BOUND: texture specular of deferred1
+[Dry] NOT BOUND: texture gtexture of deferred1
+[Dry] NOT BOUND: texture colortex8 of composite
+[Dry] NOT BOUND: texture colortex12 of composite
+[Dry] NOT BOUND: texture colortex14 of composite
+[Dry] NOT BOUND: texture normals of composite
+[Dry] NOT BOUND: texture specular of composite
+[Dry] NOT BOUND: texture gtexture of composite
+[Dry] NOT BOUND: texture colortex8 of composite1
+[Dry] NOT BOUND: texture colortex12 of composite1
+[Dry] NOT BOUND: texture colortex14 of composite1
+[Dry] NOT BOUND: texture normals of composite1
+[Dry] NOT BOUND: texture specular of composite1
+[Dry] NOT BOUND: texture gtexture of composite1
+[Dry] NOT BOUND: texture normals of composite4
+[Dry] NOT BOUND: texture specular of composite4
+[Dry] NOT BOUND: texture gtexture of composite4
+[Dry] NOT BOUND: texture normals of composite5
+[Dry] NOT BOUND: texture specular of composite5
+[Dry] NOT BOUND: texture gtexture of composite5
+[Dry] NOT BOUND: texture colortex8 of final
+[Dry] NOT BOUND: texture colortex12 of final
+[Dry] NOT BOUND: texture colortex14 of final
+[Dry] NOT BOUND: texture normals of final
+[Dry] NOT BOUND: texture specular of final
+[Dry] NOT BOUND: texture gtexture of final
+cut: write error: Broken pipe
+[21:47:03] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-hand
+[21:47:07] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-night
+[21:47:07] [Render thread/INFO]: Shader pack solas-shader.zip: 14 programs, buffers [0, 1, 3, 6, 7] then [0, 1, 3, 6, 7], 9 passes
+[21:47:07] [Render thread/INFO]: Loaded solas-shader.zip in 441 ms
+[Dry] NOT BOUND: buffer Projection of shadow for solid_terrain in solas-shader.zip
+[Dry] NOT BOUND: buffer TerrainUniform of shadow for solid_terrain in solas-shader.zip
+[Dry] NOT BOUND: buffer Projection of shadow for cutout_terrain in solas-shader.zip
+[Dry] NOT BOUND: buffer TerrainUniform of shadow for cutout_terrain in solas-shader.zip
+[Dry] NOT BOUND: buffer Projection of shadow for translucent_terrain in solas-shader.zip
+[Dry] NOT BOUND: buffer TerrainUniform of shadow for translucent_terrain in solas-shader.zip
+[21:47:27] [Driver/INFO]: [STDOUT]: [Driver] pack solas-shader is on
+[21:47:29] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-day
+[21:47:34] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 19 of 125: CM.submit < Recorder.flush < Recorder.passEnded < Hooks.translucent
+[21:47:34] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 17 of 125: ShaderRenderer.drawShadows < ShaderRenderer.begin < Hooks.begin < LevelRenderer.render
+[21:47:34] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 8 of 125: BufferBuilder.addVertex < ModelPart$Cube.compile < ModelPart.compile < ModelPart.render
+[21:47:34] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day busy 5 of 125: JNI.invokePZ < SDLEvents.nSDL_PollEvent < SDLEvents.SDL_PollEvent < SDLEventHandler.pollEvents
+[21:47:34] [Driver/INFO]: [STDOUT]: [Driver] solas-shader-day: 2553 fps
+[21:47:39] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-far
+[21:47:41] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-sky
+[21:47:44] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-hand
+[21:47:47] [Driver/INFO]: [STDOUT]: [Driver] picture solas-shader-night
+[21:47:56] [Driver/INFO]: [STDOUT]: [Driver] picture after
+[21:47:56] [Driver/INFO]: [STDOUT]: [Driver] finished
 with fabric-api-0.170.0+26.3.jar
 bsl-shaders https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
 complementary-reimagined https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
