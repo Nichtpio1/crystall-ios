@@ -1,0 +1,718 @@
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/natives-1.12.2/libglfw_real.dylib: replacing existing signature
+[LWJGL] Version: 3.3.3-snapshot+SNAPSHOT
+	 OS: Mac OS X v15.8.3
+	JRE: macOS aarch64 21.0.13.1
+	JVM: OpenJDK 64-Bit Server VM v21.0.13.1+2-LTS by Eclipse Adoptium
+[LWJGL] Loading JNI library: lwjgl
+	Module: org.lwjgl
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/liblwjgl.dylib
+[LWJGL] Loading library: /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/natives-1.12.2/libshim.dylib
+	Module: org.lwjgl.glfw
+	Success
+[13:07:00] [Client thread/INFO]: Setting user: Test
+[13:07:01] [Client thread/INFO]: LWJGL Version: 3.3.3-snapshot+SNAPSHOT
+[LWJGL] Loading library: objc
+	Module: org.lwjgl
+	libobjc.dylib not found in org.lwjgl.librarypath=/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64
+[LWJGL] MemoryUtil allocator: StdlibAllocator
+	Loaded from system paths: /usr/lib/libobjc.A.dylib
+[13:07:02] [Client thread/INFO]: [STDERR]: [LWJGL] Initial mode: 1024 x 768 x 24 @60Hz
+2026-12-27 13:07:02.280 java[6425:24664] Metal API Validation Enabled
+2026-12-27 13:07:02.401 java[6425:24664] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[LWJGL] Closure Registry: ConcurrentHashMap
+[13:07:02] [Client thread/INFO]: [STDOUT]: LWJGLX: ready-handle context created
+[13:07:02] [Client thread/INFO]: [STDOUT]: LWJGLX: GL caps init
+[LWJGL] Loading JNI library: lwjgl_opengl
+	Module: org.lwjgl.opengl
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/liblwjgl_opengl.dylib
+[LWJGL] Loading library: /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/libcrystallgl.dylib
+	Module: org.lwjgl.opengl
+	Success
+[13:07:02] [Client thread/INFO]: [STDERR]: java.lang.NoClassDefFoundError: net/java/openjdk/cacio/ctc/ExternalMouseReader
+[13:07:02] [Client thread/INFO]: [STDERR]: 	at java.base/java.lang.ClassLoader.defineClass1(Native Method)
+[13:07:02] [Client thread/INFO]: [STDERR]: 	at java.base/java.lang.ClassLoader.defineClass(ClassLoader.java:1027)
+[13:07:02] [Client thread/INFO]: [STDERR]: 	at java.base/java.security.SecureClassLoader.defineClass(SecureClassLoader.java:150)
+[13:07:02] [Client thread/INFO]: [STDERR]: 	at java.base/jdk.internal.loader.BuiltinClassLoader.defineClass(BuiltinClassLoader.java:862)
+[13:07:02] [Client thread/INFO]: [STDERR]: 	at java.base/jdk.internal.loader.BuiltinClassLoader.findClassOnClassPathOrNull(BuiltinClassLoader.java:760)
+[13:07:02] [Client thread/INFO]: [STDERR]: 	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClassOrNull(BuiltinClassLoader.java:681)
+[13:07:02] [Client thread/INFO]: [STDERR]: 	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:639)
+[13:07:02] [Client thread/INFO]: [STDERR]: 	at java.base/jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(ClassLoaders.java:188)
+[13:07:02] [Client thread/INFO]: [STDERR]: 	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)
+[13:07:02] [Client thread/INFO]: [STDERR]: 	at java.base/java.lang.Class.forName0(Native Method)
+[13:07:02] [Client thread/INFO]: [STDERR]: 	at java.base/java.lang.Class.forName(Class.java:423)
+[13:07:02] [Client thread/INFO]: [STDERR]: 	at java.base/java.lang.Class.forName(Class.java:414)
+[13:07:02] [Client thread/INFO]: [STDERR]: 	at org.lwjgl.input.Mouse.<clinit>(Mouse.java:158)
+[13:07:02] [Client thread/INFO]: [STDERR]: 	at org.lwjgl.opengl.Display.create(Display.java:735)
+[13:07:02] [Client thread/INFO]: [STDERR]: 	at org.lwjgl.opengl.Display.create(Display.java:245)
+[13:07:02] [Client thread/INFO]: [STDERR]: 	at bib.at(SourceFile:622)
+[13:07:02] [Client thread/INFO]: [STDERR]: 	at bib.aq(SourceFile:458)
+[13:07:02] [Client thread/INFO]: [STDERR]: 	at bib.a(SourceFile:404)
+[13:07:02] [Client thread/INFO]: [STDERR]: 	at net.minecraft.client.main.Main.main(SourceFile:123)
+[13:07:02] [Client thread/INFO]: [STDERR]: Caused by: java.lang.ClassNotFoundException: net.java.openjdk.cacio.ctc.ExternalMouseReader
+[13:07:02] [Client thread/INFO]: [STDERR]: 	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:641)
+[13:07:02] [Client thread/INFO]: [STDERR]: 	at java.base/jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(ClassLoaders.java:188)
+[13:07:02] [Client thread/INFO]: [STDERR]: 	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)
+[13:07:02] [Client thread/INFO]: [STDERR]: 	... 19 more
+[13:07:02] [Client thread/INFO]: [STDOUT]: Grab: false
+[13:07:02] [Client thread/INFO]: Reloading ResourceManager: Default
+[Shim] focus
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/ambient/cave/cave14.ogg does not exist, cannot add it to event minecraft:ambient.cave
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/ambient/cave/cave15.ogg does not exist, cannot add it to event minecraft:ambient.cave
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/ambient/cave/cave16.ogg does not exist, cannot add it to event minecraft:ambient.cave
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/brewing_stand/brew1.ogg does not exist, cannot add it to event minecraft:block.brewing_stand.brew
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/brewing_stand/brew2.ogg does not exist, cannot add it to event minecraft:block.brewing_stand.brew
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/chest/close.ogg does not exist, cannot add it to event minecraft:block.chest.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/chest/close2.ogg does not exist, cannot add it to event minecraft:block.chest.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/chest/close3.ogg does not exist, cannot add it to event minecraft:block.chest.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/wooden_door/close.ogg does not exist, cannot add it to event minecraft:block.chest.locked
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/wooden_door/open.ogg does not exist, cannot add it to event minecraft:block.chest.locked
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/chest/open.ogg does not exist, cannot add it to event minecraft:block.chest.open
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/chorus_flower/death1.ogg does not exist, cannot add it to event minecraft:block.chorus_flower.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/chorus_flower/death2.ogg does not exist, cannot add it to event minecraft:block.chorus_flower.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/chorus_flower/death3.ogg does not exist, cannot add it to event minecraft:block.chorus_flower.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/chorus_flower/grow1.ogg does not exist, cannot add it to event minecraft:block.chorus_flower.grow
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/chorus_flower/grow2.ogg does not exist, cannot add it to event minecraft:block.chorus_flower.grow
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/chorus_flower/grow3.ogg does not exist, cannot add it to event minecraft:block.chorus_flower.grow
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/enchantment_table/enchant1.ogg does not exist, cannot add it to event minecraft:block.enchantment_table.use
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/enchantment_table/enchant2.ogg does not exist, cannot add it to event minecraft:block.enchantment_table.use
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/enchantment_table/enchant3.ogg does not exist, cannot add it to event minecraft:block.enchantment_table.use
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/end_portal/endportal.ogg does not exist, cannot add it to event minecraft:block.end_portal.spawn
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/end_portal/eyeplace1.ogg does not exist, cannot add it to event minecraft:block.end_portal_frame.fill
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/end_portal/eyeplace2.ogg does not exist, cannot add it to event minecraft:block.end_portal_frame.fill
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/end_portal/eyeplace3.ogg does not exist, cannot add it to event minecraft:block.end_portal_frame.fill
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/enderchest/close.ogg does not exist, cannot add it to event minecraft:block.enderchest.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/enderchest/open.ogg does not exist, cannot add it to event minecraft:block.enderchest.open
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/fence_gate/close1.ogg does not exist, cannot add it to event minecraft:block.fence_gate.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/fence_gate/close2.ogg does not exist, cannot add it to event minecraft:block.fence_gate.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/fence_gate/open1.ogg does not exist, cannot add it to event minecraft:block.fence_gate.open
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/fence_gate/open2.ogg does not exist, cannot add it to event minecraft:block.fence_gate.open
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/furnace/fire_crackle1.ogg does not exist, cannot add it to event minecraft:block.furnace.fire_crackle
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/furnace/fire_crackle2.ogg does not exist, cannot add it to event minecraft:block.furnace.fire_crackle
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/furnace/fire_crackle3.ogg does not exist, cannot add it to event minecraft:block.furnace.fire_crackle
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/iron_door/close1.ogg does not exist, cannot add it to event minecraft:block.iron_door.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/iron_door/close2.ogg does not exist, cannot add it to event minecraft:block.iron_door.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/iron_door/close3.ogg does not exist, cannot add it to event minecraft:block.iron_door.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/iron_door/open1.ogg does not exist, cannot add it to event minecraft:block.iron_door.open
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/iron_door/open2.ogg does not exist, cannot add it to event minecraft:block.iron_door.open
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/iron_door/open3.ogg does not exist, cannot add it to event minecraft:block.iron_door.open
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/iron_trapdoor/close1.ogg does not exist, cannot add it to event minecraft:block.iron_trapdoor.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/iron_trapdoor/close2.ogg does not exist, cannot add it to event minecraft:block.iron_trapdoor.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/iron_trapdoor/close3.ogg does not exist, cannot add it to event minecraft:block.iron_trapdoor.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/iron_trapdoor/open1.ogg does not exist, cannot add it to event minecraft:block.iron_trapdoor.open
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/iron_trapdoor/open2.ogg does not exist, cannot add it to event minecraft:block.iron_trapdoor.open
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/iron_trapdoor/open3.ogg does not exist, cannot add it to event minecraft:block.iron_trapdoor.open
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/note/bell.ogg does not exist, cannot add it to event minecraft:block.note.bell
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/note/icechime.ogg does not exist, cannot add it to event minecraft:block.note.chime
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/note/flute.ogg does not exist, cannot add it to event minecraft:block.note.flute
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/note/guitar.ogg does not exist, cannot add it to event minecraft:block.note.guitar
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/note/harp2.ogg does not exist, cannot add it to event minecraft:block.note.harp
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/note/xylobone.ogg does not exist, cannot add it to event minecraft:block.note.xylophone
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/shulker_box/close.ogg does not exist, cannot add it to event minecraft:block.shulker_box.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/shulker_box/open.ogg does not exist, cannot add it to event minecraft:block.shulker_box.open
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/waterlily/place1.ogg does not exist, cannot add it to event minecraft:block.waterlily.place
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/waterlily/place2.ogg does not exist, cannot add it to event minecraft:block.waterlily.place
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/waterlily/place3.ogg does not exist, cannot add it to event minecraft:block.waterlily.place
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/wooden_door/close.ogg does not exist, cannot add it to event minecraft:block.wooden_door.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/wooden_door/close2.ogg does not exist, cannot add it to event minecraft:block.wooden_door.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/wooden_door/close3.ogg does not exist, cannot add it to event minecraft:block.wooden_door.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/wooden_door/close4.ogg does not exist, cannot add it to event minecraft:block.wooden_door.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/wooden_door/open.ogg does not exist, cannot add it to event minecraft:block.wooden_door.open
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/wooden_door/open2.ogg does not exist, cannot add it to event minecraft:block.wooden_door.open
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/wooden_door/open3.ogg does not exist, cannot add it to event minecraft:block.wooden_door.open
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/wooden_door/open4.ogg does not exist, cannot add it to event minecraft:block.wooden_door.open
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/wooden_trapdoor/close1.ogg does not exist, cannot add it to event minecraft:block.wooden_trapdoor.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/wooden_trapdoor/close2.ogg does not exist, cannot add it to event minecraft:block.wooden_trapdoor.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/wooden_trapdoor/close3.ogg does not exist, cannot add it to event minecraft:block.wooden_trapdoor.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/wooden_trapdoor/open1.ogg does not exist, cannot add it to event minecraft:block.wooden_trapdoor.open
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/wooden_trapdoor/open2.ogg does not exist, cannot add it to event minecraft:block.wooden_trapdoor.open
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/block/wooden_trapdoor/open3.ogg does not exist, cannot add it to event minecraft:block.wooden_trapdoor.open
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/enchant/thorns/hit1.ogg does not exist, cannot add it to event minecraft:enchant.thorns.hit
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/enchant/thorns/hit2.ogg does not exist, cannot add it to event minecraft:enchant.thorns.hit
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/enchant/thorns/hit3.ogg does not exist, cannot add it to event minecraft:enchant.thorns.hit
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/armorstand/break1.ogg does not exist, cannot add it to event minecraft:entity.armorstand.break
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/armorstand/break2.ogg does not exist, cannot add it to event minecraft:entity.armorstand.break
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/armorstand/break3.ogg does not exist, cannot add it to event minecraft:entity.armorstand.break
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/armorstand/hit1.ogg does not exist, cannot add it to event minecraft:entity.armorstand.hit
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/armorstand/hit2.ogg does not exist, cannot add it to event minecraft:entity.armorstand.hit
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/armorstand/hit3.ogg does not exist, cannot add it to event minecraft:entity.armorstand.hit
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/boat/paddle_land1.ogg does not exist, cannot add it to event minecraft:entity.boat.paddle_land
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/boat/paddle_land2.ogg does not exist, cannot add it to event minecraft:entity.boat.paddle_land
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/boat/paddle_land3.ogg does not exist, cannot add it to event minecraft:entity.boat.paddle_land
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/boat/paddle_water1.ogg does not exist, cannot add it to event minecraft:entity.boat.paddle_water
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/boat/paddle_water2.ogg does not exist, cannot add it to event minecraft:entity.boat.paddle_water
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/boat/paddle_water3.ogg does not exist, cannot add it to event minecraft:entity.boat.paddle_water
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/bobber/retrieve1.ogg does not exist, cannot add it to event minecraft:entity.bobber.retrieve
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/bobber/retrieve2.ogg does not exist, cannot add it to event minecraft:entity.bobber.retrieve
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/bobber/castfast.ogg does not exist, cannot add it to event minecraft:entity.bobber.throw
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/cow/milk1.ogg does not exist, cannot add it to event minecraft:entity.cow.milk
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/cow/milk2.ogg does not exist, cannot add it to event minecraft:entity.cow.milk
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/cow/milk3.ogg does not exist, cannot add it to event minecraft:entity.cow.milk
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/idle1.ogg does not exist, cannot add it to event minecraft:entity.donkey.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/idle2.ogg does not exist, cannot add it to event minecraft:entity.donkey.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/idle3.ogg does not exist, cannot add it to event minecraft:entity.donkey.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/angry1.ogg does not exist, cannot add it to event minecraft:entity.donkey.angry
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/angry2.ogg does not exist, cannot add it to event minecraft:entity.donkey.angry
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/death.ogg does not exist, cannot add it to event minecraft:entity.donkey.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/hit1.ogg does not exist, cannot add it to event minecraft:entity.donkey.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/hit2.ogg does not exist, cannot add it to event minecraft:entity.donkey.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/hit3.ogg does not exist, cannot add it to event minecraft:entity.donkey.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/elder_idle1.ogg does not exist, cannot add it to event minecraft:entity.elder_guardian.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/elder_idle2.ogg does not exist, cannot add it to event minecraft:entity.elder_guardian.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/elder_idle3.ogg does not exist, cannot add it to event minecraft:entity.elder_guardian.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/land_idle1.ogg does not exist, cannot add it to event minecraft:entity.elder_guardian.ambient_land
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/land_idle2.ogg does not exist, cannot add it to event minecraft:entity.elder_guardian.ambient_land
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/land_idle3.ogg does not exist, cannot add it to event minecraft:entity.elder_guardian.ambient_land
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/curse.ogg does not exist, cannot add it to event minecraft:entity.elder_guardian.curse
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/elder_death.ogg does not exist, cannot add it to event minecraft:entity.elder_guardian.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/land_death.ogg does not exist, cannot add it to event minecraft:entity.elder_guardian.death_land
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/flop1.ogg does not exist, cannot add it to event minecraft:entity.elder_guardian.flop
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/flop2.ogg does not exist, cannot add it to event minecraft:entity.elder_guardian.flop
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/flop3.ogg does not exist, cannot add it to event minecraft:entity.elder_guardian.flop
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/elder_hit1.ogg does not exist, cannot add it to event minecraft:entity.elder_guardian.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/elder_hit2.ogg does not exist, cannot add it to event minecraft:entity.elder_guardian.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/elder_hit3.ogg does not exist, cannot add it to event minecraft:entity.elder_guardian.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/land_hit1.ogg does not exist, cannot add it to event minecraft:entity.elder_guardian.hurt_land
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/land_hit2.ogg does not exist, cannot add it to event minecraft:entity.elder_guardian.hurt_land
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/land_hit3.ogg does not exist, cannot add it to event minecraft:entity.elder_guardian.hurt_land
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/endereye/dead1.ogg does not exist, cannot add it to event minecraft:entity.endereye.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/endereye/dead2.ogg does not exist, cannot add it to event minecraft:entity.endereye.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/endereye/endereye_launch1.ogg does not exist, cannot add it to event minecraft:entity.endereye.launch
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/endereye/endereye_launch2.ogg does not exist, cannot add it to event minecraft:entity.endereye.launch
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/evocation_illager/fangs.ogg does not exist, cannot add it to event minecraft:entity.evocation_fangs.attack
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/evocation_illager/idle1.ogg does not exist, cannot add it to event minecraft:entity.evocation_illager.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/evocation_illager/idle2.ogg does not exist, cannot add it to event minecraft:entity.evocation_illager.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/evocation_illager/idle3.ogg does not exist, cannot add it to event minecraft:entity.evocation_illager.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/evocation_illager/cast1.ogg does not exist, cannot add it to event minecraft:entity.evocation_illager.cast_spell
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/evocation_illager/cast2.ogg does not exist, cannot add it to event minecraft:entity.evocation_illager.cast_spell
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/evocation_illager/death1.ogg does not exist, cannot add it to event minecraft:entity.evocation_illager.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/evocation_illager/death2.ogg does not exist, cannot add it to event minecraft:entity.evocation_illager.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/evocation_illager/hurt1.ogg does not exist, cannot add it to event minecraft:entity.evocation_illager.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/evocation_illager/hurt2.ogg does not exist, cannot add it to event minecraft:entity.evocation_illager.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/evocation_illager/prepare_attack1.ogg does not exist, cannot add it to event minecraft:entity.evocation_illager.prepare_attack
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/evocation_illager/prepare_attack2.ogg does not exist, cannot add it to event minecraft:entity.evocation_illager.prepare_attack
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/evocation_illager/prepare_summon.ogg does not exist, cannot add it to event minecraft:entity.evocation_illager.prepare_summon
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/evocation_illager/prepare_wololo.ogg does not exist, cannot add it to event minecraft:entity.evocation_illager.prepare_wololo
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/guardian/ambient1.ogg does not exist, cannot add it to event minecraft:entity.guardian.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/guardian/ambient2.ogg does not exist, cannot add it to event minecraft:entity.guardian.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/guardian/ambient3.ogg does not exist, cannot add it to event minecraft:entity.guardian.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/land_idle1.ogg does not exist, cannot add it to event minecraft:entity.guardian.ambient_land
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/land_idle2.ogg does not exist, cannot add it to event minecraft:entity.guardian.ambient_land
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/land_idle3.ogg does not exist, cannot add it to event minecraft:entity.guardian.ambient_land
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/attack_loop.ogg does not exist, cannot add it to event minecraft:entity.guardian.attack
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/guardian_death.ogg does not exist, cannot add it to event minecraft:entity.guardian.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/land_death.ogg does not exist, cannot add it to event minecraft:entity.guardian.death_land
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/flop1.ogg does not exist, cannot add it to event minecraft:entity.guardian.flop
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/flop2.ogg does not exist, cannot add it to event minecraft:entity.guardian.flop
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/flop3.ogg does not exist, cannot add it to event minecraft:entity.guardian.flop
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/guardian_hit1.ogg does not exist, cannot add it to event minecraft:entity.guardian.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/guardian_hit2.ogg does not exist, cannot add it to event minecraft:entity.guardian.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/guardian_hit3.ogg does not exist, cannot add it to event minecraft:entity.guardian.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/land_hit1.ogg does not exist, cannot add it to event minecraft:entity.guardian.hurt_land
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/land_hit2.ogg does not exist, cannot add it to event minecraft:entity.guardian.hurt_land
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/guardian/land_hit3.ogg does not exist, cannot add it to event minecraft:entity.guardian.hurt_land
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/idle1.ogg does not exist, cannot add it to event minecraft:entity.horse.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/idle2.ogg does not exist, cannot add it to event minecraft:entity.horse.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/idle3.ogg does not exist, cannot add it to event minecraft:entity.horse.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/angry1.ogg does not exist, cannot add it to event minecraft:entity.horse.angry
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/armor.ogg does not exist, cannot add it to event minecraft:entity.horse.armor
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/breathe1.ogg does not exist, cannot add it to event minecraft:entity.horse.breathe
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/breathe2.ogg does not exist, cannot add it to event minecraft:entity.horse.breathe
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/breathe3.ogg does not exist, cannot add it to event minecraft:entity.horse.breathe
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/death.ogg does not exist, cannot add it to event minecraft:entity.horse.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/horse/eat1.ogg does not exist, cannot add it to event minecraft:entity.horse.eat
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/horse/eat2.ogg does not exist, cannot add it to event minecraft:entity.horse.eat
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/horse/eat3.ogg does not exist, cannot add it to event minecraft:entity.horse.eat
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/gallop1.ogg does not exist, cannot add it to event minecraft:entity.horse.gallop
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/gallop2.ogg does not exist, cannot add it to event minecraft:entity.horse.gallop
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/gallop3.ogg does not exist, cannot add it to event minecraft:entity.horse.gallop
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/hit1.ogg does not exist, cannot add it to event minecraft:entity.horse.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/hit2.ogg does not exist, cannot add it to event minecraft:entity.horse.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/hit3.ogg does not exist, cannot add it to event minecraft:entity.horse.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/jump.ogg does not exist, cannot add it to event minecraft:entity.horse.jump
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/land.ogg does not exist, cannot add it to event minecraft:entity.horse.land
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/leather.ogg does not exist, cannot add it to event minecraft:entity.horse.saddle
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/soft1.ogg does not exist, cannot add it to event minecraft:entity.horse.step
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/soft2.ogg does not exist, cannot add it to event minecraft:entity.horse.step
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/soft3.ogg does not exist, cannot add it to event minecraft:entity.horse.step
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/wood1.ogg does not exist, cannot add it to event minecraft:entity.horse.step_wood
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/wood2.ogg does not exist, cannot add it to event minecraft:entity.horse.step_wood
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/wood3.ogg does not exist, cannot add it to event minecraft:entity.horse.step_wood
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/husk/idle1.ogg does not exist, cannot add it to event minecraft:entity.husk.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/husk/idle2.ogg does not exist, cannot add it to event minecraft:entity.husk.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/husk/idle3.ogg does not exist, cannot add it to event minecraft:entity.husk.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/husk/death1.ogg does not exist, cannot add it to event minecraft:entity.husk.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/husk/death2.ogg does not exist, cannot add it to event minecraft:entity.husk.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/husk/hurt1.ogg does not exist, cannot add it to event minecraft:entity.husk.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/husk/hurt2.ogg does not exist, cannot add it to event minecraft:entity.husk.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/husk/step1.ogg does not exist, cannot add it to event minecraft:entity.husk.step
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/husk/step2.ogg does not exist, cannot add it to event minecraft:entity.husk.step
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/husk/step3.ogg does not exist, cannot add it to event minecraft:entity.husk.step
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/illusion_illager/idle1.ogg does not exist, cannot add it to event minecraft:entity.illusion_illager.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/illusion_illager/idle2.ogg does not exist, cannot add it to event minecraft:entity.illusion_illager.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/illusion_illager/idle3.ogg does not exist, cannot add it to event minecraft:entity.illusion_illager.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/evocation_illager/cast1.ogg does not exist, cannot add it to event minecraft:entity.illusion_illager.cast_spell
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/evocation_illager/cast2.ogg does not exist, cannot add it to event minecraft:entity.illusion_illager.cast_spell
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/illusion_illager/death1.ogg does not exist, cannot add it to event minecraft:entity.illusion_illager.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/illusion_illager/death2.ogg does not exist, cannot add it to event minecraft:entity.illusion_illager.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/illusion_illager/hurt1.ogg does not exist, cannot add it to event minecraft:entity.illusion_illager.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/illusion_illager/hurt2.ogg does not exist, cannot add it to event minecraft:entity.illusion_illager.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/illusion_illager/hurt3.ogg does not exist, cannot add it to event minecraft:entity.illusion_illager.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/illusion_illager/mirror_move1.ogg does not exist, cannot add it to event minecraft:entity.illusion_illager.mirror_move
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/illusion_illager/mirror_move2.ogg does not exist, cannot add it to event minecraft:entity.illusion_illager.mirror_move
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/illusion_illager/prepare_blind.ogg does not exist, cannot add it to event minecraft:entity.illusion_illager.prepare_blindness
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/illusion_illager/prepare_mirror.ogg does not exist, cannot add it to event minecraft:entity.illusion_illager.prepare_mirror
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/itemframe/add_item1.ogg does not exist, cannot add it to event minecraft:entity.itemframe.add_item
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/itemframe/add_item2.ogg does not exist, cannot add it to event minecraft:entity.itemframe.add_item
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/itemframe/add_item3.ogg does not exist, cannot add it to event minecraft:entity.itemframe.add_item
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/itemframe/break1.ogg does not exist, cannot add it to event minecraft:entity.itemframe.break
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/itemframe/break2.ogg does not exist, cannot add it to event minecraft:entity.itemframe.break
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/itemframe/break3.ogg does not exist, cannot add it to event minecraft:entity.itemframe.break
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/itemframe/place1.ogg does not exist, cannot add it to event minecraft:entity.itemframe.place
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/itemframe/place2.ogg does not exist, cannot add it to event minecraft:entity.itemframe.place
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/itemframe/place3.ogg does not exist, cannot add it to event minecraft:entity.itemframe.place
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/itemframe/remove_item1.ogg does not exist, cannot add it to event minecraft:entity.itemframe.remove_item
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/itemframe/remove_item2.ogg does not exist, cannot add it to event minecraft:entity.itemframe.remove_item
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/itemframe/remove_item3.ogg does not exist, cannot add it to event minecraft:entity.itemframe.remove_item
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/itemframe/rotate_item1.ogg does not exist, cannot add it to event minecraft:entity.itemframe.rotate_item
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/itemframe/rotate_item2.ogg does not exist, cannot add it to event minecraft:entity.itemframe.rotate_item
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/itemframe/rotate_item3.ogg does not exist, cannot add it to event minecraft:entity.itemframe.rotate_item
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/leashknot/break1.ogg does not exist, cannot add it to event minecraft:entity.leashknot.break
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/leashknot/break2.ogg does not exist, cannot add it to event minecraft:entity.leashknot.break
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/leashknot/break3.ogg does not exist, cannot add it to event minecraft:entity.leashknot.break
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/leashknot/place1.ogg does not exist, cannot add it to event minecraft:entity.leashknot.place
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/leashknot/place2.ogg does not exist, cannot add it to event minecraft:entity.leashknot.place
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/leashknot/place3.ogg does not exist, cannot add it to event minecraft:entity.leashknot.place
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/llama/idle1.ogg does not exist, cannot add it to event minecraft:entity.llama.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/llama/idle2.ogg does not exist, cannot add it to event minecraft:entity.llama.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/llama/idle3.ogg does not exist, cannot add it to event minecraft:entity.llama.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/llama/angry1.ogg does not exist, cannot add it to event minecraft:entity.llama.angry
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/llama/death1.ogg does not exist, cannot add it to event minecraft:entity.llama.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/llama/death2.ogg does not exist, cannot add it to event minecraft:entity.llama.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/llama/eat1.ogg does not exist, cannot add it to event minecraft:entity.llama.eat
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/llama/eat2.ogg does not exist, cannot add it to event minecraft:entity.llama.eat
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/llama/eat3.ogg does not exist, cannot add it to event minecraft:entity.llama.eat
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/llama/hurt1.ogg does not exist, cannot add it to event minecraft:entity.llama.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/llama/hurt2.ogg does not exist, cannot add it to event minecraft:entity.llama.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/llama/hurt3.ogg does not exist, cannot add it to event minecraft:entity.llama.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/llama/spit1.ogg does not exist, cannot add it to event minecraft:entity.llama.spit
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/llama/spit2.ogg does not exist, cannot add it to event minecraft:entity.llama.spit
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/llama/step1.ogg does not exist, cannot add it to event minecraft:entity.llama.step
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/llama/step2.ogg does not exist, cannot add it to event minecraft:entity.llama.step
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/llama/step3.ogg does not exist, cannot add it to event minecraft:entity.llama.step
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/llama/swag.ogg does not exist, cannot add it to event minecraft:entity.llama.swag
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/idle1.ogg does not exist, cannot add it to event minecraft:entity.mule.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/idle2.ogg does not exist, cannot add it to event minecraft:entity.mule.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/idle3.ogg does not exist, cannot add it to event minecraft:entity.mule.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/death.ogg does not exist, cannot add it to event minecraft:entity.mule.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/hit1.ogg does not exist, cannot add it to event minecraft:entity.mule.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/hit2.ogg does not exist, cannot add it to event minecraft:entity.mule.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/hit3.ogg does not exist, cannot add it to event minecraft:entity.mule.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/painting/break1.ogg does not exist, cannot add it to event minecraft:entity.painting.break
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/painting/break2.ogg does not exist, cannot add it to event minecraft:entity.painting.break
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/painting/break3.ogg does not exist, cannot add it to event minecraft:entity.painting.break
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/painting/place1.ogg does not exist, cannot add it to event minecraft:entity.painting.place
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/painting/place2.ogg does not exist, cannot add it to event minecraft:entity.painting.place
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/painting/place3.ogg does not exist, cannot add it to event minecraft:entity.painting.place
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/parrot/idle1.ogg does not exist, cannot add it to event minecraft:entity.parrot.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/parrot/idle2.ogg does not exist, cannot add it to event minecraft:entity.parrot.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/parrot/idle3.ogg does not exist, cannot add it to event minecraft:entity.parrot.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/parrot/death1.ogg does not exist, cannot add it to event minecraft:entity.parrot.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/parrot/death2.ogg does not exist, cannot add it to event minecraft:entity.parrot.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/parrot/death3.ogg does not exist, cannot add it to event minecraft:entity.parrot.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/parrot/eat1.ogg does not exist, cannot add it to event minecraft:entity.parrot.eat
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/parrot/eat2.ogg does not exist, cannot add it to event minecraft:entity.parrot.eat
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/parrot/eat3.ogg does not exist, cannot add it to event minecraft:entity.parrot.eat
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/parrot/fly1.ogg does not exist, cannot add it to event minecraft:entity.parrot.fly
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/parrot/fly2.ogg does not exist, cannot add it to event minecraft:entity.parrot.fly
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/parrot/fly3.ogg does not exist, cannot add it to event minecraft:entity.parrot.fly
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/parrot/hurt1.ogg does not exist, cannot add it to event minecraft:entity.parrot.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/parrot/hurt2.ogg does not exist, cannot add it to event minecraft:entity.parrot.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/parrot/hurt1.ogg does not exist, cannot add it to event minecraft:entity.parrot.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/parrot/step1.ogg does not exist, cannot add it to event minecraft:entity.parrot.step
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/parrot/step2.ogg does not exist, cannot add it to event minecraft:entity.parrot.step
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/parrot/step3.ogg does not exist, cannot add it to event minecraft:entity.parrot.step
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/leather.ogg does not exist, cannot add it to event minecraft:entity.pig.saddle
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/attack/crit1.ogg does not exist, cannot add it to event minecraft:entity.player.attack.crit
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/attack/crit2.ogg does not exist, cannot add it to event minecraft:entity.player.attack.crit
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/attack/crit3.ogg does not exist, cannot add it to event minecraft:entity.player.attack.crit
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/attack/knockback1.ogg does not exist, cannot add it to event minecraft:entity.player.attack.knockback
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/attack/knockback2.ogg does not exist, cannot add it to event minecraft:entity.player.attack.knockback
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/attack/knockback3.ogg does not exist, cannot add it to event minecraft:entity.player.attack.knockback
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/attack/weak1.ogg does not exist, cannot add it to event minecraft:entity.player.attack.nodamage
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/attack/weak2.ogg does not exist, cannot add it to event minecraft:entity.player.attack.nodamage
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/attack/weak3.ogg does not exist, cannot add it to event minecraft:entity.player.attack.nodamage
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/attack/strong1.ogg does not exist, cannot add it to event minecraft:entity.player.attack.strong
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/attack/strong2.ogg does not exist, cannot add it to event minecraft:entity.player.attack.strong
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/attack/strong3.ogg does not exist, cannot add it to event minecraft:entity.player.attack.strong
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/attack/sweep1.ogg does not exist, cannot add it to event minecraft:entity.player.attack.sweep
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/attack/sweep2.ogg does not exist, cannot add it to event minecraft:entity.player.attack.sweep
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/attack/sweep3.ogg does not exist, cannot add it to event minecraft:entity.player.attack.sweep
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/attack/weak1.ogg does not exist, cannot add it to event minecraft:entity.player.attack.weak
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/attack/weak2.ogg does not exist, cannot add it to event minecraft:entity.player.attack.weak
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/attack/weak3.ogg does not exist, cannot add it to event minecraft:entity.player.attack.weak
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/hurt/drown1.ogg does not exist, cannot add it to event minecraft:entity.player.hurt_drown
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/hurt/drown2.ogg does not exist, cannot add it to event minecraft:entity.player.hurt_drown
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/hurt/drown3.ogg does not exist, cannot add it to event minecraft:entity.player.hurt_drown
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/hurt/fire_hurt1.ogg does not exist, cannot add it to event minecraft:entity.player.hurt_on_fire
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/hurt/fire_hurt2.ogg does not exist, cannot add it to event minecraft:entity.player.hurt_on_fire
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/player/hurt/fire_hurt3.ogg does not exist, cannot add it to event minecraft:entity.player.hurt_on_fire
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/random/levelup.ogg does not exist, cannot add it to event minecraft:entity.player.levelup
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/polarbear/idle1.ogg does not exist, cannot add it to event minecraft:entity.polar_bear.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/polarbear/idle2.ogg does not exist, cannot add it to event minecraft:entity.polar_bear.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/polarbear/idle3.ogg does not exist, cannot add it to event minecraft:entity.polar_bear.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/polarbear_baby/idle1.ogg does not exist, cannot add it to event minecraft:entity.polar_bear.baby_ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/polarbear_baby/idle2.ogg does not exist, cannot add it to event minecraft:entity.polar_bear.baby_ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/polarbear_baby/idle3.ogg does not exist, cannot add it to event minecraft:entity.polar_bear.baby_ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/polarbear/death1.ogg does not exist, cannot add it to event minecraft:entity.polar_bear.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/polarbear/death2.ogg does not exist, cannot add it to event minecraft:entity.polar_bear.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/polarbear/death3.ogg does not exist, cannot add it to event minecraft:entity.polar_bear.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/polarbear/hurt1.ogg does not exist, cannot add it to event minecraft:entity.polar_bear.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/polarbear/hurt2.ogg does not exist, cannot add it to event minecraft:entity.polar_bear.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/polarbear/hurt3.ogg does not exist, cannot add it to event minecraft:entity.polar_bear.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/polarbear/step1.ogg does not exist, cannot add it to event minecraft:entity.polar_bear.step
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/polarbear/step2.ogg does not exist, cannot add it to event minecraft:entity.polar_bear.step
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/polarbear/step3.ogg does not exist, cannot add it to event minecraft:entity.polar_bear.step
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/polarbear/warning3.ogg does not exist, cannot add it to event minecraft:entity.polar_bear.warning
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/polarbear/warning1.ogg does not exist, cannot add it to event minecraft:entity.polar_bear.warning
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/polarbear/warning2.ogg does not exist, cannot add it to event minecraft:entity.polar_bear.warning
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/rabbit/idle1.ogg does not exist, cannot add it to event minecraft:entity.rabbit.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/rabbit/idle2.ogg does not exist, cannot add it to event minecraft:entity.rabbit.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/rabbit/idle3.ogg does not exist, cannot add it to event minecraft:entity.rabbit.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/rabbit/attack1.ogg does not exist, cannot add it to event minecraft:entity.rabbit.attack
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/rabbit/attack2.ogg does not exist, cannot add it to event minecraft:entity.rabbit.attack
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/rabbit/attack3.ogg does not exist, cannot add it to event minecraft:entity.rabbit.attack
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/rabbit/bunnymurder.ogg does not exist, cannot add it to event minecraft:entity.rabbit.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/rabbit/hurt1.ogg does not exist, cannot add it to event minecraft:entity.rabbit.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/rabbit/hurt2.ogg does not exist, cannot add it to event minecraft:entity.rabbit.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/rabbit/hurt3.ogg does not exist, cannot add it to event minecraft:entity.rabbit.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/rabbit/hop1.ogg does not exist, cannot add it to event minecraft:entity.rabbit.jump
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/rabbit/hop2.ogg does not exist, cannot add it to event minecraft:entity.rabbit.jump
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/rabbit/hop3.ogg does not exist, cannot add it to event minecraft:entity.rabbit.jump
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker/ambient1.ogg does not exist, cannot add it to event minecraft:entity.shulker.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker/ambient2.ogg does not exist, cannot add it to event minecraft:entity.shulker.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker/ambient3.ogg does not exist, cannot add it to event minecraft:entity.shulker.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker/close1.ogg does not exist, cannot add it to event minecraft:entity.shulker.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker/close2.ogg does not exist, cannot add it to event minecraft:entity.shulker.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker/close3.ogg does not exist, cannot add it to event minecraft:entity.shulker.close
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker/death1.ogg does not exist, cannot add it to event minecraft:entity.shulker.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker/death2.ogg does not exist, cannot add it to event minecraft:entity.shulker.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker/death3.ogg does not exist, cannot add it to event minecraft:entity.shulker.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker/hurt1.ogg does not exist, cannot add it to event minecraft:entity.shulker.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker/hurt2.ogg does not exist, cannot add it to event minecraft:entity.shulker.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker/hurt3.ogg does not exist, cannot add it to event minecraft:entity.shulker.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker/hurt_closed1.ogg does not exist, cannot add it to event minecraft:entity.shulker.hurt_closed
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker/hurt_closed2.ogg does not exist, cannot add it to event minecraft:entity.shulker.hurt_closed
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker/hurt_closed3.ogg does not exist, cannot add it to event minecraft:entity.shulker.hurt_closed
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker/open1.ogg does not exist, cannot add it to event minecraft:entity.shulker.open
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker/open2.ogg does not exist, cannot add it to event minecraft:entity.shulker.open
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker/open3.ogg does not exist, cannot add it to event minecraft:entity.shulker.open
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker/shoot1.ogg does not exist, cannot add it to event minecraft:entity.shulker.shoot
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker/shoot2.ogg does not exist, cannot add it to event minecraft:entity.shulker.shoot
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker/shoot3.ogg does not exist, cannot add it to event minecraft:entity.shulker.shoot
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker_bullet/hit1.ogg does not exist, cannot add it to event minecraft:entity.shulker_bullet.hit
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker_bullet/hit2.ogg does not exist, cannot add it to event minecraft:entity.shulker_bullet.hit
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker_bullet/hit3.ogg does not exist, cannot add it to event minecraft:entity.shulker_bullet.hit
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker_bullet/hit1.ogg does not exist, cannot add it to event minecraft:entity.shulker_bullet.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker_bullet/hit2.ogg does not exist, cannot add it to event minecraft:entity.shulker_bullet.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/shulker_bullet/hit3.ogg does not exist, cannot add it to event minecraft:entity.shulker_bullet.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/skeleton/idle1.ogg does not exist, cannot add it to event minecraft:entity.skeleton_horse.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/skeleton/idle2.ogg does not exist, cannot add it to event minecraft:entity.skeleton_horse.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/skeleton/idle3.ogg does not exist, cannot add it to event minecraft:entity.skeleton_horse.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/skeleton/death.ogg does not exist, cannot add it to event minecraft:entity.skeleton_horse.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/skeleton/hit1.ogg does not exist, cannot add it to event minecraft:entity.skeleton_horse.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/skeleton/hit2.ogg does not exist, cannot add it to event minecraft:entity.skeleton_horse.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/skeleton/hit3.ogg does not exist, cannot add it to event minecraft:entity.skeleton_horse.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/snowman/death1.ogg does not exist, cannot add it to event minecraft:entity.snowman.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/snowman/death2.ogg does not exist, cannot add it to event minecraft:entity.snowman.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/snowman/death3.ogg does not exist, cannot add it to event minecraft:entity.snowman.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/snowman/hurt1.ogg does not exist, cannot add it to event minecraft:entity.snowman.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/snowman/hurt2.ogg does not exist, cannot add it to event minecraft:entity.snowman.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/snowman/hurt3.ogg does not exist, cannot add it to event minecraft:entity.snowman.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/squid/ambient1.ogg does not exist, cannot add it to event minecraft:entity.squid.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/squid/ambient2.ogg does not exist, cannot add it to event minecraft:entity.squid.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/squid/ambient3.ogg does not exist, cannot add it to event minecraft:entity.squid.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/squid/death1.ogg does not exist, cannot add it to event minecraft:entity.squid.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/squid/death2.ogg does not exist, cannot add it to event minecraft:entity.squid.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/squid/death3.ogg does not exist, cannot add it to event minecraft:entity.squid.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/squid/hurt1.ogg does not exist, cannot add it to event minecraft:entity.squid.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/squid/hurt2.ogg does not exist, cannot add it to event minecraft:entity.squid.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/squid/hurt3.ogg does not exist, cannot add it to event minecraft:entity.squid.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/stray/idle1.ogg does not exist, cannot add it to event minecraft:entity.stray.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/stray/idle2.ogg does not exist, cannot add it to event minecraft:entity.stray.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/stray/idle3.ogg does not exist, cannot add it to event minecraft:entity.stray.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/stray/death1.ogg does not exist, cannot add it to event minecraft:entity.stray.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/stray/death2.ogg does not exist, cannot add it to event minecraft:entity.stray.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/stray/hurt1.ogg does not exist, cannot add it to event minecraft:entity.stray.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/stray/hurt2.ogg does not exist, cannot add it to event minecraft:entity.stray.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/stray/hurt3.ogg does not exist, cannot add it to event minecraft:entity.stray.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/stray/step1.ogg does not exist, cannot add it to event minecraft:entity.stray.step
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/stray/step2.ogg does not exist, cannot add it to event minecraft:entity.stray.step
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/stray/step3.ogg does not exist, cannot add it to event minecraft:entity.stray.step
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/vex/idle1.ogg does not exist, cannot add it to event minecraft:entity.vex.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/vex/idle2.ogg does not exist, cannot add it to event minecraft:entity.vex.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/vex/idle3.ogg does not exist, cannot add it to event minecraft:entity.vex.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/vex/charge1.ogg does not exist, cannot add it to event minecraft:entity.vex.charge
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/vex/charge2.ogg does not exist, cannot add it to event minecraft:entity.vex.charge
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/vex/charge3.ogg does not exist, cannot add it to event minecraft:entity.vex.charge
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/vex/death1.ogg does not exist, cannot add it to event minecraft:entity.vex.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/vex/death2.ogg does not exist, cannot add it to event minecraft:entity.vex.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/vex/hurt1.ogg does not exist, cannot add it to event minecraft:entity.vex.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/vex/hurt2.ogg does not exist, cannot add it to event minecraft:entity.vex.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/villager/idle1.ogg does not exist, cannot add it to event minecraft:entity.villager.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/villager/idle2.ogg does not exist, cannot add it to event minecraft:entity.villager.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/villager/idle3.ogg does not exist, cannot add it to event minecraft:entity.villager.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/villager/death.ogg does not exist, cannot add it to event minecraft:entity.villager.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/villager/hit1.ogg does not exist, cannot add it to event minecraft:entity.villager.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/villager/hit2.ogg does not exist, cannot add it to event minecraft:entity.villager.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/villager/hit3.ogg does not exist, cannot add it to event minecraft:entity.villager.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/villager/no1.ogg does not exist, cannot add it to event minecraft:entity.villager.no
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/villager/no2.ogg does not exist, cannot add it to event minecraft:entity.villager.no
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/villager/no3.ogg does not exist, cannot add it to event minecraft:entity.villager.no
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/villager/haggle1.ogg does not exist, cannot add it to event minecraft:entity.villager.trading
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/villager/haggle2.ogg does not exist, cannot add it to event minecraft:entity.villager.trading
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/villager/haggle3.ogg does not exist, cannot add it to event minecraft:entity.villager.trading
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/villager/yes1.ogg does not exist, cannot add it to event minecraft:entity.villager.yes
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/villager/yes2.ogg does not exist, cannot add it to event minecraft:entity.villager.yes
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/villager/yes3.ogg does not exist, cannot add it to event minecraft:entity.villager.yes
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/vindication_illager/idle1.ogg does not exist, cannot add it to event minecraft:entity.vindication_illager.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/vindication_illager/idle2.ogg does not exist, cannot add it to event minecraft:entity.vindication_illager.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/vindication_illager/idle3.ogg does not exist, cannot add it to event minecraft:entity.vindication_illager.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/vindication_illager/death1.ogg does not exist, cannot add it to event minecraft:entity.vindication_illager.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/vindication_illager/death2.ogg does not exist, cannot add it to event minecraft:entity.vindication_illager.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/vindication_illager/hurt1.ogg does not exist, cannot add it to event minecraft:entity.vindication_illager.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/vindication_illager/hurt2.ogg does not exist, cannot add it to event minecraft:entity.vindication_illager.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/vindication_illager/hurt3.ogg does not exist, cannot add it to event minecraft:entity.vindication_illager.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/witch/ambient5.ogg does not exist, cannot add it to event minecraft:entity.witch.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/witch/ambient1.ogg does not exist, cannot add it to event minecraft:entity.witch.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/witch/ambient2.ogg does not exist, cannot add it to event minecraft:entity.witch.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/witch/death1.ogg does not exist, cannot add it to event minecraft:entity.witch.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/witch/death2.ogg does not exist, cannot add it to event minecraft:entity.witch.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/witch/death3.ogg does not exist, cannot add it to event minecraft:entity.witch.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/witch/drink1.ogg does not exist, cannot add it to event minecraft:entity.witch.drink
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/witch/drink2.ogg does not exist, cannot add it to event minecraft:entity.witch.drink
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/witch/drink3.ogg does not exist, cannot add it to event minecraft:entity.witch.drink
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/witch/hurt1.ogg does not exist, cannot add it to event minecraft:entity.witch.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/witch/hurt2.ogg does not exist, cannot add it to event minecraft:entity.witch.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/witch/hurt3.ogg does not exist, cannot add it to event minecraft:entity.witch.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/witch/throw1.ogg does not exist, cannot add it to event minecraft:entity.witch.throw
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/witch/throw2.ogg does not exist, cannot add it to event minecraft:entity.witch.throw
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/entity/witch/throw3.ogg does not exist, cannot add it to event minecraft:entity.witch.throw
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/wither_skeleton/idle1.ogg does not exist, cannot add it to event minecraft:entity.wither_skeleton.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/wither_skeleton/idle2.ogg does not exist, cannot add it to event minecraft:entity.wither_skeleton.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/wither_skeleton/idle3.ogg does not exist, cannot add it to event minecraft:entity.wither_skeleton.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/wither_skeleton/death1.ogg does not exist, cannot add it to event minecraft:entity.wither_skeleton.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/wither_skeleton/death2.ogg does not exist, cannot add it to event minecraft:entity.wither_skeleton.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/wither_skeleton/hurt1.ogg does not exist, cannot add it to event minecraft:entity.wither_skeleton.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/wither_skeleton/hurt2.ogg does not exist, cannot add it to event minecraft:entity.wither_skeleton.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/wither_skeleton/hurt3.ogg does not exist, cannot add it to event minecraft:entity.wither_skeleton.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/wither_skeleton/step1.ogg does not exist, cannot add it to event minecraft:entity.wither_skeleton.step
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/wither_skeleton/step2.ogg does not exist, cannot add it to event minecraft:entity.wither_skeleton.step
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/wither_skeleton/step3.ogg does not exist, cannot add it to event minecraft:entity.wither_skeleton.step
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/zombie/idle1.ogg does not exist, cannot add it to event minecraft:entity.zombie_horse.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/zombie/idle2.ogg does not exist, cannot add it to event minecraft:entity.zombie_horse.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/zombie/idle3.ogg does not exist, cannot add it to event minecraft:entity.zombie_horse.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/zombie/death.ogg does not exist, cannot add it to event minecraft:entity.zombie_horse.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/zombie/hit1.ogg does not exist, cannot add it to event minecraft:entity.zombie_horse.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/zombie/hit2.ogg does not exist, cannot add it to event minecraft:entity.zombie_horse.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/horse/zombie/hit3.ogg does not exist, cannot add it to event minecraft:entity.zombie_horse.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/zombie_villager/say1.ogg does not exist, cannot add it to event minecraft:entity.zombie_villager.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/zombie_villager/say2.ogg does not exist, cannot add it to event minecraft:entity.zombie_villager.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/zombie_villager/say3.ogg does not exist, cannot add it to event minecraft:entity.zombie_villager.ambient
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/zombie_villager/death.ogg does not exist, cannot add it to event minecraft:entity.zombie_villager.death
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/zombie_villager/hurt1.ogg does not exist, cannot add it to event minecraft:entity.zombie_villager.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/mob/zombie_villager/hurt2.ogg does not exist, cannot add it to event minecraft:entity.zombie_villager.hurt
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/armor/equip_chain1.ogg does not exist, cannot add it to event minecraft:item.armor.equip_chain
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/armor/equip_chain2.ogg does not exist, cannot add it to event minecraft:item.armor.equip_chain
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/armor/equip_chain3.ogg does not exist, cannot add it to event minecraft:item.armor.equip_chain
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/armor/equip_diamond1.ogg does not exist, cannot add it to event minecraft:item.armor.equip_diamond
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/armor/equip_diamond2.ogg does not exist, cannot add it to event minecraft:item.armor.equip_diamond
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/armor/equip_diamond3.ogg does not exist, cannot add it to event minecraft:item.armor.equip_diamond
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/armor/equip_leather1.ogg does not exist, cannot add it to event minecraft:item.armor.equip_elytra
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/armor/equip_leather2.ogg does not exist, cannot add it to event minecraft:item.armor.equip_elytra
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/armor/equip_leather3.ogg does not exist, cannot add it to event minecraft:item.armor.equip_elytra
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/armor/equip_generic1.ogg does not exist, cannot add it to event minecraft:item.armor.equip_generic
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/armor/equip_generic2.ogg does not exist, cannot add it to event minecraft:item.armor.equip_generic
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/armor/equip_generic3.ogg does not exist, cannot add it to event minecraft:item.armor.equip_generic
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/armor/equip_gold1.ogg does not exist, cannot add it to event minecraft:item.armor.equip_gold
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/armor/equip_gold2.ogg does not exist, cannot add it to event minecraft:item.armor.equip_gold
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/armor/equip_gold3.ogg does not exist, cannot add it to event minecraft:item.armor.equip_gold
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/armor/equip_iron1.ogg does not exist, cannot add it to event minecraft:item.armor.equip_iron
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/armor/equip_iron2.ogg does not exist, cannot add it to event minecraft:item.armor.equip_iron
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/armor/equip_iron3.ogg does not exist, cannot add it to event minecraft:item.armor.equip_iron
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/armor/equip_leather1.ogg does not exist, cannot add it to event minecraft:item.armor.equip_leather
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/armor/equip_leather2.ogg does not exist, cannot add it to event minecraft:item.armor.equip_leather
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/armor/equip_leather3.ogg does not exist, cannot add it to event minecraft:item.armor.equip_leather
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/bottle/empty1.ogg does not exist, cannot add it to event minecraft:item.bottle.empty
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/bottle/empty2.ogg does not exist, cannot add it to event minecraft:item.bottle.empty
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/bottle/fill1.ogg does not exist, cannot add it to event minecraft:item.bottle.fill
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/bottle/fill2.ogg does not exist, cannot add it to event minecraft:item.bottle.fill
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/bottle/fill3.ogg does not exist, cannot add it to event minecraft:item.bottle.fill
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/bottle/fill_dragonbreath1.ogg does not exist, cannot add it to event minecraft:item.bottle.fill_dragonbreath
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/bottle/fill_dragonbreath2.ogg does not exist, cannot add it to event minecraft:item.bottle.fill_dragonbreath
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/bucket/empty1.ogg does not exist, cannot add it to event minecraft:item.bucket.empty
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/bucket/empty1.ogg does not exist, cannot add it to event minecraft:item.bucket.empty
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/bucket/empty2.ogg does not exist, cannot add it to event minecraft:item.bucket.empty
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/bucket/empty_lava1.ogg does not exist, cannot add it to event minecraft:item.bucket.empty_lava
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/bucket/empty_lava2.ogg does not exist, cannot add it to event minecraft:item.bucket.empty_lava
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/bucket/empty_lava3.ogg does not exist, cannot add it to event minecraft:item.bucket.empty_lava
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/bucket/fill1.ogg does not exist, cannot add it to event minecraft:item.bucket.fill
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/bucket/fill2.ogg does not exist, cannot add it to event minecraft:item.bucket.fill
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/bucket/fill3.ogg does not exist, cannot add it to event minecraft:item.bucket.fill
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/bucket/fill_lava1.ogg does not exist, cannot add it to event minecraft:item.bucket.fill_lava
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/bucket/fill_lava2.ogg does not exist, cannot add it to event minecraft:item.bucket.fill_lava
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/bucket/fill_lava3.ogg does not exist, cannot add it to event minecraft:item.bucket.fill_lava
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/elytra/elytra_loop.ogg does not exist, cannot add it to event minecraft:item.elytra.flying
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/hoe/till1.ogg does not exist, cannot add it to event minecraft:item.hoe.till
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/hoe/till2.ogg does not exist, cannot add it to event minecraft:item.hoe.till
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/hoe/till3.ogg does not exist, cannot add it to event minecraft:item.hoe.till
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/shield/block1.ogg does not exist, cannot add it to event minecraft:item.shield.block
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/shield/block2.ogg does not exist, cannot add it to event minecraft:item.shield.block
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/shield/block3.ogg does not exist, cannot add it to event minecraft:item.shield.block
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/shovel/flatten1.ogg does not exist, cannot add it to event minecraft:item.shovel.flatten
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/shovel/flatten2.ogg does not exist, cannot add it to event minecraft:item.shovel.flatten
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/shovel/flatten3.ogg does not exist, cannot add it to event minecraft:item.shovel.flatten
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/item/totem/use_totem.ogg does not exist, cannot add it to event minecraft:item.totem.use
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/music/game/creative/creative1.ogg does not exist, cannot add it to event minecraft:music.creative
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/music/game/creative/creative2.ogg does not exist, cannot add it to event minecraft:music.creative
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/music/game/creative/creative3.ogg does not exist, cannot add it to event minecraft:music.creative
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/music/game/end/credits.ogg does not exist, cannot add it to event minecraft:music.credits
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/music/game/end/boss.ogg does not exist, cannot add it to event minecraft:music.dragon
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/music/game/end/end.ogg does not exist, cannot add it to event minecraft:music.end
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/music/menu/menu1.ogg does not exist, cannot add it to event minecraft:music.menu
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/music/menu/menu2.ogg does not exist, cannot add it to event minecraft:music.menu
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/music/menu/menu3.ogg does not exist, cannot add it to event minecraft:music.menu
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/music/game/nether/nether1.ogg does not exist, cannot add it to event minecraft:music.nether
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/music/game/nether/nether2.ogg does not exist, cannot add it to event minecraft:music.nether
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/music/game/nether/nether3.ogg does not exist, cannot add it to event minecraft:music.nether
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/records/11.ogg does not exist, cannot add it to event minecraft:record.11
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/records/blocks.ogg does not exist, cannot add it to event minecraft:record.blocks
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/records/chirp.ogg does not exist, cannot add it to event minecraft:record.chirp
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/records/far.ogg does not exist, cannot add it to event minecraft:record.far
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/records/mall.ogg does not exist, cannot add it to event minecraft:record.mall
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/records/mellohi.ogg does not exist, cannot add it to event minecraft:record.mellohi
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/records/stal.ogg does not exist, cannot add it to event minecraft:record.stal
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/records/strad.ogg does not exist, cannot add it to event minecraft:record.strad
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/records/wait.ogg does not exist, cannot add it to event minecraft:record.wait
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/records/ward.ogg does not exist, cannot add it to event minecraft:record.ward
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/ui/toast/in.ogg does not exist, cannot add it to event minecraft:ui.toast.in
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/ui/toast/out.ogg does not exist, cannot add it to event minecraft:ui.toast.out
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/ui/toast/challenge_complete.ogg does not exist, cannot add it to event minecraft:ui.toast.challenge_complete
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/ambient/weather/rain1.ogg does not exist, cannot add it to event minecraft:weather.rain
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/ambient/weather/rain2.ogg does not exist, cannot add it to event minecraft:weather.rain
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/ambient/weather/rain3.ogg does not exist, cannot add it to event minecraft:weather.rain
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/ambient/weather/rain1.ogg does not exist, cannot add it to event minecraft:weather.rain.above
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/ambient/weather/rain2.ogg does not exist, cannot add it to event minecraft:weather.rain.above
+[13:07:04] [Client thread/WARN]: File minecraft:sounds/ambient/weather/rain3.ogg does not exist, cannot add it to event minecraft:weather.rain.above
+[13:07:04] [Sound Library Loader/INFO]: Starting up SoundSystem...
+[13:07:04] [Thread-1/INFO]: Initializing LWJGL OpenAL
+[13:07:04] [Thread-1/INFO]: (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+[LWJGL] Loading library: openal
+	Module: org.lwjgl.openal
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/libopenal.dylib
+[13:07:04] [Thread-1/INFO]: OpenAL initialized.
+[13:07:05] [Sound Library Loader/INFO]: Sound engine started
+[13:07:08] [Client thread/INFO]: Created: 1024x512 textures-atlas
+[13:07:11] [Realms Notification Availability checker #1/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: 0
+[Shim] wait 14
+[13:07:15] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:music.menu
+[Shim] save /Users/runner/work/_temp/results/1.12.2_look/01-title.png
+[Shim] picture /Users/runner/work/_temp/results/1.12.2_look/01-title.png ok
+[Shim] click 640 276
+[Shim] wait 2
+[Shim] save /Users/runner/work/_temp/results/1.12.2_look/02-worlds.png
+[Shim] picture /Users/runner/work/_temp/results/1.12.2_look/02-worlds.png ok
+[Shim] click 640 136
+[Shim] wait 0.5
+[Shim] click 482 556
+[13:07:30] [Server thread/INFO]: Starting integrated minecraft server version 1.12.2
+[13:07:30] [Server thread/INFO]: Generating keypair
+[Shim] ingame
+[13:07:30] [Server thread/INFO]: Loaded 488 advancements
+[13:07:30] [Server thread/INFO]: Preparing start region for level 0
+[13:07:31] [Server thread/INFO]: Preparing spawn area: 8%
+[13:07:32] [Server thread/INFO]: Preparing spawn area: 15%
+[13:07:33] [Server thread/INFO]: Preparing spawn area: 29%
+[13:07:38] [Server thread/INFO]: Changing view distance to 8, from 10
+[13:07:39] [Server thread/INFO]: Test[local:E:1798c1ac] logged in with entity id 1079 at (205.5, 69.0, 246.5)
+[13:07:39] [Server thread/INFO]: Test joined the game
+[13:07:39] [Client thread/INFO]: [STDOUT]: Grab: true
+[Shim] wait 25
+[13:07:41] [Server thread/WARN]: Can't keep up! Did the system time change, or is the server overloaded? Running 2016ms behind, skipping 40 tick(s)
+2026-12-27 13:07:43.535 java[6425:24664] [JRSAppKitAWT markAppIsDaemon]: Process manager already initialized: can't fully enable headless mode.
+[Shim] save /Users/runner/work/_temp/results/1.12.2_look/03-spawn.png
+[Shim] picture /Users/runner/work/_temp/results/1.12.2_look/03-spawn.png ok
+[Shim] key 84
+[13:08:05] [Client thread/INFO]: [STDOUT]: Grab: false
+[Shim] wait 0.4
+[Shim] text /time set 5000
+[Shim] key 257
+[13:08:06] [Client thread/INFO]: [STDOUT]: Grab: true
+[13:08:06] [Server thread/INFO]: [Test: Set the time to 5000]
+[Shim] wait 0.4
+[Shim] key 84
+[13:08:07] [Client thread/INFO]: [STDOUT]: Grab: false
+[Shim] text /gamemode 1
+[13:08:08] [Client thread/INFO]: [STDOUT]: Grab: true
+[13:08:08] [Server thread/INFO]: [Test: Set own game mode to Creative Mode]
+[Shim] text /tp Test ~ ~12 ~ 0 20
+[13:08:10] [Server thread/INFO]: [Test: Teleported Test to 205.5, 81.0, 246.5]
+[Shim] text /setblock ~ ~-1 ~ glass
+[13:08:11] [Server thread/INFO]: [Test: Block placed]
+[Shim] text /setblock ~ ~-1 ~5 stone
+[13:08:13] [Server thread/INFO]: [Test: Block placed]
+[Shim] text /setblock ~-2 ~-1 ~5 stone
+[13:08:14] [Server thread/INFO]: [Test: Block placed]
+[Shim] text /summon cow ~-2 ~ ~5 {NoAI:1b}
+[13:08:16] [Server thread/INFO]: [Test: Object successfully summoned]
+[Shim] text /summon sheep ~ ~ ~5 {NoAI:1b,Color:14b}
+[13:08:17] [Server thread/INFO]: [Test: Object successfully summoned]
+[Shim] text /setblock ~2 ~ ~5 stained_glass 14
+[Shim] text /setblock ~3 ~ ~6 glowstone
+[Shim] text /setblock ~1 ~1 ~6 enchanting_table
+[Shim] text /setblock ~-1 ~1 ~6 chest
+[Shim] text /give Test diamond_sword
+[13:08:25] [Server thread/INFO]: [Test: Given [Diamond Sword] * 1 to Test]
+[Shim] text /enchant Test 16 1
+[13:08:27] [Server thread/INFO]: [Test: Enchanting succeeded]
+[Shim] save /Users/runner/work/_temp/results/1.12.2_look/04-things.png
+[Shim] picture /Users/runner/work/_temp/results/1.12.2_look/04-things.png ok
+[Shim] time things
+[Shim] TIME things: 183 fps
+[Shim] save /Users/runner/work/_temp/results/1.12.2_look/05-inventory.png
+[Shim] picture /Users/runner/work/_temp/results/1.12.2_look/05-inventory.png ok
+[Shim] save /Users/runner/work/_temp/results/1.12.2_look/06-f3.png
+[Shim] picture /Users/runner/work/_temp/results/1.12.2_look/06-f3.png ok
+[Shim] text /time set 18000
+[13:08:42] [Server thread/INFO]: [Test: Set the time to 18000]
+[Shim] save /Users/runner/work/_temp/results/1.12.2_look/07-night.png
+[Shim] picture /Users/runner/work/_temp/results/1.12.2_look/07-night.png ok
+[Shim] text /time set 5000
+[13:08:46] [Server thread/INFO]: [Test: Set the time to 5000]
+[Shim] text /weather rain
+[13:08:47] [Server thread/INFO]: [Test: Changing to rainy weather]
+[13:08:48] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:weather.rain
+[Shim] save /Users/runner/work/_temp/results/1.12.2_look/08-rain.png
+[Shim] picture /Users/runner/work/_temp/results/1.12.2_look/08-rain.png ok
+[Shim] text /weather clear
+[13:08:55] [Server thread/INFO]: [Test: Changing to clear weather]
+[Shim] text /setblock ~ ~39 ~ glass
+[Shim] text /tp Test ~ ~40 ~ 30 25
+[13:08:59] [Server thread/INFO]: [Test: Teleported Test to 205.5, 113.0, 246.5]
+[Shim] save /Users/runner/work/_temp/results/1.12.2_look/09-above.png
+[Shim] picture /Users/runner/work/_temp/results/1.12.2_look/09-above.png ok
+[Shim] time above
+[Shim] TIME above: 172 fps
+[Shim] quit
+[13:09:21] [Client thread/INFO]: Stopping!
+[13:09:21] [Client thread/INFO]: SoundSystem shutting down...
+[13:09:21] [Server thread/INFO]: Stopping server
+[13:09:21] [Server thread/INFO]: Saving players
+[13:09:21] [Server thread/INFO]: Test lost connection: Disconnected
+[13:09:21] [Server thread/INFO]: Test left the game
+[13:09:21] [Server thread/INFO]: Stopping singleplayer server as player logged out
+[13:09:21] [Server thread/INFO]: Saving worlds
+[13:09:21] [Server thread/INFO]: Saving chunks for level 'test'/overworld
+[13:09:21] [Server thread/INFO]: Saving chunks for level 'test'/the_nether
+[13:09:21] [Server thread/INFO]: Saving chunks for level 'test'/the_end
+[13:09:21] [Client thread/WARN]: Author: Paul Lamb, www.paulscode.com
+the game ended with 0
