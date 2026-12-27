@@ -161,6 +161,16 @@ public class BenchTest implements FabricClientGameTest {
                 out.append(String.format("%-7s %3d %%  %6.2f ms = %4.0f fps, against 100 %% %+6.1f %% (half of the turns: %+.1f to %+.1f)%n", view, sizes[p], sorted[turns / 2], 1000 / sorted[turns / 2], gain[turns / 2], gain[turns / 4], gain[turns * 3 / 4]));
             }
         }
+        // Things that glow still have their line around them, with the shader and without
+        run(world, "execute at @p rotated ~ 0 run summon cow ^ ^1 ^6 {NoAI:1b,NoGravity:1b,Glowing:1b}");
+        context.waitTicks(30);
+        context.takeScreenshot("glowing");
+        context.runOnClient(c -> Shaders.select(null));
+        context.waitTicks(40);
+        context.takeScreenshot("glowing-plain");
+        run(world, "kill @e[type=cow]");
+        context.waitTicks(40);
+        context.takeScreenshot("glowing-gone");
         System.out.println("[Bench]\n" + out);
         try {
             Files.writeString(OUT, out, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
