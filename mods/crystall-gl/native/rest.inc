@@ -336,7 +336,35 @@ API void CrystallGLCurrent(int on) {
 }
 // While the app is in the background nothing may be shown, the picture is only calculated
 API void CrystallGLAway(int now) { away.store(now); }
-API void CrystallGLInterval(int) {}
+// iOS hands out only as many pictures as the screen shows. Whoever asks for the next one too early waits, and the game with
+// them. Without a limit (VSync off, or the switch in Crystall's settings) a picture that would have to wait is not shown.
+static std::atomic<int> underway{0};  // given to the screen, not on it yet
+static std::atomic<int> interval{1};
+static bool showsThis() {
+#if TARGET_OS_IPHONE
+    static int *app = (int *)dlsym(RTLD_DEFAULT, "CrystallFreeFPS");
+    if (interval.load() && !(app && *app)) return true;
+    static double shown;
+    double now = CACurrentMediaTime();
+    // iOS may forget to tell about a picture: never stand still because of that
+    if (now - shown > 0.1) underway.store(0);
+    if (underway.load() >= 2) return false;
+    shown = now;
+#endif
+    return true;
+}
+
+static void willShow(id<CAMetalDrawable> drawable) {
+#if TARGET_OS_IPHONE
+    underway++;
+    [drawable addPresentedHandler:^(id<MTLDrawable>) {
+        int n = underway.load();
+        while (n > 0 && !underway.compare_exchange_weak(n, n - 1)) {}
+    }];
+#endif
+}
+
+API void CrystallGLInterval(int n) { interval.store(n); }
 
 API void CrystallGLSwap(void) {
     if (!dev || !layer) return;
@@ -347,8 +375,9 @@ API void CrystallGLSwap(void) {
     if (cur > 3) waitFor(cur - 3);
     id<CAMetalDrawable> drawable = nil;
     id<MTLTexture> from = metal(backColor);
-    if (!away.load() && from) drawable = [layer nextDrawable];
+    if (!away.load() && from && showsThis()) drawable = [layer nextDrawable];
     if (drawable) {
+        willShow(drawable);
         endRender();
         endBlit();
         static id<MTLRenderPipelineState> pipe;

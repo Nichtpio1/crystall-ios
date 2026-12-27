@@ -149,6 +149,7 @@ public final class SettingsScreen extends Screen implements Touch.Scrolls {
     private void speed() {
         GameOptions o = client.options;
         rows.add(slide("fps", o.getMaxFps(), 10, 260, 10, false, v -> v >= 260 ? Words.of("fps.all") : "" + v));
+        app("free_fps", "video.free_fps");
         app("full_rate", "video.full_rate");
         app("resolution", "video.resolution", 5, true, " %");
         rows.add(slide("distance", o.getViewDistance(), 2, 32, 1, true, v -> Words.of("chunks", v)));

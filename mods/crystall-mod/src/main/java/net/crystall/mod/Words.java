@@ -79,6 +79,8 @@ public final class Words {
         put("hudsize.more", "Hotbar, hearts and chat.", "Schnellleiste, Herzen und Chat.", "شريط العناصر والقلوب والدردشة.");
         put("fps", "FPS limit", "FPS-Grenze", "حد الإطارات");
         put("fps.all", "No limit", "Keine Grenze", "بلا حد");
+        put("free_fps", "No FPS limit from the screen", "Keine FPS-Grenze durch den Bildschirm", "بلا حد للإطارات من الشاشة");
+        put("free_fps.more", "Can go over 60, but the screen shows no more.", "Kann über 60 gehen, der Bildschirm zeigt aber nicht mehr.", "يمكن أن تتجاوز 60، لكن الشاشة لا تعرض أكثر.");
         put("full_rate", "Full FPS when it gets warm", "Volle FPS, wenn es warm wird", "إطارات كاملة عند السخونة");
         put("full_rate.more", "iOS slows the screen down to 40 when warm.", "iOS bremst den Bildschirm sonst auf 40.", "يبطئ iOS الشاشة إلى 40 عندما يسخن الجهاز.");
         put("resolution", "Resolution", "Auflösung", "الدقة");

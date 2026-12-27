@@ -91,6 +91,9 @@ BOOL CrystallMicrophoneWanted(void) {
     return getPrefBool(@"video.allow_microphone") || voiceMod == 1;
 }
 
+// Both Metal engines look at it for every picture (showsThis in mods/crystall-metal and mods/crystall-gl)
+__attribute__((visibility("default"), used)) int CrystallFreeFPS;
+
 @implementation SurfaceViewController
 
 - (instancetype)initWithMetadata:(NSDictionary *)metadata {
@@ -425,6 +428,7 @@ static void resumeAudio(int tries) {
 }
 
 - (void)updatePreferenceChanges {
+    CrystallFreeFPS = getPrefBool(@"video.free_fps");
     // Update UITextField auto correction
     if (getPrefBool(@"debug.debug_auto_correction")) {
         self.inputTextField.autocorrectionType = UITextAutocorrectionTypeDefault;

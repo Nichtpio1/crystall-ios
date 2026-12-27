@@ -238,6 +238,8 @@
 "preference.detail.resolution" = "Ermöglicht es dir die Spielauflösung zu verringern.";
 "preference.title.max_framerate" = "Maximale Framerate";
 "preference.detail.max_framerate" = "Erlaubt es dir, die Framerate auf 60FPS auf ProMotion-Displays zu beschränken.";
+"preference.title.free_fps" = "Keine FPS-Grenze durch den Bildschirm";
+"preference.detail.free_fps" = "Das Spiel wartet nicht mehr auf den Bildschirm und kann so über 60 FPS kommen, auch mit VSync. Geht mit Crystall Metal. Dein Bildschirm zeigt trotzdem nur so viele Bilder wie vorher, und dein Gerät wird wärmer. Stelle in Minecraft auch die maximale Bildrate auf unbegrenzt.";
 "preference.title.full_rate" = "Volle FPS, auch wenn es warm wird";
 "preference.detail.full_rate" = "Wird dein Gerät warm, bremst iOS den Bildschirm auf 40 Bilder pro Sekunde und Minecraft gleich mit. Solange der Bildschirm aufgenommen wird, macht iOS das nicht. Also lässt Crystall ihn aufnehmen und wirft jedes Bild sofort weg: kein Video, nichts wird gespeichert oder verschickt. iOS fragt dich beim Spielstart. Das Gerät kann wärmer werden.";
 

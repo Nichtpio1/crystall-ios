@@ -367,6 +367,8 @@
 "preference.title.renderer.release.mg" = "MobileGlues";
 "preference.title.renderer.debug.metal" = "Crystall Metal (كل الإصدارات) - بدون OpenGL، تجريبي";
 "preference.title.renderer.debug.mg" = "MobileGlues (1.17+) - يوفر OpenGL 4.0، تجريبي";
+"preference.title.free_fps" = "بلا حد للإطارات من الشاشة";
+"preference.detail.free_fps" = "لا تنتظر اللعبة الشاشة بعد الآن، فيمكنها تجاوز 60 إطارا في الثانية حتى مع تشغيل VSync. يعمل مع Crystall Metal. تعرض شاشتك العدد نفسه من الصور كما كان، ويسخن جهازك أكثر. اضبط أيضا الحد الأقصى للإطارات في Minecraft على بلا حد.";
 "preference.title.full_rate" = "إطارات كاملة عند السخونة";
 "preference.detail.full_rate" = "عندما يسخن جهازك يبطئ iOS الشاشة إلى 40 صورة في الثانية، وMinecraft معها. لا يفعل iOS ذلك أثناء تسجيل الشاشة. لذلك يجعله Crystall يسجّل ثم يتخلص من كل الصور: لا فيديو، ولا يُحفظ أو يُرسل أي شيء. يسألك iOS عند بدء اللعبة. قد يسخن الجهاز أكثر.";
 "preference.title.performance_hud" = "إظهار مؤشر الأداء";
