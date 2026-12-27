@@ -41,6 +41,9 @@ public final class Frame {
     private boolean shadowOld;
     private final Matrix4f previousView = new Matrix4f(), previousProjection = new Matrix4f();
     private Vec3d previousCamera;
+    // Far from the middle of the world a place as floats only steps in centimetres: the smoothed picture smears, waves and
+    // clouds break into stripes. As OptiFine and Iris do, shader packs get x and z counted from a round place nearby
+    private double shiftX, shiftZ;
     private long lastNanos;
     private float counter, wetness, centerSmooth;
     private float eyeBlock, eyeSky;
@@ -159,8 +162,12 @@ public final class Frame {
         this.u.set("gbufferProjection", projection);
         this.u.set("gbufferProjectionInverse", projection.invert(new Matrix4f()));
         this.u.set("gbufferPreviousProjection", this.previousProjection);
-        this.vector("cameraPosition", in.camera);
-        this.vector("previousCameraPosition", this.previousCamera);
+        if (Math.abs(in.camera.x + this.shiftX) > 30000 || Math.abs(in.camera.z + this.shiftZ) > 30000) {
+            this.shiftX = -30000 * Math.rint(in.camera.x / 30000);
+            this.shiftZ = -30000 * Math.rint(in.camera.z / 30000);
+        }
+        this.vector("cameraPosition", in.camera.add(this.shiftX, 0, this.shiftZ));
+        this.vector("previousCameraPosition", this.previousCamera.add(this.shiftX, 0, this.shiftZ));
         this.position("cameraPosition", in.camera);
         this.position("previousCameraPosition", this.previousCamera);
         this.previousView.set(view);
