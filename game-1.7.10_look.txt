@@ -1,0 +1,678 @@
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/natives-1.7.10/libglfw_real.dylib: replacing existing signature
+[LWJGL] Version: 3.3.3-snapshot+SNAPSHOT
+	 OS: Mac OS X v15.8.3
+	JRE: macOS aarch64 21.0.13.1
+	JVM: OpenJDK 64-Bit Server VM v21.0.13.1+2-LTS by Eclipse Adoptium
+[LWJGL] Loading JNI library: lwjgl
+	Module: org.lwjgl
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/liblwjgl.dylib
+[LWJGL] Loading library: /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/natives-1.7.10/libshim.dylib
+	Module: org.lwjgl.glfw
+	Success
+[18:23:55] [main/INFO]: Setting user: Test
+[18:23:55] [main/INFO]: (Session ID is token:0:00000000000000000000000000000001)
+Completely ignored arguments: [--versionType, release]
+[LWJGL] Loading library: objc
+	Module: org.lwjgl
+	libobjc.dylib not found in org.lwjgl.librarypath=/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64
+[LWJGL] MemoryUtil allocator: StdlibAllocator
+	Loaded from system paths: /usr/lib/libobjc.A.dylib
+[LWJGL] Initial mode: 1024 x 768 x 24 @60Hz
+[18:23:55] [Client thread/INFO]: LWJGL Version: 3.3.3-snapshot+SNAPSHOT
+2026-12-27 18:23:55.701 java[4151:16761] Metal API Validation Enabled
+2026-12-27 18:23:55.761 java[4151:16761] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[LWJGL] Closure Registry: ConcurrentHashMap
+LWJGLX: ready-handle context created
+LWJGLX: GL caps init
+[LWJGL] Loading JNI library: lwjgl_opengl
+	Module: org.lwjgl.opengl
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/liblwjgl_opengl.dylib
+[LWJGL] Loading library: /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/libcrystallgl.dylib
+	Module: org.lwjgl.opengl
+	Success
+java.lang.NoClassDefFoundError: net/java/openjdk/cacio/ctc/ExternalMouseReader
+	at java.base/java.lang.ClassLoader.defineClass1(Native Method)
+	at java.base/java.lang.ClassLoader.defineClass(ClassLoader.java:1027)
+	at java.base/java.security.SecureClassLoader.defineClass(SecureClassLoader.java:150)
+	at java.base/jdk.internal.loader.BuiltinClassLoader.defineClass(BuiltinClassLoader.java:862)
+	at java.base/jdk.internal.loader.BuiltinClassLoader.findClassOnClassPathOrNull(BuiltinClassLoader.java:760)
+	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClassOrNull(BuiltinClassLoader.java:681)
+	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:639)
+	at java.base/jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(ClassLoaders.java:188)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)
+	at java.base/java.lang.Class.forName0(Native Method)
+	at java.base/java.lang.Class.forName(Class.java:423)
+	at java.base/java.lang.Class.forName(Class.java:414)
+	at org.lwjgl.input.Mouse.<clinit>(Mouse.java:158)
+	at org.lwjgl.opengl.Display.create(Display.java:735)
+	at org.lwjgl.opengl.Display.create(Display.java:245)
+	at bao.ag(SourceFile:327)
+	at bao.f(SourceFile:713)
+	at net.minecraft.client.main.Main.main(SourceFile:148)
+Caused by: java.lang.ClassNotFoundException: net.java.openjdk.cacio.ctc.ExternalMouseReader
+	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:641)
+	at java.base/jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(ClassLoaders.java:188)
+	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:526)
+	... 18 more
+Grab: false
+If on Windows, make sure to provide all of the necessary dll's as specified in the twitchsdk README. Also, make sure to set the PATH environment variable to point to the directory containing the dll's.
+[18:23:55] [Client thread/ERROR]: Couldn't initialize twitch stream
+[18:23:56] [Client thread/INFO]: Reloading ResourceManager: Default
+[Shim] focus
+
+Starting up SoundSystem...
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/ambient/cave/cave1.ogg does not exist, cannot add it to event minecraft:ambient.cave.cave
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/ambient/cave/cave10.ogg does not exist, cannot add it to event minecraft:ambient.cave.cave
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/ambient/cave/cave11.ogg does not exist, cannot add it to event minecraft:ambient.cave.cave
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/ambient/weather/rain1.ogg does not exist, cannot add it to event minecraft:ambient.weather.rain
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/ambient/weather/rain2.ogg does not exist, cannot add it to event minecraft:ambient.weather.rain
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/ambient/weather/rain3.ogg does not exist, cannot add it to event minecraft:ambient.weather.rain
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/ambient/weather/thunder1.ogg does not exist, cannot add it to event minecraft:ambient.weather.thunder
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/ambient/weather/thunder2.ogg does not exist, cannot add it to event minecraft:ambient.weather.thunder
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/ambient/weather/thunder3.ogg does not exist, cannot add it to event minecraft:ambient.weather.thunder
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/fallbig.ogg does not exist, cannot add it to event minecraft:game.player.hurt.fall.big
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/fallsmall.ogg does not exist, cannot add it to event minecraft:game.player.hurt.fall.small
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/fallbig.ogg does not exist, cannot add it to event minecraft:game.neutral.hurt.fall.big
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/fallsmall.ogg does not exist, cannot add it to event minecraft:game.neutral.hurt.fall.small
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/fallbig.ogg does not exist, cannot add it to event minecraft:game.hostile.hurt.fall.big
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/fallsmall.ogg does not exist, cannot add it to event minecraft:game.hostile.hurt.fall.small
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/hit1.ogg does not exist, cannot add it to event minecraft:game.player.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/hit2.ogg does not exist, cannot add it to event minecraft:game.player.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/hit3.ogg does not exist, cannot add it to event minecraft:game.player.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/hit1.ogg does not exist, cannot add it to event minecraft:game.neutral.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/hit2.ogg does not exist, cannot add it to event minecraft:game.neutral.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/hit3.ogg does not exist, cannot add it to event minecraft:game.neutral.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/hit1.ogg does not exist, cannot add it to event minecraft:game.hostile.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/hit2.ogg does not exist, cannot add it to event minecraft:game.hostile.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/hit3.ogg does not exist, cannot add it to event minecraft:game.hostile.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/hit1.ogg does not exist, cannot add it to event minecraft:game.player.die
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/hit2.ogg does not exist, cannot add it to event minecraft:game.player.die
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/hit3.ogg does not exist, cannot add it to event minecraft:game.player.die
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/hit1.ogg does not exist, cannot add it to event minecraft:game.neutral.die
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/hit2.ogg does not exist, cannot add it to event minecraft:game.neutral.die
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/hit3.ogg does not exist, cannot add it to event minecraft:game.neutral.die
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/hit1.ogg does not exist, cannot add it to event minecraft:game.hostile.die
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/hit2.ogg does not exist, cannot add it to event minecraft:game.hostile.die
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/damage/hit3.ogg does not exist, cannot add it to event minecraft:game.hostile.die
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/dig/cloth1.ogg does not exist, cannot add it to event minecraft:dig.cloth
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/dig/cloth2.ogg does not exist, cannot add it to event minecraft:dig.cloth
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/dig/cloth3.ogg does not exist, cannot add it to event minecraft:dig.cloth
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/dig/grass1.ogg does not exist, cannot add it to event minecraft:dig.grass
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/dig/grass2.ogg does not exist, cannot add it to event minecraft:dig.grass
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/dig/grass3.ogg does not exist, cannot add it to event minecraft:dig.grass
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/dig/gravel1.ogg does not exist, cannot add it to event minecraft:dig.gravel
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/dig/gravel2.ogg does not exist, cannot add it to event minecraft:dig.gravel
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/dig/gravel3.ogg does not exist, cannot add it to event minecraft:dig.gravel
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/dig/sand1.ogg does not exist, cannot add it to event minecraft:dig.sand
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/dig/sand2.ogg does not exist, cannot add it to event minecraft:dig.sand
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/dig/sand3.ogg does not exist, cannot add it to event minecraft:dig.sand
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/dig/snow1.ogg does not exist, cannot add it to event minecraft:dig.snow
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/dig/snow2.ogg does not exist, cannot add it to event minecraft:dig.snow
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/dig/snow3.ogg does not exist, cannot add it to event minecraft:dig.snow
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/dig/stone1.ogg does not exist, cannot add it to event minecraft:dig.stone
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/dig/stone2.ogg does not exist, cannot add it to event minecraft:dig.stone
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/dig/stone3.ogg does not exist, cannot add it to event minecraft:dig.stone
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/dig/wood1.ogg does not exist, cannot add it to event minecraft:dig.wood
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/dig/wood2.ogg does not exist, cannot add it to event minecraft:dig.wood
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/dig/wood3.ogg does not exist, cannot add it to event minecraft:dig.wood
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/fire/fire.ogg does not exist, cannot add it to event minecraft:fire.fire
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/fire/ignite.ogg does not exist, cannot add it to event minecraft:fire.ignite
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/fireworks/blast1.ogg does not exist, cannot add it to event minecraft:fireworks.blast
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/fireworks/blast_far1.ogg does not exist, cannot add it to event minecraft:fireworks.blast_far
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/fireworks/largeBlast1.ogg does not exist, cannot add it to event minecraft:fireworks.largeBlast
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/fireworks/largeBlast_far1.ogg does not exist, cannot add it to event minecraft:fireworks.largeBlast_far
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/fireworks/launch1.ogg does not exist, cannot add it to event minecraft:fireworks.launch
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/fireworks/twinkle1.ogg does not exist, cannot add it to event minecraft:fireworks.twinkle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/fireworks/twinkle_far1.ogg does not exist, cannot add it to event minecraft:fireworks.twinkle_far
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/liquid/lava.ogg does not exist, cannot add it to event minecraft:liquid.lava
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/liquid/lavapop.ogg does not exist, cannot add it to event minecraft:liquid.lavapop
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/liquid/splash.ogg does not exist, cannot add it to event minecraft:game.neutral.swim.splash
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/liquid/splash2.ogg does not exist, cannot add it to event minecraft:game.neutral.swim.splash
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/liquid/splash.ogg does not exist, cannot add it to event minecraft:game.player.swim.splash
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/liquid/splash2.ogg does not exist, cannot add it to event minecraft:game.player.swim.splash
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/liquid/splash.ogg does not exist, cannot add it to event minecraft:game.hostile.swim.splash
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/liquid/splash2.ogg does not exist, cannot add it to event minecraft:game.hostile.swim.splash
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/liquid/swim1.ogg does not exist, cannot add it to event minecraft:game.player.swim
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/liquid/swim2.ogg does not exist, cannot add it to event minecraft:game.player.swim
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/liquid/swim3.ogg does not exist, cannot add it to event minecraft:game.player.swim
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/liquid/swim1.ogg does not exist, cannot add it to event minecraft:game.neutral.swim
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/liquid/swim2.ogg does not exist, cannot add it to event minecraft:game.neutral.swim
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/liquid/swim3.ogg does not exist, cannot add it to event minecraft:game.neutral.swim
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/liquid/swim1.ogg does not exist, cannot add it to event minecraft:game.hostile.swim
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/liquid/swim2.ogg does not exist, cannot add it to event minecraft:game.hostile.swim
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/liquid/swim3.ogg does not exist, cannot add it to event minecraft:game.hostile.swim
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/liquid/water.ogg does not exist, cannot add it to event minecraft:liquid.water
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/minecart/base.ogg does not exist, cannot add it to event minecraft:minecart.base
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/minecart/inside.ogg does not exist, cannot add it to event minecraft:minecart.inside
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/bat/death.ogg does not exist, cannot add it to event minecraft:mob.bat.death
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/bat/hurt1.ogg does not exist, cannot add it to event minecraft:mob.bat.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/bat/hurt2.ogg does not exist, cannot add it to event minecraft:mob.bat.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/bat/hurt3.ogg does not exist, cannot add it to event minecraft:mob.bat.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/bat/idle1.ogg does not exist, cannot add it to event minecraft:mob.bat.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/bat/idle2.ogg does not exist, cannot add it to event minecraft:mob.bat.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/bat/idle3.ogg does not exist, cannot add it to event minecraft:mob.bat.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/bat/loop.ogg does not exist, cannot add it to event minecraft:mob.bat.loop
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/bat/takeoff.ogg does not exist, cannot add it to event minecraft:mob.bat.takeoff
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/blaze/breathe1.ogg does not exist, cannot add it to event minecraft:mob.blaze.breathe
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/blaze/breathe2.ogg does not exist, cannot add it to event minecraft:mob.blaze.breathe
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/blaze/breathe3.ogg does not exist, cannot add it to event minecraft:mob.blaze.breathe
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/blaze/death.ogg does not exist, cannot add it to event minecraft:mob.blaze.death
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/blaze/hit1.ogg does not exist, cannot add it to event minecraft:mob.blaze.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/blaze/hit2.ogg does not exist, cannot add it to event minecraft:mob.blaze.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/blaze/hit3.ogg does not exist, cannot add it to event minecraft:mob.blaze.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cat/hiss1.ogg does not exist, cannot add it to event minecraft:mob.cat.hiss
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cat/hiss2.ogg does not exist, cannot add it to event minecraft:mob.cat.hiss
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cat/hiss3.ogg does not exist, cannot add it to event minecraft:mob.cat.hiss
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cat/hitt1.ogg does not exist, cannot add it to event minecraft:mob.cat.hitt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cat/hitt2.ogg does not exist, cannot add it to event minecraft:mob.cat.hitt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cat/hitt3.ogg does not exist, cannot add it to event minecraft:mob.cat.hitt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cat/meow1.ogg does not exist, cannot add it to event minecraft:mob.cat.meow
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cat/meow2.ogg does not exist, cannot add it to event minecraft:mob.cat.meow
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cat/meow3.ogg does not exist, cannot add it to event minecraft:mob.cat.meow
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cat/purr1.ogg does not exist, cannot add it to event minecraft:mob.cat.purr
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cat/purr2.ogg does not exist, cannot add it to event minecraft:mob.cat.purr
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cat/purr3.ogg does not exist, cannot add it to event minecraft:mob.cat.purr
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cat/purreow1.ogg does not exist, cannot add it to event minecraft:mob.cat.purreow
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cat/purreow2.ogg does not exist, cannot add it to event minecraft:mob.cat.purreow
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/chicken/hurt1.ogg does not exist, cannot add it to event minecraft:mob.chicken.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/chicken/hurt2.ogg does not exist, cannot add it to event minecraft:mob.chicken.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/chicken/plop.ogg does not exist, cannot add it to event minecraft:mob.chicken.plop
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/chicken/say1.ogg does not exist, cannot add it to event minecraft:mob.chicken.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/chicken/say2.ogg does not exist, cannot add it to event minecraft:mob.chicken.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/chicken/say3.ogg does not exist, cannot add it to event minecraft:mob.chicken.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/chicken/step1.ogg does not exist, cannot add it to event minecraft:mob.chicken.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/chicken/step2.ogg does not exist, cannot add it to event minecraft:mob.chicken.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cow/hurt1.ogg does not exist, cannot add it to event minecraft:mob.cow.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cow/hurt2.ogg does not exist, cannot add it to event minecraft:mob.cow.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cow/hurt3.ogg does not exist, cannot add it to event minecraft:mob.cow.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cow/say1.ogg does not exist, cannot add it to event minecraft:mob.cow.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cow/say2.ogg does not exist, cannot add it to event minecraft:mob.cow.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cow/say3.ogg does not exist, cannot add it to event minecraft:mob.cow.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cow/step1.ogg does not exist, cannot add it to event minecraft:mob.cow.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cow/step2.ogg does not exist, cannot add it to event minecraft:mob.cow.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/cow/step3.ogg does not exist, cannot add it to event minecraft:mob.cow.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/creeper/death.ogg does not exist, cannot add it to event minecraft:mob.creeper.death
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/creeper/say1.ogg does not exist, cannot add it to event minecraft:mob.creeper.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/creeper/say2.ogg does not exist, cannot add it to event minecraft:mob.creeper.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/creeper/say3.ogg does not exist, cannot add it to event minecraft:mob.creeper.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/enderdragon/end.ogg does not exist, cannot add it to event minecraft:mob.enderdragon.end
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/enderdragon/growl1.ogg does not exist, cannot add it to event minecraft:mob.enderdragon.growl
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/enderdragon/growl2.ogg does not exist, cannot add it to event minecraft:mob.enderdragon.growl
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/enderdragon/growl3.ogg does not exist, cannot add it to event minecraft:mob.enderdragon.growl
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/enderdragon/hit1.ogg does not exist, cannot add it to event minecraft:mob.enderdragon.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/enderdragon/hit2.ogg does not exist, cannot add it to event minecraft:mob.enderdragon.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/enderdragon/hit3.ogg does not exist, cannot add it to event minecraft:mob.enderdragon.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/enderdragon/wings1.ogg does not exist, cannot add it to event minecraft:mob.enderdragon.wings
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/enderdragon/wings2.ogg does not exist, cannot add it to event minecraft:mob.enderdragon.wings
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/enderdragon/wings3.ogg does not exist, cannot add it to event minecraft:mob.enderdragon.wings
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/endermen/death.ogg does not exist, cannot add it to event minecraft:mob.endermen.death
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/endermen/hit1.ogg does not exist, cannot add it to event minecraft:mob.endermen.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/endermen/hit2.ogg does not exist, cannot add it to event minecraft:mob.endermen.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/endermen/hit3.ogg does not exist, cannot add it to event minecraft:mob.endermen.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/endermen/idle1.ogg does not exist, cannot add it to event minecraft:mob.endermen.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/endermen/idle2.ogg does not exist, cannot add it to event minecraft:mob.endermen.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/endermen/idle3.ogg does not exist, cannot add it to event minecraft:mob.endermen.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/endermen/portal.ogg does not exist, cannot add it to event minecraft:mob.endermen.portal
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/endermen/portal2.ogg does not exist, cannot add it to event minecraft:mob.endermen.portal
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/endermen/scream1.ogg does not exist, cannot add it to event minecraft:mob.endermen.scream
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/endermen/scream2.ogg does not exist, cannot add it to event minecraft:mob.endermen.scream
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/endermen/scream3.ogg does not exist, cannot add it to event minecraft:mob.endermen.scream
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/endermen/stare.ogg does not exist, cannot add it to event minecraft:mob.endermen.stare
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/ghast/affectionate_scream.ogg does not exist, cannot add it to event minecraft:mob.ghast.affectionate_scream
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/ghast/charge.ogg does not exist, cannot add it to event minecraft:mob.ghast.charge
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/ghast/death.ogg does not exist, cannot add it to event minecraft:mob.ghast.death
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/ghast/fireball4.ogg does not exist, cannot add it to event minecraft:mob.ghast.fireball
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/ghast/moan1.ogg does not exist, cannot add it to event minecraft:mob.ghast.moan
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/ghast/moan2.ogg does not exist, cannot add it to event minecraft:mob.ghast.moan
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/ghast/moan3.ogg does not exist, cannot add it to event minecraft:mob.ghast.moan
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/ghast/scream1.ogg does not exist, cannot add it to event minecraft:mob.ghast.scream
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/ghast/scream2.ogg does not exist, cannot add it to event minecraft:mob.ghast.scream
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/ghast/scream3.ogg does not exist, cannot add it to event minecraft:mob.ghast.scream
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/angry1.ogg does not exist, cannot add it to event minecraft:mob.horse.angry
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/armor.ogg does not exist, cannot add it to event minecraft:mob.horse.armor
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/breathe1.ogg does not exist, cannot add it to event minecraft:mob.horse.breathe
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/breathe2.ogg does not exist, cannot add it to event minecraft:mob.horse.breathe
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/breathe3.ogg does not exist, cannot add it to event minecraft:mob.horse.breathe
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/death.ogg does not exist, cannot add it to event minecraft:mob.horse.death
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/angry1.ogg does not exist, cannot add it to event minecraft:mob.horse.donkey.angry
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/angry2.ogg does not exist, cannot add it to event minecraft:mob.horse.donkey.angry
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/death.ogg does not exist, cannot add it to event minecraft:mob.horse.donkey.death
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/hit1.ogg does not exist, cannot add it to event minecraft:mob.horse.donkey.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/hit2.ogg does not exist, cannot add it to event minecraft:mob.horse.donkey.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/hit3.ogg does not exist, cannot add it to event minecraft:mob.horse.donkey.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/idle1.ogg does not exist, cannot add it to event minecraft:mob.horse.donkey.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/idle2.ogg does not exist, cannot add it to event minecraft:mob.horse.donkey.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/donkey/idle3.ogg does not exist, cannot add it to event minecraft:mob.horse.donkey.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/gallop1.ogg does not exist, cannot add it to event minecraft:mob.horse.gallop
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/gallop2.ogg does not exist, cannot add it to event minecraft:mob.horse.gallop
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/gallop3.ogg does not exist, cannot add it to event minecraft:mob.horse.gallop
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/hit1.ogg does not exist, cannot add it to event minecraft:mob.horse.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/hit2.ogg does not exist, cannot add it to event minecraft:mob.horse.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/hit3.ogg does not exist, cannot add it to event minecraft:mob.horse.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/idle1.ogg does not exist, cannot add it to event minecraft:mob.horse.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/idle2.ogg does not exist, cannot add it to event minecraft:mob.horse.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/idle3.ogg does not exist, cannot add it to event minecraft:mob.horse.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/jump.ogg does not exist, cannot add it to event minecraft:mob.horse.jump
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/land.ogg does not exist, cannot add it to event minecraft:mob.horse.land
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/leather.ogg does not exist, cannot add it to event minecraft:mob.horse.leather
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/skeleton/death.ogg does not exist, cannot add it to event minecraft:mob.horse.skeleton.death
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/skeleton/hit1.ogg does not exist, cannot add it to event minecraft:mob.horse.skeleton.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/skeleton/hit2.ogg does not exist, cannot add it to event minecraft:mob.horse.skeleton.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/skeleton/hit3.ogg does not exist, cannot add it to event minecraft:mob.horse.skeleton.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/skeleton/idle1.ogg does not exist, cannot add it to event minecraft:mob.horse.skeleton.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/skeleton/idle2.ogg does not exist, cannot add it to event minecraft:mob.horse.skeleton.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/skeleton/idle3.ogg does not exist, cannot add it to event minecraft:mob.horse.skeleton.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/soft1.ogg does not exist, cannot add it to event minecraft:mob.horse.soft
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/soft2.ogg does not exist, cannot add it to event minecraft:mob.horse.soft
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/soft3.ogg does not exist, cannot add it to event minecraft:mob.horse.soft
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/wood1.ogg does not exist, cannot add it to event minecraft:mob.horse.wood
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/wood2.ogg does not exist, cannot add it to event minecraft:mob.horse.wood
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/wood3.ogg does not exist, cannot add it to event minecraft:mob.horse.wood
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/zombie/death.ogg does not exist, cannot add it to event minecraft:mob.horse.zombie.death
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/zombie/hit1.ogg does not exist, cannot add it to event minecraft:mob.horse.zombie.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/zombie/hit2.ogg does not exist, cannot add it to event minecraft:mob.horse.zombie.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/zombie/hit3.ogg does not exist, cannot add it to event minecraft:mob.horse.zombie.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/zombie/idle1.ogg does not exist, cannot add it to event minecraft:mob.horse.zombie.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/zombie/idle2.ogg does not exist, cannot add it to event minecraft:mob.horse.zombie.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/horse/zombie/idle3.ogg does not exist, cannot add it to event minecraft:mob.horse.zombie.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/irongolem/death.ogg does not exist, cannot add it to event minecraft:mob.irongolem.death
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/irongolem/hit1.ogg does not exist, cannot add it to event minecraft:mob.irongolem.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/irongolem/hit2.ogg does not exist, cannot add it to event minecraft:mob.irongolem.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/irongolem/hit3.ogg does not exist, cannot add it to event minecraft:mob.irongolem.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/irongolem/throw.ogg does not exist, cannot add it to event minecraft:mob.irongolem.throw
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/irongolem/walk1.ogg does not exist, cannot add it to event minecraft:mob.irongolem.walk
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/irongolem/walk2.ogg does not exist, cannot add it to event minecraft:mob.irongolem.walk
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/irongolem/walk3.ogg does not exist, cannot add it to event minecraft:mob.irongolem.walk
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/magmacube/big1.ogg does not exist, cannot add it to event minecraft:mob.magmacube.big
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/magmacube/big2.ogg does not exist, cannot add it to event minecraft:mob.magmacube.big
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/magmacube/big3.ogg does not exist, cannot add it to event minecraft:mob.magmacube.big
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/magmacube/jump1.ogg does not exist, cannot add it to event minecraft:mob.magmacube.jump
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/magmacube/jump2.ogg does not exist, cannot add it to event minecraft:mob.magmacube.jump
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/magmacube/jump3.ogg does not exist, cannot add it to event minecraft:mob.magmacube.jump
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/magmacube/small1.ogg does not exist, cannot add it to event minecraft:mob.magmacube.small
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/magmacube/small2.ogg does not exist, cannot add it to event minecraft:mob.magmacube.small
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/magmacube/small3.ogg does not exist, cannot add it to event minecraft:mob.magmacube.small
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/pig/death.ogg does not exist, cannot add it to event minecraft:mob.pig.death
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/pig/say1.ogg does not exist, cannot add it to event minecraft:mob.pig.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/pig/say2.ogg does not exist, cannot add it to event minecraft:mob.pig.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/pig/say3.ogg does not exist, cannot add it to event minecraft:mob.pig.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/pig/step1.ogg does not exist, cannot add it to event minecraft:mob.pig.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/pig/step2.ogg does not exist, cannot add it to event minecraft:mob.pig.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/pig/step3.ogg does not exist, cannot add it to event minecraft:mob.pig.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/sheep/say1.ogg does not exist, cannot add it to event minecraft:mob.sheep.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/sheep/say2.ogg does not exist, cannot add it to event minecraft:mob.sheep.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/sheep/say3.ogg does not exist, cannot add it to event minecraft:mob.sheep.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/sheep/shear.ogg does not exist, cannot add it to event minecraft:mob.sheep.shear
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/sheep/step1.ogg does not exist, cannot add it to event minecraft:mob.sheep.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/sheep/step2.ogg does not exist, cannot add it to event minecraft:mob.sheep.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/sheep/step3.ogg does not exist, cannot add it to event minecraft:mob.sheep.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/silverfish/hit1.ogg does not exist, cannot add it to event minecraft:mob.silverfish.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/silverfish/hit2.ogg does not exist, cannot add it to event minecraft:mob.silverfish.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/silverfish/hit3.ogg does not exist, cannot add it to event minecraft:mob.silverfish.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/silverfish/kill.ogg does not exist, cannot add it to event minecraft:mob.silverfish.kill
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/silverfish/say1.ogg does not exist, cannot add it to event minecraft:mob.silverfish.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/silverfish/say2.ogg does not exist, cannot add it to event minecraft:mob.silverfish.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/silverfish/say3.ogg does not exist, cannot add it to event minecraft:mob.silverfish.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/silverfish/step1.ogg does not exist, cannot add it to event minecraft:mob.silverfish.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/silverfish/step2.ogg does not exist, cannot add it to event minecraft:mob.silverfish.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/silverfish/step3.ogg does not exist, cannot add it to event minecraft:mob.silverfish.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/skeleton/death.ogg does not exist, cannot add it to event minecraft:mob.skeleton.death
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/skeleton/hurt1.ogg does not exist, cannot add it to event minecraft:mob.skeleton.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/skeleton/hurt2.ogg does not exist, cannot add it to event minecraft:mob.skeleton.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/skeleton/hurt3.ogg does not exist, cannot add it to event minecraft:mob.skeleton.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/skeleton/say1.ogg does not exist, cannot add it to event minecraft:mob.skeleton.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/skeleton/say2.ogg does not exist, cannot add it to event minecraft:mob.skeleton.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/skeleton/say3.ogg does not exist, cannot add it to event minecraft:mob.skeleton.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/skeleton/step1.ogg does not exist, cannot add it to event minecraft:mob.skeleton.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/skeleton/step2.ogg does not exist, cannot add it to event minecraft:mob.skeleton.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/skeleton/step3.ogg does not exist, cannot add it to event minecraft:mob.skeleton.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/slime/attack1.ogg does not exist, cannot add it to event minecraft:mob.slime.attack
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/slime/attack2.ogg does not exist, cannot add it to event minecraft:mob.slime.attack
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/slime/big1.ogg does not exist, cannot add it to event minecraft:mob.slime.big
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/slime/big2.ogg does not exist, cannot add it to event minecraft:mob.slime.big
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/slime/big3.ogg does not exist, cannot add it to event minecraft:mob.slime.big
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/slime/small1.ogg does not exist, cannot add it to event minecraft:mob.slime.small
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/slime/small2.ogg does not exist, cannot add it to event minecraft:mob.slime.small
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/slime/small3.ogg does not exist, cannot add it to event minecraft:mob.slime.small
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/spider/death.ogg does not exist, cannot add it to event minecraft:mob.spider.death
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/spider/say1.ogg does not exist, cannot add it to event minecraft:mob.spider.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/spider/say2.ogg does not exist, cannot add it to event minecraft:mob.spider.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/spider/say3.ogg does not exist, cannot add it to event minecraft:mob.spider.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/spider/step1.ogg does not exist, cannot add it to event minecraft:mob.spider.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/spider/step2.ogg does not exist, cannot add it to event minecraft:mob.spider.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/spider/step3.ogg does not exist, cannot add it to event minecraft:mob.spider.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/villager/death.ogg does not exist, cannot add it to event minecraft:mob.villager.death
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/villager/haggle1.ogg does not exist, cannot add it to event minecraft:mob.villager.haggle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/villager/haggle2.ogg does not exist, cannot add it to event minecraft:mob.villager.haggle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/villager/haggle3.ogg does not exist, cannot add it to event minecraft:mob.villager.haggle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/villager/hit1.ogg does not exist, cannot add it to event minecraft:mob.villager.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/villager/hit2.ogg does not exist, cannot add it to event minecraft:mob.villager.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/villager/hit3.ogg does not exist, cannot add it to event minecraft:mob.villager.hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/villager/idle1.ogg does not exist, cannot add it to event minecraft:mob.villager.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/villager/idle2.ogg does not exist, cannot add it to event minecraft:mob.villager.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/villager/idle3.ogg does not exist, cannot add it to event minecraft:mob.villager.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/villager/no1.ogg does not exist, cannot add it to event minecraft:mob.villager.no
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/villager/no2.ogg does not exist, cannot add it to event minecraft:mob.villager.no
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/villager/no3.ogg does not exist, cannot add it to event minecraft:mob.villager.no
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/villager/yes1.ogg does not exist, cannot add it to event minecraft:mob.villager.yes
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/villager/yes2.ogg does not exist, cannot add it to event minecraft:mob.villager.yes
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/villager/yes3.ogg does not exist, cannot add it to event minecraft:mob.villager.yes
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wither/death.ogg does not exist, cannot add it to event minecraft:mob.wither.death
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wither/hurt1.ogg does not exist, cannot add it to event minecraft:mob.wither.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wither/hurt2.ogg does not exist, cannot add it to event minecraft:mob.wither.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wither/hurt3.ogg does not exist, cannot add it to event minecraft:mob.wither.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wither/idle1.ogg does not exist, cannot add it to event minecraft:mob.wither.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wither/idle2.ogg does not exist, cannot add it to event minecraft:mob.wither.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wither/idle3.ogg does not exist, cannot add it to event minecraft:mob.wither.idle
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wither/shoot.ogg does not exist, cannot add it to event minecraft:mob.wither.shoot
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wither/spawn.ogg does not exist, cannot add it to event minecraft:mob.wither.spawn
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wolf/bark1.ogg does not exist, cannot add it to event minecraft:mob.wolf.bark
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wolf/bark2.ogg does not exist, cannot add it to event minecraft:mob.wolf.bark
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wolf/bark3.ogg does not exist, cannot add it to event minecraft:mob.wolf.bark
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wolf/death.ogg does not exist, cannot add it to event minecraft:mob.wolf.death
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wolf/growl1.ogg does not exist, cannot add it to event minecraft:mob.wolf.growl
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wolf/growl2.ogg does not exist, cannot add it to event minecraft:mob.wolf.growl
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wolf/growl3.ogg does not exist, cannot add it to event minecraft:mob.wolf.growl
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wolf/howl1.ogg does not exist, cannot add it to event minecraft:mob.wolf.howl
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wolf/howl2.ogg does not exist, cannot add it to event minecraft:mob.wolf.howl
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wolf/hurt1.ogg does not exist, cannot add it to event minecraft:mob.wolf.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wolf/hurt2.ogg does not exist, cannot add it to event minecraft:mob.wolf.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wolf/hurt3.ogg does not exist, cannot add it to event minecraft:mob.wolf.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wolf/panting.ogg does not exist, cannot add it to event minecraft:mob.wolf.panting
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wolf/shake.ogg does not exist, cannot add it to event minecraft:mob.wolf.shake
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wolf/step1.ogg does not exist, cannot add it to event minecraft:mob.wolf.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wolf/step2.ogg does not exist, cannot add it to event minecraft:mob.wolf.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wolf/step3.ogg does not exist, cannot add it to event minecraft:mob.wolf.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/wolf/whine.ogg does not exist, cannot add it to event minecraft:mob.wolf.whine
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombie/death.ogg does not exist, cannot add it to event minecraft:mob.zombie.death
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombie/hurt1.ogg does not exist, cannot add it to event minecraft:mob.zombie.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombie/hurt2.ogg does not exist, cannot add it to event minecraft:mob.zombie.hurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombie/infect.ogg does not exist, cannot add it to event minecraft:mob.zombie.infect
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombie/metal1.ogg does not exist, cannot add it to event minecraft:mob.zombie.metal
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombie/metal2.ogg does not exist, cannot add it to event minecraft:mob.zombie.metal
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombie/metal3.ogg does not exist, cannot add it to event minecraft:mob.zombie.metal
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombie/remedy.ogg does not exist, cannot add it to event minecraft:mob.zombie.remedy
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombie/say1.ogg does not exist, cannot add it to event minecraft:mob.zombie.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombie/say2.ogg does not exist, cannot add it to event minecraft:mob.zombie.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombie/say3.ogg does not exist, cannot add it to event minecraft:mob.zombie.say
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombie/step1.ogg does not exist, cannot add it to event minecraft:mob.zombie.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombie/step2.ogg does not exist, cannot add it to event minecraft:mob.zombie.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombie/step3.ogg does not exist, cannot add it to event minecraft:mob.zombie.step
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombie/unfect.ogg does not exist, cannot add it to event minecraft:mob.zombie.unfect
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombie/wood1.ogg does not exist, cannot add it to event minecraft:mob.zombie.wood
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombie/wood2.ogg does not exist, cannot add it to event minecraft:mob.zombie.wood
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombie/wood3.ogg does not exist, cannot add it to event minecraft:mob.zombie.wood
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombie/woodbreak.ogg does not exist, cannot add it to event minecraft:mob.zombie.woodbreak
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombiepig/zpig1.ogg does not exist, cannot add it to event minecraft:mob.zombiepig.zpig
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombiepig/zpig2.ogg does not exist, cannot add it to event minecraft:mob.zombiepig.zpig
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombiepig/zpig3.ogg does not exist, cannot add it to event minecraft:mob.zombiepig.zpig
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombiepig/zpigangry1.ogg does not exist, cannot add it to event minecraft:mob.zombiepig.zpigangry
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombiepig/zpigangry2.ogg does not exist, cannot add it to event minecraft:mob.zombiepig.zpigangry
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombiepig/zpigangry3.ogg does not exist, cannot add it to event minecraft:mob.zombiepig.zpigangry
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombiepig/zpigdeath.ogg does not exist, cannot add it to event minecraft:mob.zombiepig.zpigdeath
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombiepig/zpighurt1.ogg does not exist, cannot add it to event minecraft:mob.zombiepig.zpighurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/mob/zombiepig/zpighurt2.ogg does not exist, cannot add it to event minecraft:mob.zombiepig.zpighurt
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/note/bass.ogg does not exist, cannot add it to event minecraft:note.bass
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/note/bassattack.ogg does not exist, cannot add it to event minecraft:note.bassattack
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/note/bd.ogg does not exist, cannot add it to event minecraft:note.bd
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/note/harp.ogg does not exist, cannot add it to event minecraft:note.harp
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/note/hat.ogg does not exist, cannot add it to event minecraft:note.hat
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/note/pling.ogg does not exist, cannot add it to event minecraft:note.pling
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/note/snare.ogg does not exist, cannot add it to event minecraft:note.snare
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/portal/portal.ogg does not exist, cannot add it to event minecraft:portal.portal
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/portal/travel.ogg does not exist, cannot add it to event minecraft:portal.travel
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/portal/trigger.ogg does not exist, cannot add it to event minecraft:portal.trigger
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/anvil_break.ogg does not exist, cannot add it to event minecraft:random.anvil_break
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/anvil_land.ogg does not exist, cannot add it to event minecraft:random.anvil_land
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/anvil_use.ogg does not exist, cannot add it to event minecraft:random.anvil_use
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/bow.ogg does not exist, cannot add it to event minecraft:random.bow
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/bowhit1.ogg does not exist, cannot add it to event minecraft:random.bowhit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/bowhit2.ogg does not exist, cannot add it to event minecraft:random.bowhit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/bowhit3.ogg does not exist, cannot add it to event minecraft:random.bowhit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/break.ogg does not exist, cannot add it to event minecraft:random.break
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/burp.ogg does not exist, cannot add it to event minecraft:random.burp
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/chestclosed.ogg does not exist, cannot add it to event minecraft:random.chestclosed
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/chestopen.ogg does not exist, cannot add it to event minecraft:random.chestopen
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/click.ogg does not exist, cannot add it to event minecraft:gui.button.press
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/click.ogg does not exist, cannot add it to event minecraft:random.click
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/door_close.ogg does not exist, cannot add it to event minecraft:random.door_close
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/door_open.ogg does not exist, cannot add it to event minecraft:random.door_open
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/drink.ogg does not exist, cannot add it to event minecraft:random.drink
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/eat1.ogg does not exist, cannot add it to event minecraft:random.eat
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/eat2.ogg does not exist, cannot add it to event minecraft:random.eat
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/eat3.ogg does not exist, cannot add it to event minecraft:random.eat
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/explode1.ogg does not exist, cannot add it to event minecraft:random.explode
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/explode2.ogg does not exist, cannot add it to event minecraft:random.explode
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/explode3.ogg does not exist, cannot add it to event minecraft:random.explode
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/fizz.ogg does not exist, cannot add it to event minecraft:random.fizz
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/fuse.ogg does not exist, cannot add it to event minecraft:game.tnt.primed
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/fuse.ogg does not exist, cannot add it to event minecraft:creeper.primed
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/glass1.ogg does not exist, cannot add it to event minecraft:dig.glass
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/glass2.ogg does not exist, cannot add it to event minecraft:dig.glass
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/glass3.ogg does not exist, cannot add it to event minecraft:dig.glass
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/glass1.ogg does not exist, cannot add it to event minecraft:game.potion.smash
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/glass2.ogg does not exist, cannot add it to event minecraft:game.potion.smash
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/glass3.ogg does not exist, cannot add it to event minecraft:game.potion.smash
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/levelup.ogg does not exist, cannot add it to event minecraft:random.levelup
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/orb.ogg does not exist, cannot add it to event minecraft:random.orb
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/pop.ogg does not exist, cannot add it to event minecraft:random.pop
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/splash.ogg does not exist, cannot add it to event minecraft:random.splash
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/successful_hit.ogg does not exist, cannot add it to event minecraft:random.successful_hit
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/random/wood_click.ogg does not exist, cannot add it to event minecraft:random.wood_click
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/records/11.ogg does not exist, cannot add it to event minecraft:records.11
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/records/13.ogg does not exist, cannot add it to event minecraft:records.13
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/records/blocks.ogg does not exist, cannot add it to event minecraft:records.blocks
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/records/cat.ogg does not exist, cannot add it to event minecraft:records.cat
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/records/chirp.ogg does not exist, cannot add it to event minecraft:records.chirp
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/records/far.ogg does not exist, cannot add it to event minecraft:records.far
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/records/mall.ogg does not exist, cannot add it to event minecraft:records.mall
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/records/mellohi.ogg does not exist, cannot add it to event minecraft:records.mellohi
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/records/stal.ogg does not exist, cannot add it to event minecraft:records.stal
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/records/strad.ogg does not exist, cannot add it to event minecraft:records.strad
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/records/wait.ogg does not exist, cannot add it to event minecraft:records.wait
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/records/ward.ogg does not exist, cannot add it to event minecraft:records.ward
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/cloth1.ogg does not exist, cannot add it to event minecraft:step.cloth
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/cloth2.ogg does not exist, cannot add it to event minecraft:step.cloth
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/cloth3.ogg does not exist, cannot add it to event minecraft:step.cloth
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/grass1.ogg does not exist, cannot add it to event minecraft:step.grass
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/grass2.ogg does not exist, cannot add it to event minecraft:step.grass
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/grass3.ogg does not exist, cannot add it to event minecraft:step.grass
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/gravel1.ogg does not exist, cannot add it to event minecraft:step.gravel
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/gravel2.ogg does not exist, cannot add it to event minecraft:step.gravel
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/gravel3.ogg does not exist, cannot add it to event minecraft:step.gravel
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/ladder1.ogg does not exist, cannot add it to event minecraft:step.ladder
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/ladder2.ogg does not exist, cannot add it to event minecraft:step.ladder
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/ladder3.ogg does not exist, cannot add it to event minecraft:step.ladder
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/sand1.ogg does not exist, cannot add it to event minecraft:step.sand
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/sand2.ogg does not exist, cannot add it to event minecraft:step.sand
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/sand3.ogg does not exist, cannot add it to event minecraft:step.sand
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/snow1.ogg does not exist, cannot add it to event minecraft:step.snow
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/snow2.ogg does not exist, cannot add it to event minecraft:step.snow
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/snow3.ogg does not exist, cannot add it to event minecraft:step.snow
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/stone1.ogg does not exist, cannot add it to event minecraft:step.stone
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/stone2.ogg does not exist, cannot add it to event minecraft:step.stone
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/stone3.ogg does not exist, cannot add it to event minecraft:step.stone
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/wood1.ogg does not exist, cannot add it to event minecraft:step.wood
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/wood2.ogg does not exist, cannot add it to event minecraft:step.wood
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/step/wood3.ogg does not exist, cannot add it to event minecraft:step.wood
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/tile/piston/in.ogg does not exist, cannot add it to event minecraft:tile.piston.in
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/tile/piston/out.ogg does not exist, cannot add it to event minecraft:tile.piston.out
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/menu/menu1.ogg does not exist, cannot add it to event minecraft:music.menu
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/menu/menu2.ogg does not exist, cannot add it to event minecraft:music.menu
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/menu/menu3.ogg does not exist, cannot add it to event minecraft:music.menu
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/game/calm1.ogg does not exist, cannot add it to event minecraft:music.game
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/game/calm2.ogg does not exist, cannot add it to event minecraft:music.game
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/game/calm3.ogg does not exist, cannot add it to event minecraft:music.game
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/game/hal1.ogg does not exist, cannot add it to event minecraft:music.game
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/game/hal2.ogg does not exist, cannot add it to event minecraft:music.game
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/game/hal3.ogg does not exist, cannot add it to event minecraft:music.game
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/game/nuance1.ogg does not exist, cannot add it to event minecraft:music.game
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/game/nuance2.ogg does not exist, cannot add it to event minecraft:music.game
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/game/piano1.ogg does not exist, cannot add it to event minecraft:music.game
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/game/piano2.ogg does not exist, cannot add it to event minecraft:music.game
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/game/piano3.ogg does not exist, cannot add it to event minecraft:music.game
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/game/creative/creative1.ogg does not exist, cannot add it to event minecraft:music.game.creative
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/game/creative/creative2.ogg does not exist, cannot add it to event minecraft:music.game.creative
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/game/creative/creative3.ogg does not exist, cannot add it to event minecraft:music.game.creative
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/game/end/end.ogg does not exist, cannot add it to event minecraft:music.game.end
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/game/end/boss.ogg does not exist, cannot add it to event minecraft:music.game.end.dragon
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/game/end/credits.ogg does not exist, cannot add it to event minecraft:music.game.end.credits
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/game/nether/nether1.ogg does not exist, cannot add it to event minecraft:music.game.nether
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/game/nether/nether2.ogg does not exist, cannot add it to event minecraft:music.game.nether
+[18:23:56] [Client thread/WARN]: File minecraft:sounds/music/game/nether/nether3.ogg does not exist, cannot add it to event minecraft:music.game.nether
+Initializing LWJGL OpenAL
+    (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+[LWJGL] Loading library: openal
+	Module: org.lwjgl.openal
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/libopenal.dylib
+OpenAL initialized.
+[18:23:56] [Client thread/INFO]: Created: 512x256 textures/blocks-atlas
+
+[18:23:57] [Sound Library Loader/INFO]: Sound engine started
+[18:23:57] [Client thread/INFO]: Created: 256x256 textures/items-atlas
+[Shim] wait 14
+[18:24:02] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:music.menu
+[Shim] save /Users/runner/work/_temp/results/1.7.10_look/01-title.png
+[Shim] picture /Users/runner/work/_temp/results/1.7.10_look/01-title.png ok
+[Shim] click 640 276
+[18:24:11] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:gui.button.press
+[Shim] wait 2
+[Shim] save /Users/runner/work/_temp/results/1.7.10_look/02-worlds.png
+[Shim] picture /Users/runner/work/_temp/results/1.7.10_look/02-worlds.png ok
+[Shim] click 640 286
+[Shim] wait 0.5
+[Shim] click 482 556
+[18:24:15] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:gui.button.press
+Dec 27, 2026 6:24:15 PM io.netty.util.internal.PlatformDependent <clinit>
+INFO: Your platform does not provide complete low-level API for accessing direct buffers reliably. Unless explicitly requested, heap buffer will always be preferred to avoid potential system unstability.
+[18:24:15] [Server thread/INFO]: Starting integrated minecraft server version 1.7.10
+[18:24:15] [Server thread/INFO]: Generating keypair
+[18:24:15] [Server thread/INFO]: Preparing start region for level 0
+[Shim] ingame
+[18:24:16] [Server thread/INFO]: Preparing spawn area: 15%
+[18:24:17] [Server thread/INFO]: Preparing spawn area: 39%
+[18:24:18] [Server thread/INFO]: Preparing spawn area: 65%
+[18:24:20] [Server thread/INFO]: Changing view distance to 8, from 10
+[18:24:20] [Server thread/INFO]: Test[local:E:bb617c0d] logged in with entity id 226 at (200.5, 72.0, 248.5)
+[18:24:20] [Server thread/INFO]: Test joined the game
+Grab: true
+[Shim] wait 25
+2026-12-27 18:24:22.445 java[4151:16761] [CrystallGL] the Crystall shader (OVERWORLD): ready, 0.6 s
+[18:24:28] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:music.game.creative
+[18:24:45] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:dig.grass
+[Shim] save /Users/runner/work/_temp/results/1.7.10_look/03-spawn.png
+[Shim] picture /Users/runner/work/_temp/results/1.7.10_look/03-spawn.png ok
+[Shim] key 84
+Grab: false
+[Shim] wait 0.4
+[Shim] text /time set 5000
+[Shim] key 257
+Grab: true
+[18:24:47] [Server thread/INFO]: [Test: Set the time to 5000]
+[18:24:48] [Client thread/INFO]: [CHAT] Set the time to 5000
+[Shim] wait 0.4
+[Shim] key 84
+Grab: false
+[Shim] text /gamemode 1
+Grab: true
+[18:24:49] [Server thread/INFO]: [Test: Set own game mode to Creative Mode]
+[18:24:49] [Client thread/INFO]: [CHAT] Your game mode has been updated
+[Shim] text /tp Test ~ ~12 ~
+[18:24:51] [Server thread/INFO]: [Test: Teleported Test to 200.5,84.0,248.5]
+[18:24:51] [Client thread/INFO]: [CHAT] Teleported Test to 200.5,84.0,248.5
+[18:24:52] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.chicken.step
+[Shim] text /setblock ~ ~-1 ~ glass
+[18:24:52] [Server thread/INFO]: [Test: Block placed]
+[18:24:53] [Client thread/INFO]: [CHAT] Block placed
+[18:24:53] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.chicken.step
+[Shim] text /setblock ~ ~-1 ~5 stone
+[18:24:54] [Server thread/INFO]: [Test: Block placed]
+[18:24:54] [Client thread/INFO]: [CHAT] Block placed
+[Shim] text /setblock ~-2 ~-1 ~5 stone
+[18:24:56] [Server thread/INFO]: [Test: Block placed]
+[18:24:56] [Client thread/INFO]: [CHAT] Block placed
+[18:24:57] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.chicken.say
+[Shim] text /summon Cow ~-2 ~ ~5 {NoAI:1b}
+[18:24:57] [Server thread/INFO]: [Test: Object successfully summoned]
+[18:24:57] [Client thread/INFO]: [CHAT] Object successfully summoned
+[18:24:58] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.chicken.step
+[18:24:59] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.cow.say
+[Shim] text /summon Sheep ~ ~ ~5 {NoAI:1b,Color:14b}
+[18:24:59] [Server thread/INFO]: [Test: Object successfully summoned]
+[18:24:59] [Client thread/INFO]: [CHAT] Object successfully summoned
+[18:25:00] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.sheep.say
+[Shim] text /setblock ~2 ~ ~5 stained_glass 14
+[18:25:02] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.chicken.say
+[Shim] text /setblock ~3 ~ ~6 glowstone
+[Shim] text /setblock ~1 ~1 ~6 enchanting_table
+[18:25:04] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.chicken.say
+[18:25:05] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.cow.say
+[Shim] text /setblock ~-1 ~1 ~6 chest
+[18:25:07] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.cow.step
+[Shim] text /give Test diamond_sword
+[18:25:07] [Server thread/INFO]: [Test: Given [Diamond Sword] * 1 to Test]
+[18:25:07] [Client thread/INFO]: [CHAT] Given [Diamond Sword] * 1 to Test
+[18:25:07] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:random.pop
+[18:25:08] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.cow.step
+[Shim] text /enchant Test 16 1
+[18:25:09] [Server thread/INFO]: [Test: Enchanting succeeded]
+[18:25:09] [Client thread/INFO]: [CHAT] Enchanting succeeded
+[18:25:09] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.cow.step
+[18:25:11] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.sheep.say
+[18:25:11] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.cow.say
+[Shim] save /Users/runner/work/_temp/results/1.7.10_look/04-things.png
+[Shim] picture /Users/runner/work/_temp/results/1.7.10_look/04-things.png ok
+[Shim] time things
+[18:25:16] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:dig.grass
+[18:25:17] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:dig.grass
+[18:25:17] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.sheep.say
+[Shim] TIME things: 59 fps
+[18:25:18] [Server thread/INFO]: Test has just earned the achievement [Taking Inventory]
+[18:25:18] [Client thread/INFO]: [CHAT] Test has just earned the achievement [Taking Inventory]
+[Shim] save /Users/runner/work/_temp/results/1.7.10_look/05-inventory.png
+[Shim] picture /Users/runner/work/_temp/results/1.7.10_look/05-inventory.png ok
+[Shim] save /Users/runner/work/_temp/results/1.7.10_look/06-f3.png
+[Shim] picture /Users/runner/work/_temp/results/1.7.10_look/06-f3.png ok
+[Shim] text /time set 18000
+[18:25:24] [Server thread/INFO]: [Test: Set the time to 18000]
+[18:25:24] [Client thread/INFO]: [CHAT] Set the time to 18000
+[Shim] save /Users/runner/work/_temp/results/1.7.10_look/07-night.png
+[Shim] picture /Users/runner/work/_temp/results/1.7.10_look/07-night.png ok
+[18:25:28] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.sheep.step
+[Shim] text /time set 5000
+[18:25:28] [Server thread/INFO]: [Test: Set the time to 5000]
+[18:25:28] [Client thread/INFO]: [CHAT] Set the time to 5000
+[18:25:28] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.sheep.step
+[18:25:30] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:mob.sheep.step
+[Shim] text /weather rain
+[18:25:30] [Server thread/INFO]: [Test: Changing to rainy weather]
+[18:25:30] [Client thread/INFO]: [CHAT] Changing to rainy weather
+[18:25:31] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:ambient.weather.rain
+[18:25:31] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:ambient.weather.rain
+[18:25:31] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:ambient.weather.rain
+[Shim] save /Users/runner/work/_temp/results/1.7.10_look/08-rain.png
+[Shim] picture /Users/runner/work/_temp/results/1.7.10_look/08-rain.png ok
+[Shim] text /weather clear
+[18:25:38] [Server thread/INFO]: [Test: Changing to clear weather]
+[18:25:38] [Client thread/INFO]: [CHAT] Changing to clear weather
+[Shim] text /setblock ~ ~39 ~ glass
+[Shim] text /tp Test ~ ~40 ~
+[18:25:41] [Server thread/INFO]: [Test: Teleported Test to 200.5,116.0,248.5]
+[18:25:41] [Client thread/INFO]: [CHAT] Teleported Test to 200.5,116.0,248.5
+[Shim] save /Users/runner/work/_temp/results/1.7.10_look/09-above.png
+[Shim] picture /Users/runner/work/_temp/results/1.7.10_look/09-above.png ok
+[Shim] time above
+[18:26:00] [Client thread/WARN]: Unable to play empty soundEvent: minecraft:music.game.creative
+[Shim] TIME above: 82 fps
+[Shim] quit
+[18:26:04] [Client thread/INFO]: Stopping!
+
+SoundSystem shutting down...
+[18:26:04] [Server thread/INFO]: Stopping server
+[18:26:04] [Server thread/INFO]: Saving players
+[18:26:04] [Server thread/INFO]: Saving worlds
+[18:26:04] [Server thread/INFO]: Saving chunks for level 'test'/Overworld
+[18:26:04] [Server thread/INFO]: Saving chunks for level 'test'/Nether
+[18:26:04] [Server thread/INFO]: Saving chunks for level 'test'/The End
+    Author: Paul Lamb, www.paulscode.com
+the game ended with 0
