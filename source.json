@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b135",
-          "buildVersion": "135",
-          "date": "2026-12-27T13:51:55Z",
-          "localizedDescription": "**A map in World Viewer.** The new map button shows everything that is saved of a world or a server you visited, from above, also places far apart. Tap one to fly there. World Viewer also no longer stays on \"Opening the world\" when you stand where nothing is saved.\n\n**Crystall Metal for the first versions.** rd-, Classic and Infdev versions can now use it too, including the block you look at. Only Infdev is checked so far; tell us how rd- and Classic run. Some of these versions closed at the start with a sorting error; fixed.\n\n**Crystall shader for old Minecraft.** In a profile with Minecraft before 1.17 and Crystall Metal you can switch on \"Crystall shader\": shadows, soft corners and glow. Moving water and plants up to 1.4.\n\n**Crystall shader on 1.21.11:** snow and snow blocks now reflect, with a sheen in the sun. Softer drops on the screen after diving and calmer clouds.\n\n**Minecraft Dungeons (Microsoft copy):** a try at fixing the crash with Windows error 0xC0000005. The leftover \"Play in MeloNX\" card is gone.\n\n**Clearer message** instead of a sudden close when the app that enables JIT has already let go before the game starts.\n\nNot yet tried on an iPad or iPhone: the map (tried on a computer), the old versions and their shader (Alpha to 1.12 and Infdev tried on a Mac), and the Dungeons and JIT changes.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b135/Crystall.ipa",
-          "size": 323251795,
+          "version": "1.0b136",
+          "buildVersion": "136",
+          "date": "2026-12-27T14:49:36Z",
+          "localizedDescription": "**Play here.** Walk through a server you visited in World Viewer, go to a place and tap \"Play\". Crystall makes a world of your own out of everything that was saved there and puts you at that spot. Everything you never saw is empty. You are in creative mode and can fly. The world is then in your list of worlds.\n\n**JIT helper gone before the game starts** (\"The app that enables JIT is gone\"): Crystall now starts its own helper again by itself instead of giving up. Reported from an iPhone 17e. This is for the built-in JIT only.\n\n**Crystall shader:** a try at the thick pink fog a player saw on a server. It looks like rain drawn as solid sheets, so when the picture of the rain has no gaps, the shader now draws its own drops.\n\nTried with the real game on a computer: worlds made from servers with 1.16.5, 1.18.2, 1.20.1 and 1.21.11. Not yet tried on an iPad or iPhone: everything above. If something does not work, please send a report.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b136/Crystall.ipa",
+          "size": 323264151,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b135",
-      "versionDate": "2026-12-27T13:51:55Z",
-      "versionDescription": "**A map in World Viewer.** The new map button shows everything that is saved of a world or a server you visited, from above, also places far apart. Tap one to fly there. World Viewer also no longer stays on \"Opening the world\" when you stand where nothing is saved.\n\n**Crystall Metal for the first versions.** rd-, Classic and Infdev versions can now use it too, including the block you look at. Only Infdev is checked so far; tell us how rd- and Classic run. Some of these versions closed at the start with a sorting error; fixed.\n\n**Crystall shader for old Minecraft.** In a profile with Minecraft before 1.17 and Crystall Metal you can switch on \"Crystall shader\": shadows, soft corners and glow. Moving water and plants up to 1.4.\n\n**Crystall shader on 1.21.11:** snow and snow blocks now reflect, with a sheen in the sun. Softer drops on the screen after diving and calmer clouds.\n\n**Minecraft Dungeons (Microsoft copy):** a try at fixing the crash with Windows error 0xC0000005. The leftover \"Play in MeloNX\" card is gone.\n\n**Clearer message** instead of a sudden close when the app that enables JIT has already let go before the game starts.\n\nNot yet tried on an iPad or iPhone: the map (tried on a computer), the old versions and their shader (Alpha to 1.12 and Infdev tried on a Mac), and the Dungeons and JIT changes.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b135/Crystall.ipa",
-      "size": 323251795,
+      "version": "1.0b136",
+      "versionDate": "2026-12-27T14:49:36Z",
+      "versionDescription": "**Play here.** Walk through a server you visited in World Viewer, go to a place and tap \"Play\". Crystall makes a world of your own out of everything that was saved there and puts you at that spot. Everything you never saw is empty. You are in creative mode and can fly. The world is then in your list of worlds.\n\n**JIT helper gone before the game starts** (\"The app that enables JIT is gone\"): Crystall now starts its own helper again by itself instead of giving up. Reported from an iPhone 17e. This is for the built-in JIT only.\n\n**Crystall shader:** a try at the thick pink fog a player saw on a server. It looks like rain drawn as solid sheets, so when the picture of the rain has no gaps, the shader now draws its own drops.\n\nTried with the real game on a computer: worlds made from servers with 1.16.5, 1.18.2, 1.20.1 and 1.21.11. Not yet tried on an iPad or iPhone: everything above. If something does not work, please send a report.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b136/Crystall.ipa",
+      "size": 323264151,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
