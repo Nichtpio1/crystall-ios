@@ -11,9 +11,10 @@
 
 #include "pack_text.inc"
 
-enum { P_TERRAIN, P_WATER, P_ENTITY, P_ENTITY_LATE, P_DUST, P_PARTICLES, P_WEATHER, P_HAND, P_SHADOW, P_HEAVEN, P_WORLD, P_STEADY, P_BRIGHT, P_GLOW, P_LAST, P_COUNT };
+enum { P_TERRAIN, P_WATER, P_ENTITY, P_ENTITY_LATE, P_DUST, P_PARTICLES, P_WEATHER, P_HAND, P_GLINT, P_GLINT_HAND, P_SHADOW, P_HEAVEN, P_WORLD, P_STEADY, P_BRIGHT, P_GLOW, P_LAST, P_COUNT };
 static const struct { const char *file, *defines; } PACK_PROGRAMS[P_COUNT] = {
     {"solid", "TERRAIN"}, {"water", ""}, {"solid", "ENTITY"}, {"solid", "ENTITY,LATE"}, {"solid", "PARTICLES"}, {"solid", "PARTICLES,LATE"}, {"solid", "PARTICLES,RAIN,LATE"}, {"solid", "ENTITY,HAND"},
+    {"plain", "GLINT,STRENGTH 0.9"}, {"plain", "GLINT,HAND,STRENGTH 0.9"},
     {"shadow", ""}, {"heaven", ""}, {"world", ""}, {"steady", ""}, {"bright", ""}, {"glow", ""}, {"last", ""}};
 static const char *const PACK_WORLDS[3] = {"OVERWORLD", "NETHER", "END"};
 static const int SHADOW_SIZE = 1536;       // as in lib/settings.glsl
@@ -556,10 +557,10 @@ static bool packBegin(Buf *known) {
         return false;
     }
 
-    // Which dimension: the Overworld has a sun, the Nether red fog
+    // Which dimension: the Overworld has a sun, the Nether red fog (from 1.16 on any fog, but never a sky)
     bool sun = packPicture - packSunSeen < 60, linear = O.fogOn && O.fogMode == GL_LINEAR;
     float red = O.fogColor[0], blue = std::max(O.fogColor[1], O.fogColor[2]);
-    int world = sun ? 0 : packPicture - packEndSeen < 60 ? 2 : red > blue * 1.6f && red > 0.05f ? 1 : !packEver || !linear || O.fogEnd < 80 ? 0 : 1;
+    int world = sun ? 0 : packPicture - packEndSeen < 60 ? 2 : (packLamp == 2 && packEver) || (red > blue * 1.6f && red > 0.05f) ? 1 : !packEver || !linear || O.fogEnd < 80 ? 0 : 1;
     if (!packReady(world)) return false;
     packWorld = world;
 
@@ -752,9 +753,33 @@ static void packNormals(Vao *m, GLenum mode, int count) {
     }
 }
 
+// What is not a block: light, and the red of an animal that was hit
+static void packThing(Vao *m, int count) {
+    float red[4] = {0, 0, 0, 0};
+    if (packLamp == 2) {
+        // From 1.15 on the second place says who was hit (3), the third one is the light
+        const Attribute hit = m->a[AT_TEX + 1];
+        const Attribute &c = m->a[AT_COLOR];
+        if (hit.on && !packSolid && c.on && c.buf && c.buf->p && c.type == GL_UNSIGNED_BYTE && c.size == 4 && m->a[AT_NORMAL].on) for (int i = 0; i < count; i++) {
+            float h[4];
+            fetch(hit, i, h);
+            if (h[1] > 5) continue;
+            uint8_t *q = c.buf->p + c.off + (int64_t)i * c.stride;
+            q[1] = (uint8_t)(q[1] * 0.5f), q[2] = (uint8_t)(q[2] * 0.5f);
+        }
+        m->a[AT_TEX + 1] = m->a[AT_TEX + 2];
+        m->dirty = true;
+    } else for (int u = 1; u < OLD_UNITS; u++) {
+        // From 1.8 on the color is mixed in by the texture units
+        const TexEnv &e = O.env[u];
+        if (O.tex2d[u] && e.mode == 0x8570 && e.rgb == 0x8575 && e.srcRgb[0] == 0x8576) memcpy(red, e.color, 16);
+    }
+    if (memcmp(red, N.entity, 16)) memcpy(N.entity, red, 16), packSerial++;
+}
+
 // The program for a draw of the game, null: the built-in one of old.inc (packFixed says how it writes its colors)
 static Prog *packChoose(Vao *m, GLenum mode, int count, bool line, bool point) {
-    packSkip = false, packFixed = 0;
+    packSkip = packSame = false, packFixed = 0;
     if (!pack || packInside || recording) return nullptr;
     bool perspective = topOf(1).m[11] < -0.5f;
     if (!perspective) {
@@ -774,14 +799,18 @@ static Prog *packChoose(Vao *m, GLenum mode, int count, bool line, bool point) {
         packLamp = m->a[AT_TEX + 2].on ? 2 : m->a[AT_TEX + 1].on && m->a[AT_TEX + 1].buf != (m->a[AT_VERTEX].buf ? m->a[AT_VERTEX].buf->extra : nullptr) ? 1 : 0;
         if (!packBegin(m->a[AT_VERTEX].buf)) return nullptr;
     }
-    auto program = [&](int which) { return packProgram(packWorld, which); };
+    auto program = [&](int which) {
+        if (which != P_TERRAIN && which != P_WATER) packThing(m, count);
+        return packProgram(packWorld, which);
+    };
     packNormals(m, mode, count);
     packFixed = 3;
     if (packPhase == 3) {
         if (line || point || shapeOf(mode) != 2) return nullptr;
         // The game paints water over the whole view, and so does the shader
         if (blend && t && !O.lighting && N.inWater == 1) { packSkip = true; return nullptr; }
-        if (!t || (blend && S.bf[1] == GL_ONE)) return nullptr;
+        if (!t) return nullptr;
+        if (blend && S.bf[1] == GL_ONE) { packSame = true; return program(P_GLINT_HAND); }
         if (packLamp) {
             float l[4];
             memcpy(l, O.now[AT_TEX + packLamp], 16);
@@ -821,7 +850,7 @@ static Prog *packChoose(Vao *m, GLenum mode, int count, bool line, bool point) {
     float wide = length3(mv), high = length3(mv + 4);
     if (!O.lighting && ((wide > 11 && wide < 13 && high < 2) || levelQuad(m, mode, count, 31))) { packSkip = true; return nullptr; }
     if (blend && !S.depthMask && !O.lighting && packPhase == 1 && levelQuad(m, mode, count, 0)) { packSkip = true; return nullptr; }  // the round shadow under animals
-    if (blend && S.bf[1] == GL_ONE) { packFixed = 5; return nullptr; }                                                                // glint and the like
+    if (blend && S.bf[1] == GL_ONE) { packSame = true; return program(P_GLINT); }  // the shimmer of enchanted things, eyes in the dark
     if (blend && !O.lighting && t->h == t->w * 4 && t->w % 64 == 0) {
         packLate();
         for (const Cell &c : t->cells) if (c.a) { packSnow = c.r > c.b * 0.8f; break; }

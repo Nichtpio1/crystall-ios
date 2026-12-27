@@ -225,7 +225,7 @@ static id<MTLRenderPipelineState> build(Prog *p, const PipeKey &k) {
 static id<MTLDepthStencilState> depthState() {
     bool stencil = S.stencilOn && P.stencil.t, depth = S.depthTest && P.depth.t;
     // The same animal once more, but by another shader: never quite the same place
-    GLenum func = packPhase && S.depthFunc == GL_EQUAL ? GL_LEQUAL : S.depthFunc;
+    GLenum func = packPhase && !packSame && S.depthFunc == GL_EQUAL ? GL_LEQUAL : S.depthFunc;
     uint64_t key = (depth ? func - GL_NEVER : 7) | (uint64_t)(depth && S.depthMask) << 3 | (uint64_t)stencil << 4;
     if (stencil) for (int i = 0; i < 2; i++) for (uint64_t v : {(uint64_t)S.st[i].func, (uint64_t)S.st[i].sfail, (uint64_t)S.st[i].dfail, (uint64_t)S.st[i].pass, (uint64_t)S.st[i].read & 255, (uint64_t)S.st[i].write & 255}) key = key * 1099511628211ull + v;
     static std::unordered_map<uint64_t, id<MTLDepthStencilState>> &all = *new std::unordered_map<uint64_t, id<MTLDepthStencilState>>;
