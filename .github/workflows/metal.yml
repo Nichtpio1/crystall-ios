@@ -33,7 +33,7 @@ jobs:
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
         # With +: the names of caches allow no commas
-        part: ${{ fromJSON(startsWith(github.ref_name, 'crystall-metal-mac') && '["mac"]' || startsWith(github.ref_name, 'crystall-metal-ancient') && '["old1.5.2+1.4.7+1.2.5", "old1.0+b1.7.3+a1.2.6"]' || startsWith(github.ref_name, 'crystall-metal-vulkan') && '["vulkanpacks"]' || startsWith(github.ref_name, 'crystall-metal-items') && '["v26.4.1"]' || startsWith(github.ref_name, 'crystall-metal-shader') && '["shaders"]' || '["v26.3-packs", "v26.4.1", "shaders"]') }}
+        part: ${{ fromJSON(startsWith(github.ref_name, 'crystall-metal-mac') && '["mac"]' || startsWith(github.ref_name, 'crystall-metal-ancient') && '["old1.0+1.2.5", "old1.5.2+1.4.7"]' || startsWith(github.ref_name, 'crystall-metal-vulkan') && '["vulkanpacks"]' || startsWith(github.ref_name, 'crystall-metal-items') && '["v26.4.1"]' || startsWith(github.ref_name, 'crystall-metal-shader') && '["shaders"]' || '["v26.3-packs", "v26.4.1", "shaders"]') }}
     permissions:
       contents: write
     steps:
