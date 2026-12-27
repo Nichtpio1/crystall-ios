@@ -1,0 +1,17 @@
+0 new {'start': 12.03, 'land': 32.84, 'tick': 10.18, 'pauses': 1.14, 'longest': 33.73}
+0 old {'start': 10.23, 'land': 31.33, 'tick': 11.55, 'pauses': 1.25, 'longest': 36.84}
+1 old {'start': 10.37, 'land': 31.18, 'tick': 10.59, 'pauses': 1.17, 'longest': 36.0}
+1 new {'start': 10.57, 'land': 32.07, 'tick': 12.03, 'pauses': 1.25, 'longest': 51.31}
+2 new {'start': 10.7, 'land': 33.08, 'tick': 12.1, 'pauses': 1.13, 'longest': 48.02}
+2 old {'start': 10.54, 'land': 31.31, 'tick': 11.66, 'pauses': 1.18, 'longest': 51.39}
+3 old {'start': 10.53, 'land': 32.62, 'tick': 10.66, 'pauses': 1.17, 'longest': 44.88}
+3 new {'start': 10.34, 'land': 30.82, 'tick': 11.9, 'pauses': 1.02, 'longest': 39.95}
+4 new {'start': 10.45, 'land': 32.3, 'tick': 11.03, 'pauses': 1.17, 'longest': 40.37}
+4 old {'start': 10.33, 'land': 32.59, 'tick': 10.75, 'pauses': 1.27, 'longest': 40.01}
+5 old {'start': 10.66, 'land': 30.32, 'tick': 10.06, 'pauses': 1.09, 'longest': 43.63}
+5 new {'start': 10.46, 'land': 32.27, 'tick': 10.54, 'pauses': 1.01, 'longest': 50.26}
+nodes      start    now    10.53  with it    10.46  gain   -1.2 %  (rounds -2 -1 -1 +2 +2)
+nodes      land     now    31.31  with it    32.27  gain   -2.8 %  (rounds -6 -5 -3 +1 +6)
+nodes      tick     now    10.66  with it    11.90  gain   -4.6 %  (rounds -12 -10 -5 -4 -3)
+nodes      pauses   now     1.17  with it     1.13  gain   +8.4 %  (rounds -6 +4 +8 +9 +15)
+nodes      longest  now    43.63  with it    48.02  gain   -0.9 %  (rounds -30 -13 -1 +7 +12)

@@ -1,0 +1,5 @@
+nodes      start    now    10.53  with it    10.46  gain   -1.2 %  (rounds -2 -1 -1 +2 +2)
+nodes      land     now    31.31  with it    32.27  gain   -2.8 %  (rounds -6 -5 -3 +1 +6)
+nodes      tick     now    10.66  with it    11.90  gain   -4.6 %  (rounds -12 -10 -5 -4 -3)
+nodes      pauses   now     1.17  with it     1.13  gain   +8.4 %  (rounds -6 +4 +8 +9 +15)
+nodes      longest  now    43.63  with it    48.02  gain   -0.9 %  (rounds -30 -13 -1 +7 +12)
