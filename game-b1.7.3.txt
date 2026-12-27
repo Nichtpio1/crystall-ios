@@ -45,8 +45,8 @@ CacioComponentPeer::setZOrder: NOT YET IMPLEMENTED
 [LWJGL] MemoryUtil allocator: StdlibAllocator
 	Loaded from system paths: /usr/lib/libobjc.A.dylib
 [LWJGL] Initial mode: 1024 x 640 x 24 @60Hz
-2026-12-27 02:57:16.887 java[6898:23846] Metal API Validation Enabled
-2026-12-27 02:57:16.966 java[6898:23846] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+2026-12-27 03:14:31.874 java[2214:10409] Metal API Validation Enabled
+2026-12-27 03:14:31.924 java[2214:10409] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
 [LWJGL] Closure Registry: ConcurrentHashMap
 LWJGLX: ready-handle context created
 LWJGLX: GL caps init
@@ -79,7 +79,7 @@ java.io.FileNotFoundException: http://s3.amazonaws.com/MinecraftResources/
 [Shim] wait 3
 [Shim] save /Users/runner/work/_temp/results/b1.7.3/02-worlds.png
 [Shim] picture /Users/runner/work/_temp/results/b1.7.3/02-worlds.png ok
-[Shim] click 640 136
+[Shim] click 640 286
 [Shim] wait 0.5
 [Shim] click 482 556
 [Shim] ingame
@@ -88,13 +88,11 @@ java.io.FileNotFoundException: http://s3.amazonaws.com/MinecraftResources/
 [Shim] save /Users/runner/work/_temp/results/b1.7.3/03-spawn.png
 [Shim] picture /Users/runner/work/_temp/results/b1.7.3/03-spawn.png ok
 [Shim] time things
-[Shim] TIME things: 284 fps
+[Shim] TIME things: 16 fps
 [Shim] key 69
 [Shim] save /Users/runner/work/_temp/results/b1.7.3/04-inventory.png
 [Shim] picture /Users/runner/work/_temp/results/b1.7.3/04-inventory.png ok
 [Shim] key 256
-Grab: true
-Grab: false
 [Shim] key 292
 [Shim] save /Users/runner/work/_temp/results/b1.7.3/05-f3.png
 [Shim] picture /Users/runner/work/_temp/results/b1.7.3/05-f3.png ok
@@ -103,128 +101,4 @@ Grab: false
 [Shim] save /Users/runner/work/_temp/results/b1.7.3/07-menu.png
 [Shim] picture /Users/runner/work/_temp/results/b1.7.3/07-menu.png ok
 [Shim] quit
-java.net.UnknownHostException: login.minecraft.net
-	at java.net.AbstractPlainSocketImpl.connect(AbstractPlainSocketImpl.java:184)
-	at java.net.SocksSocketImpl.connect(SocksSocketImpl.java:405)
-	at java.net.Socket.connect(Socket.java:607)
-	at sun.security.ssl.SSLSocketImpl.connect(SSLSocketImpl.java:303)
-	at sun.security.ssl.BaseSSLSocketImpl.connect(BaseSSLSocketImpl.java:173)
-	at sun.net.NetworkClient.doConnect(NetworkClient.java:180)
-	at sun.net.www.http.HttpClient.openServer(HttpClient.java:473)
-	at sun.net.www.http.HttpClient.openServer(HttpClient.java:568)
-	at sun.net.www.protocol.https.HttpsClient.<init>(HttpsClient.java:264)
-	at sun.net.www.protocol.https.HttpsClient.New(HttpsClient.java:367)
-	at sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.getNewHttpClient(AbstractDelegateHttpsURLConnection.java:203)
-	at sun.net.www.protocol.http.HttpURLConnection.plainConnect0(HttpURLConnection.java:1181)
-	at sun.net.www.protocol.http.HttpURLConnection.plainConnect(HttpURLConnection.java:1075)
-	at sun.net.www.protocol.http.HttpURLConnection.connect(HttpURLConnection.java:1009)
-	at sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.connect(AbstractDelegateHttpsURLConnection.java:189)
-	at sun.net.www.protocol.https.HttpsURLConnectionImpl.connect(HttpsURLConnectionImpl.java:167)
-	at kp.run(SourceFile:1236)
-2026-12-27 03:04:17
-Full thread dump OpenJDK 64-Bit Server VM (25.514-b01 mixed mode):
-
-"Attach Listener" #23 daemon prio=9 os_prio=31 tid=0x0000000152864800 nid=0xa40b waiting on condition [0x0000000000000000]
-   java.lang.Thread.State: RUNNABLE
-"Thread-4" #20 prio=5 os_prio=31 tid=0x0000000150a2e000 nid=0xbf0b waiting on condition [0x000000017006a000]
-   java.lang.Thread.State: TIMED_WAITING (sleeping)
-	at java.lang.Thread.sleep(Native Method)
-	at paulscode.sound.SimpleThread.snooze(SourceFile:196)
-	at paulscode.sound.StreamThread.run(SourceFile:88)
-"Thread-3" #19 prio=5 os_prio=31 tid=0x0000000150a42000 nid=0xc003 waiting on condition [0x000000016fe5e000]
-   java.lang.Thread.State: TIMED_WAITING (sleeping)
-	at java.lang.Thread.sleep(Native Method)
-	at paulscode.sound.SimpleThread.snooze(SourceFile:196)
-	at paulscode.sound.CommandThread.run(SourceFile:133)
-"MarlinRenderer Disposer" #16 daemon prio=10 os_prio=31 tid=0x0000000152b79000 nid=0xa003 in Object.wait() [0x000000016fb3a000]
-   java.lang.Thread.State: WAITING (on object monitor)
-	at java.lang.Object.wait(Native Method)
-	- waiting on <0x0000000781d881a8> (a java.lang.ref.ReferenceQueue$Lock)
-	at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:144)
-	- locked <0x0000000781d881a8> (a java.lang.ref.ReferenceQueue$Lock)
-	at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:165)
-	at sun.java2d.marlin.OffHeapArray$OffHeapDisposer.run(OffHeapArray.java:154)
-	at java.lang.Thread.run(Thread.java:750)
-"Timer hack thread" #13 daemon prio=5 os_prio=31 tid=0x0000000152b95800 nid=0xa20f waiting on condition [0x000000016f92e000]
-   java.lang.Thread.State: TIMED_WAITING (sleeping)
-	at java.lang.Thread.sleep(Native Method)
-	at kg.run(SourceFile:199)
-"AWT-EventQueue-0" #11 prio=6 os_prio=31 tid=0x0000000152275800 nid=0x8403 waiting on condition [0x000000016f516000]
-   java.lang.Thread.State: WAITING (parking)
-	at sun.misc.Unsafe.park(Native Method)
-	- parking to wait for  <0x0000000781e68fb0> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
-	at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
-	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2044)
-	at java.awt.EventQueue.getNextEvent(EventQueue.java:554)
-	at java.awt.EventDispatchThread.pumpOneEventForFilters(EventDispatchThread.java:187)
-	at java.awt.EventDispatchThread.pumpEventsForFilter(EventDispatchThread.java:116)
-	at java.awt.EventDispatchThread.pumpEventsForHierarchy(EventDispatchThread.java:105)
-	at java.awt.EventDispatchThread.pumpEvents(EventDispatchThread.java:101)
-	at java.awt.EventDispatchThread.pumpEvents(EventDispatchThread.java:93)
-	at java.awt.EventDispatchThread.run(EventDispatchThread.java:82)
-"Java2D Disposer" #10 daemon prio=10 os_prio=31 tid=0x0000000152275000 nid=0xa503 in Object.wait() [0x000000016f30a000]
-   java.lang.Thread.State: WAITING (on object monitor)
-	at java.lang.Object.wait(Native Method)
-	- waiting on <0x0000000781d886e0> (a java.lang.ref.ReferenceQueue$Lock)
-	at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:144)
-	- locked <0x0000000781d886e0> (a java.lang.ref.ReferenceQueue$Lock)
-	at sun.java2d.Disposer.run(Disposer.java:148)
-	at java.lang.Thread.run(Thread.java:750)
-"AWT-Shutdown" #9 prio=5 os_prio=31 tid=0x0000000152b24800 nid=0x8203 in Object.wait() [0x000000016f0fe000]
-   java.lang.Thread.State: WAITING (on object monitor)
-	at java.lang.Object.wait(Native Method)
-	- waiting on <0x0000000781eba178> (a java.lang.Object)
-	at java.lang.Object.wait(Object.java:502)
-	at sun.awt.AWTAutoShutdown.run(AWTAutoShutdown.java:295)
-	- locked <0x0000000781eba178> (a java.lang.Object)
-	at java.lang.Thread.run(Thread.java:750)
-"CacioEventPump" #8 daemon prio=5 os_prio=31 tid=0x0000000152272000 nid=0xa803 waiting on condition [0x000000016eef2000]
-   java.lang.Thread.State: WAITING (parking)
-	at sun.misc.Unsafe.park(Native Method)
-	- parking to wait for  <0x0000000781eb9948> (a java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject)
-	at java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)
-	at java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2044)
-	at java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)
-	at net.java.openjdk.cacio.ctc.CTCEventSource.getNextEvent(CTCEventSource.java:28)
-	at sun.awt.peer.cacio.managed.FullScreenWindowFactory$FullScreenEventSource.getNextEvent(FullScreenWindowFactory.java:61)
-	at sun.awt.peer.cacio.managed.FullScreenEventPump.fetchNativeEvent(FullScreenEventPump.java:40)
-	at sun.awt.peer.cacio.managed.FullScreenEventPump.fetchNativeEvent(FullScreenEventPump.java:30)
-	at sun.awt.peer.cacio.CacioEventPump.run(CacioEventPump.java:86)
-"Service Thread" #7 daemon prio=9 os_prio=31 tid=0x000000015205f800 nid=0x4103 runnable [0x0000000000000000]
-   java.lang.Thread.State: RUNNABLE
-"C1 CompilerThread1" #6 daemon prio=9 os_prio=31 tid=0x000000015205c800 nid=0x5303 waiting on condition [0x0000000000000000]
-   java.lang.Thread.State: RUNNABLE
-"C2 CompilerThread0" #5 daemon prio=9 os_prio=31 tid=0x000000015205c000 nid=0x4003 waiting on condition [0x0000000000000000]
-"Signal Dispatcher" #4 daemon prio=9 os_prio=31 tid=0x0000000152045000 nid=0x3303 runnable [0x0000000000000000]
-"Finalizer" #3 daemon prio=8 os_prio=31 tid=0x0000000152813000 nid=0x2d03 in Object.wait() [0x000000016e106000]
-	- waiting on <0x0000000781c52370> (a java.lang.ref.ReferenceQueue$Lock)
-	- locked <0x0000000781c52370> (a java.lang.ref.ReferenceQueue$Lock)
-	at java.lang.ref.Finalizer$FinalizerThread.run(Finalizer.java:188)
-"Reference Handler" #2 daemon prio=10 os_prio=31 tid=0x000000015200f800 nid=0x3e03 in Object.wait() [0x000000016defa000]
-	- waiting on <0x0000000781bf3940> (a java.lang.ref.Reference$Lock)
-	at java.lang.Object.wait(Object.java:502)
-	at java.lang.ref.Reference.tryHandlePending(Reference.java:191)
-	- locked <0x0000000781bf3940> (a java.lang.ref.Reference$Lock)
-	at java.lang.ref.Reference$ReferenceHandler.run(Reference.java:153)
-"main" #1 prio=5 os_prio=31 tid=0x000000015180e800 nid=0x103 runnable [0x000000016d431000]
-	at org.lwjgl.system.JNI.invokeV(Native Method)
-	at org.lwjgl.glfw.GLFW.glfwPollEvents(GLFW.java:3443)
-	at org.lwjgl.opengl.Display.processMessages(Display.java:791)
-	at org.lwjgl.opengl.Display.update(Display.java:787)
-	at org.lwjgl.opengl.Display.update(Display.java:774)
-	at net.minecraft.client.Minecraft.run(SourceFile:775)
-	at crystalltest.Start.start(Start.java:42)
-	at net.minecraft.client.Minecraft.a(SourceFile:1971)
-	at net.minecraft.client.Minecraft.main(SourceFile:1995)
-	at sun.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
-	at sun.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
-	at sun.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
-	at java.lang.reflect.Method.invoke(Method.java:498)
-	at crystalltest.Start.main(Start.java:55)
-"VM Thread" os_prio=31 tid=0x000000015185b000 nid=0x2c03 runnable 
-"ParGC Thread#0" os_prio=31 tid=0x0000000151811800 nid=0x2303 runnable 
-"ParGC Thread#1" os_prio=31 tid=0x000000015181d000 nid=0x2503 runnable 
-"ParGC Thread#2" os_prio=31 tid=0x000000015181d800 nid=0x2a03 runnable 
-"VM Periodic Task Thread" os_prio=31 tid=0x0000000152060800 nid=0x4303 waiting on condition 
-JNI global references: 455
-the game ended with 9
+the game ended with 0
