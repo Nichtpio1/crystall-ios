@@ -963,8 +963,24 @@ static float nowBefore[ATTRIBUTES][4];
 
 // Draws of the same kind without anything in between become one
 static struct Batch { GLenum mode = 0; int stride = 0, count = 0; Attribute a[ATTRIBUTES]; std::vector<uint8_t> bytes; } &batch = *new Batch;
+// Alpha and Beta make two triangles of every square: corners 0 1 2 0 2 3. Back to squares, which pack.inc understands
+static void squaresAgain() {
+    if (batch.mode != GL_TRIANGLES || batch.count % 6) return;
+    size_t s = batch.stride;
+    for (int i = 0; i < batch.count; i += 6) {
+        const uint8_t *p = &batch.bytes[i * s];
+        if (memcmp(p, p + 3 * s, s) || memcmp(p + 2 * s, p + 4 * s, s)) return;
+    }
+    for (int i = 0; i < batch.count / 6; i++) {
+        memmove(&batch.bytes[i * 4 * s], &batch.bytes[i * 6 * s], 3 * s);
+        memmove(&batch.bytes[(i * 4 + 3) * s], &batch.bytes[(i * 6 + 5) * s], s);
+    }
+    batch.mode = QUADS, batch.count = batch.count / 6 * 4;
+    batch.bytes.resize(batch.count * s);
+}
 static void endBatch() {
     if (!batch.count) return;
+    if (pack) squaresAgain();
     Buf *b = new Buf;
     newRoom(b, batch.bytes.size());
     memcpy(b->p, batch.bytes.data(), batch.bytes.size());

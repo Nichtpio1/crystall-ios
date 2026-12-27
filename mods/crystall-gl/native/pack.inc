@@ -419,14 +419,18 @@ static bool packReady(int world) {
 static void turn3(const Mat &m, const float *v, float *o) { for (int i = 0; i < 3; i++) o[i] = m.m[i] * v[0] + m.m[4 + i] * v[1] + m.m[8 + i] * v[2]; }
 static float length3(const float *v) { return sqrtf(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]); }
 
+// Alpha and Beta draw a square as two triangles
+static bool square(GLenum mode, int count) { return (mode == QUADS && count >= 4) || (mode == GL_TRIANGLES && count >= 6); }
+
 // Before the world the game draws two squares a hundred blocks away: 60 blocks wide the sun, 40 the moon
 static void packSky(const Vao *m, GLenum mode, int count) {
-    if (mode != QUADS || count != 4 || !O.tex2d[0] || S.depthMask) return;
+    if (!square(mode, count) || count > 6 || !O.tex2d[0] || S.depthMask) return;
     const Attribute &at = pick(m, AT_VERTEX), &uv = pick(m, AT_TEX), &col = pick(m, AT_COLOR);
     if (!at.on || !uv.on) return;
     float v[4][4], u[4][4], c[3] = {}, d[3];
     for (int k = 0; k < 4; k++) {
-        fetch(at, k, v[k]), fetch(uv, k, u[k]);
+        int from = k == 3 && mode == GL_TRIANGLES ? 5 : k;
+        fetch(at, from, v[k]), fetch(uv, from, u[k]);
         for (int i = 0; i < 3; i++) c[i] += v[k][i] / 4;
     }
     for (int i = 0; i < 3; i++) d[i] = v[1][i] - v[0][i];
@@ -540,7 +544,11 @@ static bool packBegin(Buf *known) {
     Attachment color = f->color[0];
     if (!color.t || color.level || !metal(color.t)) return false;
     int w = color.t->w, h = color.t->h;
-    if (S.viewport[2] < w * 9 / 10 || S.viewport[3] < h * 9 / 10) return false;
+    if (S.viewport[2] < w * 9 / 10 || S.viewport[3] < h * 9 / 10) {
+        static bool said;
+        if (!said) said = true, LOG(@"the Crystall shader waits: the world is %d x %d in a picture of %d x %d", S.viewport[2], S.viewport[3], w, h);
+        return false;
+    }
 
     // Which dimension: the Overworld has a sun, the Nether red fog
     bool sun = packPicture - packSunSeen < 60, linear = O.fogOn && O.fogMode == GL_LINEAR;
@@ -689,7 +697,7 @@ static void packPictureDone() {
 // ---- which program draws what
 
 static bool levelQuad(const Vao *m, GLenum mode, int count, float least) {
-    if (mode != QUADS || count < 4) return false;
+    if (!square(mode, count)) return false;
     const Attribute &at = pick(m, AT_VERTEX);
     if (!at.on) return false;
     float a[4], b[4], c[4];
