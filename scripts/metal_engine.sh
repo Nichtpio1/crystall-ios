@@ -55,7 +55,8 @@ nm -gU "$W/libcrystallmetal.dylib" | grep -c Java_net_crystall_metal_CM_
 G="$HERE/mods/crystall-gl"
 mkdir -p "$D/g"
 python3 "$G/stubs.py" "$HERE/Natives/external/mesa/GL/glcorearb.h" "$D/g/stubs.cpp"
-OWN="-fobjc-arc -Wall -Wno-unguarded-availability-new -I$D/include -I$D -I$HERE/Natives/external/mesa"
+python3 "$G/pack.py" "$HERE/mods/crystall-shader/shaders" "$D/g/pack_text.inc"
+OWN="-fobjc-arc -Wall -Wno-unguarded-availability-new -I$D/include -I$D -I$D/g -I$HERE/Natives/external/mesa"
 pids=
 clang++ $FLAGS $OWN -c "$G/native/gl.mm" -o "$D/g/gl.o" & pids="$pids $!"
 clang++ $FLAGS $OWN -c "$G/native/glsl.cpp" -o "$D/g/glsl.o" & pids="$pids $!"

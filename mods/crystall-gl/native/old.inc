@@ -327,6 +327,28 @@ API void glSecondaryColorPointer(GLint n, GLenum type, GLsizei stride, const voi
 API void glFogCoordPointer(GLenum type, GLsizei stride, const void *p) { oldPointer(AT_FOG, 1, type, false, stride, p); }
 API void glTexCoordPointer(GLint n, GLenum type, GLsizei stride, const void *p) { oldPointer(AT_TEX + O.client, n, type, false, stride, p); }
 
+// Everything of a vertex one after the other in one block. Classic before the Tessellator of later draws like this
+API void glInterleavedArrays(GLenum format, GLsizei stride, const void *pointer) {
+    // floats of texture, parts of colour and whether they are bytes, floats of normal and of place: GL_V2F and on
+    static const struct { int t, c, bytes, n, v; } kinds[] = {
+        {0, 0, 0, 0, 2}, {0, 0, 0, 0, 3}, {0, 4, 1, 0, 2}, {0, 4, 1, 0, 3}, {0, 3, 0, 0, 3}, {0, 0, 0, 3, 3}, {0, 4, 0, 3, 3},
+        {2, 0, 0, 0, 3}, {4, 0, 0, 0, 4}, {2, 4, 1, 0, 3}, {2, 3, 0, 0, 3}, {2, 0, 0, 3, 3}, {2, 4, 0, 3, 3}, {4, 4, 0, 3, 4}};
+    if (format < 0x2A20 || format > 0x2A2D) { fail(0x500); return; }
+    const auto &k = kinds[format - 0x2A20];
+    int colour = k.bytes ? 4 : k.c * 4;
+    if (!stride) stride = k.t * 4 + colour + k.n * 4 + k.v * 4;
+    const char *p = (const char *)pointer;
+    auto use = [](GLenum array, bool on) { if (on) glEnableClientState(array); else glDisableClientState(array); };
+    use(0x8078, k.t), use(0x8076, k.c), use(0x8075, k.n), use(0x8074, true);
+    if (k.t) glTexCoordPointer(k.t, GL_FLOAT, stride, p);
+    p += k.t * 4;
+    if (k.c) glColorPointer(k.c, k.bytes ? GL_UNSIGNED_BYTE : GL_FLOAT, stride, p);
+    p += colour;
+    if (k.n) glNormalPointer(GL_FLOAT, stride, p);
+    p += k.n * 4;
+    glVertexPointer(k.v, GL_FLOAT, stride, p);
+}
+
 static int bytesOf(const Attribute &a) {
     if (a.type == GL_INT_2_10_10_10_REV || a.type == GL_UNSIGNED_INT_2_10_10_10_REV) return 4;
     return a.size * (a.type == GL_BYTE || a.type == GL_UNSIGNED_BYTE ? 1 : a.type == GL_SHORT || a.type == GL_UNSIGNED_SHORT || a.type == GL_HALF_FLOAT ? 2 : a.type == GL_DOUBLE ? 8 : 4);
@@ -433,12 +455,18 @@ static std::string combine(uint16_t f, const std::string &a, const std::string &
     }
 }
 
+static Prog *packChoose(Vao *m, GLenum mode, int count, bool line, bool point);
+static void packConstants(float (*c)[4]);
+static void packGive(Prog *p);
+static void packJitter(float *o);
+static const char *const PACK_LINEAR = "    c.rgb = c.rgb * (c.rgb * (c.rgb * 0.305306 + 0.682171) + 0.012523)";
+
 static Prog *makeFixed(const FixKey &k) {
     std::string v = "#version 330 core\nin vec4 cm_vertex;\nin vec4 cm_color;\nuniform mat4 cm_ModelViewProjectionMatrix;\nout vec4 v_color;\n";
     std::string f = "#version 330 core\nin vec4 v_color;\nout vec4 cm_result;\n";
     std::string vm, fm = "    vec4 c = v_color;\n";
     uint32_t on = 0;
-    bool eye = k.light || k.fog || k.look == 2, normal = k.light;
+    bool eye = k.light || k.fog || k.look >= 2, normal = k.light;
     for (int u = 0; u < OLD_UNITS; u++) if (k.u[u].on) {
         on |= 1u << u;
         for (int g : k.u[u].gen) eye |= g == 0x2400 || g == 0x2402, normal |= g == 0x2402;
@@ -547,6 +575,9 @@ static Prog *makeFixed(const FixKey &k) {
         f += "uniform float cm_AlphaRef;\n";
         fm += std::string("    if (") + no[std::min<int>(k.alpha - GL_NEVER, 6)] + ") discard;\n";
     }
+    // Into the pictures of the Crystall shader, which hold light and not colors
+    if (k.look == 3) fm += std::string(PACK_LINEAR) + ";\n";
+    if (k.look == 5) fm += std::string(PACK_LINEAR) + " * 1.6;\n";
     if (k.fog) {
         fm += k.fog == GL_LINEAR ? "    float g = (cm_FogRange.y - v_fog) * cm_FogRange.w;\n" : k.fog == 0x800 ? "    float g = exp(-cm_FogRange.z * v_fog);\n" : "    float g = cm_FogRange.z * v_fog;\n    g = exp(-g * g);\n";
         fm += "    c.rgb = mix(cm_FogColor.rgb, c.rgb, clamp(g, 0.0, 1.0));\n";
@@ -557,7 +588,11 @@ static Prog *makeFixed(const FixKey &k) {
               "    float len = length(way);\n    way = len > 0.0 ? way / len : vec2(1.0, 0.0);\n    gl_Position.xy += vec2(-way.y, way.x) * cm_line.w * cm_View.z / cm_View.xy * gl_Position.w;\n";
     }
     if (k.point) v += "uniform vec4 cm_View;\n", vm += "    gl_PointSize = cm_View.w;\n";
-    v += "void main() {\n    vec4 pos = cm_vertex;\n" + move + "    gl_Position = cm_ModelViewProjectionMatrix * pos;\n" + vm + "}\n";
+    if (k.look >= 3) v += "uniform mat4 cm_ProjectionMatrix;\n";
+    v += "void main() {\n    vec4 pos = cm_vertex;\n" + move + "    gl_Position = cm_ModelViewProjectionMatrix * pos;\n" + vm;
+    // A little nearer to the eye than what lies under it, and half a pixel to the side like everything else
+    if (k.look >= 3) v += k.line ? "    gl_Position.xy += cm_Look.zw * gl_Position.w;\n" : "    gl_Position = cm_ProjectionMatrix * vec4(e.xyz * 0.999, e.w);\n    gl_Position.xy += cm_Look.zw * gl_Position.w;\n";
+    v += "}\n";
     f += "void main() {\n" + fm + "    cm_result = c;\n}\n";
     Prog *p = new Prog;
     p->vs = v, p->fs = f;
@@ -590,14 +625,15 @@ static Prog *fixedFor(const Vao *m, bool line, bool point) {
         for (int i = 0; i < 4; i++) if (O.gen[u].on[i]) q.gen[i] = O.gen[u].mode[i];
     }
     if (O.alphaOn && O.alphaFunc != GL_ALWAYS) k.alpha = O.alphaFunc;
-    if (O.fogOn) k.fog = O.fogMode, k.fogDistance = O.fogDistance;
+    if (O.fogOn && !packFixed) k.fog = O.fogMode, k.fogDistance = O.fogDistance;
     if (O.lighting) {
         k.light = 1, k.normalize = O.normalize || O.rescale, k.colorMaterial = O.colorMaterial ? O.materialMode : 0;
         for (int i = 0; i < LIGHTS; i++) k.lights |= O.lightOn[i] << i;
     }
     k.line = line, k.point = point;
     // The blocks of the world, for swaying plants and moving water: unlit, in the view, with the square picture of all blocks
-    if (lookAtlas && !line && !point && !O.lighting && S.depthTest && k.u[0].on && topOf(1).m[11] < -0.5f) {
+    if (packFixed) k.look = packFixed;
+    else if (lookAtlas && !pack && !line && !point && !O.lighting && S.depthTest && k.u[0].on && topOf(1).m[11] < -0.5f) {
         auto b = S.tex[0].find(GL_TEXTURE_2D);
         Tex *t = b == S.tex[0].end() || !b->second ? nullptr : find(texs, b->second);
         if (t && t->w == t->h && t->w % 256 == 0) k.look = S.blendOn & 1 ? 2 : 1;
@@ -644,7 +680,10 @@ static void giveNumbers(Prog *p) {
     if (memcmp(view, viewWas, 16)) memcpy(viewWas, view, 16), O.serial++;
     if (p->builtin.empty() || p->given == O.serial) return;
     p->given = O.serial;
-    const Mat &mv = topOf(0), &pr = topOf(1);
+    const Mat &mv = topOf(0);
+    Mat pr = topOf(1);
+    // The hand is always in front: it gets a small part of the depth for itself
+    if (packPhase == 3 && !packInside) for (int i = 2; i < 16; i += 4) pr.m[i] *= 0.125f;
     static Mat mvp;
     static uint64_t made;
     if (made != O.serial) mvp = mul(pr, mv), made = O.serial;
@@ -666,7 +705,7 @@ static void giveNumbers(Prog *p) {
         case 6: mat(b.place, inverse(mvp)); break;
         case 7: mat(b.place, turned(mv)); break;
         case 8: mat(b.place, turned(pr)); break;
-        case 9: for (int u = 0; u < OLD_UNITS; u++) mat(b.place + u, topOf(2 + u)); break;
+        case 9: for (int u = 0; u < OLD_UNITS; u++) mat(b.place + u, topOf(2 + (p->pack && u == 1 && packLamp == 2 ? 2 : u))); break;
         case 10: vec(b.place, &O.alphaRef, 1); break;
         case 11: case 13: vec(b.place, O.fogColor, 4); break;
         case 12: { float r[4] = {O.fogStart, O.fogEnd, O.fogDensity, scale}; vec(b.place, r, 4); break; }
@@ -679,7 +718,7 @@ static void giveNumbers(Prog *p) {
         case 20: vec(b.place, O.matDiffuse, 4); break;
         case 21: vec(b.place, O.matEmission, 4); break;
         case 22: vec(b.place, view, 4); break;
-        case 24: vec(b.place, lookNumbers, 4); break;
+        case 24: if (packPhase) packJitter(lookNumbers + 2); vec(b.place, lookNumbers, 4); break;
         case 100: mat(b.place, topOf(2 + b.i)); break;
         case 101: vec(b.place, O.env[b.i].color, 4); break;
         case 102: vec(b.place, O.gen[b.i / 10].object[b.i % 10], 4); break;
@@ -696,18 +735,22 @@ static void giveNumbers(Prog *p) {
 // Everything that prepare() should take instead of what is bound; put back at the end
 struct Instead {
     float constant[ATTRIBUTES][4];
-    Instead(Vao *m, bool line, bool point) {
+    // count 0: the corners are not in the order of the numbers
+    Instead(Vao *m, GLenum mode, int count, bool line, bool point) {
         drawVao = m;
-        if (!S.prog) drawProg = fixedFor(m, line, point);
+        if (!S.prog && pack) drawProg = packChoose(m, mode, count, line, point);
+        if (packSkip) return;
+        if (!S.prog && !drawProg) drawProg = fixedFor(m, line, point);
         Prog *p = drawProg ?: find(progs, S.prog);
         if (p && p->linked) {
             giveNumbers(p);
             memcpy(constant, S.constant, sizeof constant);
             for (auto &in : p->g.inputs) if (in.location < ATTRIBUTES && !in.name.rfind("cm_", 0)) memcpy(constant[in.location], O.now[in.location], 16);
+            if (p->pack) packConstants(constant), packGive(p);
             drawConstant = constant;
         }
     }
-    ~Instead() { drawProg = nullptr, drawVao = nullptr, drawConstant = nullptr; }
+    ~Instead() { drawProg = nullptr, drawVao = nullptr, drawConstant = nullptr, packSkip = false; }
 };
 
 // Metal's lines are one pixel wide. Wider ones become rectangles, the shader turns them to the viewer
@@ -755,7 +798,7 @@ static bool wideLines(GLenum mode, const Vao *v, int64_t first, int count) {
     GLenum fill = S.fill;
     S.cull = S.offsetFill = false, S.fill = GL_FILL;
     {
-        Instead now(&m, true, false);
+        Instead now(&m, QUADS, 0, true, false);
         arrays(QUADS, 0, (GLsizei)points.size(), 1);
     }
     S.cull = cull, S.offsetFill = offset, S.fill = fill;
@@ -860,7 +903,9 @@ static bool oldArrays(GLenum mode, GLint first, GLsizei count) {
     if (wideLines(mode, v, first, count)) return true;
     static Vao &m = *new Vao;
     if (!gather(v, first, count, m)) return true;
-    Instead now(&m, false, mode == GL_POINTS);
+    packSolid = pack && !hasClient(v);
+    Instead now(&m, mode, count, false, mode == GL_POINTS);
+    packSolid = false;
     arrays(mode, 0, count, 1);
     return true;
 }
@@ -874,7 +919,7 @@ static bool oldElements(GLenum mode, GLsizei count, GLenum type, uint64_t off, G
     static Vao &m = *new Vao;
     if (!recording && b && !hasClient(v)) {
         if (!gather(v, 0, 1, m)) return true;
-        Instead now(&m, false, mode == GL_POINTS);
+        Instead now(&m, mode, 0, false, mode == GL_POINTS);
         elements(mode, count, type, off, 1, base);
         return true;
     }
@@ -894,7 +939,7 @@ static bool oldElements(GLenum mode, GLsizei count, GLenum type, uint64_t off, G
         r = room(count * 4, 16);
         for (int i = 0; i < count; i++) ((uint32_t *)r.p)[i] = indexAt(p, type, i) - low;
     }
-    Instead now(&m, false, mode == GL_POINTS);
+    Instead now(&m, mode, 0, false, mode == GL_POINTS);
     if (n && prepare(shapeOf(mode)) && vertices(0)) [enc drawIndexedPrimitives:primitive(mode) indexCount:n indexType:MTLIndexTypeUInt32 indexBuffer:r.b indexBufferOffset:r.off];
     return true;
 }
@@ -908,7 +953,7 @@ struct List {
     std::vector<Buf *> bufs;
     ~List() {
         for (Vao *v : vaos) delete v;
-        for (Buf *b : bufs) { if (b->b) drop(b->b, b->cap); delete b; }
+        for (Buf *b : bufs) { packForget(b); if (b->b) drop(b->b, b->cap); delete b; }
     }
 };
 static std::unordered_map<GLuint, List *> &lists = *new std::unordered_map<GLuint, List *>;
@@ -918,8 +963,28 @@ static float nowBefore[ATTRIBUTES][4];
 
 // Draws of the same kind without anything in between become one
 static struct Batch { GLenum mode = 0; int stride = 0, count = 0; Attribute a[ATTRIBUTES]; std::vector<uint8_t> bytes; } &batch = *new Batch;
+// Alpha and Beta make two triangles of every square: corners 0 1 2 0 2 3. Back to squares, which pack.inc understands
+static void squaresAgain() {
+    if (batch.mode != GL_TRIANGLES || batch.count % 6) return;
+    size_t s = batch.stride;
+    for (int i = 0; i < batch.count; i += 6) {
+        const uint8_t *p = &batch.bytes[i * s];
+        // The game forgets the normals of the two corners it adds: they hold anything
+        for (int k = 0; k < ATTRIBUTES; k++) if (const Attribute &a = batch.a[k]; a.on && k != AT_NORMAL) {
+            int n = bytesOf(a);
+            if (memcmp(p + a.off, p + 3 * s + a.off, n) || memcmp(p + 2 * s + a.off, p + 4 * s + a.off, n)) return;
+        }
+    }
+    for (int i = 0; i < batch.count / 6; i++) {
+        memmove(&batch.bytes[i * 4 * s], &batch.bytes[i * 6 * s], 3 * s);
+        memmove(&batch.bytes[(i * 4 + 3) * s], &batch.bytes[(i * 6 + 5) * s], s);
+    }
+    batch.mode = QUADS, batch.count = batch.count / 6 * 4;
+    batch.bytes.resize(batch.count * s);
+}
 static void endBatch() {
     if (!batch.count) return;
+    if (pack) squaresAgain();
     Buf *b = new Buf;
     newRoom(b, batch.bytes.size());
     memcpy(b->p, batch.bytes.data(), batch.bytes.size());
@@ -933,7 +998,9 @@ static void endBatch() {
     batch.bytes.clear();
     listNow->steps.push_back([=] {
         if (wideLines(mode, v, 0, count)) return;
-        Instead now(v, false, mode == GL_POINTS);
+        packSolid = true;
+        Instead now(v, mode, count, false, mode == GL_POINTS);
+        packSolid = false;
         arrays(mode, 0, count, 1);
     });
 }

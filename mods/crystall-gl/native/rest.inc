@@ -308,6 +308,8 @@ API int CrystallGLAttach(void *layerPointer) {
         look = compat && getenv("CRYSTALL_GL_LOOK");
         const char *atlas = look ? getenv("CRYSTALL_GL_ATLAS") : nullptr;
         lookAtlas = atlas ? atoi(atlas) : 0;
+        pack = look && !getenv("CRYSTALL_GL_SIMPLE");
+        roomStays = pack ? 2 : 0;
         LOG(@"OpenGL 3.3%s on %@", compat ? " and what was before it" : "", dev.name);
     }
     layer = l;
@@ -338,7 +340,8 @@ API void CrystallGLInterval(int) {}
 
 API void CrystallGLSwap(void) {
     if (!dev || !layer) return;
-    if (look) lookPictureDone();
+    if (pack) packPictureDone();
+    else if (look) lookPictureDone();
     flushPend();
     // Three pictures on their way are enough, more only make it slow to react
     if (cur > 3) waitFor(cur - 3);

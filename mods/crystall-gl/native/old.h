@@ -11,6 +11,14 @@ static bool compat;
 static bool look;
 static int lookAtlas;
 static float lookNumbers[4] = {0, 1, 0, 0};
+// The Crystall shader for all this (pack.inc). It takes the place of look.inc as long as its programs can be made
+static bool pack, packInside, packSkip, packSolid;  // on; at its own work; leave this draw out; the corners stay in memory
+static bool packSame;                               // the draw lies exactly on what is there already
+static int packPhase, packFixed, packLamp;          // 1: the solid world, 2: water and what follows, 3: the hand
+static Fbo *packFrom, *packInto;                    // where the game draws its world, and where it goes instead
+static void packForget(Buf *b);
+static void packCells(Tex *t, int x, int y, int w, int h, const uint8_t *p, int64_t row);
+static bool packClear(GLbitfield bits);
 static void lookBeforeDraw();
 static void lookBeforeClear();
 static void lookPictureDone();

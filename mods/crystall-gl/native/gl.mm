@@ -109,17 +109,19 @@ static id<MTLBuffer> stage;
 static uint64_t stageAt = 0, stageUsed = 0;
 static const uint64_t STAGE = 4ull << 20;
 struct Room { id<MTLBuffer> b; uint64_t off; uint8_t *p; };
+static int roomStays;  // for so many frame parts longer: the shadows of the next picture want the animals of this one (pack.inc)
+static void dropRoom(id<MTLBuffer> b, uint64_t cap) { garbage.push_back({cur + roomStays, b, cap}); }
 static Room room(uint64_t n, uint64_t align = 256) {
     stageUsed += n;
     if (n > STAGE / 2) {
         uint64_t cap = sizeClass(n);
         id<MTLBuffer> b = takeMemory(cap);
-        drop(b, cap);
+        dropRoom(b, cap);
         return {b, 0, (uint8_t *)b.contents};
     }
     uint64_t at = (stageAt + align - 1) / align * align;
     if (!stage || at + n > STAGE) {
-        if (stage) drop(stage, STAGE);
+        if (stage) dropRoom(stage, STAGE);
         stage = takeMemory(STAGE);
         at = 0;
     }
@@ -141,6 +143,11 @@ struct Buf {
     bool mapped = false;
     uint64_t mapOff = 0, mapLen = 0;
     GLbitfield access = 0;
+    // For pack.inc: how often its contents changed, and what was worked out from them
+    uint32_t changed = 0, extraOf = ~0u;
+    int extraCount = 0;
+    Buf *extra = nullptr;
+    bool thing = false;
 };
 
 struct Format {
@@ -157,6 +164,9 @@ struct Params {
     float minLod = -1000, maxLod = 1000, aniso = 1;
 };
 
+// What 16 x 16 pixels of a picture look like, see pack.inc
+struct Cell { uint8_t r = 0, g = 0, b = 0, a = 0, clear = 255, uneven = 0; };
+
 struct Tex {
     GLuint name = 0;
     GLenum target = 0, internal = 0;
@@ -172,6 +182,7 @@ struct Tex {
     id<MTLBuffer> viewOf;
     uint64_t viewSize = 0;
     int refs = 1;                 // the name, and framebuffers it hangs on
+    std::vector<Cell> cells;
 };
 
 struct Samp { Params p; id<MTLSamplerState> s; };
@@ -244,6 +255,7 @@ struct Prog {
     std::vector<Builtin> builtin;            // uniforms that OpenGL fills in itself, see old.inc
     bool looked = false;
     uint64_t given = 0;
+    bool pack = false;                       // one of the Crystall shader, see pack.inc
 };
 
 struct Query { uint64_t serial = 0; };
@@ -451,6 +463,7 @@ static void moveAway(Buf *b) {
 
 static void writeBuf(Buf *b, uint64_t off, uint64_t n, const void *data) {
     if (!n || !data || off + n > b->size) return;
+    b->changed++;
     if (!busy(b)) { memcpy(b->p + off, data, n); return; }
     if (n == b->size && !b->fixed) { newRoom(b, n); memcpy(b->p, data, n); return; }
     if (off % 4 || n % 4) { moveAway(b); memcpy(b->p + off, data, n); return; }
@@ -500,6 +513,7 @@ void glDeleteBuffers(GLsizei n, const GLuint *names) {
         }
         for (auto &u : S.ubo) if (u.b == b) u.b = nullptr;
         for (auto &t : texs) if (t.second && t.second->buffer == b) t.second->buffer = nullptr;
+        packForget(b);
         if (b->b) drop(b->b, b->fixed ? 0 : b->cap);
         bufs.erase(names[i]);
         delete b;
@@ -515,6 +529,7 @@ void glBufferData(GLenum target, GLsizeiptr size, const void *data, GLenum) {
     Buf *b = bufferAt(target);
     if (!b) return fail(GL_INVALID_OPERATION);
     b->mapped = false;
+    b->changed++;
     newRoom(b, size);
     if (data) memcpy(b->p, data, size);
 }
@@ -546,6 +561,7 @@ void *glMapBufferRange(GLenum target, GLintptr off, GLsizeiptr n, GLbitfield acc
         }
     }
     b->mapped = true;
+    if (access & GL_MAP_WRITE_BIT) b->changed++;
     b->mapOff = off;
     b->mapLen = n;
     b->access = access;
@@ -1012,6 +1028,7 @@ static void upload(Tex *t, int slice, int level, int x, int y, int z, int w, int
         if (plain) for (int i = 0; i < h; i++) memcpy(to + drow * i, from + srow * i, drow);
         else convert(from, srow, format, type, to, drow, t->f.format, t->f.type, w, h, t->f.opaque);
     }
+    if (pack && !level && t->f.bytes == 4 && t->f.kind == 'n' && t->target == GL_TEXTURE_2D) packCells(t, x, y, w, h, r.p, drow);
     id<MTLBlitCommandEncoder> b = uploadBlit(t->lastMain);
     bool volume = t->target == GL_TEXTURE_3D;
     for (int k = 0; k < (volume ? 1 : d); k++) {
@@ -1209,6 +1226,7 @@ static bool deep(const Attachment &a) {
 }
 static void targetsNow(Pass &p) {
     Fbo *f = fboOf(S.drawFbo);
+    if (packInto && f == packFrom && !packInside) f = packInto;
     p = {};
     p.w = p.h = 16384;
     auto fits = [&](const Attachment &a) {
@@ -1429,7 +1447,8 @@ static void clear(GLbitfield bits, const float *color, float depth, int stencil)
 
 void glClear(GLbitfield bits) {
     REC(glClear(bits))
-    if (look && (bits & GL_DEPTH_BUFFER_BIT) && !(bits & GL_COLOR_BUFFER_BIT)) lookBeforeClear();
+    if (pack) { if (packClear(bits)) return; }
+    else if (look && (bits & GL_DEPTH_BUFFER_BIT) && !(bits & GL_COLOR_BUFFER_BIT)) lookBeforeClear();
     clear(bits, S.clearColor, S.clearDepth, S.clearStencil);
 }
 void glClearColor(GLfloat r, GLfloat g, GLfloat b, GLfloat a) { S.clearColor[0] = r, S.clearColor[1] = g, S.clearColor[2] = b, S.clearColor[3] = a; }
@@ -1604,4 +1623,5 @@ void glGetTexImage(GLenum target, GLint level, GLenum format, GLenum type, void 
 #include "draw.inc"
 #include "old.inc"
 #include "look.inc"
+#include "pack.inc"
 #include "rest.inc"
