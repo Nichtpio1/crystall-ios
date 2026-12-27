@@ -24,7 +24,7 @@ build/native-mac/libcrystallmetal.dylib (architecture arm64):
 	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 3502.1.255)
 Architectures in the fat file: build/native-mac/libcrystallmetal.dylib are: x86_64 arm64 
 total 28512
--rwxr-xr-x  1 runner  staff  14598144 Dec 27 22:43 libcrystallmetal.dylib
+-rwxr-xr-x  1 runner  staff  14598144 Dec 27 23:25 libcrystallmetal.dylib
 /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.3.jar
 net.fabricmc.loader.impl.launch.knot.KnotClient
 26.3 javac 0 Note: Some input files use or override a deprecated API.
@@ -32,44 +32,44 @@ Note: Recompile with -Xlint:deprecation for details.
 
 made build/mods/Crystall-Metal-Mac-26.3.jar 5655371
 made build/agent.jar 204431
-mods/crystall-metal-26/test.sh: line 84:  1521 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
+mods/crystall-metal-26/test.sh: line 84:  1339 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
 title: 21 fps
-day: 214 fps
-far: 236 fps
+day: 229 fps
+far: 218 fps
 pack bliss-shader is on
-bliss-shader-day: 60 fps
+bliss-shader-day: 58 fps
 pack bsl-shaders is on
-bsl-shaders-day: 108 fps
+bsl-shaders-day: 130 fps
 pack complementary-reimagined is on
-complementary-reimagined-day: 86 fps
+complementary-reimagined-day: 115 fps
 pack complementary-unbound is on
-complementary-unbound-day: 94 fps
+complementary-unbound-day: 88 fps
 pack makeup-ultra-fast-shaders is on
-makeup-ultra-fast-shaders-day: 125 fps
+makeup-ultra-fast-shaders-day: 124 fps
 pack photon-shader is on
-photon-shader-day: 51 fps
-[22:49:47] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day busy 2 of 125: SingleQuadParticle.extractRotatedQuad < SingleQuadParticle.extractRotatedQuad < SingleQuadParticle.extract < QuadParticleGroup.extractRenderState
-[22:49:47] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day busy 2 of 125: ShaderRenderer.drawShadows < ShaderRenderer.begin < Hooks.begin < LevelRenderer.render
-[22:49:47] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day: 125 fps
-[22:49:52] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-far
-[22:49:54] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-sky
-[22:49:57] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-hand
-[22:50:01] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-night
-[22:50:03] [Render thread/INFO]: Shader pack photon-shader.zip: 24 programs, buffers [0, 1, 2, 3, 13] then [0, 1, 2, 3, 13], 27 passes
-[22:50:06] [Render thread/INFO]: Loaded photon-shader.zip in 4761 ms
-[22:50:21] [Driver/INFO]: [STDOUT]: [Driver] pack photon-shader is on
-[22:50:24] [Driver/INFO]: [STDOUT]: [Driver] picture photon-shader-day
-[22:50:40] [Driver/INFO]: [STDOUT]: [Driver] photon-shader-day busy 102 of 125: CM.await < Recorder.await < MetalEncoder$1.awaitCompletion < MappableRingBuffer.currentBuffer
-[22:50:40] [Driver/INFO]: [STDOUT]: [Driver] photon-shader-day busy 1 of 125: FeatureRenderDispatcher$PreparedFrame.executePhase < FeatureRenderDispatcher$PreparedFrame.executeTranslucent < Hooks.drawEntities < ShaderRenderer.drawShadows
-[22:50:40] [Driver/INFO]: [STDOUT]: [Driver] photon-shader-day busy 1 of 125: HashMap$HashIterator.nextNode < HashMap$ValueIterator.next < Collection.removeIf < SimpleFeatureRenderPhase$FeatureSubmits.clear
-[22:50:40] [Driver/INFO]: [STDOUT]: [Driver] photon-shader-day busy 1 of 125: Expression.lambda$call$18 < Expression.eval < Frame.custom < Frame.fill
-[22:50:40] [Driver/INFO]: [STDOUT]: [Driver] photon-shader-day: 51 fps
-[22:50:45] [Driver/INFO]: [STDOUT]: [Driver] picture photon-shader-far
-[22:50:47] [Driver/INFO]: [STDOUT]: [Driver] picture photon-shader-sky
-[22:50:50] [Driver/INFO]: [STDOUT]: [Driver] picture photon-shader-hand
-[22:50:54] [Driver/INFO]: [STDOUT]: [Driver] picture photon-shader-night
-[22:51:03] [Driver/INFO]: [STDOUT]: [Driver] picture after
-[22:51:03] [Driver/INFO]: [STDOUT]: [Driver] finished
+photon-shader-day: 61 fps
+[23:31:23] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day busy 2 of 125: JNI.invokePZ < SDLEvents.nSDL_PollEvent < SDLEvents.SDL_PollEvent < SDLEventHandler.pollEvents
+[23:31:23] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day busy 2 of 125: ReferenceLists$UnmodifiableList.get < RenderPipeline.getVertexFormatBinding < LevelRenderer.extractSectionDrawGroups < LevelRenderer.prepareChunkRenders
+[23:31:23] [Driver/INFO]: [STDOUT]: [Driver] makeup-ultra-fast-shaders-day: 124 fps
+[23:31:27] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-far
+[23:31:30] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-sky
+[23:31:33] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-hand
+[23:31:37] [Driver/INFO]: [STDOUT]: [Driver] picture makeup-ultra-fast-shaders-night
+[23:31:38] [Render thread/INFO]: Shader pack photon-shader.zip: 24 programs, buffers [0, 1, 2, 3, 13] then [0, 1, 2, 3, 13], 27 passes
+[23:31:40] [Render thread/INFO]: Loaded photon-shader.zip in 3881 ms
+[23:31:57] [Driver/INFO]: [STDOUT]: [Driver] pack photon-shader is on
+[23:32:00] [Driver/INFO]: [STDOUT]: [Driver] picture photon-shader-day
+[23:32:16] [Driver/INFO]: [STDOUT]: [Driver] photon-shader-day busy 114 of 125: CM.await < Recorder.await < MetalEncoder$1.awaitCompletion < MappableRingBuffer.currentBuffer
+[23:32:16] [Driver/INFO]: [STDOUT]: [Driver] photon-shader-day busy 1 of 125: ReferenceLists$UnmodifiableList.get < RenderPipeline.getVertexFormatBinding < LevelRenderer.extractSectionDrawGroups < LevelRenderer.prepareChunkRenders
+[23:32:16] [Driver/INFO]: [STDOUT]: [Driver] photon-shader-day busy 1 of 125: Object2IntMaps$UnmodifiableMap.getOrDefault < FrontendRenderPass.setUniform < FrontendRenderPass.setUniform < LevelRenderer.lambda$prepareChunkRenders$2
+[23:32:16] [Driver/INFO]: [STDOUT]: [Driver] photon-shader-day busy 1 of 125: Object2ObjectArrayMap.get < VertexFormat.getElement < BufferBuilder.<init> < StagedVertexBuffer.getVertexBuilder
+[23:32:16] [Driver/INFO]: [STDOUT]: [Driver] photon-shader-day: 61 fps
+[23:32:21] [Driver/INFO]: [STDOUT]: [Driver] picture photon-shader-far
+[23:32:23] [Driver/INFO]: [STDOUT]: [Driver] picture photon-shader-sky
+[23:32:26] [Driver/INFO]: [STDOUT]: [Driver] picture photon-shader-hand
+[23:32:30] [Driver/INFO]: [STDOUT]: [Driver] picture photon-shader-night
+[23:32:39] [Driver/INFO]: [STDOUT]: [Driver] picture after
+[23:32:39] [Driver/INFO]: [STDOUT]: [Driver] finished
 with fabric-api-0.170.0+26.3.jar
 bsl-shaders https://cdn.modrinth.com/data/Q1vvjJYV/versions/7va59jcf/BSL_v10.1.10.zip
 complementary-reimagined https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
