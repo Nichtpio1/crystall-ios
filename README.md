@@ -14,6 +14,7 @@ Minecraft Legends, Minecraft Dungeons and Minecraft Dungeons II.
   doesn't re-check thousands of files every time, and the rest are checked on all CPU cores at once.
 * **Faster downloads:** more files download at the same time when installing a version.
 * **Minecraft Legends, Dungeons and Dungeons II** in the sidebar (in progress, see below).
+* **Crystall Metal:** draws Minecraft with Apple's Metal instead of OpenGL, with shader packs. It has [its own repository](https://github.com/Nichtpio1/crystall-metal).
 * **Reports:** after a crash Crystall offers to send the log, and [the list](https://nichtpio1.github.io/crystall-ios/reports.html) shows what runs on which device.
 
 **More of Crystall:** [Android](https://github.com/Nichtpio1/Crystall-android), and companion apps for
