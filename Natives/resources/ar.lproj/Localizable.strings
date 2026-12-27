@@ -832,6 +832,7 @@
 "crystall.crash.memory" = "نفدت ذاكرة Minecraft.";
 "crystall.crash.toomuch" = "أُعطي Minecraft ذاكرة أكثر مما يسمح به iOS.";
 "crystall.crash.compiler" = "تعطّل جزء من Java 8 يجعل اللعبة أسرع. لن يستخدمه Crystall من الآن فصاعدًا: أغلق Crystall وافتحه من جديد واضغط «لعب».";
+"crystall.crash.voice" = "تعطّلت إحدى مكتبات الصوت في مود الدردشة الصوتية. من التشغيل القادم سيستخدم المود مكتبته الأخرى، بدون إلغاء الضوضاء: أغلق Crystall ثم افتحه من جديد واضغط على تشغيل.";
 "crystall.crash.java" = "يحتاج أحد المودّات إلى Java %@ التي لا يستخدمها إصدار Minecraft هذا. غالبًا هو مصنوع لإصدار أحدث من Minecraft.";
 "crystall.crash.broken" = "هذا الملف تالف: %@. نزّله من جديد.";
 "crystall.crash.mod" = "المود «%@» سبّب التعطل.";

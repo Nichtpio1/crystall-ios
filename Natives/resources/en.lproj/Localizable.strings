@@ -831,6 +831,7 @@
 "crystall.crash.memory" = "Minecraft ran out of memory.";
 "crystall.crash.toomuch" = "Minecraft was given more memory than iOS allows.";
 "crystall.crash.compiler" = "A part of Java 8 failed that makes the game faster. Crystall leaves it out from now on: close Crystall, open it again and press Play.";
+"crystall.crash.voice" = "A sound library of the voice chat mod crashed. From the next start on the mod uses its other one, without noise suppression: close Crystall, open it again and press Play.";
 "crystall.crash.java" = "A mod needs Java %@, which this Minecraft version does not use. It is probably made for a newer Minecraft version.";
 "crystall.crash.broken" = "This file is damaged: %@. Download it again.";
 "crystall.crash.mod" = "The mod \"%@\" caused the crash.";

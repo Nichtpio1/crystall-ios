@@ -75,6 +75,8 @@ static void Add(NSMutableArray<NSString *> *list, NSString *one) { if (one.lengt
         return reason;
     }
 
+    // Simple Voice Chat's own sound libraries, made for macOS: the next start turns them off (JavaLauncher)
+    if (All(@"^# C  \\[lib(?:opus4j|rnnoise4j|speex4j|lame4j)\\.dylib", log).count) return [self kind:@"voice" names:@[]];
     if ([log containsString:@"No space left on device"]) return [self kind:@"space" names:@[]];
     if (All(@"java\\.lang\\.OutOfMemoryError: (Java heap space|GC overhead)", log).count) return [self kind:@"memory" names:@[]];
     if ([log containsString:@"bytes for Chunk::new"] && [log containsString:@"C2Compiler"]) return [self kind:@"compiler" names:@[]];

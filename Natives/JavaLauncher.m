@@ -339,6 +339,40 @@ static void disableForgeEarlyWindow(NSString *gameDir, NSDictionary *launchTarge
     }
 }
 
+// Simple Voice Chat brings sound libraries of its own, made for macOS. Where one of them has crashed Java, the mod
+// is told to do the same work in Java instead (no noise suppression then). Once for every such crash: whoever sets
+// use_natives=true again in its settings file keeps it until it crashes again
+static void quietVoiceChat(NSString *gameDir) {
+    NSFileManager *fm = NSFileManager.defaultManager;
+    // Java leaves its report where Crystall stands, which need not be the folder of this profile
+    NSString *reports = fm.currentDirectoryPath;
+    NSString *marker = [gameDir stringByAppendingPathComponent:@".crystall-voice-crash"];
+    double handled = [[NSString stringWithContentsOfFile:marker encoding:NSUTF8StringEncoding error:nil] doubleValue], newest = 0;
+    NSRegularExpression *frame = [NSRegularExpression regularExpressionWithPattern:@"^# C  \\[lib(?:opus4j|rnnoise4j|speex4j|lame4j)\\.dylib"
+                                                                           options:NSRegularExpressionAnchorsMatchLines error:nil];
+    for (NSString *name in [fm contentsOfDirectoryAtPath:reports error:nil]) {
+        if (![name hasPrefix:@"hs_err_pid"]) continue;
+        NSString *path = [reports stringByAppendingPathComponent:name];
+        double date = [fm attributesOfItemAtPath:path error:nil].fileModificationDate.timeIntervalSince1970;
+        if (date <= MAX(handled + 1, newest)) continue;
+        NSString *report = [NSString stringWithContentsOfFile:path encoding:NSISOLatin1StringEncoding error:nil];
+        if (report && [frame firstMatchInString:report options:0 range:NSMakeRange(0, report.length)]) newest = date;
+    }
+    if (!newest) return;
+
+    NSString *folder = [gameDir stringByAppendingPathComponent:@"config/voicechat"];
+    NSString *path = [folder stringByAppendingPathComponent:@"voicechat-client.properties"];
+    NSString *text = [NSString stringWithContentsOfFile:path encoding:NSISOLatin1StringEncoding error:nil] ?: @"";
+    NSRegularExpression *key = [NSRegularExpression regularExpressionWithPattern:@"^use_natives[ \\t]*=[^\r\n]*" options:NSRegularExpressionAnchorsMatchLines error:nil];
+    NSString *changed = [key firstMatchInString:text options:0 range:NSMakeRange(0, text.length)]
+        ? [key stringByReplacingMatchesInString:text options:0 range:NSMakeRange(0, text.length) withTemplate:@"use_natives=false"]
+        : [text stringByAppendingFormat:@"%@use_natives=false\n", text.length && ![text hasSuffix:@"\n"] ? @"\n" : @""];
+    [fm createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:nil];
+    if (![changed writeToFile:path atomically:YES encoding:NSISOLatin1StringEncoding error:nil]) return;
+    [[NSString stringWithFormat:@"%.0f", newest] writeToFile:marker atomically:YES encoding:NSUTF8StringEncoding error:nil];
+    NSLog(@"[JavaLauncher] A voice chat sound library crashed Java before: Simple Voice Chat uses its Java code now (use_natives=false)");
+}
+
 static void replaceMCEFForIOS(NSString *gameDir, NSDictionary *launchTarget) {
     static NSString *const standInName = @"mcef-modern-crystall-ios.jar";
     NSString *modsDir = [gameDir stringByAppendingPathComponent:@"mods"];
@@ -657,6 +691,7 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
         metalAgent = useMetalMod(gameDir, launchTarget);
         benchmark = [CrystallBenchmark prepareLaunchIn:gameDir];
         disableForgeEarlyWindow(gameDir, launchTarget);
+        quietVoiceChat(gameDir);
         [CrystallCloud gameStarts];
         serverMod = keepsServerChunks(gameDir, launchTarget);
         crystallMod = [CrystallMod pathForLaunch:launchTarget];
