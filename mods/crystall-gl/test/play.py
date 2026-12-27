@@ -125,10 +125,11 @@ def ancient(version, info, paths, game, number):
     if not asm:  # rd-20090515 names none
         asm = mojang["fetch"]("https://libraries.minecraft.net/org/ow2/asm/asm-all/4.1/asm-all-4.1.jar", os.path.join(WORK, "libraries", "asm-all-4.1.jar"))
         paths = [*paths, asm]
-    subprocess.run([os.path.join(java8, "bin", "javac"), "-nowarn", "-d", tool, "-cp", asm, os.path.join(HERE, "Start.java")], check=True)
+    subprocess.run([os.path.join(java8, "bin", "javac"), "-nowarn", "-d", tool, "-cp", asm, os.path.join(HERE, "Start.java"),
+                    os.path.join(HERE, "..", "..", "..", "JavaApp", "src", "launcher", "net", "kdt", "pojavlaunch", "PojavClassLoader.java")], check=True)
     jar = os.path.join(tool, "start.jar")
     open(os.path.join(tool, "manifest"), "w").write("Premain-Class: crystalltest.Start\nCan-Retransform-Classes: true\n")
-    subprocess.run([os.path.join(java8, "bin", "jar"), "cfm", jar, os.path.join(tool, "manifest"), "-C", tool, "crystalltest"], check=True)
+    subprocess.run([os.path.join(java8, "bin", "jar"), "cfm", jar, os.path.join(tool, "manifest"), "-C", tool, "crystalltest", "-C", tool, "net"], check=True)
     cacio = os.path.join(HERE, "..", "..", "..", "JavaApp", "libs", "caciocavallo")
     boot = os.pathsep.join(os.path.join(cacio, n) for n in sorted(os.listdir(cacio)) if n.endswith(".jar"))
     return [os.path.join(java8, "bin", "java"), "-Xbootclasspath/p:" + boot, "-javaagent:" + jar, "-Djava.awt.headless=false", "-Djava.util.Arrays.useLegacyMergeSort=true", "-Dcacio.managed.screensize=1024x640",

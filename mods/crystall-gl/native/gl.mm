@@ -765,8 +765,12 @@ static id<MTLSamplerState> samplerOf(const Params &p, const Tex *t) {
 }
 
 static GLenum plainTarget(GLenum t) { return isCube(t) ? (GLenum)GL_TEXTURE_CUBE_MAP : t == GL_TEXTURE_1D ? (GLenum)GL_TEXTURE_2D : t; }
+// Classic loads pictures while it records a list. Binding one is only noted down then, but the picture itself is given at
+// once: it belongs to the texture the list has bound, not to the one that is bound outside of it
+static Tex *listTex;
 static Tex *bound(GLenum target) {
     target = plainTarget(target);
+    if (recording == COMPILE && listTex && listTex->target == target) return listTex;
     auto it = S.tex[S.unit].find(target);
     GLuint n = it == S.tex[S.unit].end() ? 0 : it->second;
     if (n) return find(texs, n);
@@ -812,12 +816,13 @@ void glDeleteTextures(GLsizei n, const GLuint *names) {
 GLboolean glIsTexture(GLuint n) { return n && find(texs, n); }
 void glActiveTexture(GLenum t) { REC(glActiveTexture(t)) S.unit = std::min<int>(t - GL_TEXTURE0, UNITS - 1); }
 void glBindTexture(GLenum target, GLuint n) {
-    REC(glBindTexture(target, n))
     if (n) {
         Tex *&t = texs[n];
         if (!t) t = new Tex, t->name = n, t->target = plainTarget(target);
         nextName = std::max(nextName, n + 1);
+        if (recording) listTex = t;
     }
+    REC(glBindTexture(target, n))
     S.tex[S.unit][plainTarget(target)] = n;
 }
 
