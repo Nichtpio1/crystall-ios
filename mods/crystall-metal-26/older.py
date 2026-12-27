@@ -110,6 +110,7 @@ PIPELINE = """final class MetalPipeline implements CompiledRenderPipeline {
 # file: (old, new, how often)
 CHANGES = {
     "MetalDevice": [
+        ("RenderSystem.getDevice() instanceof MetalDevice ? ", "current != null ? ", 1),
         ("implements GpuDevice {", "implements GpuDeviceBackend {", 1),
         ("    private MetalDevice(String name, ShaderSource sources) {\n", "    static MetalDevice current;\n\n    private MetalDevice(String name, ShaderSource sources) {\n        current = this;\n", 1),
         ("public CommandEncoder createCommandEncoder", "public CommandEncoderBackend createCommandEncoder", 1),

@@ -45,6 +45,15 @@ mkdir -p "$R/mac"
   for v in 26.1.2 26.2 26.3 26.4.1; do python3 test/play.py get $v; done
   python3 build.py build/agent.jar "$J25" $P/libraries --fabric "$OLDPWD/build/native-mac/libcrystallmetal.dylib" "$R/mac" \
     26.1=$P/versions/26.1.2.jar 26.2=$P/versions/26.2.jar 26.3=$P/versions/26.3.jar 26.4=$P/versions/26.4.1.jar
+  # The versions between them get the same file: they must not ask for more (MetalAgent.unknown)
+  for v in 26.1=26.1.2 26.1.1=26.1.2 26.4=26.4.1; do python3 test/play.py get ${v%=*}; python3 - $P/versions/${v%=*}.jar $P/versions/${v#*=}.jar <<'E'
+import sys; sys.path.insert(0, "."); sys.dont_write_bytecode = True
+import build
+have = {l.split(" ")[0]: set(l.split(" ")) for l in build.known(sys.argv[2]).decode().splitlines()}
+more = [w for l in build.known(sys.argv[1]).decode().splitlines() for w in l.split(" ") if w not in have.get(l.split(" ")[0], ())]
+print(sys.argv[1], "fits" if not more else more); sys.exit(1 if more else 0)
+E
+  done
 )
 for v in 1.21.11 1.21.10 1.21.8; do
   S=
