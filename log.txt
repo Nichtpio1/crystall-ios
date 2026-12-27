@@ -1,4 +1,4 @@
-Darwin iad20-eo1208-5035a6d0-ba01-464f-ae04-e9b3ca51b49b-5EE759727F3E.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+Darwin sat12-bq163-0d6e06d8-97cc-4132-ae46-cf9ff75cb8c5-961ED7E67FE2.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
 ProductName:		macOS
 ProductVersion:		15.8.3
 BuildVersion:		24H241
@@ -12,10 +12,6 @@ libspirv-cross-hlsl.a
 libspirv-cross-msl.a
 libspirv-cross-reflect.a
 libspirv-cross-util.a
-native/crystall_metal.mm:1187:25: warning: unused variable 'underway' [-Wunused-variable]
- 1187 | static std::atomic<int> underway{0};  // given to the screen, not on it yet
-      |                         ^~~~~~~~
-1 warning generated.
-crystall: no picture after 120 s
-crystall ended with 1
-title: 348 fps, median 1.62 ms, slowest 1% 19.01 ms, graphics chip 0.95 ms
+crystall ended with 0
+title: 421 fps, median 1.49 ms, slowest 1% 14.69 ms, graphics chip 0.86 ms
+crystall day: 144 fps, median 5.75 ms, slowest 1% 29.28 ms, graphics chip 6.76 ms
