@@ -1,0 +1,58 @@
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/natives-rd-20090515/libglfw_real.dylib: replacing existing signature
+[Test] Thread-0 runs on the first thread
+[LWJGL] Version: 3.3.3-snapshot+SNAPSHOT
+	 OS: Mac OS X v15.8.3
+	JRE: macOS aarch64 1.8.0_514
+	JVM: OpenJDK 64-Bit Server VM v25.514-b01 by Azul Systems, Inc.
+[LWJGL] Loading JNI library: lwjgl
+	Module: org.lwjgl
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/liblwjgl.dylib
+[LWJGL] Loading library: /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/natives-rd-20090515/libshim.dylib
+	Module: org.lwjgl.glfw
+	Success
+[LWJGL] Loading library: objc
+	Module: org.lwjgl
+	libobjc.dylib not found in org.lwjgl.librarypath=/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64
+[LWJGL] MemoryUtil allocator: StdlibAllocator
+	Loaded from system paths: /usr/lib/libobjc.A.dylib
+[LWJGL] Initial mode: 1024 x 640 x 24 @60Hz
+2026-12-27 12:00:05.643 java[8231:28594] Metal API Validation Enabled
+2026-12-27 12:00:05.666 java[8231:28594] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[LWJGL] Closure Registry: ConcurrentHashMap
+LWJGLX: ready-handle context created
+LWJGLX: GL caps init
+[LWJGL] Loading JNI library: lwjgl_opengl
+	Module: org.lwjgl.opengl
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/liblwjgl_opengl.dylib
+[LWJGL] Loading library: /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/libcrystallgl.dylib
+	Module: org.lwjgl.opengl
+	Success
+Grab: false
+java.io.FileNotFoundException: level.dat (No such file or directory)
+	at java.io.FileInputStream.open0(Native Method)
+	at java.io.FileInputStream.open(FileInputStream.java:195)
+	at java.io.FileInputStream.<init>(FileInputStream.java:138)
+	at com.mojang.minecraft.level.Level.load(Level.java:79)
+	at com.mojang.minecraft.level.Level.<init>(Level.java:29)
+	at com.mojang.minecraft.RubyDung.init(RubyDung.java:99)
+	at com.mojang.minecraft.RubyDung.run(RubyDung.java:127)
+	at java.lang.Thread.run(Thread.java:750)
+	at crystalltest.Start.run(Start.java:44)
+	at com.mojang.minecraft.RubyDung.main(RubyDung.java:480)
+Grab: true
+[CrystallGL] glSelectBuffer is missing
+[CrystallGL] glRenderMode is missing
+[CrystallGL] glInitNames is missing
+[CrystallGL] glPushName is missing
+[CrystallGL] glLoadName is missing
+[CrystallGL] glPopName is missing
+java.nio.BufferUnderflowException
+	at java.nio.Buffer.nextGetIndex(Buffer.java:502)
+	at java.nio.DirectIntBufferU.get(DirectIntBufferU.java:248)
+	at com.mojang.minecraft.RubyDung.pick(RubyDung.java:270)
+	at com.mojang.minecraft.RubyDung.render(RubyDung.java:303)
+	at com.mojang.minecraft.RubyDung.run(RubyDung.java:146)
+	at java.lang.Thread.run(Thread.java:750)
+	at crystalltest.Start.run(Start.java:44)
+	at com.mojang.minecraft.RubyDung.main(RubyDung.java:480)
+the game ended with 0

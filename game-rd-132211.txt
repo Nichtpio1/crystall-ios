@@ -1,0 +1,117 @@
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/natives-rd-132211/libglfw_real.dylib: replacing existing signature
+[Test] Thread-0 runs on the first thread
+[LWJGL] Version: 3.3.3-snapshot+SNAPSHOT
+	 OS: Mac OS X v15.8.3
+	JRE: macOS aarch64 1.8.0_514
+	JVM: OpenJDK 64-Bit Server VM v25.514-b01 by Azul Systems, Inc.
+[LWJGL] Loading JNI library: lwjgl
+	Module: org.lwjgl
+	Extracting: file:/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/build/play/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar!/macos/arm64/org/lwjgl/liblwjgl.dylib
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/liblwjgl.dylib
+[LWJGL] Loading library: /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/play/natives-rd-132211/libshim.dylib
+	Module: org.lwjgl.glfw
+	Success
+[LWJGL] Loading library: objc
+	Module: org.lwjgl
+	libobjc.dylib not found in org.lwjgl.librarypath=/var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64
+[LWJGL] MemoryUtil allocator: StdlibAllocator
+	Loaded from system paths: /usr/lib/libobjc.A.dylib
+[LWJGL] Initial mode: 1024 x 640 x 24 @60Hz
+2026-12-27 11:52:55.429 java[1523:7669] Metal API Validation Enabled
+2026-12-27 11:52:55.632 java[1523:7669] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[LWJGL] Closure Registry: ConcurrentHashMap
+LWJGLX: ready-handle context created
+LWJGLX: GL caps init
+[LWJGL] Loading JNI library: lwjgl_opengl
+	Module: org.lwjgl.opengl
+	Extracting: file:/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/build/play/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar!/macos/arm64/org/lwjgl/opengl/liblwjgl_opengl.dylib
+	Loaded from org.lwjgl.librarypath: /var/folders/q5/xlpmsm3s0x30clpb_kxky0lr0000gn/T/lwjgl_runner/3.3.3-snapshot+SNAPSHOT/arm64/liblwjgl_opengl.dylib
+[LWJGL] Loading library: /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-gl/test/../build/libcrystallgl.dylib
+	Module: org.lwjgl.opengl
+	Success
+Grab: false
+java.io.FileNotFoundException: level.dat (No such file or directory)
+	at java.io.FileInputStream.open0(Native Method)
+	at java.io.FileInputStream.open(FileInputStream.java:195)
+	at java.io.FileInputStream.<init>(FileInputStream.java:138)
+	at com.mojang.rubydung.level.Level.load(Level.java:82)
+	at com.mojang.rubydung.level.Level.<init>(Level.java:75)
+	at com.mojang.rubydung.RubyDung.init(RubyDung.java:84)
+	at com.mojang.rubydung.RubyDung.run(RubyDung.java:104)
+	at java.lang.Thread.run(Thread.java:750)
+	at crystalltest.Start.run(Start.java:44)
+	at com.mojang.rubydung.RubyDung.main(RubyDung.java:333)
+2026-12-27 11:59:55
+Full thread dump OpenJDK 64-Bit Server VM (25.514-b01 mixed mode):
+
+"Attach Listener" #9 daemon prio=9 os_prio=31 tid=0x00000001372ca000 nid=0x3007 waiting on condition [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Service Thread" #7 daemon prio=9 os_prio=31 tid=0x00000001470b6000 nid=0x4203 runnable [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"C1 CompilerThread1" #6 daemon prio=9 os_prio=31 tid=0x000000014708a000 nid=0x5403 waiting on condition [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+"C2 CompilerThread0" #5 daemon prio=9 os_prio=31 tid=0x0000000147828000 nid=0x4003 waiting on condition [0x0000000000000000]
+"Signal Dispatcher" #4 daemon prio=9 os_prio=31 tid=0x000000014709b000 nid=0x3203 runnable [0x0000000000000000]
+"Finalizer" #3 daemon prio=8 os_prio=31 tid=0x0000000147070000 nid=0x3b03 in Object.wait() [0x000000016dd1a000]
+   java.lang.Thread.State: WAITING (on object monitor)
+	at java.lang.Object.wait(Native Method)
+	- waiting on <0x00000007aab08f08> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:144)
+	- locked <0x00000007aab08f08> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:165)
+	at java.lang.ref.Finalizer$FinalizerThread.run(Finalizer.java:188)
+"Reference Handler" #2 daemon prio=10 os_prio=31 tid=0x000000014706d000 nid=0x3c03 in Object.wait() [0x000000016db0e000]
+   java.lang.Thread.State: WAITING (on object monitor)
+	at java.lang.Object.wait(Native Method)
+	- waiting on <0x00000007aab06ba0> (a java.lang.ref.Reference$Lock)
+	at java.lang.Object.wait(Object.java:502)
+	at java.lang.ref.Reference.tryHandlePending(Reference.java:191)
+	- locked <0x00000007aab06ba0> (a java.lang.ref.Reference$Lock)
+	at java.lang.ref.Reference$ReferenceHandler.run(Reference.java:153)
+"main" #1 prio=5 os_prio=31 tid=0x000000014701a800 nid=0x103 runnable [0x000000016d040000]
+	at java.lang.ClassLoader$NativeLibrary.load(Native Method)
+	at java.lang.ClassLoader.loadLibrary0(ClassLoader.java:1950)
+	- locked <0x00000007aab06850> (a java.util.Vector)
+	- locked <0x00000007aab068a8> (a java.util.Vector)
+	at java.lang.ClassLoader.loadLibrary(ClassLoader.java:1832)
+	at java.lang.Runtime.load0(Runtime.java:783)
+	at java.lang.System.load(System.java:1100)
+	at java.lang.ClassLoader$NativeLibrary.load(Native Method)
+	at java.lang.ClassLoader.loadLibrary0(ClassLoader.java:1950)
+	- locked <0x00000007aab06850> (a java.util.Vector)
+	at java.lang.ClassLoader.loadLibrary(ClassLoader.java:1853)
+	at java.lang.Runtime.loadLibrary0(Runtime.java:844)
+	at java.lang.System.loadLibrary(System.java:1136)
+	at java.awt.Toolkit$3.run(Toolkit.java:1632)
+	at java.awt.Toolkit$3.run(Toolkit.java:1630)
+	at java.security.AccessController.doPrivileged(Native Method)
+	at java.awt.Toolkit.loadLibraries(Toolkit.java:1629)
+	at java.awt.Toolkit.<clinit>(Toolkit.java:1666)
+	at sun.awt.AppContext$2.run(AppContext.java:277)
+	at sun.awt.AppContext$2.run(AppContext.java:266)
+	at java.security.AccessController.doPrivileged(Native Method)
+	at sun.awt.AppContext.initMainAppContext(AppContext.java:266)
+	at sun.awt.AppContext.access$400(AppContext.java:135)
+	at sun.awt.AppContext$3.run(AppContext.java:321)
+	- locked <0x00000007abe7a058> (a sun.awt.AppContext$GetAppContextLock)
+	at java.security.AccessController.doPrivileged(Native Method)
+	at sun.awt.AppContext.getAppContext(AppContext.java:303)
+	at javax.imageio.spi.IIORegistry.getDefaultInstance(IIORegistry.java:154)
+	at javax.imageio.ImageIO.<clinit>(ImageIO.java:64)
+	at com.mojang.rubydung.Textures.loadTexture(Textures.java:47)
+	at com.mojang.rubydung.level.Chunk.<clinit>(Chunk.java:15)
+	at com.mojang.rubydung.level.LevelRenderer.<init>(LevelRenderer.java:43)
+	at com.mojang.rubydung.RubyDung.init(RubyDung.java:85)
+	at com.mojang.rubydung.RubyDung.run(RubyDung.java:104)
+	at java.lang.Thread.run(Thread.java:750)
+	at crystalltest.Start.run(Start.java:44)
+	at com.mojang.rubydung.RubyDung.main(RubyDung.java:333)
+"VM Thread" os_prio=31 tid=0x0000000147066800 nid=0x3e03 runnable 
+"ParGC Thread#0" os_prio=31 tid=0x000000014701c800 nid=0x2303 runnable 
+"ParGC Thread#1" os_prio=31 tid=0x0000000147028000 nid=0x2503 runnable 
+"ParGC Thread#2" os_prio=31 tid=0x0000000147029000 nid=0x2a03 runnable 
+"VM Periodic Task Thread" os_prio=31 tid=0x0000000147071000 nid=0x4303 waiting on condition 
+JNI global references: 426
+the game ended with 9

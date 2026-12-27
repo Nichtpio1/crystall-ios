@@ -1,0 +1,43 @@
+345 functions, 414 old ones, 210 again under an older name
+== rd-132211
+[Test] Thread-0 runs on the first thread
+2026-12-27 11:52:55.632 java[1523:7669] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+the game ended with 9
+== rd-132328
+[Test] Thread-0 runs on the first thread
+2026-12-27 12:00:01.326 java[8211:28334] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[CrystallGL] glSelectBuffer is missing
+[CrystallGL] glRenderMode is missing
+[CrystallGL] glInitNames is missing
+[CrystallGL] glPushName is missing
+[CrystallGL] glPopName is missing
+the game ended with 0
+== rd-20090515
+[Test] Thread-0 runs on the first thread
+2026-12-27 12:00:05.666 java[8231:28594] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[CrystallGL] glSelectBuffer is missing
+[CrystallGL] glRenderMode is missing
+[CrystallGL] glInitNames is missing
+[CrystallGL] glPushName is missing
+[CrystallGL] glLoadName is missing
+[CrystallGL] glPopName is missing
+the game ended with 0
+== rd-160052
+[Test] Thread-0 runs on the first thread
+2026-12-27 12:00:09.719 java[8446:29214] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[CrystallGL] glSelectBuffer is missing
+[CrystallGL] glRenderMode is missing
+[CrystallGL] glInitNames is missing
+[CrystallGL] glPushName is missing
+[CrystallGL] glPopName is missing
+the game ended with 0
+== rd-161348
+[Test] Thread-0 runs on the first thread
+2026-12-27 12:00:14.167 java[8467:29453] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+[CrystallGL] glSelectBuffer is missing
+[CrystallGL] glRenderMode is missing
+[CrystallGL] glInitNames is missing
+[CrystallGL] glPushName is missing
+[CrystallGL] glLoadName is missing
+[CrystallGL] glPopName is missing
+the game ended with 0
