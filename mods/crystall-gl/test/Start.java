@@ -15,17 +15,20 @@ public class Start {
     public static void premain(String args, Instrumentation instrumentation) {
         instrumentation.addTransformer(new ClassFileTransformer() {
             public byte[] transform(ClassLoader loader, String name, Class<?> was, ProtectionDomain domain, byte[] bytes) {
-                if (name == null || name.indexOf('/') >= 0 && !name.startsWith("net/minecraft/")) return null;
+                if (name == null || name.indexOf('/') >= 0 && !name.startsWith("net/minecraft/") && !name.startsWith("com/mojang/")) return null;
+                // Before Alpha the game's thread has no name: there every thread that a main method starts is it
+                final boolean old = name.startsWith("com/mojang/");
                 final boolean[] changed = {false};
                 ClassReader reader = new ClassReader(bytes);
                 ClassWriter writer = new ClassWriter(reader, 0);
                 reader.accept(new ClassVisitor(Opcodes.ASM4, writer) {
                     public MethodVisitor visitMethod(int access, String method, String desc, String signature, String[] thrown) {
+                        final String start = old && method.equals("main") ? "run" : "start";
                         return new MethodVisitor(Opcodes.ASM4, super.visitMethod(access, method, desc, signature, thrown)) {
                             public void visitMethodInsn(int opcode, String owner, String called, String type) {
                                 if (opcode == Opcodes.INVOKEVIRTUAL && owner.equals("java/lang/Thread") && called.equals("start") && type.equals("()V")) {
                                     changed[0] = true;
-                                    super.visitMethodInsn(Opcodes.INVOKESTATIC, "crystalltest/Start", "start", "(Ljava/lang/Thread;)V");
+                                    super.visitMethodInsn(Opcodes.INVOKESTATIC, "crystalltest/Start", start, "(Ljava/lang/Thread;)V");
                                 } else super.visitMethodInsn(opcode, owner, called, type);
                             }
                         };
@@ -34,6 +37,11 @@ public class Start {
                 return changed[0] ? writer.toByteArray() : null;
             }
         });
+    }
+
+    public static void run(Thread thread) {
+        System.out.println("[Test] " + thread.getName() + " runs on the first thread");
+        thread.run();
     }
 
     public static void start(Thread thread) {

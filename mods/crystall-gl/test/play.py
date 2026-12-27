@@ -106,12 +106,25 @@ def script_ancient(version, out):
     return s
 
 
+def script_first(out):
+    """Before Alpha: Infdev has a title screen with five worlds, Classic and before start in a world"""
+    s = ["focus", "wait 25", "save %s/01-start.png" % out]
+    s += ["click 640 276", "wait 3", "save %s/02-clicked.png" % out, "click 640 126", "wait 30", "save %s/03-world.png" % out]
+    s += ["click 640 320", "wait 3", "time things", "save %s/04-playing.png" % out, "hold 87", "wait 2", "release 87", "hold 32", "wait 0.3", "release 32",
+          "save %s/05-walked.png" % out, "key 292", "wait 2", "save %s/06-f3.png" % out, "key 292", "key 69", "wait 2", "save %s/07-inventory.png" % out,
+          "key 256", "wait 3", "save %s/08-escape.png" % out, "quit"]
+    return s
+
+
 def ancient(version, info, paths, game, number):
     """The command for Minecraft before 1.6, as Crystall starts it: Java 8, with AWT that draws into memory"""
     java8 = next(os.environ[n] for n in ("JAVA_HOME_8_ARM64", "JAVA_HOME_8_arm64", "JAVA_HOME_8_X64") if os.environ.get(n))
     tool = os.path.join(WORK, "start")
     os.makedirs(tool, exist_ok=True)
-    asm = next(p for p in paths if "asm-all" in p)
+    asm = next((p for p in paths if "asm-all" in p), None)
+    if not asm:  # rd-20090515 names none
+        asm = mojang["fetch"]("https://libraries.minecraft.net/org/ow2/asm/asm-all/4.1/asm-all-4.1.jar", os.path.join(WORK, "libraries", "asm-all-4.1.jar"))
+        paths = [*paths, asm]
     subprocess.run([os.path.join(java8, "bin", "javac"), "-nowarn", "-d", tool, "-cp", asm, os.path.join(HERE, "Start.java")], check=True)
     jar = os.path.join(tool, "start.jar")
     open(os.path.join(tool, "manifest"), "w").write("Premain-Class: crystalltest.Start\nCan-Retransform-Classes: true\n")
@@ -205,12 +218,14 @@ def fabric(version, game, pack):
 def main():
     version, out = sys.argv[1], os.path.abspath(sys.argv[2])
     # 1.12.2-optifine-bsl: with OptiFine and this shader pack
-    full, (version, *more) = version, version.split("-")
+    # "rd-132211" and "inf-20100618" carry their line themselves
+    first = version.startswith(("rd-", "c0.", "inf-"))
+    full, (version, *more) = version, [version] if first else version.split("-")
     pack = PACKS[more[-1]] if more else ""
     os.makedirs(out, exist_ok=True)
     info, paths = mojang["get"](version)
     # Alpha and Beta ("a1.2.6", "b1.7.3") come before every number
-    number = (0,) if version[0] in "ab" else tuple(int(x) for x in version.split("."))
+    number = (0,) if first or version[0] in "ab" else tuple(int(x) for x in version.split("."))
     if number < (1, 13):
         # LWJGL 2: the same classes in front of LWJGL 3 as in Crystall
         _, newer = mojang["get"]("1.20.6")
@@ -238,7 +253,7 @@ def main():
         paths = more + [p for p in paths if "/org/ow2/asm/" not in p]  # Fabric brings its own ASM and takes no second
     new = number >= (1, 20)
     run = os.path.join(WORK, version + ".txt")
-    steps = script_ancient(version, out) if number < (1, 6) else script(new, out, (1, 16) <= number < (1, 17), 14 if number >= (1, 17) else 40) if number >= (1, 13) else script_old(number, out)
+    steps = script_first(out) if first else script_ancient(version, out) if number < (1, 6) else script(new, out, (1, 16) <= number < (1, 17), 14 if number >= (1, 17) else 40) if number >= (1, 13) else script_old(number, out)
     open(run, "w").write("\n".join(steps) + "\n")
     # GLFW of the game, next to ours
     natives = os.path.join(WORK, "natives-" + version)
@@ -269,6 +284,11 @@ def main():
         start, classpath = ancient(version, info, paths, game, number)
         args = [*start, *old[1:], "-Xmx1G", "-XstartOnFirstThread", "-Dorg.lwjgl.glfw.libname=" + shim, "-Dorg.lwjgl.opengl.libname=" + os.path.join(BUILD, "libcrystallgl.dylib"),
                 "-cp", os.pathsep.join(classpath), "crystalltest.Start", game]
+        if first:
+            # As Crystall starts them: the main class and the arguments of Mojang's own file, LaunchWrapper included
+            values = {"auth_player_name": "Test", "auth_session": "-", "game_directory": game, "game_assets": os.path.join(game, "resources")}
+            words = [re.sub(r"\$\{(\w+)\}", lambda m: values.get(m.group(1), ""), w) for w in info.get("minecraftArguments", "").split()]
+            args[args.index("crystalltest.Start"):] = [main_class, *words]
     # Message windows of the game would wait for a click for ever: their text goes to the log instead
     tools = os.path.join(WORK, "tools")
     os.makedirs(tools, exist_ok=True)
