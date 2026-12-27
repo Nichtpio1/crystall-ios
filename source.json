@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b139",
-          "buildVersion": "139",
-          "date": "2026-12-27T18:59:56Z",
-          "localizedDescription": "**The real Crystall shader for Minecraft before 1.17:** until now old versions only got a simple look. They now run the same shader as Crystall's mod in 1.21.11: the same sky and clouds, real shadows, water that mirrors, wet ground in the rain, light from torches, the Nether and the End. It works from Alpha to 1.16, without mods.\n\nTo switch it on: edit the profile, choose Crystall Metal as the renderer and set \"Crystall shader\" to on.\n\nTested on a Mac with Alpha 1.2.6, Beta 1.7.3, 1.7.10, 1.12.2 and 1.16.5. Not yet tried on an iPhone or iPad. It costs FPS: if it is too slow, switch it off again in the profile.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b139/Crystall.ipa",
-          "size": 323576564,
+          "version": "1.0b140",
+          "buildVersion": "140",
+          "date": "2026-12-27T20:14:22Z",
+          "localizedDescription": "**More than 60 FPS:** Crystall Metal used to wait for the screen after every picture, so on a 60 Hz screen the game never went over 60 FPS. There is a new switch for it in the settings under \"Video and Audio Settings\": \"No FPS limit from the screen\". Also set Max Framerate to Unlimited in Minecraft. Your screen still shows only as many pictures as before, and your device gets warmer, so it is off at first. With VSync off in Minecraft the limit is gone too.\n\n**The switch \"Maximum framerate\"** only does something on screens with 120 Hz. On all other devices it was grey, now it is no longer shown there.\n\n**The oldest versions with Crystall Metal:**\n- Classic (c0.0.11a to c0.30) fills the whole screen instead of a small corner, and its text is text again instead of blue blocks.\n- The very first versions (rd-132211 to rd-161348) should show the world instead of only blue.\n\n**The Crystall shader:** no more dark stripes on snow in the distance.\n\nNot yet tried on an iPhone or iPad.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b140/Crystall.ipa",
+          "size": 323581709,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b139",
-      "versionDate": "2026-12-27T18:59:56Z",
-      "versionDescription": "**The real Crystall shader for Minecraft before 1.17:** until now old versions only got a simple look. They now run the same shader as Crystall's mod in 1.21.11: the same sky and clouds, real shadows, water that mirrors, wet ground in the rain, light from torches, the Nether and the End. It works from Alpha to 1.16, without mods.\n\nTo switch it on: edit the profile, choose Crystall Metal as the renderer and set \"Crystall shader\" to on.\n\nTested on a Mac with Alpha 1.2.6, Beta 1.7.3, 1.7.10, 1.12.2 and 1.16.5. Not yet tried on an iPhone or iPad. It costs FPS: if it is too slow, switch it off again in the profile.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b139/Crystall.ipa",
-      "size": 323576564,
+      "version": "1.0b140",
+      "versionDate": "2026-12-27T20:14:22Z",
+      "versionDescription": "**More than 60 FPS:** Crystall Metal used to wait for the screen after every picture, so on a 60 Hz screen the game never went over 60 FPS. There is a new switch for it in the settings under \"Video and Audio Settings\": \"No FPS limit from the screen\". Also set Max Framerate to Unlimited in Minecraft. Your screen still shows only as many pictures as before, and your device gets warmer, so it is off at first. With VSync off in Minecraft the limit is gone too.\n\n**The switch \"Maximum framerate\"** only does something on screens with 120 Hz. On all other devices it was grey, now it is no longer shown there.\n\n**The oldest versions with Crystall Metal:**\n- Classic (c0.0.11a to c0.30) fills the whole screen instead of a small corner, and its text is text again instead of blue blocks.\n- The very first versions (rd-132211 to rd-161348) should show the world instead of only blue.\n\n**The Crystall shader:** no more dark stripes on snow in the distance.\n\nNot yet tried on an iPhone or iPad.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b140/Crystall.ipa",
+      "size": 323581709,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
