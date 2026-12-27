@@ -77,14 +77,15 @@ GLenum glGetError() { GLenum e = lastError; lastError = 0; return e; }
 void glGenQueries(GLsizei n, GLuint *out) { for (int i = 0; i < n; i++) queries[out[i] = nextName++] = {}; }
 void glDeleteQueries(GLsizei n, const GLuint *names) { for (int i = 0; i < n; i++) queries.erase(names[i]); }
 GLboolean glIsQuery(GLuint n) { return queries.count(n) > 0; }
-void glBeginQuery(GLenum, GLuint n) { queries[n].serial = cur; }
+void glBeginQuery(GLenum what, GLuint n) { queries[n].serial = cur, queries[n].seen = what != GL_TIME_ELAPSED; }
 void glEndQuery(GLenum) {}
 void glQueryCounter(GLuint n, GLenum) { queries[n].serial = cur; }
 void glGetQueryiv(GLenum, GLenum what, GLint *out) { *out = what == GL_QUERY_COUNTER_BITS ? 64 : 0; }
 static uint64_t answer(GLuint n, GLenum what) {
     // There is one time for the whole picture, not for parts of it
     if (what == GL_QUERY_RESULT_AVAILABLE) return completed.load() >= queries[n].serial;
-    return gpuNanos.load();
+    // Alpha asks whether a chunk can be seen, and leaves it out when the answer is 0
+    return queries[n].seen ? 1 : gpuNanos.load();
 }
 void glGetQueryObjectiv(GLuint n, GLenum what, GLint *out) { *out = (GLint)std::min<uint64_t>(answer(n, what), 0x7fffffff); }
 void glGetQueryObjectuiv(GLuint n, GLenum what, GLuint *out) { *out = (GLuint)std::min<uint64_t>(answer(n, what), 0xffffffffu); }

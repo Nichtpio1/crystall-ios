@@ -29,11 +29,11 @@ jobs:
     timeout-minutes: 100
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 4
       matrix:
         # v...: plain Minecraft of that version with the Metal agent; gl...: the same with OpenGL, to compare
         # With +: the names of caches allow no commas
-        part: ${{ fromJSON(startsWith(github.ref_name, 'crystall-metal-mac') && '["mac"]' || startsWith(github.ref_name, 'crystall-metal-ancient') && '["oldrd-132211+rd-132328+rd-20090515+rd-160052+rd-161348", "oldc0.0.11a+c0.0.13a+c0.0.13a_03+c0.30_01c+inf-20100618"]' || startsWith(github.ref_name, 'crystall-metal-look') && '["oldrd-132328_look+c0.30_01c_look+inf-20100618_look", "olda1.2.6_look+b1.7.3_look+1.2.5_look+1.12.2_look"]' || startsWith(github.ref_name, 'crystall-metal-vulkan') && '["vulkanpacks"]' || startsWith(github.ref_name, 'crystall-metal-items') && '["v26.4.1"]' || startsWith(github.ref_name, 'crystall-metal-shader') && '["shaders"]' || '["v26.3-packs", "v26.4.1", "shaders"]') }}
+        part: ${{ fromJSON(startsWith(github.ref_name, 'crystall-metal-mac') && '["mac"]' || startsWith(github.ref_name, 'crystall-metal-ancient') && '["oldrd-132211+rd-132328+rd-20090515+rd-160052+rd-161348", "oldc0.0.11a+c0.0.13a+c0.0.13a_03+c0.30_01c+inf-20100618"]' || startsWith(github.ref_name, 'crystall-metal-look') && '["olda1.0.4+a1.0.4_look+a1.0.11_look", "olda1.0.11+a1.0.16_look+a1.0.17_04_look", "olda1.1.2_01+a1.1.2_01_look+a1.2.0_02_look", "olda1.2.0_02+a1.2.2a_look+a1.2.3_04_look"]' || startsWith(github.ref_name, 'crystall-metal-vulkan') && '["vulkanpacks"]' || startsWith(github.ref_name, 'crystall-metal-items') && '["v26.4.1"]' || startsWith(github.ref_name, 'crystall-metal-shader') && '["shaders"]' || '["v26.3-packs", "v26.4.1", "shaders"]') }}
     permissions:
       contents: write
     steps:

@@ -258,7 +258,7 @@ struct Prog {
     bool pack = false;                       // one of the Crystall shader, see pack.inc
 };
 
-struct Query { uint64_t serial = 0; };
+struct Query { uint64_t serial = 0; bool seen = false; };
 
 static std::unordered_map<GLuint, Buf *> &bufs = *new std::unordered_map<GLuint, Buf *>;
 static std::unordered_map<GLuint, Tex *> &texs = *new std::unordered_map<GLuint, Tex *>, &rbos = *new std::unordered_map<GLuint, Tex *>;
