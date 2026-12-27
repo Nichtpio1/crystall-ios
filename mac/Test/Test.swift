@@ -147,7 +147,7 @@ import AppKit
         }
         let places = Metal.find(support, [])
         check(places.map(\.minecraft) == ["1.21.11", "1.21.7"] && places.last?.mods.path.hasSuffix("Mine/.minecraft/mods") == true, "Minecraft with Fabric is found: \(places.map(\.name))")
-        check(Metal.versions.map(Metal.build) == ["1.21.11", "1.21.10", "1.21.10", "1.21.8", "1.21.8", "1.21.8"], "each version has its file")
+        check(Metal.versions.map(Metal.build) == ["26.4", "26.4", "26.3", "26.2", "26.1", "26.1", "26.1", "1.21.11", "1.21.10", "1.21.10", "1.21.8", "1.21.8", "1.21.8"], "each version has its file")
         let mods = prism.appendingPathComponent("Mine/.minecraft/mods")
         for (name, json) in [("sodium-fabric-0.8", #"{"id":"sodium"}"#), ("extra", #"{"id":"sodium-extra","depends":{"sodium":">=0.6"}}"#), ("more", #"{"id":"more","depends":{"sodium-extra":"*"}}"#), ("lithium", #"{"id":"lithium","depends":{"minecraft":"*"}}"#), ("iris-1.10", "{\"id\":\"iris\",\"description\":\"two\nlines\"}")] {
             let one = room.appendingPathComponent("jar-" + name)

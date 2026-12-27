@@ -18,13 +18,13 @@ enum Metal {
         var files: [String: File]
     }
     static let place = "https://github.com/Nichtpio1/crystall-ios/releases/download/metal-mac/"
-    static let versions = ["1.21.11", "1.21.10", "1.21.9", "1.21.8", "1.21.7", "1.21.6"]
+    static let versions = ["26.4.1", "26.4", "26.3", "26.2", "26.1.2", "26.1.1", "26.1", "1.21.11", "1.21.10", "1.21.9", "1.21.8", "1.21.7", "1.21.6"]
     static let start = "Crystall-Metal-Mac-"
     /// It draws the game itself: these would do the same a second time, and Minecraft does not start with both
     private static let others: Set<String> = ["sodium", "iris", "vulkanmod", "nvidium", "metalrender"]
 
-    /// Three files are enough for six versions
-    static func build(_ minecraft: String) -> String { ["1.21.9": "1.21.10", "1.21.7": "1.21.8", "1.21.6": "1.21.8"][minecraft] ?? minecraft }
+    /// One file is enough for versions that only fix something
+    static func build(_ minecraft: String) -> String { minecraft.hasPrefix("26.") ? minecraft.split(separator: ".").prefix(2).joined(separator: ".") : ["1.21.9": "1.21.10", "1.21.7": "1.21.8", "1.21.6": "1.21.8"][minecraft] ?? minecraft }
 
     static func offer() async throws -> Offer {
         let offer = try await Web.json(Offer.self, URL(string: place + "metal.json")!)
@@ -127,7 +127,7 @@ struct MetalPage: View {
             // Rows of their own: a header shows only one line
             VStack(alignment: .leading, spacing: 6) {
                 Text("Minecraft on this Mac, drawn with Metal").font(.title2.bold())
-                Text("Crystall Metal replaces OpenGL in Minecraft: Java Edition and runs shader packs such as BSL, Complementary and MakeUp. In the game they are under Options, Video Settings, Shader Packs.").foregroundStyle(.secondary)
+                Text("Crystall Metal replaces OpenGL in Minecraft: Java Edition and runs shader packs such as BSL, Complementary and MakeUp. In the game they are under Options, Video Settings, Shader Packs. Minecraft 26.4 runs with Metal too, but has no shader packs yet.").foregroundStyle(.secondary)
                 if let problem { Text(problem).foregroundStyle(.red) }
             }.fixedSize(horizontal: false, vertical: true).padding(.vertical, 10).listRowSeparator(.hidden)
             Group {
