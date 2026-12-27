@@ -456,6 +456,7 @@
 "crystall.ram.open_sidestore" = "فتح SideStore";
 "crystall.ram.failed" = "تعذّر تفعيل ذاكرة أكثر";
 "crystall.ram.no_appids" = "لا يحتوي Apple ID هذا على معرّفات تطبيقات. سجّل الدخول بـ Apple ID الذي يثبّت به SideStore تطبيق Crystall.";
+"crystall.ram.apple_busy" = "رفض خادم تسجيل الدخول لدى Apple الإجابة (الخطأ 503). لا مشكلة في كلمة مرورك. حاول مجددًا لاحقًا، أو اختر خادم anisette آخر.";
 "crystall.ram.import.password.title" = "كلمة مرور الملف";
 "crystall.ram.import.password.message" = "ملف حساب SideStore هذا مشفّر. أدخل كلمة المرور التي اخترتها عند تصديره.";
 "crystall.ram.import.wrong_password" = "كلمة المرور خاطئة أو الملف تالف.";

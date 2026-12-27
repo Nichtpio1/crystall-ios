@@ -57,6 +57,7 @@ private enum AccountStore {
     static let email = "email"
     static let anisetteIdentifier = "anisetteIdentifier"
     static let anisetteAdiBlob = "anisetteAdiBlob"
+    static let anisetteClient = "anisetteClient"
 }
 
 // MARK: - SideStore account files
@@ -232,8 +233,11 @@ private final class Once: @unchecked Sendable {
 public final class CrystallAccountBridge: NSObject {
 
     static let xcodeVersion = "26.0"
-    static let defaultClientInfo = "<MacBookPro13,3> <Mac OS X;10.12.6;16G29> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
-    static let defaultUserAgent = "akd/1.0 CFNetwork/811.5.4 Darwin/16.7.0"
+    // How the sign-in introduces itself, the same with every anisette server. Not taken from the server any
+    // more: since November 2026 Apple answers 503 when the system is called "macOS", and refuses the old
+    // 10.12.6 most servers still send (-22410). See SideStore issue 1745.
+    static let clientInfo = "<MacBookPro13,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
+    static let userAgent = "akd/1.0 CFNetwork/811.5.4 Darwin/16.7.0"
 
     @objc(savedEmail)
     public static func savedEmail() -> String? {
@@ -248,9 +252,7 @@ public final class CrystallAccountBridge: NSObject {
     @objc(forgetAccount)
     public static func forgetAccount() {
         AccountStore.set(AccountStore.email, nil)
-        AccountStore.set(AccountStore.anisetteIdentifier, nil)
-        AccountStore.set(AccountStore.anisetteAdiBlob, nil)
-        try? FileManager.default.removeItem(at: anisetteDirectory)
+        forgetIdentity()
     }
 
     /// Reads an account exported from SideStore (.sideconf, or the older plain JSON).
@@ -274,6 +276,7 @@ public final class CrystallAccountBridge: NSObject {
             if let blob, let identifier, let id = uuid(fromAnisetteIdentifier: identifier), Data(base64Encoded: blob) != nil {
                 AccountStore.set(AccountStore.anisetteIdentifier, anisetteIdentifierText(id))
                 AccountStore.set(AccountStore.anisetteAdiBlob, blob)
+                AccountStore.set(AccountStore.anisetteClient, "sidestore")
             }
             var result: [String: Any] = ["status": "ok", "email": email]
             if let password = SideStoreAccountFile.string(json, ["password"]) {
@@ -326,19 +329,10 @@ public final class CrystallAccountBridge: NSObject {
 
     // MARK: Steps
 
-    static func clientInfo(server: URL) async -> (clientInfo: String, userAgent: String) {
-        var request = URLRequest(url: server.appendingPathComponent("v3").appendingPathComponent("client_info"))
-        request.timeoutInterval = 10
-        if let answer = try? await URLSession.shared.data(for: request),
-           let json = (try? JSONSerialization.jsonObject(with: answer.0)) as? [String: Any] {
-            let info = (json["client_info"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? defaultClientInfo
-            let agent = (json["user_agent"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? defaultUserAgent
-            return (info, agent)
-        }
-        return (defaultClientInfo, defaultUserAgent)
-    }
-
     static func anisette(server: URL, headers: AnisetteRequestHeaders) async throws -> AnisetteData {
+        // An identity made while Crystall introduced itself differently is refused: make a new one then
+        let madeWith = AccountStore.get(AccountStore.anisetteClient)
+        if madeWith != clientInfo && madeWith != "sidestore" { forgetIdentity() }
         let savedID = AccountStore.get(AccountStore.anisetteIdentifier).flatMap(uuid(fromAnisetteIdentifier:))
         let identifier = savedID ?? UUID()
         let blob = savedID == nil ? nil : AccountStore.get(AccountStore.anisetteAdiBlob).flatMap { Data(base64Encoded: $0) }
@@ -356,8 +350,77 @@ public final class CrystallAccountBridge: NSObject {
         if let newBlob = result.newAdiBlob {
             AccountStore.set(AccountStore.anisetteIdentifier, anisetteIdentifierText(identifier))
             AccountStore.set(AccountStore.anisetteAdiBlob, newBlob.base64EncodedString())
+            AccountStore.set(AccountStore.anisetteClient, clientInfo)
         }
         return result.data
+    }
+
+    static func forgetIdentity() {
+        AccountStore.set(AccountStore.anisetteIdentifier, nil)
+        AccountStore.set(AccountStore.anisetteAdiBlob, nil)
+        AccountStore.set(AccountStore.anisetteClient, nil)
+        try? FileManager.default.removeItem(at: anisetteDirectory)
+    }
+
+    private typealias Working = (server: URL, headers: AnisetteRequestHeaders, data: AnisetteData)
+
+    // The first server that answers
+    private static func firstWorking(_ servers: [URL], callbacks: Callbacks) async throws -> Working {
+        let headers = AnisetteRequestHeaders().with {
+            $0.clientInfo = clientInfo
+            $0.userAgent = userAgent
+        }
+        var failures: [String] = []
+        for server in servers {
+            let name = server.host ?? server.absoluteString
+            callbacks.stage("server|\(name)")
+            do {
+                let data = try await withTimeout(40) {
+                    try await CrystallAccountBridge.anisette(server: server, headers: headers)
+                }
+                return (server, headers, data)
+            } catch {
+                NSLog("[CrystallAccount] anisette server %@ failed: %@", name, "\(error)")
+                failures.append("\(name): \(describe(error))")
+            }
+        }
+        throw Failure(text: "No anisette server worked.\n\n" + failures.suffix(5).joined(separator: "\n"))
+    }
+
+    private static func signIn(appleID: String, password: String, anisetteData: AnisetteData,
+                               callbacks: Callbacks) async throws -> AuthSession {
+        callbacks.stage("signin")
+        do {
+            return try await DeveloperPortal.shared.authenticate(
+                appleID: appleID,
+                password: password,
+                anisetteData: anisetteData,
+                xcodeVersion: xcodeVersion,
+                verificationHandler: { request in
+                    if case .selectDeliveryMethod(let preferred, let phones) = request {
+                        switch preferred {
+                        case .trustedDevice: return .requestTrustedDevice
+                        case .sms: return .requestSMS(phoneID: phones.first?.id ?? "1")
+                        case .voice: return .requestVoice(phoneID: phones.first?.id ?? "1")
+                        }
+                    }
+                    let kind: String
+                    switch request.mode {
+                    case .some(.sms): kind = "sms"
+                    case .some(.voice): kind = "voice"
+                    default: kind = "device"
+                    }
+                    guard let code = await callbacks.code("\(kind)|\(request.error ?? "")"),
+                          !code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                        return .cancel
+                    }
+                    return .verificationCode(code.trimmingCharacters(in: .whitespacesAndNewlines))
+                }
+            )
+        } catch let error where describe(error).contains("503 Service") {
+            NSLog("[CrystallAccount] Apple answered 503")
+            throw Failure(text: "apple503")
+        }
     }
 
     fileprivate static func run(appleID: String, password: String, server serverText: String, bundleID: String,
@@ -374,61 +437,21 @@ public final class CrystallAccountBridge: NSObject {
         }
 
         callbacks.stage("anisette")
-        var found: (server: URL, headers: AnisetteRequestHeaders, data: AnisetteData)?
-        var failures: [String] = []
-        for server in servers {
-            let name = server.host ?? server.absoluteString
-            callbacks.stage("server|\(name)")
-            let client = await clientInfo(server: server)
-            let headers = AnisetteRequestHeaders().with {
-                $0.clientInfo = client.clientInfo
-                $0.userAgent = client.userAgent
-            }
-            do {
-                let data = try await withTimeout(40) {
-                    try await CrystallAccountBridge.anisette(server: server, headers: headers)
-                }
-                DeveloperPortal.shared.customHeaders.grandSlam.userAgent = client.userAgent
-                DeveloperPortal.shared.customHeaders.appleAuth.userAgent = client.userAgent
-                found = (server, headers, data)
-                break
-            } catch {
-                NSLog("[CrystallAccount] anisette server %@ failed: %@", name, "\(error)")
-                failures.append("\(name): \(describe(error))")
-            }
-        }
-        guard let working = found else {
-            throw Failure(text: "No anisette server worked.\n\n" + failures.suffix(5).joined(separator: "\n"))
-        }
-        let anisetteData = working.data
+        var working = try await firstWorking(servers, callbacks: callbacks)
+        DeveloperPortal.shared.customHeaders.grandSlam.userAgent = userAgent
+        DeveloperPortal.shared.customHeaders.appleAuth.userAgent = userAgent
 
-        callbacks.stage("signin")
-        let auth = try await DeveloperPortal.shared.authenticate(
-            appleID: appleID,
-            password: password,
-            anisetteData: anisetteData,
-            xcodeVersion: xcodeVersion,
-            verificationHandler: { request in
-                if case .selectDeliveryMethod(let preferred, let phones) = request {
-                    switch preferred {
-                    case .trustedDevice: return .requestTrustedDevice
-                    case .sms: return .requestSMS(phoneID: phones.first?.id ?? "1")
-                    case .voice: return .requestVoice(phoneID: phones.first?.id ?? "1")
-                    }
-                }
-                let kind: String
-                switch request.mode {
-                case .some(.sms): kind = "sms"
-                case .some(.voice): kind = "voice"
-                default: kind = "device"
-                }
-                guard let code = await callbacks.code("\(kind)|\(request.error ?? "")"),
-                      !code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                    return .cancel
-                }
-                return .verificationCode(code.trimmingCharacters(in: .whitespacesAndNewlines))
-            }
-        )
+        let auth: AuthSession
+        do {
+            auth = try await signIn(appleID: appleID, password: password, anisetteData: working.data, callbacks: callbacks)
+        } catch let error where ["-22410", "-23782"].contains(where: { "\(error) \(describe(error))".contains($0) }) {
+            // Apple refuses this device identity (it says so before it looks at the password): once more with a new one
+            NSLog("[CrystallAccount] identity refused, making a new one")
+            forgetIdentity()
+            callbacks.stage("anisette")
+            working = try await firstWorking(servers, callbacks: callbacks)
+            auth = try await signIn(appleID: appleID, password: password, anisetteData: working.data, callbacks: callbacks)
+        }
         AccountStore.set(AccountStore.email, appleID.trimmingCharacters(in: .whitespacesAndNewlines))
 
         callbacks.stage("teams")
@@ -462,8 +485,9 @@ public final class CrystallAccountBridge: NSObject {
         }
 
         callbacks.stage("enable")
+        let (server, headers) = (working.server, working.headers)
         let fresh = (try? await withTimeout(40) {
-            try await CrystallAccountBridge.anisette(server: working.server, headers: working.headers)
+            try await CrystallAccountBridge.anisette(server: server, headers: headers)
         }) ?? auth.session.anisetteData
         try await turnOnIncreasedMemoryLimit(appID: appID, team: team, session: auth.session, anisette: fresh)
         // Extended Virtual Addressing gives Crystall a large address space: the Switch games reserve more

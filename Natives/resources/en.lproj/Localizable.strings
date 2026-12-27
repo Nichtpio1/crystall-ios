@@ -390,6 +390,7 @@
 "crystall.ram.open_sidestore" = "Open SideStore";
 "crystall.ram.failed" = "Could not turn on more RAM";
 "crystall.ram.no_appids" = "This Apple ID has no App IDs. Sign in with the Apple ID SideStore installs Crystall with.";
+"crystall.ram.apple_busy" = "Apple's sign-in server refused to answer (error 503). Nothing is wrong with your password. Try again later, or choose another anisette server.";
 "crystall.ram.import.password.title" = "File password";
 "crystall.ram.import.password.message" = "This SideStore account file is encrypted. Enter the password you chose when exporting it.";
 "crystall.ram.import.wrong_password" = "Wrong password, or the file is damaged.";

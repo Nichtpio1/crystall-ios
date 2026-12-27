@@ -73,12 +73,12 @@ static NSString *loadError;
 // SideStore's own servers, used until the list from servers.sidestore.io has been loaded once
 + (NSArray<NSDictionary *> *)builtInServers {
     return @[
-        @{@"name": @"SideStore", @"address": @"https://ani.sidestore.io"},
         @{@"name": @"SideStore (New)", @"address": @"https://new.ani.sidestore.io"},
+        @{@"name": @"jkcoxson", @"address": @"https://mac-ani.jkcoxson.com"},
+        @{@"name": @"SideStore", @"address": @"https://ani.sidestore.io"},
         @{@"name": @"SideStore (.app)", @"address": @"https://ani.sidestore.app"},
         @{@"name": @"SideStore (.zip)", @"address": @"https://ani.sidestore.zip"},
-        @{@"name": @"SideStore (.xyz)", @"address": @"https://ani.846969.xyz"},
-        @{@"name": @"jkcoxson", @"address": @"https://mac-ani.jkcoxson.com"}
+        @{@"name": @"SideStore (.xyz)", @"address": @"https://ani.846969.xyz"}
     ];
 }
 
@@ -129,6 +129,9 @@ static NSString *loadError;
 + (NSString *)serverList {
     NSMutableOrderedSet *list = [NSMutableOrderedSet new];
     if (self.chosenServer) [list addObject:self.chosenServer];
+    // These two run on real Macs; Apple refuses new devices from most of the others (-29003)
+    [list addObject:self.builtInServers[0][@"address"]];
+    [list addObject:self.builtInServers[1][@"address"]];
     for (NSDictionary *server in self.knownServers) [list addObject:server[@"address"]];
     for (NSDictionary *server in self.builtInServers) [list addObject:server[@"address"]];
     return [list.array componentsJoinedByString:@"\n"];
@@ -371,6 +374,8 @@ static NSString *loadError;
                     return;
                 } else if ([text isEqualToString:@"noAppIDs"]) {
                     [self show:localize(@"crystall.ram.failed", nil) message:localize(@"crystall.ram.no_appids", nil) on:screen];
+                } else if ([text isEqualToString:@"apple503"]) {
+                    [self show:localize(@"crystall.ram.failed", nil) message:localize(@"crystall.ram.apple_busy", nil) on:screen];
                 } else {
                     [self show:localize(@"crystall.ram.failed", nil) message:text on:screen];
                 }
