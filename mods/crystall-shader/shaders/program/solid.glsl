@@ -23,6 +23,7 @@ flat pass float glows; // under 0: plants
 #if !defined LATE && (defined SHINY_BLOCKS || defined RAIN_PUDDLES)
 #define SHINES
 flat pass float shiny;
+flat pass float snowy;
 #endif
 #ifdef OVERWORLD
 pass vec3 mapSpot;  // the same in the shadow map
@@ -50,9 +51,11 @@ void main() {
     float leafy = 0.0;
 #ifdef SHINES
     shiny = 0.0;
+    snowy = 0.0;
 #if defined TERRAIN && defined SHINY_BLOCKS
     int smoothness = int(mc_Entity.x + 0.5) - 10010;
-    shiny = smoothness == 1 ? 0.95 : smoothness == 3 ? 0.42 : smoothness == 4 ? 0.60 : 0.0;
+    shiny = smoothness == 1 ? 0.95 : smoothness == 3 ? 0.42 : smoothness == 4 ? 0.60 : smoothness == 5 ? 0.62 : 0.0;
+    snowy = smoothness == 5 ? 1.0 : 0.0;
 #endif
 #endif
 #ifdef TERRAIN
@@ -165,9 +168,11 @@ void main() {
 #endif
 #endif
     vec3 light = around;
+    vec3 sunlit = vec3(0.0);
 #if defined OVERWORLD
     if (direct.r + direct.b > 0.0005) {
-        light += direct * shadowFrom(spot, mapSpot, mapSide, dither(gl_FragCoord.xy));
+        sunlit = direct * shadowFrom(spot, mapSpot, mapSide, dither(gl_FragCoord.xy));
+        light += sunlit;
     }
 #endif
 
@@ -180,6 +185,10 @@ void main() {
     light += fire;
 
     vec3 lit = paint * light;
+#if defined SHINES && defined TERRAIN && defined OVERWORLD
+    // The sheen on snow: broad, and only where the sun gets to
+    if (snowy > 0.5) lit += sunlit * 0.55 * pow(max(dot(reflect(normalize(spot), normal), toWorld(normalize(shadowLightPosition))), 0.0), 18.0);
+#endif
 #ifdef TERRAIN
     if (glows > 0.0) {
         float bright = luma(paint);
