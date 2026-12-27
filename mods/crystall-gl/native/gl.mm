@@ -13,6 +13,7 @@
 #import <Foundation/Foundation.h>
 #import <ImageIO/ImageIO.h>
 #import <Metal/Metal.h>
+#include <dlfcn.h>
 #import <QuartzCore/CAMetalLayer.h>
 #include <TargetConditionals.h>
 #if TARGET_OS_OSX
