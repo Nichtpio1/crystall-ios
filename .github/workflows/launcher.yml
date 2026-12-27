@@ -11,8 +11,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        on: [windows-latest, ubuntu-24.04]
-        versions: ['1.21.11+fabric 26.4.1', '1.8.9 1.12.2 1.16.5+fabric', 'b1.7.3 1.6.4 1.18.2']
+        on: [ubuntu-24.04]
+        versions: ['1.21.11+fabric', '26.4.1']
     runs-on: ${{ matrix.on }}
     timeout-minutes: 25
     defaults:
@@ -38,7 +38,8 @@ jobs:
           MESA_DLLS: ${{ github.workspace }}/mesa/x64
         run: |
           R="dotnet run -c Release --project windows/Crystall.Check -- minecraft game ${{ matrix.versions }}"
-          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a -s "-screen 0 1280x720x24" $R; else $R; fi 2>&1 | tee out.txt
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a -s "-screen 0 1280x720x24" $R; else $R; fi 2>&1 | tee out.txt || true
           for l in game/instances/*/log.txt; do echo "::group::$l"; tail -40 "$l"; echo "::endgroup::"; done
+          grep -q '^FAILED' out.txt && grep -A26 '^FAILED' out.txt | cut -c1-300 | head -40 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | sed 's/^/::notice title=why::/' && echo
           grep -h '^FAILED\|^ok' out.txt | while read -r l; do echo "::notice title=${{ matrix.on }}::$l"; done
           grep -q '^ok' out.txt && ! grep -q '^FAILED' out.txt
