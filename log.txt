@@ -1,4 +1,4 @@
-Darwin sjc22-bm213-476a3499-9ee1-4390-8253-2b46fbea1c6e-5ABB7BF33EBA.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+Darwin sat12-dp155-75dab597-d555-4cd5-bca5-9ae95e2e9dfd-9296134B8EA5.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
 ProductName:		macOS
 ProductVersion:		15.8.3
 BuildVersion:		24H241
@@ -27,8 +27,40 @@ build/native-mac/libcrystallmetal.dylib (architecture arm64):
 	/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1351.0.0)
 	/System/Library/Frameworks/CoreFoundation.framework/Versions/A/CoreFoundation (compatibility version 150.0.0, current version 3502.1.255)
 Architectures in the fat file: build/native-mac/libcrystallmetal.dylib are: x86_64 arm64 
-total 35344
--rwxr-xr-x  1 runner  staff  18095856 Dec 26 03:57 libcrystallmetal.dylib
+total 28512
+-rwxr-xr-x  1 runner  staff  14598144 Dec 27 23:41 libcrystallmetal.dylib
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.1.2.jar
+net.fabricmc.loader.impl.launch.knot.KnotClient
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.2.jar
+net.fabricmc.loader.impl.launch.knot.KnotClient
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.3.jar
+net.fabricmc.loader.impl.launch.knot.KnotClient
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.4.1.jar
+net.fabricmc.loader.impl.launch.knot.KnotClient
+26.1 javac 0 Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+26.2 javac 0 Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+26.3 javac 0 Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+26.4 javac 0 
+made /Users/runner/work/_temp/results/mac/Crystall-Metal-Mac-26.1.jar 5646152
+made /Users/runner/work/_temp/results/mac/Crystall-Metal-Mac-26.2.jar 5654343
+made /Users/runner/work/_temp/results/mac/Crystall-Metal-Mac-26.3.jar 5656326
+made /Users/runner/work/_temp/results/mac/Crystall-Metal-Mac-26.4.jar 5513080
+made build/agent.jar 614476
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.1.jar
+net.fabricmc.loader.impl.launch.knot.KnotClient
+build/play/versions/26.1.jar fits
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.1.1.jar
+net.fabricmc.loader.impl.launch.knot.KnotClient
+build/play/versions/26.1.1.jar fits
+/Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal-26/test/../build/play/versions/26.4.jar
+net.fabricmc.loader.impl.launch.knot.KnotClient
+build/play/versions/26.4.jar fits
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 sources for 1.21.10 in /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older-1.21.10
@@ -37,11 +69,15 @@ Note: Recompile with -Xlint:deprecation for details.
 sources for 1.21.8 in /Users/runner/work/crystall-ios/crystall-ios/mods/crystall-metal/build/older-1.21.8
 Note: Some input files use or override a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
-total 39984
--rw-r--r--  1 runner  staff  6820575 Dec 26 04:00 Crystall-Metal-Mac-1.21.10.jar
--rw-r--r--  1 runner  staff  6820173 Dec 26 03:59 Crystall-Metal-Mac-1.21.11.jar
--rw-r--r--  1 runner  staff  6821106 Dec 26 04:00 Crystall-Metal-Mac-1.21.8.jar
+total 77096
+-rw-r--r--  1 runner  staff  5652057 Dec 27 23:44 Crystall-Metal-Mac-1.21.10.jar
+-rw-r--r--  1 runner  staff  5686026 Dec 27 23:43 Crystall-Metal-Mac-1.21.11.jar
+-rw-r--r--  1 runner  staff  5652589 Dec 27 23:44 Crystall-Metal-Mac-1.21.8.jar
+-rw-r--r--  1 runner  staff  5646152 Dec 27 23:41 Crystall-Metal-Mac-26.1.jar
+-rw-r--r--  1 runner  staff  5654343 Dec 27 23:41 Crystall-Metal-Mac-26.2.jar
+-rw-r--r--  1 runner  staff  5656326 Dec 27 23:41 Crystall-Metal-Mac-26.3.jar
+-rw-r--r--  1 runner  staff  5513080 Dec 27 23:41 Crystall-Metal-Mac-26.4.jar
 metal ended with 0
-title: 503 fps, median 1.24 ms, slowest 1% 7.96 ms, graphics chip 0.72 ms
-day: 627 fps, median 0.70 ms, slowest 1% 6.16 ms, graphics chip 0.67 ms
-rain: 631 fps, median 0.92 ms, slowest 1% 6.12 ms, graphics chip 0.91 ms
+title: 579 fps, median 1.20 ms, slowest 1% 7.26 ms, graphics chip 0.64 ms
+day: 518 fps, median 1.75 ms, slowest 1% 6.43 ms, graphics chip 1.25 ms
+rain: 405 fps, median 2.34 ms, slowest 1% 6.55 ms, graphics chip 2.15 ms
