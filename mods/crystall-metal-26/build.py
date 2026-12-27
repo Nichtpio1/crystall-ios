@@ -160,8 +160,8 @@ def fabric(work, javac, java, cp, version, jar, made, agent, engine, folder):
     source = os.path.join(w, "Places.java")
     open(source, "w", encoding="utf-8").write("package net.crystall.metal.mixin;\n\n@org.spongepowered.asm.mixin.Mixin(targets = {%s})\nabstract class Places {\n}\n"
                                               % ", ".join('"%s"' % t.replace("/", ".") for t in targets))
-    for release, file in (("21", source), ("25", os.path.join(HERE, "fabric", "FabricPlugin.java"))):
-        subprocess.run([javac, "--release", release, "-encoding", "UTF-8", "-nowarn", "-proc:none", "-d", w, "-cp", os.pathsep.join([agent] + cp), file], check=True)
+    for release, sources in (("21", [source]), ("25", glob.glob(os.path.join(HERE, "fabric", "*.java")))):
+        subprocess.run([javac, "--release", release, "-encoding", "UTF-8", "-nowarn", "-proc:none", "-d", w, "-cp", os.pathsep.join([agent] + cp)] + sources, check=True)
     files = {name.replace(".", "/") + ".class": data for name, data in made.items()}
     for base in (w, agent):
         for p in glob.glob(base + "/net/**/*.class", recursive=True):

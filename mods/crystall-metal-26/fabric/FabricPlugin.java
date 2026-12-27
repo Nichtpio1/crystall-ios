@@ -42,6 +42,10 @@ public final class FabricPlugin implements IMixinConfigPlugin {
     public void postApply(String target, ClassNode node, String mixin, IMixinInfo info) {
         String name = target.replace('.', '/');
         try {
+            if (Patches.supports(this.version) && Patches.wants(name) && !name.equals(MetalAgent.chooser(this.version))) {
+                FabricPatches.apply(node, Patches.of(name, this.version));
+                return;
+            }
             // Mixin makes the frames anew at the end, and those from before the other mods' changes may be wrong
             for (MethodNode m : node.methods) {
                 for (ListIterator<AbstractInsnNode> i = m.instructions.iterator(); i.hasNext(); ) {
