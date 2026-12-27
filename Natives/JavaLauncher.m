@@ -215,7 +215,10 @@ static NSString *metalFile(NSString *name) {
     return [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:[@"metal" stringByAppendingPathComponent:name]];
 }
 
-static const int OldestForMetal = 6; // 1.6: tried down to 1.6.4
+// Alpha and Beta ("a1.2.6", "b1.7.3") came before 1.0. Tried: a1.2.6, b1.7.3, 1.0, 1.2.5, 1.4.7, 1.5.2, 1.6.4 and later
+static BOOL isAlphaOrBeta(NSString *version) {
+    return [version hasPrefix:@"a1."] || [version hasPrefix:@"b1."];
+}
 
 static MetalWay metalWay(id launchTarget) {
     if (![launchTarget isKindOfClass:NSDictionary.class]) return MetalWayNone;
@@ -228,13 +231,14 @@ static MetalWay metalWay(id launchTarget) {
     NSString *mod = metalModFor(version);
     if (mod && [mainClass isKindOfClass:NSString.class] && [mainClass containsString:@"fabricmc"] && [files fileExistsAtPath:metalFile(mod)]) return MetalWayMod;
     BOOL library = [files fileExistsAtPath:[NSBundle.mainBundle.privateFrameworksPath stringByAppendingPathComponent:@ RENDERER_NAME_CRYSTALL_GL]];
-    return library && major == 1 && minor >= OldestForMetal && minor <= 21 ? MetalWayLibrary : MetalWayNone;
+    return library && (isAlphaOrBeta(version) || (major == 1 && minor >= 0 && minor <= 21)) ? MetalWayLibrary : MetalWayNone;
 }
 
 // Minecraft before 1.17 draws with what OpenGL had built in; the library has to offer that too (mods/crystall-gl/native/old.h)
 static BOOL drawsTheOldWay(id launchTarget) {
     NSString *version = [launchTarget isKindOfClass:NSDictionary.class] ? launchTarget[@"inheritsFrom"] ?: launchTarget[@"id"] : nil;
     NSArray<NSString *> *numbers = [version isKindOfClass:NSString.class] ? [version componentsSeparatedByString:@"."] : @[];
+    if (numbers.count > 1 && isAlphaOrBeta(version)) return YES;
     return numbers.count > 1 && numbers[0].intValue == 1 && numbers[1].intValue < 17;
 }
 
@@ -512,7 +516,7 @@ static NSString *useMetalMod(NSString *gameDir, NSDictionary *launchTarget) {
         chosen = YES;
     }
     if (chosen && way == MetalWayNone) {
-        NSLog(@"[JavaLauncher] Crystall Metal needs Minecraft 1.%d or later. Using MobileGlues", OldestForMetal);
+        NSLog(@"[JavaLauncher] Crystall Metal cannot draw Minecraft %@. Using MobileGlues", version);
         chosen = NO;
     }
 
