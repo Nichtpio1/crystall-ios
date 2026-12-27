@@ -208,19 +208,27 @@ def main():
         env = dict(os.environ, DISPLAY=":99", LIBGL_ALWAYS_SOFTWARE="1", GALLIUM_DRIVER="llvmpipe")
         log = results + "/game.txt"
         out = open(log, "w")
-        c = subprocess.Popen(["java", "-Xmx2G", "-Djava.library.path=" + home + "/natives", "-cp", ":".join(path + [jar]), mc["mainClass"], "--username", "Tester",
+        play = lambda: subprocess.Popen(["java", "-Xmx2G", "-Djava.library.path=" + home + "/natives", "-cp", ":".join(path + [jar]), mc["mainClass"], "--username", "Tester",
                               "--version", version, "--gameDir", game, "--assetsDir", home + "/assets", "--assetIndex", mc["assetIndex"]["id"],
                               "--uuid", "00000000000000000000000000000001", "--accessToken", "0", "--userType", "legacy", "--versionType", "release",
                               "--quickPlaySingleplayer", "world"], cwd=game, stdout=out, stderr=out, env=env)
-        joined = 0
+        c = play()
+        joined = upgraded = 0
         for i in range(200):
             time.sleep(2)
             if "logged in with entity id" in open(log, errors="replace").read():
                 joined += 1
             if joined > 30 or c.poll() is not None:
                 break
-            # From 26.1 on the game asks whether to make a backup first: "I Know What I'm Doing!"
-            if number >= (26,) and not joined and i % 10 == 9:
+            # From 26.1 on the game asks whether to make a backup first ("I Know What I'm Doing!"), brings the world up to
+            # date and goes back to its first screen. So the world is opened a second time
+            if not upgraded and 'Upgrade done for world "world"' in open(log, errors="replace").read():
+                upgraded = 1
+                time.sleep(5)
+                c.kill()
+                c.wait()
+                c = play()
+            if number >= (26,) and not joined and not upgraded and i % 10 == 9:
                 subprocess.run(["xdotool", "mousemove", "585", "292", "click", "1"], env=env)
             if i % 20 == 19:
                 subprocess.run(["import", "-window", "root", results + "/waiting-%d.png" % (i * 2)], env=env)
