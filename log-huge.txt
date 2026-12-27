@@ -1,0 +1,17 @@
+0 new {'start': 10.48, 'land': 30.77, 'tick': 9.19, 'pauses': 1.05, 'longest': 42.49}
+0 old {'start': 9.98, 'land': 30.85, 'tick': 9.23, 'pauses': 1.23, 'longest': 40.09}
+1 old {'start': 10.04, 'land': 30.43, 'tick': 9.18, 'pauses': 1.16, 'longest': 36.74}
+1 new {'start': 9.99, 'land': 30.48, 'tick': 9.1, 'pauses': 1.28, 'longest': 35.34}
+2 new {'start': 10.14, 'land': 32.14, 'tick': 9.23, 'pauses': 1.27, 'longest': 35.29}
+2 old {'start': 10.3, 'land': 32.0, 'tick': 9.5, 'pauses': 1.05, 'longest': 35.09}
+3 old {'start': 10.33, 'land': 30.48, 'tick': 9.73, 'pauses': 1.13, 'longest': 37.82}
+3 new {'start': 10.33, 'land': 30.72, 'tick': 9.33, 'pauses': 1.12, 'longest': 38.08}
+4 new {'start': 10.27, 'land': 31.86, 'tick': 9.23, 'pauses': 1.1, 'longest': 61.56}
+4 old {'start': 10.09, 'land': 29.95, 'tick': 9.17, 'pauses': 1.13, 'longest': 29.27}
+5 old {'start': 10.34, 'land': 30.38, 'tick': 9.09, 'pauses': 1.08, 'longest': 37.56}
+5 new {'start': 10.02, 'land': 31.93, 'tick': 9.21, 'pauses': 1.25, 'longest': 38.65}
+huge       start    now    10.30  with it    10.14  gain   +0.5 %  (rounds -2 -0 +0 +1 +3)
+huge       land     now    30.43  with it    31.86  gain   -0.8 %  (rounds -6 -5 -1 -0 -0)
+huge       tick     now     9.18  with it     9.23  gain   +0.9 %  (rounds -1 -1 +1 +3 +4)
+huge       pauses   now     1.13  with it     1.25  gain   -9.6 %  (rounds -17 -14 -10 +1 +3)
+huge       longest  now    36.74  with it    38.08  gain   -0.7 %  (rounds -52 -3 -1 -1 +4)

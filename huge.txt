@@ -1,0 +1,5 @@
+huge       start    now    10.30  with it    10.14  gain   +0.5 %  (rounds -2 -0 +0 +1 +3)
+huge       land     now    30.43  with it    31.86  gain   -0.8 %  (rounds -6 -5 -1 -0 -0)
+huge       tick     now     9.18  with it     9.23  gain   +0.9 %  (rounds -1 -1 +1 +3 +4)
+huge       pauses   now     1.13  with it     1.25  gain   -9.6 %  (rounds -17 -14 -10 +1 +3)
+huge       longest  now    36.74  with it    38.08  gain   -0.7 %  (rounds -52 -3 -1 -1 +4)
