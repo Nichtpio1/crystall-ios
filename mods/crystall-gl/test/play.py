@@ -147,8 +147,9 @@ def old_classes():
     out, root = os.path.join(WORK, "old-classes"), os.path.join(HERE, "..", "..", "..", "JavaApp")
     os.makedirs(out, exist_ok=True)
     libs = os.path.join(root, "libs", "lwjgl")
-    subprocess.run([os.path.join(os.environ["JAVA_HOME"], "bin", "javac"), "-nowarn", "-implicit:none", "-d", out, "-cp", os.pathsep.join(os.path.join(libs, n) for n in os.listdir(libs)),
-                    *[os.path.join(root, "src", "lwjgl", "org", "lwjgl", "opengl", n + ".java") for n in ("ARBVertexShader", "ARBOcclusionQuery")]], check=True)
+    # For Java 8, which Minecraft before 1.6 is started with
+    subprocess.run([os.path.join(os.environ["JAVA_HOME"], "bin", "javac"), "-nowarn", "-implicit:none", "--release", "8", "-d", out, "-cp", os.pathsep.join(os.path.join(libs, n) for n in os.listdir(libs)),
+                    *[os.path.join(root, "src", "lwjgl", "org", "lwjgl", n + ".java") for n in ("opengl/ARBVertexShader", "opengl/ARBOcclusionQuery", "input/InfdevMouse")]], check=True)
     return out
 
 
@@ -277,6 +278,8 @@ def main():
     if number < (1, 17):
         os.environ["CRYSTALL_GL_OLD"] = "1"  # as Crystall does it
     env = dict(os.environ, REAL_GLFW=glfw, SCRIPT=run, PATH=tools + os.pathsep + os.environ["PATH"])
+    if number < (1, 6):
+        env["SCREEN"] = "1024x640"  # these take the screen's size for the window's, and the test Mac's window is lower than its screen
     process = subprocess.Popen(args, cwd=game, env=env)
     try:
         code = process.wait(int(os.environ.get("LIMIT", "420")))

@@ -59,6 +59,15 @@ OUT GLFWwindow *glfwCreateWindow(int w, int h, const char *title, void *monitor,
     if (!CrystallGLAttach((__bridge void *)l)) fprintf(stderr, "[Shim] no Metal\n");
     return n;
 }
+// The screen as the test says it (SCREEN=1024x640): Minecraft before 1.6 makes its picture that large
+struct VideoMode { int width, height, red, green, blue, rate; };
+OUT const VideoMode *glfwGetVideoMode(void *monitor) {
+    REAL(glfwGetVideoMode, const VideoMode *(*)(void *));
+    static VideoMode mode;
+    mode = *glfwGetVideoMode_(monitor);
+    if (const char *screen = getenv("SCREEN")) sscanf(screen, "%dx%d", &mode.width, &mode.height);
+    return &mode;
+}
 OUT void glfwWindowHint(int, int) {}
 OUT void glfwWindowHintString(int, const char *) {}
 OUT void glfwMakeContextCurrent(GLFWwindow *w) { current = w; CrystallGLCurrent(w != nullptr); }
