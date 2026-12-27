@@ -16,8 +16,8 @@
 [LWJGL] MemoryUtil allocator: StdlibAllocator
 	Loaded from system paths: /usr/lib/libobjc.A.dylib
 [LWJGL] Initial mode: 1024 x 640 x 24 @60Hz
-2026-12-27 12:00:14.141 java[8467:29453] Metal API Validation Enabled
-2026-12-27 12:00:14.167 java[8467:29453] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+2026-12-27 13:38:34.415 java[35011:88656] Metal API Validation Enabled
+2026-12-27 13:38:34.449 java[35011:88656] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
 [LWJGL] Closure Registry: ConcurrentHashMap
 LWJGLX: ready-handle context created
 LWJGLX: GL caps init
@@ -40,19 +40,78 @@ java.io.FileNotFoundException: level.dat (No such file or directory)
 	at crystalltest.Start.run(Start.java:44)
 	at com.mojang.minecraft.RubyDung.main(RubyDung.java:480)
 Grab: true
-[CrystallGL] glSelectBuffer is missing
-[CrystallGL] glRenderMode is missing
-[CrystallGL] glInitNames is missing
-[CrystallGL] glPushName is missing
-[CrystallGL] glLoadName is missing
-[CrystallGL] glPopName is missing
-java.nio.BufferUnderflowException
-	at java.nio.Buffer.nextGetIndex(Buffer.java:502)
-	at java.nio.DirectIntBufferU.get(DirectIntBufferU.java:248)
-	at com.mojang.minecraft.RubyDung.pick(RubyDung.java:270)
-	at com.mojang.minecraft.RubyDung.render(RubyDung.java:303)
+[CrystallGL] glInterleavedArrays is missing
+/terrain.png -> 1
+2026-12-27 13:45:34
+Full thread dump OpenJDK 64-Bit Server VM (25.514-b01 mixed mode):
+
+"Attach Listener" #9 daemon prio=9 os_prio=31 tid=0x000000014a399000 nid=0xd717 waiting on condition [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"Service Thread" #7 daemon prio=9 os_prio=31 tid=0x000000014a0ee000 nid=0x4203 runnable [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"C1 CompilerThread1" #6 daemon prio=9 os_prio=31 tid=0x000000013980b800 nid=0x4103 waiting on condition [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+"C2 CompilerThread0" #5 daemon prio=9 os_prio=31 tid=0x000000014a0a7000 nid=0x4003 waiting on condition [0x0000000000000000]
+"Signal Dispatcher" #4 daemon prio=9 os_prio=31 tid=0x000000014a014000 nid=0x3503 runnable [0x0000000000000000]
+"Finalizer" #3 daemon prio=8 os_prio=31 tid=0x0000000149865000 nid=0x3e03 in Object.wait() [0x000000016fe46000]
+   java.lang.Thread.State: WAITING (on object monitor)
+	at java.lang.Object.wait(Native Method)
+	- waiting on <0x00000007aab08f08> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:144)
+	- locked <0x00000007aab08f08> (a java.lang.ref.ReferenceQueue$Lock)
+	at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:165)
+	at java.lang.ref.Finalizer$FinalizerThread.run(Finalizer.java:188)
+"Reference Handler" #2 daemon prio=10 os_prio=31 tid=0x0000000149862000 nid=0x2d03 in Object.wait() [0x000000016fc3a000]
+   java.lang.Thread.State: WAITING (on object monitor)
+	at java.lang.Object.wait(Native Method)
+	- waiting on <0x00000007aab06ba0> (a java.lang.ref.Reference$Lock)
+	at java.lang.Object.wait(Object.java:502)
+	at java.lang.ref.Reference.tryHandlePending(Reference.java:191)
+	- locked <0x00000007aab06ba0> (a java.lang.ref.Reference$Lock)
+	at java.lang.ref.Reference$ReferenceHandler.run(Reference.java:153)
+"main" #1 prio=5 os_prio=31 tid=0x000000014980e800 nid=0x103 runnable [0x000000016f16d000]
+	at java.lang.ClassLoader$NativeLibrary.load(Native Method)
+	at java.lang.ClassLoader.loadLibrary0(ClassLoader.java:1950)
+	- locked <0x00000007aab06850> (a java.util.Vector)
+	- locked <0x00000007aab068a8> (a java.util.Vector)
+	at java.lang.ClassLoader.loadLibrary(ClassLoader.java:1832)
+	at java.lang.Runtime.load0(Runtime.java:783)
+	at java.lang.System.load(System.java:1100)
+	at java.lang.ClassLoader$NativeLibrary.load(Native Method)
+	at java.lang.ClassLoader.loadLibrary0(ClassLoader.java:1950)
+	- locked <0x00000007aab06850> (a java.util.Vector)
+	at java.lang.ClassLoader.loadLibrary(ClassLoader.java:1853)
+	at java.lang.Runtime.loadLibrary0(Runtime.java:844)
+	at java.lang.System.loadLibrary(System.java:1136)
+	at java.awt.Toolkit$3.run(Toolkit.java:1632)
+	at java.awt.Toolkit$3.run(Toolkit.java:1630)
+	at java.security.AccessController.doPrivileged(Native Method)
+	at java.awt.Toolkit.loadLibraries(Toolkit.java:1629)
+	at java.awt.Toolkit.<clinit>(Toolkit.java:1666)
+	at sun.awt.AppContext$2.run(AppContext.java:277)
+	at sun.awt.AppContext$2.run(AppContext.java:266)
+	at java.security.AccessController.doPrivileged(Native Method)
+	at sun.awt.AppContext.initMainAppContext(AppContext.java:266)
+	at sun.awt.AppContext.access$400(AppContext.java:135)
+	at sun.awt.AppContext$3.run(AppContext.java:321)
+	- locked <0x00000007ac6765e8> (a sun.awt.AppContext$GetAppContextLock)
+	at java.security.AccessController.doPrivileged(Native Method)
+	at sun.awt.AppContext.getAppContext(AppContext.java:303)
+	at javax.imageio.spi.IIORegistry.getDefaultInstance(IIORegistry.java:154)
+	at javax.imageio.ImageIO.<clinit>(ImageIO.java:64)
+	at com.mojang.minecraft.Textures.loadTexture(Textures.java:46)
+	at com.mojang.minecraft.level.LevelRenderer.render(LevelRenderer.java:72)
+	at com.mojang.minecraft.RubyDung.render(RubyDung.java:352)
 	at com.mojang.minecraft.RubyDung.run(RubyDung.java:146)
 	at java.lang.Thread.run(Thread.java:750)
 	at crystalltest.Start.run(Start.java:44)
 	at com.mojang.minecraft.RubyDung.main(RubyDung.java:480)
-the game ended with 0
+"VM Thread" os_prio=31 tid=0x000000014985b000 nid=0x2c03 runnable 
+"ParGC Thread#0" os_prio=31 tid=0x0000000149811800 nid=0x2403 runnable 
+"ParGC Thread#1" os_prio=31 tid=0x000000014981d000 nid=0x2603 runnable 
+"ParGC Thread#2" os_prio=31 tid=0x000000014981d800 nid=0x2a03 runnable 
+"VM Periodic Task Thread" os_prio=31 tid=0x000000014a0ef000 nid=0x5203 waiting on condition 
+JNI global references: 438
+the game ended with 9

@@ -17,8 +17,8 @@
 [LWJGL] MemoryUtil allocator: StdlibAllocator
 	Loaded from system paths: /usr/lib/libobjc.A.dylib
 [LWJGL] Initial mode: 1024 x 640 x 24 @60Hz
-2026-12-27 11:52:55.429 java[1523:7669] Metal API Validation Enabled
-2026-12-27 11:52:55.632 java[1523:7669] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
+2026-12-27 13:10:16.114 java[1349:7079] Metal API Validation Enabled
+2026-12-27 13:10:16.290 java[1349:7079] [CrystallGL] OpenGL 3.3 and what was before it on Apple Paravirtual device
 [LWJGL] Closure Registry: ConcurrentHashMap
 LWJGLX: ready-handle context created
 LWJGLX: GL caps init
@@ -41,20 +41,20 @@ java.io.FileNotFoundException: level.dat (No such file or directory)
 	at java.lang.Thread.run(Thread.java:750)
 	at crystalltest.Start.run(Start.java:44)
 	at com.mojang.rubydung.RubyDung.main(RubyDung.java:333)
-2026-12-27 11:59:55
+2026-12-27 13:17:16
 Full thread dump OpenJDK 64-Bit Server VM (25.514-b01 mixed mode):
 
-"Attach Listener" #9 daemon prio=9 os_prio=31 tid=0x00000001372ca000 nid=0x3007 waiting on condition [0x0000000000000000]
+"Attach Listener" #9 daemon prio=9 os_prio=31 tid=0x0000000150af5000 nid=0x3a1f waiting on condition [0x0000000000000000]
    java.lang.Thread.State: RUNNABLE
 
-"Service Thread" #7 daemon prio=9 os_prio=31 tid=0x00000001470b6000 nid=0x4203 runnable [0x0000000000000000]
+"Service Thread" #7 daemon prio=9 os_prio=31 tid=0x0000000150049000 nid=0x5203 runnable [0x0000000000000000]
    java.lang.Thread.State: RUNNABLE
 
-"C1 CompilerThread1" #6 daemon prio=9 os_prio=31 tid=0x000000014708a000 nid=0x5403 waiting on condition [0x0000000000000000]
+"C1 CompilerThread1" #6 daemon prio=9 os_prio=31 tid=0x0000000150046000 nid=0x5403 waiting on condition [0x0000000000000000]
    java.lang.Thread.State: RUNNABLE
-"C2 CompilerThread0" #5 daemon prio=9 os_prio=31 tid=0x0000000147828000 nid=0x4003 waiting on condition [0x0000000000000000]
-"Signal Dispatcher" #4 daemon prio=9 os_prio=31 tid=0x000000014709b000 nid=0x3203 runnable [0x0000000000000000]
-"Finalizer" #3 daemon prio=8 os_prio=31 tid=0x0000000147070000 nid=0x3b03 in Object.wait() [0x000000016dd1a000]
+"C2 CompilerThread0" #5 daemon prio=9 os_prio=31 tid=0x00000001508b5800 nid=0x4003 waiting on condition [0x0000000000000000]
+"Signal Dispatcher" #4 daemon prio=9 os_prio=31 tid=0x0000000150857000 nid=0x3303 runnable [0x0000000000000000]
+"Finalizer" #3 daemon prio=8 os_prio=31 tid=0x0000000150821000 nid=0x2c03 in Object.wait() [0x000000016fc0e000]
    java.lang.Thread.State: WAITING (on object monitor)
 	at java.lang.Object.wait(Native Method)
 	- waiting on <0x00000007aab08f08> (a java.lang.ref.ReferenceQueue$Lock)
@@ -62,7 +62,7 @@ Full thread dump OpenJDK 64-Bit Server VM (25.514-b01 mixed mode):
 	- locked <0x00000007aab08f08> (a java.lang.ref.ReferenceQueue$Lock)
 	at java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:165)
 	at java.lang.ref.Finalizer$FinalizerThread.run(Finalizer.java:188)
-"Reference Handler" #2 daemon prio=10 os_prio=31 tid=0x000000014706d000 nid=0x3c03 in Object.wait() [0x000000016db0e000]
+"Reference Handler" #2 daemon prio=10 os_prio=31 tid=0x000000015081e000 nid=0x3c03 in Object.wait() [0x000000016fa02000]
    java.lang.Thread.State: WAITING (on object monitor)
 	at java.lang.Object.wait(Native Method)
 	- waiting on <0x00000007aab06ba0> (a java.lang.ref.Reference$Lock)
@@ -70,7 +70,7 @@ Full thread dump OpenJDK 64-Bit Server VM (25.514-b01 mixed mode):
 	at java.lang.ref.Reference.tryHandlePending(Reference.java:191)
 	- locked <0x00000007aab06ba0> (a java.lang.ref.Reference$Lock)
 	at java.lang.ref.Reference$ReferenceHandler.run(Reference.java:153)
-"main" #1 prio=5 os_prio=31 tid=0x000000014701a800 nid=0x103 runnable [0x000000016d040000]
+"main" #1 prio=5 os_prio=31 tid=0x0000000150808800 nid=0x103 runnable [0x000000016ef34000]
 	at java.lang.ClassLoader$NativeLibrary.load(Native Method)
 	at java.lang.ClassLoader.loadLibrary0(ClassLoader.java:1950)
 	- locked <0x00000007aab06850> (a java.util.Vector)
@@ -95,7 +95,7 @@ Full thread dump OpenJDK 64-Bit Server VM (25.514-b01 mixed mode):
 	at sun.awt.AppContext.initMainAppContext(AppContext.java:266)
 	at sun.awt.AppContext.access$400(AppContext.java:135)
 	at sun.awt.AppContext$3.run(AppContext.java:321)
-	- locked <0x00000007abe7a058> (a sun.awt.AppContext$GetAppContextLock)
+	- locked <0x00000007abe7c438> (a sun.awt.AppContext$GetAppContextLock)
 	at java.security.AccessController.doPrivileged(Native Method)
 	at sun.awt.AppContext.getAppContext(AppContext.java:303)
 	at javax.imageio.spi.IIORegistry.getDefaultInstance(IIORegistry.java:154)
@@ -108,10 +108,10 @@ Full thread dump OpenJDK 64-Bit Server VM (25.514-b01 mixed mode):
 	at java.lang.Thread.run(Thread.java:750)
 	at crystalltest.Start.run(Start.java:44)
 	at com.mojang.rubydung.RubyDung.main(RubyDung.java:333)
-"VM Thread" os_prio=31 tid=0x0000000147066800 nid=0x3e03 runnable 
-"ParGC Thread#0" os_prio=31 tid=0x000000014701c800 nid=0x2303 runnable 
-"ParGC Thread#1" os_prio=31 tid=0x0000000147028000 nid=0x2503 runnable 
-"ParGC Thread#2" os_prio=31 tid=0x0000000147029000 nid=0x2a03 runnable 
-"VM Periodic Task Thread" os_prio=31 tid=0x0000000147071000 nid=0x4303 waiting on condition 
+"VM Thread" os_prio=31 tid=0x0000000150045000 nid=0x3e03 runnable 
+"ParGC Thread#0" os_prio=31 tid=0x000000015080b800 nid=0x2403 runnable 
+"ParGC Thread#1" os_prio=31 tid=0x0000000150817000 nid=0x2603 runnable 
+"ParGC Thread#2" os_prio=31 tid=0x0000000148008800 nid=0x2a03 runnable 
+"VM Periodic Task Thread" os_prio=31 tid=0x00000001508b3000 nid=0x5003 waiting on condition 
 JNI global references: 426
 the game ended with 9
