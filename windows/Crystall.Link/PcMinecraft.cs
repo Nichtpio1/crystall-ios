@@ -16,7 +16,12 @@ public sealed record PcFile(string Name, string Path, long Size, bool On);
 /// <summary>Finds the worlds and mods of the launchers on this PC. Only reads, except for BringAsync, which adds a new world.</summary>
 public static class PcMinecraft
 {
-    public static List<PcProfile> Find()
+    /// <summary>The folder of Crystall's own launcher, if this app has one.</summary>
+    public static string? Own { get; set; }
+
+    public static List<PcProfile> Find() => [.. Own is null ? [] : Launcher.Instances.All(Own).Select(i => i.Profile), .. Others()];
+
+    static List<PcProfile> Others()
     {
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         if (OperatingSystem.IsWindows()) return Find(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), home);

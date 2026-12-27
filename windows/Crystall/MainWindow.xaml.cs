@@ -9,13 +9,14 @@ namespace Crystall;
 
 public partial class MainWindow : Window
 {
-    readonly List<(Button Button, TextBlock Icon, Func<UserControl> Make)> _links = [];
+    readonly List<(Button Button, TextBlock Icon, Func<UserControl> Make, string Name)> _links = [];
     readonly DispatcherTimer _note = new() { Interval = TimeSpan.FromSeconds(4) };
 
     public MainWindow()
     {
         InitializeComponent();
         Link("\uE80F", "Home", () => new HomePage(this));
+        Link("\uE768", "Minecraft", () => new LauncherPage(this));
         Link("\uE909", "Worlds", () => new WorldsPage(this));
         Link("\uE7F8", "This PC", () => new PcPage());
         Link("\uE8B9", "Screenshots and clips", () => new ShotsPage());
@@ -39,6 +40,12 @@ public partial class MainWindow : Window
         // Windows shuts down: no hiding then
         Application.Current.SessionEnding += (_, _) => _quit = true;
         Updater.Changed += ShowUpdate;
+        Games.Load();
+        Games.Crashed += one =>
+        {
+            ToFront();
+            if (MessageBox.Show(this, $"{one.Name} ended with an error. Look at its log?", "Crystall", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes) LogWindow.Of(one).Show();
+        };
     }
 
     System.Windows.Forms.NotifyIcon? _tray;
@@ -101,7 +108,7 @@ public partial class MainWindow : Window
         int index = _links.Count;
         button.Click += (_, _) => Open(index);
         Links.Children.Add(button);
-        _links.Add((button, picture, make));
+        _links.Add((button, picture, make, name));
     }
 
     public void Open(int page)
@@ -113,6 +120,8 @@ public partial class MainWindow : Window
         }
         Page.Content = _links[page].Make();
     }
+
+    public void Open(string name) => Open(_links.FindIndex(l => l.Name == name));
 
     void OpenDevices(object sender, RoutedEventArgs e) => Open(_links.Count - 1);
 

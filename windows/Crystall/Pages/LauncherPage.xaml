@@ -1,0 +1,44 @@
+<p:PadPage x:Class="Crystall.Pages.LauncherPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:c="clr-namespace:Crystall" xmlns:p="clr-namespace:Crystall.Pages"><ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="24,16,28,28">
+<DockPanel LastChildFill="False">
+  <TextBlock Text="Minecraft" Style="{StaticResource Title}"/>
+  <Button x:Name="NewButton" DockPanel.Dock="Right" Content="New version" Padding="16,7" VerticalAlignment="Top" Click="OpenNew"/>
+  <Button x:Name="WhoButton" DockPanel.Dock="Right" Style="{StaticResource Plain}" Padding="12,8" Margin="0,0,8,0" VerticalAlignment="Top" Click="SignOut" ToolTip="Sign out"/>
+</DockPanel>
+<Border x:Name="Out" Style="{StaticResource Box}" Padding="26,22" Margin="0,0,0,16" Visibility="Collapsed"><StackPanel>
+  <TextBlock Text="Sign in to play" FontSize="18" FontWeight="SemiBold"/>
+  <TextBlock x:Name="OutText" Style="{StaticResource Quiet}" Margin="0,6,0,0" Text="With the Microsoft account that owns Minecraft: Java Edition. You sign in on Microsoft's page in your browser. Crystall never sees your password."/>
+  <StackPanel x:Name="CodeBox" Visibility="Collapsed" Margin="0,16,0,0">
+    <TextBox x:Name="CodeText" IsReadOnly="True" FontSize="28" FontWeight="SemiBold" FontFamily="Cascadia Mono, Consolas" Padding="14,8" HorizontalAlignment="Left" AutomationProperties.Name="Sign-in code"/>
+    <TextBlock x:Name="CodeNote" Style="{StaticResource Quiet}" Margin="0,8,0,0" Text="The code is copied. Paste it on Microsoft's page, then come back."/>
+  </StackPanel>
+  <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+    <Button x:Name="SignInButton" Style="{StaticResource AccentButtonStyle}" Content="Sign in with Microsoft" Padding="20,8" Click="SignIn"/>
+    <Button x:Name="StopSignIn" Content="Cancel" Padding="16,8" Margin="8,0,0,0" Visibility="Collapsed" Click="CancelSignIn"/>
+  </StackPanel>
+</StackPanel></Border>
+<Border x:Name="NewBox" Style="{StaticResource Box}" Padding="26,22" Margin="0,0,0,16" Visibility="Collapsed"><StackPanel>
+  <TextBlock Text="New version" FontSize="18" FontWeight="SemiBold"/>
+  <WrapPanel Margin="0,14,0,0">
+    <ComboBox x:Name="VersionBox" MinWidth="190" MaxDropDownHeight="360" Margin="0,0,8,8" SelectionChanged="VersionChosen" AutomationProperties.Name="Minecraft version"/>
+    <ComboBox x:Name="LoaderBox" MinWidth="170" SelectedIndex="1" Margin="0,0,8,8" AutomationProperties.Name="Mod loader"><ComboBoxItem Content="Without mods"/><ComboBoxItem Content="Fabric (for mods)"/></ComboBox>
+    <TextBox x:Name="NameBox" MinWidth="230" Padding="10,6" MaxLength="60" Margin="0,0,8,8" AutomationProperties.Name="Name"/>
+  </WrapPanel>
+  <CheckBox x:Name="OldBox" Content="Also show snapshots and very old versions" Click="ShowOld"/>
+  <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+    <Button x:Name="MakeButton" Style="{StaticResource AccentButtonStyle}" Content="Add" Padding="22,8" Click="Make"/>
+    <Button Content="Cancel" Padding="16,8" Margin="8,0,0,0" Click="CloseNew"/>
+  </StackPanel>
+</StackPanel></Border>
+<TextBlock x:Name="Empty" Style="{StaticResource Quiet}" Text="No versions yet. Add one and press Play. Crystall gets Minecraft and the right Java by itself."/>
+<ItemsControl x:Name="List" Focusable="False"><ItemsControl.ItemTemplate><DataTemplate>
+  <Border Style="{StaticResource Row}"><StackPanel><DockPanel>
+    <Button DockPanel.Dock="Right" Style="{StaticResource Plain}" Padding="9,7" Margin="6,0,0,0" Tag="{Binding}" Click="More" ToolTip="More" AutomationProperties.Name="{Binding MoreName}"><TextBlock Text="&#xE712;" Style="{StaticResource IconText}"/></Button>
+    <Button DockPanel.Dock="Right" Style="{StaticResource AccentButtonStyle}" Content="Play" Padding="22,6" Tag="{Binding}" Click="Play" Visibility="{Binding CanPlay}" AutomationProperties.Name="{Binding PlayName}"/>
+    <Button DockPanel.Dock="Right" Content="{Binding StopText}" Padding="16,6" Tag="{Binding}" Click="Stop" Visibility="{Binding CanStop}" AutomationProperties.Name="{Binding StopName}"/>
+    <Border Width="40" Height="40" CornerRadius="7" Background="#3A3044" Margin="0,0,14,0"><TextBlock Text="&#xE7FC;" Style="{StaticResource IconText}" FontSize="17" Foreground="{StaticResource AccentText}" HorizontalAlignment="Center"/></Border>
+    <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Name}" Style="{StaticResource Strong}"/><TextBlock Text="{Binding About}" Style="{StaticResource Quiet}" FontSize="13"/></StackPanel>
+  </DockPanel>
+  <ProgressBar Maximum="1" Value="{Binding Part, Mode=OneWay}" Height="4" Margin="0,10,0,0" Visibility="{Binding Busy}"/>
+  </StackPanel></Border>
+</DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+</StackPanel></ScrollViewer></p:PadPage>
