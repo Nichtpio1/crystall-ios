@@ -64,7 +64,7 @@ picture() {
 play() {
   # The same message about Metal is kept three times, not once per frame
   ( set -o pipefail; $DISPLAY_RUN gradle runPictures --console=plain -PmetalLib="$2" -PrunDir="run-$1" -Ptimes="$R/times-$1.txt" $VERSION $3 2>&1 \
-    | awk '/World loading finished/ {next} {k = $0; gsub(/0x[0-9a-f]+|[0-9]+/, "#", k)} !/MTL|Metal|validat|Validation|VUID|Crystall Vulkan/ || ++seen[k] <= 3 {print; fflush()}' > "$R/game-$1.txt" ) &
+    | awk '/World loading finished/ {next} {k = $0; gsub(/0x[0-9a-f]+|[0-9]+/, "#", k)} !/MTL|Metal|validat|Validation|VUID|Crystall Vulkan/ || /\[Steps\]/ || ++seen[k] <= 3 {print; fflush()}' > "$R/game-$1.txt" ) &
   local p=$! t=0 profiled=
   while kill -0 $p 2>/dev/null; do
     sleep 5; t=$((t + 5))
@@ -113,6 +113,7 @@ scale)
 LIMIT=900
 mkdir -p run-scale/shaderpacks
 python3 ../crystall-shader/make.py zip run-scale/shaderpacks/crystall.zip
+export CRYSTALL_PASSES=1
 play scale "$LIB" "-Pbench=true -Pfar=10 -Pw=1920 -Ph=1080" || E=1 ;;
 crystall)
 mkdir -p run-crystall/shaderpacks

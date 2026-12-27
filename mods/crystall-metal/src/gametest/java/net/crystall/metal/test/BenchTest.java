@@ -114,7 +114,7 @@ public class BenchTest implements FabricClientGameTest {
 
     /** The Crystall shader with a smaller and smaller world: how it looks, calm and in motion, and how fast it is */
     private static void shader(ClientGameTestContext context, TestSingleplayerContext world) {
-        int[] sizes = {100, 85, 75, 67, 50};
+        int[] sizes = {100, 75};
         run(world, "time set 3500", "item replace entity @p weapon.mainhand with diamond_sword");
         context.runOnClient(c -> Shaders.select("crystall.zip"));
         context.waitTicks(100);
@@ -124,7 +124,7 @@ public class BenchTest implements FabricClientGameTest {
                 run(world, "execute at @p run fill ~-20 ~-3 ~-2 ~12 ~-3 ~40 water", "execute at @p run fill ~-20 ~-4 ~-2 ~12 ~-4 ~40 sand");
                 context.waitTicks(60);
             }
-            int turns = 9;
+            int turns = 1;
             double[][] times = new double[sizes.length][turns];
             String[] more = new String[sizes.length];
             for (int turn = 0; turn < turns; turn++) {
@@ -148,7 +148,10 @@ public class BenchTest implements FabricClientGameTest {
                             c.player.lastYaw = c.player.getYaw();
                         });
                     }
-                    context.runOnClient(c -> times[p][t] = median(c, 0.35, more, p));
+                    context.runOnClient(c -> {
+                        System.out.println("[Steps] now " + sizes[p] + " %");
+                        times[p][t] = median(c, 5, more, p);
+                    });
                 }
             }
             for (int p = 0; p < sizes.length; p++) {

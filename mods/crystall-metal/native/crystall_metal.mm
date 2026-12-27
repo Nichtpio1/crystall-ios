@@ -664,6 +664,25 @@ static id<MTLCommandBuffer> mainCommands() {
     return cbMain;
 }
 
+static void commitUploads();
+// Only for tests: every step on its own, with its time
+static bool timed = getenv("CRYSTALL_PASSES") != nullptr;
+static int stepNow, framesTimed;
+static std::map<std::string, std::pair<double, int>> &steps = *new std::map<std::string, std::pair<double, int>>;
+static void timeStep(const std::string &what) {
+    if (!timed || !cbMain) return;
+    commitUploads();
+    id<MTLCommandBuffer> c = cbMain;
+    cbMain = nil;
+    [c commit];
+    [c waitUntilCompleted];
+    char n[8];
+    snprintf(n, sizeof n, "%02d ", stepNow++);
+    auto &s = steps[n + what];
+    s.first += (c.GPUEndTime - c.GPUStartTime) * 1000;
+    s.second++;
+}
+
 static void endRender(bool keepDepth = true) {
     if (enc) {
         if (es.depth) {
@@ -672,6 +691,11 @@ static void endRender(bool keepDepth = true) {
         }
         [enc endEncoding];
         enc = nil;
+        if (timed) {
+            std::string w = std::to_string(es.w) + "x" + std::to_string(es.h) + (es.depth ? " depth" : "");
+            for (int i = 0; i < es.n; i++) w += es.color[i] ? " " + std::string(es.color[i]->t.label.UTF8String ?: "?") : " -";
+            timeStep(w);
+        }
     }
 }
 
@@ -679,6 +703,7 @@ static void endBlit() {
     if (blit) {
         [blit endEncoding];
         blit = nil;
+        timeStep("copy");
     }
 }
 
@@ -1381,6 +1406,16 @@ static void release(Garbage &g) {
 static void commit(uint64_t serial) {
     endRender();
     endBlit();
+    if (timed) {
+        stepNow = 0;
+        if (++framesTimed % 200 == 0) {
+            double all = 0;
+            for (auto &s : steps) if (s.second.second > 60) all += s.second.first / 200;
+            LOG(@"[Steps] a frame: %.2f ms", all);
+            for (auto &s : steps) if (s.second.second > 60) LOG(@"[Steps] %6.3f ms in %3d of 200: %s", s.second.first / s.second.second, s.second.second, s.first.c_str());
+            steps.clear();
+        }
+    }
     commitUploads();
     id<MTLCommandBuffer> c = mainCommands(), early = cbEarly;
     cbEarly = nil;
