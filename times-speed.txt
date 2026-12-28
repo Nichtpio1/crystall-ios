@@ -1,0 +1,26 @@
+title: 255 fps, median 2.40 ms, slowest 1% 11.85 ms, graphics chip 1.83 ms
+plain 100%: 294 fps, median 2.80 ms, slowest 1% 10.97 ms, graphics chip 3.03 ms
+normal 100%: 98 fps, median 9.16 ms, slowest 1% 24.44 ms, graphics chip 10.12 ms
+plain 75%: 245 fps, median 3.46 ms, slowest 1% 12.41 ms, graphics chip 3.94 ms
+normal 75%: 118 fps, median 7.37 ms, slowest 1% 19.65 ms, graphics chip 8.34 ms
+plain 50%: 241 fps, median 3.36 ms, slowest 1% 14.72 ms, graphics chip 3.87 ms
+normal 50%: 146 fps, median 5.97 ms, slowest 1% 23.82 ms, graphics chip 6.63 ms
+plain 30%: 288 fps, median 2.98 ms, slowest 1% 8.66 ms, graphics chip 3.33 ms
+normal 30%: 137 fps, median 5.50 ms, slowest 1% 26.39 ms, graphics chip 6.81 ms
+fast 75%: 156 fps, median 5.40 ms, slowest 1% 19.03 ms, graphics chip 6.40 ms
+fast 50%: 172 fps, median 4.91 ms, slowest 1% 16.93 ms, graphics chip 5.76 ms
+beautiful 75%: 126 fps, median 7.68 ms, slowest 1% 15.44 ms, graphics chip 7.85 ms
+beautiful 50%: 145 fps, median 6.53 ms, slowest 1% 16.64 ms, graphics chip 6.88 ms
+no shadows 75%: 122 fps, median 7.05 ms, slowest 1% 18.90 ms, graphics chip 8.12 ms
+hard shadows 75%: 105 fps, median 8.07 ms, slowest 1% 25.83 ms, graphics chip 9.52 ms
+no clouds 75%: 160 fps, median 6.07 ms, slowest 1% 11.02 ms, graphics chip 6.20 ms
+flat clouds 75%: 137 fps, median 6.38 ms, slowest 1% 19.57 ms, graphics chip 7.13 ms
+no ao 75%: 138 fps, median 6.84 ms, slowest 1% 13.62 ms, graphics chip 7.20 ms
+no rays 75%: 146 fps, median 6.61 ms, slowest 1% 12.48 ms, graphics chip 6.82 ms
+no bloom 75%: 128 fps, median 6.95 ms, slowest 1% 21.79 ms, graphics chip 7.63 ms
+no taa 75%: 147 fps, median 6.58 ms, slowest 1% 12.28 ms, graphics chip 6.78 ms
+no mirrors 75%: 142 fps, median 6.85 ms, slowest 1% 12.20 ms, graphics chip 7.03 ms
+no sharpen 75%: 141 fps, median 6.80 ms, slowest 1% 14.52 ms, graphics chip 7.08 ms
+still plants 75%: 127 fps, median 7.22 ms, slowest 1% 16.60 ms, graphics chip 7.83 ms
+normal again 75%: 146 fps, median 6.85 ms, slowest 1% 9.56 ms, graphics chip 6.84 ms
+plain again 100%: 371 fps, median 2.30 ms, slowest 1% 7.25 ms, graphics chip 2.25 ms
