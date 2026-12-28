@@ -108,18 +108,19 @@ What is different in Minecraft 26.3 and later (see names.py). The names here are
     private long buildShadow(MetalPipeline base, Code c, Transformer.Kind kind, @Nullable String alpha) {
         Transformer.Result r = this.transformer.transform(c.vertex, c.fragment, kind, vertices(base), true, false, alpha);
         int[] buffers = c.buffers;
-        int[] targets = new int[this.shadowTargets.length * 6];
+        int[] into = this.shadowColors();
+        int[] targets = new int[into.length * 6];
         for (int o : r.outputs) {
-            int at = o < buffers.length ? index(this.shadowTargets, buffers[o]) : o < 2 && buffers.length == 1 ? index(this.shadowTargets, o) : -1;
+            int at = o < buffers.length ? index(into, buffers[o]) : o < 2 && buffers.length == 1 ? index(into, o) : -1;
             if (at >= 0) {
                 System.arraycopy(new int[]{15, 0, 1, 0, 1, 0}, 0, targets, at * 6, 6);
             }
         }
-        String[] text = this.transformer.assemble(r, o -> o < buffers.length ? index(this.shadowTargets, buffers[o]) : o < 2 && buffers.length == 1 ? index(this.shadowTargets, o) : -1);
+        String[] text = this.transformer.assemble(r, o -> o < buffers.length ? index(into, buffers[o]) : o < 2 && buffers.length == 1 ? index(into, o) : -1);
         //#if 26.3
         steady(text, base.path);
         //#end
-        int[] formats = new int[this.shadowTargets.length];
+        int[] formats = new int[into.length];
         Arrays.fill(formats, 70);
         MetalPipeline state = kind == Transformer.Kind.TERRAIN ? MetalPipeline.of(ChunkSectionLayer.SOLID) : base;
         return state.build(c.name + " for " + base.path + " in " + this.pack.name, text[0], text[1], targets, formats, false);
@@ -214,15 +215,26 @@ What is different in Minecraft 26.3 and later (see names.py). The names here are
                 i(Float.floatToRawIntBits(1));
             }
         }
+        if (this.glassApart) {
+            op(Recorder.CLEAR, 2, 48);
+            l(0);
+            l(this.shadowDepth[1].texture);
+            i(0);
+            i(0);
+            Recorder.d(1);
+            l(0);
+            l(0);
+        }
         boolean translucent = !this.shadowDraws[ChunkSectionLayer.TRANSLUCENT.ordinal()].isEmpty() && !"false".equals(this.pack.properties.get("shadowTranslucent"));
         this.shadowSolid = translucent && this.usesShadow1 ? 1 : 0;
         int section = Recorder.name("ChunkSection");
         for (int half = 0; half < 2; half++) {
+            this.drawsGlass = half == 1;
             if (half == 1) {
                 if (!translucent) {
                     break;
                 }
-                if (this.usesShadow1) {
+                if (this.usesShadow1 && !this.glassApart) {
                     copy(this.shadowDepth[0].texture, this.shadowDepth[1].texture, this.shadowSize, this.shadowSize);
                 }
             }

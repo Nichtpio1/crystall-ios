@@ -152,6 +152,9 @@ public final class ShaderRenderer {
     private final MetalTextureRef[] shadowDepth = new MetalTextureRef[2];
     private final MetalTextureRef[] shadowColor = new MetalTextureRef[SHADOW_COLORS];
     private int[] shadowTargets = new int[0];
+    /** "crystall.glass=apart": glass has a map of its own, half as large, instead of a copy of the whole one with the glass on top */
+    private boolean glassApart;
+    private boolean drawsGlass;
     /** Which depth stands for "without translucent things": the same one when there are none */
     private int shadowSolid;
     private boolean usesDepth1, usesDepth2, usesShadow1, usesCenter;
@@ -1234,7 +1237,7 @@ public final class ShaderRenderer {
         texture("noisetex", this.noise.view, this.repeat);
         if (this.shadows) {
             for (int n = 0; n < 2; n++) {
-                long depthView = this.shadowDepth[n == 0 ? 0 : this.shadowSolid].view;
+                long depthView = this.shadowDepth[this.glassApart ? 1 - n : n == 0 ? 0 : this.shadowSolid].view;
                 texture(n == 0 ? "shadowtex0" : "shadowtex1", depthView, this.nearest);
                 texture(n == 0 ? "cm_hw_shadowtex0" : "cm_hw_shadowtex1", depthView, this.compare);
                 texture(n == 0 ? "shadowcolor0" : "shadowcolor1", this.shadowColor[n] == null ? this.black.view : this.shadowColor[n].view, this.linear);
@@ -1444,9 +1447,6 @@ public final class ShaderRenderer {
 
     private void createShadows() {
         this.shadowSize = Math.min(this.number("shadowMapResolution", 1024), 4096);
-        for (int n = 0; n < 2; n++) {
-            this.shadowDepth[n] = MetalTextureRef.create(252, this.shadowSize, this.shadowSize, 1, "shadowtex" + n);
-        }
         Set<Integer> used = new LinkedHashSet<>();
         // Shadow programs may write a color without anybody reading it: that would only cost time
         StringBuilder all = new StringBuilder();
@@ -1455,10 +1455,16 @@ public final class ShaderRenderer {
                 all.append(c.fragment.code());
             }
         });
+        this.glassApart = "apart".equals(this.pack.properties.get("crystall.glass")) && this.usesShadow1 && all.indexOf("shadowcolor0") >= 0;
+        int small = this.glassApart ? this.shadowSize / 2 : this.shadowSize;
+        for (int n = 0; n < 2; n++) {
+            int size = n == 0 ? this.shadowSize : small;
+            this.shadowDepth[n] = MetalTextureRef.create(252, size, size, 1, "shadowtex" + n);
+        }
         for (int n = 0; n < SHADOW_COLORS; n++) {
             if (all.indexOf("shadowcolor" + n) >= 0 || n == 0 && Pattern.compile("\\bshadowcolor\\b").matcher(all).find()) {
                 used.add(n);
-                this.shadowColor[n] = MetalTextureRef.create(70, this.shadowSize, this.shadowSize, 1, "shadowcolor" + n);
+                this.shadowColor[n] = MetalTextureRef.create(70, small, small, 1, "shadowcolor" + n);
             }
         }
         this.shadowTargets = used.stream().mapToInt(Integer::intValue).toArray();
@@ -1480,10 +1486,16 @@ public final class ShaderRenderer {
     }
     //#end part
 
+    /** What is not glass needs no color when the glass has its own map */
+    private int[] shadowColors() {
+        return this.glassApart && !this.drawsGlass ? new int[0] : this.shadowTargets;
+    }
+
     private void beginShadow() {
-        op(Recorder.BEGIN_MULTI, this.shadowTargets.length, 8 + 8 * this.shadowTargets.length);
-        l(this.shadowDepth[0].view);
-        for (int n : this.shadowTargets) {
+        int[] into = this.shadowColors();
+        op(Recorder.BEGIN_MULTI, into.length, 8 + 8 * into.length);
+        l(this.shadowDepth[this.glassApart && this.drawsGlass ? 1 : 0].view);
+        for (int n : into) {
             l(this.shadowColor[n].view);
         }
     }
@@ -1492,15 +1504,16 @@ public final class ShaderRenderer {
     private long buildShadow(RenderPipeline base, Code c, Transformer.Kind kind, @Nullable String alpha) {
             Transformer.Result r = this.transformer.transform(c.vertex, c.fragment, kind, vertices(base.getVertexFormat(), base.getVertexFormatMode() == VertexFormat.DrawMode.QUADS), true, false, alpha);
             int[] buffers = c.buffers;
-            int[] targets = new int[this.shadowTargets.length * 6];
+            int[] into = this.shadowColors();
+            int[] targets = new int[into.length * 6];
             for (int o : r.outputs) {
-                int at = o < buffers.length ? index(this.shadowTargets, buffers[o]) : o < 2 && buffers.length == 1 ? index(this.shadowTargets, o) : -1;
+                int at = o < buffers.length ? index(into, buffers[o]) : o < 2 && buffers.length == 1 ? index(into, o) : -1;
                 if (at >= 0) {
                     System.arraycopy(new int[]{15, 0, 1, 0, 1, 0}, 0, targets, at * 6, 6);
                 }
             }
-            String[] text = this.transformer.assemble(r, o -> o < buffers.length ? index(this.shadowTargets, buffers[o]) : o < 2 && buffers.length == 1 ? index(this.shadowTargets, o) : -1);
-            int[] formats = new int[this.shadowTargets.length];
+            String[] text = this.transformer.assemble(r, o -> o < buffers.length ? index(into, buffers[o]) : o < 2 && buffers.length == 1 ? index(into, o) : -1);
+            int[] formats = new int[into.length];
             Arrays.fill(formats, 70);
             return MetalPipeline.build(kind == Transformer.Kind.TERRAIN ? net.minecraft.client.gl.RenderPipelines.SOLID_TERRAIN : base,
                 c.name + " for " + base.getLocation().getPath() + " in " + this.pack.name, text[0], text[1], targets, formats, false);
@@ -1574,15 +1587,26 @@ public final class ShaderRenderer {
                 i(Float.floatToRawIntBits(1));
             }
         }
+        if (this.glassApart) {
+            op(Recorder.CLEAR, 2, 48);
+            l(0);
+            l(this.shadowDepth[1].texture);
+            i(0);
+            i(0);
+            Recorder.d(1);
+            l(0);
+            l(0);
+        }
         boolean translucent = water && !"false".equals(this.pack.properties.get("shadowTranslucent"));
         this.shadowSolid = translucent && this.usesShadow1 ? 1 : 0;
         int lit = Faces.lit(this.frame.toLight());
         for (int half = 0; half < 2; half++) {
+            this.drawsGlass = half == 1;
             if (half == 1) {
                 if (!translucent) {
                     break;
                 }
-                if (this.usesShadow1) {
+                if (this.usesShadow1 && !this.glassApart) {
                     copy(this.shadowDepth[0].texture, this.shadowDepth[1].texture, this.shadowSize, this.shadowSize);
                 }
             }
