@@ -115,78 +115,131 @@ iPad mini (1st generation)|A5|1024x768|60|0.5|9`;
     if (p.length === 1) { groups.push({ name: line, devices: [] }); continue; }
     const [w, h] = p[2].split('x').map(Number);
     const d = { name: p[0], chip: p[1], w, h, hz: +p[3], ram: +p[4], ios: +p[5], old: +p[5] < 14, guess: (p[6] || '')[0] === '~', cpu: +(p[6] || '0').replace('~', ''), gpu: +(p[7] || 0), phone: p[0].startsWith('iPhone') };
-    // What is left of the speed when the device is warm
-    d.warm = !d.phone || /1[78] Pro/.test(d.name) ? .8 : .65;
+    // What is left of the speed when the device is hot
+    d.hot = !d.phone || /1[78] Pro/.test(d.name) ? .8 : .65;
     devices.push(d); groups[groups.length - 1].devices.push(d);
   }
 
-  // Milliseconds on GitHub's Macs with an M1. A picture of n million pixels: base + n * pixel
+  // Milliseconds on GitHub's Macs with an M1. A picture of n million pixels: base + n * pixel; far(12) is one square of chunks at 12
   const M1 = { cpu: 2165, gpu: 27330 };
-  const PROCESSOR = { base: 1.4, chunk: .009 };
-  const PLAIN = { base: .44, pixel: .88 };
+  const CPU = { base: 1.4, chunk: .56 }, PLAIN = { base: .44, pixel: .88 };
+  const LEVELS = ['Fast', 'Normal', 'Beautiful'];
   const PACKS = [
-    { name: 'Crystall shader', base: 1.9, pixel: 1, processor: .8 },
-    { name: 'MakeUp Ultra Fast', base: 2, pixel: 2.1, processor: .8 },
-    { name: 'BSL', base: 2.9, pixel: 3.1, processor: .9 },
-    { name: 'Complementary', base: 3.5, pixel: 3.9, processor: .9 },
-    { name: 'Bliss', base: 6.3, pixel: 7, processor: 1 }];
+    { name: 'Crystall shader', levels: [{ base: 0, pixel: 2.7 }, { base: 0, pixel: 3.9 }, { base: 0, pixel: 5.4 }], cpu: .8 },
+    { name: 'MakeUp Ultra Fast', base: 4.2, pixel: 1.15, cpu: .8 },
+    { name: 'BSL', base: 5.5, pixel: 1.5, cpu: .9 },
+    { name: 'Complementary', base: 6.5, pixel: 1.8, cpu: .9 },
+    { name: 'Bliss', base: 11, pixel: 3, cpu: 1 }];
+  // An iPhone or iPad next to the Mac with the same chip: the game shares it with iOS, and the case has no fan
+  const DEVICE = { cpu: .8, gpu: .8 };
+  // What happens in the game: the processor's work, and the graphics chip's
+  const DOING = { calm: [1, 1], explore: [1.5, 1.1], busy: [2.2, 1.15] };
+  // Looking at the sky is faster than looking over a forest
+  const FROM = 1.2, TO = .82;
 
-  const chunks = far => (2 * far + 1) ** 2 / 100;
-  const frame = (d, pack, set) => {
-    const pixels = d.w * d.h / 1e6 * set.size * set.size, speed = set.warm ? d.warm : 1;
-    const cpu = (PROCESSOR.base + PROCESSOR.chunk * chunks(set.far) * 10 + (pack ? pack.processor : 0)) * M1.cpu / d.cpu / speed;
-    const gpu = (PLAIN.base + PLAIN.pixel * pixels + (pack ? pack.base + pack.pixel * pixels : 0)) * M1.gpu / d.gpu / speed;
+  const area = far => ((2 * far + 1) / 25) ** 2;
+  const calculate = (d, pack, set) => {
+    const pixels = d.w * d.h / 1e6 * set.size * set.size, doing = DOING[set.doing];
+    const speed = (d.hot + (1 - d.hot) * Math.exp(-set.minutes / 8)) * (set.saver ? .6 : 1) * (set.mine || 1);
+    const p = pack ? pack.levels ? pack.levels[set.level] : pack : PLAIN;
+    const cpu = (CPU.base + CPU.chunk * area(set.far) + (pack ? pack.cpu * (.6 + .4 * area(set.far)) : 0)) * doing[0] * M1.cpu / d.cpu / DEVICE.cpu / speed;
+    const gpu = (p.base + p.pixel * pixels) * doing[1] * M1.gpu / d.gpu / DEVICE.gpu / speed;
     // The two work at the same time, but wait for each other a little
-    const ms = Math.max(cpu, gpu) + .3 * Math.min(cpu, gpu), can = 1000 / ms;
-    return { fps: Math.max(1, Math.round(set.free ? can : Math.min(can, d.hz))), can: Math.round(can), limit: !set.free && can >= d.hz ? 'screen' : cpu > gpu ? 'cpu' : 'gpu' };
+    const ms = Math.max(cpu, gpu) + .3 * Math.min(cpu, gpu), most = set.saver ? Math.min(d.hz, 60) : d.hz, cap = set.free ? Infinity : most;
+    const at = f => Math.max(1, Math.min(1000 / (ms * f), cap));
+    return { ms, can: 1000 / ms, fps: at(1), low: at(FROM), high: at(TO), most, limit: !set.free && 1000 / (ms * FROM) >= most ? 'screen' : cpu > gpu ? 'cpu' : 'gpu' };
+  };
+  // 32 to 46 would sound as if we knew it exactly
+  const round = n => n < 20 ? Math.round(n) : Math.round(n / 5) * 5;
+  const says = r => { const a = round(r.low), b = round(r.high); return a === b ? Lang.number(a) : `\u2066${Lang.number(a)}–${Lang.number(b)}\u2069`; };
+
+  // What the player really gets, kept in this browser only: device name -> how much faster or slower than calculated
+  let real = {};
+  try { real = JSON.parse(localStorage.getItem('fps.real')) || {}; } catch {}
+  const mine = d => Math.min(4, Math.max(.2, +real[d.name] || 1));
+  const settings = d => ({ far: +$('far').value, size: $('size').value / 100, level: +$('level').value, minutes: +$('minutes').value, doing: $('doing').value, saver: $('saver').checked, free: $('free').checked, mine: d && mine(d) });
+
+  // The best that still reaches the goal: first the size goes down a little, then the level, then the distance
+  const best = (d, pack, set, goal) => {
+    let found = null;
+    for (let level = pack && pack.levels ? 2 : 0; level >= 0; level--) for (let size = 100; size >= 50; size -= 5) for (const far of [16, 12, 10, 8, 6, 5, 4]) {
+      const r = calculate(d, pack, { ...set, level, size: size / 100, far, free: true });
+      if (r.can < goal) continue;
+      const worth = level * 9 - (100 - size) * .6 + Math.min(far, 12) * 1.6 + far * .3 - (size < 70 ? (70 - size) * .8 : 0);
+      if (!found || worth > found.worth) found = { worth, level, size, far };
+    }
+    return found;
   };
 
-  const settings = () => ({ far: +$('far').value, size: $('size').value / 100, warm: $('warm').checked, free: $('free').checked });
-  const why = (d, r) => r.limit === 'screen' ? t('The most this screen can show. The chip could do about {n}.', { n: Lang.number(r.can) }) : r.limit === 'cpu' ? t('The processor sets the limit. A shorter render distance helps.') : t('The graphics chip sets the limit. A lower resolution helps.');
+  const why = r => r.limit === 'screen' ? t('The most this screen can show. The chip could do about {n}.', { n: Lang.number(round(r.can)) }) : r.limit === 'cpu' ? t('The processor sets the limit. A shorter render distance helps.') : t('The graphics chip sets the limit. A lower resolution helps.');
   const make = (tag, text) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; };
   const memory = d => Lang.number(d.ram) + ' GB';
+  let goal = 60;
 
   const draw = () => {
-    const d = devices[$('device').value], set = settings();
+    const d = devices[$('device').value], set = settings(d);
     $('farSays').textContent = t('{n} chunks', { n: set.far });
     $('sizeSays').textContent = `${Math.round(set.size * 100)} %`;
+    $('minutesSays').textContent = t(set.minutes ? '{n} minutes' : 'just started', { n: set.minutes });
     $('facts').textContent = [d.chip, `${d.w} × ${d.h}`, `${d.hz} Hz`, t('{n} of memory', { n: memory(d) }), t('up to iOS {n}', { n: d.ios })].join(' · ');
-    $('result').hidden = $('set').hidden = d.old;
+    for (const id of ['result', 'set', 'goals', 'measured', 'packsTitle', 'packs']) $(id).hidden = d.old;
     $('tooOld').hidden = !d.old;
     if (d.old) $('tooOld').textContent = t('This device is too old. Crystall needs iOS 14, and it stops at iOS {n}.', { n: d.ios });
     else {
-      const plain = frame(d, null, set), own = frame(d, PACKS[0], set);
-      $('plain').textContent = plain.fps; $('own').textContent = own.fps;
-      $('plainWhy').textContent = why(d, plain); $('ownWhy').textContent = why(d, own);
+      const plain = calculate(d, null, set), own = calculate(d, PACKS[0], set);
+      $('plain').textContent = says(plain); $('own').textContent = says(own);
+      $('plainWhy').textContent = why(plain); $('ownWhy').textContent = why(own);
       $('warn').hidden = d.ram > 4;
       $('warn').textContent = d.ram > 4 ? '' : d.ram > 3 ? t('4 GB of memory is little for Minecraft. Keep the render distance short and use few mods.') : t('{n} of memory is very little. New Minecraft versions may close by themselves on this device, even if the chip is fast enough. Older versions need less.', { n: memory(d) });
-    }
-    const packs = $('packs');
-    packs.textContent = '';
-    packs.previousElementSibling.hidden = packs.hidden = d.old;
-    if (!d.old) {
-      const rows = [{ name: t('Without shader') }, ...PACKS].map((p, i) => ({ name: t(p.name), ...frame(d, i ? p : null, set) })), most = Math.max(...rows.map(r => r.fps));
+      // The way back: from the FPS to the settings
+      $('goalList').textContent = '';
+      for (const b of $('goalPick').children) { b.hidden = +b.value > d.hz; b.setAttribute('aria-pressed', +b.value === Math.min(goal, d.hz)); }
+      for (const [pack, name] of [[null, t('Without shader')], [PACKS[0], t('Crystall shader')], [PACKS[1], PACKS[1].name]]) {
+        const f = best(d, pack, set, Math.min(goal, d.hz)), li = make('li'), b = make('button', t('Use'));
+        li.append(make('b', name), make('span', f ? [pack && pack.levels && t(LEVELS[f.level]), t('{n} chunks', { n: f.far }), `${f.size} %`].filter(Boolean).join(' · ') : t('Not possible on this device')));
+        if (f) { b.type = 'button'; b.className = 'use'; b.onclick = () => { $('far').value = f.far; $('size').value = f.size; if (pack && pack.levels) $('level').value = f.level; draw(); }; li.append(b); }
+        $('goalList').append(li);
+      }
+      const k = real[d.name];
+      $('realSays').textContent = k ? t(k < 1 ? 'Your device is {n} % slower than calculated. All numbers for it now include that.' : 'Your device is {n} % faster than calculated. All numbers for it now include that.', { n: Lang.number(Math.round(Math.abs(1 - mine(d)) * 100)) }) : '';
+      $('forget').hidden = !k;
+      const packs = $('packs');
+      packs.textContent = '';
+      const rows = [{ name: t('Without shader') }, ...PACKS].map((p, i) => ({ name: t(p.name), ...calculate(d, i ? p : null, set) })), most = Math.max(...rows.map(r => r.high));
       for (const r of rows) {
         const li = make('li'), bar = make('i');
         bar.style.width = r.fps / most * 100 + '%';
-        li.append(make('span', r.name), bar, make('b', r.fps));
+        li.append(make('span', r.name), bar, make('b', says(r)));
         packs.append(li);
       }
     }
     const all = $('all');
     all.textContent = '';
     devices.forEach((one, i) => {
-      const row = make('tr'), name = make('td'), choose = make('button', one.name);
+      const row = make('tr'), name = make('td'), choose = make('button', one.name), its = { ...set, mine: mine(one) };
       choose.type = 'button';
       choose.onclick = () => { $('device').value = i; keep(); draw(); $('device').scrollIntoView({ block: 'center' }); $('device').focus({ preventScroll: true }); };
       name.append(choose);
       row.append(name, make('td', one.chip));
       if (one.old) { const no = make('td', t('too old')); no.colSpan = 2; row.className = 'old'; row.append(no); }
-      else row.append(make('td', frame(one, null, set).fps), make('td', frame(one, PACKS[0], set).fps));
+      else row.append(make('td', says(calculate(one, null, its))), make('td', says(calculate(one, PACKS[0], its))));
       all.append(row);
     });
   };
   const keep = () => history.replaceState(null, '', '#' + encodeURIComponent(devices[$('device').value].name));
+
+  // The player's own number: the middle of what they see, with the settings above
+  const learn = e => {
+    e.preventDefault();
+    const d = devices[$('device').value], n = +$('realFps').value, set = { ...settings(d), mine: 1 }, pack = $('realPack').value;
+    if (!(n > 0)) return;
+    const r = calculate(d, pack === '' ? null : PACKS[pack], set);
+    // At the limit of the screen the number only says: at least this fast
+    if (!set.free && n >= r.most - 2) { if (r.can >= r.most) delete real[d.name]; else real[d.name] = r.most / r.can; }
+    else real[d.name] = +(n / r.can).toFixed(3);
+    save(); draw();
+  };
+  const save = () => { try { localStorage.setItem('fps.real', JSON.stringify(real)); } catch {} };
 
   Lang.ready.then(() => {
     for (const g of groups) {
@@ -203,8 +256,14 @@ iPad mini (1st generation)|A5|1024x768|60|0.5|9`;
     if (first < 0 && navigator.maxTouchPoints > 1) first = devices.findIndex(d => Math.abs(d.w - big) < 3 && Math.abs(d.h - small) < 3);
     $('device').value = first < 0 ? devices.findIndex(d => d.name === 'iPhone 16') : first;
     $('device').onchange = () => { keep(); draw(); };
-    for (const id of ['far', 'size', 'warm', 'free']) $(id).oninput = draw;
+    for (const id of ['far', 'size', 'level', 'minutes', 'doing', 'saver', 'free']) $(id).oninput = draw;
+    LEVELS.forEach((name, i) => { const o = make('option', t(name)); o.value = i; $('level').append(o); });
+    $('level').value = 1;
+    PACKS.forEach((p, i) => { const o = make('option', t(p.name)); o.value = i; $('realPack').append(o); });
+    for (const n of [30, 60, 120]) { const b = make('button', n + ' FPS'); b.type = 'button'; b.value = n; b.onclick = () => { goal = n; draw(); }; $('goalPick').append(b); }
+    $('measured').onsubmit = learn;
+    $('forget').onclick = () => { delete real[devices[$('device').value].name]; $('realFps').value = ''; save(); draw(); };
     draw();
   });
-  window.FPS = { devices, frame, PACKS };
+  window.FPS = { devices, calculate, best, PACKS };
 }
