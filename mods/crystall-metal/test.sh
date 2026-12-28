@@ -117,7 +117,8 @@ play scale "$LIB" "-Pbench=true -Pfar=10 -Pw=1920 -Ph=1080" || E=1 ;;
 crystall)
 mkdir -p run-crystall/shaderpacks
 python3 ../crystall-shader/make.py zip run-crystall/shaderpacks/crystall.zip
-play crystall "$LIB" -Ppacks=true || E=1 ;;
+LIMIT=1800
+play crystall "$LIB" "-Ppacks=true -Pw=1600 -Ph=900" || E=1 ;;
 opengl) play opengl off || E=1 ;;
 mac)
 # As a player has it: the mod with its engine inside, in a normal window that changes its size, then in full screen

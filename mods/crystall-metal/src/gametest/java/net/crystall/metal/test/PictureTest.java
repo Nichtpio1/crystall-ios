@@ -117,6 +117,10 @@ public class PictureTest implements FabricClientGameTest {
         run(world, "execute at @p rotated ~ 0 run summon cow ^-1 ^1 ^6 {NoAI:1b,NoGravity:1b}", "execute at @p rotated ~ 0 run setblock ^2 ^1 ^5 red_stained_glass",
             "execute at @p rotated ~ 0 run fill ^-5 ^-4 ^6 ^3 ^-4 ^12 water", "execute at @p rotated ~ 0 run setblock ^1 ^2 ^6 glowstone",
             "item replace entity @p weapon.mainhand with diamond_sword");
+        if (!IRIS) {
+            pairs(context, world);
+            return;
+        }
         lake(world);
         for (String pack : IRIS ? irisPacks() : Shaders.packs()) {
             String name = pack.replaceAll("-shaders?|\\.zip", "").toLowerCase();
@@ -176,6 +180,54 @@ public class PictureTest implements FabricClientGameTest {
         chunks(context, world);
         context.waitTicks(20);
         picture(context, "off-again");
+    }
+
+    /** The same views without and with the Crystall shader, for the website. */
+    private static void pairs(ClientGameTestContext context, TestSingleplayerContext world) {
+        String[] places = {"cherry_grove", "river", "beach", "flower_forest"};
+        int[][] at = world.getServer().computeOnServer(server -> {
+            net.minecraft.server.world.ServerWorld w = server.getOverworld();
+            int[][] out = new int[places.length][];
+            for (int i = 0; i < places.length; i++) {
+                String name = places[i];
+                var found = w.locateBiome(b -> b.matchesId(net.minecraft.util.Identifier.ofVanilla(name)), new net.minecraft.util.math.BlockPos(0, 64, 0), 6400, 32, 64);
+                if (found != null) {
+                    out[i] = new int[] {found.getFirst().getX(), found.getFirst().getZ()};
+                    System.out.println("PLACE " + name + " " + found.getFirst());
+                }
+            }
+            return out;
+        });
+        context.runOnClient(client -> {
+            client.options.getViewDistance().setValue(12);
+            client.options.hudHidden = true;
+        });
+        for (int i = 0; i < places.length; i++) {
+            if (at[i] == null) {
+                continue;
+            }
+            run(world, "tick rate 20", "tp @p " + at[i][0] + " 200 " + at[i][1]);
+            context.waitTicks(500);
+            run(world, "execute as @p at @s positioned over motion_blocking run tp @s ~ ~5 ~ 0 4");
+            context.waitTicks(500);
+            for (int s = 0; s < 2; s++) {
+                String how = s == 0 ? "plain" : "crystall";
+                context.runOnClient(client -> select(how.equals("plain") ? null : "crystall.zip"));
+                run(world, "time set 2500");
+                context.waitTicks(100);
+                for (int yaw = 0; yaw < 360; yaw += 60) {
+                    run(world, "execute as @p at @s run tp @s ~ ~ ~ " + yaw + " 4");
+                    for (int[] t : new int[][] {{2500, 30}, {12300, 30}, {18000, 30}}) {
+                        run(world, "time set " + t[0]);
+                        context.waitTicks(t[1]);
+                        picture(context, places[i] + "-" + yaw + "-" + t[0] + "-" + how);
+                    }
+                }
+                run(world, "time set 2500", "execute as @p at @s run tp @s ~ ~ ~ 60 4");
+                context.waitTicks(40);
+                time(context, places[i] + " 12 chunks " + how);
+            }
+        }
     }
 
     /** Packs follow the time of day over about a hundred frames. Iris is drawn by the processor in the test, with ten ticks in each frame. */
