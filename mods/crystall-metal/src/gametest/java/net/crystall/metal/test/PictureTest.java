@@ -205,7 +205,16 @@ public class PictureTest implements FabricClientGameTest {
         String own = "crystall.zip";
         // name, percent of the size, options, pack
         java.util.List<String[]> all = new java.util.ArrayList<>();
-        if (System.getenv("CRYSTALL_SPEED").equals("ours")) {
+        if (System.getenv("CRYSTALL_SPEED").equals("max")) {
+            // Everything as high as it goes, and then one thing less at a time. There and back: the computer is not always as fast
+            String max = "COLORED_SHADOWS=true SHADOW_SOFT=2 shadowMapResolution=4096 shadowDistance=192.0 DEPTH_BLUR=true MOTION_BLUR=true SHARPEN=2";
+            java.util.List<String[]> once = java.util.List.of(new String[][] {{"max", "100", max, own}, {"max", "75", max, own}, {"map 2048", "100", max + " shadowMapResolution=2048", own},
+                {"plain shadows", "100", max + " COLORED_SHADOWS=false", own}, {"near shadows", "100", max + " shadowDistance=96.0", own}, {"soft 1", "100", max + " SHADOW_SOFT=1", own},
+                {"no shadows", "100", max + " SHADOWS=false", own}, {"no depth blur", "100", max + " DEPTH_BLUR=false", own}, {"no motion blur", "100", max + " MOTION_BLUR=false", own},
+                {"beautiful", "100", "COLORED_SHADOWS=true SHADOW_SOFT=2 shadowMapResolution=3072 shadowDistance=160.0", own}, {"normal", "100", "", own}, {"normal", "75", "", own}, {"plain", "100", null, null}});
+            all.addAll(once);
+            all.addAll(once.reversed());
+        } else if (System.getenv("CRYSTALL_SPEED").equals("ours")) {
             for (int percent : new int[] {100, 75, 50, 30}) {
                 all.add(new String[] {"plain", "" + percent, null, null});
                 all.add(new String[] {"normal", "" + percent, "", own});
