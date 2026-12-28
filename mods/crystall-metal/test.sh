@@ -118,7 +118,7 @@ crystall)
 mkdir -p run-crystall/shaderpacks
 python3 ../crystall-shader/make.py zip run-crystall/shaderpacks/crystall.zip
 LIMIT=1800
-play crystall "$LIB" "-Ppacks=true -Pw=1600 -Ph=900" || E=1 ;;
+play crystall "$LIB" "-Ppacks=true -Pw=2360 -Ph=1640" || E=1 ;;
 opengl) play opengl off || E=1 ;;
 mac)
 # As a player has it: the mod with its engine inside, in a normal window that changes its size, then in full screen

@@ -118,7 +118,7 @@ public class PictureTest implements FabricClientGameTest {
             "execute at @p rotated ~ 0 run fill ^-5 ^-4 ^6 ^3 ^-4 ^12 water", "execute at @p rotated ~ 0 run setblock ^1 ^2 ^6 glowstone",
             "item replace entity @p weapon.mainhand with diamond_sword");
         if (!IRIS) {
-            pairs(context, world);
+            speed(context, world);
             return;
         }
         lake(world);
@@ -180,6 +180,47 @@ public class PictureTest implements FabricClientGameTest {
         chunks(context, world);
         context.waitTicks(20);
         picture(context, "off-again");
+    }
+
+    /** What each part of the Crystall shader costs in the size of an iPad Air. */
+    private static void speed(ClientGameTestContext context, TestSingleplayerContext world) {
+        int[] at = world.getServer().computeOnServer(server -> {
+            var found = server.getOverworld().locateBiome(b -> b.matchesId(net.minecraft.util.Identifier.ofVanilla("cherry_grove")), new net.minecraft.util.math.BlockPos(0, 64, 0), 6400, 32, 64);
+            return new int[] {found.getFirst().getX(), found.getFirst().getZ()};
+        });
+        context.runOnClient(client -> {
+            client.options.getViewDistance().setValue(12);
+            client.options.hudHidden = true;
+            System.out.println("SIZE " + client.getWindow().getFramebufferWidth() + " x " + client.getWindow().getFramebufferHeight());
+        });
+        run(world, "tick rate 20", "tp @p " + at[0] + " 200 " + at[1]);
+        context.waitTicks(500);
+        run(world, "execute as @p at @s positioned over motion_blocking run tp @s ~ ~5 ~ 60 4", "time set 2500");
+        context.waitTicks(500);
+        String fast = "RAIN_PUDDLES=false GODRAYS=false AO=false WATER_CAUSTICS=false WATER_REFLECTION=1 CLOUDS=1 SHADOW_SOFT=0 shadowMapResolution=1024 shadowDistance=64.0";
+        String[][] all = {{"plain", "100", null}, {"normal", "75", ""}, {"normal", "100", ""}, {"normal", "67", ""}, {"normal", "50", ""}, {"fast", "75", fast}, {"fast", "50", fast},
+            {"beautiful", "75", "COLORED_SHADOWS=true SHADOW_SOFT=2 shadowMapResolution=3072 shadowDistance=160.0"},
+            {"no shadows", "75", "SHADOWS=false"}, {"hard shadows", "75", "SHADOW_SOFT=0"}, {"no clouds", "75", "CLOUDS=0"}, {"flat clouds", "75", "CLOUDS=1"}, {"no ao", "75", "AO=false"},
+            {"no rays", "75", "GODRAYS=false"}, {"no bloom", "75", "BLOOM=false"}, {"no taa", "75", "TAA=false"}, {"no mirrors", "75", "SHINY_BLOCKS=false WATER_REFLECTION=0"},
+            {"no sharpen", "75", "SHARPEN=0"}, {"still plants", "75", "WAVING_PLANTS=false WAVING_LEAVES=false"}, {"normal again", "75", ""}, {"plain again", "100", null}};
+        for (String[] one : all) {
+            context.runOnClient(client -> {
+                java.util.Map<String, String> options = new java.util.HashMap<>();
+                if (one[2] != null) {
+                    for (String o : one[2].split(" ")) {
+                        if (!o.isEmpty()) {
+                            options.put(o.split("=")[0], o.split("=")[1]);
+                        }
+                    }
+                    Shaders.setOptions("crystall.zip", options);
+                }
+                net.crystall.metal.fast.Fast.scale(Integer.parseInt(one[1]));
+                select(one[2] == null ? null : "crystall.zip");
+            });
+            context.waitTicks(60);
+            time(context, one[0] + " " + one[1] + "%");
+        }
+        picture(context, "speed");
     }
 
     /** The same views without and with the Crystall shader, for the website. */
