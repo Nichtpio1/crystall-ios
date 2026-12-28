@@ -4,7 +4,6 @@ cloud ok put again: two!, {
 cloud ok put: one, {
 cloud ok switch on: one, {
 cloud ok take: one, {
-exception +[CrystallShare openFrom:]: unrecognized selector sent to class 0x10f26cbe0
 tall-04-LauncherProfiles-2 cut off: "Fabric with shaders and many mods" has 253 x 20, needs 273 x 20
 tall-04-LauncherProfiles-3 cut off: "Fabric with shaders and many mods" has 253 x 20, needs 273 x 20
 tall-22-buttons-2 cut off: "Right thumbstick click" has 166 x 20, needs 168 x 20
@@ -90,7 +89,7 @@ tall-28-modpack-6 cut off: "Official HeroPack-Verse SuperHeroes Server" has 307 
 tall-28-modpack-6 cut off: "One of The Best optimization modpack for Minecraft designed to enhance performance and improve gameplay experience." has 315 x 18, needs 840 x 18
 tall-28-modpack-6 cut off: "Tailor-made list of popular mods to enhance your gameplay experience on MCC Island through Lunar Client." has 307 x 18, needs 737 x 18
 tall-28-modpack-6 cut off: "Tailor-made list of popular mods to enhance your gameplay experience while playing Wynncraft on Lunar Client." has 307 x 18, needs 764 x 18
-tall-28-modpack-6 cut off: "The only performance modpack you'll ever need." has 307 x 18, needs 335 x 18
+tall-28-modpack-6 cut off: "The only performance modpack you'll ever need." has 315 x 18, needs 335 x 18
 tall-28-modpack-7 cut off: "一个机械动力玩家必备的整合包，轻，快，小是它的特点！" has 307 x 18, needs 387 x 18
 tall-28-modpack-7 cut off: "A modpack contains mods that improve the vanilla game experience without changing the game's mechanism." has 307 x 18, needs 754 x 18
 tall-28-modpack-7 cut off: "A modpack that makes Minecraft how it should have been all along, so you can enjoy it again." has 307 x 18, needs 636 x 18
