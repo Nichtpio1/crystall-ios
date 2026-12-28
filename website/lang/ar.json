@@ -52,7 +52,7 @@
 "Reports after a crash": "بلاغات بعد التعطل",
 "When something crashes, Crystall offers to report it with the log. <a href=\"reports.html\">The list</a> shows everyone what runs on which device.": "عندما يتعطل شيء، يعرض Crystall الإبلاغ عنه مع السجل. <a href=\"reports.html\">القائمة</a> تبيّن للجميع ما الذي يعمل وعلى أي جهاز.",
 "The Crystall shader": "شيدر Crystall",
-"Drag the line: without a shader on one side, with ours on the other. The same place, the same moment. It is part of the Crystall mod for 1.21.11 and drawn with Crystall Metal on iPhone and iPad.": "اسحب الخط: دون شيدر في جهة، ومع شيدرنا في الأخرى. المكان نفسه واللحظة نفسها. وهو جزء من مود Crystall للإصدار 1.21.11، ويُرسم بواسطة Crystall Metal على iPhone وiPad.",
+"Drag the line: without a shader on one side, with ours on the other. The same place at the same time of day. It is part of the Crystall mod for 1.21.11 and drawn with Crystall Metal on iPhone and iPad.": "اسحب الخط: دون شيدر في جهة، ومع شيدرنا في الأخرى. المكان نفسه في الوقت نفسه من اليوم. وهو جزء من مود Crystall للإصدار 1.21.11، ويُرسم بواسطة Crystall Metal على iPhone وiPad.",
 "Without": "بدون",
 "Crystall shader": "شيدر Crystall",
 "Taken in Minecraft 1.21.11 on a Mac at GitHub.": "التُقطت في Minecraft 1.21.11 على جهاز Mac لدى GitHub.",
@@ -264,7 +264,7 @@
 "Shader packs for more versions on Android": "حزم شيدر لإصدارات أكثر على أندرويد",
 "Crystall Vulkan covers 1.21.6 to 1.21.11 so far.": "يدعم Crystall Vulkan حتى الآن 1.21.6 إلى 1.21.11.",
 "Your servers and who is on them, on the Home Screen.": "خوادمك ومن فيها على الشاشة الرئيسية.",
-"Minecraft 1.21.11 with Crystall Metal on a real M1 chip: the time the processor and the graphics chip need for one picture, in several places, with and without each shader and in different sizes. On a real iPad Air with M1 we could check it: about 60 FPS with MakeUp when it is warm.": "Minecraft 1.21.11 مع Crystall Metal على معالج M1 حقيقي: الوقت الذي يحتاجه المعالج ومعالج الرسوميات لصورة واحدة، في عدة أماكن، بدون كل شيدر ومعه وبأحجام مختلفة. واستطعنا التحقق على iPad Air حقيقي بمعالج M1: نحو 60 إطارًا مع MakeUp وهو ساخن.",
+"Minecraft 1.21.11 with Crystall Metal on a real M1 chip: the time the processor and the graphics chip need for one picture, in several places, with and without each shader and in different sizes. We could check it on a real iPad Air with M1: warm and with MakeUp it reached about 60 FPS, the calculator says 53. So it is a little careful.": "Minecraft 1.21.11 مع Crystall Metal على معالج M1 حقيقي: الوقت الذي يحتاجه المعالج ومعالج الرسوميات لصورة واحدة، في عدة أماكن، بدون كل شيدر ومعه وبأحجام مختلفة. واستطعنا التحقق على iPad Air حقيقي بمعالج M1: بلغ وهو ساخن مع MakeUp نحو 60 إطارًا، والحاسبة تقول 53، فهي حذرة قليلًا.",
 "Mods": "المودّات",
 "Skins": "المظاهر",
 "Clips": "المقاطع",
@@ -276,5 +276,7 @@
 "Widgets": "الأدوات",
 "Page": "الصفحة",
 "Scene": "المشهد",
-"App": "التطبيق"
+"App": "التطبيق",
+"Forest": "غابة",
+"Under water": "تحت الماء"
 }

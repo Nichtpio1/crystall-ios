@@ -223,7 +223,7 @@ header .langs [aria-current]{text-decoration:underline;text-underline-offset:6px
 
 <section id="shader"><div class="wrap">
   <h2>The Crystall shader</h2>
-  <p class="intro">Drag the line: without a shader on one side, with ours on the other. The same place, the same moment. It is part of the Crystall mod for 1.21.11 and drawn with Crystall Metal on iPhone and iPad.</p>
+  <p class="intro">Drag the line: without a shader on one side, with ours on the other. The same place at the same time of day. It is part of the Crystall mod for 1.21.11 and drawn with Crystall Metal on iPhone and iPad.</p>
   <div class="look" id="look"><img class="with" alt="The place with the Crystall shader" width="1600" height="900" loading="lazy"><img class="plain" alt="The same place without a shader" width="1600" height="900" loading="lazy"><i aria-hidden="true"></i><span>Without</span><span>Crystall shader</span><input type="range" min="0" max="100" value="50" aria-label="Move the line between the two pictures"></div>
   <div class="pick" id="scenes" role="group" aria-label="Scene"></div>
   <p class="intro" style="font-size:15px">Taken in Minecraft 1.21.11 on a Mac at GitHub.</p>
@@ -327,7 +327,7 @@ header .langs [aria-current]{text-decoration:underline;text-underline-offset:6px
 Lang.ready.then(() => {
   const { t } = Lang, lang = Lang.lang;
   // Without and with the shader: the line follows the finger
-  const SCENES = [];
+  const SCENES = [['day', 'Day'], ['evening', 'Evening'], ['forest', 'Forest'], ['water', 'Under water']];
   const look = document.getElementById('look'), scenes = document.getElementById('scenes'), slide = look.querySelector('input');
   if (!SCENES.length) for (let e = scenes.parentElement.firstElementChild; e.tagName !== 'H3'; e = e.nextElementSibling) e.hidden = true;
   slide.oninput = () => look.style.setProperty('--x', slide.value + '%');

@@ -122,10 +122,10 @@ iPad mini (1st generation)|A5|1024x768|60|0.5|9`;
 
   // Milliseconds on GitHub's Macs with an M1. A picture of n million pixels: base + n * pixel
   const M1 = { cpu: 2165, gpu: 27330 };
-  const PROCESSOR = { base: 1.5, chunk: .02 };
+  const PROCESSOR = { base: 1.4, chunk: .009 };
   const PLAIN = { base: .44, pixel: .88 };
   const PACKS = [
-    { name: 'Crystall shader', base: 2.4, pixel: 1.1, processor: .8 },
+    { name: 'Crystall shader', base: 1.9, pixel: 1, processor: .8 },
     { name: 'MakeUp Ultra Fast', base: 2, pixel: 2.1, processor: .8 },
     { name: 'BSL', base: 2.9, pixel: 3.1, processor: .9 },
     { name: 'Complementary', base: 3.5, pixel: 3.9, processor: .9 },
