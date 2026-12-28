@@ -147,7 +147,7 @@ async function keep(key, make) {
 const cached = async (key, make) => json(await keep(key, make), 200, { 'cache-control': 'public, max-age=60' });
 
 const list = env => cached('list', async () => {
-  const { results } = await env.DB.prepare('SELECT game, platform, renderer, result, COUNT(*) AS n, SUM(fixed <> '' AND answer = 0 AND result <> 'works') AS fixed, MAX(made) AS last FROM reports WHERE state < 2 GROUP BY game, platform, renderer, result').all();
+  const { results } = await env.DB.prepare(`SELECT game, platform, renderer, result, COUNT(*) AS n, SUM(fixed <> '' AND answer = 0 AND result <> 'works') AS fixed, MAX(made) AS last FROM reports WHERE state < 2 GROUP BY game, platform, renderer, result`).all();
   return { rows: results };
 });
 const version = (env, game) => cached('v ' + game, async () => {
