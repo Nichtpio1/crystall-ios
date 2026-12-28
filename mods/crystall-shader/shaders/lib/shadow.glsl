@@ -49,7 +49,8 @@ vec3 shadowFrom(vec3 p, vec3 s, vec3 side, float noise) {
     vec3 c = vec3(lit);
 #ifdef COLORED_SHADOWS
     if (lit > 0.01) {
-        float glass = 1.0 - shadow2D(shadowtex0, at).x;
+        // Crystall draws the glass into a coarser map: a little more distance, or it would color itself
+        float glass = 1.0 - shadow2D(shadowtex0, at - vec3(0.0, 0.0, 0.0004)).x;
         if (glass > 0.01) {
             vec4 t = texture2D(shadowcolor0, at.xy);
             c *= mix(vec3(1.0), linear(t.rgb) * 1.5 * (1.0 - t.a * 0.4), glass);

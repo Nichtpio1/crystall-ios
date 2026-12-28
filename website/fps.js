@@ -116,42 +116,44 @@ iPad mini (1st generation)|A5|1024x768|60|0.5|9`;
     const [w, h] = p[2].split('x').map(Number);
     const d = { name: p[0], chip: p[1], w, h, hz: +p[3], ram: +p[4], ios: +p[5], old: +p[5] < 14, guess: (p[6] || '')[0] === '~', cpu: +(p[6] || '0').replace('~', ''), gpu: +(p[7] || 0), phone: p[0].startsWith('iPhone') };
     // What is left of the speed when the device is hot
-    d.hot = !d.phone || /1[78] Pro/.test(d.name) ? .8 : .65;
+    d.hot = !d.phone || /1[78] Pro/.test(d.name) ? .8 : .75;
     devices.push(d); groups[groups.length - 1].devices.push(d);
   }
 
-  // Milliseconds at the speed of an M1, for n million pixels: base + n * pixel. Fitted to the benchmark of a real iPad Air (M1)
-  // at 2360 x 1640, which flies over land that is already made ("calm"): without shader 597, 515 and 207 FPS at 6, 9 and 14
-  // chunks, at 12 chunks Crystall on Beautiful 38, MakeUp 38, BSL 22, Complementary 17, Bliss 11.
-  // The part that is the same in every size (shadows, blocks) and the part per pixel, and how far the levels are apart, come from
-  // GitHub's Macs with an M1, at 2360 x 1640 and smaller
+  // Milliseconds at the speed of an M1, for n million pixels: base + n * pixel (+ area: the land in view). One formula for the
+  // benchmark in Crystall ("bench", about 6 minutes) of two real devices at their full size:
+  //   iPad Air (M1)    6, 9, 14 chunks: 597, 515, 207    MakeUp 38, BSL 22, Complementary 17, Bliss 11, Crystall at its maximum 38
+  //   iPhone 15 (A16)  5, 8, 12 chunks: 506, 256, 138    MakeUp 39, BSL 19, Complementary 13-16, Bliss 9, Photon 14, Solas 12, Crystall 57
+  // How a pack's work splits into base and pixel, and how far the levels are apart, comes from GitHub's Macs with an M1
   const M1 = { cpu: 2165, gpu: 27330 };
-  const CPU = { base: .075, chunk: 2.05 }, PLAIN = { base: .2, pixel: .18 };
-  const LEVELS = ['Fast', 'Normal', 'Beautiful'];
+  const CPU = { base: .056, chunk: .53 }, PLAIN = { base: .24, pixel: .056, area: 2.21 };
+  const LEVELS = ['Fast', 'Normal', 'Beautiful', 'Everything at maximum'];
   const PACKS = [
-    { name: 'Crystall shader', levels: [{ base: 5.85, pixel: 2.1 }, { base: 6.55, pixel: 2.38 }, { base: 6.9, pixel: 2.5 }], cpu: .8 },
-    { name: 'MakeUp Ultra Fast', base: 4.75, pixel: 3.06, cpu: .8 },
-    { name: 'BSL', base: 8.8, pixel: 5.3, cpu: .9 },
-    { name: 'Complementary', base: 8.4, pixel: 7.7, cpu: .9 },
-    { name: 'Bliss', base: 9.25, pixel: 12.98, cpu: 1 }];
+    { name: 'Crystall shader', levels: [{ base: 4.2, pixel: .81 }, { base: 4.8, pixel: .93 }, { base: 5.1, pixel: .98 }, { base: 5.8, pixel: 3.15 }], cpu: .8 },
+    { name: 'MakeUp Ultra Fast', base: 4.45, pixel: 2.86, cpu: .8 },
+    { name: 'BSL', base: 8.76, pixel: 5.26, cpu: .9 },
+    { name: 'Complementary', base: 8.55, pixel: 7.87, cpu: .9 },
+    { name: 'Photon', base: 6, pixel: 8.4, cpu: 1 },
+    { name: 'Solas', base: 9.7, pixel: 9, cpu: 1 },
+    { name: 'Bliss', base: 9.65, pixel: 13.53, cpu: 1 }];
   // An iPhone or iPad next to the Mac with the same chip: the game shares it with iOS, and the case has no fan
   const DEVICE = { cpu: .8, gpu: .8 };
   // What happens in the game: the processor's work, and the graphics chip's
-  const DOING = { calm: [1, 1], bench: [1, 1], explore: [1.5, 1.1], busy: [2.2, 1.15] };
+  const DOING = { calm: [1, 1], bench: [1, 1], explore: [1.5, 1.15], busy: [2.2, 1.3] };
   // Looking at the sky is faster than looking over a forest
   const FROM = 1.2, TO = .82;
 
   const area = far => ((2 * far + 1) / 25) ** 2;
   const calculate = (d, pack, set) => {
     const pixels = d.w * d.h / 1e6 * set.size * set.size, doing = DOING[set.doing];
-    const speed = (d.hot + (1 - d.hot) * Math.exp(-set.minutes / 8)) * (set.saver ? .6 : 1) * ((pack ? set.shader : set.plain) || 1);
+    const speed = (d.hot + (1 - d.hot) * Math.exp(-set.minutes / 8)) * (d.phone ? .95 : 1) * (set.saver ? .6 : 1) * ((pack ? set.shader : set.plain) || 1);
     const p = pack ? pack.levels ? pack.levels[set.level] : pack : PLAIN;
     const cpu = (CPU.base + CPU.chunk * area(set.far) + (pack ? pack.cpu * (.6 + .4 * area(set.far)) : 0)) * doing[0] * M1.cpu / d.cpu / DEVICE.cpu / speed;
-    const gpu = (p.base + p.pixel * pixels) * doing[1] * M1.gpu / d.gpu / DEVICE.gpu / speed;
+    const gpu = (p.base + p.pixel * pixels + (p.area || 0) * area(set.far)) * doing[1] * M1.gpu / d.gpu / DEVICE.gpu / speed;
     // The two work at the same time, but wait for each other a little
     const ms = Math.max(cpu, gpu) + .3 * Math.min(cpu, gpu), most = set.saver ? Math.min(d.hz, 60) : d.hz, cap = set.free ? Infinity : most;
     const at = f => Math.max(1, Math.min(1000 / (ms * f), cap));
-    return { ms, can: 1000 / ms, fps: at(1), low: at(FROM), high: at(TO), most, limit: !set.free && 1000 / (ms * FROM) >= most ? 'screen' : cpu > gpu ? 'cpu' : 'gpu' };
+    return { ms, can: 1000 / ms, fps: at(1), low: at(FROM), high: at(TO), most, limit: !set.free && 1000 / (ms * FROM) >= most ? 'screen' : cpu > gpu || !pack && p.area * area(set.far) > p.pixel * pixels ? 'land' : 'gpu' };
   };
   // 32 to 46 would sound as if we knew it exactly
   const round = n => n < 20 ? Math.round(n) : Math.round(n / 5) * 5;
@@ -176,7 +178,7 @@ iPad mini (1st generation)|A5|1024x768|60|0.5|9`;
     return found;
   };
 
-  const why = r => r.limit === 'screen' ? t('The most this screen can show. The chip could do about {n}.', { n: Lang.number(round(r.can)) }) : r.limit === 'cpu' ? t('The processor sets the limit. A shorter render distance helps.') : t('The graphics chip sets the limit. A lower resolution helps.');
+  const why = r => r.limit === 'screen' ? t('The most this screen can show. The chip could do about {n}.', { n: Lang.number(round(r.can)) }) : r.limit === 'land' ? t('The land in view sets the limit. A shorter render distance helps.') : t('The graphics chip sets the limit. A lower resolution helps.');
   const make = (tag, text) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; return e; };
   const memory = d => Lang.number(d.ram) + ' GB';
   let goal = 60;
