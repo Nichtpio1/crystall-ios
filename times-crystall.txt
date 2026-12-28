@@ -1,2 +1,9 @@
-title: 475 fps, median 1.51 ms, slowest 1% 9.33 ms, graphics chip 0.77 ms
-crystall day: 205 fps, median 4.34 ms, slowest 1% 16.44 ms, graphics chip 4.68 ms
+title: 339 fps, median 1.94 ms, slowest 1% 11.05 ms, graphics chip 1.29 ms
+cherry_grove 12 chunks plain: 407 fps, median 2.12 ms, slowest 1% 9.04 ms, graphics chip 1.95 ms
+cherry_grove 12 chunks crystall: 175 fps, median 5.32 ms, slowest 1% 15.19 ms, graphics chip 5.67 ms
+river 12 chunks plain: 442 fps, median 2.07 ms, slowest 1% 6.79 ms, graphics chip 1.81 ms
+river 12 chunks crystall: 201 fps, median 4.77 ms, slowest 1% 9.38 ms, graphics chip 4.95 ms
+beach 12 chunks plain: 505 fps, median 1.82 ms, slowest 1% 6.20 ms, graphics chip 1.41 ms
+beach 12 chunks crystall: 191 fps, median 4.89 ms, slowest 1% 13.94 ms, graphics chip 5.18 ms
+flower_forest 12 chunks plain: 435 fps, median 2.07 ms, slowest 1% 6.90 ms, graphics chip 1.82 ms
+flower_forest 12 chunks crystall: 263 fps, median 3.78 ms, slowest 1% 6.83 ms, graphics chip 3.76 ms
