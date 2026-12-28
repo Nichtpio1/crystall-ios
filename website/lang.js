@@ -23,7 +23,7 @@
   // English is there at once. Another language is a file: the page shows itself when it has arrived, or after a second without it
   const show = () => root.style.removeProperty('visibility');
   if (lang !== 'en') { root.style.visibility = 'hidden'; setTimeout(show, 1200); }
-  const file = lang === 'en' ? Promise.resolve({}) : fetch(`lang/${lang}.json`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const file = lang === 'en' ? Promise.resolve({}) : fetch(`lang/${lang}.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   const page = new Promise(done => document.readyState === 'loading' ? addEventListener('DOMContentLoaded', done) : done());
   const ready = Promise.all([file, page]).then(([data]) => {
     words = data;

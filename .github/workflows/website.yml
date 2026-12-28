@@ -54,6 +54,8 @@ jobs:
       - run: python3 .github/notes.py test && { python3 .github/notes.py website || echo "::warning::no news.json"; }
         env:
           GH_TOKEN: ${{ github.token }}
+      # A new page never runs with an old script
+      - run: python3 website/fresh.py website && rm website/fresh.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: website }
