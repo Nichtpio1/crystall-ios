@@ -1,6 +1,7 @@
 // Crystall's side of the connection to Crystall for Windows, on a Mac: a folder instead of the versions, a drawn picture and
 // a made sound instead of a game. scripts/pclink_test.sh lets windows/Crystall.Check talk to it.
-//   test_link <folder>      prints its port; the player "types" what stands in <folder>/typed
+//   test_link <folder>           prints its port; the player "types" what stands in <folder>/typed
+//   test_link <folder> client    one device with another: a paired one, then guests with an invitation
 #import "link_client.h"
 #import "link_stream.h"
 #import <Metal/Metal.h>
