@@ -16,6 +16,8 @@
       logWhy: "The log shows what went wrong. Only the developer of Crystall can read it, and it is deleted after 90 days. Names, addresses and sign-in data are taken out before it is sent.",
       what: "Version, device type and result are shown at once. Your text and the model are shown after the developer has read them.",
       send: "Send report", sending: "Sending…", thanks: "Thank you, the report has arrived.", again: "Write another one", close: "Close",
+      mended: "Fixed", mendedIn: "Fixed in {v}. The player has not confirmed it yet.", wasFixed: "Reported as “{p}”, fixed in {v}", still: "Still not solved in {v}",
+      find: "1.21.11 or Legends", findName: "Search a version or a game", allDevices: "All devices", allRenderers: "All renderers", loading: "Loading…", nobody: "Nobody has reported this yet.", none: "No reports yet. Yours can be the first.", noMods: "no mods", autoRenderer: "Automatic renderer", others: "Other",
       fixed: "What you reported is fixed", fixedWhat: "You wrote about {g}: “{p}”. That is fixed in Crystall {v}.", fixedTry: "Please try it again. Does it work now?", fixedGet: "You have {a}. Update Crystall, then try it again.",
       fixedYes: "It works", fixedNo: "Still not", fixedGood: "Great, thank you! Your report now says that it works.", fixedBad: "Thank you, then we look at it again. A new report with the log helps most.",
       offline: "The server for reports does not answer. Please try again later.", share: "Share the log instead",
@@ -34,6 +36,8 @@
       logWhy: "يبيّن السجل ما الذي حدث. لا يقرؤه إلا مطوّر Crystall ويُحذف بعد 90 يومًا. تُزال منه الأسماء والعناوين وبيانات تسجيل الدخول قبل الإرسال.",
       what: "يظهر الإصدار ونوع الجهاز والنتيجة فورًا. أما نصك والطراز فيظهران بعد أن يقرأهما المطوّر.",
       send: "إرسال البلاغ", sending: "جارٍ الإرسال…", thanks: "شكرًا، وصل البلاغ.", again: "كتابة بلاغ آخر", close: "إغلاق",
+      mended: "تم الإصلاح", mendedIn: "تم الإصلاح في {v}. لم يؤكده اللاعب بعد.", wasFixed: "أُبلغ عنه: «{p}»، وأُصلح في {v}", still: "لم يُحل بعد في {v}",
+      find: "1.21.11 أو Legends", findName: "ابحث عن إصدار أو لعبة", allDevices: "كل الأجهزة", allRenderers: "كل محركات الرسم", loading: "جارٍ التحميل…", nobody: "لم يبلغ أحد عن هذا بعد.", none: "لا توجد بلاغات بعد. يمكن أن يكون بلاغك الأول.", noMods: "بدون مودّات", autoRenderer: "محرك رسم تلقائي", others: "آخر",
       fixed: "تم إصلاح ما أبلغت عنه", fixedWhat: "كتبت عن {g}: «{p}». تم إصلاح ذلك في Crystall {v}.", fixedTry: "جرّبه مرة أخرى من فضلك. هل يعمل الآن؟", fixedGet: "لديك {a}. حدّث Crystall ثم جرّبه مرة أخرى.",
       fixedYes: "يعمل", fixedNo: "ليس بعد", fixedGood: "رائع، شكرًا! يقول بلاغك الآن إنه يعمل.", fixedBad: "شكرًا، سننظر فيه مرة أخرى. أكثر ما يساعد بلاغ جديد مع السجل.",
       offline: "خادم البلاغات لا يجيب. حاول لاحقًا من فضلك.", share: "مشاركة السجل بدلًا من ذلك",
@@ -51,6 +55,8 @@
       logWhy: "Das Log zeigt, was schiefging. Nur der Entwickler von Crystall kann es lesen, nach 90 Tagen wird es gelöscht. Namen, Adressen und Anmeldedaten werden vor dem Senden entfernt.",
       what: "Version, Geräteart und Ergebnis erscheinen sofort. Dein Text und das Modell erscheinen, nachdem der Entwickler sie gelesen hat.",
       send: "Bericht senden", sending: "Wird gesendet…", thanks: "Danke, der Bericht ist angekommen.", again: "Noch einen schreiben", close: "Schließen",
+      mended: "Behoben", mendedIn: "Behoben in {v}. Der Spieler hat es noch nicht bestätigt.", wasFixed: "Gemeldet als „{p}“, behoben in {v}", still: "Immer noch nicht gelöst in {v}",
+      find: "1.21.11 oder Legends", findName: "Version oder Spiel suchen", allDevices: "Alle Geräte", allRenderers: "Alle Renderer", loading: "Lädt…", nobody: "Dazu gibt es noch keinen Bericht.", none: "Noch keine Berichte. Deiner kann der erste sein.", noMods: "ohne Mods", autoRenderer: "Automatischer Renderer", others: "Andere",
       fixed: "Dein gemeldeter Fehler ist behoben", fixedWhat: "Du hast zu {g} geschrieben: „{p}“. Das ist in Crystall {v} behoben.", fixedTry: "Bitte probier es noch einmal. Läuft es jetzt?", fixedGet: "Du hast {a}. Aktualisiere Crystall und probier es dann noch einmal.",
       fixedYes: "Es läuft", fixedNo: "Immer noch nicht", fixedGood: "Super, danke! In deinem Bericht steht jetzt, dass es läuft.", fixedBad: "Danke, dann schauen wir es uns noch einmal an. Am meisten hilft ein neuer Bericht mit dem Log.",
       offline: "Der Server für Berichte antwortet nicht. Bitte versuch es später noch einmal.", share: "Stattdessen das Log teilen"
@@ -138,8 +144,8 @@
   };
 
   // ---------------- building blocks ----------------
-  var CSS = ".cr{--c:var(--card,#221c2a);--f:var(--field,rgba(127,120,140,.2));--t:var(--label,#f6f2fa);--s:var(--label2,#c5bbd1);--a:var(--accent-fill,#8b46c8);--l:var(--sep,#4a3e58);--good:#57d47c;--mid:#ffb84d;--bad:#ff7d76;color:var(--t);font-size:16px;line-height:1.45;text-align:start}"
-    + ":root:not(.dark) .cr.app{--good:#1c7a36;--mid:#8f4a00;--bad:#c0271f}@media(prefers-color-scheme:dark){:root:not(.light) .cr.app{--good:#57d47c;--mid:#ffb84d;--bad:#ff7d76}}"
+  var CSS = ".cr{--c:var(--card,#221c2a);--f:var(--field,rgba(127,120,140,.2));--t:var(--label,#f6f2fa);--s:var(--label2,#c5bbd1);--a:var(--accent-fill,#8b46c8);--l:var(--sep,#4a3e58);--good:#57d47c;--mid:#ffb84d;--bad:#ff7d76;--new:#6fb3ff;color:var(--t);font-size:16px;line-height:1.45;text-align:start}"
+    + ":root:not(.dark) .cr.app{--good:#1c7a36;--mid:#8f4a00;--bad:#c0271f;--new:#1f5fae}@media(prefers-color-scheme:dark){:root:not(.light) .cr.app{--good:#57d47c;--mid:#ffb84d;--bad:#ff7d76;--new:#6fb3ff}}"
     + ".cr *{box-sizing:border-box}.cr h3{font-size:22px;margin:0 0 6px;line-height:1.2}.cr p{margin:0}.cr .soft{color:var(--s);font-size:15px;max-width:44em}"
     + ".cr label,.cr legend{display:block;font-weight:600;font-size:15px;margin:0 0 7px;padding:0}.cr fieldset{border:0;margin:20px 0 0;padding:0;min-width:0}.cr .f{margin-top:20px}"
     + ".cr input:not([type=checkbox]):not([type=radio]),.cr select,.cr textarea{width:100%;min-height:46px;padding:10px 13px;border:1px solid var(--l);border-radius:10px;background:var(--f);color:var(--t);font:inherit;font-size:16px;-webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none}"
@@ -147,7 +153,7 @@
     + ".cr .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px 16px;margin-top:20px}"
     + ".cr .chips{display:flex;flex-wrap:wrap;gap:8px}.cr .chip{position:relative;margin:0;font-weight:400;font-size:16px}.cr .chip input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}"
     + ".cr .chip span{display:flex;align-items:center;gap:9px;min-height:46px;padding:9px 17px;border-radius:10px;background:var(--f);border:2px solid transparent}.cr .chip input:checked+span{border-color:var(--a);font-weight:600}.cr .chip input:focus-visible+span,.cr :focus-visible{outline:3px solid var(--a);outline-offset:2px}"
-    + ".cr i.dot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}.cr .works{background:var(--good)}.cr .problems{background:var(--mid)}.cr .broken{background:var(--bad)}"
+    + ".cr i.dot{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}.cr .works{background:var(--good)}.cr .problems{background:var(--mid)}.cr .broken{background:var(--bad)}.cr .mended{background:var(--new)}"
     + ".cr .go{min-height:50px;padding:11px 28px;border-radius:99px;border:0;background:var(--a);color:#fff;font:inherit;font-weight:600;cursor:pointer}.cr .go:disabled{opacity:.6}.cr .plain{min-height:50px;padding:11px 22px;border-radius:99px;border:0;background:var(--f);color:var(--t);font:inherit;font-weight:600;cursor:pointer}"
     + ".cr .end{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}.cr .say{margin-top:14px;font-weight:600}.cr .say.no{color:var(--bad)}.cr .say:empty{display:none}"
     + ".cr .check{display:flex;align-items:center;gap:11px;min-height:44px;margin:0}.cr .check input{width:22px;height:22px;accent-color:var(--a);margin:0;flex:none}"
@@ -321,8 +327,7 @@
   }
 
   // ---------------- the list ----------------
-  function dateOf(n) { return new Date(n).toLocaleDateString("en", { day: "numeric", month: "short", year: "numeric" }); }
-  function label(kind, k) { return LISTS[kind][k] || { vanilla: "no mods", auto: "Automatic renderer", other: "Other " + kind }[k] || ""; }
+  function dateOf(n, lang) { return new Date(n).toLocaleDateString(lang === "ar" ? "ar-u-nu-latn" : lang || "en", { day: "numeric", month: "short", year: "numeric" }); }
   function newer(a, b) {
     // The other games before the versions of Minecraft: Java Edition
     var ga = GAMES.indexOf(a), gb = GAMES.indexOf(b);
@@ -334,39 +339,48 @@
     for (var i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (y[i] || 0) - (x[i] || 0);
     return a < b ? 1 : -1;
   }
-  function verdict(n) { var all = n.works + n.problems + n.broken; return n.works * 2 >= all && n.works >= n.broken ? "works" : n.broken * 2 > all ? "broken" : "problems"; }
+  // mended: reported as broken and fixed since, but the player has not said yet that it works
+  var STATES = ["works", "mended", "problems", "broken"];
+  function verdict(n) {
+    var bad = n.problems + n.broken, all = n.works + n.mended + bad;
+    if ((n.works + n.mended) * 2 >= all && n.works + n.mended >= n.broken) return n.works >= n.mended ? "works" : "mended";
+    return n.broken * 2 > all ? "broken" : "problems";
+  }
   function list(host, info) {
-    var ui = start(host, info || {}), rows = [], words = { works: "Works", problems: "Has problems", broken: "Doesn’t run" };
-    var find = make("input", { type: "search", placeholder: "1.21.11 or Legends", "aria-label": "Search a version or a game" }), device = choice(LISTS.platform, ui.t, "All devices"), renderer = choice(LISTS.renderer, function (k) { return label("renderer", k); }, "All renderers");
-    device.setAttribute("aria-label", "Device"); renderer.setAttribute("aria-label", "Renderer");
-    var sum = make("div", { cls: "sum" }), entries = make("div", { cls: "entries" }), note = make("p", { cls: "soft", role: "status", style: "margin-top:18px", text: "Loading…" });
+    var ui = start(host, info || {}), t = ui.t, rows = [];
+    function label(kind, k) { return LISTS[kind][k] || (k === "vanilla" ? t("noMods") : k === "auto" ? t("autoRenderer") : k === "other" ? t("others") : ""); }
+    var find = make("input", { type: "search", placeholder: t("find"), "aria-label": t("findName") }), device = choice(LISTS.platform, t, t("allDevices")), renderer = choice(LISTS.renderer, function (k) { return label("renderer", k); }, t("allRenderers"));
+    device.setAttribute("aria-label", t("device")); renderer.setAttribute("aria-label", t("renderer"));
+    var sum = make("div", { cls: "sum" }), entries = make("div", { cls: "entries" }), note = make("p", { cls: "soft", role: "status", style: "margin-top:18px", text: t("loading") });
     [make("div", { cls: "tools" }, [find, device, renderer]), sum, note, entries].forEach(function (e) { ui.box.appendChild(e); });
     function draw() {
-      var games = {}, total = { works: 0, problems: 0, broken: 0 }, want = find.value.trim().toLowerCase();
+      var games = {}, total = { works: 0, mended: 0, problems: 0, broken: 0 }, want = find.value.trim().toLowerCase();
       rows.forEach(function (r) {
         if (want && (GAMES.indexOf(r.game) < 0 ? r.game.toLowerCase().indexOf(want) !== 0 : r.game.toLowerCase().indexOf(want) < 0) || device.value && r.platform !== device.value || renderer.value && r.renderer !== renderer.value || total[r.result] == null) return;
-        var g = games[r.game] = games[r.game] || { works: 0, problems: 0, broken: 0 };
-        g[r.result] += r.n; total[r.result] += r.n;
+        var g = games[r.game] = games[r.game] || { works: 0, mended: 0, problems: 0, broken: 0 }, mended = r.fixed || 0;
+        g[r.result] += r.n - mended; total[r.result] += r.n - mended;
+        g.mended += mended; total.mended += mended;
       });
       sum.textContent = ""; entries.textContent = "";
-      LISTS.result.forEach(function (k) { sum.appendChild(make("span", {}, [make("i", { cls: "dot " + k }), words[k] + " ", make("b", { text: total[k] })])); });
+      STATES.forEach(function (k) { if (k !== "mended" || total[k]) sum.appendChild(make("span", {}, [make("i", { cls: "dot " + k }), t(k) + " ", make("b", { text: total[k] })])); });
       var names = Object.keys(games).sort(newer);
       entries.hidden = !names.length; sum.hidden = !rows.length;
       note.hidden = !!names.length;
-      note.textContent = rows.length ? "Nobody has reported this yet." : "No reports yet. Yours can be the first.";
+      note.textContent = t(rows.length ? "nobody" : "none");
       names.forEach(function (name) {
-        var g = games[name], all = g.works + g.problems + g.broken, is = verdict(g), inside = make("div", { cls: "in" }), open = make("details", { ontoggle: function () {
+        var g = games[name], all = g.works + g.mended + g.problems + g.broken, is = verdict(g), inside = make("div", { cls: "in" }), open = make("details", { ontoggle: function () {
           if (!open.open || inside.firstChild) return;
-          inside.appendChild(make("p", { cls: "soft", text: "Loading…" }));
+          inside.appendChild(make("p", { cls: "soft", text: t("loading") }));
           call("version?game=" + encodeURIComponent(name)).then(function (d) {
             inside.textContent = "";
             d.reports.filter(function (r) { return (!device.value || r.platform === device.value) && (!renderer.value || r.renderer === renderer.value); }).forEach(function (r) {
-              inside.appendChild(make("div", { cls: "one" }, [make("div", {}, [make("i", { cls: "dot " + r.result, style: "margin-right:9px" }), make("b", { text: r.result === "works" ? words.works : r.problem ? ui.t(r.problem) : words[r.result] })]),
-                make("div", { cls: "soft", text: [r.device || label("platform", r.platform), label("loader", r.loader), label("renderer", r.renderer), r.extra, r.app && "Crystall " + r.app, dateOf(r.made)].filter(Boolean).join(" · ") }), r.fixed ? make("div", { cls: "soft", text: (r.was && r.result === "works" ? "Reported as “" + ui.t(r.was.split("/")[1] || r.was.split("/")[0]) + "”, fixed" : r.answer > 1 ? "Still not solved" : "Fixed") + " in " + r.fixed }) : null, r.text ? make("p", { text: r.text }) : null]));
+              var wrong = r.problem ? t(r.problem) : t(r.result), mended = r.fixed && !r.answer && r.result !== "works";
+              inside.appendChild(make("div", { cls: "one" }, [make("div", {}, [make("i", { cls: "dot " + (mended ? "mended" : r.result), style: "margin-inline-end:9px" }), make("b", { text: r.result === "works" ? t("works") : mended ? t("mended") + ": " + wrong : wrong })]),
+                make("div", { cls: "soft", text: [r.device || label("platform", r.platform), label("loader", r.loader), label("renderer", r.renderer), r.extra, r.app && "Crystall " + r.app, dateOf(r.made, (info || {}).lang)].filter(Boolean).join(" · ") }), r.fixed && (mended || r.was || r.answer > 1) ? make("div", { cls: "soft", text: t(mended ? "mendedIn" : r.result === "works" ? "wasFixed" : "still").replace("{p}", t(r.was.split("/")[1] || r.was.split("/")[0])).replace("{v}", r.fixed) }) : null, r.text ? make("p", { text: r.text }) : null]));
             });
           }).catch(function () { inside.textContent = ""; inside.appendChild(make("p", { cls: "soft", text: ui.t("offline") })); });
-        } }, [make("summary", {}, [make("b", { text: name === "Crystall" ? "The Crystall app" : name }), make("span", { cls: "bar", role: "img", "aria-label": g.works + " works, " + g.problems + " problems, " + g.broken + " do not run" }, LISTS.result.map(function (k) { return g[k] ? make("i", { cls: k, style: "flex:" + g[k] }) : null; })),
-          make("span", { cls: "badge" }, [make("i", { cls: "dot " + is }), words[is] + " (" + all + ")"])]), inside]);
+        } }, [make("summary", {}, [make("b", { text: name === "Crystall" ? t("itself") : name }), make("span", { cls: "bar", role: "img", "aria-label": STATES.map(function (k) { return t(k) + " " + g[k]; }).join(", ") }, STATES.map(function (k) { return g[k] ? make("i", { cls: k, style: "flex:" + g[k] }) : null; })),
+          make("span", { cls: "badge" }, [make("i", { cls: "dot " + is }), t(is) + " (" + all + ")"])]), inside]);
         entries.appendChild(open);
       });
     }

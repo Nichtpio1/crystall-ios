@@ -3,6 +3,7 @@
 //   GET  /api/reviews   the shown reviews                       POST /api/report, /api/review
 //   POST /api/mine      what became of the reports this device sent (each has a ticket that only its device knows)
 //   POST /api/again     after a fix: it works now, or it still does not
+//   GET  /api/ideas     how many want each idea of website/ideas.json        POST /api/vote   { idea, on }
 //   /admin/...          for website/admin.html, where the developer reads and shows them (with the key that page made for itself)
 // To put it online: paste this file into the editor of the Worker 'crystall' in the Cloudflare page. The database is bound as DB.
 // What a report says with fixed words is counted at once. Anything a person typed is only shown after the developer looked at it.
@@ -65,6 +66,7 @@ let grown;
 const grow = env => grown ||= (async () => {
   try { await env.DB.prepare('SELECT fixed, answer, was, again FROM reports LIMIT 1').first(); }
   catch { for (const column of LATER) try { await env.DB.prepare(`ALTER TABLE reports ADD COLUMN ${column}`).run(); } catch { /* it is there already */ } }
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS votes (idea TEXT NOT NULL, who TEXT NOT NULL, made INTEGER NOT NULL, PRIMARY KEY (idea, who))').run();
 })();
 const isApp = text => /^[0-9]{1,3}(?:\.[0-9]{1,4}){1,3}(?:b[0-9]{1,4})?$/.test(text);
 const ticket = async (env, id) => (await sign(env, 'ticket|' + id)).slice(0, 32);
@@ -145,7 +147,7 @@ async function keep(key, make) {
 const cached = async (key, make) => json(await keep(key, make), 200, { 'cache-control': 'public, max-age=60' });
 
 const list = env => cached('list', async () => {
-  const { results } = await env.DB.prepare('SELECT game, platform, renderer, result, COUNT(*) AS n, MAX(made) AS last FROM reports WHERE state < 2 GROUP BY game, platform, renderer, result').all();
+  const { results } = await env.DB.prepare('SELECT game, platform, renderer, result, COUNT(*) AS n, SUM(fixed <> '' AND answer = 0 AND result <> 'works') AS fixed, MAX(made) AS last FROM reports WHERE state < 2 GROUP BY game, platform, renderer, result').all();
   return { rows: results };
 });
 const version = (env, game) => cached('v ' + game, async () => {
@@ -162,6 +164,30 @@ const reviews = env => cached('reviews', async () => {
   const count = all.results.reduce((a, r) => a + r.n, 0);
   return { count, average: count ? all.results.reduce((a, r) => a + r.n * r.stars, 0) / count : 0, stars: Object.fromEntries(all.results.map(r => [r.stars, r.n])), reviews: last.results };
 });
+
+// Only the ideas of the website can be voted for. One vote for each idea and internet address, which is kept only as a signature
+let ideas, ideasUntil = 0;
+async function known(env) {
+  if (Date.now() > ideasUntil) {
+    try { ideas = (await (await fetch(env.IDEAS || 'https://nichtpio1.github.io/crystall-ios/ideas.json')).json()).map(i => i.id); ideasUntil = Date.now() + 600000; }
+    catch (e) { if (!ideas) throw e; }
+  }
+  return ideas;
+}
+const votes = env => cached('ideas', async () => {
+  const { results } = await env.DB.prepare('SELECT idea, COUNT(*) AS n FROM votes GROUP BY idea').all();
+  return { votes: Object.fromEntries(results.map(r => [r.idea, r.n])) };
+});
+async function vote(request, env) {
+  const m = await body(request, 1000);
+  if (typeof m.on !== 'boolean' || !(await known(env)).includes(m.idea)) throw new Wrong('This idea is not on the list.');
+  await limit(env, request, 'vote', 80);
+  const ip = request.headers.get('cf-connecting-ip') || '', who = (await sign(env, 'voter|' + (ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip))).slice(0, 32);
+  if (m.on) await env.DB.prepare('INSERT OR IGNORE INTO votes (idea, who, made) VALUES (?, ?, ?)').bind(m.idea, who, Date.now()).run();
+  else await env.DB.prepare('DELETE FROM votes WHERE idea = ? AND who = ?').bind(m.idea, who).run();
+  kept.delete('ideas');
+  return json({ ok: true, n: (await env.DB.prepare('SELECT COUNT(*) AS n FROM votes WHERE idea = ?').bind(m.idea).first()).n });
+}
 
 async function admin(request, env, url) {
   // The first browser gets the key, but only after the owner put the row 'open' into the database
@@ -229,6 +255,8 @@ export default {
       if (get && url.pathname === '/api/list') return await list(env);
       if (get && url.pathname === '/api/version') return await version(env, words(url.searchParams.get('game'), 24));
       if (get && url.pathname === '/api/reviews') return await reviews(env);
+      if (get && url.pathname === '/api/ideas') return await votes(env);
+      if (request.method === 'POST' && url.pathname === '/api/vote') return await vote(request, env);
       if (request.method === 'POST' && url.pathname === '/api/report') return await report(request, env);
       if (request.method === 'POST' && url.pathname === '/api/mine') return await mine(request, env);
       if (request.method === 'POST' && url.pathname === '/api/again') return await again(request, env);

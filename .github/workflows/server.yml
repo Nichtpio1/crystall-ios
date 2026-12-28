@@ -22,7 +22,9 @@ jobs:
           npx wrangler d1 execute crystall --local --command "INSERT INTO setup VALUES ('open', '')" > /dev/null
           # The database online is older than some columns: the server has to add them by itself
           for c in fixed answer was again; do npx wrangler d1 execute crystall --local --command "ALTER TABLE reports DROP COLUMN $c" > /dev/null; done
-          npx wrangler dev --local --port 8787 > dev.log 2>&1 & 
+          npx wrangler d1 execute crystall --local --command 'DROP TABLE votes' > /dev/null
+          python3 -m http.server 8786 -d ../website > /dev/null 2>&1 &
+          npx wrangler dev --local --port 8787 --var IDEAS:http://localhost:8786/ideas.json > dev.log 2>&1 & 
           for i in $(seq 60); do curl -s -o /dev/null http://localhost:8787/admin && break; sleep 1; done
           node test.mjs http://localhost:8787 > test.log 2>&1; r=$?; cat test.log
           [ $r = 0 ] || { { grep FAILED test.log; tail -4 test.log; grep -iE 'error' dev.log | head -4; } | head -9 | while read -r l; do echo "::error::$l"; done; exit 1; }
