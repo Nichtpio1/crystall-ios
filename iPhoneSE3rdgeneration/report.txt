@@ -104,6 +104,7 @@ tall-28-modpack-8 cut off: "Tailor-made list of popular mods to enhance your gam
 tall-28-modpack-8 cut off: "Tailor-made list of popular mods to enhance your gameplay experience while playing Wynncraft on Lunar Client." has 288 x 18, needs 764 x 18
 tall-28-modpack-8 cut off: "The only performance modpack you'll ever need." has 280 x 18, needs 334 x 18
 tall-30-version-editor cut off: ". -> /Documents/instances/default" has 164 x 17, needs 258 x 20
+tall-30-version-editor-2 cut off: ". -> /Documents/instances/default" has 164 x 17, needs 258 x 20
 tall-31-version-chooser cut off: ". -> /Documents/instances/default" has 164 x 17, needs 258 x 20
 tall-33-touch-editor beside the screen: ControlButton "Inventory" {{-10.199999809265137, 0}, {100, 40}}
 tall-33-touch-editor beside the screen: ControlSubButton "Debug / Menu" {{294, 1.791259765625}, {96, 40}}
