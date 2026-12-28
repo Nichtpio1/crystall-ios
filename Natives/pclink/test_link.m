@@ -1,6 +1,7 @@
 // Crystall's side of the connection to Crystall for Windows, on a Mac: a folder instead of the versions, a drawn picture and
 // a made sound instead of a game. scripts/pclink_test.sh lets windows/Crystall.Check talk to it.
-//   test_link <folder>      prints its port; the player "types" what stands in <folder>/typed
+//   test_link <folder>           prints its port; the player "types" what stands in <folder>/typed
+//   test_link <folder> client    one device with another: a paired one, then guests with an invitation
 #import "link_client.h"
 #import "link_stream.h"
 #import <Metal/Metal.h>
@@ -66,6 +67,10 @@ static void Play(void) {
     }];
 }
 
+static CrystallLinkInvite *invited;
+static BOOL ownOff;
+static atomic_int changes;
+
 @interface TestHome : NSObject <CrystallLinkHome>
 @end
 @implementation TestHome {
@@ -85,6 +90,9 @@ static void Play(void) {
         return _known;
     }
 }
+- (BOOL)ownDevices { return !ownOff; }
+- (CrystallLinkInvite *)invite { return invited; }
+- (void)viewersChanged { changes++; }
 - (NSData *)ownIdentity { return [@"0123456789abcdef" dataUsingEncoding:NSUTF8StringEncoding]; }
 - (NSString *)codeForPC:(NSString *)name gone:(BOOL (^)(void))gone {
     NSString *file = [root stringByAppendingPathComponent:@"typed"];
@@ -119,7 +127,7 @@ static void Play(void) {
 - (NSString *)stream:(NSDictionary *)wish to:(CrystallLinkPeer *)peer {
     SenderEngine engine = {OnKey, OnPointer, OnPad, Look, SetTap, OnText};
     LinkSender sender = {CrystallDirectStart, CrystallDirectInput, CrystallDirectStop};
-    input = [NSMutableString new];
+    if (!peer.guest) input = [NSMutableString new];
     int pictures = drawn, sounds = played;
     NSString *problem = CrystallLinkStream(peer, wish, engine, sender, ^{ return YES; }, ^NSString *(double seconds) { return never ? @"Nothing will come" : nil; }, ^(BOOL on) { Note([NSString stringWithFormat:@"dark %d", on]); });
     [[NSString stringWithFormat:@"%d %d", drawn - pictures, played - sounds] writeToFile:[root stringByAppendingPathComponent:@"made"] atomically:YES encoding:NSUTF8StringEncoding error:nil];
@@ -136,6 +144,163 @@ static void Check(BOOL ok, NSString *what) {
     printf("%s%s\n", ok ? "ok      " : "FAILED  ", what.UTF8String);
     fflush(stdout);
     if (!ok) bad++;
+}
+
+// Somebody who came with an invitation, and somebody who tries to do more than that
+static void Guests(void) {
+    CrystallLink *link = [[CrystallLink alloc] initWithHome:[TestHome new]];
+    uint16_t port = [link startOnPort:51698];
+    NSData *(^person)(NSString *) = ^(NSString *name) { return [name dataUsingEncoding:NSUTF8StringEncoding]; };
+    NSData *anna = person(@"anna's iPhone!!!"), *ben = person(@"ben's old iPad!!"), *eve = person(@"eve wants in!!!!");
+    CrystallLinkPeer *(^come)(NSData *, NSString *, CrystallLinkProblem *) = ^(NSData *who, NSString *code, CrystallLinkProblem *problem) {
+        return [CrystallLinkPeer visit:@"127.0.0.1" port:port identity:who back:NO key:^(NSData *host) { return [CrystallLinkInvite keyOf:code host:host]; } problem:problem];
+    };
+    // In: it answers to its name
+    BOOL (^in)(CrystallLinkPeer *, NSString *) = ^BOOL(CrystallLinkPeer *peer, NSString *name) { return [peer ask:@{@"do": @"hello", @"name": name} problem:NULL] != nil; };
+    CrystallLinkProblem problem;
+    Check(!come(eve, @"2345-6789", &problem) && problem == CrystallLinkNoInvite, @"nobody gets in while nobody is invited");
+    invited = [[CrystallLinkInvite alloc] initWithIdentity:person(@"0123456789abcdef")];
+    NSString *code = invited.code;
+    Check([code rangeOfString:@"^[2-9A-HJKMNP-TV-Z]{4}-[2-9A-HJKMNP-TV-Z]{4}$" options:NSRegularExpressionSearch].length == 9, [@"a code is made: " stringByAppendingString:code]);
+    [invited renew];
+    Check(![invited.code isEqualToString:code], @"and another one each time");
+    code = invited.code;
+    Check(![CrystallLinkInvite keyOf:@"ABCD-234" host:anna] && ![CrystallLinkInvite keyOf:@"ABCD-2340" host:anna] && ![CrystallLinkInvite keyOf:@"" host:anna], @"what cannot be a code is none");
+    Check([[CrystallLinkInvite keyOf:@"abcd 2345" host:anna] isEqualToData:[CrystallLinkInvite keyOf:@"ABCD-2345" host:anna]], @"small letters and spaces are fine");
+    CrystallLinkPeer *peer = come(eve, [code hasPrefix:@"2"] ? [@"3" stringByAppendingString:[code substringFromIndex:1]] : [@"2" stringByAppendingString:[code substringFromIndex:1]], &problem);
+    Check(peer && !in(peer, @"Eve"), @"one wrong letter stays out");
+    // Without any code: as a paired device, as a new one while those are switched off, and as somebody who was in before
+    NSData *(^zeros)(NSData *) = ^(NSData *host) { return (NSData *) [NSMutableData dataWithLength:32]; };
+    Check(![CrystallLinkPeer connectTo:@"127.0.0.1" port:port identity:eve key:zeros problem:&problem], @"nobody is a paired device without pairing");
+    Check(![CrystallLinkPeer visit:@"127.0.0.1" port:port identity:eve back:YES key:zeros problem:&problem], @"nor somebody who was in before");
+    peer = [CrystallLinkPeer visit:@"127.0.0.1" port:port identity:eve back:NO key:zeros problem:&problem];
+    Check(peer && !in(peer, @"Eve"), @"an empty key opens nothing");
+    ownOff = YES;
+    Check(![CrystallLinkPeer connectTo:@"127.0.0.1" port:port identity:eve key:nil problem:&problem], @"own devices switched off: only guests");
+    ownOff = NO;
+    Check(link.viewers.count == 0, @"none of them is on the list");
+
+    // Nothing but watching
+    for (NSString *what in @[@"library", @"log", @"pcs", @"forget", @"block", @"unblock", @"day", @"play", @"benchmark", @"shots", @"worlds", @"picture", @"list", @"switch", @"remove", @"get", @"put", @"pair"]) {
+        CrystallLinkPeer *guest = come(anna, code, &problem);
+        NSString *why = nil;
+        BOOL good = in(guest, @"Anna");
+        id answer = [guest ask:@{@"do": what, @"kind": @"world", @"instance": @"one", @"file": @"level.dat", @"id": @"30313233343536373839616263646566", @"profile": @"one", @"name": @"x"} problem:&why];
+        if (!good || answer || ![why isEqualToString:@"Guests can only watch."]) Check(NO, [NSString stringWithFormat:@"a guest cannot use %@ (%d %@ %@)", what, good, answer, why]);
+        [guest close];
+    }
+    Check(YES, @"a guest gets no worlds, files, logs or devices and starts nothing");
+    peer = come(anna, code, &problem);
+    Check([peer ask:@{@"do": @"state"} problem:NULL] == nil, @"it has to say its name first");
+    peer = come(anna, code, &problem);
+    in(peer, @"Anna\n\a with a name that is much, much, much longer than any list");
+    NSDictionary *state = [peer ask:@{@"do": @"state"} problem:NULL];
+    Check([state[@"game"] isEqual:@"Test"] && !state[@"battery"] && !state[@"free"] && !state[@"version"], @"it learns what runs, and nothing about the device");
+    NSDictionary *seen = link.viewers.firstObject;
+    Check([seen[@"name"] hasPrefix:@"Anna with a name"] && [seen[@"name"] length] <= 40 && [seen[@"guest"] boolValue] && !seen[@"since"], @"the player sees who it is");
+    NSData *ticket = peer.pairKey;
+    [peer close];
+    usleep(300000);
+    Check(link.viewers.count == 0 && changes > 1, @"and that it has left");
+    CrystallLinkPeer *(^again)(NSData *, NSData *) = ^(NSData *who, NSData *key) {
+        CrystallLinkPeer *one = [CrystallLinkPeer visit:@"127.0.0.1" port:port identity:who back:YES key:^(NSData *host) { return key; } problem:NULL];
+        return one && in(one, @"Again") ? one : nil;
+    };
+    peer = again(anna, ticket);
+    Check(peer != nil, @"it comes back with its own key");
+    [peer close];
+    Check(!again(ben, ticket), @"which is worth nothing to anybody else");
+
+    // Two watch at once; one of them would like to play and is no friendly app
+    input = [NSMutableString new];
+    static atomic_int pictures[2], sounds[2];
+    __block NSString *end0 = nil, *end1 = nil;
+    dispatch_semaphore_t over0 = dispatch_semaphore_create(0), over1 = dispatch_semaphore_create(0);
+    NSArray *who = @[anna, ben], *names = @[@"Anna", @"Ben"];
+    NSMutableArray<CrystallLinkWire *> *wires = [NSMutableArray new];
+    for (int i = 0; i < 2; i++) {
+        CrystallLinkWire *wire = [[CrystallLinkWire alloc] initWithJava:NO guest:i == 0 connect:^(NSString **why) {
+            CrystallLinkPeer *one = come(who[i], code, &(CrystallLinkProblem) {0});
+            return one && in(one, names[i]) ? one : nil;
+        }];
+        [wires addObject:wire];
+        [wire openWith:@{@"width": @640, @"height": @480, @"framerate": @30, @"kilobits": @2000, @"sound": @1} picture:^(const uint8_t *data, size_t length) { pictures[i]++; }
+            sound:^(const uint8_t *data, size_t length) { sounds[i] += length; } pointer:^(BOOL shown, float x, float y) {}
+            over:^(NSString *reason) {
+                if (i) end1 = reason;
+                else end0 = reason;
+                dispatch_semaphore_signal(i ? over1 : over0);
+            }];
+        // The second one comes while the first is watching
+        for (int wait = 0; wait < 300 && pictures[i] < 10; wait++) usleep(100000);
+        Check(pictures[i] >= 10 && sounds[i] > 0, [NSString stringWithFormat:@"%@ sees and hears the game (%d pictures)", names[i], (int) pictures[i]]);
+    }
+    NSArray *viewers = link.viewers;
+    Check(viewers.count == 2 && [viewers[0][@"name"] isEqual:@"Anna"] && [viewers[1][@"name"] isEqual:@"Ben"] && viewers[0][@"since"] && viewers[1][@"since"], @"both are on the list");
+    const uint8_t key[] = {1, 87, 1}, dark[] = {10, 1}, bits[] = {9, 0, 0, 0, 1}, up[] = {11};
+    uint8_t text[] = {8, 'h', 'i'}, pad[24] = {5}, place[9] = {2}, move[9] = {3}, button[4] = {4, 1, 1, 0};
+    CrystallLinkWire *hostile = wires[1];
+    [hostile input:key length:sizeof(key)];
+    [hostile input:dark length:sizeof(dark)];
+    [hostile input:bits length:sizeof(bits)];
+    [hostile input:up length:sizeof(up)];
+    [hostile input:text length:sizeof(text)];
+    [hostile input:pad length:sizeof(pad)];
+    [hostile input:place length:sizeof(place)];
+    [hostile input:move length:sizeof(move)];
+    [hostile input:button length:sizeof(button)];
+    int before = pictures[0];
+    sleep(2);
+    @synchronized (input) { Check(input.length == 0, [NSString stringWithFormat:@"no key, button, touch or text of a guest reaches the game (%@)", input]); }
+    Check(pictures[0] - before > 10, [NSString stringWithFormat:@"nor does it spoil the picture for the others (%d)", pictures[0] - before]);
+
+    // Out
+    CrystallLinkPeer *early = come(ben, code, &problem); // a connection from before, kept for later
+    NSData *old = invited ? [CrystallLinkInvite keyOf:code host:person(@"0123456789abcdef")] : nil;
+    NSString *his = viewers.count == 2 ? viewers[1][@"id"] : nil;
+    [link kick:CrystallLinkIdentity(his)];
+    Check(dispatch_semaphore_wait(over1, dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC)) == 0, [NSString stringWithFormat:@"who is removed is out at once (%@)", end1]);
+    Check(![invited.code isEqualToString:code], @"and the code is another one");
+    Check(!early || !in(early, @"Ben"), @"a connection from before is worth nothing");
+    peer = come(ben, code, &problem);
+    Check(!peer || !in(peer, @"Ben"), @"the old code does not let him in");
+    peer = come(eve, code, &problem);
+    Check(!peer || !in(peer, @"Ben with another name"), @"not under another name either");
+    peer = come(ben, invited.code, &problem);
+    Check(!peer || !in(peer, @"Ben"), @"nor the new one");
+    before = pictures[0];
+    sleep(1);
+    Check(pictures[0] - before > 5 && link.viewers.count == 1 && old, @"the others keep watching");
+
+    // As many as the Wi-Fi takes, and no more
+    NSMutableArray *more = [NSMutableArray new];
+    int let = 0;
+    for (int i = 0; i < 4; i++) {
+        peer = come(person([NSString stringWithFormat:@"guest number %d!!", i]), invited.code, &problem);
+        if (peer && in(peer, @"More")) let++;
+        if (peer) [more addObject:peer];
+    }
+    Check(let == CrystallLinkGuests - 1, [NSString stringWithFormat:@"four at once, not more (%d came)", let + 1]);
+    for (CrystallLinkPeer *one in more) [one close];
+
+    // Sharing ends
+    CrystallLinkInvite *last = invited;
+    invited = nil;
+    [link cutGuests:YES];
+    Check(dispatch_semaphore_wait(over0, dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC)) == 0, @"when sharing ends everybody is out");
+    Check(!come(anna, last.code, &problem) && problem == CrystallLinkNoInvite && !again(anna, ticket), @"and nobody comes back");
+    for (CrystallLinkWire *wire in wires) [wire close];
+
+    // Guessing, without waiting for it
+    CrystallLinkInvite *guessed = [[CrystallLinkInvite alloc] initWithIdentity:anna];
+    __block double clock = 1000;
+    guessed.now = ^{ return clock; };
+    [guessed keyFor:eve back:NO];
+    for (int i = 0; i < 20; i++) [guessed wrong];
+    Check(![guessed keyFor:eve back:NO], @"after 20 wrong codes nobody new gets in");
+    clock += 61;
+    Check([guessed keyFor:eve back:NO] != nil, @"for a minute");
+    [link stop];
 }
 
 static int Watch(void) {
@@ -203,7 +368,7 @@ static int Watch(void) {
     [getter close];
     Check([fm contentsOfDirectoryAtPath:saves error:nil].count == 2, @"nothing half is left");
 
-    CrystallLinkWire *wire = [[CrystallLinkWire alloc] initWithJava:NO connect:connect];
+    CrystallLinkWire *wire = [[CrystallLinkWire alloc] initWithJava:NO guest:NO connect:connect];
     for (int round = 0; round < 2; round++) {
         [NSFileManager.defaultManager removeItemAtPath:[root stringByAppendingPathComponent:@"input"] error:nil];
         __block int pictures = 0, sounds = 0, pointers = 0;
@@ -255,6 +420,7 @@ static int Watch(void) {
     loading = false;
     Check([peer ask:@{@"do": @"forget"} problem:&why] != nil && !connect(&why), @"it can leave");
     [link stop];
+    Guests();
     printf(bad ? "%d failed\n" : "All fine\n", bad);
     return bad != 0;
 }

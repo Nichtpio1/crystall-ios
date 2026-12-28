@@ -15,7 +15,9 @@
 #import "CrystallLoadingView.h"
 #import "CrystallBenchmark.h"
 #import "CrystallCloud.h"
+#import "CrystallPC.h"
 #import "CrystallPCPage.h"
+#import "CrystallShare.h"
 #import "CrystallSkins.h"
 #import "CrystallWorldViewer.h"
 #import "CrystallStartup.h"
@@ -364,6 +366,13 @@ static void Visit(BOOL deep) {
     // What Home opens for other devices
     Main(^{ [CrystallWatch openFrom:Top()]; });
     Shot(@"15-watch", 1.5);
+    Close();
+    Main(^{ [CrystallShare openFrom:Top()]; });
+    Shot(@"15-share-start", 1.5);
+    Main(^{ [CrystallPC invite:nil]; });
+    Shot(@"15-share-code", 3);
+    Down(@"15-share-code", top);
+    Main(^{ [CrystallPC endInvite]; });
     Close();
     Main(^{ [CrystallWatch openWorldsFrom:Top()]; });
     Shot(@"16-worlds", 1.5);

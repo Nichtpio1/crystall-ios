@@ -13,6 +13,16 @@
 // Removing ends its connections at once; a blocked PC cannot even ask to pair again
 + (void)forget:(NSString *)pc block:(BOOL)block;
 + (void)unblock:(NSString *)pc;
+// Others may watch the game that runs here, with a code (CrystallShare.m). In memory only: over with Crystall
++ (NSString *)inviteCode; // nil: nobody is invited
++ (void)invite:(void (^)(BOOL good))done; // makes a code, or a new one; on the main thread when it is there
++ (void)endInvite; // everybody who came with it is out
+// Who is there: {id, name, guest, since (only while they see the game)}
++ (NSArray<NSDictionary *> *)viewers;
+// Ends it for this one. A guest cannot come back: the code changes, for the others who are in nothing does
++ (void)kick:(NSString *)viewer done:(void (^)(void))done;
++ (BOOL)gameRuns;
++ (NSString *)viewersChanged; // a notification: somebody came or left
 // general.pc_day: pairings end after a day
 + (void)dayChanged:(BOOL)on;
 // For CrystallWatch.m: who this device is, and the keys of devices it is paired with, in the keychain

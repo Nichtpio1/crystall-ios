@@ -347,6 +347,7 @@
     <div class="head"><h2 data-t="devices"></h2></div>
     <div class="devs">
       <button class="sc wide" data-action="watch"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="15" height="18" rx="2.500"/><rect x="15" y="10" width="8" height="13" rx="2" fill="var(--card)"/><path d="M9 10.500v5l4-2.500z" fill="currentColor"/></svg><span><b data-t="watch"></b><i data-t="watchSub"></i></span></button>
+      <button class="sc wide" data-action="share"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 13S6.500 6 13 6s10.500 7 10.500 7-4 7-10.500 7S2.500 13 2.500 13z"/><circle cx="13" cy="13" r="3"/></svg><span><b data-t="share"></b><i data-t="shareSub"></i></span></button>
       <button class="sc wide" data-action="worlds"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16M16 4.500 20.500 9 16 13.500M22 17H6M10 12.500 5.500 17 10 21.500"/></svg><span><b data-t="worlds"></b><i data-t="worldsSub"></i></span></button>
       <button class="sc wide" data-action="cloud"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.500 20.500a5 5 0 0 1-.6-9.960 6.500 6.500 0 0 1 12.600-1.200A5.600 5.600 0 0 1 19 20.500z"/><path d="M13 17.500v-6M10.500 13.500 13 11l2.500 2.500"/></svg><span><b data-t="cloud"></b><i id="cloudLine"></i></span></button>
       <button class="sc wide" data-action="pc"><svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="20" height="14" rx="2"/><path d="M13 18v4M8.500 22h9"/></svg><span><b data-t="pc"></b><i data-t="pcSub"></i></span></button>
@@ -431,7 +432,7 @@
       renderer: "Renderer", lastPlayed: "Last played", installed: "Installed versions",
       profiles: "Profiles", seeAll: "See all", shortcuts: "Shortcuts", newProfile: "New profile", installMod: "Mods & more",
       controls: "Touch controls", settings: "Settings", runJar: "Run a .jar", report: "Report", worldViewer: "World Viewer", worldViewerSub: "Your worlds and the servers you visited in 3D, without starting Minecraft",
-      devices: "Your devices", watch: "Play from another device", watchSub: "Shows a game from your other iPhone or iPad here",
+      devices: "Your devices", watch: "Play from another device", watchSub: "A game from your other iPhone or iPad, or from a friend with a code", share: "Let others watch", shareSub: "Friends in the same Wi-Fi, with an invite code",
       cloud: "Worlds in iCloud", cloudSub: "The same worlds on your iPhone and iPad", worlds: "Copy worlds", worldsSub: "Between this device and another iPhone or iPad", pc: "My PC", pcSub: "Connect Crystall for Windows, see paired PCs",
       skins: "Skin", skinsSub: "See yours in 3D, save some and change it here", bench: "Benchmark", benchSub: "See which settings and shaders run best", best: "Best settings", bestSub: "Set up for this device", checkUpdate: "Check for updates",
       tip: "Tip", next: "Next", whatsNew: "What's new",
@@ -505,7 +506,7 @@
       renderer: "محرك الرسم", lastPlayed: "آخر لعب", installed: "الإصدارات المثبتة",
       profiles: "الملفات الشخصية", seeAll: "عرض الكل", shortcuts: "اختصارات", newProfile: "ملف شخصي جديد", installMod: "المودّات والمزيد",
       controls: "أزرار اللمس", settings: "الإعدادات", runJar: "تشغيل ملف ‎.jar", report: "إبلاغ", worldViewer: "عارض العوالم", worldViewerSub: "عوالمك والخوادم التي زرتها بشكل ثلاثي الأبعاد، دون بدء Minecraft",
-      devices: "أجهزتك", watch: "اللعب من جهاز آخر", watchSub: "يعرض هنا لعبة من جهاز iPhone أو iPad الآخر",
+      devices: "أجهزتك", watch: "اللعب من جهاز آخر", watchSub: "لعبة من جهاز iPhone أو iPad الآخر، أو من صديق برمز", share: "دع الآخرين يشاهدون", shareSub: "أصدقاء على شبكة Wi-Fi نفسها، برمز دعوة",
       cloud: "العوالم في iCloud", cloudSub: "العوالم نفسها على iPhone وiPad", worlds: "نسخ العوالم", worldsSub: "بين هذا الجهاز وiPhone أو iPad آخر", pc: "كمبيوتري", pcSub: "ربط Crystall لنظام Windows وعرض الأجهزة المقترنة",
       skins: "المظهر", skinsSub: "شاهد مظهرك ثلاثي الأبعاد واحفظ عدة مظاهر وبدّلها هنا", bench: "اختبار الأداء", benchSub: "اعرف أي الإعدادات وحزم الشيدر أسرع", best: "أفضل الإعدادات", bestSub: "ضبط مناسب لهذا الجهاز", checkUpdate: "البحث عن تحديثات",
       tip: "نصيحة", next: "التالي", whatsNew: "الجديد",
@@ -579,7 +580,7 @@
       renderer: "Renderer", lastPlayed: "Zuletzt gespielt", installed: "Installierte Versionen",
       profiles: "Profile", seeAll: "Alle", shortcuts: "Schnellzugriff", newProfile: "Neues Profil", installMod: "Mods & mehr",
       controls: "Touch-Steuerung", settings: "Einstellungen", runJar: ".jar ausführen", report: "Melden", worldViewer: "Welt-Ansicht", worldViewerSub: "Deine Welten und besuchte Server in 3D, ohne Minecraft zu starten",
-      devices: "Deine Geräte", watch: "Von anderem Gerät spielen", watchSub: "Zeigt hier ein Spiel von deinem anderen iPhone oder iPad",
+      devices: "Deine Geräte", watch: "Von anderem Gerät spielen", watchSub: "Ein Spiel von deinem anderen iPhone oder iPad oder mit Code von Freunden", share: "Andere zuschauen lassen", shareSub: "Freunde im selben WLAN, mit Einladungscode",
       cloud: "Welten in iCloud", cloudSub: "Dieselben Welten auf iPhone und iPad", worlds: "Welten kopieren", worldsSub: "Zwischen diesem und einem anderen iPhone oder iPad", pc: "Mein PC", pcSub: "Crystall für Windows verbinden, gekoppelte PCs",
       skins: "Skin", skinsSub: "Deinen in 3D ansehen, welche sichern und hier wechseln", bench: "Benchmark", benchSub: "Welche Einstellungen und Shader laufen am besten?", best: "Beste Einstellungen", bestSub: "Für dieses Gerät einrichten", checkUpdate: "Nach Updates suchen",
       tip: "Tipp", next: "Weiter", whatsNew: "Neu in Crystall",

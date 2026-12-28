@@ -174,12 +174,14 @@ add_executable(Crystall
   CrystallRemux.m
   CrystallShortcuts.m
   CrystallPC.m
+  pclink/invite.m
   pclink/known.m
   pclink/link.m
   pclink/link_client.m
   CrystallWatch.m
   CrystallStartup.m
   CrystallPCPage.m
+  CrystallShare.m
   CrystallCrashReason.m
   CrystallKeys.m
   CrystallCrashHelp.m

@@ -1420,7 +1420,7 @@ static BOOL Address(NSString *text, IHS_SocketAddress *address) {
 static float Stronger(float a, float b) { return fabsf(a) >= fabsf(b) ? a : b; }
 
 - (void)tick {
-    if (self.playing) [self takeKeyboardAndMouse];
+    if (self.playing && !self.wire.guest) [self takeKeyboardAndMouse];
     PadState state = self.pad.state;
     BOOL any = NO;
     for (GCController *controller in GCController.controllers) {
@@ -1447,6 +1447,7 @@ static float Stronger(float a, float b) { return fabsf(a) >= fabsf(b) ? a : b; }
 }
 
 - (void)setTouch:(CSTouch)touch {
+    if (self.wire.guest) touch = CSTouchOff; // only looks
     _touch = touch;
     __weak CrystallStreamController *weakSelf = self;
     UIAction *(^choice)(NSString *, NSString *, CSTouch) = ^(NSString *title, NSString *image, CSTouch to) {
@@ -1469,6 +1470,10 @@ static float Stronger(float a, float b) { return fabsf(a) >= fabsf(b) ? a : b; }
         weakSelf.pad.hidden = NO;
         weakSelf.pad.editing = YES;
     }];
+    if (self.wire.guest) {
+        self.menuButton.menu = [UIMenu menuWithChildren:@[stop]];
+        return;
+    }
     NSMutableArray *first = [NSMutableArray arrayWithObjects:type, move, nil];
     if (self.wire) {
         UIAction *escape = [UIAction actionWithTitle:@"Esc" image:[UIImage systemImageNamed:@"escape"] identifier:nil handler:^(UIAction *a) { [weakSelf tapKey:41]; }];
@@ -1747,7 +1752,7 @@ static CGPoint Middle(NSSet<UITouch *> *touches, UIView *view) {
     CGSize screen = self.view.bounds.size;
     double wide = MAX(screen.width, screen.height), tall = MAX(MIN(screen.width, screen.height), 1), part = MIN(1280 / wide, 720 / tall);
     NSDictionary *wish = @{@"width": @(MIN(CrystallStreamWidth, 1920)), @"height": @(MIN(CrystallStreamHeight, 1200)), @"framerate": @(MIN(CrystallStreamRate, 60)),
-        @"kilobits": @(MIN(CrystallStreamKbps, 40000)), @"sound": @1, @"both": @0, @"anew": @10,
+        @"kilobits": @(MIN(CrystallStreamKbps, 40000)), @"sound": @1, @"both": self.wire.guest ? @1 : @0, @"anew": @10,
         @"gameWidth": @((int)(wide * part) & ~7), @"gameHeight": @((int)(tall * part) & ~7)};
     __weak CrystallStreamController *weakSelf = self;
     CSVideoView *video = self.video;
