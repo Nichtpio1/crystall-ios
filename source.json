@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b143",
-          "buildVersion": "143",
-          "date": "2026-12-27T23:33:59Z",
-          "localizedDescription": "## A faster Crystall shader\n\n- **Crystall shader with Crystall Metal in 1.21.11:** a frame needs about 20 % less time, measured on a Mac. The world is drawn at 75 % and put together in full size out of several frames. Next to each other I could not see a difference on the Mac, standing still or turning. If you do: \"Upscaling\" in the settings of the Crystall mod turns it off.\n- **A sharper picture:** the shader's smooth edges moved the old picture by a part of a pixel in every frame, which made everything a little soft. That is fixed.\n- **1.21.11 also without a shader:** the empty layer for glowing outlines is no longer drawn when nothing glows.\n- Shader packs that do not blur by distance no longer pay for measuring it.\n\nThis is a beta. It was played on a Mac, not yet on an iPhone or iPad.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b143/Crystall.ipa",
-          "size": 323773055,
+          "version": "1.0b144",
+          "buildVersion": "144",
+          "date": "2026-12-28T00:37:36Z",
+          "localizedDescription": "## The keyboard of your other apps\n\n- **English keyboard:** with Crystall set to English, iOS took it for an English app and offered only English keyboards here, whatever your other apps use. The fix of 1.0b137 could not work, because the right keyboard was not even in the list. Crystall now keeps its language to itself, so the keyboard is the same as in your other apps.\n\nThis is a beta. It was tried out in Apple's simulator, not yet on an iPhone or iPad.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b144/Crystall.ipa",
+          "size": 323772429,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b143",
-      "versionDate": "2026-12-27T23:33:59Z",
-      "versionDescription": "## A faster Crystall shader\n\n- **Crystall shader with Crystall Metal in 1.21.11:** a frame needs about 20 % less time, measured on a Mac. The world is drawn at 75 % and put together in full size out of several frames. Next to each other I could not see a difference on the Mac, standing still or turning. If you do: \"Upscaling\" in the settings of the Crystall mod turns it off.\n- **A sharper picture:** the shader's smooth edges moved the old picture by a part of a pixel in every frame, which made everything a little soft. That is fixed.\n- **1.21.11 also without a shader:** the empty layer for glowing outlines is no longer drawn when nothing glows.\n- Shader packs that do not blur by distance no longer pay for measuring it.\n\nThis is a beta. It was played on a Mac, not yet on an iPhone or iPad.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b143/Crystall.ipa",
-      "size": 323773055,
+      "version": "1.0b144",
+      "versionDate": "2026-12-28T00:37:36Z",
+      "versionDescription": "## The keyboard of your other apps\n\n- **English keyboard:** with Crystall set to English, iOS took it for an English app and offered only English keyboards here, whatever your other apps use. The fix of 1.0b137 could not work, because the right keyboard was not even in the list. Crystall now keeps its language to itself, so the keyboard is the same as in your other apps.\n\nThis is a beta. It was tried out in Apple's simulator, not yet on an iPhone or iPad.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b144/Crystall.ipa",
+      "size": 323772429,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
