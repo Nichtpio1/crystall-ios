@@ -1,0 +1,57 @@
+iPad Air 11-inch (M3), com.apple.CoreSimulator.SimRuntime.iOS-26-5, arm64
+===== German iPad, German and English keyboards, Crystall set to English
+dee-other
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+  app in de, iPad (null), keyboards de-DE en-US
+  OPENS de_DE@sw=QWERTZ-German;hw=Automatic
+  globe pressed: de_DE@sw=QWERTZ-German;hw=Automatic
+  opened again: de_DE@sw=QWERTZ-German;hw=Automatic
+cat: /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.ra6m9FvKkw/seed/log: No such file or directory
+dee-before
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+  app in en, iPad (null), keyboards de-DE en-US
+  OPENS de_DE@sw=QWERTZ-German;hw=Automatic
+cat: /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.ra6m9FvKkw/seed/log: No such file or directory
+dee-now
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+  app in de, iPad (null), keyboards de-DE en-US
+  OPENS de_DE@sw=QWERTZ-German;hw=Automatic
+dee-now-again
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+  app in de, iPad (null), keyboards de-DE en-US
+  OPENS de_DE@sw=QWERTZ-German;hw=Automatic
+dee-other-globe
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+  app in de, iPad (null), keyboards de-DE en-US
+  OPENS de_DE@sw=QWERTZ-German;hw=Automatic
+  globe pressed: en_US@sw=QWERTY;hw=Automatic
+  opened again: en_US@sw=QWERTY;hw=Automatic
+dee-other-after
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+  app in de, iPad (null), keyboards de-DE en-US
+  OPENS en_US@sw=QWERTY;hw=Automatic
+dee-now-after
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+  app in de, iPad (null), keyboards de-DE en-US
+  OPENS en_US@sw=QWERTY;hw=Automatic
+===== English iPad with German first, Crystall set to English
+en-other
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+  app in en, iPad (null), keyboards de-DE en-US
+  OPENS de_DE@sw=QWERTZ-German;hw=Automatic
+  globe pressed: de_DE@sw=QWERTZ-German;hw=Automatic
+  opened again: de_DE@sw=QWERTZ-German;hw=Automatic
+cat: /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.ra6m9FvKkw/seed/log: No such file or directory
+en-before
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+  app in en, iPad (null), keyboards de-DE en-US
+  OPENS de_DE@sw=QWERTZ-German;hw=Automatic
+cat: /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.ra6m9FvKkw/seed/log: No such file or directory
+en-now
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+  app in en, iPad (null), keyboards de-DE en-US
+  OPENS de_DE@sw=QWERTZ-German;hw=Automatic
+en-now-again
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+  app in en, iPad (null), keyboards de-DE en-US
+  OPENS de_DE@sw=QWERTZ-German;hw=Automatic
