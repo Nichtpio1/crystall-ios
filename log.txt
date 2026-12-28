@@ -1,0 +1,32 @@
+iPad Air 11-inch (M3), com.apple.CoreSimulator.SimRuntime.iOS-26-5, arm64
+===== German iPad, keyboards never touched, Crystall set to English
+de-other
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+  app in de, iPad (null), keyboards de-DE emoji
+  OPENS de_DE@sw=QWERTZ-German;hw=Automatic
+  globe pressed: de_DE@sw=QWERTZ-German;hw=Automatic
+  opened again: de_DE@sw=QWERTZ-German;hw=Automatic
+cat: /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.iHGQaffJLa/seed/log: No such file or directory
+de-before
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+  app in en, iPad (null), keyboards en-US emoji
+  OPENS en_US@sw=QWERTY;hw=Automatic
+cat: /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.iHGQaffJLa/seed/log: No such file or directory
+de-now
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+  app in de, iPad (null), keyboards de-DE emoji
+  OPENS de_DE@sw=QWERTZ-German;hw=Automatic
+de-now-again
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+  app in de, iPad (null), keyboards de-DE emoji
+  OPENS de_DE@sw=QWERTZ-German;hw=Automatic
+===== the same, Crystall set to Arabic
+cat: /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.iHGQaffJLa/seed/log: No such file or directory
+de-now-ar
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+  app in en, iPad (null), keyboards ar ar en-GB en-US emoji
+  OPENS ar@sw=Arabic;hw=Automatic
+de-now-ar-again
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+  app in en, iPad (null), keyboards ar ar en-GB en-US emoji
+  OPENS ar@sw=Arabic;hw=Automatic
