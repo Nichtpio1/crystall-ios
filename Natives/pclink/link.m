@@ -208,6 +208,8 @@ static int Reach(NSString *address, uint16_t port) {
 }
 
 + (instancetype)visit:(NSString *)address port:(uint16_t)port identity:(NSData *)me back:(BOOL)back key:(NSData *(^)(NSData *))key problem:(CrystallLinkProblem *)problem {
+    CrystallLinkProblem ignored;
+    if (!problem) problem = &ignored;
     *problem = CrystallLinkUnreachable;
     int s = me.length == IDENTITY ? Reach(address, port) : -1;
     if (s < 0) return nil;
