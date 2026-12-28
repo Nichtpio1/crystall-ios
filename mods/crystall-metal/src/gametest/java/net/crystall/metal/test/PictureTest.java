@@ -118,7 +118,11 @@ public class PictureTest implements FabricClientGameTest {
             "execute at @p rotated ~ 0 run fill ^-5 ^-4 ^6 ^3 ^-4 ^12 water", "execute at @p rotated ~ 0 run setblock ^1 ^2 ^6 glowstone",
             "item replace entity @p weapon.mainhand with diamond_sword");
         if (!IRIS) {
-            speed(context, world);
+            if (System.getenv("CRYSTALL_SPEED") != null) {
+                speed(context, world);
+            } else {
+                pairs(context, world);
+            }
             return;
         }
         lake(world);
@@ -198,24 +202,52 @@ public class PictureTest implements FabricClientGameTest {
         run(world, "execute as @p at @s positioned over motion_blocking run tp @s ~ ~5 ~ 60 4", "time set 2500");
         context.waitTicks(500);
         String fast = "RAIN_PUDDLES=false GODRAYS=false AO=false WATER_CAUSTICS=false WATER_REFLECTION=1 CLOUDS=1 SHADOW_SOFT=0 shadowMapResolution=1024 shadowDistance=64.0";
-        String[][] all = {{"plain", "100", null}, {"normal", "75", ""}, {"normal", "100", ""}, {"normal", "67", ""}, {"normal", "50", ""}, {"fast", "75", fast}, {"fast", "50", fast},
-            {"beautiful", "75", "COLORED_SHADOWS=true SHADOW_SOFT=2 shadowMapResolution=3072 shadowDistance=160.0"},
-            {"no shadows", "75", "SHADOWS=false"}, {"hard shadows", "75", "SHADOW_SOFT=0"}, {"no clouds", "75", "CLOUDS=0"}, {"flat clouds", "75", "CLOUDS=1"}, {"no ao", "75", "AO=false"},
-            {"no rays", "75", "GODRAYS=false"}, {"no bloom", "75", "BLOOM=false"}, {"no taa", "75", "TAA=false"}, {"no mirrors", "75", "SHINY_BLOCKS=false WATER_REFLECTION=0"},
-            {"no sharpen", "75", "SHARPEN=0"}, {"still plants", "75", "WAVING_PLANTS=false WAVING_LEAVES=false"}, {"normal again", "75", ""}, {"plain again", "100", null}};
+        String own = "crystall.zip";
+        // name, percent of the size, options, pack
+        java.util.List<String[]> all = new java.util.ArrayList<>();
+        if (System.getenv("CRYSTALL_SPEED").equals("ours")) {
+            for (int percent : new int[] {100, 75, 50, 30}) {
+                all.add(new String[] {"plain", "" + percent, null, null});
+                all.add(new String[] {"normal", "" + percent, "", own});
+            }
+            all.addAll(java.util.List.of(new String[][] {{"fast", "75", fast, own}, {"fast", "50", fast, own},
+                {"beautiful", "75", "COLORED_SHADOWS=true SHADOW_SOFT=2 shadowMapResolution=3072 shadowDistance=160.0", own}, {"beautiful", "50", "COLORED_SHADOWS=true SHADOW_SOFT=2 shadowMapResolution=3072 shadowDistance=160.0", own},
+                {"no shadows", "75", "SHADOWS=false", own}, {"hard shadows", "75", "SHADOW_SOFT=0", own}, {"no clouds", "75", "CLOUDS=0", own}, {"flat clouds", "75", "CLOUDS=1", own}, {"no ao", "75", "AO=false", own},
+                {"no rays", "75", "GODRAYS=false", own}, {"no bloom", "75", "BLOOM=false", own}, {"no taa", "75", "TAA=false", own}, {"no mirrors", "75", "SHINY_BLOCKS=false WATER_REFLECTION=0", own},
+                {"no sharpen", "75", "SHARPEN=0", own}, {"still plants", "75", "WAVING_PLANTS=false WAVING_LEAVES=false", own}, {"normal again", "75", "", own}, {"plain again", "100", null, null}}));
+        } else {
+            all.add(new String[] {"plain", "100", null, null});
+            for (String pack : Shaders.packs()) {
+                for (String percent : pack.equals(own) ? new String[] {"75"} : new String[] {"100", "60", "35"}) {
+                    all.add(new String[] {pack.replaceAll("-shaders?|\\.zip", ""), percent, "", pack});
+                }
+            }
+            for (int far : new int[] {4, 8, 16, 20}) {
+                all.add(new String[] {"far", "" + far, null, null});
+                all.add(new String[] {"plain far " + far, "100", null, null});
+                all.add(new String[] {"plain far " + far, "30", null, null});
+                all.add(new String[] {"normal far " + far, "75", "", own});
+                all.add(new String[] {"normal far " + far, "30", "", own});
+            }
+        }
         for (String[] one : all) {
+            if (one[0].equals("far")) {
+                context.runOnClient(client -> client.options.getViewDistance().setValue(Integer.parseInt(one[1])));
+                context.waitTicks(Integer.parseInt(one[1]) > 12 ? 900 : 100);
+                continue;
+            }
             context.runOnClient(client -> {
-                java.util.Map<String, String> options = new java.util.HashMap<>();
                 if (one[2] != null) {
+                    java.util.Map<String, String> options = new java.util.HashMap<>();
                     for (String o : one[2].split(" ")) {
                         if (!o.isEmpty()) {
                             options.put(o.split("=")[0], o.split("=")[1]);
                         }
                     }
-                    Shaders.setOptions("crystall.zip", options);
+                    Shaders.setOptions(one[3], options);
                 }
                 net.crystall.metal.fast.Fast.scale(Integer.parseInt(one[1]));
-                select(one[2] == null ? null : "crystall.zip");
+                select(one[3]);
             });
             context.waitTicks(60);
             time(context, one[0] + " " + one[1] + "%");

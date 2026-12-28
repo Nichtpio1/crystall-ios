@@ -114,11 +114,25 @@ LIMIT=900
 mkdir -p run-scale/shaderpacks
 python3 ../crystall-shader/make.py zip run-scale/shaderpacks/crystall.zip
 play scale "$LIB" "-Pbench=true -Pfar=10 -Pw=1920 -Ph=1080" || E=1 ;;
+speed)
+# How long a picture takes in the size of an iPad Air: speed-ours the parts of our shader, speed-packs the known packs and more chunks
+export CRYSTALL_SPEED="${2#speed-}"
+mkdir -p run-speed/shaderpacks
+python3 ../crystall-shader/make.py zip run-speed/shaderpacks/crystall.zip
+if [ "$CRYSTALL_SPEED" = packs ]; then
+  for slug in makeup-ultra-fast-shaders bsl-shaders complementary-reimagined bliss-shader; do
+    url=$(curl -s -A crystall-test "https://api.modrinth.com/v2/project/$slug/version" | python3 -c 'import json,sys; v=json.load(sys.stdin); print(next(f["url"] for x in v if x["version_type"]=="release" for f in x["files"] if f["filename"].endswith(".zip")))') || true
+    curl -sL -A crystall-test "$url" -o "run-speed/shaderpacks/$slug.zip" || true
+  done
+  ls -la run-speed/shaderpacks
+fi
+LIMIT=1800
+play speed "$LIB" "-Ppacks=true -Pw=2360 -Ph=1640" || E=1 ;;
 crystall)
 mkdir -p run-crystall/shaderpacks
 python3 ../crystall-shader/make.py zip run-crystall/shaderpacks/crystall.zip
 LIMIT=1800
-play crystall "$LIB" "-Ppacks=true -Pw=2360 -Ph=1640" || E=1 ;;
+play crystall "$LIB" "-Ppacks=true -Pw=1600 -Ph=900" || E=1 ;;
 opengl) play opengl off || E=1 ;;
 mac)
 # As a player has it: the mod with its engine inside, in a normal window that changes its size, then in full screen
