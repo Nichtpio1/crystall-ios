@@ -73,7 +73,7 @@ tr.old td{color:var(--soft)}
       <div><label for="size">Resolution <output id="sizeSays"></output></label><input id="size" type="range" min="40" max="100" step="5" value="100"></div>
       <div><label for="minutes">Playing for <output id="minutesSays"></output></label><input id="minutes" type="range" min="0" max="40" step="5" value="15"></div>
       <div><label for="level">Level of the Crystall shader</label><select id="level" data-as-is></select></div>
-      <div><label for="doing">What happens in the game</label><select id="doing"><option value="calm">Building, walking around</option><option value="explore" selected>Exploring new land</option><option value="busy">Many animals, big farms</option></select></div>
+      <div><label for="doing">What happens in the game</label><select id="doing"><option value="bench">The benchmark in Crystall</option><option value="calm">Building, walking around</option><option value="explore" selected>Exploring new land</option><option value="busy">Many animals, big farms</option></select></div>
       <div class="checks"><label class="check"><input id="saver" type="checkbox"><span>Low Power Mode is on</span></label>
       <label class="check"><input id="free" type="checkbox"><span>Ignore the limit of the screen</span></label></div>
     </div>
@@ -81,8 +81,8 @@ tr.old td{color:var(--soft)}
 
   <form class="tool" id="measured">
     <h2>What do you really get?</h2>
-    <p class="soft">Type in your FPS with the settings above. The page then fits all numbers to your device. This stays in your browser.</p>
-    <div class="line"><input id="realFps" type="number" inputmode="numeric" min="1" max="500" required placeholder="38" aria-label="Your FPS"><select id="realPack" aria-label="With which shader"><option value="">Without shader</option></select><button class="pill">Fit it</button><button class="use" type="button" id="forget" hidden>Undo</button></div>
+    <p class="soft">Type in your FPS with the settings above. All numbers then follow it, for every device. This stays in your browser.</p>
+    <div class="line"><input id="realFps" type="number" inputmode="numeric" min="1" max="3000" required placeholder="38" aria-label="Your FPS"><select id="realPack" aria-label="With which shader"><option value="">Without shader</option></select><button class="pill">Fit it</button><button class="use" type="button" id="forget" hidden>Undo</button></div>
     <p id="realSays" role="status"></p>
   </form>
 
@@ -96,14 +96,14 @@ tr.old td{color:var(--soft)}
   <ul class="packs" id="packs"></ul>
 
   <h2>All iPhones and iPads</h2>
-  <p class="soft">With the settings from above. Tap a device to choose it.</p>
+  <p class="soft">With the settings from above. Tap a device to choose it. A larger screen has more pixels to draw, so a 13-inch iPad gets fewer FPS than an 11-inch one with the same chip.</p>
   <div class="all"><table><thead><tr><th>Device</th><th>Chip</th><th>Without shader</th><th>Crystall shader</th></tr></thead><tbody id="all" data-as-is></tbody></table></div>
 
   <h2>How this is calculated</h2>
   <p class="lead">These numbers are an estimate. Nobody measured them on your device. This is what goes in:</p>
-  <details open><summary>What we measured</summary><p>Minecraft 1.21.11 with Crystall Metal on a real M1 chip: the time for one picture in several places and sizes, without and with each shader. Then the numbers were fitted to a real iPad Air (M1), which gets 30 to 45 FPS with the Crystall shader and about 60 with MakeUp.</p></details>
+  <details open><summary>What we measured</summary><p>Minecraft 1.21.11 with Crystall Metal, with the benchmark in Crystall on two real devices: an iPad Air (M1) and an iPhone 15, without a shader and with every pack in the list. On top of that a Mac with an M1 chip measured each shader in several sizes. One formula fits both devices; most numbers are within 15 % of what they really reached.</p></details>
   <details><summary>From there to your device</summary><p>A picture is finished when both the processor and the graphics chip are done. The processor’s part gets longer with the render distance, the graphics chip’s part with the number of pixels and the shader. Both are divided by how fast your chip is compared to the M1, taken from the Geekbench 7 results of each device: “single core” for the processor, “Metal” for the graphics chip. For iPhones and iPads before 2018, which are not in that list, the processor’s speed is a guess.</p></details>
-  <details><summary>Heat and the screen</summary><p>A hot device slows itself down. Over the first 20 minutes the page goes down to 65 % of the speed for iPhones, and to 80 % for iPhones with a vapor chamber and for iPads. Low Power Mode costs more and keeps the screen at 60. And no screen shows more pictures than it can: 60 or 120 a second. iOS also lowers a warm screen to 40 pictures a second at times; Crystall can stop that with “Full FPS when it gets warm”.</p></details>
+  <details><summary>Heat and the screen</summary><p>A hot device slows itself down. Over the first 20 minutes the page goes down to 75 % of the speed for iPhones, and to 80 % for iPhones with a vapor chamber and for iPads. Low Power Mode costs more and keeps the screen at 60. And no screen shows more pictures than it can: 60 or 120 a second. iOS also lowers a warm screen to 40 pictures a second at times; Crystall can stop that with “Full FPS when it gets warm”.</p></details>
   <details><summary>Why it can be different for you</summary><p>The page shows a range because the view matters: the sky is faster than a forest. Mods, a big redstone machine or a full server can cost more than our test world, and performance mods can make it faster. If your number is different, type it in above, and the page learns it. Everything here is for Minecraft 1.21.11 with Crystall Metal and JIT. Without JIT the game is many times slower.</p></details>
   <p class="soft" style="margin-top:20px">Sources: <a href="https://browser.geekbench.com/ios-benchmarks">Geekbench iOS chart</a>, <a href="https://browser.geekbench.com/metal-benchmarks">Geekbench Metal chart</a>, Wikipedia: <a href="https://en.wikipedia.org/wiki/List_of_iPhone_models">iPhone models</a>, <a href="https://en.wikipedia.org/wiki/List_of_iPad_models">iPad models</a>. As of December 28, 2026.</p>
 </main>
