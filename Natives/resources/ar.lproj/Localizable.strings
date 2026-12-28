@@ -907,10 +907,11 @@
 "crystall.bench.note" = "للرحلة عالمها الخاص، فتبقى عوالمك كما هي. بعدها تعود إعداداتك، أو تأخذ ما يعجبك أكثر.";
 "crystall.bench.needs" = "يعمل الاختبار مع Fabric وMinecraft من 1.21.6 إلى 1.21.11. أما «%@» فشيء آخر.";
 "crystall.bench.last" = "آخر نتيجة، %@";
-"crystall.bench.last.note" = "متوسط الإطارات في الثانية، وفي أبطأ اللحظات.";
+"crystall.bench.last.note" = "المتوسط أولًا، ثم أبطأ اللحظات.";
 "crystall.bench.hot" = "سخن الجهاز، وهذا يجعله أبطأ. دعه يبرد لمقارنة عادلة.";
 "crystall.bench.fps" = "%ld / %ld FPS";
-"crystall.bench.fps.limit" = "%ld / %ld FPS، حد الشاشة";
+"crystall.bench.screen" = "تعرض شاشتك %ld صورة في الثانية على الأكثر. وما فوق ذلك يبيّن فقط كم بقي من قدرة.";
+"crystall.bench.device" = "الرسم بواسطة %@. إعداداتك وحزم الشيدر: %d قطعة، ودقة %d %% (%d × %d).";
 "crystall.bench.closed" = "أُغلقت اللعبة هنا";
 "crystall.bench.prepare" = "جارٍ تحضير العالم";
 "crystall.bench.use" = "استخدام";

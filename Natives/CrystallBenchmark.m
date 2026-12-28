@@ -52,11 +52,27 @@ static void PutBack(NSString *gameDir) {
     [fm removeItemAtPath:copy error:nil];
 }
 
+// Who draws, how large and how far: without it nobody can tell later what the numbers mean
+static void NoteDevice(NSString *gameDir) {
+    NSString *key = Text([PLProfiles resolveKeyForCurrentProfile:@"renderer"]);
+    NSDictionary *names = @{@ RENDERER_NAME_GL4ES: @"gl4es", @ RENDERER_NAME_MTL_ANGLE: @"ANGLE", @ RENDERER_NAME_MOBILEGLUES: @"MobileGlues", @ RENDERER_NAME_VK_ZINK: @"Zink"};
+    // The mod is only there while it draws (useMetalMod)
+    BOOL metal = [fm fileExistsAtPath:[gameDir stringByAppendingPathComponent:@"mods/crystall-metal.jar"]];
+    int distance = 0;
+    for (NSString *line in [[NSString stringWithContentsOfFile:[gameDir stringByAppendingPathComponent:@"options.txt"] encoding:NSUTF8StringEncoding error:nil] componentsSeparatedByString:@"\n"])
+        if ([line hasPrefix:@"renderDistance:"]) distance = [line substringFromIndex:15].intValue;
+    CGSize screen = UIScreen.mainScreen.nativeBounds.size;
+    double size = getPrefFloat(@"video.resolution");
+    NSDictionary *device = @{@"renderer": metal ? @"Crystall Metal" : names[key] ?: @"OpenGL", @"resolution": @(size), @"distance": @(distance),
+        @"width": @(lround(MAX(screen.width, screen.height) * size / 100)), @"height": @(lround(MIN(screen.width, screen.height) * size / 100))};
+    [[NSJSONSerialization dataWithJSONObject:device options:0 error:nil] writeToFile:[Folder(gameDir) stringByAppendingPathComponent:@"device.json"] atomically:YES];
+}
+
 @implementation CrystallBenchmark {
     NSArray<NSDictionary *> *_settings; // id, name, view, fancy
     NSArray<NSString *> *_packs;
     NSMutableSet<NSString *> *_chosen;  // ids of settings, files of packs
-    NSDictionary *_report;
+    NSDictionary *_report, *_device;
     NSString *_problem, *_packProblem;
     NSInteger _length;
 }
@@ -93,6 +109,7 @@ static void PutBack(NSString *gameDir) {
         return nil;
     }
     Keep(gameDir);
+    NoteDevice(gameDir);
     // The mod notes with every test how warm the device was
     NSString *heat = [Folder(gameDir) stringByAppendingPathComponent:@"heat"];
     void (^note)(void) = ^{
@@ -128,6 +145,7 @@ static void PutBack(NSString *gameDir) {
     if (!looking) PutBack(gameDir);
     _report = Read([Folder(gameDir) stringByAppendingPathComponent:@"result.json"]);
     if (![_report[@"results"] isKindOfClass:NSArray.class]) _report = nil;
+    _device = _report ? Read([Folder(gameDir) stringByAppendingPathComponent:@"device.json"]) : nil;
 
     NSDictionary *target = [CrystallQuickInstall targetOfSelectedProfile];
     if (![target[@"loader"] isEqualToString:@"fabric"] || ![self.class jarFor:target[@"mc"]])
@@ -160,6 +178,7 @@ static void PutBack(NSString *gameDir) {
     state[@"problem"] = page->_problem;
     state[@"packProblem"] = page->_packProblem;
     state[@"report"] = page->_report;
+    state[@"device"] = page->_device;
     return state;
 }
 
@@ -206,8 +225,17 @@ static void PutBack(NSString *gameDir) {
 - (NSString *)tableView:(UITableView *)table titleForFooterInSection:(NSInteger)section {
     if (section == PartResults && [self tableView:table numberOfRowsInSection:section]) {
         BOOL hot = NO;
-        for (NSDictionary *one in self.results) hot |= [one isKindOfClass:NSDictionary.class] && Number(one[@"heat"]) >= 2;
-        return hot ? [NSString stringWithFormat:@"%@ %@", Say(@"last.note"), Say(@"hot")] : Say(@"last.note");
+        double limit = 0;
+        for (NSDictionary *one in self.results) {
+            if (![one isKindOfClass:NSDictionary.class]) continue;
+            hot |= Number(one[@"heat"]) >= 2;
+            if (Number(one[@"fps"]) > Number(one[@"limit"])) limit = Number(one[@"limit"]);
+        }
+        NSMutableArray *notes = [NSMutableArray arrayWithObject:Say(@"last.note")];
+        if (limit > 0) [notes addObject:[NSString stringWithFormat:Say(@"screen"), lround(limit)]];
+        if (_device) [notes addObject:[NSString stringWithFormat:Say(@"device"), Text(_device[@"renderer"]), (int)Number(_device[@"distance"]), (int)Number(_device[@"resolution"]), (int)Number(_device[@"width"]), (int)Number(_device[@"height"])]];
+        if (hot) [notes addObject:Say(@"hot")];
+        return [notes componentsJoinedByString:@"\n"];
     }
     if (section == PartSettings) return Say(@"settings.note");
     if (section == PartShaders) return _packProblem ?: Say(@"shaders.note");
@@ -295,10 +323,10 @@ static void PutBack(NSString *gameDir) {
     }
     NSDictionary *one = self.results[row];
     if (![one isKindOfClass:NSDictionary.class]) return;
-    double fps = Number(one[@"fps"]), low = Number(one[@"low"]), limit = Number(one[@"limit"]);
+    double fps = Number(one[@"fps"]), low = Number(one[@"low"]);
     BOOL taken = [Text(_report[@"taken"]) isEqualToString:Text(one[@"id"])];
     cell.textLabel.text = Text(one[@"name"]);
-    cell.detailTextLabel.text = [NSString stringWithFormat:Say(limit > 0 && fps > limit * 0.97 ? @"fps.limit" : @"fps"), lround(fps), lround(low)];
+    cell.detailTextLabel.text = [NSString stringWithFormat:Say(@"fps"), lround(fps), lround(low)];
     cell.detailTextLabel.font = [UIFont monospacedDigitSystemFontOfSize:cell.detailTextLabel.font.pointSize weight:UIFontWeightRegular];
     cell.imageView.image = [UIImage systemImageNamed:taken ? @"checkmark.circle.fill" : fps >= 50 ? @"gauge.high" : fps >= 30 ? @"gauge.medium" : @"gauge.low"]
         ?: [UIImage systemImageNamed:@"speedometer"];

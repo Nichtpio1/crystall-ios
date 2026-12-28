@@ -906,10 +906,11 @@
 "crystall.bench.note" = "The flight has a world of its own, so yours stay as they are. Afterwards your settings are back, or you take the ones you like best.";
 "crystall.bench.needs" = "The benchmark works with Fabric and Minecraft 1.21.6 to 1.21.11. \"%@\" is something else.";
 "crystall.bench.last" = "Last result, %@";
-"crystall.bench.last.note" = "FPS on average, and in the slowest moments.";
+"crystall.bench.last.note" = "First the average, then the slowest moments.";
 "crystall.bench.hot" = "The device got hot, which makes it slower. Let it cool down for a fair comparison.";
 "crystall.bench.fps" = "%ld / %ld FPS";
-"crystall.bench.fps.limit" = "%ld / %ld FPS, screen limit";
+"crystall.bench.screen" = "Your screen shows at most %ld pictures a second. Above that the number only says how much is left over.";
+"crystall.bench.device" = "Drawn by %@. Your settings and the shader packs: %d chunks, %d %% resolution (%d × %d).";
 "crystall.bench.closed" = "Game closed here";
 "crystall.bench.prepare" = "Preparing the world";
 "crystall.bench.use" = "Use";
