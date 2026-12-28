@@ -1,0 +1,55 @@
+Darwin iad20-gt1018-68b5ea94-f685-4010-9d20-6137e0212873-BE2FD1B9190A.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+libshaderc_shared.1.dylib
+libshaderc_shared.dylib
+libspirv-cross-c.a
+libspirv-cross-core.a
+libspirv-cross-cpp.a
+libspirv-cross-glsl.a
+libspirv-cross-hlsl.a
+libspirv-cross-msl.a
+libspirv-cross-reflect.a
+libspirv-cross-util.a
+total 8296
+drwxr-xr-x  7 runner  staff      224 Dec 28 01:18 .
+drwxr-xr-x  3 runner  staff       96 Dec 28 01:18 ..
+-rw-r--r--  1 runner  staff  1791406 Dec 28 01:18 bliss-shader.zip
+-rw-r--r--  1 runner  staff  1137708 Dec 28 01:18 bsl-shaders.zip
+-rw-r--r--  1 runner  staff   567666 Dec 28 01:18 complementary-reimagined.zip
+-rw-r--r--  1 runner  staff   335438 Dec 28 01:18 crystall.zip
+-rw-r--r--  1 runner  staff   406863 Dec 28 01:18 makeup-ultra-fast-shaders.zip
+speed: no picture after 120 s
+speed ended with 0
+title: 295 fps, median 2.38 ms, slowest 1% 13.47 ms, graphics chip 1.81 ms
+plain 100%: 269 fps, median 3.37 ms, slowest 1% 9.64 ms, graphics chip 3.40 ms
+bliss 100%: 22 fps, median 46.17 ms, slowest 1% 71.55 ms, graphics chip 46.32 ms
+bliss 60%: 42 fps, median 22.87 ms, slowest 1% 56.84 ms, graphics chip 22.80 ms
+bliss 35%: 83 fps, median 11.81 ms, slowest 1% 22.74 ms, graphics chip 12.03 ms
+bsl 100%: 50 fps, median 19.85 ms, slowest 1% 22.57 ms, graphics chip 19.88 ms
+bsl 60%: 92 fps, median 10.62 ms, slowest 1% 18.95 ms, graphics chip 10.87 ms
+bsl 35%: 130 fps, median 6.70 ms, slowest 1% 19.62 ms, graphics chip 7.67 ms
+complementary-reimagined 100%: 39 fps, median 25.26 ms, slowest 1% 27.42 ms, graphics chip 25.33 ms
+complementary-reimagined 60%: 79 fps, median 12.60 ms, slowest 1% 14.93 ms, graphics chip 12.66 ms
+complementary-reimagined 35%: 116 fps, median 7.30 ms, slowest 1% 31.39 ms, graphics chip 7.97 ms
+crystall 75%: 144 fps, median 6.89 ms, slowest 1% 10.03 ms, graphics chip 6.92 ms
+makeup-ultra-fast 100%: 73 fps, median 13.61 ms, slowest 1% 15.81 ms, graphics chip 13.62 ms
+makeup-ultra-fast 60%: 135 fps, median 7.39 ms, slowest 1% 9.60 ms, graphics chip 7.38 ms
+makeup-ultra-fast 35%: 195 fps, median 4.91 ms, slowest 1% 9.38 ms, graphics chip 5.09 ms
+plain far 4 100%: 413 fps, median 2.01 ms, slowest 1% 6.95 ms, graphics chip 2.01 ms
+plain far 4 30%: 292 fps, median 2.95 ms, slowest 1% 8.32 ms, graphics chip 3.17 ms
+normal far 4 75%: 147 fps, median 6.76 ms, slowest 1% 9.88 ms, graphics chip 6.77 ms
+normal far 4 30%: 183 fps, median 4.96 ms, slowest 1% 12.72 ms, graphics chip 5.39 ms
+plain far 8 100%: 380 fps, median 2.22 ms, slowest 1% 7.27 ms, graphics chip 2.19 ms
+plain far 8 30%: 318 fps, median 2.80 ms, slowest 1% 6.31 ms, graphics chip 2.93 ms
+normal far 8 75%: 142 fps, median 6.99 ms, slowest 1% 10.75 ms, graphics chip 7.03 ms
+normal far 8 30%: 204 fps, median 4.89 ms, slowest 1% 7.81 ms, graphics chip 4.89 ms
+plain far 16 100%: 432 fps, median 1.81 ms, slowest 1% 6.45 ms, graphics chip 1.87 ms
+plain far 16 30%: 336 fps, median 2.63 ms, slowest 1% 6.01 ms, graphics chip 2.77 ms
+normal far 16 75%: 145 fps, median 6.90 ms, slowest 1% 9.75 ms, graphics chip 6.87 ms
+normal far 16 30%: 207 fps, median 4.80 ms, slowest 1% 9.77 ms, graphics chip 4.76 ms
+plain far 20 100%: 488 fps, median 1.64 ms, slowest 1% 5.76 ms, graphics chip 1.71 ms
+plain far 20 30%: 366 fps, median 2.42 ms, slowest 1% 4.69 ms, graphics chip 2.55 ms
+normal far 20 75%: 149 fps, median 6.77 ms, slowest 1% 8.87 ms, graphics chip 6.72 ms
+normal far 20 30%: 215 fps, median 4.76 ms, slowest 1% 6.28 ms, graphics chip 4.65 ms
