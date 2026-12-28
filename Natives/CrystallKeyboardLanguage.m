@@ -2,7 +2,9 @@
 // iOS, and a German iPad then had the English keyboard here and only here. Crystall translates its own texts (localize),
 // so iOS does not have to know: it is an app like every other one, with the keyboard of the other ones.
 // Only a language that is written in the other direction still has to be told, the whole layout turns around with it
-#import "utils.h"
+#import <Foundation/Foundation.h>
+
+void CrystallUseLanguage(NSString *language); // utils.h
 
 static NSString *const kLanguages = @"AppleLanguages";
 
