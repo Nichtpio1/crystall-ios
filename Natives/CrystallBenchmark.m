@@ -63,7 +63,11 @@ static void NoteDevice(NSString *gameDir) {
         if ([line hasPrefix:@"renderDistance:"]) distance = [line substringFromIndex:15].intValue;
     CGSize screen = UIScreen.mainScreen.nativeBounds.size;
     double size = getPrefFloat(@"video.resolution");
-    NSDictionary *device = @{@"renderer": metal ? @"Crystall Metal" : names[key] ?: @"OpenGL", @"resolution": @(size), @"distance": @(distance),
+    // How large the world itself is drawn, when somebody chose that in the Crystall mod. 0: it changes by itself
+    int world = 0;
+    if (metal) for (NSString *line in [[NSString stringWithContentsOfFile:[gameDir stringByAppendingPathComponent:@"config/crystall-fast.properties"] encoding:NSUTF8StringEncoding error:nil] componentsSeparatedByString:@"\n"])
+        if ([line hasPrefix:@"scale="]) world = MIN([line substringFromIndex:6].intValue, 100);
+    NSDictionary *device = @{@"world": @(MAX(world, 0)), @"renderer": metal ? @"Crystall Metal" : names[key] ?: @"OpenGL", @"resolution": @(size), @"distance": @(distance),
         @"width": @(lround(MAX(screen.width, screen.height) * size / 100)), @"height": @(lround(MIN(screen.width, screen.height) * size / 100))};
     [[NSJSONSerialization dataWithJSONObject:device options:0 error:nil] writeToFile:[Folder(gameDir) stringByAppendingPathComponent:@"device.json"] atomically:YES];
 }
@@ -234,6 +238,7 @@ static void NoteDevice(NSString *gameDir) {
         NSMutableArray *notes = [NSMutableArray arrayWithObject:Say(@"last.note")];
         if (limit > 0) [notes addObject:[NSString stringWithFormat:Say(@"screen"), lround(limit)]];
         if (_device) [notes addObject:[NSString stringWithFormat:Say(@"device"), Text(_device[@"renderer"]), (int)Number(_device[@"distance"]), (int)Number(_device[@"resolution"]), (int)Number(_device[@"width"]), (int)Number(_device[@"height"])]];
+        if (Number(_device[@"world"]) > 0) [notes addObject:[NSString stringWithFormat:Say(@"world"), (int)Number(_device[@"world"])]];
         if (hot) [notes addObject:Say(@"hot")];
         return [notes componentsJoinedByString:@"\n"];
     }

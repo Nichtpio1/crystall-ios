@@ -88,7 +88,7 @@ public final class Words {
         put("fast.world", "Faster world", "Schnellere Welt", "عالم أسرع");
         put("fast.world.more", "Leaves out what you cannot see.", "Lässt weg, was man nicht sieht.", "يتجاهل ما لا يمكنك رؤيته.");
         put("fast.scale", "Upscaling", "Hochskalieren", "رفع الدقة");
-        put("fast.scale.more", "Draws the world smaller and enlarges it. Menus stay sharp.", "Zeichnet die Welt kleiner und vergrößert sie. Menüs bleiben scharf.", "يرسم العالم أصغر ثم يكبّره. تبقى القوائم واضحة.");
+        put("fast.scale.more", "Draws the world smaller and enlarges it. Menus stay sharp. With shaders this helps the most.", "Zeichnet die Welt kleiner und vergrößert sie. Menüs bleiben scharf. Mit Shadern bringt das am meisten.", "يرسم العالم أصغر ثم يكبّره. تبقى القوائم واضحة. هذا أكثر ما يفيد مع المظللات.");
         put("distance", "Render distance", "Sichtweite", "مسافة الرؤية");
         put("simulation", "Simulation distance", "Simulationsweite", "مسافة المحاكاة");
         put("chunks", "%s chunks", "%s Chunks", "%s تشنك");

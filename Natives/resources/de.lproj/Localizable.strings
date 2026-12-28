@@ -919,6 +919,7 @@
 "crystall.bench.fps" = "%ld / %ld FPS";
 "crystall.bench.screen" = "Dein Bildschirm zeigt höchstens %ld Bilder pro Sekunde. Darüber sagt die Zahl nur, wie viel Luft noch ist.";
 "crystall.bench.device" = "Gezeichnet von %@. Deine Einstellungen und die Shader: %d Chunks, %d %% Auflösung (%d × %d).";
+"crystall.bench.world" = "Hochskalieren in der Crystall-Mod: Die Welt wird in %d %% dieser Größe gezeichnet.";
 "crystall.bench.closed" = "Hier ging das Spiel zu";
 "crystall.bench.prepare" = "Die Welt wird vorbereitet";
 "crystall.bench.use" = "Nehmen";

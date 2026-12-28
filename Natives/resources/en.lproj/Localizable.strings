@@ -911,6 +911,7 @@
 "crystall.bench.fps" = "%ld / %ld FPS";
 "crystall.bench.screen" = "Your screen shows at most %ld pictures a second. Above that the number only says how much is left over.";
 "crystall.bench.device" = "Drawn by %@. Your settings and the shader packs: %d chunks, %d %% resolution (%d × %d).";
+"crystall.bench.world" = "Upscaling in the Crystall mod: the world is drawn at %d %% of that size.";
 "crystall.bench.closed" = "Game closed here";
 "crystall.bench.prepare" = "Preparing the world";
 "crystall.bench.use" = "Use";

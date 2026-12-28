@@ -912,6 +912,7 @@
 "crystall.bench.fps" = "%ld / %ld FPS";
 "crystall.bench.screen" = "تعرض شاشتك %ld صورة في الثانية على الأكثر. وما فوق ذلك يبيّن فقط كم بقي من قدرة.";
 "crystall.bench.device" = "الرسم بواسطة %@. إعداداتك وحزم الشيدر: %d قطعة، ودقة %d %% (%d × %d).";
+"crystall.bench.world" = "رفع الدقة في مود Crystall: يُرسم العالم بنسبة %d %% من هذا الحجم.";
 "crystall.bench.closed" = "أُغلقت اللعبة هنا";
 "crystall.bench.prepare" = "جارٍ تحضير العالم";
 "crystall.bench.use" = "استخدام";
