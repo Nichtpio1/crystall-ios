@@ -5,6 +5,8 @@
 @protocol CrystallWire <NSObject>
 // Minecraft Java: takes keys, a mouse and letters, but no gamepad
 @property(nonatomic, readonly) BOOL java;
+// Came with an invitation: sees and hears the game, and has no controls
+@property(nonatomic, readonly) BOOL guest;
 // The blocks are called on threads of the connection; `over` once at the end, with what went wrong or nil.
 // Can be opened again after that
 - (void)openWith:(NSDictionary *)wish picture:(void (^)(const uint8_t *data, size_t length))picture sound:(void (^)(const uint8_t *data, size_t length))sound

@@ -58,11 +58,12 @@
     atomic_int _waiting;
     NSInteger _number; // of the opening: what belongs to an earlier one is left out
 }
-@synthesize java = _java;
+@synthesize java = _java, guest = _guest;
 
-- (instancetype)initWithJava:(BOOL)java connect:(CrystallLinkPeer *(^)(NSString **))connect {
+- (instancetype)initWithJava:(BOOL)java guest:(BOOL)guest connect:(CrystallLinkPeer *(^)(NSString **))connect {
     self = [super init];
     _java = java;
+    _guest = guest;
     _connect = [connect copy];
     _sending = dispatch_queue_create("crystall.wire", dispatch_queue_attr_make_with_qos_class(NULL, QOS_CLASS_USER_INTERACTIVE, 0));
     return self;
@@ -131,6 +132,8 @@ static float BigFloat(const uint8_t *from) {
     @synchronized (self) { peer = _peer; }
     // A network that takes nothing: old input is worth nothing
     if (!peer || _waiting > 500) return;
+    // The other device takes nothing else from a guest
+    if (_guest && (!length || bytes[0] != 6)) return;
     NSData *data = [NSData dataWithBytes:bytes length:length];
     _waiting++;
     dispatch_async(_sending, ^{
