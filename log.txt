@@ -1,0 +1,154 @@
+iPad Air 11-inch (M3), com.apple.CoreSimulator.SimRuntime.iOS-26-2, x86_64
+===== German iPad, Crystall in English
+german-other
+  app in de, iPad (null), keyboards de-DE emoji
+    _setCurrentAndNextInputModePreference = (no object)
+    currentInputMode = <UIKeyboardInputMode: 0x600002910070>
+    currentInputModeInPreference = <UIKeyboardInputMode: 0x600002910070>
+    currentLinguisticInputMode = <UIKeyboardInputMode: 0x600002910070>
+    currentPublicInputMode = <UIKeyboardInputMode: 0x600002910070>
+    currentSystemInputMode = <UIKeyboardInputMode: 0x600002907250>
+    currentUsedInputMode = (null)
+    defaultInputModes = (     "de_DE@sw=QWERTZ-German;hw=Automatic",     "emoji@sw=Emoji" )
+    defaultKeyboardInputModes = (     "<UIKeyboardInputMode: 0x600002910070>",     "<UIKeyboardInputMode: 0x600002910f50>" )
+    defaultNormalizedInputModes = (     "de_DE",     emoji )
+    defaultRawInputModes = (     "de_DE",     emoji )
+    disablesUpdateLastUsedInputModeTimer = (no object)
+    lastInputModeSwitchTriggeredByASCIIToggle = (no object)
+    lastUsedInputMode = (null)
+    lastUsedInputModeForCurrentContext = <UIKeyboardInputMode: 0x600002910070>
+    suggestedInputModesForCurrentLocale = (     "identifier: de_DE, enabled: YES",     "identifier: en_US, enabled: YES",     "identifier: emoji, enabled: YES" )
+    suggestedInputModesForPreferredLanguages = (     "identifier: de_DE, enabled: YES",     "identifier: en_US, enabled: YES",     "identifier: emoji, enabled: YES" )
+    switchToCurrentSystemInputMode = (no object)
+    updateCurrentAndNextInputModes = (no object)
+    updateDefaultInputModesIfNecessaryForIdiom = (no object)
+    keyboard settings: (null)
+  OPENS de_DE@sw=QWERTZ-German;hw=Automatic
+  globe pressed: de_DE@sw=QWERTZ-German;hw=Automatic
+  opened again: de_DE@sw=QWERTZ-German;hw=Automatic
+german-before
+  app in en, iPad (null), keyboards en-US emoji
+    _setCurrentAndNextInputModePreference = (no object)
+    currentInputMode = <UIKeyboardInputMode: 0x600002911a40>
+    currentInputModeInPreference = <UIKeyboardInputMode: 0x600002911a40>
+    currentLinguisticInputMode = <UIKeyboardInputMode: 0x600002911a40>
+    currentPublicInputMode = <UIKeyboardInputMode: 0x600002911a40>
+    currentSystemInputMode = <UIKeyboardInputMode: 0x600002915340>
+    currentUsedInputMode = (null)
+    defaultInputModes = (     "en_US@sw=QWERTY;hw=Automatic",     "emoji@sw=Emoji" )
+    defaultKeyboardInputModes = (     "<UIKeyboardInputMode: 0x600002911a40>",     "<UIKeyboardInputMode: 0x600002911b90>" )
+    defaultNormalizedInputModes = (     "en_US",     emoji )
+    defaultRawInputModes = (     "en_US",     emoji )
+    disablesUpdateLastUsedInputModeTimer = (no object)
+    lastInputModeSwitchTriggeredByASCIIToggle = (no object)
+    lastUsedInputMode = (null)
+    lastUsedInputModeForCurrentContext = <UIKeyboardInputMode: 0x600002911a40>
+    suggestedInputModesForCurrentLocale = (     "identifier: en_US, enabled: YES",     "identifier: emoji, enabled: YES" )
+    suggestedInputModesForPreferredLanguages = (     "identifier: en_US, enabled: YES",     "identifier: emoji, enabled: YES" )
+    switchToCurrentSystemInputMode = (no object)
+    updateCurrentAndNextInputModes = (no object)
+    updateDefaultInputModesIfNecessaryForIdiom = (no object)
+    keyboard settings: (null)
+  OPENS en_US@sw=QWERTY;hw=Automatic
+  globe pressed: en_US@sw=QWERTY;hw=Automatic
+  opened again: en_US@sw=QWERTY;hw=Automatic
+german-now
+  app in en, iPad (null), keyboards en-US emoji
+    _setCurrentAndNextInputModePreference = (no object)
+    currentInputMode = <UIKeyboardInputMode: 0x600002902680>
+    currentInputModeInPreference = <UIKeyboardInputMode: 0x600002902680>
+    currentLinguisticInputMode = <UIKeyboardInputMode: 0x600002902680>
+    currentPublicInputMode = <UIKeyboardInputMode: 0x600002902680>
+    currentSystemInputMode = <UIKeyboardInputMode: 0x600002918a10>
+    currentUsedInputMode = (null)
+    defaultInputModes = (     "en_US@sw=QWERTY;hw=Automatic",     "emoji@sw=Emoji" )
+    defaultKeyboardInputModes = (     "<UIKeyboardInputMode: 0x600002902680>",     "<UIKeyboardInputMode: 0x6000029027d0>" )
+    defaultNormalizedInputModes = (     "en_US",     emoji )
+    defaultRawInputModes = (     "en_US",     emoji )
+    disablesUpdateLastUsedInputModeTimer = (no object)
+    lastInputModeSwitchTriggeredByASCIIToggle = (no object)
+    lastUsedInputMode = (null)
+    lastUsedInputModeForCurrentContext = <UIKeyboardInputMode: 0x600002902680>
+    suggestedInputModesForCurrentLocale = (     "identifier: en_US, enabled: YES",     "identifier: emoji, enabled: YES" )
+    suggestedInputModesForPreferredLanguages = (     "identifier: en_US, enabled: YES",     "identifier: emoji, enabled: YES" )
+    switchToCurrentSystemInputMode = (no object)
+    updateCurrentAndNextInputModes = (no object)
+    updateDefaultInputModesIfNecessaryForIdiom = (no object)
+    keyboard settings: (null)
+  OPENS en_US@sw=QWERTY;hw=Automatic
+  globe pressed: en_US@sw=QWERTY;hw=Automatic
+  opened again: en_US@sw=QWERTY;hw=Automatic
+german-now-globe
+  app in en, iPad (null), keyboards en-US emoji
+    _setCurrentAndNextInputModePreference = (no object)
+    currentInputMode = <UIKeyboardInputMode: 0x600002913560>
+    currentInputModeInPreference = <UIKeyboardInputMode: 0x600002913560>
+    currentLinguisticInputMode = <UIKeyboardInputMode: 0x600002913560>
+    currentPublicInputMode = <UIKeyboardInputMode: 0x600002913560>
+    currentSystemInputMode = <UIKeyboardInputMode: 0x600002901ff0>
+    currentUsedInputMode = (null)
+    defaultInputModes = (     "en_US@sw=QWERTY;hw=Automatic",     "emoji@sw=Emoji" )
+    defaultKeyboardInputModes = (     "<UIKeyboardInputMode: 0x600002913560>",     "<UIKeyboardInputMode: 0x600002913640>" )
+    defaultNormalizedInputModes = (     "en_US",     emoji )
+    defaultRawInputModes = (     "en_US",     emoji )
+    disablesUpdateLastUsedInputModeTimer = (no object)
+    lastInputModeSwitchTriggeredByASCIIToggle = (no object)
+    lastUsedInputMode = (null)
+    lastUsedInputModeForCurrentContext = <UIKeyboardInputMode: 0x600002913560>
+    suggestedInputModesForCurrentLocale = (     "identifier: en_US, enabled: YES",     "identifier: emoji, enabled: YES" )
+    suggestedInputModesForPreferredLanguages = (     "identifier: en_US, enabled: YES",     "identifier: emoji, enabled: YES" )
+    switchToCurrentSystemInputMode = (no object)
+    updateCurrentAndNextInputModes = (no object)
+    updateDefaultInputModesIfNecessaryForIdiom = (no object)
+    keyboard settings: (null)
+  OPENS en_US@sw=QWERTY;hw=Automatic
+  globe pressed: en_US@sw=QWERTY;hw=Automatic
+  opened again: en_US@sw=QWERTY;hw=Automatic
+===== English iPad, German is what was used last in another app
+english-other-globe
+  app in en, iPad (null), keyboards en-US emoji
+  OPENS en_US@sw=QWERTY;hw=Automatic
+  globe pressed: en_US@sw=QWERTY;hw=Automatic
+  opened again: en_US@sw=QWERTY;hw=Automatic
+english-other
+  app in en, iPad (null), keyboards en-US emoji
+    _setCurrentAndNextInputModePreference = (no object)
+    currentInputMode = <UIKeyboardInputMode: 0x600002909500>
+    currentInputModeInPreference = <UIKeyboardInputMode: 0x600002909500>
+    currentLinguisticInputMode = <UIKeyboardInputMode: 0x600002909500>
+    currentPublicInputMode = <UIKeyboardInputMode: 0x600002909500>
+    currentSystemInputMode = <UIKeyboardInputMode: 0x60000290e920>
+    currentUsedInputMode = (null)
+    defaultInputModes = (     "en_US@sw=QWERTY;hw=Automatic",     "emoji@sw=Emoji" )
+    defaultKeyboardInputModes = (     "<UIKeyboardInputMode: 0x600002909500>",     "<UIKeyboardInputMode: 0x600002909d50>" )
+    defaultNormalizedInputModes = (     "en_US",     emoji )
+    defaultRawInputModes = (     "en_US",     emoji )
+    disablesUpdateLastUsedInputModeTimer = (no object)
+    lastInputModeSwitchTriggeredByASCIIToggle = (no object)
+    lastUsedInputMode = (null)
+    lastUsedInputModeForCurrentContext = <UIKeyboardInputMode: 0x600002909500>
+    suggestedInputModesForCurrentLocale = (     "identifier: en_US, enabled: YES",     "identifier: emoji, enabled: YES" )
+    suggestedInputModesForPreferredLanguages = (     "identifier: en_US, enabled: YES",     "identifier: emoji, enabled: YES" )
+    switchToCurrentSystemInputMode = (no object)
+    updateCurrentAndNextInputModes = (no object)
+    updateDefaultInputModesIfNecessaryForIdiom = (no object)
+    keyboard settings: (null)
+  OPENS en_US@sw=QWERTY;hw=Automatic
+  globe pressed: en_US@sw=QWERTY;hw=Automatic
+  opened again: en_US@sw=QWERTY;hw=Automatic
+english-before
+  app in en, iPad (null), keyboards en-US emoji
+  OPENS en_US@sw=QWERTY;hw=Automatic
+english-now
+  app in en, iPad (null), keyboards en-US emoji
+  OPENS en_US@sw=QWERTY;hw=Automatic
+english-now-en
+  app in en, iPad (null), keyboards en-US emoji
+  OPENS en_US@sw=QWERTY;hw=Automatic
+{
+    DictationLanguagesEnabled =     {
+        "en_US" = 1;
+    };
+    DidShowContinuousPathIntroduction = 1;
+    IsMixmojiSuggestionsEnabled = 0;
+}
