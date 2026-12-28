@@ -1,0 +1,46 @@
+Darwin sjc20-cw714-42895374-871c-45a3-8596-dd2f51ed3932-FA735BC95DC2.local 24.6.0 Darwin Kernel Version 24.6.0: Sun Oct 11 23:44:11 PDT 2026; root:xnu-11417.140.69.713.47~2/RELEASE_ARM64_VMAPPLE arm64
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+libshaderc_shared.1.dylib
+libshaderc_shared.dylib
+libspirv-cross-c.a
+libspirv-cross-core.a
+libspirv-cross-cpp.a
+libspirv-cross-glsl.a
+libspirv-cross-hlsl.a
+libspirv-cross-msl.a
+libspirv-cross-reflect.a
+libspirv-cross-util.a
+speed ended with 0
+title: 286 fps, median 2.12 ms, slowest 1% 26.93 ms, graphics chip 1.56 ms
+max 100%: 46 fps, median 21.70 ms, slowest 1% 36.72 ms, graphics chip 21.86 ms
+max old glass 100%: 44 fps, median 22.25 ms, slowest 1% 52.37 ms, graphics chip 22.34 ms
+max 75%: 64 fps, median 15.56 ms, slowest 1% 22.83 ms, graphics chip 15.58 ms
+map 2048 100%: 47 fps, median 21.08 ms, slowest 1% 41.06 ms, graphics chip 21.21 ms
+plain shadows 100%: 47 fps, median 21.45 ms, slowest 1% 26.51 ms, graphics chip 21.46 ms
+near shadows 100%: 46 fps, median 21.79 ms, slowest 1% 25.53 ms, graphics chip 21.72 ms
+soft 1 100%: 45 fps, median 21.69 ms, slowest 1% 63.88 ms, graphics chip 21.69 ms
+no shadows 100%: 52 fps, median 18.94 ms, slowest 1% 22.89 ms, graphics chip 19.02 ms
+no depth blur 100%: 48 fps, median 20.42 ms, slowest 1% 43.21 ms, graphics chip 20.44 ms
+no motion blur 100%: 47 fps, median 21.36 ms, slowest 1% 24.77 ms, graphics chip 21.34 ms
+beautiful 100%: 52 fps, median 19.20 ms, slowest 1% 21.93 ms, graphics chip 19.21 ms
+beautiful old glass 100%: 51 fps, median 19.53 ms, slowest 1% 23.17 ms, graphics chip 19.59 ms
+normal 100%: 54 fps, median 18.13 ms, slowest 1% 31.09 ms, graphics chip 18.28 ms
+normal 75%: 80 fps, median 12.45 ms, slowest 1% 16.54 ms, graphics chip 12.52 ms
+plain 100%: 305 fps, median 3.04 ms, slowest 1% 7.57 ms, graphics chip 2.82 ms
+plain 100%: 286 fps, median 3.11 ms, slowest 1% 8.68 ms, graphics chip 3.00 ms
+normal 75%: 79 fps, median 12.49 ms, slowest 1% 15.35 ms, graphics chip 12.50 ms
+normal 100%: 55 fps, median 18.19 ms, slowest 1% 26.48 ms, graphics chip 18.24 ms
+beautiful old glass 100%: 52 fps, median 19.35 ms, slowest 1% 21.86 ms, graphics chip 19.31 ms
+beautiful 100%: 53 fps, median 18.95 ms, slowest 1% 26.01 ms, graphics chip 18.94 ms
+no motion blur 100%: 47 fps, median 21.05 ms, slowest 1% 25.04 ms, graphics chip 21.05 ms
+no depth blur 100%: 51 fps, median 19.62 ms, slowest 1% 25.26 ms, graphics chip 19.57 ms
+no shadows 100%: 54 fps, median 18.62 ms, slowest 1% 20.69 ms, graphics chip 18.61 ms
+soft 1 100%: 47 fps, median 21.16 ms, slowest 1% 24.77 ms, graphics chip 21.19 ms
+near shadows 100%: 46 fps, median 21.72 ms, slowest 1% 29.66 ms, graphics chip 21.56 ms
+plain shadows 100%: 47 fps, median 21.29 ms, slowest 1% 25.78 ms, graphics chip 21.15 ms
+map 2048 100%: 48 fps, median 20.85 ms, slowest 1% 25.14 ms, graphics chip 20.87 ms
+max 75%: 66 fps, median 15.25 ms, slowest 1% 18.45 ms, graphics chip 15.20 ms
+max old glass 100%: 46 fps, median 21.83 ms, slowest 1% 24.20 ms, graphics chip 21.76 ms
+max 100%: 47 fps, median 21.26 ms, slowest 1% 26.12 ms, graphics chip 21.12 ms
