@@ -2,6 +2,9 @@ name: Keyboard language
 on:
   push:
     branches: ['crystall-ui-keyboard']
+concurrency:
+  group: ui-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
@@ -11,14 +14,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mac: [macos-15, macos-26, macos-15-intel]
+        mac: [macos-15, macos-26]
+        keys: [never, chosen]
     steps:
       - uses: actions/checkout@v4
       - run: |
           R="$RUNNER_TEMP/results"; mkdir -p "$R"
           sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)/Contents/Developer"
-          bash scripts/keyboard_test.sh "$R" > "$R/log.txt" 2>&1 || true
+          bash scripts/keyboard_test.sh "$R" ${{ matrix.keys }} > "$R/log.txt" 2>&1 || true
           echo "$GITHUB_SHA" > "$R/state.txt"; cat "$R/log.txt"
           cd "$R"; git init -q; git add -A
           git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Keyboards of ${GITHUB_SHA::8}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ui-pictures-keyboard-${{ matrix.mac }}
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/ui-pictures-keyboard-${{ matrix.mac }}-${{ matrix.keys }}

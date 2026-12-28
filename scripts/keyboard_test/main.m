@@ -78,4 +78,13 @@ static void say(NSString *text) {
 @end
 @implementation App
 @end
-int main(int argc, char **argv) { @autoreleasepool { return UIApplicationMain(argc, argv, nil, @"App"); } }
+int main(int argc, char **argv) { @autoreleasepool {
+    // As Crystall up to 1.0b143 left it behind
+    if (getenv("SEED")) {
+        [NSUserDefaults.standardUserDefaults setObject:@[@(getenv("SEED"))] forKey:@"AppleLanguages"];
+        [NSUserDefaults.standardUserDefaults removeObjectForKey:@"crystall.language.own"];
+        CFPreferencesAppSynchronize(kCFPreferencesCurrentApplication);
+        [@"" writeToFile:[NSString stringWithFormat:@"%s/done", getenv("OUT")] atomically:YES encoding:NSUTF8StringEncoding error:nil];
+        exit(0);
+    }
+    return UIApplicationMain(argc, argv, nil, @"App"); } }

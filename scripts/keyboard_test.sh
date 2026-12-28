@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Which keyboard opens in Crystall? keyboard_test.sh <results>. Three small apps in Apple's simulator: a plain one ("another
+# Which keyboard opens in Crystall? keyboard_test.sh <results> <never|chosen>. Three small apps in Apple's simulator: a plain one ("another
 # app"), one with the keyboard code as it was and one with the code as it is now
 set -u
 cd "$(dirname "$0")/.."
@@ -7,7 +7,7 @@ R=$1; W=$(mktemp -d); T=scripts/keyboard_test
 SDK=$(xcrun --sdk iphonesimulator --show-sdk-path); ARCH=$(uname -m)
 for kind in other before now; do
   A="$W/$kind.app"; mkdir -p "$A/en.lproj" "$A/de.lproj"; echo '"a" = "a";' | tee "$A/en.lproj/Localizable.strings" > "$A/de.lproj/Localizable.strings"
-  extra=; [ $kind = before ] && extra=$T/before.m; [ $kind = now ] && extra=Natives/CrystallKeyboardLanguage.m
+  extra=; [ $kind = before ] && extra=$T/before.m; [ $kind = now ] && extra="-INatives Natives/CrystallKeyboardLanguage.m"
   clang -target $ARCH-apple-ios16.0-simulator -isysroot "$SDK" -fobjc-arc -w -framework UIKit -framework Foundation $T/main.m $extra -o "$A/$kind" || exit 1
   cat > "$A/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>test.$kind</string><key>CFBundleExecutable</key><string>$kind</string>
@@ -37,26 +37,36 @@ run() { # <name of the picture> <kind> <more arguments>; PRESS=en presses the gl
 ipad() { # <language of the iPad> <keyboards in the order of its settings>
   xcrun simctl boot "$U" 2>/dev/null; xcrun simctl bootstatus "$U" -b > /dev/null
   xcrun simctl spawn "$U" defaults write -g AppleLanguages -array "$1"; shift
-  xcrun simctl spawn "$U" defaults write -g AppleKeyboards -array "$@"
+  xcrun simctl spawn "$U" defaults delete -g AppleKeyboards 2>/dev/null
+  # Without the second one iOS takes the list for one that nobody has touched
+  [ $# = 0 ] || { xcrun simctl spawn "$U" defaults write -g AppleKeyboards -array "$@"; xcrun simctl spawn "$U" defaults write -g AppleKeyboardsExpanded -int 1; }
   xcrun simctl spawn "$U" defaults delete com.apple.keyboard.preferences KeyboardLastUsed 2>/dev/null
   xcrun simctl spawn "$U" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
   xcrun simctl shutdown "$U"; xcrun simctl boot "$U"; xcrun simctl bootstatus "$U" -b > /dev/null
   for kind in other before now; do xcrun simctl uninstall "$U" test.$kind 2>/dev/null; xcrun simctl install "$U" "$W/$kind.app"; done
 }
-export SIMCTL_CHILD_NAMES=1
-echo "===== German iPad, Crystall in English"
-ipad de-DE "$DE" "$EN"
-run german-other other; unset SIMCTL_CHILD_NAMES
-run german-before before -AppleLanguages "(en)"
-run german-now now -AppleLanguages "(en)"
-PRESS=en run german-now-globe now -AppleLanguages "(en)"
-echo "===== English iPad, German is what was used last in another app"
-ipad en-US "$EN" "$DE"
-PRESS=de run english-other-globe other
-SIMCTL_CHILD_NAMES=1 run english-other other
-run english-before before
-run english-now now
-run english-now-en now -AppleLanguages "(en)"
-xcrun simctl spawn "$U" defaults read com.apple.keyboard.preferences | head -30
+seed() { SIMCTL_CHILD_SEED=$2 run "seed" $1 > /dev/null; }
+three() { # <language Crystall was set to>
+  run $1-other other
+  seed before $2; run $1-before before
+  seed now $2; run $1-now now; run $1-now-again now
+}
+if [ "$2" = never ]; then
+  echo "===== German iPad, keyboards never touched, Crystall set to English"
+  ipad de-DE
+  three de en
+  echo "===== the same, Crystall set to Arabic"
+  seed now ar; run de-now-ar now; run de-now-ar-again now
+else
+  echo "===== German iPad, German and English keyboards, Crystall set to English"
+  ipad de-DE "$DE" "$EN"
+  three dee en
+  PRESS=en run dee-other-globe other
+  run dee-other-after other
+  run dee-now-after now
+  echo "===== English iPad with German first, Crystall set to English"
+  ipad en-US "$DE" "$EN"
+  three en en
+fi
 xcrun simctl delete "$U" 2>/dev/null
 exit 0
