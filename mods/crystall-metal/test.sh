@@ -119,6 +119,20 @@ speed)
 export CRYSTALL_SPEED="${2#speed-}"
 mkdir -p run-speed/shaderpacks
 python3 ../crystall-shader/make.py zip run-speed/shaderpacks/crystall.zip
+# The same with the glass in a copy of the whole shadow map, as it was until 1.0b145
+if [ "$CRYSTALL_SPEED" = max ]; then
+python3 - <<'END'
+import zipfile
+a = zipfile.ZipFile('run-speed/shaderpacks/crystall.zip')
+with zipfile.ZipFile('run-speed/shaderpacks/crystall-old.zip', 'w', zipfile.ZIP_DEFLATED) as b:
+    for n in a.namelist():
+        t = a.read(n)
+        if n.endswith('shaders.properties'):
+            assert b'crystall.glass=apart' in t
+            t = t.replace(b'crystall.glass=apart', b'')
+        b.writestr(n, t)
+END
+fi
 if [ "$CRYSTALL_SPEED" = packs ]; then
   for slug in makeup-ultra-fast-shaders bsl-shaders complementary-reimagined bliss-shader; do
     url=$(curl -s -A crystall-test "https://api.modrinth.com/v2/project/$slug/version" | python3 -c 'import json,sys; v=json.load(sys.stdin); print(next(f["url"] for x in v if x["version_type"]=="release" for f in x["files"] if f["filename"].endswith(".zip")))') || true

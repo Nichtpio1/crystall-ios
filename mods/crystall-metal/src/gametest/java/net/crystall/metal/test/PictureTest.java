@@ -208,12 +208,34 @@ public class PictureTest implements FabricClientGameTest {
         if (System.getenv("CRYSTALL_SPEED").equals("max")) {
             // Everything as high as it goes, and then one thing less at a time. There and back: the computer is not always as fast
             String max = "COLORED_SHADOWS=true SHADOW_SOFT=2 shadowMapResolution=4096 shadowDistance=192.0 DEPTH_BLUR=true MOTION_BLUR=true SHARPEN=2";
-            java.util.List<String[]> once = java.util.List.of(new String[][] {{"max", "100", max, own}, {"max", "75", max, own}, {"map 2048", "100", max + " shadowMapResolution=2048", own},
+            java.util.List<String[]> once = java.util.List.of(new String[][] {{"max", "100", max, own}, {"max old glass", "100", max, "crystall-old.zip"}, {"max", "75", max, own}, {"map 2048", "100", max + " shadowMapResolution=2048", own},
                 {"plain shadows", "100", max + " COLORED_SHADOWS=false", own}, {"near shadows", "100", max + " shadowDistance=96.0", own}, {"soft 1", "100", max + " SHADOW_SOFT=1", own},
                 {"no shadows", "100", max + " SHADOWS=false", own}, {"no depth blur", "100", max + " DEPTH_BLUR=false", own}, {"no motion blur", "100", max + " MOTION_BLUR=false", own},
-                {"beautiful", "100", "COLORED_SHADOWS=true SHADOW_SOFT=2 shadowMapResolution=3072 shadowDistance=160.0", own}, {"normal", "100", "", own}, {"normal", "75", "", own}, {"plain", "100", null, null}});
+                {"beautiful", "100", "COLORED_SHADOWS=true SHADOW_SOFT=2 shadowMapResolution=3072 shadowDistance=160.0", own},
+                {"beautiful old glass", "100", "COLORED_SHADOWS=true SHADOW_SOFT=2 shadowMapResolution=3072 shadowDistance=160.0", "crystall-old.zip"}, {"normal", "100", "", own}, {"normal", "75", "", own}, {"plain", "100", null, null}});
             all.addAll(once);
             all.addAll(once.reversed());
+            // A roof of colored glass, and the light under it
+            run(world, "execute at @p rotated ~ 0 run fill ^-4 ^-4 ^3 ^4 ^-4 ^12 white_concrete", "execute at @p rotated ~ 0 run fill ^-4 ^-3 ^3 ^4 ^3 ^12 air",
+                "execute at @p rotated ~ 0 run fill ^-4 ^1 ^3 ^-1 ^1 ^12 red_stained_glass", "execute at @p rotated ~ 0 run fill ^0 ^1 ^3 ^4 ^1 ^12 blue_stained_glass",
+                "execute at @p rotated ~ 0 run fill ^-2 ^-3 ^7 ^-2 ^-1 ^7 lime_stained_glass", "execute at @p rotated ~ 0 run setblock ^2 ^-3 ^7 stone", "execute at @p rotated ~ 0 run fill ^-6 ^-3 ^5 ^-6 ^2 ^10 water");
+            for (String pack : new String[] {"crystall-old.zip", own}) {
+                context.runOnClient(client -> {
+                    java.util.Map<String, String> options = new java.util.HashMap<>();
+                    for (String o : max.replace("DEPTH_BLUR=true MOTION_BLUR=true ", "").split(" ")) {
+                        options.put(o.split("=")[0], o.split("=")[1]);
+                    }
+                    Shaders.setOptions(pack, options);
+                    net.crystall.metal.fast.Fast.scale(100);
+                    select(pack);
+                });
+                for (int t : new int[] {2500, 6000, 11000}) {
+                    run(world, "time set " + t);
+                    context.waitTicks(100);
+                    picture(context, "glass-" + t + (pack.equals(own) ? "-new" : "-old"));
+                }
+            }
+            run(world, "time set 2500");
         } else if (System.getenv("CRYSTALL_SPEED").equals("ours")) {
             for (int percent : new int[] {100, 75, 50, 30}) {
                 all.add(new String[] {"plain", "" + percent, null, null});
