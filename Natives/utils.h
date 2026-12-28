@@ -96,6 +96,7 @@ void openLink(UIViewController* sender, NSURL* link);
 void handle_fatal_exit(int code);
 
 NSString* localize(NSString* key, NSString* comment);
+void CrystallUseLanguage(NSString *language); // CrystallKeyboardLanguage.m: tells iOS about it if it has to know
 NSString* currentLanguageCode(void);
 NSMutableDictionary* parseJSONFromFile(NSString *path);
 NSError* saveJSONToFile(NSDictionary *dict, NSString *path);

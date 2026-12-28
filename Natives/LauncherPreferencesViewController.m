@@ -134,8 +134,7 @@
               @"action": ^void(NSString *language) {
                   // Screens opened from now on use the new language; restarting updates the rest.
                   // iOS then lays the app out in the direction of this language, too
-                  if ([language isEqualToString:@"system"]) [NSUserDefaults.standardUserDefaults removeObjectForKey:@"AppleLanguages"];
-                  else [NSUserDefaults.standardUserDefaults setObject:@[language] forKey:@"AppleLanguages"];
+                  CrystallUseLanguage(language);
                   showDialog(localize(@"preference.title.language", nil), localize(@"preference.language.restart", nil));
               }
             },
