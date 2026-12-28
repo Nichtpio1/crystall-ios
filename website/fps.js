@@ -129,22 +129,22 @@ iPad mini (1st generation)|A5|1024x768|60|0.5|9`;
   const CPU = { base: .075, chunk: 2.05 }, PLAIN = { base: .2, pixel: .18 };
   const LEVELS = ['Fast', 'Normal', 'Beautiful'];
   const PACKS = [
-    { name: 'Crystall shader', levels: [{ base: 6.9, pixel: 1.85 }, { base: 7.7, pixel: 2.1 }, { base: 8.1, pixel: 2.2 }], cpu: .8 },
-    { name: 'MakeUp Ultra Fast', base: 8.9, pixel: 2, cpu: .8 },
-    { name: 'BSL', base: 9.8, pixel: 5.05, cpu: .9 },
-    { name: 'Complementary', base: 10.8, pixel: 7.1, cpu: .9 },
-    { name: 'Bliss', base: 19.7, pixel: 10.2, cpu: 1 }];
+    { name: 'Crystall shader', levels: [{ base: 5.85, pixel: 2.1 }, { base: 6.55, pixel: 2.38 }, { base: 6.9, pixel: 2.5 }], cpu: .8 },
+    { name: 'MakeUp Ultra Fast', base: 4.75, pixel: 3.06, cpu: .8 },
+    { name: 'BSL', base: 8.8, pixel: 5.3, cpu: .9 },
+    { name: 'Complementary', base: 8.4, pixel: 7.7, cpu: .9 },
+    { name: 'Bliss', base: 9.25, pixel: 12.98, cpu: 1 }];
   // An iPhone or iPad next to the Mac with the same chip: the game shares it with iOS, and the case has no fan
   const DEVICE = { cpu: .8, gpu: .8 };
   // What happens in the game: the processor's work, and the graphics chip's
-  const DOING = { calm: [1, 1], explore: [1.5, 1.1], busy: [2.2, 1.15] };
+  const DOING = { calm: [1, 1], bench: [1, 1], explore: [1.5, 1.1], busy: [2.2, 1.15] };
   // Looking at the sky is faster than looking over a forest
   const FROM = 1.2, TO = .82;
 
   const area = far => ((2 * far + 1) / 25) ** 2;
   const calculate = (d, pack, set) => {
     const pixels = d.w * d.h / 1e6 * set.size * set.size, doing = DOING[set.doing];
-    const speed = (d.hot + (1 - d.hot) * Math.exp(-set.minutes / 8)) * (set.saver ? .6 : 1) * (set.mine || 1);
+    const speed = (d.hot + (1 - d.hot) * Math.exp(-set.minutes / 8)) * (set.saver ? .6 : 1) * ((pack ? set.shader : set.plain) || 1);
     const p = pack ? pack.levels ? pack.levels[set.level] : pack : PLAIN;
     const cpu = (CPU.base + CPU.chunk * area(set.far) + (pack ? pack.cpu * (.6 + .4 * area(set.far)) : 0)) * doing[0] * M1.cpu / d.cpu / DEVICE.cpu / speed;
     const gpu = (p.base + p.pixel * pixels) * doing[1] * M1.gpu / d.gpu / DEVICE.gpu / speed;
@@ -157,11 +157,12 @@ iPad mini (1st generation)|A5|1024x768|60|0.5|9`;
   const round = n => n < 20 ? Math.round(n) : Math.round(n / 5) * 5;
   const says = r => { const a = round(r.low), b = round(r.high); return a === b ? Lang.number(a) : `\u2066${Lang.number(a)}–${Lang.number(b)}\u2069`; };
 
-  // What the player really gets, kept in this browser only: device name -> how much faster or slower than calculated
+  // What the player really gets, kept in this browser only: how much faster or slower than calculated, without and with shaders.
+  // It counts for every device: what a chip can do compared to another one does not change by it
   let real = {};
-  try { real = JSON.parse(localStorage.getItem('fps.real')) || {}; } catch {}
-  const mine = d => Math.min(4, Math.max(.2, +real[d.name] || 1));
-  const settings = d => ({ far: +$('far').value, size: $('size').value / 100, level: +$('level').value, minutes: +$('minutes').value, doing: $('doing').value, saver: $('saver').checked, free: $('free').checked, mine: d && mine(d) });
+  try { localStorage.removeItem('fps.real'); real = JSON.parse(localStorage.getItem('fps.mine')) || {}; } catch {}
+  const mine = kind => Math.min(4, Math.max(.2, +real[kind] || 1));
+  const settings = () => ({ far: +$('far').value, size: $('size').value / 100, level: +$('level').value, minutes: +$('minutes').value, doing: $('doing').value, saver: $('saver').checked, free: $('free').checked, plain: mine('plain'), shader: mine('shader') });
 
   // The best that still reaches the goal: first the size goes down a little, then the level, then the distance
   const best = (d, pack, set, goal) => {
@@ -181,7 +182,7 @@ iPad mini (1st generation)|A5|1024x768|60|0.5|9`;
   let goal = 60;
 
   const draw = () => {
-    const d = devices[$('device').value], set = settings(d);
+    const d = devices[$('device').value], set = settings();
     $('farSays').textContent = t('{n} chunks', { n: set.far });
     $('sizeSays').textContent = `${Math.round(set.size * 100)} %`;
     $('minutesSays').textContent = t(set.minutes ? '{n} minutes' : 'just started', { n: set.minutes });
@@ -204,9 +205,9 @@ iPad mini (1st generation)|A5|1024x768|60|0.5|9`;
         if (f) { b.type = 'button'; b.className = 'use'; b.onclick = () => { $('far').value = f.far; $('size').value = f.size; if (pack && pack.levels) $('level').value = f.level; draw(); }; li.append(b); }
         $('goalList').append(li);
       }
-      const k = real[d.name];
-      $('realSays').textContent = k ? t(k < 1 ? 'Your device is {n} % slower than calculated. All numbers for it now include that.' : 'Your device is {n} % faster than calculated. All numbers for it now include that.', { n: Lang.number(Math.round(Math.abs(1 - mine(d)) * 100)) }) : '';
-      $('forget').hidden = !k;
+      const by = ['plain', 'shader'].filter(kind => real[kind]).map(kind => { const n = Math.round((mine(kind) - 1) * 100); return `${t(kind === 'plain' ? 'Without shader' : 'With shaders')} \u2066${n < 0 ? '−' : '+'}${Lang.number(Math.abs(n))} %\u2069`; });
+      $('realSays').textContent = by.length ? t('Corrected by your FPS, on every device: {n}', { n: by.join(', ') }) : '';
+      $('forget').hidden = !by.length;
       const packs = $('packs');
       packs.textContent = '';
       const rows = [{ name: t('Without shader') }, ...PACKS].map((p, i) => ({ name: t(p.name), ...calculate(d, i ? p : null, set) })), most = Math.max(...rows.map(r => r.high));
@@ -220,13 +221,13 @@ iPad mini (1st generation)|A5|1024x768|60|0.5|9`;
     const all = $('all');
     all.textContent = '';
     devices.forEach((one, i) => {
-      const row = make('tr'), name = make('td'), choose = make('button', one.name), its = { ...set, mine: mine(one) };
+      const row = make('tr'), name = make('td'), choose = make('button', one.name);
       choose.type = 'button';
       choose.onclick = () => { $('device').value = i; keep(); draw(); $('device').scrollIntoView({ block: 'center' }); $('device').focus({ preventScroll: true }); };
       name.append(choose);
       row.append(name, make('td', one.chip));
       if (one.old) { const no = make('td', t('too old')); no.colSpan = 2; row.className = 'old'; row.append(no); }
-      else row.append(make('td', says(calculate(one, null, its))), make('td', says(calculate(one, PACKS[0], its))));
+      else row.append(make('td', says(calculate(one, null, set))), make('td', says(calculate(one, PACKS[0], set))));
       all.append(row);
     });
   };
@@ -235,15 +236,16 @@ iPad mini (1st generation)|A5|1024x768|60|0.5|9`;
   // The player's own number: the middle of what they see, with the settings above
   const learn = e => {
     e.preventDefault();
-    const d = devices[$('device').value], n = +$('realFps').value, set = { ...settings(d), mine: 1 }, pack = $('realPack').value;
+    const d = devices[$('device').value], n = +$('realFps').value, pack = $('realPack').value, kind = pack === '' ? 'plain' : 'shader';
     if (!(n > 0)) return;
-    const r = calculate(d, pack === '' ? null : PACKS[pack], set);
-    // At the limit of the screen the number only says: at least this fast
-    if (!set.free && n >= r.most - 2) { if (r.can >= r.most) delete real[d.name]; else real[d.name] = r.most / r.can; }
-    else real[d.name] = +(n / r.can).toFixed(3);
+    const r = calculate(d, pack === '' ? null : PACKS[pack], { ...settings(), plain: 1, shader: 1 });
+    // More than the screen can show comes from a benchmark. Just at its limit the number only says: at least this fast
+    if (n > r.most + 2) $('free').checked = true;
+    const k = !$('free').checked && n >= r.most - 2 ? Math.max(1, r.most / r.can) : n / r.can;
+    if (k === 1) delete real[kind]; else real[kind] = +k.toFixed(3);
     save(); draw();
   };
-  const save = () => { try { localStorage.setItem('fps.real', JSON.stringify(real)); } catch {} };
+  const save = () => { try { localStorage.setItem('fps.mine', JSON.stringify(real)); } catch {} };
 
   Lang.ready.then(() => {
     for (const g of groups) {
@@ -266,7 +268,7 @@ iPad mini (1st generation)|A5|1024x768|60|0.5|9`;
     PACKS.forEach((p, i) => { const o = make('option', t(p.name)); o.value = i; $('realPack').append(o); });
     for (const n of [30, 60, 120]) { const b = make('button', n + ' FPS'); b.type = 'button'; b.value = n; b.onclick = () => { goal = n; draw(); }; $('goalPick').append(b); }
     $('measured').onsubmit = learn;
-    $('forget').onclick = () => { delete real[devices[$('device').value].name]; $('realFps').value = ''; save(); draw(); };
+    $('forget').onclick = () => { real = {}; $('realFps').value = ''; save(); draw(); };
     draw();
   });
   window.FPS = { devices, calculate, best, PACKS };

@@ -73,7 +73,7 @@ tr.old td{color:var(--soft)}
       <div><label for="size">Resolution <output id="sizeSays"></output></label><input id="size" type="range" min="40" max="100" step="5" value="100"></div>
       <div><label for="minutes">Playing for <output id="minutesSays"></output></label><input id="minutes" type="range" min="0" max="40" step="5" value="15"></div>
       <div><label for="level">Level of the Crystall shader</label><select id="level" data-as-is></select></div>
-      <div><label for="doing">What happens in the game</label><select id="doing"><option value="calm">Building, walking around</option><option value="explore" selected>Exploring new land</option><option value="busy">Many animals, big farms</option></select></div>
+      <div><label for="doing">What happens in the game</label><select id="doing"><option value="bench">The benchmark in Crystall</option><option value="calm">Building, walking around</option><option value="explore" selected>Exploring new land</option><option value="busy">Many animals, big farms</option></select></div>
       <div class="checks"><label class="check"><input id="saver" type="checkbox"><span>Low Power Mode is on</span></label>
       <label class="check"><input id="free" type="checkbox"><span>Ignore the limit of the screen</span></label></div>
     </div>
@@ -81,8 +81,8 @@ tr.old td{color:var(--soft)}
 
   <form class="tool" id="measured">
     <h2>What do you really get?</h2>
-    <p class="soft">Type in your FPS with the settings above. The page then fits all numbers to your device. This stays in your browser.</p>
-    <div class="line"><input id="realFps" type="number" inputmode="numeric" min="1" max="500" required placeholder="38" aria-label="Your FPS"><select id="realPack" aria-label="With which shader"><option value="">Without shader</option></select><button class="pill">Fit it</button><button class="use" type="button" id="forget" hidden>Undo</button></div>
+    <p class="soft">Type in your FPS with the settings above. All numbers then follow it, for every device. This stays in your browser.</p>
+    <div class="line"><input id="realFps" type="number" inputmode="numeric" min="1" max="3000" required placeholder="38" aria-label="Your FPS"><select id="realPack" aria-label="With which shader"><option value="">Without shader</option></select><button class="pill">Fit it</button><button class="use" type="button" id="forget" hidden>Undo</button></div>
     <p id="realSays" role="status"></p>
   </form>
 
