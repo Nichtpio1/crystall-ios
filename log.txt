@@ -13,38 +13,38 @@ Note: Recompile with -Xlint:deprecation for details.
 Note: Recompile with -Xlint:deprecation for details.
 
 26.4 javac 0 
-made build/agent.jar 610571
-mods/crystall-metal-26/test.sh: line 64:  1359 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
-title: 24 fps
-day: 254 fps
-far: 245 fps
-[00:12:16] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 18000 tick(s)]
-[00:12:19] [Driver/INFO]: [STDOUT]: [Driver] picture night
-[00:12:19] [Server thread/INFO]: System chat: Set Test's game mode to Creative Mode
-[00:12:19] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
-[00:12:19] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
-[00:12:19] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to Test
-[00:12:19] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
-[00:12:19] [Server thread/INFO]: System chat: Gave 12 [Grass Block] to Test
-[00:12:19] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
-[00:12:22] [Driver/INFO]: [STDOUT]: [Driver] picture hand
-[00:12:22] [Server thread/INFO]: System chat: Gave 34 [Apple] to Test
-[00:12:22] [Render thread/INFO]: [System] [CHAT] [Server: Gave 34 [Apple] to Test]
-[00:12:23] [Server thread/INFO]: System chat: Gave 7 [Torch] to Test
-[00:12:23] [Render thread/INFO]: [System] [CHAT] [Server: Gave 7 [Torch] to Test]
-[00:12:23] [Server thread/INFO]: System chat: Gave 8 [Oak Planks] to Test
-[00:12:23] [Render thread/INFO]: [System] [CHAT] [Server: Gave 8 [Oak Planks] to Test]
-[00:12:23] [Render thread/INFO]: Loaded 13 advancements
-[00:12:24] [Server thread/INFO]: System chat: Gave 1 [Compass] to Test
-[00:12:24] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Compass] to Test]
-[00:12:24] [Render thread/INFO]: Loaded 14 advancements
-[00:12:24] [Server thread/INFO]: System chat: Gave 2 [Chest] to Test
-[00:12:24] [Render thread/INFO]: [System] [CHAT] [Server: Gave 2 [Chest] to Test]
-[00:12:24] [Server thread/INFO]: System chat: Test has made the advancement [Isn't It Iron Pick?]
-[00:12:24] [Server thread/INFO]: System chat: Gave 1 [Iron Pickaxe] to Test
-[00:12:24] [Render thread/INFO]: [System] [CHAT] Test has made the advancement [Isn't It Iron Pick?]
-[00:12:24] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Iron Pickaxe] to Test]
-[00:12:27] [Driver/INFO]: [STDOUT]: [Driver] picture icons
-[00:12:29] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
-[00:12:29] [Driver/INFO]: [STDOUT]: [Driver] finished
+made build/agent.jar 615431
+mods/crystall-metal-26/test.sh: line 84:  6972 Terminated: 15          ( sleep 1440; J=$(pgrep -x java | tail -1); [ -n "$J" ] || exit; "$JAVA_HOME/bin/jstack" "$J" > "$R/threads.txt" 2>&1 & [ "$(uname)" = Darwin ] && sample "$J" 3 -file "$R/sample.txt" > /dev/null 2>&1; sleep 5; kill -9 "$J" )
+title: 15 fps
+day: 217 fps
+far: 305 fps
+[02:56:09] [Render thread/INFO]: [System] [CHAT] [Server: Set minecraft:overworld to 18000 tick(s)]
+[02:56:13] [Driver/INFO]: [STDOUT]: [Driver] picture night
+[02:56:13] [Server thread/INFO]: System chat: Set Test's game mode to Creative Mode
+[02:56:13] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[02:56:13] [Render thread/INFO]: [System] [CHAT] [Server: Set Test's game mode to Creative Mode]
+[02:56:13] [Server thread/INFO]: System chat: Gave 1 [Diamond Sword] to Test
+[02:56:13] [Server thread/INFO]: System chat: Gave 12 [Grass Block] to Test
+[02:56:13] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Diamond Sword] to Test]
+[02:56:13] [Render thread/INFO]: [System] [CHAT] [Server: Gave 12 [Grass Block] to Test]
+[02:56:16] [Driver/INFO]: [STDOUT]: [Driver] picture hand
+[02:56:16] [Server thread/INFO]: System chat: Gave 34 [Apple] to Test
+[02:56:16] [Render thread/INFO]: [System] [CHAT] [Server: Gave 34 [Apple] to Test]
+[02:56:16] [Server thread/INFO]: System chat: Gave 7 [Torch] to Test
+[02:56:16] [Render thread/INFO]: [System] [CHAT] [Server: Gave 7 [Torch] to Test]
+[02:56:17] [Server thread/INFO]: System chat: Gave 8 [Oak Planks] to Test
+[02:56:17] [Render thread/INFO]: [System] [CHAT] [Server: Gave 8 [Oak Planks] to Test]
+[02:56:17] [Render thread/INFO]: Loaded 13 advancements
+[02:56:17] [Server thread/INFO]: System chat: Gave 1 [Compass] to Test
+[02:56:17] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Compass] to Test]
+[02:56:17] [Render thread/INFO]: Loaded 14 advancements
+[02:56:18] [Server thread/INFO]: System chat: Gave 2 [Chest] to Test
+[02:56:18] [Render thread/INFO]: [System] [CHAT] [Server: Gave 2 [Chest] to Test]
+[02:56:18] [Server thread/INFO]: System chat: Test has made the advancement [Isn't It Iron Pick?]
+[02:56:18] [Server thread/INFO]: System chat: Gave 1 [Iron Pickaxe] to Test
+[02:56:18] [Render thread/INFO]: [System] [CHAT] Test has made the advancement [Isn't It Iron Pick?]
+[02:56:18] [Render thread/INFO]: [System] [CHAT] [Server: Gave 1 [Iron Pickaxe] to Test]
+[02:56:21] [Driver/INFO]: [STDOUT]: [Driver] picture icons
+[02:56:23] [Driver/INFO]: [STDOUT]: [Driver] picture inventory
+[02:56:23] [Driver/INFO]: [STDOUT]: [Driver] finished
 the game ended with 0
