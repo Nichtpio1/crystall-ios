@@ -123,16 +123,17 @@ iPad mini (1st generation)|A5|1024x768|60|0.5|9`;
   // Milliseconds at the speed of an M1, for n million pixels: base + n * pixel. Fitted to the benchmark of a real iPad Air (M1)
   // at 2360 x 1640, which flies over land that is already made ("calm"): without shader 597, 515 and 207 FPS at 6, 9 and 14
   // chunks, at 12 chunks Crystall on Beautiful 38, MakeUp 38, BSL 22, Complementary 17, Bliss 11.
-  // How the packs split into base and pixel comes from small pictures on GitHub's Macs; Fast and Normal are a guess
+  // The part that is the same in every size (shadows, blocks) and the part per pixel, and how far the levels are apart, come from
+  // GitHub's Macs with an M1, at 2360 x 1640 and smaller
   const M1 = { cpu: 2165, gpu: 27330 };
   const CPU = { base: .075, chunk: 2.05 }, PLAIN = { base: .2, pixel: .18 };
   const LEVELS = ['Fast', 'Normal', 'Beautiful'];
   const PACKS = [
-    { name: 'Crystall shader', levels: [{ base: 0, pixel: 2.2 }, { base: 0, pixel: 3.1 }, { base: 0, pixel: 4.29 }], cpu: .8 },
-    { name: 'MakeUp Ultra Fast', base: 2.3, pixel: 3.7, cpu: .8 },
-    { name: 'BSL', base: 1.5, pixel: 7.2, cpu: .9 },
-    { name: 'Complementary', base: .9, pixel: 9.64, cpu: .9 },
-    { name: 'Bliss', base: 2.8, pixel: 14.65, cpu: 1 }];
+    { name: 'Crystall shader', levels: [{ base: 6.9, pixel: 1.85 }, { base: 7.7, pixel: 2.1 }, { base: 8.1, pixel: 2.2 }], cpu: .8 },
+    { name: 'MakeUp Ultra Fast', base: 8.9, pixel: 2, cpu: .8 },
+    { name: 'BSL', base: 9.8, pixel: 5.05, cpu: .9 },
+    { name: 'Complementary', base: 10.8, pixel: 7.1, cpu: .9 },
+    { name: 'Bliss', base: 19.7, pixel: 10.2, cpu: 1 }];
   // An iPhone or iPad next to the Mac with the same chip: the game shares it with iOS, and the case has no fan
   const DEVICE = { cpu: .8, gpu: .8 };
   // What happens in the game: the processor's work, and the graphics chip's
