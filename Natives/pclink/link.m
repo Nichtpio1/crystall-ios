@@ -44,9 +44,9 @@ static BOOL Same(const uint8_t *a, const uint8_t *b, size_t length) {
     NSData *_sendKey, *_receiveKey, *_sendMac, *_receiveMac;
     uint64_t _sent, _received;
     NSMutableData *_out, *_in;
-    @public NSData *_pairKey;
+    @public NSData *_pairKey, *_with;
     NSString *_code;
-    BOOL _pairing;
+    BOOL _pairing, _back, _foreign; // foreign: a message made with another key arrived
 }
 
 - (instancetype)initWithSocket:(int)socket {
@@ -108,10 +108,16 @@ static BOOL Same(const uint8_t *a, const uint8_t *b, size_t length) {
 - (BOOL)greet:(id<CrystallLinkHome>)home {
     uint8_t first[MAGIC + 1 + IDENTITY + POINT + NONCE];
     if (![self read:first length:sizeof(first)] || memcmp(first, magic, MAGIC)) return NO;
-    _pairing = first[MAGIC] == 1;
+    // 0: paired, 1: wants to pair, 2: a guest with the code, 3: one that was in already
+    uint8_t mode = first[MAGIC];
+    if (mode > 3) return NO;
+    _pairing = mode == 1;
+    _guest = mode >= 2;
+    _back = mode == 3;
     _identity = [NSData dataWithBytes:first + MAGIC + 1 length:IDENTITY];
-    NSData *known = _pairing ? nil : [home.known keyFor:_identity];
+    NSData *known = _pairing ? nil : _guest ? [home.invite keyFor:_identity back:_back] : [home.known keyFor:_identity];
     if (known.length != 32) known = nil;
+    if (_guest) _with = known;
 
     NSDictionary *kind = @{(id) kSecAttrKeyType: (id) kSecAttrKeyTypeECSECPrimeRandom, (id) kSecAttrKeySizeInBits: @256};
     NSMutableDictionary *how = [kind mutableCopy];
@@ -128,7 +134,7 @@ static BOOL Same(const uint8_t *a, const uint8_t *b, size_t length) {
     if (other) CFRelease(other);
     if (point.length != POINT || shared.length != 32) return NO;
 
-    uint8_t nonce[NONCE], theirNonce[NONCE], status = !_pairing && !known;
+    uint8_t nonce[NONCE], theirNonce[NONCE], status = _guest ? (known ? 0 : 2) : !home.ownDevices || (!_pairing && !known);
     if (SecRandomCopyBytes(kSecRandomDefault, NONCE, nonce) != errSecSuccess) return NO;
     NSData *me = [home ownIdentity];
     if (me.length != IDENTITY) return NO;
@@ -197,12 +203,21 @@ static int Reach(NSString *address, uint16_t port) {
     int s = me.length == IDENTITY ? Reach(address, port) : -1;
     if (s < 0) return nil;
     CrystallLinkPeer *peer = [[self alloc] initWithSocket:s];
-    *problem = [peer introduce:me key:key];
+    *problem = [peer introduce:me key:key mode:key ? 0 : 1];
     return *problem == CrystallLinkFine ? peer : nil;
 }
 
-- (CrystallLinkProblem)introduce:(NSData *)me key:(NSData *(^)(NSData *))key {
-    _pairing = key == nil;
++ (instancetype)visit:(NSString *)address port:(uint16_t)port identity:(NSData *)me back:(BOOL)back key:(NSData *(^)(NSData *))key problem:(CrystallLinkProblem *)problem {
+    *problem = CrystallLinkUnreachable;
+    int s = me.length == IDENTITY ? Reach(address, port) : -1;
+    if (s < 0) return nil;
+    CrystallLinkPeer *peer = [[self alloc] initWithSocket:s];
+    *problem = [peer introduce:me key:key mode:back ? 3 : 2];
+    return *problem == CrystallLinkFine ? peer : nil;
+}
+
+- (CrystallLinkProblem)introduce:(NSData *)me key:(NSData *(^)(NSData *))key mode:(uint8_t)mode {
+    _pairing = mode == 1;
     NSDictionary *kind = @{(id) kSecAttrKeyType: (id) kSecAttrKeyTypeECSECPrimeRandom, (id) kSecAttrKeySizeInBits: @256};
     NSMutableDictionary *how = [kind mutableCopy];
     how[(id) kSecPrivateKeyAttrs] = @{(id) kSecAttrIsPermanent: @NO};
@@ -211,7 +226,7 @@ static int Reach(NSString *address, uint16_t port) {
     NSData *point = open ? CFBridgingRelease(SecKeyCopyExternalRepresentation(open, NULL)) : nil;
     if (open) CFRelease(open);
     NSMutableData *nonce = [NSMutableData dataWithLength:NONCE];
-    uint8_t answer[MAGIC + 1 + IDENTITY + POINT + NONCE], mode = _pairing;
+    uint8_t answer[MAGIC + 1 + IDENTITY + POINT + NONCE];
     NSMutableData *first = [NSMutableData dataWithBytes:magic length:MAGIC];
     NSData *shared = nil;
     CrystallLinkProblem problem = CrystallLinkUnreachable;
@@ -222,7 +237,8 @@ static int Reach(NSString *address, uint16_t port) {
         // While pairing only a promise: the number itself follows the other side's
         [first appendData:_pairing ? Hash(nonce) : nonce];
         if ([self write:first.bytes length:first.length] && [self read:answer length:sizeof(answer)] && !memcmp(answer, magic, MAGIC)) {
-            if (answer[MAGIC]) problem = answer[MAGIC] == 1 ? CrystallLinkNotPaired : CrystallLinkUnreachable;
+            // A Crystall from before invitations says 1 to a guest as well
+            if (answer[MAGIC]) problem = answer[MAGIC] > 2 ? CrystallLinkUnreachable : mode >= 2 ? CrystallLinkNoInvite : CrystallLinkNotPaired;
             else if (!_pairing || [self write:nonce.bytes length:NONCE]) {
                 NSMutableDictionary *theirs = [kind mutableCopy];
                 theirs[(id) kSecAttrKeyClass] = (id) kSecAttrKeyClassPublic;
@@ -238,7 +254,7 @@ static int Reach(NSString *address, uint16_t port) {
     if (shared.length != 32) return problem;
     _identity = [NSData dataWithBytes:answer + MAGIC + 1 length:IDENTITY];
     NSData *known = key ? key(_identity) : nil;
-    if (key && known.length != 32) return CrystallLinkNotPaired;
+    if (key && known.length != 32) return mode >= 2 ? CrystallLinkNoInvite : CrystallLinkNotPaired;
     NSMutableData *transcript = first;
     [transcript appendBytes:answer length:sizeof(answer)];
     if (_pairing) [transcript appendData:nonce];
@@ -295,7 +311,10 @@ static int Reach(NSString *address, uint16_t port) {
     OSWriteBigInt64(in, 0, _received++);
     if (![self read:in + 8 length:length]) return nil;
     CCHmac(kCCHmacAlgSHA256, _receiveMac.bytes, 32, in, 24 + cipher, tag);
-    if (!Same(tag, in + 24 + cipher, TAG)) return nil;
+    if (!Same(tag, in + 24 + cipher, TAG)) {
+        _foreign = YES;
+        return nil;
+    }
     NSMutableData *plain = [NSMutableData dataWithLength:cipher];
     size_t made = 0;
     if (CCCrypt(kCCDecrypt, kCCAlgorithmAES, kCCOptionPKCS7Padding, _receiveKey.bytes, 32, in + 8, in + 24, cipher, plain.mutableBytes, cipher, &made) != kCCSuccess || !made) return nil;
@@ -356,7 +375,47 @@ static int Reach(NSString *address, uint16_t port) {
 }
 
 - (void)cut:(NSData *)identity {
-    @synchronized (self) { for (CrystallLinkPeer *peer in _peers) if ([peer.identity isEqualToData:identity]) [peer close]; }
+    @synchronized (self) { for (CrystallLinkPeer *peer in _peers) if (!peer.guest && [peer.identity isEqualToData:identity]) [peer close]; }
+}
+
+- (void)cutGuests:(BOOL)guests {
+    @synchronized (self) { for (CrystallLinkPeer *peer in _peers) if (peer.guest == guests) [peer close]; }
+}
+
+- (void)kick:(NSData *)identity {
+    if ([_home.invite knows:identity]) [_home.invite remove:identity];
+    NSMutableArray<CrystallLinkPeer *> *gone = [NSMutableArray new];
+    @synchronized (self) { for (CrystallLinkPeer *peer in _peers) if ([peer.identity isEqualToData:identity] && (peer.guest || peer.watches)) [gone addObject:peer]; }
+    for (CrystallLinkPeer *peer in gone) {
+        // The word may wait for a network that takes nothing: the end does not
+        dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+            [peer sendError:@"The player has ended this stream for you."];
+            [peer close];
+        });
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC / 2), dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ [peer close]; });
+    }
+}
+
+- (NSArray<NSDictionary *> *)viewers {
+    NSMutableDictionary<NSString *, NSMutableDictionary *> *all = [NSMutableDictionary new];
+    NSMutableArray *order = [NSMutableArray new];
+    @synchronized (self) {
+        for (CrystallLinkPeer *peer in _peers) {
+            // A guest has several connections: one that asks and one with the game
+            if (!peer.name || (!peer.guest && !peer.watches)) continue;
+            NSMutableString *text = [NSMutableString new];
+            for (NSUInteger i = 0; i < peer.identity.length; i++) [text appendFormat:@"%02x", ((const uint8_t *) peer.identity.bytes)[i]];
+            NSString *key = [text stringByAppendingString:peer.guest ? @"g" : @"o"];
+            NSMutableDictionary *one = all[key];
+            if (!one) {
+                one = all[key] = [@{@"id": text, @"name": peer.name, @"guest": peer.guest ? @YES : @NO} mutableCopy];
+                [order addObject:one];
+            }
+            if (peer.watches) one[@"since"] = peer.watches;
+        }
+    }
+    [order sortUsingDescriptors:@[[NSSortDescriptor sortDescriptorWithKey:@"name" ascending:YES], [NSSortDescriptor sortDescriptorWithKey:@"id" ascending:YES]]];
+    return order;
 }
 
 - (void)accept:(int)listener {
@@ -387,8 +446,13 @@ static int Reach(NSString *address, uint16_t port) {
                 [self->_peers addObject:peer];
                 over = self->_listener != listener;
             }
-            if (!over && [peer greet:self->_home]) [self serve:peer];
+            if (!over && [peer greet:self->_home]) {
+                if (peer.guest) [self serveGuest:peer];
+                else [self serve:peer];
+            }
             [peer close];
+            @synchronized (self) { [self->_peers removeObject:peer]; }
+            if (peer.name) [self->_home viewersChanged];
             self->_count--;
         } }];
     }
@@ -410,9 +474,76 @@ static int Reach(NSString *address, uint16_t port) {
         NSDictionary *ask = [NSJSONSerialization JSONObjectWithData:[message subdataWithRange:NSMakeRange(1, message.length - 1)] options:0 error:nil];
         if (![ask isKindOfClass:NSDictionary.class]) return;
         // Removed, blocked or over since it connected
-        if (![_home.known keyFor:peer.identity]) return;
+        if (!_home.ownDevices || ![_home.known keyFor:peer.identity]) return;
         more = [self answer:ask to:peer];
     } }
+}
+
+// Whoever has the invitation's code. Everything a guest can ask for is here: what runs, and to see it. Nothing of the
+// own devices' part below is ever reached from here
+- (void)serveGuest:(CrystallLinkPeer *)peer {
+    [peer patience:15];
+    NSData *message = [peer receive];
+    if (!message) {
+        // Another key than ours, so another code. The next try takes a while, and too many end it for everybody new.
+        // Nothing was said here that would help with guessing
+        if (!peer->_foreign) return;
+        if (!peer->_back) [_home.invite wrong];
+        sleep(2);
+        return;
+    }
+    // Encrypted with the right key: this one has the code
+    BOOL full = NO, in = NO;
+    while (message) { @autoreleasepool {
+        NSDictionary *ask = *(const uint8_t *) message.bytes == LINK_JSON
+            ? [NSJSONSerialization JSONObjectWithData:[message subdataWithRange:NSMakeRange(1, message.length - 1)] options:0 error:nil] : nil;
+        if (![ask isKindOfClass:NSDictionary.class]) return;
+        NSString *what = [self text:ask[@"do"]];
+        if (!in) {
+            if (![what isEqualToString:@"hello"]) return;
+            NSMutableSet *others = [NSMutableSet new];
+            @synchronized (self) {
+                for (CrystallLinkPeer *other in _peers) if (other.guest && other.name && ![other.identity isEqualToData:peer.identity]) [others addObject:other.identity];
+                full = others.count >= CrystallLinkGuests;
+                if (!full) peer.name = [self nameFrom:ask[@"name"]];
+            }
+            if (full) {
+                [peer sendError:@"Too many people are watching already."];
+                return;
+            }
+            if (!peer->_back && ![_home.invite letIn:peer.identity key:peer->_pairKey with:peer->_with]) return;
+            in = YES;
+            [_home viewersChanged];
+        }
+        // Removed since then, or nobody is invited any more
+        if (![_home.invite knows:peer.identity]) return;
+        if ([what isEqualToString:@"hello"]) {
+            if (![peer sendJSON:@{}]) return;
+        } else if ([what isEqualToString:@"state"]) {
+            NSDictionary *state = [_home state];
+            NSMutableDictionary *some = [NSMutableDictionary new];
+            for (NSString *key in @[@"name", @"game", @"java", @"streamable"]) if (state[key]) some[key] = state[key];
+            if (![peer sendJSON:some]) return;
+        } else if ([what isEqualToString:@"stream"]) {
+            NSString *problem = [_home stream:ask to:peer];
+            if (problem) [peer sendError:problem];
+            else [peer send:LINK_END bytes:NULL length:0];
+            return;
+        } else {
+            [peer sendError:@"Guests can only watch."];
+            return;
+        }
+        [peer patience:60];
+        message = [peer receive];
+    } }
+}
+
+// What somebody calls themselves is shown to the player: short, and nothing that is not seen
+- (NSString *)nameFrom:(id)value {
+    NSString *name = [[[self text:value] ?: @"" componentsSeparatedByCharactersInSet:NSCharacterSet.controlCharacterSet] componentsJoinedByString:@""];
+    name = [name stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+    if (name.length > 40) name = [name substringWithRange:[name rangeOfComposedCharacterSequencesForRange:NSMakeRange(0, 40)]];
+    return name.length ? name : @"?";
 }
 
 - (void)pair:(CrystallLinkPeer *)peer {
@@ -518,7 +649,7 @@ static NSNumber *When(NSDictionary *about) { return @((long long) about.fileModi
         for (NSDictionary *one in _home.known.list) {
             NSData *identity = CrystallLinkIdentity(one[@"id"]);
             BOOL on = NO;
-            @synchronized (self) { for (CrystallLinkPeer *other in _peers) on |= [other.identity isEqualToData:identity]; }
+            @synchronized (self) { for (CrystallLinkPeer *other in _peers) on |= !other.guest && [other.identity isEqualToData:identity]; }
             NSMutableDictionary *pc = [one mutableCopy];
             pc[@"me"] = [identity isEqualToData:peer.identity] ? @YES : @NO;
             pc[@"on"] = on && ![one[@"blocked"] boolValue] ? @YES : @NO;
@@ -567,6 +698,7 @@ static NSNumber *When(NSDictionary *about) { return @((long long) about.fileModi
         return [answer isKindOfClass:NSDictionary.class] ? [peer sendJSON:answer] : [peer sendError:answer];
     }
     if ([what isEqualToString:@"stream"]) {
+        for (NSDictionary *one in _home.known.list) if ([CrystallLinkIdentity(one[@"id"]) isEqualToData:peer.identity]) peer.name = one[@"name"];
         NSString *problem = [_home stream:ask to:peer];
         if (problem) [peer sendError:problem];
         else [peer send:LINK_END bytes:NULL length:0];

@@ -3,6 +3,7 @@
 // The connection is described in windows/Crystall.Link/SecureLink.cs.
 #pragma once
 #import <Foundation/Foundation.h>
+#import "invite.h"
 #import "known.h"
 
 enum { LINK_JSON = 1, LINK_BYTES = 2, LINK_VIDEO = 3, LINK_AUDIO = 4, LINK_INPUT = 5, LINK_ERROR = 6, LINK_PONG = 7, LINK_POINTER = 8, LINK_END = 9 };
@@ -10,6 +11,10 @@ enum { LINK_JSON = 1, LINK_BYTES = 2, LINK_VIDEO = 3, LINK_AUDIO = 4, LINK_INPUT
 // One connection. Sending is safe from any thread.
 @interface CrystallLinkPeer : NSObject
 @property(nonatomic, readonly) NSData *identity;
+// Came with an invitation: may look and listen, and nothing else (serveGuest: in link.m)
+@property(nonatomic, readonly) BOOL guest;
+@property(atomic) NSString *name;
+@property(atomic) NSDate *watches; // since when the game is shown there
 - (BOOL)send:(uint8_t)kind bytes:(const void *)bytes length:(size_t)length;
 - (BOOL)sendJSON:(id)object;
 // The next message; its first byte is the kind. nil: the connection is over
@@ -36,6 +41,12 @@ enum { LINK_JSON = 1, LINK_BYTES = 2, LINK_VIDEO = 3, LINK_AUDIO = 4, LINK_INPUT
 // Who is paired, removed or blocked
 - (CrystallLinkKnown *)known;
 - (NSData *)ownIdentity;
+// NO: own computers and devices are switched off, only guests may come
+- (BOOL)ownDevices;
+// nil: nobody is invited
+- (CrystallLinkInvite *)invite;
+// Somebody came or left; on any thread
+- (void)viewersChanged;
 // Streams until the PC leaves or the game ends; returns what went wrong before it began, or nil
 - (NSString *)stream:(NSDictionary *)wish to:(CrystallLinkPeer *)peer;
 @end
@@ -47,4 +58,10 @@ enum { LINK_JSON = 1, LINK_BYTES = 2, LINK_VIDEO = 3, LINK_AUDIO = 4, LINK_INPUT
 - (void)stop;
 // Ends every connection of this PC, also a stream
 - (void)cut:(NSData *)identity;
+// Ends every guest's connection, or every other one
+- (void)cutGuests:(BOOL)guests;
+// Says it to them and ends their connections; a guest cannot come back
+- (void)kick:(NSData *)identity;
+// Guests, and own devices that show the game: {id, name, guest, since (only while they watch)}
+- (NSArray<NSDictionary *> *)viewers;
 @end

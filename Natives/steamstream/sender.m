@@ -891,6 +891,7 @@ __attribute__((visibility("default"))) void CrystallDirectInput(void *stream, co
             break;
         }
         case 6: Keyframe(NULL); break;
+        case 11: [direct->_player letGo]; break; // one of several has left
         case 9: if (length == 5) [direct->_picture kilobits:(int) MIN(MAX(Big(p), 500), 40000)]; break;
         case 8:
             if (length < 64 && direct->_player->_engine.text) {

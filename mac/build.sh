@@ -21,7 +21,7 @@ done
 make_one() {
   local arch=$1 objects="$OUT/objects-$1"
   mkdir -p "$objects"
-  for f in "$HERE/MacLink.m" "$HERE"/../Natives/pclink/{link,link_client,known}.m; do
+  for f in "$HERE/MacLink.m" "$HERE"/../Natives/pclink/{link,link_client,known,invite}.m; do
     clang -c -arch "$arch" -mmacosx-version-min=14.0 -isysroot "$SDK" -O2 -Wall -Wno-unguarded-availability-new -fobjc-arc "$f" -o "$objects/$(basename "$f" .m).o"
   done
   swiftc -O -wmo -swift-version 5 -parse-as-library -module-name Crystall -target "$arch-apple-macos14.0" -sdk "$SDK" -import-objc-header "$HERE/Bridge.h" \

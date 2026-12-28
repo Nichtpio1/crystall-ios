@@ -20,6 +20,7 @@
 #import "CrystallWorldViewer.h"
 #import "CrystallBestSettings.h"
 #import "CrystallPCPage.h"
+#import "CrystallShare.h"
 #import "CrystallUpdateCheck.h"
 #import "CrystallWatch.h"
 #import "authenticator/BaseAuthenticator.h"
@@ -521,6 +522,8 @@ enum {
         [CrystallSkins openFrom:self];
     } else if ([action isEqualToString:@"watch"]) {
         [CrystallWatch openFrom:self];
+    } else if ([action isEqualToString:@"share"]) {
+        [CrystallShare openFrom:self];
     } else if ([action isEqualToString:@"worlds"]) {
         [CrystallWatch openWorldsFrom:self];
     } else if ([action isEqualToString:@"pc"]) {
