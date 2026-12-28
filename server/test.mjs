@@ -27,6 +27,7 @@ const again = (works, ticket = t.ticket) => post('/api/again', { id: t.id, ticke
 ok(/^[0-9a-f]{32}$/.test(t.ticket) && (await ask(t.id, t.ticket)).state === 'open', 'its device may ask about it'); ok((await ask(t.id, 'x')).state === 'gone' && (await ask(t.id, null)).state === 'gone' && !(await ask(t.id, 'x')).game, 'nobody else');
 ok((await again(true)).s === 409, 'nothing to say before a fix'); ok((await post('/admin/fixed', { id: t.id, version: 'soon' }, admin)).s === 400, 'refused: a made-up version'); ok((await post('/admin/fixed', { id: t.id, version: '1.0b122' })).s === 401, 'only the developer says fixed');
 ok((await post('/admin/fixed', { id: t.id, version: '1.0b122' }, admin)).s === 200, 'fixed'); r = await ask(t.id, t.ticket); ok(r.state === 'fixed' && r.fixed === '1.0b122' && r.game === '26.3' && r.problem === 'crash', 'its device hears of it');
+r = (await get('/api/list')).d.rows.filter(x => x.game === '26.3' && x.result === 'broken'); ok(r.reduce((a, x) => a + x.fixed, 0) === 1 && r.reduce((a, x) => a + x.n, 0) > 1, 'the list knows that one of them is fixed');
 ok((await again(true, 'f'.repeat(32))).s === 403, 'nobody else may answer'); await post('/admin/set?of=reports', { id: t.id, state: 1 }, admin); ok((await again(false)).s === 200 && (await ask(t.id, t.ticket)).state === 'open', 'still not');
 r = await get('/admin/items?of=reports&state=0', admin); ok(r.d.items.some(x => x.id === t.id && x.answer === 2), 'the developer sees that'); await post('/admin/fixed', { id: t.id, version: '1.0b123' }, admin);
 ok((await again(true)).s === 200 && (await ask(t.id, t.ticket)).state === 'done' && (await again(false)).s === 409, 'now it works, said once'); ok((await post('/admin/fixed', { id: t.id, version: '1.0b124' }, admin)).s === 400, 'then nothing is left to fix');
@@ -39,5 +40,10 @@ ok((await post('/api/review', { stars: 9, platform: 'ipad', text: 'Very good' })
 r = await get('/api/reviews'); ok(r.d.count === 0, 'not shown yet'); r = await get('/admin/items?of=reviews', admin); for (const i of r.d.items) await post('/admin/set?of=reviews', { id: i.id, state: 1 }, admin);
 r = await get('/api/reviews'); ok(r.d.count === 2 && r.d.average === 3.5 && r.d.reviews[1].name === 'Alex', 'average 3.5');
 await post('/api/review', { stars: 5, platform: 'ipad', text: 'Very good' }); ok((await post('/api/review', { stars: 5, platform: 'ipad', text: 'Very good' })).s === 429, 'not more than three a day');
+// Votes: one for each idea and address
+const idea = (await import('node:fs')).readFileSync(new URL('../website/ideas.json', import.meta.url), 'utf8').match(/"id": *"([^"]+)"/)[1], vote = (on, ip, what = idea) => post('/api/vote', { idea: what, on }, { headers: { 'cf-connecting-ip': ip } });
+r = await vote(true, '192.0.2.1'); ok(r.s === 200 && r.d.n === 1, 'a vote ' + JSON.stringify(r.d)); await vote(true, '192.0.2.1'); r = await vote(true, '192.0.2.2'); ok(r.d.n === 2, 'one for each address');
+r = await vote(true, '2001:db8:1:2:3::4'); r = await vote(true, '2001:db8:1:2:9::9'); ok(r.d.n === 3, 'one for each home'); r = await vote(false, '192.0.2.2'); ok(r.d.n === 2 && (await get('/api/ideas')).d.votes[idea] === 2, 'taken back');
+ok((await vote(true, '192.0.2.1', 'x')).s === 400 && (await post('/api/vote', { idea })).s === 400, 'refused: a made-up idea');
 r = await get('/admin', { redirect: 'manual' }); ok(r.s === 302 && r.h.get('location').endsWith('/admin.html'), 'the page for the developer'); ok((await get('/admin/items', { method: 'OPTIONS' })).h.get('access-control-allow-headers').includes('authorization'), 'which may send its key'); ok((await get('/nothing')).s === 404, 'nothing else');
 process.exit(bad ? 1 : 0);

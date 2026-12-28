@@ -11,7 +11,7 @@ N="$HERE/Natives" M="$HERE/mac"
 bad=0
 trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
 if [ "$WHAT" = check ]; then
-clang -O1 -fobjc-arc -Wno-unguarded-availability-new -I"$N/steamstream" "$N"/pclink/{link,link_client,known,link_stream,test_link}.m "$N"/steamstream/sender.m -o "$D/test_link" -Wl,-undefined,dynamic_lookup \
+clang -O1 -fobjc-arc -Wno-unguarded-availability-new -I"$N/steamstream" "$N"/pclink/{link,link_client,known,invite,link_stream,test_link}.m "$N"/steamstream/sender.m -o "$D/test_link" -Wl,-undefined,dynamic_lookup \
   -framework Security -framework Foundation -framework ImageIO -framework CoreGraphics -framework Metal -framework QuartzCore -framework CoreVideo -framework CoreMedia -framework VideoToolbox -framework AudioToolbox & LINK=$!
 swiftc -Onone -D TEST -swift-version 5 -parse-as-library -target "$(uname -m)-apple-macos14.0" -import-objc-header "$M/Bridge.h" "$M"/Sources/*.swift "$M/Test/Test.swift" "$1/objects-$(uname -m)"/*.o \
   -framework Security -framework ImageIO -framework CoreGraphics -o "$D/test"

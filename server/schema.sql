@@ -14,6 +14,8 @@ CREATE TABLE IF NOT EXISTS reviews (
   id INTEGER PRIMARY KEY AUTOINCREMENT, made INTEGER NOT NULL, state INTEGER NOT NULL DEFAULT 0,
   stars INTEGER NOT NULL, name TEXT NOT NULL DEFAULT '', platform TEXT NOT NULL, text TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS reviews_state ON reviews (state, id);
+-- One vote for each idea and address; who: the address, signed
+CREATE TABLE IF NOT EXISTS votes (idea TEXT NOT NULL, who TEXT NOT NULL, made INTEGER NOT NULL, PRIMARY KEY (idea, who));
 -- salt: random word of this server; key: signature of the developer's key; open: the next browser at /admin may become the developer's
 CREATE TABLE IF NOT EXISTS setup (name TEXT PRIMARY KEY, value TEXT NOT NULL);
 -- How often an address sent something today; the address itself is not kept

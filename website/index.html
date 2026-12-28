@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#17131c">
 <link rel="icon" href="favicon.png">
 <link rel="stylesheet" href="events.css">
+<script src="lang.js"></script>
 <script>
 // The looks of the events: each one only while its event is, on the same days as in the app (CrystallSnow.m)
 const eventOf = day => {
@@ -78,7 +79,7 @@ section .intro{color:var(--soft);margin-top:12px;max-width:42em}
 .card p,.card li{color:var(--soft)}
 .card h3{font-size:24px}
 .card .pill{margin-top:auto}
-.card ul{margin:0;padding-left:20px}
+.card ul{margin:0;padding-inline-start:20px}
 .more{font-size:15px}
 .source{display:flex;gap:10px;width:100%;flex-wrap:wrap}
 .source code{flex:1 1 220px;background:var(--bg);border-radius:10px;padding:12px 14px;font:14px/1.45 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
@@ -117,12 +118,31 @@ details p{color:var(--soft);padding-bottom:20px;max-width:44em}
 @media (prefers-reduced-motion:no-preference){.ev .lights{animation:lights 2.4s steps(1) infinite}@keyframes lights{50%{background-image:var(--string2)}}}
 footer{border-top:1px solid var(--line);padding:34px 0 50px;font-size:15px;color:var(--soft)}
 footer p+p{margin-top:10px}
+.langs{display:flex;justify-content:center;gap:4px}
+.langs button{border:0;background:none;color:var(--light);font:inherit;padding:10px;cursor:pointer}
+.langs [aria-current]{color:var(--ink);font-weight:600}
+header .langs{position:absolute;top:26px;inset-inline-end:16px;z-index:2;font-size:15px}
+header .langs button{color:#fff;text-shadow:0 1px 4px #0b1029}
+header .langs [aria-current]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.look{position:relative;margin-top:28px;border-radius:14px;overflow:hidden;aspect-ratio:16/9;background:var(--panel);touch-action:pan-y;direction:ltr;user-select:none}
+.look img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.look .plain{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+.look i{position:absolute;top:0;bottom:0;left:var(--x,50%);width:3px;margin-left:-1.5px;background:#fff}
+.look i::after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none' stroke='%2317131c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 14l-8 8 8 8M27 14l8 8-8 8'/%3E%3C/svg%3E")}
+.look span{position:absolute;bottom:12px;padding:5px 12px;border-radius:8px;background:#17131cd9;font-size:15px}
+.look span:first-of-type{left:12px}.look span:last-of-type{right:12px}
+.look input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.look:has(input:focus-visible){outline:3px solid var(--light);outline-offset:3px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pick button{min-height:44px;padding:8px 20px;border:2px solid transparent;border-radius:99px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.pick [aria-pressed=true]{border-color:var(--purple);font-weight:600}
 @media(max-width:700px){.two,.list{grid-template-columns:minmax(0,1fr)}.card{padding:22px}header .pill{width:100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <header>
+  <div class="langs" data-lang data-as-is></div>
   <img class="sky" src="sky.jpg" alt="">
   <img class="winter" id="scene" width="400" height="190" alt="">
   <div class="lights" aria-hidden="true"></div>
@@ -150,9 +170,11 @@ footer p+p{margin-top:10px}
       <a href="#features">Features</a>
       <a href="#install">How to install</a>
       <a href="#pc-apps">PC</a>
+      <a href="fps.html">FPS calculator</a>
+      <a href="news.html">What’s new</a>
       <a href="reports.html" class="needs" hidden>What runs</a>
-      <a href="#reviews" class="needs" hidden>Reviews</a>
-      <a href="#questions">Questions</a>
+      <a href="help.html">Help</a>
+      <a href="vote.html">Vote</a>
     </nav>
   </div>
 </header>
@@ -194,9 +216,21 @@ footer p+p{margin-top:10px}
     <div><h3>Skins</h3><p>On iPhone and iPad: see your skin in 3D, save as many as you like, and put one on. Capes too.</p></div>
     <div><h3>Worlds on every device</h3><p>Play on your iPhone and go on with the same world on your iPad, through iCloud Drive.</p></div>
     <div><h3>Clips</h3><p>On iPhone and iPad: save the last 30 seconds of your game to Photos.</p></div>
+    <div><h3>Let others watch</h3><p>On iPhone and iPad: friends in the same Wi-Fi see your game with an invite code. You see who is watching and can remove anyone.</p></div>
     <div><h3>Legends and Dungeons</h3><p>On iPhone and iPad: the Steam versions of Minecraft Legends, Dungeons and Dungeons II. An experiment: they run, but slowly, and need iOS 18 and an M-series chip to be any fun.</p></div>
     <div><h3>Reports after a crash</h3><p>When something crashes, Crystall offers to report it with the log. <a href="reports.html">The list</a> shows everyone what runs on which device.</p></div>
   </div>
+</div></section>
+
+<section id="shader"><div class="wrap">
+  <h2>The Crystall shader</h2>
+  <p class="intro">Drag the line: without a shader on one side, with ours on the other. The same place at the same time of day. It is part of the Crystall mod for 1.21.11 and drawn with Crystall Metal on iPhone and iPad.</p>
+  <div class="look" id="look"><img class="with" alt="The place with the Crystall shader" width="1600" height="900" loading="lazy"><img class="plain" alt="The same place without a shader" width="1600" height="900" loading="lazy"><i aria-hidden="true"></i><span>Without</span><span>Crystall shader</span><input type="range" min="0" max="100" value="50" aria-label="Move the line between the two pictures"></div>
+  <div class="pick" id="scenes" role="group" aria-label="Scene"></div>
+  <p class="intro" style="font-size:15px">Taken in Minecraft 1.21.11 on a Mac at GitHub.</p>
+  <h3 class="on">How fast is it on your device?</h3>
+  <p class="intro" style="margin-top:20px">The calculator knows every iPhone and iPad and calculates the FPS without and with shaders.</p>
+  <div class="row" style="justify-content:flex-start;margin-top:20px"><a class="pill quiet" href="fps.html">Calculate my FPS</a></div>
 </div></section>
 
 <section id="install"><div class="wrap">
@@ -218,7 +252,7 @@ footer p+p{margin-top:10px}
 
 <section id="pc-apps"><div class="wrap">
   <h2>PC</h2>
-  <p class="intro">The companion apps for your computer. They need Crystall on an iPhone, iPad or Android device in the same Wi-Fi and do not run Minecraft by themselves.</p>
+  <p class="intro">The apps for your computer. They connect to Crystall on your iPhone, iPad or Android device in the same Wi-Fi. Crystall for Windows also plays Minecraft by itself.</p>
   <div class="two">
     <div class="card">
       <h3>Windows</h3>
@@ -267,6 +301,7 @@ footer p+p{margin-top:10px}
 </div></section>
 <section id="questions"><div class="wrap">
   <h2>Questions</h2>
+  <p class="intro">Something does not work? <a href="help.html">The help page</a> goes through it step by step.</p>
   <div style="margin-top:20px">
     <details><summary>Does it cost anything?</summary><p>No. Crystall is free and its code is public under the GNU GPL v3. You need your own Minecraft: Java Edition.</p></details>
     <details><summary>Can I play without buying Minecraft?</summary><p>No. Crystall needs an account that owns the game.</p></details>
@@ -284,26 +319,45 @@ footer p+p{margin-top:10px}
   <p>Crystall is based on <a href="https://github.com/AngelAuraMC/Amethyst-iOS">Amethyst</a> by AngelAuraMC, which grew out of PojavLauncher. Legends and Dungeons: includes work from BCD by <a href="https://github.com/thebcd69/bcd-games">thebcd69</a>.</p>
   <p>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
   <p>The visitor counter counts each browser once. It runs on <a href="https://abacus.jasoncameron.dev/">Abacus</a>, which gets a request from your browser for it. The download numbers come from GitHub, include updates and are refreshed about every hour.</p>
-  <p class="needs" hidden>Reports and reviews are kept in a database at Cloudflare. It has what you type into the form and no internet address. Logs are deleted after 90 days. To have something removed, ask on Discord.</p>
+  <p class="needs" hidden>Reports and reviews are kept in a database at Cloudflare. It has what you type into the form and no internet address. Logs are deleted after 90 days. For votes, only a code made from your address is kept, which cannot be turned back into it. To have something removed, ask on Discord.</p>
   <button id="snow" type="button">Turn off the snow</button>
 </div></footer>
 <canvas class="snow" id="flakes" aria-hidden="true"></canvas>
 <script src="report.js"></script>
 <script>
-{
+Lang.ready.then(() => {
+  const { t } = Lang, lang = Lang.lang;
+  // Without and with the shader: the line follows the finger
+  const SCENES = [['day', 'Day'], ['evening', 'Evening'], ['forest', 'Forest'], ['water', 'Under water']];
+  const look = document.getElementById('look'), scenes = document.getElementById('scenes'), slide = look.querySelector('input');
+  if (!SCENES.length) for (let e = scenes.parentElement.firstElementChild; e.tagName !== 'H3'; e = e.nextElementSibling) e.hidden = true;
+  slide.oninput = () => look.style.setProperty('--x', slide.value + '%');
+  SCENES.forEach(([file, name], i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = t(name);
+    const show = () => {
+      for (const o of scenes.children) o.setAttribute('aria-pressed', o === b);
+      look.querySelector('.plain').src = `shader/${file}-plain.jpg`;
+      look.querySelector('.with').src = `shader/${file}-crystall.jpg`;
+    };
+    b.onclick = show;
+    scenes.append(b);
+    if (!i) show();
+  });
+
   // Reports and reviews, once their server is there
   const R = window.CrystallReport;
   if (R) R.server().then(() => {
     document.querySelectorAll('.needs').forEach(e => e.hidden = false);
     document.querySelectorAll('.without').forEach(e => e.hidden = true);
-    document.getElementById('write').onclick = e => { const mine = document.getElementById('mine'); mine.hidden = false; e.target.hidden = true; R.review(mine); mine.querySelector('input').focus(); };
+    document.getElementById('write').onclick = e => { const mine = document.getElementById('mine'); mine.hidden = false; e.target.hidden = true; R.review(mine, { lang }); mine.querySelector('input').focus(); };
     return R.call('reviews').then(d => {
       if (!d.count) return;
-      document.getElementById('average').textContent = `${d.average.toFixed(1)} of 5 stars from ${d.count} ${d.count === 1 ? 'review' : 'reviews'}. Good and bad ones are shown; only spam and insults are not.`;
+      document.getElementById('average').textContent = t(d.count === 1 ? '{a} of 5 stars from 1 review. Good and bad ones are shown; only spam and insults are not.' : '{a} of 5 stars from {n} reviews. Good and bad ones are shown; only spam and insults are not.', { a: Lang.number(+d.average.toFixed(1)), n: d.count });
       for (const one of d.reviews) {
         const box = document.createElement('div'), text = document.createElement('p'), who = document.createElement('small');
         text.textContent = one.text;
-        who.textContent = [one.name, R.platform[one.platform], R.dateOf(one.made)].filter(Boolean).join(', ');
+        who.textContent = [one.name, R.platform[one.platform], R.dateOf(one.made, lang)].filter(Boolean).join(', ');
         box.append(R.stars(one.stars), text, who);
         document.getElementById('said').append(box);
       }
@@ -312,17 +366,17 @@ footer p+p{margin-top:10px}
 
   for (const copy of document.querySelectorAll('.source button')) copy.onclick = async () => {
     const line = copy.previousElementSibling;
-    try { await navigator.clipboard.writeText(line.textContent); copy.textContent = 'Copied'; }
-    catch { getSelection().selectAllChildren(line); copy.textContent = 'Selected'; }
-    setTimeout(() => copy.textContent = 'Copy', 2000);
+    try { await navigator.clipboard.writeText(line.textContent); copy.textContent = t('Copied'); }
+    catch { getSelection().selectAllChildren(line); copy.textContent = t('Selected'); }
+    setTimeout(() => copy.textContent = t('Copy'), 2000);
   };
   // The newest version, from the same file SideStore reads. Without it the buttons lead to the list of releases
   fetch('source.json').then(r => r.json()).then(s => {
     const v = s.apps[0].versions[0], base = 'https://github.com/Nichtpio1/crystall-ios/releases/download/';
     if (!/^[0-9.b]+$/.test(v.version) || !v.downloadURL.startsWith(base)) return;
-    document.getElementById('now').textContent = ', newest version ' + v.version;
+    document.getElementById('now').textContent = t(', newest version {v}', { v: v.version });
     document.getElementById('ipa').href = v.downloadURL;
-    document.getElementById('ipa').textContent = `Download ${v.version} (${Math.round(v.size / 1e6)} MB)`;
+    document.getElementById('ipa').textContent = t('Download {v} ({n} MB)', { v: v.version, n: Math.round(v.size / 1e6) });
     document.getElementById('java').href = base + 'v' + v.version + '/Crystall-with-Java.ipa';
   }).catch(() => {});
 
@@ -331,13 +385,13 @@ footer p+p{margin-top:10px}
     const file = list[0].assets.find(a => a.name.endsWith('-arm64-v8a.apk')), base = 'https://github.com/Nichtpio1/Crystall-android/releases/download/';
     if (!/^v[0-9.b]+$/.test(list[0].tag_name) || !file.browser_download_url.startsWith(base)) return;
     document.getElementById('apk').href = file.browser_download_url;
-    document.getElementById('apk').textContent = `Download ${list[0].tag_name.slice(1)} (${Math.round(file.size / 1e6)} MB)`;
+    document.getElementById('apk').textContent = t('Download {v} ({n} MB)', { v: list[0].tag_name.slice(1), n: Math.round(file.size / 1e6) });
   }).catch(() => {});
 
   // The numbers count up; one that is not known is not shown
   const count = (id, value) => {
     if (!Number.isSafeInteger(value) || value < 1) return;
-    const line = document.getElementById(id), number = line.firstElementChild, show = n => number.textContent = n.toLocaleString('en');
+    const line = document.getElementById(id), number = line.firstElementChild, show = n => number.textContent = Lang.number(n);
     line.hidden = false;
     show(value); // stays right if the page is in the background
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -423,7 +477,7 @@ footer p+p{margin-top:10px}
     const on = root.classList.contains('ev');
     icon.src = !on ? 'crystall.png' : eventName === 'christmas' ? 'christmas.png' : eventName + '-icon.png';
     if (on) document.getElementById('scene').src = eventName === 'christmas' ? 'winter.png' : eventName + '.png';
-    snow.textContent = (on ? 'Turn off ' : 'Turn on ') + (piece ? 'the event look' : 'the snow');
+    snow.textContent = t((on ? 'Turn off ' : 'Turn on ') + (piece ? 'the event look' : 'the snow'));
     if (on && !going) { before = performance.now(); going = requestAnimationFrame(fall); }
   };
   snow.onclick = () => {
@@ -434,7 +488,7 @@ footer p+p{margin-top:10px}
   document.addEventListener('visibilitychange', dress);
   calm.addEventListener('change', dress);
   dress();
-}
+});
 </script>
 </body>
 </html>

@@ -18,12 +18,17 @@ jobs:
       - run: npm install --no-save --silent wrangler@4
       - name: Test
         run: |
-          npx wrangler d1 execute crystall --local --file schema.sql > /dev/null
-          npx wrangler d1 execute crystall --local --command "INSERT INTO setup VALUES ('open', '')" > /dev/null
+          # A failure says why in one note, which everybody can read
+          why() { [ $? = 0 ] || { echo; echo "::error::$1 $(cat d1.log test.log dev.log 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | grep -aiE 'error|FAILED|not |no such' | grep -v '^ok' | head -12 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"; }; }
+          trap 'why "$BASH_COMMAND"' EXIT
+          npx wrangler d1 execute crystall --local --file schema.sql > d1.log 2>&1
+          npx wrangler d1 execute crystall --local --command "INSERT INTO setup VALUES ('open', '')" > d1.log 2>&1
           # The database online is older than some columns: the server has to add them by itself
-          for c in fixed answer was again; do npx wrangler d1 execute crystall --local --command "ALTER TABLE reports DROP COLUMN $c" > /dev/null; done
-          npx wrangler dev --local --port 8787 > dev.log 2>&1 & 
+          for c in fixed answer was again; do npx wrangler d1 execute crystall --local --command "ALTER TABLE reports DROP COLUMN $c" > d1.log 2>&1; done
+          npx wrangler d1 execute crystall --local --command 'DROP TABLE votes' > d1.log 2>&1
+          python3 -m http.server 8786 -d ../website > /dev/null 2>&1 &
+          npx wrangler dev --local --port 8787 --var IDEAS:http://127.0.0.1:8786/ideas.json > dev.log 2>&1 & 
           for i in $(seq 60); do curl -s -o /dev/null http://localhost:8787/admin && break; sleep 1; done
-          node test.mjs http://localhost:8787 > test.log 2>&1; r=$?; cat test.log
-          [ $r = 0 ] || { { grep FAILED test.log; tail -4 test.log; grep -iE 'error' dev.log | head -4; } | head -9 | while read -r l; do echo "::error::$l"; done; exit 1; }
-          kill %1 || true
+          node test.mjs http://localhost:8787 > test.log 2>&1 && r=0 || r=$?; cat test.log
+          [ $r = 0 ]
+          kill $(jobs -p) || true

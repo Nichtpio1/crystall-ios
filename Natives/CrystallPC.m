@@ -269,6 +269,9 @@ static CGSize WantedSize(NSDictionary *ask) {
 // installed anew) opens nothing: it could not be seen or removed in the list.
 extern void CrystallTapGameSound(void (*tap)(const float *samples, uint32_t frames, uint32_t channels, uint32_t rate)); // crystall_audio.m
 
+static CrystallLinkInvite *invited; // under Home()
+static NSString *const viewersChanged = @"CrystallViewersChanged";
+
 static CrystallLinkKnown *Known(void) {
     static CrystallLinkKnown *known;
     static dispatch_once_t once;
@@ -313,6 +316,9 @@ static CrystallLinkKnown *Known(void) {
 }
 
 - (CrystallLinkKnown *)known { return Known(); }
+- (BOOL)ownDevices { return getPrefBool(@"general.pc_link"); }
+- (CrystallLinkInvite *)invite { @synchronized (self) { return invited; } }
+- (void)viewersChanged { dispatch_async(dispatch_get_main_queue(), ^{ [NSNotificationCenter.defaultCenter postNotificationName:viewersChanged object:nil]; }); }
 
 - (NSDictionary *)state {
     __block NSMutableDictionary *state = [NSMutableDictionary new];
@@ -508,10 +514,14 @@ static CrystallLinkKnown *Known(void) {
         };
         if (!engine.pad || !engine.look) return @"The game engine in this Crystall is too old for streaming.";
     }
-    __block BOOL awake = NO;
+    // Several may see the game at once: the screen may sleep again when the last one is gone. A guest changes nothing here
+    static int seen;
+    static BOOL awake;
+    BOOL guest = peer.guest;
     OnMain(^{
-        awake = UIApplication.sharedApplication.idleTimerDisabled;
+        if (!seen++) awake = UIApplication.sharedApplication.idleTimerDisabled;
         UIApplication.sharedApplication.idleTimerDisabled = YES;
+        if (guest) return;
         darkSize = java ? WantedSize(wish) : CGSizeZero;
         if ([wish[@"dark"] isKindOfClass:NSNumber.class] && [wish[@"dark"] boolValue]) Dark(YES);
     });
@@ -531,8 +541,8 @@ static CrystallLinkKnown *Known(void) {
         return @"No picture came from the game. Choose the Metal or MobileGlues renderer in the version's settings in Crystall; a game that draws with Vulkan cannot be streamed.";
     }, ^(BOOL on) { dispatch_async(dispatch_get_main_queue(), ^{ Dark(on); }); });
     OnMain(^{
-        Dark(NO);
-        UIApplication.sharedApplication.idleTimerDisabled = awake;
+        if (!guest) Dark(NO);
+        if (!--seen) UIApplication.sharedApplication.idleTimerDisabled = awake;
     });
     return problem;
 }
@@ -552,6 +562,8 @@ static CrystallPCHome *Home(void) {
     dispatch_once(&once, ^{ home = [CrystallPCHome new]; });
     return home;
 }
+
++ (NSString *)viewersChanged { return viewersChanged; }
 
 + (NSArray<NSDictionary *> *)versions { return [Home() versions]; }
 + (NSData *)identity { return Home().ownIdentity; }
@@ -573,10 +585,13 @@ static uint16_t port;
         [center addObserverForName:UIApplicationDidEnterBackgroundNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) { Dark(NO); [self stop]; }];
         [center addObserverForName:UIApplicationDidBecomeActiveNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *n) { [self update]; }];
     });
-    if (!getPrefBool(@"general.pc_link")) {
+    BOOL own = getPrefBool(@"general.pc_link"), guests = Home().invite != nil;
+    if (!own && !guests) {
         [self stop];
         return;
     }
+    if (!own) [server cutGuests:NO];
+    if (server) [self announce];
     if (server || UIApplication.sharedApplication.applicationState == UIApplicationStateBackground) return;
     server = [[CrystallLink alloc] initWithHome:Home()];
     port = [server startOnPort:51515];
@@ -585,8 +600,53 @@ static uint16_t port;
         return;
     }
     bonjour = [[NSNetService alloc] initWithDomain:@"" type:@"_crystall._tcp" name:@"" port:port];
+    [self announce];
     [bonjour publish];
 }
+
+// Other devices see that there is something to watch, but nothing about the code
++ (void)announce {
+    [bonjour setTXTRecordData:[NSNetService dataFromTXTRecordDictionary:@{@"share": [Home().invite ? @"1" : @"0" dataUsingEncoding:NSUTF8StringEncoding]}]];
+}
+
+#pragma mark Guests
+
++ (NSString *)inviteCode { return Home().invite.code; }
+
++ (void)invite:(void (^)(BOOL))done {
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        CrystallPCHome *home = Home();
+        CrystallLinkInvite *now = home.invite;
+        if (now) [now renew];
+        else {
+            now = [[CrystallLinkInvite alloc] initWithIdentity:home.ownIdentity];
+            @synchronized (home) { invited = now; }
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self update];
+            if (done) done(now && server);
+        });
+    });
+}
+
++ (void)endInvite {
+    @synchronized (Home()) { invited = nil; }
+    [server cutGuests:YES];
+    [self update];
+}
+
++ (NSArray<NSDictionary *> *)viewers { return server.viewers ?: @[]; }
+
++ (void)kick:(NSString *)viewer done:(void (^)(void))done {
+    NSData *identity = CrystallLinkIdentity(viewer);
+    CrystallLink *now = server;
+    dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
+        if (identity) [now kick:identity];
+        if (done) dispatch_async(dispatch_get_main_queue(), done);
+    });
+}
+
++ (BOOL)gameRuns { return JavaRuns() || CrystallGames.engineGameRunning; }
 
 + (void)stop {
     [bonjour stop];

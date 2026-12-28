@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vote for Crystall</title>
+<meta name="description" content="Vote for what Crystall gets next.">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="pages.css">
+<script src="lang.js"></script>
+<style>
+ol.ideas{list-style:none;margin:26px 0 0;padding:0}
+.ideas li{display:grid;grid-template-columns:86px 1fr;gap:20px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.ideas button{min-height:66px;border:2px solid #54465f;border-radius:14px;background:var(--panel);color:var(--ink);font:inherit;font-size:15px;line-height:1.25;cursor:pointer;padding:6px}
+.ideas button b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.ideas button:hover{border-color:var(--light)}
+.ideas [aria-pressed=true]{background:var(--purple);border-color:var(--purple)}
+.ideas h2{margin:0;font-size:20px}
+.ideas p{color:var(--soft);margin-top:3px}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Page">
+  <a class="home" href="./"><img src="crystall.png" width="40" height="40" alt="">Crystall</a>
+  <a href="fps.html">FPS</a><a href="news.html">What’s new</a><a href="reports.html">What runs</a><a href="help.html">Help</a><a href="vote.html" aria-current="page">Vote</a>
+</nav>
+<main>
+  <h1>What should come next?</h1>
+  <p class="lead">Vote for as many ideas as you like, and tap again to take a vote back. The votes help to decide. They are not a promise.</p>
+  <p class="soft" id="note" role="status" style="margin-top:16px">Loading…</p>
+  <ol class="ideas" id="ideas" data-as-is></ol>
+  <p class="lead" style="margin-top:26px">Your idea is missing? Tell us on <a href="https://discord.gg/7FeUgZ2kpY">Discord</a>.</p>
+  <p class="soft" style="margin-top:14px">One vote for each idea and internet connection. The server keeps your address only as a code that cannot be turned back into it.</p>
+</main>
+<footer><span class="langs" data-lang data-as-is></span><span>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</span></footer>
+<script>
+Lang.ready.then(async () => {
+  const { t } = Lang, place = document.getElementById('ideas'), note = document.getElementById('note');
+  const make = (tag, ...inside) => { const e = document.createElement(tag); e.append(...inside); return e; };
+  const say = text => { note.textContent = text; note.hidden = !text; };
+  let mine = [];
+  try { mine = JSON.parse(localStorage.getItem('votes')) || []; } catch {}
+  let ideas, at, votes = null;
+  try {
+    ideas = await (await fetch('ideas.json')).json();
+    at = (await (await fetch('server.json')).json()).api;
+    votes = (await (await fetch(at + '/api/ideas')).json()).votes;
+  } catch {}
+  if (!ideas) return say(t('The list cannot be loaded right now. Please try again later.'));
+  say(votes ? '' : t('Voting does not work right now. Please try again later.'));
+  const n = i => (votes && votes[i.id]) || 0;
+  ideas.sort((a, b) => n(b) - n(a));
+  for (const i of ideas) {
+    const b = make('button'), name = make('h2', t(i.name));
+    b.type = 'button'; b.disabled = !votes;
+    const draw = () => {
+      const on = mine.includes(i.id);
+      b.replaceChildren(make('b', Lang.number(n(i))), t(on ? 'Voted' : 'Vote'));
+      b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', `${t('Vote')}: ${t(i.name)}, ${n(i)}`);
+    };
+    draw();
+    b.onclick = async () => {
+      const on = !mine.includes(i.id);
+      b.disabled = true;
+      try {
+        const answer = await fetch(at + '/api/vote', { method: 'POST', body: JSON.stringify({ idea: i.id, on }) }), d = await answer.json();
+        if (!answer.ok) return say(d.error);
+        votes[i.id] = d.n;
+        mine = on ? [...mine, i.id] : mine.filter(o => o !== i.id);
+        try { localStorage.setItem('votes', JSON.stringify(mine)); } catch {}
+        say(''); draw();
+      } catch { say(t('Voting does not work right now. Please try again later.')); }
+      finally { b.disabled = false; }
+    };
+    place.append(make('li', b, make('div', name, make('p', t(i.text)))));
+  }
+});
+</script>
+</body>
+</html>

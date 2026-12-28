@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b143",
-          "buildVersion": "143",
-          "date": "2026-12-27T23:33:59Z",
-          "localizedDescription": "## A faster Crystall shader\n\n- **Crystall shader with Crystall Metal in 1.21.11:** a frame needs about 20 % less time, measured on a Mac. The world is drawn at 75 % and put together in full size out of several frames. Next to each other I could not see a difference on the Mac, standing still or turning. If you do: \"Upscaling\" in the settings of the Crystall mod turns it off.\n- **A sharper picture:** the shader's smooth edges moved the old picture by a part of a pixel in every frame, which made everything a little soft. That is fixed.\n- **1.21.11 also without a shader:** the empty layer for glowing outlines is no longer drawn when nothing glows.\n- Shader packs that do not blur by distance no longer pay for measuring it.\n\nThis is a beta. It was played on a Mac, not yet on an iPhone or iPad.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b143/Crystall.ipa",
-          "size": 323773055,
+          "version": "1.0b145",
+          "buildVersion": "145",
+          "date": "2026-12-28T01:09:30Z",
+          "localizedDescription": "## Let others watch your game\n\n- **With an invite code:** Home > Let others watch makes a code. Friends in the same Wi-Fi open Crystall, tap \"Play from another device\" on Home, choose your device and type it. It is also in the menu of a running Minecraft. Up to four people at once.\n- **You see who is there:** a small eye above the game shows how many people are watching and says when somebody comes or leaves. Tap it for the list with a Remove button. The others do not see any of this.\n- **Removed means out:** at once, and the code changes. Everybody else keeps watching.\n- **They can only watch:** no playing, no worlds, files or logs, nothing about your account. The connection is encrypted, wrong codes are slowed down, and nobody gets in without a code. It ends when you stop sharing or close Crystall.\n- Your own devices keep working as before, with their own pairing.\n\nBoth devices need this version, an iPhone or iPad each. Watching over the internet is not possible yet. This is a beta: it was tested on a Mac, with a test that also tries to get in without a code, but not yet between two real devices.\n\n## Reports\n\n- A report that we fixed now says \"Fixed\" in the list, not \"Doesn't run\", until the player answers. The list is also in German and Arabic now.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b145/Crystall.ipa",
+          "size": 323807903,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b143",
-      "versionDate": "2026-12-27T23:33:59Z",
-      "versionDescription": "## A faster Crystall shader\n\n- **Crystall shader with Crystall Metal in 1.21.11:** a frame needs about 20 % less time, measured on a Mac. The world is drawn at 75 % and put together in full size out of several frames. Next to each other I could not see a difference on the Mac, standing still or turning. If you do: \"Upscaling\" in the settings of the Crystall mod turns it off.\n- **A sharper picture:** the shader's smooth edges moved the old picture by a part of a pixel in every frame, which made everything a little soft. That is fixed.\n- **1.21.11 also without a shader:** the empty layer for glowing outlines is no longer drawn when nothing glows.\n- Shader packs that do not blur by distance no longer pay for measuring it.\n\nThis is a beta. It was played on a Mac, not yet on an iPhone or iPad.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b143/Crystall.ipa",
-      "size": 323773055,
+      "version": "1.0b145",
+      "versionDate": "2026-12-28T01:09:30Z",
+      "versionDescription": "## Let others watch your game\n\n- **With an invite code:** Home > Let others watch makes a code. Friends in the same Wi-Fi open Crystall, tap \"Play from another device\" on Home, choose your device and type it. It is also in the menu of a running Minecraft. Up to four people at once.\n- **You see who is there:** a small eye above the game shows how many people are watching and says when somebody comes or leaves. Tap it for the list with a Remove button. The others do not see any of this.\n- **Removed means out:** at once, and the code changes. Everybody else keeps watching.\n- **They can only watch:** no playing, no worlds, files or logs, nothing about your account. The connection is encrypted, wrong codes are slowed down, and nobody gets in without a code. It ends when you stop sharing or close Crystall.\n- Your own devices keep working as before, with their own pairing.\n\nBoth devices need this version, an iPhone or iPad each. Watching over the internet is not possible yet. This is a beta: it was tested on a Mac, with a test that also tries to get in without a code, but not yet between two real devices.\n\n## Reports\n\n- A report that we fixed now says \"Fixed\" in the list, not \"Doesn't run\", until the player answers. The list is also in German and Arabic now.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b145/Crystall.ipa",
+      "size": 323807903,
       "appPermissions": {
         "entitlements": [
           "application-identifier",

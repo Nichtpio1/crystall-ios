@@ -9,6 +9,7 @@ typedef struct {
     void (*stop)(void *stream);
 } LinkSender; // libcrystallstream.dylib's CrystallDirect...
 
+// Several at once see the same picture, as the first one wanted it. A guest (peer.guest) sees and hears, and that is all.
 // Until the PC leaves or `running` says NO. Returns what went wrong before it began, or nil
 // silent: no picture came for so many seconds. Says why none will come, or nil to wait on: a game that loads draws none
 // dark: the PC wants this device's screen black, or not any more; called on the connection's thread

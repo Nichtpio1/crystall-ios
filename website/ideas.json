@@ -1,0 +1,12 @@
+[
+{"id": "friends-internet", "name": "Share your game over the internet", "text": "Let friends watch your game with an invite code when they are not in the same Wi-Fi."},
+{"id": "friends-everywhere", "name": "Watch a shared game on every device", "text": "Join with the code from Android, Windows, Mac and Linux, too."},
+{"id": "mod-versions", "name": "The Crystall mod for more versions", "text": "Its menus, touch controls and settings are only in 1.21.11 so far."},
+{"id": "shader-looks", "name": "More looks for the Crystall shader", "text": "Choose between looks, for example realistic, colorful or as fast as possible."},
+{"id": "games-speed", "name": "Faster Legends and Dungeons", "text": "Shorter loading and more FPS for the three other games."},
+{"id": "mac-linux-play", "name": "Play Minecraft on Mac and Linux", "text": "Start Minecraft in the apps for Mac and Linux, as on Windows."},
+{"id": "windows-loaders", "name": "Forge and NeoForge on Windows", "text": "The Windows app can start Fabric and Minecraft without mods today."},
+{"id": "replays", "name": "Replays", "text": "Record what you play and fly around in it afterwards."},
+{"id": "android-metal", "name": "Shader packs for more versions on Android", "text": "Crystall Vulkan covers 1.21.6 to 1.21.11 so far."},
+{"id": "widgets", "name": "Widgets", "text": "Your servers and who is on them, on the Home Screen."}
+]
