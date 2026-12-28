@@ -1,5 +1,6 @@
 #import "CrystallShare.h"
 #import "CrystallPC.h"
+#import "UIKit+hook.h"
 #import "utils.h"
 
 static NSString *Say(NSString *key) { return localize([@"crystall.share." stringByAppendingString:key], nil); }
