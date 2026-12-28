@@ -2,7 +2,7 @@ name: Website
 on:
   push:
     branches: ['main']
-    paths: ['website/**', 'Natives/resources/report.js', '.github/workflows/website.yml']
+    paths: ['website/**', 'Natives/resources/report.js', '.github/workflows/website.yml', '.github/notes.py']
   # The site offers Crystall for Windows and Mac: it goes online once both can be downloaded
   workflow_run:
     # Build Crystall: a new version is in the source then
@@ -48,6 +48,10 @@ jobs:
       # The source for SideStore and AltStore, with its picture
       - run: python3 -m json.tool source.json > /dev/null && cp source.json branding/crystall-icon.png website/
       - run: python3 .github/downloads.py test && python3 .github/downloads.py website
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # What's new. Without an answer from GitHub the page says so, and the rest still goes online
+      - run: python3 .github/notes.py test && { python3 .github/notes.py website || echo "::warning::no news.json"; }
         env:
           GH_TOKEN: ${{ github.token }}
       - uses: actions/configure-pages@v5
