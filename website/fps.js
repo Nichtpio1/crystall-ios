@@ -126,10 +126,11 @@ iPad mini (1st generation)|A5|1024x768|60|0.5|9`;
   const LEVELS = ['Fast', 'Normal', 'Beautiful'];
   const PACKS = [
     { name: 'Crystall shader', levels: [{ base: 0, pixel: 2.7 }, { base: 0, pixel: 3.9 }, { base: 0, pixel: 5.4 }], cpu: .8 },
-    { name: 'MakeUp Ultra Fast', base: 4.2, pixel: 1.15, cpu: .8 },
-    { name: 'BSL', base: 5.5, pixel: 1.5, cpu: .9 },
-    { name: 'Complementary', base: 6.5, pixel: 1.8, cpu: .9 },
-    { name: 'Bliss', base: 11, pixel: 3, cpu: 1 }];
+    // Small pictures from the Mac, the large one from the benchmark of an iPad Air (M1): 38, 22, 17 and 11 FPS, Crystall 38
+    { name: 'MakeUp Ultra Fast', base: 2.3, pixel: 3.3, cpu: .8 },
+    { name: 'BSL', base: 1.5, pixel: 6.3, cpu: .9 },
+    { name: 'Complementary', base: .9, pixel: 8.6, cpu: .9 },
+    { name: 'Bliss', base: 2.8, pixel: 13, cpu: 1 }];
   // An iPhone or iPad next to the Mac with the same chip: the game shares it with iOS, and the case has no fan
   const DEVICE = { cpu: .8, gpu: .8 };
   // What happens in the game: the processor's work, and the graphics chip's
