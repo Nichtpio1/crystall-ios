@@ -8,7 +8,7 @@
 
 // LARGEST: one message. WINDOW: what may be on its way. Without that the relay would have to keep what a slow network
 // does not take, and the picture would be seconds late. PAUSE: each message counts at the relay, so small ones go together
-enum { LARGEST = 64 << 10, WINDOW = 256 << 10, SAID = 64 << 10, PAUSE = 40 };
+enum { LARGEST = 64 << 10, WINDOW = 128 << 10, SAID = 40 << 10, PAUSE = 40 };
 
 static NSString *Hex(NSData *data) {
     NSMutableString *text = [NSMutableString new];
@@ -63,7 +63,7 @@ static NSURLSession *Session(void) {
     if (socketpair(AF_UNIX, SOCK_STREAM, 0, both)) return nil;
     _near = both[0];
     *far = both[1];
-    int on = 1, size = 64 << 10;
+    int on = 1, size = 32 << 10;
     struct timeval limit = {15, 0};
     setsockopt(_near, SOL_SOCKET, SO_NOSIGPIPE, &on, sizeof(on));
     setsockopt(_near, SOL_SOCKET, SO_SNDTIMEO, &limit, sizeof(limit));

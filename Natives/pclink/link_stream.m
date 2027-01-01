@@ -263,7 +263,7 @@ NSString *CrystallLinkStream(CrystallLinkPeer *peer, NSDictionary *wish, SenderE
         .anew = Number(wish, @"anew", 2, 600),
     };
     // Little video in the system's own buffer, and ahead of other traffic in the Wi-Fi
-    int buffer = 96 << 10, service = NET_SERVICE_TYPE_VI;
+    int buffer = (peer.far ? 24 : 96) << 10, service = NET_SERVICE_TYPE_VI;
     setsockopt(peer.socket, SOL_SOCKET, SO_SNDBUF, &buffer, sizeof(buffer));
     setsockopt(peer.socket, SOL_SOCKET, SO_NET_SERVICE_TYPE, &service, sizeof(service));
     CrystallLinkViewer *viewer = [CrystallLinkViewer new];
