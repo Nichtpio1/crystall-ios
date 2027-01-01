@@ -1,0 +1,45 @@
+// node server/relay/test.mjs <address of a running relay>: what strangers can try, and that bytes arrive as they were sent
+import { createHash, randomBytes } from 'node:crypto';
+const at = process.argv[2]; let bad = 0;
+const ok = (yes, what) => { console.log(yes ? 'ok     ' : 'FAILED ', what); if (!yes) bad++; };
+const secret = () => randomBytes(32).toString('hex'), room = key => createHash('sha256').update(Buffer.from(key, 'hex')).digest('hex');
+const call = async (path, method = 'GET', key) => { const r = await fetch(at + path, { method, headers: key ? { 'x-crystall-key': key } : {} }); return [r.status, await r.text()]; };
+// Node's own WebSocket takes headers as well
+const ws = (path, key) => new Promise(done => {
+  const s = new WebSocket(at.replace('http', 'ws') + path, { headers: key ? { 'x-crystall-key': key } : {} }), heard = [], waits = [];
+  s.binaryType = 'arraybuffer';
+  const next = () => heard.length ? Promise.resolve(heard.shift()) : new Promise((r, no) => { waits.push(r); setTimeout(() => no(new Error('nothing heard on ' + path.slice(-20))), 5000); });
+  s.onmessage = e => waits.length ? waits.shift()(e.data) : heard.push(e.data);
+  const over = new Promise(r => { s.onclose = e => { r(e.code); done(null); }; });
+  s.onerror = () => {};
+  s.onopen = () => done({ s, next, over, send: d => s.send(d), close: () => s.close() });
+});
+const mine = secret(), name = room(mine), eve = secret(), place = secret();
+ok((await call('/')).join() === '200,Crystall relay', 'it is there');
+for (const path of ['/room', '/room/short/join', '/code/' + 'g'.repeat(64), `/room/${name}/other`, `/room/${name}/join/more`, `/code/${place}/x`]) ok((await call(path))[0] === 404, 'nothing at ' + path.slice(0, 24));
+ok((await call(`/room/${name}/join`))[0] === 426, 'only a WebSocket');
+ok((await call(`/room/${name}/host`))[0] === 403 && (await call(`/room/${name}/host`, 'GET', eve))[0] === 403 && (await call(`/room/${name}/take?n=1`, 'GET', eve))[0] === 403, 'nobody else is the host');
+ok(!await ws(`/room/${name}/host`, eve) && !await ws(`/room/${name}/join`), 'nobody in an empty room');
+ok((await call('/code/' + place))[0] === 404, 'an unknown code leads nowhere');
+ok((await call('/code/' + place, 'PUT'))[0] === 403, 'a code needs a room');
+ok((await call('/code/' + place, 'PUT', mine))[0] === 200 && (await call('/code/' + place)).join() === '200,' + name, 'a code leads to its room');
+ok((await call('/code/' + place, 'PUT', eve))[0] === 409 && (await call('/code/' + place, 'DELETE', eve))[0] === 200 && (await call('/code/' + place))[1] === name, 'and nobody else can lead it elsewhere');
+const host = await ws(`/room/${name}/host`, mine); ok(!!host, 'the host waits');
+host.send('ping'); ok(await host.next() === 'pong', 'and hears that it is still connected');
+const friend = await ws(`/room/${name}/join`), { open } = JSON.parse(await host.next());
+ok(!await ws(`/room/${name}/take?n=${open}`, eve) && !await ws(`/room/${name}/take?n=none`, mine), 'only the host takes somebody in, and only who is there');
+const end = await ws(`/room/${name}/take?n=${open}`, mine); ok(await friend.next() === 'go', 'the friend hears when it begins');
+ok(!await ws(`/room/${name}/take?n=${open}`, mine), 'once');
+const second = await ws(`/room/${name}/join`), two = JSON.parse(await host.next()).open, end2 = await ws(`/room/${name}/take?n=${two}`, mine); await second.next();
+const same = (a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)) === 0, parts = Array.from({ length: 60 }, (_, i) => randomBytes(1 + i * 1100));
+for (const p of parts) end.send(p); let good = true; for (const p of parts) good &&= same(await friend.next(), p); ok(good, 'bytes arrive whole and in order');
+friend.send(parts[3]); friend.send('a65536'); ok(same(await end.next(), parts[3]) && await end.next() === 'a65536', 'in both directions');
+second.send(parts[5]); ok(same(await end2.next(), parts[5]), 'each to its own');
+end.send(randomBytes(300001)); ok(await end.over === 1009 && await friend.over > 0, 'too much at once ends it, for both');
+end2.close(); ok(await second.over > 0, 'when one hangs up the other hears it');
+const back = await ws(`/room/${name}/host`, mine); ok(await host.over === 4000 && !!back, 'a host that comes back takes its place again');
+const crowd = []; for (let i = 0; i < 13; i++) crowd.push(await ws(`/room/${name}/join`)); ok(crowd.filter(Boolean).length === 12, 'twelve connections, not more');
+for (const c of crowd) c?.close();
+ok((await call('/code/' + place, 'DELETE', mine))[0] === 200 && (await call('/code/' + place))[0] === 404, 'a code that ended leads nowhere');
+let slow = 0; for (let i = 0; i < 100; i++) if ((await call('/code/' + secret()))[0] === 429) slow++; ok(slow > 0, 'trying codes one after the other is slowed down');
+back.close(); process.exit(bad ? 1 : 0);
