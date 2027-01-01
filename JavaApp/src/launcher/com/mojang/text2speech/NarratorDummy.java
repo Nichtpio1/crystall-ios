@@ -11,7 +11,8 @@ public class NarratorDummy implements Narrator {
 
     @Override
     public boolean active() {
-        return false;
+        // "No" makes the game ask with a window of the desktop, which iOS does not have
+        return true;
     }
 
     @Override

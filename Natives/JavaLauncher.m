@@ -171,6 +171,19 @@ static BOOL versionUsesBufferTextures(id launchTarget) {
     return [[releaseTime substringToIndex:10] compare:@"2025-03-26"] != NSOrderedAscending;
 }
 
+// Create brings Flywheel, which draws its machines with buffer textures. ANGLE has none: its shaders did not compile and the
+// game froze as soon as one of them was placed
+static BOOL modsUseBufferTextures(id launchTarget) {
+    if (![launchTarget isKindOfClass:NSDictionary.class]) return NO;
+    NSString *mods = [NSString stringWithFormat:@"%s/instances/%@/%@/mods", getenv("AME_HOME"), getPrefObject(@"general.game_directory"),
+        [PLProfiles resolveKeyForCurrentProfile:@"gameDir"]].stringByStandardizingPath;
+    for (NSString *file in [NSFileManager.defaultManager contentsOfDirectoryAtPath:mods error:nil]) {
+        NSString *lower = file.lowercaseString;
+        if ([lower hasSuffix:@".jar"] && ([lower hasPrefix:@"create-"] || [lower hasPrefix:@"create_"] || [lower hasPrefix:@"flywheel"])) return YES;
+    }
+    return NO;
+}
+
 static BOOL librariesContain(NSDictionary *metadata, NSString *prefix) {
     if (![metadata isKindOfClass:NSDictionary.class] || ![metadata[@"libraries"] isKindOfClass:NSArray.class]) return NO;
     for (NSDictionary *library in metadata[@"libraries"]) {
@@ -255,6 +268,7 @@ NSString *rendererForLaunch(id launchTarget) {
         // it sends any context hint, so the later GLFW-hint based switch would come too late.
         return @ RENDERER_NAME_MOBILEGLUES;
     }
+    if (isAuto && modsUseBufferTextures(launchTarget)) return @ RENDERER_NAME_MOBILEGLUES;
     if ([renderer isEqualToString:@ RENDERER_NAME_METAL]) {
         // The mod and the agent draw without OpenGL, MobileGlues only stands by. It also draws the versions Metal can't
         return metalWay(launchTarget) == MetalWayLibrary ? @ RENDERER_NAME_CRYSTALL_GL : @ RENDERER_NAME_MOBILEGLUES;
