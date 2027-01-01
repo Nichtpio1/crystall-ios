@@ -20,20 +20,20 @@
       "screenshotURLs": [],
       "versions": [
         {
-          "version": "1.0b145",
-          "buildVersion": "145",
-          "date": "2026-12-28T01:09:30Z",
-          "localizedDescription": "## Let others watch your game\n\n- **With an invite code:** Home > Let others watch makes a code. Friends in the same Wi-Fi open Crystall, tap \"Play from another device\" on Home, choose your device and type it. It is also in the menu of a running Minecraft. Up to four people at once.\n- **You see who is there:** a small eye above the game shows how many people are watching and says when somebody comes or leaves. Tap it for the list with a Remove button. The others do not see any of this.\n- **Removed means out:** at once, and the code changes. Everybody else keeps watching.\n- **They can only watch:** no playing, no worlds, files or logs, nothing about your account. The connection is encrypted, wrong codes are slowed down, and nobody gets in without a code. It ends when you stop sharing or close Crystall.\n- Your own devices keep working as before, with their own pairing.\n\nBoth devices need this version, an iPhone or iPad each. Watching over the internet is not possible yet. This is a beta: it was tested on a Mac, with a test that also tries to get in without a code, but not yet between two real devices.\n\n## Reports\n\n- A report that we fixed now says \"Fixed\" in the list, not \"Doesn't run\", until the player answers. The list is also in German and Arabic now.",
-          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b145/Crystall.ipa",
-          "size": 323807903,
+          "version": "1.0b146",
+          "buildVersion": "146",
+          "date": "2026-12-28T02:47:32Z",
+          "localizedDescription": "## A clearer benchmark\n\n- **It says what was measured:** below the results you now see who draws the game (for example Crystall Metal), the render distance, the resolution, and the size the world is drawn in if you chose one under Upscaling.\n- **Numbers above your screen's limit are explained:** a 60 Hz screen shows 60 pictures a second. Everything above that only says how much is left over.\n\nIf you share a picture of your results, these lines make it possible to compare them.\n\n## The Crystall shader\n\n- **A little faster with colored shadows:** stained glass has a small shadow map of its own now, so the large one is no longer copied. On a Mac that was about 2 % less time for each frame on the highest settings, and it looked the same. This is for 1.21.11.\n- **Tip for the highest settings:** Upscaling at 75 % (Crystall settings in the game, Speed) gave about 40 % more FPS in the same test. It is on by default with this shader, unless you turned it off.",
+          "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b146/Crystall.ipa",
+          "size": 323811311,
           "minOSVersion": "14.0"
         }
       ],
-      "version": "1.0b145",
-      "versionDate": "2026-12-28T01:09:30Z",
-      "versionDescription": "## Let others watch your game\n\n- **With an invite code:** Home > Let others watch makes a code. Friends in the same Wi-Fi open Crystall, tap \"Play from another device\" on Home, choose your device and type it. It is also in the menu of a running Minecraft. Up to four people at once.\n- **You see who is there:** a small eye above the game shows how many people are watching and says when somebody comes or leaves. Tap it for the list with a Remove button. The others do not see any of this.\n- **Removed means out:** at once, and the code changes. Everybody else keeps watching.\n- **They can only watch:** no playing, no worlds, files or logs, nothing about your account. The connection is encrypted, wrong codes are slowed down, and nobody gets in without a code. It ends when you stop sharing or close Crystall.\n- Your own devices keep working as before, with their own pairing.\n\nBoth devices need this version, an iPhone or iPad each. Watching over the internet is not possible yet. This is a beta: it was tested on a Mac, with a test that also tries to get in without a code, but not yet between two real devices.\n\n## Reports\n\n- A report that we fixed now says \"Fixed\" in the list, not \"Doesn't run\", until the player answers. The list is also in German and Arabic now.",
-      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b145/Crystall.ipa",
-      "size": 323807903,
+      "version": "1.0b146",
+      "versionDate": "2026-12-28T02:47:32Z",
+      "versionDescription": "## A clearer benchmark\n\n- **It says what was measured:** below the results you now see who draws the game (for example Crystall Metal), the render distance, the resolution, and the size the world is drawn in if you chose one under Upscaling.\n- **Numbers above your screen's limit are explained:** a 60 Hz screen shows 60 pictures a second. Everything above that only says how much is left over.\n\nIf you share a picture of your results, these lines make it possible to compare them.\n\n## The Crystall shader\n\n- **A little faster with colored shadows:** stained glass has a small shadow map of its own now, so the large one is no longer copied. On a Mac that was about 2 % less time for each frame on the highest settings, and it looked the same. This is for 1.21.11.\n- **Tip for the highest settings:** Upscaling at 75 % (Crystall settings in the game, Speed) gave about 40 % more FPS in the same test. It is on by default with this shader, unless you turned it off.",
+      "downloadURL": "https://github.com/Nichtpio1/crystall-ios/releases/download/v1.0b146/Crystall.ipa",
+      "size": 323811311,
       "appPermissions": {
         "entitlements": [
           "application-identifier",
