@@ -155,15 +155,18 @@ static void Tick(CrystallLinkShow *now) {
     // The player's own device decides; with guests only the slowest one, but not down to where the others see blocks
     NSArray<CrystallLinkViewer *> *all = now.all;
     int waiting = 0;
-    BOOL own = NO, skips = NO, ownSkips = NO;
-    for (CrystallLinkViewer *viewer in all) own |= !viewer->guest;
+    BOOL own = NO, far = NO, skips = NO, ownSkips = NO;
+    for (CrystallLinkViewer *viewer in all) {
+        own |= !viewer->guest;
+        far |= viewer->peer.far; // a mobile network may not take more
+    }
     for (CrystallLinkViewer *viewer in all) {
         if (!own || !viewer->guest) waiting = MAX(waiting, viewer->waiting);
         BOOL needs = viewer->skipping && viewer->waiting < 2;
         skips |= needs;
         ownSkips |= needs && !viewer->guest;
     }
-    int most = now->asked.kilobits, least = MIN(most, all.count > 1 && !own ? 3000 : 1500), next = now->rate;
+    int most = now->asked.kilobits, least = MIN(most, far && !own ? 1000 : all.count > 1 && !own ? 3000 : 1500), next = now->rate;
     now->calm = waiting > 1 ? 0 : now->calm + 1;
     if (waiting > 2 && tick - now->changed > 8) next = MAX(now->rate * 7 / 10, least);
     else if (now->calm > 60 && tick - now->changed > 30) next = MIN(now->rate + MAX(most / 16, 100), most);
@@ -256,7 +259,7 @@ NSString *CrystallLinkStream(CrystallLinkPeer *peer, NSDictionary *wish, SenderE
     BOOL guest = peer.guest;
     SenderWish asked = {
         .width = Number(wish, @"width", 320, 1920), .height = Number(wish, @"height", 200, 1200), .framerate = Number(wish, @"framerate", 24, 60),
-        .kilobits = Number(wish, @"kilobits", 1000, guest ? 12000 : 40000), .audio = guest || Number(wish, @"sound", 0, 1), .both = guest || Number(wish, @"both", 0, 1),
+        .kilobits = Number(wish, @"kilobits", 1000, peer.far ? 6000 : guest ? 12000 : 40000), .audio = guest || Number(wish, @"sound", 0, 1), .both = guest || Number(wish, @"both", 0, 1),
         .anew = Number(wish, @"anew", 2, 600),
     };
     // Little video in the system's own buffer, and ahead of other traffic in the Wi-Fi

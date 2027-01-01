@@ -174,6 +174,7 @@ add_executable(Crystall
   CrystallRemux.m
   CrystallShortcuts.m
   CrystallPC.m
+  pclink/far.m
   pclink/invite.m
   pclink/known.m
   pclink/link.m

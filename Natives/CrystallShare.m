@@ -38,7 +38,7 @@ static __weak UIWindow *keyBefore;
     NSArray<NSDictionary *> *_viewers;
     NSString *_code;
     NSTimer *_timer;
-    BOOL _busy;
+    BOOL _busy, _everywhere;
 }
 
 + (UINavigationController *)page {
@@ -162,7 +162,9 @@ static __weak UIWindow *keyBefore;
 - (void)look {
     NSArray *viewers = [CrystallPC viewers];
     NSString *code = [CrystallPC inviteCode];
-    if (_viewers && [viewers isEqualToArray:_viewers] && (code == _code || [code isEqualToString:_code])) return;
+    BOOL everywhere = [CrystallPC everywhere];
+    if (_viewers && [viewers isEqualToArray:_viewers] && (code == _code || [code isEqualToString:_code]) && everywhere == _everywhere) return;
+    _everywhere = everywhere;
     _viewers = viewers;
     _code = code;
     [self.tableView reloadData];
@@ -181,7 +183,7 @@ static __weak UIWindow *keyBefore;
 }
 - (NSString *)tableView:(UITableView *)table titleForFooterInSection:(NSInteger)section {
     NSInteger part = [self part:section];
-    return part == 3 ? Say(@"how") : part == 0 ? Say(@"code.how") : part == 2 && _viewers.count ? Say(@"who.how") : nil;
+    return part == 3 ? Say(@"how") : part == 0 ? [NSString stringWithFormat:@"%@\n\n%@", Say(_everywhere ? @"far.on" : @"far.off"), Say(@"code.how")] : part == 2 && _viewers.count ? Say(@"who.how") : nil;
 }
 
 - (UITableViewCell *)tableView:(UITableView *)table cellForRowAtIndexPath:(NSIndexPath *)at {
@@ -275,8 +277,7 @@ static __weak UIWindow *keyBefore;
         [CrystallPC endInvite];
         [self look];
     } else if (part == 1) {
-        NSString *address = [CrystallPC address];
-        NSString *text = [NSString stringWithFormat:Say(@"text"), _code, address ?: localize(@"crystall.pc.no_address", nil)];
+        NSString *text = [NSString stringWithFormat:Say(@"text"), _code];
         UIActivityViewController *send = [[UIActivityViewController alloc] initWithActivityItems:@[text] applicationActivities:nil];
         UITableViewCell *cell = [table cellForRowAtIndexPath:at];
         send.popoverPresentationController.sourceView = cell;

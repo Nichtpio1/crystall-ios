@@ -20,4 +20,6 @@ enum { CrystallLinkGuests = 4 }; // at once: each one is a stream of its own in 
 @property(nonatomic, copy) NSTimeInterval (^now)(void); // for the test
 // The same on the guest's side. nil: this cannot be a code. Takes a moment, on purpose
 + (NSData *)keyOf:(NSString *)code host:(NSData *)identity;
+// Where the relay keeps which device this code leads to (far.h). As slow as the key, and nothing about the key follows from it
++ (NSString *)placeOf:(NSString *)code;
 @end

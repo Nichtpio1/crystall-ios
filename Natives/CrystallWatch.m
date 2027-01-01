@@ -2,6 +2,7 @@
 #import <arpa/inet.h>
 #import "CrystallGames.h"
 #import "CrystallPC.h"
+#import "pclink/far.h"
 #import "pclink/link_client.h"
 #import "utils.h"
 
@@ -30,6 +31,7 @@ static void Tell(UIViewController *screen, NSString *text) {
 @property(nonatomic) BOOL shares; // somebody there lets others watch
 // As a guest: the code that was typed, and the key this visit was given for coming back. Only in memory
 @property(atomic) NSString *code, *guestName;
+@property(atomic) NSString *room; // through the relay, not in this network (far.h)
 @property(atomic) NSData *ticket;
 @property(atomic) BOOL over; // not let in any more: no use in knocking again and again
 @end
@@ -45,8 +47,11 @@ static void Tell(UIViewController *screen, NSString *text) {
     }
     for (int back = self.ticket != nil; back >= 0; back--) {
         NSData *ticket = back ? self.ticket : nil;
-        CrystallLinkPeer *peer = [CrystallLinkPeer visit:self.address port:self.port identity:[CrystallPC identity] back:back
-            key:^(NSData *identity) { return back ? ticket : [CrystallLinkInvite keyOf:code host:identity]; } problem:problem];
+        NSData *(^key)(NSData *) = ^(NSData *identity) { return back ? ticket : [CrystallLinkInvite keyOf:code host:identity]; };
+        CrystallFarProblem far;
+        CrystallLinkPeer *peer = self.room
+            ? [CrystallLinkPeer over:[CrystallFar visit:self.room server:CrystallFar.server problem:&far] identity:[CrystallPC identity] mode:back ? 3 : 2 key:key problem:problem]
+            : [CrystallLinkPeer visit:self.address port:self.port identity:[CrystallPC identity] back:back key:key problem:problem];
         if (!peer) {
             if (*problem == CrystallLinkNoInvite) continue;
             return nil;
@@ -391,7 +396,7 @@ static NSArray<NSDictionary *> *Places(NSArray<NSDictionary *> *versions) {
     NSString *game = Text(_state[@"game"]);
     if (at.section == 0) {
         BOOL ready = Yes(_state[@"streamable"]);
-        cell.textLabel.text = !_state ? Say(_lost < 3 ? @"connecting" : @"gone") : game.length ? game : Say(@"nothing");
+        cell.textLabel.text = !_state ? Say(_lost < 3 ? @"connecting" : self.place.room ? @"far.gone" : @"gone") : game.length ? game : Say(@"nothing");
         cell.detailTextLabel.text = ready ? Say(self.place.code ? @"guest.here" : @"here") : game.length ? Say(@"loading") : nil;
         cell.imageView.image = [UIImage systemImageNamed:ready ? @"play.circle.fill" : @"ipad.and.iphone"];
         cell.detailTextLabel.textColor = ready ? self.view.tintColor : UIColor.secondaryLabelColor;
@@ -514,9 +519,15 @@ static BOOL Shares(NSData *record) {
     }
 }
 
-- (NSInteger)numberOfSectionsInTableView:(UITableView *)table { return 2; }
-- (NSInteger)tableView:(UITableView *)table numberOfRowsInSection:(NSInteger)section { return section == 0 ? MAX(_places.count, 1) : 1; }
-- (NSString *)tableView:(UITableView *)table titleForFooterInSection:(NSInteger)section { return section == 0 ? Say(self.onlyWorlds ? @"worlds.how" : @"how") : nil; }
+// A code works from everywhere, so it comes first; then the devices of this network and an address. Worlds: without a code
+- (NSInteger)part:(NSInteger)section { return self.onlyWorlds ? section : section - 1; }
+- (NSInteger)numberOfSectionsInTableView:(UITableView *)table { return self.onlyWorlds ? 2 : 3; }
+- (NSInteger)tableView:(UITableView *)table numberOfRowsInSection:(NSInteger)section { return [self part:section] == 0 ? MAX(_places.count, 1) : 1; }
+- (NSString *)tableView:(UITableView *)table titleForHeaderInSection:(NSInteger)section { return [self part:section] == 0 && !self.onlyWorlds ? Say(@"near") : nil; }
+- (NSString *)tableView:(UITableView *)table titleForFooterInSection:(NSInteger)section {
+    NSInteger part = [self part:section];
+    return part < 0 ? Say(@"far.how") : part == 0 ? Say(self.onlyWorlds ? @"worlds.how" : @"how") : nil;
+}
 
 - (UITableViewCell *)tableView:(UITableView *)table cellForRowAtIndexPath:(NSIndexPath *)at {
     UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleSubtitle reuseIdentifier:nil];
@@ -524,7 +535,11 @@ static BOOL Shares(NSData *record) {
     cell.textLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleBody];
     cell.detailTextLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleFootnote];
     cell.textLabel.adjustsFontForContentSizeCategory = cell.detailTextLabel.adjustsFontForContentSizeCategory = YES;
-    if (at.section == 1) {
+    if ([self part:at.section] < 0) {
+        cell.textLabel.text = Say(_busy ? @"connecting" : @"far");
+        cell.imageView.image = [UIImage systemImageNamed:@"eye"];
+        cell.accessibilityTraits = UIAccessibilityTraitButton;
+    } else if ([self part:at.section] == 1) {
         cell.textLabel.text = Say(@"address");
         cell.imageView.image = [UIImage systemImageNamed:@"network"];
     } else if (_places.count) {
@@ -546,7 +561,12 @@ static BOOL Shares(NSData *record) {
 
 - (void)tableView:(UITableView *)table didSelectRowAtIndexPath:(NSIndexPath *)at {
     [table deselectRowAtIndexPath:at animated:YES];
-    if (at.section == 1) [self askAddress];
+    NSInteger part = [self part:at.section];
+    if (part < 0) {
+        if (_busy) return;
+        _busy = YES;
+        [self askCode:nil wrong:nil];
+    } else if (part == 1) [self askAddress];
     else if (at.row < (NSInteger) _places.count) [self connect:_places[at.row]];
 }
 
@@ -599,9 +619,9 @@ static BOOL Shares(NSData *record) {
     });
 }
 
-// Somebody else's device: with the code to watch. One's own is paired as always
+// Somebody else's device: with the code to watch. One's own is paired as always. Without a place the code says where it is
 - (void)askCode:(CrystallWatchPlace *)place wrong:(NSString *)wrong {
-    UIAlertController *ask = [UIAlertController alertControllerWithTitle:Say(@"guest.title") message:wrong ?: [NSString stringWithFormat:Say(@"guest.message"), place.name] preferredStyle:UIAlertControllerStyleAlert];
+    UIAlertController *ask = [UIAlertController alertControllerWithTitle:Say(@"guest.title") message:wrong ?: place ? [NSString stringWithFormat:Say(@"guest.message"), place.name] : Say(@"far.message") preferredStyle:UIAlertControllerStyleAlert];
     [ask addTextFieldWithConfigurationHandler:^(UITextField *field) {
         field.placeholder = @"ABCD-2345";
         field.textAlignment = NSTextAlignmentCenter;
@@ -624,6 +644,7 @@ static BOOL Shares(NSData *record) {
         NSString *code = weak.textFields.firstObject.text ?: @"";
         NSString *name = [weak.textFields.lastObject.text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
         [NSUserDefaults.standardUserDefaults setObject:name.length ? name : nil forKey:@"crystall.guest.name"];
+        [self.tableView reloadData];
         InBackground(^{
             CrystallLinkProblem problem = CrystallLinkNoInvite;
             NSString *why = nil;
@@ -633,13 +654,24 @@ static BOOL Shares(NSData *record) {
             guest.port = place.port;
             guest.code = code;
             guest.guestName = name.length ? name : nil;
-            CrystallLinkPeer *peer = [guest open:&problem why:&why];
+            if (!place) {
+                CrystallFarProblem far;
+                guest.room = [CrystallFar roomOf:code server:CrystallFar.server problem:&far];
+                if (far == CrystallFarServer) why = Say(@"far.server");
+            }
+            CrystallLinkPeer *peer = place || guest.room ? [guest open:&problem why:&why] : nil;
+            if (peer && !place) {
+                NSDictionary *state = [peer ask:@{@"do": @"state"} problem:NULL];
+                guest.name = [state isKindOfClass:NSDictionary.class] && Text(state[@"name"]).length ? Text(state[@"name"]) : Say(@"guest.title");
+            }
+            if (!peer && guest.room && problem == CrystallLinkUnreachable && !why) why = Say(@"far.gone");
             [peer close];
             OnMain(^{
                 if (peer) [self show:guest];
                 else if (problem == CrystallLinkNoInvite && !why) [self askCode:place wrong:Say(@"guest.wrong")];
                 else {
                     self->_busy = NO;
+                    [self.tableView reloadData];
                     Tell(self, why ?: Say(@"gone"));
                 }
             });
@@ -647,13 +679,17 @@ static BOOL Shares(NSData *record) {
     }];
     [ask addAction:watch];
     ask.preferredAction = watch;
-    [ask addAction:[UIAlertAction actionWithTitle:Say(@"guest.mine") style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) { InBackground(^{ [self pair:place]; }); }]];
-    [ask addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) { self->_busy = NO; }]];
+    if (place) [ask addAction:[UIAlertAction actionWithTitle:Say(@"guest.mine") style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) { InBackground(^{ [self pair:place]; }); }]];
+    [ask addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) {
+        self->_busy = NO;
+        [self.tableView reloadData];
+    }]];
     [self presentViewController:ask animated:YES completion:nil];
 }
 
 - (void)show:(CrystallWatchPlace *)place {
     _busy = NO;
+    [self.tableView reloadData];
     CrystallWatchDevice *device = [[CrystallWatchDevice alloc] initWithStyle:UITableViewStyleInsetGrouped];
     device.place = place;
     device.onlyWorlds = self.onlyWorlds;

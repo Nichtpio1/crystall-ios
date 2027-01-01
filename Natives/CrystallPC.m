@@ -15,6 +15,7 @@
 #import "input/ControllerInput.h"
 #import "environ.h"
 #import "glfw_keycodes.h"
+#import "pclink/far.h"
 #import "pclink/link_stream.h"
 #import "utils.h"
 #import <stdatomic.h>
@@ -573,6 +574,8 @@ static CrystallPCHome *Home(void) {
 static CrystallLink *server; // "link" is a function of the system
 static NSNetService *bonjour;
 static uint16_t port;
+static CrystallFar *far; // friends in other networks
+static NSData *farSecret; // the same while one shares: who was in finds the way back
 
 + (void)lightAgain { Dark(NO); }
 
@@ -592,13 +595,17 @@ static uint16_t port;
     }
     if (!own) [server cutGuests:NO];
     if (server) [self announce];
-    if (server || UIApplication.sharedApplication.applicationState == UIApplicationStateBackground) return;
+    if (server || UIApplication.sharedApplication.applicationState == UIApplicationStateBackground) {
+        [self callFar];
+        return;
+    }
     server = [[CrystallLink alloc] initWithHome:Home()];
     port = [server startOnPort:51515];
     if (!port) {
         server = nil;
         return;
     }
+    [self callFar];
     bonjour = [[NSNetService alloc] initWithDomain:@"" type:@"_crystall._tcp" name:@"" port:port];
     [self announce];
     [bonjour publish];
@@ -608,6 +615,29 @@ static uint16_t port;
 + (void)announce {
     [bonjour setTXTRecordData:[NSNetService dataFromTXTRecordDictionary:@{@"share": [Home().invite ? @"1" : @"0" dataUsingEncoding:NSUTF8StringEncoding]}]];
 }
+
+// With an invitation this device also waits at the relay, and only then
++ (void)callFar {
+    NSString *code = server ? Home().invite.code : nil;
+    if (!code) {
+        [far stop];
+        far = nil;
+        return;
+    }
+    if (!farSecret) {
+        uint8_t bytes[32];
+        if (SecRandomCopyBytes(kSecRandomDefault, sizeof(bytes), bytes) != errSecSuccess) return;
+        farSecret = [NSData dataWithBytes:bytes length:sizeof(bytes)];
+    }
+    if (!far) {
+        CrystallLink *now = server;
+        far = [[CrystallFar alloc] initWithServer:CrystallFar.server secret:farSecret took:^(int socket) { [now take:socket]; }];
+        far.changed = ^{ [Home() viewersChanged]; };
+    }
+    far.code = code;
+}
+
++ (BOOL)everywhere { return far.ready; }
 
 #pragma mark Guests
 
@@ -632,6 +662,9 @@ static uint16_t port;
 + (void)endInvite {
     @synchronized (Home()) { invited = nil; }
     [server cutGuests:YES];
+    [far stop];
+    far = nil;
+    farSecret = nil;
     [self update];
 }
 
@@ -642,7 +675,10 @@ static uint16_t port;
     CrystallLink *now = server;
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         if (identity) [now kick:identity];
-        if (done) dispatch_async(dispatch_get_main_queue(), done);
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self callFar]; // the code is another one now
+            if (done) done();
+        });
     });
 }
 
@@ -651,6 +687,8 @@ static uint16_t port;
 + (void)stop {
     [bonjour stop];
     bonjour = nil;
+    [far stop];
+    far = nil;
     [server stop];
     server = nil;
 }

@@ -2,6 +2,7 @@
 // a made sound instead of a game. scripts/pclink_test.sh lets windows/Crystall.Check talk to it.
 //   test_link <folder>           prints its port; the player "types" what stands in <folder>/typed
 //   test_link <folder> client    one device with another: a paired one, then guests with an invitation
+#import "far.h"
 #import "link_client.h"
 #import "link_stream.h"
 #import <Metal/Metal.h>
@@ -425,9 +426,105 @@ static int Watch(void) {
     return bad != 0;
 }
 
+// The same through the relay, as between two networks (far.h). server: a relay that runs here
+static int Far(NSString *server) {
+    NSData *(^person)(NSString *) = ^(NSString *name) { return [name dataUsingEncoding:NSUTF8StringEncoding]; };
+    NSData *anna = person(@"anna's iPhone!!!"), *eve = person(@"eve wants in!!!!"), *secret = person(@"the secret of this one device...");
+    invited = [[CrystallLinkInvite alloc] initWithIdentity:person(@"0123456789abcdef")];
+    NSString *code = invited.code;
+    CrystallLink *link = [[CrystallLink alloc] initWithHome:[TestHome new]];
+    [link startOnPort:51699];
+    CrystallFarProblem far;
+    CrystallLinkProblem problem;
+    Check(![CrystallFar roomOf:code server:server problem:&far] && far == CrystallFarNobody, @"a code leads nowhere before somebody shares");
+    Check(![CrystallFar roomOf:code server:@"http://127.0.0.1:9" problem:&far] && far == CrystallFarServer, @"and it says when the relay is not there");
+    CrystallFar *host = [[CrystallFar alloc] initWithServer:server secret:secret took:^(int socket) { [link take:socket]; }];
+    host.code = code;
+    BOOL (^ready)(void) = ^BOOL { for (int i = 0; i < 150 && !host.ready; i++) usleep(100000); return host.ready; };
+    Check(ready(), @"the player waits at the relay");
+    NSString *room = [CrystallFar roomOf:code server:server problem:&far];
+    Check(room.length == 64 && ![room containsString:[code substringToIndex:4]], @"the code leads there");
+    CrystallLinkPeer *(^come)(NSData *, uint8_t, NSData *(^)(NSData *)) = ^(NSData *who, uint8_t mode, NSData *(^key)(NSData *)) {
+        CrystallFarProblem none;
+        return [CrystallLinkPeer over:[CrystallFar visit:room server:server problem:&none] identity:who mode:mode key:key problem:NULL];
+    };
+    NSData *(^right)(NSData *) = ^(NSData *him) { return [CrystallLinkInvite keyOf:code host:him]; };
+    BOOL (^in)(CrystallLinkPeer *, NSString *) = ^BOOL(CrystallLinkPeer *peer, NSString *name) { return [peer ask:@{@"do": @"hello", @"name": name} problem:NULL] != nil; };
+    // Nobody from the internet gets to pair, or to be a paired device, even with its key
+    TestHome *home = [link valueForKey:@"home"];
+    NSData *paired = person(@"a key that was paired once......");
+    [home.known remember:eve name:@"Eve" key:paired];
+    Check([CrystallLinkPeer connectTo:@"127.0.0.1" port:51699 identity:eve key:^(NSData *him) { return paired; } problem:&problem] != nil, @"a paired device gets in at home");
+    Check(!come(eve, 0, ^(NSData *him) { return paired; }), @"but not through the relay");
+    Check(!come(eve, 1, nil), @"nobody can pair through the relay");
+    CrystallLinkPeer *peer = come(eve, 2, ^(NSData *him) { return [CrystallLinkInvite keyOf:@"2222-2222" host:him]; });
+    Check(!peer || !in(peer, @"Eve"), @"who knows the room but not the code stays out");
+    peer = come(anna, 2, right);
+    Check(peer && in(peer, @"Anna"), @"who has the code is in");
+    Check([[peer ask:@{@"do": @"state"} problem:NULL][@"game"] isEqual:@"Test"], @"and learns what runs");
+    NSData *ticket = peer.pairKey;
+    NSString *why = nil;
+    Check(![peer ask:@{@"do": @"get", @"kind": @"world", @"instance": @"one", @"file": @"x"} problem:&why] && [why isEqual:@"Guests can only watch."], @"but gets no files");
+    [peer close];
+
+    __block int pictures = 0, sounds = 0;
+    __block size_t bytes = 0;
+    __block useconds_t slow = 0;
+    dispatch_semaphore_t over = dispatch_semaphore_create(0);
+    CrystallLinkWire *wire = [[CrystallLinkWire alloc] initWithJava:NO guest:YES connect:^(NSString **reason) {
+        CrystallLinkPeer *one = come(anna, 3, ^(NSData *him) { return ticket; });
+        return one && in(one, @"Anna") ? one : nil;
+    }];
+    [wire openWith:@{@"width": @1280, @"height": @720, @"framerate": @60, @"kilobits": @9000, @"sound": @1} picture:^(const uint8_t *data, size_t length) {
+        pictures++;
+        bytes += length;
+        if (slow) usleep(slow);
+    } sound:^(const uint8_t *data, size_t length) { sounds++; } pointer:^(BOOL shown, float x, float y) {} over:^(NSString *reason) { dispatch_semaphore_signal(over); }];
+    for (int i = 0; i < 300 && pictures < 30; i++) usleep(100000);
+    int before = pictures;
+    sleep(4);
+    Check(pictures - before > 40 && sounds > 20, [NSString stringWithFormat:@"the game is seen and heard (%d pictures in 4 s, %zu kB so far)", pictures - before, bytes / 1000]);
+    // A friend whose network takes little: pictures are left out, and nothing piles up on the way
+    slow = 200000;
+    sleep(6);
+    slow = 0;
+    before = pictures;
+    sleep(1);
+    int burst = pictures - before;
+    Check(burst < 90, [NSString stringWithFormat:@"after a slow moment it is not far behind (%d pictures at once)", burst]);
+    before = pictures;
+    sleep(4);
+    Check(pictures - before > 40, [NSString stringWithFormat:@"and goes on (%d pictures in 4 s)", pictures - before]);
+
+    // Out, and the code with him
+    NSString *his = link.viewers.firstObject[@"id"];
+    [link kick:CrystallLinkIdentity(his)];
+    Check(his && dispatch_semaphore_wait(over, dispatch_time(DISPATCH_TIME_NOW, 4 * NSEC_PER_SEC)) == 0, @"who is removed is out at once");
+    peer = come(anna, 3, ^(NSData *him) { return ticket; });
+    Check(!peer || !in(peer, @"Anna"), @"and does not come back");
+    host.code = invited.code;
+    usleep(500000);
+    Check(ready() && ![CrystallFar roomOf:code server:server problem:&far], @"the old code leads nowhere now");
+    Check([[CrystallFar roomOf:invited.code server:server problem:&far] isEqual:room], @"the new one does");
+    // Somebody else who got hold of the code cannot take its place
+    CrystallFar *thief = [[CrystallFar alloc] initWithServer:server secret:person(@"another secret, of somebody else") took:^(int socket) { close(socket); }];
+    thief.code = invited.code;
+    sleep(3);
+    Check(!thief.ready && [[CrystallFar roomOf:invited.code server:server problem:&far] isEqual:room], @"nobody else can lead the code to himself");
+    [thief stop];
+    [host stop];
+    sleep(2);
+    Check(![CrystallFar roomOf:invited.code server:server problem:&far], @"when sharing ends the code is gone");
+    Check([CrystallFar visit:room server:server problem:&far] < 0 && far == CrystallFarNobody, @"and the room is empty");
+    [link stop];
+    printf(bad ? "%d failed\n" : "All fine\n", bad);
+    return bad != 0;
+}
+
 int main(int argc, char **argv) { @autoreleasepool {
     root = @(argv[1]);
     Play();
+    if (argc > 3) return Far(@(argv[3]));
     if (argc > 2) return Watch();
     CrystallLink *link = [[CrystallLink alloc] initWithHome:[TestHome new]];
     uint16_t port = [link startOnPort:51599];

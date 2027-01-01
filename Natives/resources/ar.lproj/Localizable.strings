@@ -781,9 +781,9 @@
 "preference.detail.watch" = "يعرض هنا لعبة تعمل في Crystall على iPhone أو iPad آخر، ويكون هذا الجهاز هو يد التحكم.";
 "crystall.share" = "دع الآخرين يشاهدون";
 "crystall.share.start" = "إنشاء رمز دعوة";
-"crystall.share.how" = "يمكن للأصدقاء على شبكة Wi-Fi نفسها مشاهدة لعبتك برمز. يرون اللعبة ويسمعونها فقط: لا يمكنهم اللعب، وتبقى عوالمك وملفاتك وحسابك مخفية. يحتاجون إلى Crystall على iPhone أو iPad.";
+"crystall.share.how" = "يمكن لأصدقائك في أي مكان في العالم مشاهدة لعبك باستخدام رمز. يرون اللعبة ويسمعونها فقط: لا يمكنهم اللعب، وتبقى عوالمك وملفاتك وحسابك مخفية. يحتاجون إلى Crystall على iPhone أو iPad.";
 "crystall.share.code" = "رمز الدعوة";
-"crystall.share.code.how" = "كل من لديه هذا الرمز يمكنه المشاهدة، لذا أعطه فقط لمن تثق بهم. يفتحون Crystall ويضغطون على «اللعب من جهاز آخر» في الرئيسية ثم يختارون هذا الجهاز.";
+"crystall.share.code.how" = "كل من لديه هذا الرمز يمكنه المشاهدة، لذا أعطه فقط لمن تثق بهم. يفتحون Crystall ويضغطون على «اللعب من جهاز آخر» في الرئيسية ثم على «المشاهدة برمز دعوة».";
 "crystall.share.send" = "إرسال الرمز";
 "crystall.share.new" = "رمز جديد";
 "crystall.share.stop" = "إيقاف المشاركة";
@@ -798,7 +798,9 @@
 "crystall.share.came" = "%@ يشاهد الآن";
 "crystall.share.left" = "غادر %@";
 "crystall.share.eye" = "عدد المشاهدين %lu. يفتح القائمة";
-"crystall.share.text" = "شاهد لعبتي في Crystall. يجب أن تكون على شبكة Wi-Fi نفسها.\nالرمز: %@\nجهازي إن لم تجده: %@";
+"crystall.share.text" = "شاهد لعبتي في Crystall: اضغط في الرئيسية على «اللعب من جهاز آخر» ثم على «المشاهدة برمز دعوة».\nالرمز: %@";
+"crystall.share.far.off" = "جارٍ الاتصال بالإنترنت. حتى ذلك الحين يمكن فقط للأصدقاء على شبكة Wi-Fi نفسها الانضمام.";
+"crystall.share.far.on" = "يمكن للأصدقاء الانضمام من أي مكان. تُشفَّر الصورة على جهازك، ولا يراها إلا أصدقاؤك.";
 "crystall.watch.guest.shares" = "يشارك لعبة";
 "crystall.watch.guest.title" = "المشاهدة برمز";
 "crystall.watch.guest.message" = "اكتب رمز الدعوة الذي يعرضه %@.";
@@ -808,6 +810,12 @@
 "crystall.watch.guest.mine" = "إنه جهازي";
 "crystall.watch.guest.wait" = "تظهر اللعبة هنا بمجرد أن تعمل.";
 "crystall.watch.guest.how" = "ترى اللعبة وتسمعها. يتحكم بها اللاعب فقط.";
+"crystall.watch.near" = "على شبكة Wi-Fi هذه";
+"crystall.watch.far.gone" = "جهاز صديقك لا يستجيب. يجب أن يبقى Crystall مفتوحًا هناك.";
+"crystall.watch.far.server" = "خادم Crystall لا يستجيب الآن. تحقّق من اتصالك بالإنترنت أو حاول لاحقًا. على شبكة Wi-Fi نفسها يمكنك اختيار الجهاز من الأسفل بدلًا من ذلك.";
+"crystall.watch.far.message" = "اكتب رمز الدعوة الذي أرسله إليك صديقك.";
+"crystall.watch.far.how" = "شاهد لعب صديقك أينما كنتما. قد يستهلك ذلك عبر بيانات الجوال نحو 2 غيغابايت في الساعة.";
+"crystall.watch.far" = "المشاهدة برمز دعوة";
 "crystall.watch.title" = "من iPhone أو iPad آخر";
 "crystall.watch.search" = "جارٍ البحث عن أجهزة";
 "crystall.watch.how" = "افتح Crystall على جهاز iPhone أو iPad الآخر، على شبكة Wi-Fi نفسها. هو يشغّل اللعبة، وهذا الجهاز يعرضها ويتحكم فيها.";

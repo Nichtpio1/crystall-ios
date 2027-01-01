@@ -2,7 +2,7 @@ name: Crystall for Windows
 on:
   push:
     branches: ['main', 'steam-stream', 'crystall-pc*']
-    paths: ['windows/**', 'Natives/pclink/**', 'Natives/steamstream/sender.*', 'scripts/pclink_test.sh', 'scripts/setup_test.ps1', 'Natives/CrystallCrashReason.*', 'scripts/crash_test.m', 'Natives/CrystallKeys.*', 'scripts/keys_test.m', '.github/workflows/pc.yml']
+    paths: ['windows/**', 'Natives/pclink/**', 'Natives/steamstream/sender.*', 'scripts/pclink_test.sh', 'server/relay/**', 'scripts/setup_test.ps1', 'Natives/CrystallCrashReason.*', 'scripts/crash_test.m', 'Natives/CrystallKeys.*', 'scripts/keys_test.m', '.github/workflows/pc.yml']
 concurrency:
   group: pc-${{ github.ref }}
   cancel-in-progress: true

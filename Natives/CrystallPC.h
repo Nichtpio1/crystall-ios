@@ -17,6 +17,7 @@
 + (NSString *)inviteCode; // nil: nobody is invited
 + (void)invite:(void (^)(BOOL good))done; // makes a code, or a new one; on the main thread when it is there
 + (void)endInvite; // everybody who came with it is out
++ (BOOL)everywhere; // friends in other networks can come in as well: this device is known at the relay
 // Who is there: {id, name, guest, since (only while they see the game)}
 + (NSArray<NSDictionary *> *)viewers;
 // Ends it for this one. A guest cannot come back: the code changes, for the others who are in nothing does

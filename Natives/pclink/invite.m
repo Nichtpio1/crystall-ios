@@ -90,11 +90,23 @@ static NSString *Fresh(void) {
     }
 }
 
++ (NSString *)placeOf:(NSString *)code {
+    NSData *key = [self derive:code salt:[@"crystall place at the relay" dataUsingEncoding:NSUTF8StringEncoding]];
+    NSMutableString *text = key ? [NSMutableString new] : nil;
+    for (NSUInteger i = 0; i < key.length; i++) [text appendFormat:@"%02x", ((const uint8_t *) key.bytes)[i]];
+    return text;
+}
+
 + (NSData *)keyOf:(NSString *)code host:(NSData *)identity {
-    NSString *plain = Plain(code);
-    if (!plain || !identity.length) return nil;
+    if (!identity.length) return nil;
     NSMutableData *salt = [[@"crystall invite" dataUsingEncoding:NSUTF8StringEncoding] mutableCopy];
     [salt appendData:identity];
+    return [self derive:code salt:salt];
+}
+
++ (NSData *)derive:(NSString *)code salt:(NSData *)salt {
+    NSString *plain = Plain(code);
+    if (!plain) return nil;
     NSMutableData *key = [NSMutableData dataWithLength:32];
     return CCKeyDerivationPBKDF(kCCPBKDF2, plain.UTF8String, LENGTH, salt.bytes, salt.length, kCCPRFHmacAlgSHA256, ROUNDS, key.mutableBytes, key.length) == kCCSuccess ? key : nil;
 }

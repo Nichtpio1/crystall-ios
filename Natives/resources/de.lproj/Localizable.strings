@@ -788,9 +788,9 @@
 "preference.detail.watch" = "Zeigt hier ein Spiel, das in Crystall auf einem anderen iPhone oder iPad läuft. Dieses Gerät ist der Controller.";
 "crystall.share" = "Andere zuschauen lassen";
 "crystall.share.start" = "Einladungscode erstellen";
-"crystall.share.how" = "Freunde im selben WLAN können dein Spiel mit einem Code anschauen. Sie sehen und hören nur das Spiel: Sie können nicht mitspielen, und deine Welten, Dateien und dein Konto bleiben verborgen. Sie brauchen Crystall auf einem iPhone oder iPad.";
+"crystall.share.how" = "Freunde auf der ganzen Welt können dir mit einem Code zuschauen. Sie sehen und hören nur das Spiel: Sie können nicht mitspielen, und deine Welten, Dateien und dein Konto bleiben verborgen. Sie brauchen Crystall auf einem iPhone oder iPad.";
 "crystall.share.code" = "Einladungscode";
-"crystall.share.code.how" = "Wer diesen Code hat, kann zuschauen. Gib ihn also nur Leuten, denen du vertraust. Sie öffnen Crystall, tippen auf der Startseite auf „Von anderem Gerät spielen“ und wählen dieses Gerät.";
+"crystall.share.code.how" = "Wer diesen Code hat, kann zuschauen. Gib ihn also nur Leuten, denen du vertraust. Sie öffnen Crystall, tippen auf der Startseite auf „Von einem anderen Gerät spielen“ und dann auf „Mit einem Einladungscode zuschauen“.";
 "crystall.share.send" = "Code senden";
 "crystall.share.new" = "Neuer Code";
 "crystall.share.stop" = "Teilen beenden";
@@ -805,7 +805,9 @@
 "crystall.share.came" = "%@ schaut zu";
 "crystall.share.left" = "%@ ist weg";
 "crystall.share.eye" = "%lu schauen zu. Öffnet die Liste";
-"crystall.share.text" = "Schau mir in Crystall beim Spielen zu. Du musst im selben WLAN sein.\nCode: %@\nMein Gerät, falls du es nicht findest: %@";
+"crystall.share.text" = "Schau mir in Crystall beim Spielen zu: Tippe auf der Startseite auf „Von einem anderen Gerät spielen“ und dann auf „Mit einem Einladungscode zuschauen“.\nCode: %@";
+"crystall.share.far.off" = "Verbindung zum Internet wird aufgebaut. Bis dahin können nur Freunde im selben WLAN dazukommen.";
+"crystall.share.far.on" = "Freunde können von überall dazukommen. Das Bild wird auf deinem Gerät verschlüsselt, und nur deine Freunde können es sehen.";
 "crystall.watch.guest.shares" = "Teilt ein Spiel";
 "crystall.watch.guest.title" = "Mit Code zuschauen";
 "crystall.watch.guest.message" = "Gib den Einladungscode ein, den %@ zeigt.";
@@ -815,6 +817,12 @@
 "crystall.watch.guest.mine" = "Es ist mein eigenes Gerät";
 "crystall.watch.guest.wait" = "Das Spiel erscheint hier, sobald es läuft.";
 "crystall.watch.guest.how" = "Du siehst und hörst das Spiel. Steuern kann es nur, wer spielt.";
+"crystall.watch.near" = "In diesem WLAN";
+"crystall.watch.far.gone" = "Das Gerät deines Freundes antwortet nicht. Crystall muss dort geöffnet bleiben.";
+"crystall.watch.far.server" = "Der Server von Crystall antwortet gerade nicht. Prüfe dein Internet oder versuche es später noch einmal. Im selben WLAN kannst du stattdessen unten das Gerät auswählen.";
+"crystall.watch.far.message" = "Gib den Einladungscode ein, den dein Freund dir geschickt hat.";
+"crystall.watch.far.how" = "Schau einem Freund beim Spielen zu, egal wo ihr seid. Über mobile Daten können das etwa 2 GB in einer Stunde sein.";
+"crystall.watch.far" = "Mit einem Einladungscode zuschauen";
 "crystall.watch.title" = "Von einem anderen iPhone oder iPad";
 "crystall.watch.search" = "Suche nach Geräten";
 "crystall.watch.how" = "Öffne Crystall auf dem anderen iPhone oder iPad, im selben WLAN. Dort läuft das Spiel; dieses Gerät zeigt und steuert es.";

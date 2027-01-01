@@ -13,6 +13,8 @@ enum { LINK_JSON = 1, LINK_BYTES = 2, LINK_VIDEO = 3, LINK_AUDIO = 4, LINK_INPUT
 @property(nonatomic, readonly) NSData *identity;
 // Came with an invitation: may look and listen, and nothing else (serveGuest: in link.m)
 @property(nonatomic, readonly) BOOL guest;
+// Came through the relay (far.h), so from anywhere. Only guests may: own devices stay in the own network
+@property(nonatomic) BOOL far;
 @property(atomic) NSString *name;
 @property(atomic) NSDate *watches; // since when the game is shown there
 - (BOOL)send:(uint8_t)kind bytes:(const void *)bytes length:(size_t)length;
@@ -56,6 +58,8 @@ enum { LINK_JSON = 1, LINK_BYTES = 2, LINK_VIDEO = 3, LINK_AUDIO = 4, LINK_INPUT
 // The port it listens on (the wished one if it is free), or 0
 - (uint16_t)startOnPort:(uint16_t)port;
 - (void)stop;
+// Somebody who came through the relay. The socket is the link's from now on
+- (void)take:(int)socket;
 // Ends every connection of this PC, also a stream
 - (void)cut:(NSData *)identity;
 // Ends every guest's connection, or every other one

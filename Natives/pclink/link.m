@@ -110,7 +110,7 @@ static BOOL Same(const uint8_t *a, const uint8_t *b, size_t length) {
     if (![self read:first length:sizeof(first)] || memcmp(first, magic, MAGIC)) return NO;
     // 0: paired, 1: wants to pair, 2: a guest with the code, 3: one that was in already
     uint8_t mode = first[MAGIC];
-    if (mode > 3) return NO;
+    if (mode > 3 || (self.far && mode < 2)) return NO;
     _pairing = mode == 1;
     _guest = mode >= 2;
     _back = mode == 3;
@@ -215,6 +215,17 @@ static int Reach(NSString *address, uint16_t port) {
     if (s < 0) return nil;
     CrystallLinkPeer *peer = [[self alloc] initWithSocket:s];
     *problem = [peer introduce:me key:key mode:back ? 3 : 2];
+    return *problem == CrystallLinkFine ? peer : nil;
+}
+
++ (instancetype)over:(int)socket identity:(NSData *)me mode:(uint8_t)mode key:(NSData *(^)(NSData *))key problem:(CrystallLinkProblem *)problem {
+    CrystallLinkProblem ignored;
+    if (!problem) problem = &ignored;
+    *problem = CrystallLinkUnreachable;
+    if (socket < 0) return nil;
+    CrystallLinkPeer *peer = [[self alloc] initWithSocket:socket];
+    peer.far = YES;
+    *problem = me.length == IDENTITY ? [peer introduce:me key:key mode:mode] : CrystallLinkUnreachable;
     return *problem == CrystallLinkFine ? peer : nil;
 }
 
@@ -331,7 +342,7 @@ static int Reach(NSString *address, uint16_t port) {
 @implementation CrystallLink {
     id<CrystallLinkHome> _home;
     int _listener;
-    atomic_int _count, _asking;
+    atomic_int _count, _far, _asking;
     NSHashTable<CrystallLinkPeer *> *_peers;
 }
 
@@ -441,26 +452,46 @@ static int Reach(NSString *address, uint16_t port) {
             continue;
         }
         _count++;
-        [NSThread detachNewThreadWithBlock:^{ @autoreleasepool {
-            CrystallLinkPeer *peer = [[CrystallLinkPeer alloc] initWithSocket:s];
-            BOOL over;
-            @synchronized (self) {
-                [self->_peers addObject:peer];
-                over = self->_listener != listener;
-            }
-            if (!over && [peer greet:self->_home]) {
-                if (peer.guest) [self serveGuest:peer];
-                else [self serve:peer];
-            }
-            [peer close];
-            @synchronized (self) { [self->_peers removeObject:peer]; }
-            if (peer.name) [self->_home viewersChanged];
+        [NSThread detachNewThreadWithBlock:^{
+            [self meet:s far:NO listener:listener];
             self->_count--;
-        } }];
+        }];
     }
     close(listener);
     @synchronized (self) { if (_listener == listener) _listener = -1; }
 }
+
+// Counted apart: however many call from the internet, there is room for the own devices
+- (void)take:(int)socket {
+    int listener;
+    @synchronized (self) { listener = _listener; }
+    if (listener < 0 || _far >= 2 * CrystallLinkGuests + 2) {
+        close(socket);
+        return;
+    }
+    _far++;
+    [NSThread detachNewThreadWithBlock:^{
+        [self meet:socket far:YES listener:listener];
+        self->_far--;
+    }];
+}
+
+- (void)meet:(int)socket far:(BOOL)far listener:(int)listener { @autoreleasepool {
+    CrystallLinkPeer *peer = [[CrystallLinkPeer alloc] initWithSocket:socket];
+    peer.far = far;
+    BOOL over;
+    @synchronized (self) {
+        [_peers addObject:peer];
+        over = _listener != listener;
+    }
+    if (!over && [peer greet:_home]) {
+        if (peer.guest) [self serveGuest:peer];
+        else [self serve:peer];
+    }
+    [peer close];
+    @synchronized (self) { [_peers removeObject:peer]; }
+    if (peer.name) [_home viewersChanged];
+} }
 
 - (void)serve:(CrystallLinkPeer *)peer {
     if (peer->_pairing) {
