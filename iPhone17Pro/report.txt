@@ -27,6 +27,7 @@ tall-28-modpack cut off: "Version 1.20.1 | A Proper Vanilla+ Modpack | Don't pla
 tall-28-modpack-2 cut off: "1.16.5-26.4.1 | A performance mod pack to save your computer from doubling as a starchy spud with a remarkably optimized collection of mods!" has 307 x 18, needs 983 x 18
 tall-28-modpack-2 cut off: "一个红石玩家必备的整合包，轻，快，小，是他的特点！A must-have integration package for a Redstone player, light, fast, and small, are his characteristics!" has 307 x 18, needs 1055 x 18
 tall-28-modpack-2 cut off: "A simple, optimized, Vanilla+ pack, with the special exception of Create (and its addons). Now with Create: Aeronautics!" has 307 x 18, needs 816 x 18
+tall-28-modpack-2 cut off: "Boost FPS, reduce lag and improve Minecraft performance. The best OptiFine alternative with shaders, dynamic lights, zoom and resource pack support" has 307 x 18, needs 1039 x 18
 tall-28-modpack-2 cut off: "Forge 1.20.1 | Chapter 6 is out! | Best horror modpack with quests and story! PLAY NOW!" has 307 x 18, needs 603 x 18
 tall-28-modpack-2 cut off: "Lore-rich RPG modpack built on custom content. Level up and get stronger with the Talent Tree, forge and upgrade your own artifact weapon, and fight powerful bosses to stop the Void’s invasion." has 307 x 18, needs 1336 x 18
 tall-28-modpack-2 cut off: "Making Minecraft As Animated, and As Fresh As possible while remaining fully client-based (similar to Actions & Stuff pack)" has 307 x 18, needs 844 x 18
@@ -119,7 +120,7 @@ tall-28-modpack-8 cut off: "Lucky Block Challenge!, Lucky Blocks, Lucky OneBlock
 tall-28-modpack-8 cut off: "mc26.4.1 alpha! - A lightweight, open-source performance modpack for Fabric" has 307 x 18, needs 536 x 18
 tall-28-modpack-8 cut off: "一个机械动力玩家的梦中情包，只有优化mod和机械动力mod。 / A mechanical power player's dream mod pack, featuring only optimization mods and the Create mod." has 307 x 18, needs 418 x 18
 tall-28-modpack-8 cut off: "轻量级机械动力整合包，基于最新NeoForge优化，专注自动化玩法，流畅低耗。 /  / Lightweight Create modpack on NeoForge, optimized for smooth automation gameplay." has 307 x 18, needs 529 x 18
-tall-28-modpack-8 cut off: "OneClient (Modpack / Client) [ Optimized FPS / Vulkan ]" has 307 x 20, needs 422 x 20
+tall-28-modpack-8 cut off: "OneClient (Optimized FPS Modpack / Vulkan Client)" has 307 x 20, needs 392 x 20
 tall-28-modpack-8 cut off: "Version 1.21 | Vanilla+ Experience With The Player in Mind | A New Era of Better MC!" has 307 x 18, needs 570 x 18
 tall-28-modpack-8 cut off: "You are on an expedition, but your place to stay has seemingly been abandoned. Having it falling apart, can you survive the Alaskan wilderness? Gathering supplies, keeping yourself warm and not becoming a bears next meal." has 307 x 18, needs 1533 x 18
 tall-30-version-editor cut off: ". -> /Documents/instances/default" has 173 x 17, needs 258 x 20
@@ -151,11 +152,13 @@ wide-28-modpack-4 cut off: "Tensura: that time i got reincarnated as a slime mod
 wide-28-modpack-4 cut off: "The only Hypixel SkyBlock modpack you need. Built for modern Minecraft — 60+ optimized mods, a guided setup wizard, and a config system no other pack comes close to match." has 327 x 18, needs 1226 x 18
 wide-28-modpack-4 cut off: "This Modpack includes everything you need as a pre-built Pixelmon exerience - The Pixelmon Mod, The Pixelmon OST, Journeymap, BYG, Natures/Explorers Compass." has 319 x 18, needs 1139 x 18
 wide-28-modpack-4 cut off: "Version 1.20.1 | A Proper Vanilla+ Modpack | Don't play Vanilla play this!" has 319 x 18, needs 485 x 18
+wide-28-modpack-5 cut off: "Boost FPS, reduce lag and improve Minecraft performance. The best OptiFine alternative with shaders, dynamic lights, zoom and resource pack support" has 319 x 18, needs 1039 x 18
 wide-28-modpack-5 cut off: "Forge 1.20.1 | Chapter 6 is out! | Best horror modpack with quests and story! PLAY NOW!" has 319 x 18, needs 603 x 18
 wide-28-modpack-5 cut off: "Lore-rich RPG modpack built on custom content. Level up and get stronger with the Talent Tree, forge and upgrade your own artifact weapon, and fight powerful bosses to stop the Void’s invasion." has 319 x 18, needs 1336 x 18
 wide-28-modpack-5 cut off: "Minimal modpack optimized for improving game performance.  /  / Includes only essential mods to boost FPS and reduce system load while maintaining stability and smooth gameplay." has 327 x 18, needs 425 x 18
 wide-28-modpack-5 cut off: "Tensura: that time i got reincarnated as a slime modpack with many features" has 319 x 18, needs 521 x 18
 wide-28-modpack-5 cut off: "The only Hypixel SkyBlock modpack you need. Built for modern Minecraft — 60+ optimized mods, a guided setup wizard, and a config system no other pack comes close to match." has 327 x 18, needs 1226 x 18
+wide-28-modpack-6 cut off: "Boost FPS, reduce lag and improve Minecraft performance. The best OptiFine alternative with shaders, dynamic lights, zoom and resource pack support" has 319 x 18, needs 1039 x 18
 wide-28-modpack-6 cut off: "Forge 1.20.1 | Chapter 6 is out! | Best horror modpack with quests and story! PLAY NOW!" has 319 x 18, needs 603 x 18
 wide-28-modpack-6 cut off: "Making Minecraft As Animated, and As Fresh As possible while remaining fully client-based (similar to Actions & Stuff pack)" has 327 x 18, needs 844 x 18
 wide-28-modpack-6 cut off: "Minimal modpack optimized for improving game performance.  /  / Includes only essential mods to boost FPS and reduce system load while maintaining stability and smooth gameplay." has 327 x 18, needs 425 x 18
@@ -163,8 +166,8 @@ wide-28-modpack-6 cut off: "Pokemon Cobblemon Pack - QoL and Performance mods! T
 wide-28-modpack-6 cut off: "Tensura: that time i got reincarnated as a slime modpack with many features" has 319 x 18, needs 521 x 18
 wide-28-modpack-7 cut off: "1.16.5-26.4.1 | A performance mod pack to save your computer from doubling as a starchy spud with a remarkably optimized collection of mods!" has 319 x 18, needs 983 x 18
 wide-28-modpack-7 cut off: "A simple, optimized, Vanilla+ pack, with the special exception of Create (and its addons). Now with Create: Aeronautics!" has 319 x 18, needs 816 x 18
+wide-28-modpack-7 cut off: "Boost FPS, reduce lag and improve Minecraft performance. The best OptiFine alternative with shaders, dynamic lights, zoom and resource pack support" has 319 x 18, needs 1039 x 18
 wide-28-modpack-7 cut off: "Making Minecraft As Animated, and As Fresh As possible while remaining fully client-based (similar to Actions & Stuff pack)" has 327 x 18, needs 844 x 18
-wide-28-modpack-7 cut off: "Minimal modpack optimized for improving game performance.  /  / Includes only essential mods to boost FPS and reduce system load while maintaining stability and smooth gameplay." has 327 x 18, needs 425 x 18
 wide-28-modpack-7 cut off: "Pokemon Cobblemon Pack - QoL and Performance mods! The server included in the pack has Mega Evolution, Paradox Pokemon, Area Zero, Real Player Gyms, Raids, Dungeons, Pokemon Fishing!" has 297 x 18, needs 1337 x 18
 wide-28-modpack-7 cut off: "realistic / medieval / progression based modpack for Fabric 1.21.1" has 297 x 18, needs 442 x 18
 wide-28-modpack-8 cut off: "1.16.5-26.4.1 | A performance mod pack to save your computer from doubling as a starchy spud with a remarkably optimized collection of mods!" has 319 x 18, needs 983 x 18

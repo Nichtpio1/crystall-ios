@@ -1,6 +1,4 @@
-    path = "Library/Application Support/minecraft/saves/Cloud world";
-    rev = 3;
-    stamp = "1798419547 8";
+    stamp = "1798829049 8";
     version = "";
 }, (
     "Cloud world 0A0A0A0A 3.zip"
@@ -32,6 +30,7 @@ UITEST wide-28-modpack-4 cut off: "Lore-rich RPG modpack built on custom content
 UITEST wide-28-modpack-4 cut off: "Version 1.20.1 | A Proper Vanilla+ Modpack | Don't play Vanilla play this!" has 319 x 18, needs 485 x 18
 UITEST wide-28-modpack-4 cut off: "This Modpack includes everything you need as a pre-built Pixelmon exerience - The Pixelmon Mod, The Pixelmon OST, Journeymap, BYG, Natures/Explorers Compass." has 319 x 18, needs 1139 x 18
 UITEST wide-28-modpack-4 cut off: "A compilation of Vanilla Plus mods & packs to perfect the Minecraft experience without drifting too far from the feel of the base game!" has 327 x 18, needs 915 x 18
+UITEST wide-28-modpack-5 cut off: "Boost FPS, reduce lag and improve Minecraft performance. The best OptiFine alternative with shaders, dynamic lights, zoom and resource pack support" has 319 x 18, needs 1039 x 18
 UITEST wide-28-modpack-5 cut off: "Minimal modpack optimized for improving game performance.  /  / Includes only essential mods to boost FPS and reduce system load while maintaining stability and smooth gameplay." has 327 x 18, needs 425 x 18
 UITEST wide-28-modpack-5 cut off: "Forge 1.20.1 | Chapter 6 is out! | Best horror modpack with quests and story! PLAY NOW!" has 319 x 18, needs 603 x 18
 UITEST wide-28-modpack-5 cut off: "Tensura: that time i got reincarnated as a slime modpack with many features" has 319 x 18, needs 521 x 18
@@ -39,6 +38,7 @@ UITEST wide-28-modpack-5 cut off: "The only Hypixel SkyBlock modpack you need. B
 UITEST wide-28-modpack-5 cut off: "Lore-rich RPG modpack built on custom content. Level up and get stronger with the Talent Tree, forge and upgrade your own artifact weapon, and fight powerful bosses to stop the Void’s invasion." has 319 x 18, needs 1336 x 18
 UITEST wide-28-modpack-6 cut off: "Making Minecraft As Animated, and As Fresh As possible while remaining fully client-based (similar to Actions & Stuff pack)" has 327 x 18, needs 844 x 18
 UITEST wide-28-modpack-6 cut off: "Pokemon Cobblemon Pack - QoL and Performance mods! The server included in the pack has Mega Evolution, Paradox Pokemon, Area Zero, Real Player Gyms, Raids, Dungeons, Pokemon Fishing!" has 297 x 18, needs 1337 x 18
+UITEST wide-28-modpack-6 cut off: "Boost FPS, reduce lag and improve Minecraft performance. The best OptiFine alternative with shaders, dynamic lights, zoom and resource pack support" has 319 x 18, needs 1039 x 18
 UITEST wide-28-modpack-6 cut off: "Minimal modpack optimized for improving game performance.  /  / Includes only essential mods to boost FPS and reduce system load while maintaining stability and smooth gameplay." has 327 x 18, needs 425 x 18
 UITEST wide-28-modpack-6 cut off: "Forge 1.20.1 | Chapter 6 is out! | Best horror modpack with quests and story! PLAY NOW!" has 319 x 18, needs 603 x 18
 UITEST wide-28-modpack-6 cut off: "Tensura: that time i got reincarnated as a slime modpack with many features" has 319 x 18, needs 521 x 18
@@ -47,7 +47,7 @@ UITEST wide-28-modpack-7 cut off: "1.16.5-26.4.1 | A performance mod pack to sav
 UITEST wide-28-modpack-7 cut off: "A simple, optimized, Vanilla+ pack, with the special exception of Create (and its addons). Now with Create: Aeronautics!" has 319 x 18, needs 816 x 18
 UITEST wide-28-modpack-7 cut off: "Making Minecraft As Animated, and As Fresh As possible while remaining fully client-based (similar to Actions & Stuff pack)" has 327 x 18, needs 844 x 18
 UITEST wide-28-modpack-7 cut off: "Pokemon Cobblemon Pack - QoL and Performance mods! The server included in the pack has Mega Evolution, Paradox Pokemon, Area Zero, Real Player Gyms, Raids, Dungeons, Pokemon Fishing!" has 297 x 18, needs 1337 x 18
-UITEST wide-28-modpack-7 cut off: "Minimal modpack optimized for improving game performance.  /  / Includes only essential mods to boost FPS and reduce system load while maintaining stability and smooth gameplay." has 327 x 18, needs 425 x 18
+UITEST wide-28-modpack-7 cut off: "Boost FPS, reduce lag and improve Minecraft performance. The best OptiFine alternative with shaders, dynamic lights, zoom and resource pack support" has 319 x 18, needs 1039 x 18
 UITEST wide-28-modpack-8 cut off: "A Hypixel Skyblock Modpack with common client-side utilities, along with the Skyblocker mod." has 316 x 18, needs 647 x 18
 UITEST wide-28-modpack-8 cut off: "Modpack originally made for the Pokemon Elysium server, a Cobblemon-focused pack with hints of low-tech steampunk." has 348 x 18, needs 824 x 18
 UITEST wide-28-modpack-8 cut off: "红石生电优化【Redstone Survival Optimization】" has 319 x 20, needs 372 x 20
